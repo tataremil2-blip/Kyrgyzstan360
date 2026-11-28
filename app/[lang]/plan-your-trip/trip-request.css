@@ -76,13 +76,3 @@
   .trip-contact-cta > p { font-size: .91rem; }
   .trip-submit { min-height: 54px; font-size: 1rem; }
 }
-
-@media (max-width: 360px) {
-  .trip-request-hero { padding: 6px 0 12px; }
-  .trip-request-hero .trip-kicker { margin: 8px 0 4px; font-size: .68rem; }
-  .trip-request h1 { font-size: 1.65rem; }
-  .trip-request-hero > p:not(.trip-kicker) { margin-top: 7px; font-size: .86rem; line-height: 1.3; }
-  .trip-geography { margin-top: 8px; font-size: .74rem; }
-  .trip-form-shell { padding-top: 10px; }
-  .trip-contact-cta > p { font-size: .84rem; line-height: 1.35; }
-}
