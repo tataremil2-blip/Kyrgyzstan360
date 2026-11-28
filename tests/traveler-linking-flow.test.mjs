@@ -42,7 +42,7 @@ test("email-first receipt hides unavailable account links and has no resubmissio
     assert.doesNotMatch(html, /href="\/account/);
 
     assert.ok(html.includes(`href="/${locale}"`));
-    assert.match(html, locale === "en" ? /Thank you, your request is received!/ : /Спасибо, заявка принята!/);
+    assert.match(html, locale === "en" ? /Thank you — we’ve received your request!/ : /Спасибо, заявка принята!/);
     assert.doesNotMatch(html, /K360-TEST/);
     assert.doesNotMatch(html, /<form|type="submit"|href="[^"]*\?/);
   }

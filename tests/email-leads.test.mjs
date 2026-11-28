@@ -49,8 +49,22 @@ test("email-only accepts minimal data and sends only one operator email with Rep
   assert.equal(email.reply_to,"guest@example.com");
   assert.equal(email.from,"Kyrgyzstan360 <travel@kyrgyzstan360.com>");
   assert.equal(email.html,undefined);
+  assert.match(email.text,/Trip duration \(days\): Not specified/);
   assert.match(email.text,/Travelers: Not specified/);
   assert.match(email.text,/Budget per person \(USD\): Not specified/);
+});
+test("duration is optional, validated server-side, and included in the operator email",async()=>{
+  const {post,calls}=load();
+  const accepted=await post(req(input({durationDays:1})));
+  assert.equal(accepted.status,201);
+  const email=JSON.parse(calls.fetch[1].init.body);
+  assert.match(email.text,/Trip duration \(days\): 1/);
+  for (const durationDays of [0,366,1.5,"7"]) {
+    const {post: reject,calls: rejectedCalls}=load();
+    const response=await reject(req(input({durationDays})));
+    assert.equal(response.status,400);
+    assert.equal(rejectedCalls.fetch.length,0);
+  }
 });
 test("fail closed on unavailable rate limit, invalid config and non-Vercel execution",async()=>{
   for(const options of [{rate:{rateLimited:false,error:"not-found"}},{rateThrow:true},{env:{VERCEL:""}},{env:{NODE_ENV:"development"}},{env:{TRIP_REQUEST_RATE_LIMIT_SECRET:""}},{env:{RESEND_FROM_EMAIL:"other@example.com"}},{env:{APP_BASE_URL:"https://www.kyrgyzstan360.com"}},{env:{VERCEL_ENV:"production"}}]){

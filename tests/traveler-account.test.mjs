@@ -30,17 +30,15 @@ test("only a confirmed Auth email can claim requests, and account details are ow
   assert.doesNotMatch(requestPage, /travel_request_notes|notification_jobs/);
 });
 
-test("email-first form keeps both contact and detail actions on one protected submission path", () => {
+test("email-first form uses one protected sequential submission path", () => {
   assert.match(requestForm, /fetch\("\/api\/email-leads"/);
   assert.match(requestForm, /if \(reference\) return <TripRequestSuccess locale=\{locale\} \/>/);
-  assert.match(requestForm, /Your name and email are enough\. We’ll discuss the trip details together\./);
-  assert.match(requestForm, /Достаточно имени и email\. Подробности поездки обсудим вместе\./);
-  assert.match(requestForm, /Send my request to Emil/);
-  assert.match(requestForm, /Отправить заявку Эмилю/);
-  assert.match(requestForm, /const inlineError = \(code: "name" \| "email"\)/);
-  assert.match(requestForm, /trip-name-error/);
-  assert.match(requestForm, /trip-email-error/);
-  assert.equal((requestForm.match(/type="submit"/g) ?? []).length, 2);
+  assert.match(requestForm, /Send request/);
+  assert.match(requestForm, /Отправить заявку/);
+  assert.doesNotMatch(requestForm, /Эмилю|to Emil/);
+  assert.match(requestForm, /durationDays/);
+  assert.match(requestForm, /trip-\$\{code\}-error/);
+  assert.equal((requestForm.match(/type="submit"/g) ?? []).length, 1);
   assert.equal((requestForm.match(/fetch\("\/api\/email-leads"/g) ?? []).length, 1);
   assert.match(requestForm, /if \(pending\.current\) return/);
   assert.match(requestForm, /<Turnstile locale=\{locale\} reset=\{reset\} onToken=\{setToken\}/);

@@ -1,6 +1,6 @@
 export type Lead = {
   name: string; email: string; phone: string; dateMode: "" | "exact" | "approximate" | "flexible";
-  startDate: string; endDate: string; preferredPeriod: string; adults: number | null;
+  startDate: string; endDate: string; preferredPeriod: string; durationDays: number | null; adults: number | null;
   budget: number | null; preferences: string; locale: "en" | "ru";
 };
 const controls = /[\u0000-\u001f\u007f]/;
@@ -42,10 +42,11 @@ export function validateLead(input: Record<string, unknown>) {
     }
     return value;
   };
+  const durationDays = optionalNumber("durationDays", "duration", 365, true);
   const adults = optionalNumber("adults", "travelers", 100, true);
   const budget = optionalNumber("budget", "budget", 99999999.99);
   const preferences = read("preferences", 3000, "preferences", true);
-  const data: Lead = { name, email, phone, dateMode: mode as Lead["dateMode"], startDate, endDate, preferredPeriod,
+  const data: Lead = { name, email, phone, dateMode: mode as Lead["dateMode"], startDate, endDate, preferredPeriod, durationDays,
     adults, budget, preferences, locale: input.locale === "ru" ? "ru" : "en" };
   return { data, errors: [...errors] };
 }
