@@ -53,6 +53,11 @@
   .trip-contact-cta { gap: 8px; }
 }
 
+/* Include mobile shell padding in its available width to prevent a 320px overflow. */
+@media (max-width: 640px) {
+  .trip-form-shell { box-sizing: border-box; }
+}
+
 /* The request page has a light background, unlike photographic tour heroes. */
 @media (max-width: 700px) {
   body:has(.trip-request) .mobile-site-header { color: #142d25; }
