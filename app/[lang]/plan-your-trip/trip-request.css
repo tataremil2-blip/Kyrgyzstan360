@@ -64,6 +64,9 @@
 .trip-submit:focus-visible { outline: 3px solid #183128; outline-offset: 3px; }
 .trip-submit:disabled { opacity: .64; cursor: wait; transform: none; box-shadow: none; }
 .trip-submit-secondary { margin-top: 20px; }
+.trip-success h2 { font-size: clamp(1.65rem, 3vw, 2.5rem); line-height: 1.08; }
+.trip-field-error { color: #9c2420; font-size: .85rem; font-weight: 600; letter-spacing: 0; line-height: 1.35; }
+.trip-field input[aria-invalid="true"] { border-color: #9c2420; }
 
 @media (max-width: 640px) {
   .trip-request { padding-top: 10px; }

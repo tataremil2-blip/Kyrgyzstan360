@@ -61,12 +61,15 @@ export default function TripRequestForm({ locale, context = "" }: { locale: "en"
     finally { pending.current = false; setSending(false); setToken(""); setReset((value) => value + 1); }
   }
 
-  if (reference) return <TripRequestSuccess locale={locale} reference={reference} />;
+  const inlineError = (code: "name" | "email") => errors.includes(code) ? text.errors[code] : undefined;
+  const generalErrors = errors.filter((code) => code !== "name" && code !== "email");
+
+  if (reference) return <TripRequestSuccess locale={locale} />;
   return <section className="trip-form-shell" id="trip-form" aria-labelledby="trip-form-heading">
-    <form onSubmit={submit} onChange={startedOnce} noValidate aria-describedby={errors.length ? "trip-errors" : undefined}>
-      <fieldset disabled={sending} className="trip-fields"><div className="trip-pair"><label className="trip-field">{text.name} *<input autoComplete="name" maxLength={120} required value={form.name} onChange={(event) => update("name", event.target.value)} /></label><label className="trip-field">{text.email} *<input type="email" autoComplete="email" maxLength={254} required value={form.email} onChange={(event) => update("email", event.target.value)} /></label></div>
+    <form onSubmit={submit} onChange={startedOnce} noValidate aria-describedby={generalErrors.length ? "trip-errors" : undefined}>
+      <fieldset disabled={sending} className="trip-fields"><div className="trip-pair"><label className="trip-field">{text.name} *<input autoComplete="name" maxLength={120} required value={form.name} onChange={(event) => update("name", event.target.value)} aria-invalid={Boolean(inlineError("name"))} aria-describedby={inlineError("name") ? "trip-name-error" : undefined} />{inlineError("name") && <span className="trip-field-error" id="trip-name-error" role="alert">{inlineError("name")}</span>}</label><label className="trip-field">{text.email} *<input type="email" autoComplete="email" maxLength={254} required value={form.email} onChange={(event) => update("email", event.target.value)} aria-invalid={Boolean(inlineError("email"))} aria-describedby={inlineError("email") ? "trip-email-error" : undefined} />{inlineError("email") && <span className="trip-field-error" id="trip-email-error" role="alert">{inlineError("email")}</span>}</label></div>
         <div className="trip-contact-cta"><p id="trip-contact-hint">{text.contactHint}</p><button className="trip-submit trip-submit-primary" type="submit" disabled={sending} aria-describedby="trip-contact-hint">{sending ? text.sending : text.send}</button></div>
-        {errors.length > 0 && <ul id="trip-errors" className="trip-errors" role="alert">{errors.map((code) => <li key={code}>{code === "contact" ? text.invalidWhatsApp : text.errors[code as keyof typeof text.errors] ?? text.errors.unavailable}</li>)}</ul>}
+        {generalErrors.length > 0 && <ul id="trip-errors" className="trip-errors" role="alert">{generalErrors.map((code) => <li key={code}>{code === "contact" ? text.invalidWhatsApp : text.errors[code as keyof typeof text.errors] ?? text.errors.unavailable}</li>)}</ul>}
         <div className="trip-verification"><p className="trip-privacy">{text.privacy} <a href={`/${locale}/privacy`} target="_blank" rel="noopener">{text.policy}</a>.</p><Turnstile locale={locale} reset={reset} onToken={setToken} /></div>
         <div className="trip-more-details"><label className="trip-field">{text.whatsapp}<input type="tel" autoComplete="tel" maxLength={30} value={form.phone} onChange={(event) => update("phone", event.target.value)} /></label>
         <fieldset className="trip-date-modes"><legend>{text.dates}</legend><div className="trip-date-options">{(["exact", "approximate", "flexible"] as const).map((mode) => <label key={mode}><input type="radio" name="dateMode" checked={form.dateMode === mode} onChange={() => clearDates(mode)} /><span>{text[mode]}</span></label>)}</div>
