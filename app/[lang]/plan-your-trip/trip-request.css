@@ -49,12 +49,12 @@
 
 /* Keep the first useful action within reach: contact details, verification, then optional trip details. */
 .trip-request { padding: 20px 0 84px; }
-.trip-request-hero { padding: 26px 0 32px; }
-.trip-request-hero .trip-kicker { margin: 24px 0 10px; }
-.trip-request h1 { max-width: 13ch; font-size: clamp(2.5rem, 4.7vw, 4.3rem); }
-.trip-request-hero > p:not(.trip-kicker) { margin-top: 14px; }
-.trip-geography { margin-top: 22px; }
-.trip-form-shell { padding: clamp(22px, 4vw, 38px); }
+.trip-request-hero { padding: 12px 0 18px; }
+.trip-request-hero .trip-kicker { margin: 14px 0 8px; }
+.trip-request h1 { max-width: 13ch; font-size: clamp(2.35rem, 4.2vw, 3.85rem); }
+.trip-request-hero > p:not(.trip-kicker) { margin-top: 10px; }
+.trip-geography { margin-top: 16px; }
+.trip-form-shell { padding: clamp(20px, 3vw, 30px); }
 .trip-contact-cta { display: grid; gap: 12px; margin-top: 20px; }
 .trip-contact-cta > p { margin: 0; color: #506559; font-size: .94rem; line-height: 1.45; }
 .trip-verification { display: grid; gap: 12px; margin-top: 20px; }
@@ -66,11 +66,13 @@
 .trip-submit-secondary { margin-top: 20px; }
 
 @media (max-width: 640px) {
-  .trip-request { padding-top: 14px; }
-  .trip-request-hero { padding: 18px 0 26px; }
-  .trip-request-hero .trip-kicker { margin-top: 18px; }
-  .trip-request h1 { font-size: clamp(2.15rem, 10vw, 3rem); }
-  .trip-form-shell { padding: 22px 16px; }
+  .trip-request { padding-top: 10px; }
+  .trip-request-hero { padding: 10px 0 18px; }
+  .trip-request-hero .trip-kicker { margin: 12px 0 6px; }
+  .trip-request h1 { font-size: clamp(2rem, 9.25vw, 2.7rem); }
+  .trip-request-hero > p:not(.trip-kicker) { font-size: 1rem; line-height: 1.4; }
+  .trip-geography { gap: 4px; margin-top: 12px; font-size: .88rem; }
+  .trip-form-shell { padding: 18px 14px; }
   .trip-contact-cta > p { font-size: .91rem; }
   .trip-submit { min-height: 54px; font-size: 1rem; }
 }
