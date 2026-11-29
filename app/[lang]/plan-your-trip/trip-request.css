@@ -1,12 +1,12 @@
 .trip-request {
-  --ink: #183128;
-  --paper: #f5f2e9;
-  --line: #b7c2ba;
-  --orange: #d86d27;
-  --orange-hover: #ba5716;
+  --ink: var(--k360-forest);
+  --paper: var(--k360-paper);
+  --line: var(--k360-line);
+  --orange: var(--k360-orange);
+  --orange-hover: var(--k360-orange-hover);
   background: var(--paper);
   color: var(--ink);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--k360-font);
   padding: 36px 0 88px;
 }
 
@@ -15,10 +15,10 @@
 .trip-request-hero, .trip-trust { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
 .trip-request-hero { padding: 18px 0 22px; }
 .trip-request-brand { color: inherit; font-size: .85rem; font-weight: 800; letter-spacing: .14em; text-decoration: none; }
-.trip-request h1 { max-width: none; margin: 26px 0 0; font: 600 2rem/1.2 Arial, Helvetica, sans-serif; letter-spacing: 0; }
+.trip-request h1 { max-width: none; margin: 26px 0 0; font: 700 2rem/1.2 var(--k360-font); letter-spacing: -.035em; }
 .trip-request-hero > p { max-width: 48rem; margin: 10px 0 0; font-size: 1rem; line-height: 1.5; }
 
-.trip-form-shell { width: min(680px, calc(100% - 40px)); margin: 0 auto; background: #fff; padding: 30px; box-shadow: 0 18px 52px #19372813; }
+.trip-form-shell { width: min(680px, calc(100% - 40px)); margin: 0 auto; background: var(--k360-surface); padding: 30px; border: 1px solid var(--line); border-radius: var(--k360-radius); box-shadow: 0 18px 52px #19372813; }
 .trip-fields { display: grid; gap: 18px; min-inline-size: 0; margin: 0; padding: 0; border: 0; }
 .trip-field { display: grid; gap: 7px; min-width: 0; font: 600 .94rem/1.35 Arial, Helvetica, sans-serif; letter-spacing: 0; }
 .trip-field input, .trip-field textarea {
