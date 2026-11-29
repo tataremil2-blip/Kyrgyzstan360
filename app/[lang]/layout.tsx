@@ -13,6 +13,7 @@ import "./cookie-mobile-overrides.css";
 import BackButton from "./BackButton";
 import CookieConsent from "./CookieConsent";
 import MobileHeader from "./MobileHeader";
+import PublicFooter from "./PublicFooter";
 
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
@@ -34,6 +35,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
           <LanguageSwitcher />
           <MobileHeader />
           {children}
+          <PublicFooter lang={lang} />
           <BackButton />
           <CookieConsent />
           <Suspense fallback={null}><PublicAnalytics /></Suspense>
