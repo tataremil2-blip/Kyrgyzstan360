@@ -23,7 +23,7 @@ const copy = {
 export async function generateMetadata({ params }: PageProps<"/[lang]/plan-your-trip">): Promise<Metadata> {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
-  return { title: `${copy[lang].title} | Kyrgyzstan360`, description: copy[lang].description, alternates: { canonical: path(lang), languages: { en: path("en"), ru: path("ru"), "x-default": path("en") } };
+  return { title: `${copy[lang].title} | Kyrgyzstan360`, description: copy[lang].description, alternates: { canonical: path(lang), languages: { en: path("en"), ru: path("ru"), "x-default": path("en") } } };
 }
 
 export default async function PlanYourTrip({ params, searchParams }: PageProps<"/[lang]/plan-your-trip">) {
