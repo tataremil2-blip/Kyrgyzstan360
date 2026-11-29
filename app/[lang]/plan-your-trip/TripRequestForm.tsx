@@ -17,7 +17,7 @@ const copy = {
     invalidWhatsApp: "Enter a WhatsApp number with its country code, or leave it blank.",
     name: "Full name", email: "Email", whatsapp: "WhatsApp", dates: "Travel dates", exact: "Exact dates", approximate: "Approximate dates", flexible: "Flexible dates",
     start: "Start date", end: "End date", period: "Approximate month", duration: "Trip duration", days: "days", travelers: "Number of travelers", budget: "Budget per person",
-    message: "Tell us what you’d like from your trip", placeholder: "Tell us anything you’d like us to know…", send: "Send request", sending: "Sending…",
+    message: "Tell us what you’d like from your trip", placeholder: "Tell us anything you’d like us to know…", send: "Send my request to Emil", sending: "Sending…", contactHint: "Your name and email are enough. We’ll discuss the trip details together.",
     privacy: "By sending, you agree to our", policy: "Privacy Policy",
     errors: { name: "Enter your full name.", email: "Enter a valid email address.", dates: "Check the travel dates.", duration: "Enter a number of days from 1 to 365, or leave it blank.", travelers: "Enter a number from 1 to 100.", budget: "Enter a positive amount with up to two decimal places.", preferences: "Use 3,000 characters or fewer.", challenge: "Please complete the verification again.", rate: "Too many attempts. Please wait 15 minutes and try again.", unavailable: "We couldn't confirm your request. Please try again.", conflict: "This submission was already used. Please try again." },
   },
@@ -25,7 +25,7 @@ const copy = {
     invalidWhatsApp: "Укажите номер WhatsApp с кодом страны или оставьте поле пустым.",
     name: "Имя и фамилия", email: "Электронная почта", whatsapp: "WhatsApp", dates: "Даты поездки", exact: "Точные даты", approximate: "Примерные даты", flexible: "Гибкие даты",
     start: "Дата начала", end: "Дата окончания", period: "Примерный месяц", duration: "Продолжительность поездки", days: "дней", travelers: "Количество путешественников", budget: "Бюджет на человека",
-    message: "Расскажите, чего вы ждёте от путешествия", placeholder: "Расскажите всё, что считаете важным…", send: "Отправить заявку", sending: "Отправляем…",
+    message: "Расскажите, чего вы ждёте от путешествия", placeholder: "Расскажите всё, что считаете важным…", send: "Отправить заявку Эмилю", sending: "Отправляем…", contactHint: "Достаточно имени и email. Подробности поездки обсудим вместе.",
     privacy: "Отправляя форму, вы принимаете", policy: "Политику конфиденциальности",
     errors: { name: "Укажите имя и фамилию.", email: "Проверьте адрес электронной почты.", dates: "Проверьте даты путешествия.", duration: "Укажите от 1 до 365 дней или оставьте поле пустым.", travelers: "Укажите число от 1 до 100.", budget: "Введите положительную сумму с точностью до двух знаков.", preferences: "Используйте не более 3 000 символов.", challenge: "Пожалуйста, пройдите проверку ещё раз.", rate: "Слишком много попыток. Повторите через 15 минут.", unavailable: "Не удалось подтвердить отправку. Попробуйте ещё раз.", conflict: "Эта отправка уже использована. Попробуйте ещё раз." },
   },
@@ -86,6 +86,10 @@ export default function TripRequestForm({ locale, context = "" }: { locale: "en"
       <fieldset disabled={sending} className="trip-fields">
         <label className="trip-field">{text.name}<input autoComplete="name" maxLength={120} required value={form.name} onChange={(event) => update("name", event.target.value)} aria-invalid={Boolean(fieldError("name"))} aria-describedby={describedBy("name")} />{error("name")}</label>
         <label className="trip-field">{text.email}<input type="email" autoComplete="email" maxLength={254} required value={form.email} onChange={(event) => update("email", event.target.value)} aria-invalid={Boolean(fieldError("email"))} aria-describedby={describedBy("email")} />{error("email")}</label>
+        <p className="trip-contact-hint">{text.contactHint}</p>
+        <div className="trip-verification"><p className="trip-privacy">{text.privacy} <a href={`/${locale}/privacy`} target="_blank" rel="noopener">{text.policy}</a>.</p><Turnstile locale={locale} reset={reset} onToken={setToken} /></div>
+        {generalErrors.length > 0 && <ul id="trip-errors" className="trip-errors" role="alert">{generalErrors.map((code) => <li key={code}>{code === "contact" ? text.invalidWhatsApp : text.errors[code as keyof typeof text.errors] ?? text.errors.unavailable}</li>)}</ul>}
+        <button className="trip-submit" type="submit" disabled={sending}>{sending ? text.sending : text.send}</button>
         <label className="trip-field">{text.whatsapp}<input type="tel" autoComplete="tel" maxLength={30} value={form.phone} onChange={(event) => update("phone", event.target.value)} /></label>
         <fieldset className="trip-date-modes" aria-describedby={describedBy("dates")}>
           <legend>{text.dates}</legend><div className="trip-date-options">{(["exact", "approximate", "flexible"] as const).map((mode) => <label key={mode}><input type="radio" name="dateMode" checked={form.dateMode === mode} onChange={() => clearDates(mode)} /><span>{text[mode]}</span></label>)}</div>
@@ -97,9 +101,7 @@ export default function TripRequestForm({ locale, context = "" }: { locale: "en"
         <label className="trip-field">{text.travelers}<input type="number" min="1" max="100" inputMode="numeric" value={form.travelers} onChange={(event) => update("travelers", event.target.value)} aria-invalid={Boolean(fieldError("travelers"))} aria-describedby={describedBy("travelers")} />{error("travelers")}</label>
         <label className="trip-field">{text.budget}<input type="number" min="0.01" step="0.01" inputMode="decimal" value={form.budget} onChange={(event) => update("budget", event.target.value)} aria-invalid={Boolean(fieldError("budget"))} aria-describedby={describedBy("budget")} />{error("budget")}</label>
         <label className="trip-field">{text.message}<textarea rows={5} maxLength={3000} placeholder={text.placeholder} value={form.preferences} onChange={(event) => update("preferences", event.target.value)} aria-invalid={Boolean(fieldError("preferences"))} aria-describedby={describedBy("preferences")} />{error("preferences")}</label>
-        {generalErrors.length > 0 && <ul id="trip-errors" className="trip-errors" role="alert">{generalErrors.map((code) => <li key={code}>{code === "contact" ? text.invalidWhatsApp : text.errors[code as keyof typeof text.errors] ?? text.errors.unavailable}</li>)}</ul>}
-        <div className="trip-verification"><p className="trip-privacy">{text.privacy} <a href={`/${locale}/privacy`} target="_blank" rel="noopener">{text.policy}</a>.</p><Turnstile locale={locale} reset={reset} onToken={setToken} /></div>
-        <button className="trip-submit" type="submit" disabled={sending}>{sending ? text.sending : text.send}</button>
+        <button className="trip-submit trip-submit-secondary" type="submit" disabled={sending}>{sending ? text.sending : text.send}</button>
       </fieldset>
       {errors.length > 0 && <p className="trip-privacy">{locale === "ru" ? "Нужна помощь? Напишите нам: " : "Need help? Contact us: "}<a href="mailto:travel@kyrgyzstan360.com">travel@kyrgyzstan360.com</a> · <a href="https://wa.me/996557444225" target="_blank" rel="noopener noreferrer">WhatsApp</a>.</p>}
     </form>
