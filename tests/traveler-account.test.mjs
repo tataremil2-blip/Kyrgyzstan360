@@ -33,13 +33,14 @@ test("only a confirmed Auth email can claim requests, and account details are ow
 test("email-first form uses one protected sequential submission path", () => {
   assert.match(requestForm, /fetch\("\/api\/email-leads"/);
   assert.match(requestForm, /if \(reference\) return <TripRequestSuccess locale=\{locale\} \/>/);
-  assert.match(requestForm, /Send my request to Emil/);
-  assert.match(requestForm, /Отправить заявку Эмилю/);
-  assert.match(requestForm, /Your name and email are enough/);
-  assert.match(requestForm, /Достаточно имени и email/);
+  assert.match(requestForm, /What kind of trip do you have in mind\?/);
+  assert.match(requestForm, /Какое путешествие вы представляете\?/);
+  assert.match(requestForm, /WhatsApp or Telegram/);
+  assert.match(requestForm, /WhatsApp или Telegram/);
+  assert.match(requestForm, /travelDates/);
   assert.match(requestForm, /durationDays/);
   assert.match(requestForm, /trip-\$\{code\}-error/);
-  assert.equal((requestForm.match(/type="submit"/g) ?? []).length, 2);
+  assert.equal((requestForm.match(/type="submit"/g) ?? []).length, 1);
   assert.equal((requestForm.match(/fetch\("\/api\/email-leads"/g) ?? []).length, 1);
   assert.match(requestForm, /if \(pending\.current\) return/);
   assert.match(requestForm, /<Turnstile locale=\{locale\} reset=\{reset\} onToken=\{setToken\}/);

@@ -51,7 +51,8 @@ test("email-only accepts minimal data and sends only one operator email with Rep
   assert.equal(email.html,undefined);
   assert.match(email.text,/Trip duration \(days\): Not specified/);
   assert.match(email.text,/Travelers: Not specified/);
-  assert.match(email.text,/Budget per person \(USD\): Not specified/);
+  assert.match(email.text,/When they would like to travel: Not specified/);
+  assert.doesNotMatch(email.text,/Legacy budget per person/);
 });
 test("duration is optional, validated server-side, and included in the operator email",async()=>{
   const {post,calls}=load();
@@ -65,6 +66,16 @@ test("duration is optional, validated server-side, and included in the operator 
     assert.equal(response.status,400);
     assert.equal(rejectedCalls.fetch.length,0);
   }
+});
+test("free-text travel dates and a Telegram username are preserved in the operator email",async()=>{
+  const {post,calls}=load();
+  const dates="July or August — after the festival";
+  const accepted=await post(req(input({travelDates:dates,phone:"@mountain_guest",preferences:"A quiet mountain road"})));
+  assert.equal(accepted.status,201);
+  const email=JSON.parse(calls.fetch[1].init.body);
+  assert.match(email.text,new RegExp("When they would like to travel: " + dates));
+  assert.match(email.text,/WhatsApp \/ Telegram: @mountain_guest/);
+  assert.match(email.text,/Travel wishes:\nA quiet mountain road/);
 });
 test("fail closed on unavailable rate limit, invalid config and non-Vercel execution",async()=>{
   for(const options of [{rate:{rateLimited:false,error:"not-found"}},{rateThrow:true},{env:{VERCEL:""}},{env:{NODE_ENV:"development"}},{env:{TRIP_REQUEST_RATE_LIMIT_SECRET:""}},{env:{RESEND_FROM_EMAIL:"other@example.com"}},{env:{APP_BASE_URL:"https://www.kyrgyzstan360.com"}},{env:{VERCEL_ENV:"production"}}]){
@@ -88,7 +99,7 @@ test("reject bad origin, invalid JSON, oversized body, invalid input and headers
    [input({adults:0}),{},400],[input({budget:-1}),{},400],
    [input({dateMode:"exact",startDate:"2027-02-30",endDate:"2027-03-04"}),{},400],
    [input({dateMode:"approximate",preferredPeriod:"2027-13"}),{},400],
-   [input({preferences:"x".repeat(3001)}),{},400],[input({token:""}),{},400],
+   [input({preferences:"x".repeat(3001)}),{},400],[input({travelDates:"x".repeat(181)}),{},400],[input({phone:"not a contact!"}),{},400],[input({token:""}),{},400],
    [input(),{"x-vercel-forwarded-for":"spoofed"},503]
  ]){
    const{post,calls}=load();assert.equal((await post(req(body,headers))).status,status);assert.equal(calls.fetch.length,0);
@@ -119,7 +130,7 @@ test("user content is plain text, never additional email headers or HTML",async(
  await post(req(input({preferences:"<script>bad()</script>\nBcc: attacker@example.com",budget:1250.50,adults:2})));
  const email=JSON.parse(calls.fetch[1].init.body);
  assert.equal(email.html,undefined);assert.equal(email.bcc,undefined);assert.equal(email.cc,undefined);
- assert.match(email.text,/Budget per person \(USD\): 1250.5/);
+ assert.match(email.text,/Legacy budget per person \(USD\): 1250.5/);
 });
 test("release proxy blocks APIs, all legacy server actions, account and CRM without importing auth",()=>{
  const exports={};const next={NextResponse:class extends Response{static next(){return new Response(null,{status:200});}static redirect(url,status){return new Response(null,{status,headers:{Location:String(url)}});}}};

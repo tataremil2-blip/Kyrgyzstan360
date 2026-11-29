@@ -85,18 +85,20 @@ export async function POST(request: Request) {
     // Resend guarantees idempotency for 24 hours; changing payload creates a new request.
     const fingerprint = digest("email-lead-v1:" + env.VERCEL_ENV + ":" + JSON.stringify(data));
     const reference = "WEB-" + fingerprint.slice(0, 16).toUpperCase();
-    const dates = data.dateMode === "exact" ? data.startDate + " – " + data.endDate :
-      data.dateMode === "approximate" ? data.preferredPeriod : data.dateMode === "flexible" ? "Flexible" : "Not specified";
+    const legacyDates = data.dateMode === "exact" ? data.startDate + " – " + data.endDate :
+      data.dateMode === "approximate" ? data.preferredPeriod : data.dateMode === "flexible" ? "Flexible" : "";
+    const dates = data.travelDates || legacyDates || "Not specified";
+    const legacyBudget = data.budget === null ? [] : ["Legacy budget per person (USD): " + data.budget];
     const email = {
       from: sender, to: [recipient], reply_to: data.email,
       subject: (env.VERCEL_ENV === "preview" ? "[PREVIEW TEST] " : "") + "Kyrgyzstan360 travel request " + reference,
       // Plain text only. User input cannot create HTML, headers or additional recipients.
       text: [
         "Kyrgyzstan360 — new travel enquiry", "Reference: " + reference,
-        "Name: " + data.name, "Email: " + data.email, "Phone / WhatsApp: " + (data.phone || "Not specified"),
-        "Travel dates: " + dates, "Trip duration (days): " + (data.durationDays ?? "Not specified"), "Travelers: " + (data.adults ?? "Not specified"),
-        "Budget per person (USD): " + (data.budget ?? "Not specified"), "Language: " + data.locale,
-        "", "Travel preferences / message:", data.preferences || "Not specified",
+        "Name: " + data.name, "Email: " + data.email, "WhatsApp / Telegram: " + (data.phone || "Not specified"),
+        "When they would like to travel: " + dates, "Trip duration (days): " + (data.durationDays ?? "Not specified"), "Travelers: " + (data.adults ?? "Not specified"),
+        ...legacyBudget, "Language: " + data.locale,
+        "", "Travel wishes:", data.preferences || "Not specified",
         "", "This enquiry was delivered by email. It is not stored in CRM.",
       ].join("\n"),
     };

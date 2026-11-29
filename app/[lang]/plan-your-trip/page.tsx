@@ -1,4 +1,3 @@
-import Image from "next/image";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { isLocale } from "@/lib/i18n";
@@ -8,6 +7,37 @@ import "./mobile-overrides.css";
 
 const origin = "https://www.kyrgyzstan360.com";
 const path = (lang: string) => `${origin}/${lang}/plan-your-trip`;
-const copy = { en: { photo: "Mountain road in Central Asia", title: "Plan your trip", description: "Tell us about the trip you have in mind. We’ll get in touch to discuss the details.", journey: "Real journeys", journeyText: "Follow the landscapes, roads and people that shape our journeys across Central Asia.", meet: "Meet the people behind Kyrgyzstan360", meetText: "Local knowledge, thoughtful planning and a real person at the other end of your request.", home: "Explore Kyrgyzstan360" }, ru: { photo: "Горная дорога в Центральной Азии", title: "Спланируем вашу поездку", description: "Расскажите, какую поездку вы хотите. Мы свяжемся с вами, чтобы обсудить детали", journey: "Настоящие путешествия", journeyText: "Посмотрите, какие места мы открываем вместе с путешественниками.", meet: "Познакомьтесь с людьми Kyrgyzstan360", meetText: "Команда Kyrgyzstan360 прочитает вашу заявку и поможет продумать маршрут.", home: "Открыть Kyrgyzstan360" } };
-export async function generateMetadata({ params }: PageProps<"/[lang]/plan-your-trip">): Promise<Metadata> { const { lang } = await params; if (!isLocale(lang)) notFound(); return { title: `${copy[lang].title} | Kyrgyzstan360`, description: copy[lang].description, alternates: { canonical: path(lang), languages: { en: path("en"), ru: path("ru"), "x-default": path("en") } } }; }
-export default async function PlanYourTrip({ params, searchParams }: PageProps<"/[lang]/plan-your-trip">) { const { lang } = await params; if (!isLocale(lang)) notFound(); const text = copy[lang]; const query = await searchParams; const context = typeof query.trip === "string" ? query.trip.slice(0, 1500) : ""; return <main className="trip-request"><header className="trip-request-hero"><a href={`/${lang}`} className="trip-request-brand">KYRGYZSTAN360</a><h1 id="trip-form-heading">{text.title}</h1><p>{text.description}</p></header><TripRequestForm locale={lang} context={context} /><section className="trip-trust"><article><p className="trip-kicker">{text.journey}</p><h2>{text.journeyText}</h2><div className="trip-media"><Image src="/individual-tour.jpg" fill sizes="(max-width: 700px) 100vw, 50vw" alt={text.photo} /></div></article><article><p className="trip-kicker">KYRGYZSTAN360</p><h2>{text.meet}</h2><p>{text.meetText}</p><a href={`/${lang}`}>{text.home} →</a></article></section></main>; }
+const copy = {
+  en: {
+    title: "Plan your trip", description: "Tell us what you’d love to see and experience. The Kyrgyzstan360 team will help plan a journey around your interests and available time.",
+    storiesTitle: "Explore our travel stories", storiesText: "Discover the places we’ve explored together with our travelers.", storiesLink: "Explore stories",
+    whyTitle: "Why travel with us", whyText: "Meet the local team that plans the route, selects guides and helps make the trip happen.", whyLink: "How we work",
+  },
+  ru: {
+    title: "Спланируем вашу поездку", description: "Расскажите, что вы хотели бы увидеть и попробовать. Команда Kyrgyzstan360 поможет подобрать маршрут под ваши интересы и время.",
+    storiesTitle: "Посмотреть истории наших путешествий", storiesText: "Узнайте, какие места мы открывали вместе с путешественниками.", storiesLink: "Смотреть истории",
+    whyTitle: "Почему путешествуют с нами", whyText: "Познакомьтесь с местной командой, которая планирует маршрут, подбирает гидов и организует поездку.", whyLink: "Как мы работаем",
+  },
+};
+
+export async function generateMetadata({ params }: PageProps<"/[lang]/plan-your-trip">): Promise<Metadata> {
+  const { lang } = await params;
+  if (!isLocale(lang)) notFound();
+  return { title: `${copy[lang].title} | Kyrgyzstan360`, description: copy[lang].description, alternates: { canonical: path(lang), languages: { en: path("en"), ru: path("ru"), "x-default": path("en") } };
+}
+
+export default async function PlanYourTrip({ params, searchParams }: PageProps<"/[lang]/plan-your-trip">) {
+  const { lang } = await params;
+  if (!isLocale(lang)) notFound();
+  const text = copy[lang];
+  const query = await searchParams;
+  const context = typeof query.trip === "string" ? query.trip.slice(0, 1500) : "";
+  return <main className="trip-request">
+    <header className="trip-request-hero"><a href={`/${lang}`} className="trip-request-brand">KYRGYZSTAN360</a><h1 id="trip-form-heading">{text.title}</h1><p>{text.description}</p></header>
+    <TripRequestForm locale={lang} context={context} />
+    <section className="trip-supporting-links" aria-label={lang === "ru" ? "Полезные ссылки" : "Helpful links"}>
+      <article><h2>{text.storiesTitle}</h2><p>{text.storiesText}</p><a href={`/${lang}/journeys`}>{text.storiesLink} <span>→</span></a></article>
+      <article><h2>{text.whyTitle}</h2><p>{text.whyText}</p><a href={`/${lang}/#why-travel-with-us`}>{text.whyLink} <span>→</span></a></article>
+    </section>
+  </main>;
+}
