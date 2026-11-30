@@ -19,6 +19,8 @@ type JourneyArticleCopy = {
   ctaParagraphs: string[];
   ctaLabel: string;
   ctaLinks?: Array<{ label: string; href: string; variant?: "secondary" }>;
+  galleryAfterIntro?: boolean;
+  pricingSummary?: string;
   media?: JourneyMedia;
 };
 
@@ -161,9 +163,11 @@ export const journeys: Journey[] = [
           "Tell us how many people will be traveling and what you'd love to experience. We'll create a personalized travel proposal for you.",
         ],
         ctaLabel: "Choose This Route",
+        galleryAfterIntro: true,
+        pricingSummary: "12 days / Approx. 3,000 km / Indicative price $3,500 USD per private trip.",
         ctaLinks: [
-          { label: "Choose This Route", href: "/plan-your-trip?trip=I%20would%20like%20the%2012-day%20Kyrgyzstan%20route%2C%20around%203%2C000%20km." },
-          { label: "Get a Custom Quote", href: "/plan-your-trip?trip=I%20would%20like%20a%20similar%20private%20journey%20through%20Kyrgyzstan.", variant: "secondary" },
+          { label: "Choose This Route", href: "/plan-your-trip?trip=I%20would%20like%20the%2012-day%20Kyrgyzstan%20route%2C%20around%203%2C000%20km.&duration=12&source=journey-12-days-kyrgyzstan" },
+          { label: "Get a Custom Quote", href: "/plan-your-trip?trip=I%20would%20like%20a%20similar%20private%20journey%20through%20Kyrgyzstan.&duration=12&source=journey-12-days-kyrgyzstan", variant: "secondary" },
         ],
       },
       ru: {
@@ -226,9 +230,11 @@ export const journeys: Journey[] = [
           "Расскажите нам, сколько человек планирует путешествовать и какие места вы хотите посетить. Мы подготовим для вас индивидуальное предложение.",
         ],
         ctaLabel: "Выбрать этот маршрут",
+        galleryAfterIntro: true,
+        pricingSummary: "12 дней / около 3000 км / ориентировочная стоимость $3,500 USD за индивидуальную поездку.",
         ctaLinks: [
-          { label: "Выбрать этот маршрут", href: "/plan-your-trip?trip=%D0%AF%20%D1%85%D0%BE%D1%87%D1%83%2012-%D0%B4%D0%BD%D0%B5%D0%B2%D0%BD%D1%8B%D0%B9%20%D0%BC%D0%B0%D1%80%D1%88%D1%80%D1%83%D1%82%20%D0%BF%D0%BE%20%D0%9A%D1%8B%D1%80%D0%B3%D1%8B%D0%B7%D1%81%D1%82%D0%B0%D0%BD%D1%83%20%D0%BE%D0%BA%D0%BE%D0%BB%D0%BE%203000%20%D0%BA%D0%BC." },
-          { label: "Рассчитать похожее путешествие", href: "/plan-your-trip?trip=%D0%A5%D0%BE%D1%87%D1%83%20%D0%BF%D0%BE%D1%85%D0%BE%D0%B6%D0%B5%D0%B5%20%D0%B8%D0%BD%D0%B4%D0%B8%D0%B2%D0%B8%D0%B4%D1%83%D0%B0%D0%BB%D1%8C%D0%BD%D0%BE%D0%B5%20%D0%BF%D1%83%D1%82%D0%B5%D1%88%D0%B5%D1%81%D1%82%D0%B2%D0%B8%D0%B5%20%D0%BF%D0%BE%20%D0%9A%D1%8B%D1%80%D0%B3%D0%B8%D0%B7%D1%81%D1%82%D0%B0%D0%BD%D1%83.", variant: "secondary" },
+          { label: "Выбрать этот маршрут", href: "/plan-your-trip?trip=%D0%AF%20%D1%85%D0%BE%D1%87%D1%83%2012-%D0%B4%D0%BD%D0%B5%D0%B2%D0%BD%D1%8B%D0%B9%20%D0%BC%D0%B0%D1%80%D1%88%D1%80%D1%83%D1%82%20%D0%BF%D0%BE%20%D0%9A%D1%8B%D1%80%D0%B3%D1%8B%D0%B7%D1%81%D1%82%D0%B0%D0%BD%D1%83%20%D0%BE%D0%BA%D0%BE%D0%BB%D0%BE%203000%20%D0%BA%D0%BC.&duration=12&source=journey-12-days-kyrgyzstan" },
+          { label: "Рассчитать похожее путешествие", href: "/plan-your-trip?trip=%D0%A5%D0%BE%D1%87%D1%83%20%D0%BF%D0%BE%D1%85%D0%BE%D0%B6%D0%B5%D0%B5%20%D0%B8%D0%BD%D0%B4%D0%B8%D0%B2%D0%B8%D0%B4%D1%83%D0%B0%D0%BB%D1%8C%D0%BD%D0%BE%D0%B5%20%D0%BF%D1%83%D1%82%D0%B5%D1%88%D0%B5%D1%81%D1%82%D0%B2%D0%B8%D0%B5%20%D0%BF%D0%BE%20%D0%9A%D1%8B%D1%80%D0%B3%D0%B8%D0%B7%D1%81%D1%82%D0%B0%D0%BD%D1%83.&duration=12&source=journey-12-days-kyrgyzstan", variant: "secondary" },
         ],
       },
     },

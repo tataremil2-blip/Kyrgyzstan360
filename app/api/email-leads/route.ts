@@ -97,6 +97,7 @@ export async function POST(request: Request) {
         "Kyrgyzstan360 — new travel enquiry", "Reference: " + reference,
         "Name: " + data.name, "Email: " + data.email, "WhatsApp / Telegram: " + (data.phone || "Not specified"),
         "When they would like to travel: " + dates, "Trip duration (days): " + (data.durationDays ?? "Not specified"), "Travelers: " + (data.adults ?? "Not specified"),
+        ...(data.source ? ["Story source: " + data.source] : []),
         ...legacyBudget, "Language: " + data.locale,
         "", "Travel wishes:", data.preferences || "Not specified",
         "", "This enquiry was delivered by email. It is not stored in CRM.",

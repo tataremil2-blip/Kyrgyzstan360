@@ -32,9 +32,9 @@ function isContact(value: string) {
   return /^\+?[\d ().-]{7,40}$/.test(value) || /^@?[a-zA-Z][a-zA-Z0-9_]{4,31}$/.test(value);
 }
 
-export default function TripRequestForm({ locale, context = "" }: { locale: "en" | "ru"; context?: string }) {
+export default function TripRequestForm({ locale, context = "", initialDuration = "", source = "" }: { locale: "en" | "ru"; context?: string; initialDuration?: string; source?: string }) {
   const text = copy[locale];
-  const [form, setForm] = useState({ ...initial, preferences: context });
+  const [form, setForm] = useState({ ...initial, preferences: context, durationDays: initialDuration });
   const [errors, setErrors] = useState<string[]>([]);
   const [reference, setReference] = useState("");
   const [token, setToken] = useState("");
@@ -74,7 +74,7 @@ export default function TripRequestForm({ locale, context = "" }: { locale: "en"
         adults: form.travelers === "" ? null : Number(form.travelers), preferences: form.preferences,
         // Legacy date and budget fields remain explicit empty/null values for API compatibility.
         dateMode: "", startDate: "", endDate: "", preferredPeriod: "", budget: null, locale,
-        utm: Object.fromEntries(utmKeys.map((key) => [key, params.get(key)])),
+        source, utm: Object.fromEntries(utmKeys.map((key) => [key, params.get(key)])),
       };
       const payload = JSON.stringify(lead);
       if (submission.current?.payload !== payload) submission.current = { payload, key: crypto.randomUUID() };

@@ -47,6 +47,17 @@ export default async function JourneyDetail({ params }: { params: Promise<{ lang
     const labels = lang === "ru"
       ? { home: "Главная", journeys: "Истории путешествий", gallery: article.galleryHeading, plan: "Спланировать поездку" }
       : { home: "Home", journeys: "Travel stories", gallery: article.galleryHeading, plan: "Plan your trip" };
+    const introSections = article.galleryAfterIntro ? article.sections.slice(0, 1) : article.sections;
+    const narrativeSections = article.galleryAfterIntro ? article.sections.slice(1) : [];
+    const gallery = journey.articleImages && <section className="journey-article-gallery" aria-labelledby="journey-gallery-heading">
+      <div className="journey-article-shell"><h2 id="journey-gallery-heading">{labels.gallery}</h2><div className="journey-article-gallery-grid">
+        {journey.articleImages.map((image) => <figure key={image.src}><Image src={image.src} alt={image.alt[lang]} width={1280} height={900} sizes="(max-width: 700px) calc(100vw - 34px), (max-width: 1100px) 50vw, 380px" /></figure>)}
+      </div></div>
+    </section>;
+    const sections = (items: typeof article.sections) => items.map((section) => <section key={section.heading}>
+      <h2>{section.heading}</h2>
+      {section.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+    </section>);
     return <main className="journey-detail journey-detail--article">
       <header className="k360-header journey-article-site-header">
         <Link className="k360-brand" href="/">KYRGYZSTAN360</Link>
@@ -66,18 +77,13 @@ export default async function JourneyDetail({ params }: { params: Promise<{ lang
         </div>
       </div>
       <article className="journey-article-content">
-        {article.sections.map((section) => <section key={section.heading}>
-          <h2>{section.heading}</h2>
-          {section.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-        </section>)}
+        {sections(introSections)}
       </article>
-      {journey.articleImages && <section className="journey-article-gallery" aria-labelledby="journey-gallery-heading">
-        <div className="journey-article-shell"><h2 id="journey-gallery-heading">{labels.gallery}</h2><div className="journey-article-gallery-grid">
-          {journey.articleImages.map((image) => <figure key={image.src}><Image src={image.src} alt={image.alt[lang]} width={1280} height={900} sizes="(max-width: 700px) calc(100vw - 34px), (max-width: 1100px) 50vw, 380px" /></figure>)}
-        </div></div>
-      </section>}
+      {article.galleryAfterIntro && gallery}
+      {narrativeSections.length > 0 && <article className="journey-article-content journey-article-content--narrative">{sections(narrativeSections)}</article>}
+      {!article.galleryAfterIntro && gallery}
       <JourneyMedia media={article.media} lang={lang} />
-      <section className="journey-article-cta"><div className="journey-article-shell"><h2>{article.ctaHeading}</h2>{article.ctaParagraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}<div className="journey-article-cta-actions">{(article.ctaLinks ?? [{ label: article.ctaLabel, href: "/plan-your-trip" }]).map((cta) => <Link key={cta.label} className={`journey-article-cta-button${cta.variant === "secondary" ? " journey-article-cta-button--secondary" : ""}`} href={cta.href}>{cta.label}</Link>)}</div></div></section>
+      <section className="journey-article-cta"><div className="journey-article-shell"><h2>{article.ctaHeading}</h2>{article.pricingSummary && <p className="journey-article-pricing">{article.pricingSummary}</p>}{article.ctaParagraphs.slice(article.pricingSummary ? 1 : 0).map((paragraph) => <p key={paragraph}>{paragraph}</p>)}<div className="journey-article-cta-actions">{(article.ctaLinks ?? [{ label: article.ctaLabel, href: "/plan-your-trip" }]).map((cta) => <Link key={cta.label} className={`journey-article-cta-button${cta.variant === "secondary" ? " journey-article-cta-button--secondary" : ""}`} href={cta.href}>{cta.label}</Link>)}</div></div></section>
     </main>;
   }
 

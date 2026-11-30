@@ -32,9 +32,11 @@ export default async function PlanYourTrip({ params, searchParams }: PageProps<"
   const text = copy[lang];
   const query = await searchParams;
   const context = typeof query.trip === "string" ? query.trip.slice(0, 1500) : "";
+  const initialDuration = query.duration === "12" && query.source === "journey-12-days-kyrgyzstan" ? "12" : "";
+  const source = query.source === "journey-12-days-kyrgyzstan" ? query.source : "";
   return <main className="trip-request">
     <header className="trip-request-hero"><a href={`/${lang}`} className="trip-request-brand">KYRGYZSTAN360</a><h1 id="trip-form-heading">{text.title}</h1><p>{text.description}</p></header>
-    <TripRequestForm locale={lang} context={context} />
+    <TripRequestForm locale={lang} context={context} initialDuration={initialDuration} source={source} />
     <section className="trip-supporting-links" aria-label={lang === "ru" ? "Полезные ссылки" : "Helpful links"}>
       <article><h2>{text.storiesTitle}</h2><p>{text.storiesText}</p><a href={`/${lang}/journeys`}>{text.storiesLink} <span>→</span></a></article>
       <article><h2>{text.whyTitle}</h2><p>{text.whyText}</p><a href={`/${lang}/#why-travel-with-us`}>{text.whyLink} <span>→</span></a></article>
