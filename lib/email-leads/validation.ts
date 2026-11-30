@@ -2,7 +2,7 @@ export type Lead = {
   name: string; email: string; phone: string; travelDates: string; dateMode: "" | "exact" | "approximate" | "flexible";
   startDate: string; endDate: string; preferredPeriod: string; durationDays: number | null; adults: number | null;
   budget: number | null; preferences: string; locale: "en" | "ru";
-  source: "" | "journey-12-days-kyrgyzstan";
+  source: "" | "journey-12-days-kyrgyzstan" | "journey-25-days-central-asia" | "journey-colors-and-traditions";
 };
 const controls = /[\u0000-\u001f\u007f]/;
 export function validEmail(value: string) {
@@ -53,7 +53,7 @@ export function validateLead(input: Record<string, unknown>) {
   const adults = optionalNumber("adults", "travelers", 100, true);
   const budget = optionalNumber("budget", "budget", 99999999.99);
   const preferences = read("preferences", 3000, "preferences", true);
-  const source = input.source === "journey-12-days-kyrgyzstan" ? input.source : "";
+  const source = input.source === "journey-12-days-kyrgyzstan" || input.source === "journey-25-days-central-asia" || input.source === "journey-colors-and-traditions" ? input.source : "";
   const data: Lead = { name, email, phone, travelDates, dateMode: mode as Lead["dateMode"], startDate, endDate, preferredPeriod, durationDays,
     adults, budget, preferences, locale: input.locale === "ru" ? "ru" : "en", source };
   return { data, errors: [...errors] };

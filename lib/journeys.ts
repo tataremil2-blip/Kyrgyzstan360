@@ -144,6 +144,10 @@ const centralAsiaExpeditionImages: JourneyArticleImage[] = [
   { src: "/journeys/25-days/central-asia-eagle-hunter.jpg", alt: { en: "Local eagle hunter with a golden eagle", ru: "Местный беркутчи с беркутом" } },
 ];
 
+// This stays deliberately empty until the owner supplies approved cultural-experience photographs.
+// The shared album appears automatically as soon as images are added here.
+const colorsAndTraditionsImages: JourneyArticleImage[] = [];
+
 export const journeys: Journey[] = [
   {
     slug: "25-days-central-asia",
@@ -669,7 +673,187 @@ export const journeys: Journey[] = [
       },
     },
   },
-  { slug: "colors-and-traditions", title: "COLORS & TRADITIONS OF KYRGYZSTAN", season: "summer", coverImage: "/guide-book-hiker-map.png", galleryImages: ["/guide-book-hiker-map.png", "/hero-kyrgyzstan.jpg"], countries: ["Kyrgyzstan"], featured: true },
+  {
+    slug: "colors-and-traditions",
+    title: "COLORS & TRADITIONS OF KYRGYZSTAN",
+    season: "summer",
+    coverImage: "",
+    galleryImages: colorsAndTraditionsImages.map((image) => image.src),
+    countries: ["Kyrgyzstan"],
+    featured: true,
+    article: {
+      en: {
+        title: "Colors & Traditions of Kyrgyzstan",
+        subtitle: "Stay in a traditional Kyrgyz yurt, ride horses through spectacular mountain landscapes, and experience the living heritage of Central Asia's nomadic culture.",
+        cardTitle: "Colors & Traditions of Kyrgyzstan",
+        cardSubtitle: "Nomadic life, yurt stays, horse riding and cultural experiences",
+        heroAlt: "",
+        sections: [
+          {
+            heading: "Discover the Soul of Kyrgyzstan",
+            paragraphs: [
+              "Kyrgyzstan is much more than breathtaking mountains, crystal-clear lakes, and beautiful natural landscapes.",
+              "It is a country shaped by centuries of traditions, hospitality, and a deep connection between people, animals, and the land.",
+              "For generations, nomadic and semi-nomadic communities moved between seasonal pastures, lived in yurts, raised horses, and passed their knowledge and customs from one generation to the next.",
+              "Today, this remarkable heritage remains an important part of Kyrgyz identity.",
+              "At Kyrgyzstan360, we believe the best way to discover a culture is to experience it firsthand.",
+              "We can help you create a journey where you don't simply observe local traditions — you become part of the experience.",
+            ],
+          },
+          {
+            heading: "Sleep Under the Stars in a Traditional Yurt",
+            paragraphs: [
+              "Imagine waking up surrounded by green mountains, stepping outside your yurt, and watching the morning sunlight spread across endless alpine pastures.",
+              "The yurt is a traditional portable home and one of the most recognizable symbols of Kyrgyz nomadic culture.",
+              "We can arrange stays in authentic yurt camps, where you'll have the opportunity to experience local hospitality, traditional food, and the peaceful rhythm of life in the mountains.",
+              "Interested in learning how a yurt is built?",
+              "We can also arrange an introduction to the traditional yurt-assembly process, from its wooden framework to its felt covering, when local hosts and seasonal conditions allow.",
+            ],
+          },
+          {
+            heading: "Explore the Mountains on Horseback",
+            paragraphs: [
+              "Horses have played an essential role in Kyrgyz history and everyday life.",
+              "For generations, they were much more than transportation — they were companions in the mountains and a vital part of nomadic culture.",
+              "We can organize guided horseback journeys through scenic valleys, alpine meadows, and breathtaking mountain landscapes.",
+              "Whether you're a first-time rider or an experienced horse enthusiast, we can help select a suitable route and riding experience.",
+            ],
+          },
+          {
+            heading: "Try Traditional Archery and Nomadic Games",
+            paragraphs: [
+              "Have you ever wondered what skills were important in the lives of Central Asian nomads?",
+              "Discover traditional archery, cultural games, and demonstrations inspired by the region's rich nomadic heritage.",
+              "With experienced instructors, you can try archery and learn about its historical significance.",
+              "Depending on availability, we can also arrange traditional horseback performances and demonstrations of national games.",
+            ],
+          },
+          {
+            heading: "Traditional Clothing, Crafts, and Kyrgyz Heritage",
+            paragraphs: [
+              "Colorful traditional costumes, embroidered garments, felt carpets, and intricate ornaments are all part of Kyrgyzstan's remarkable cultural identity.",
+              "Discover traditional clothing, learn about the meanings behind local patterns, and try on national costumes for memorable photographs when arranged with local hosts.",
+              "We can also introduce you to local artisans who continue to preserve traditional crafts and techniques.",
+            ],
+          },
+          {
+            heading: "Taste the Flavors of Kyrgyzstan",
+            paragraphs: [
+              "No cultural journey is complete without discovering local cuisine.",
+              "Freshly prepared boorsok, traditional beshbarmak, homemade dishes, tea, and kumis are just some of the flavors associated with Kyrgyz hospitality.",
+              "We can arrange traditional meals in yurts, introductions to local cooking traditions, and opportunities to meet the people who keep these customs alive.",
+            ],
+          },
+          {
+            heading: "Your Own Nomadic Cultural Experience",
+            paragraphs: [
+              "Every journey can be different.",
+              "You might want to spend a night in a mountain yurt camp, enjoy a peaceful horseback ride, or join a cultural program that brings together local cuisine, traditional games, crafts, and everyday nomadic heritage.",
+              "Some travelers prefer a short cultural experience. Others want several days of authentic mountain life.",
+              "We'll help design a personalized itinerary based on your interests, travel dates, and group size.",
+              "Discover Kyrgyzstan through its people, stories, and living traditions.",
+            ],
+          },
+        ],
+        galleryHeading: "Photos from cultural experiences",
+        photoAlbum: { heading: "Photos from cultural experiences", images: colorsAndTraditionsImages },
+        ctaHeading: "Create Your Own Cultural Adventure",
+        ctaParagraphs: [
+          "Tell us what you'd love to experience, when you're planning to visit, and how many people will be traveling.",
+          "We'll help arrange suitable activities, accommodation, transportation, and a personalized itinerary.",
+        ],
+        ctaLabel: "Plan Your Cultural Experience",
+        pricingSummary: "On request",
+        ctaLinks: [
+          { label: "Plan Your Cultural Experience", href: "/plan-your-trip?trip=I%20would%20like%20a%20custom%20Kyrgyz%20cultural%20experience%20with%20yurt%20stays%2C%20horseback%20riding%20and%20living%20traditions.&source=journey-colors-and-traditions" },
+        ],
+      },
+      ru: {
+        title: "Краски и традиции Кыргызстана",
+        subtitle: "Поживите в настоящей кыргызской юрте, отправьтесь на конную прогулку среди гор и откройте для себя культуру кочевников, которая живёт на этой земле уже многие столетия.",
+        cardTitle: "Краски и традиции Кыргызстана",
+        cardSubtitle: "Кочевая жизнь, юрты, конные прогулки и культурные впечатления",
+        heroAlt: "",
+        sections: [
+          {
+            heading: "Откройте для себя душу Кыргызстана",
+            paragraphs: [
+              "Кыргызстан — это не только высокие горы, кристально чистые озёра и невероятная природа.",
+              "Это страна с богатой историей, самобытными традициями и культурой, которая формировалась на протяжении многих поколений.",
+              "На протяжении веков кочевой образ жизни был неотъемлемой частью кыргызской культуры. Люди перемещались со своими стадами между сезонными пастбищами, жили в юртах, разводили лошадей и бережно передавали традиции из поколения в поколение.",
+              "И сегодня в Кыргызстане можно познакомиться с этим удивительным наследием не только в музеях, но и в настоящей жизни.",
+              "Мы в Kyrgyzstan360 поможем организовать путешествие, в котором вы сможете не просто увидеть кыргызскую культуру, а стать её частью.",
+            ],
+          },
+          {
+            heading: "Ночь в настоящей кыргызской юрте",
+            paragraphs: [
+              "Представьте: вы просыпаетесь среди зелёных гор, выходите из юрты, вдыхаете свежий горный воздух и наблюдаете, как солнце освещает бескрайние пастбища.",
+              "Юрта — традиционный переносной дом кочевников, ставший одним из символов кыргызской культуры.",
+              "Во время путешествия мы можем организовать проживание в юрточных лагерях, где вы познакомитесь с традиционным бытом, национальной кухней и гостеприимством местных жителей.",
+              "А если вам интересно узнать, как устроена юрта, мы можем организовать знакомство с процессом её установки — от деревянного каркаса до войлочного покрытия.",
+              "Это возможность прикоснуться к традициям, которые сохраняются и сегодня.",
+            ],
+          },
+          {
+            heading: "Верхом через горы и долины",
+            paragraphs: [
+              "Лошадь занимает особое место в истории Кыргызстана.",
+              "Для кочевников она была не просто средством передвижения, а настоящим спутником жизни.",
+              "Мы можем организовать конные прогулки по живописным горным долинам, высокогорным пастбищам и красивым ущельям.",
+              "Неважно, впервые ли вы садитесь в седло или уже уверенно держитесь верхом — маршрут можно подобрать под ваш опыт и пожелания.",
+            ],
+          },
+          {
+            heading: "Стрельба из лука и традиционные игры",
+            paragraphs: [
+              "Хотите попробовать себя в занятиях, связанных с историей кочевников?",
+              "Мы можем организовать знакомство с традиционной стрельбой из лука, национальными играми и культурными представлениями.",
+              "Под руководством опытных инструкторов вы сможете попробовать стрельбу из лука и больше узнать о навыках, которые имели значение в жизни степных народов.",
+              "А при желании мы включим в программу конные выступления и демонстрации национальных игр.",
+            ],
+          },
+          {
+            heading: "Национальные костюмы и кыргызский колорит",
+            paragraphs: [
+              "Красочные национальные наряды, традиционные головные уборы, вышивка, войлочные изделия и орнаменты — всё это часть богатого культурного наследия Кыргызстана.",
+              "Вы сможете познакомиться с национальной одеждой, узнать значение традиционных узоров и, при соответствующей организации, примерить костюмы для памятных фотографий.",
+              "Мы также можем познакомить вас с местными мастерами, которые сохраняют традиционные ремёсла.",
+            ],
+          },
+          {
+            heading: "Вкус настоящего Кыргызстана",
+            paragraphs: [
+              "Знакомство с культурой невозможно представить без национальной кухни.",
+              "Ароматные боорсоки, бешбармак, традиционный чай, кумыс и блюда, приготовленные по семейным рецептам, помогают лучше понять местные традиции.",
+              "По желанию мы можем организовать традиционный обед или ужин в юрте, знакомство с приготовлением национальных блюд и тёплую встречу с местными жителями.",
+            ],
+          },
+          {
+            heading: "Ваше собственное путешествие в культуру Кыргызстана",
+            paragraphs: [
+              "Каждое путешествие мы разрабатываем индивидуально.",
+              "Кому-то хочется провести одну ночь в юрте и покататься на лошадях. Другие мечтают о нескольких днях среди гор, знакомстве с местными семьями, национальных играх и настоящем погружении в кочевой образ жизни.",
+              "Мы поможем составить программу, в которой будут именно те впечатления, которые интересны вам.",
+              "Откройте Кыргызстан не только глазами путешественника, но и через его людей, историю и живые традиции.",
+            ],
+          },
+        ],
+        galleryHeading: "Фотографии культурных путешествий",
+        photoAlbum: { heading: "Фотографии культурных путешествий", images: colorsAndTraditionsImages },
+        ctaHeading: "Создайте своё культурное приключение",
+        ctaParagraphs: [
+          "Расскажите нам, какие традиции Кыргызстана вы хотели бы узнать, сколько человек будет путешествовать и когда вы планируете приехать.",
+          "Мы подберём маршрут, активности, проживание и подготовим индивидуальное предложение.",
+        ],
+        ctaLabel: "Создать культурное путешествие",
+        pricingSummary: "По запросу",
+        ctaLinks: [
+          { label: "Создать культурное путешествие", href: "/plan-your-trip?trip=%D0%AF%20%D1%85%D0%BE%D1%87%D1%83%20%D0%B8%D0%BD%D0%B4%D0%B8%D0%B2%D0%B8%D0%B4%D1%83%D0%B0%D0%BB%D1%8C%D0%BD%D0%BE%D0%B5%20%D0%BA%D1%83%D0%BB%D1%8C%D1%82%D1%83%D1%80%D0%BD%D0%BE%D0%B5%20%D0%BF%D1%83%D1%82%D0%B5%D1%88%D0%B5%D1%81%D1%82%D0%B2%D0%B8%D0%B5%20%D0%BF%D0%BE%20%D0%9A%D1%8B%D1%80%D0%B3%D0%B8%D0%B7%D1%81%D1%82%D0%B0%D0%BD%D1%83%20%D1%81%20%D1%8E%D1%80%D1%82%D0%B0%D0%BC%D0%B8%2C%20%D0%BB%D0%BE%D1%88%D0%B0%D0%B4%D1%8C%D0%BC%D0%B8%20%D0%B8%20%D0%B6%D0%B8%D0%B2%D1%8B%D0%BC%D0%B8%20%D1%82%D1%80%D0%B0%D0%B4%D0%B8%D1%86%D0%B8%D1%8F%D0%BC%D0%B8.&source=journey-colors-and-traditions" },
+        ],
+      },
+    },
+  },
   { slug: "private-adventure-with-friends", title: "A PRIVATE ADVENTURE WITH FRIENDS", season: "summer", coverImage: "/group-tour.jpg", galleryImages: ["/group-tour.jpg", "/hero-kyrgyzstan.jpg"], countries: ["Kyrgyzstan"], featured: true },
   { slug: "4x4-adventure-with-friends", title: "4×4 ADVENTURE WITH FRIENDS", season: "summer", coverImage: "/rent-service-camp.jpg", galleryImages: ["/rent-service-camp.jpg", "/individual-tour.jpg"], countries: ["Kyrgyzstan"], featured: true },
   { slug: "summer-festival-adventure", title: "SUMMER FESTIVAL ADVENTURE", season: "summer", coverImage: "/winter-promo-freeride.png", galleryImages: ["/winter-promo-freeride.png", "/hero-kyrgyzstan.jpg"], countries: ["Kyrgyzstan"] },

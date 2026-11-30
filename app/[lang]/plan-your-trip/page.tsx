@@ -32,9 +32,9 @@ export default async function PlanYourTrip({ params, searchParams }: PageProps<"
   const text = copy[lang];
   const query = await searchParams;
   const context = typeof query.trip === "string" ? query.trip.slice(0, 1500) : "";
-  const journeySources = { "journey-12-days-kyrgyzstan": "12", "journey-25-days-central-asia": "25" } as const;
+  const journeySources = { "journey-12-days-kyrgyzstan": "12", "journey-25-days-central-asia": "25", "journey-colors-and-traditions": "" } as const;
   const source = typeof query.source === "string" && query.source in journeySources ? query.source as keyof typeof journeySources : "";
-  const initialDuration = source && query.duration === journeySources[source] ? journeySources[source] : "";
+  const initialDuration = source && journeySources[source] && query.duration === journeySources[source] ? journeySources[source] : "";
   return <main className="trip-request">
     <header className="trip-request-hero"><a href={`/${lang}`} className="trip-request-brand">KYRGYZSTAN360</a><h1 id="trip-form-heading">{text.title}</h1><p>{text.description}</p></header>
     <TripRequestForm locale={lang} context={context} initialDuration={initialDuration} source={source} />

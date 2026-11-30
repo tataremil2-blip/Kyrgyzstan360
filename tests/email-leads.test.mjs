@@ -67,6 +67,12 @@ test("duration is optional, validated server-side, and included in the operator 
     assert.equal(rejectedCalls.fetch.length,0);
   }
 });
+test("approved story sources are retained and unknown sources are discarded",()=>{
+  for (const source of ["journey-12-days-kyrgyzstan", "journey-25-days-central-asia", "journey-colors-and-traditions"]) {
+    assert.equal(validation.validateLead(input({source})).data.source, source);
+  }
+  assert.equal(validation.validateLead(input({source:"untrusted-source"})).data.source, "");
+});
 test("free-text travel dates and a Telegram username are preserved in the operator email",async()=>{
   const {post,calls}=load();
   const dates="July or August — after the festival";
