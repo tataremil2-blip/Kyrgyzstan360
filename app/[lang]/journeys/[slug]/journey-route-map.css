@@ -1,0 +1,51 @@
+.journey-article-route-map {
+  margin-top: 34px;
+  padding: 32px 0;
+  border-top: 1px solid var(--k360-line);
+  border-bottom: 1px solid var(--k360-line);
+}
+
+.journey-article-route-map h2 {
+  margin: 0;
+  color: var(--k360-forest);
+  font-family: var(--k360-font);
+  font-size: clamp(23px, 2.3vw, 30px);
+  font-weight: 750;
+  letter-spacing: -0.04em;
+  line-height: 1.14;
+}
+
+.journey-article-route-map figure {
+  max-width: 980px;
+  margin: 18px auto 0;
+}
+
+.journey-article-route-map img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--k360-line);
+  border-radius: var(--k360-radius);
+}
+
+.journey-article-route-map figcaption {
+  margin-top: 10px;
+  color: rgba(15, 46, 38, 0.72);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+@media (max-width: 700px) {
+  .journey-article-route-map {
+    margin-top: 28px;
+    padding: 26px 0;
+  }
+
+  .journey-article-route-map h2 {
+    font-size: 23px;
+  }
+
+  .journey-article-route-map figure {
+    margin-top: 15px;
+  }
+}

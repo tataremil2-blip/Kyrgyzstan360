@@ -22,6 +22,7 @@ type JourneyArticleCopy = {
   galleryAfterIntro?: boolean;
   pricingSummary?: string;
   media?: JourneyMedia;
+  routeMap?: JourneyRouteMap;
 };
 
 export type JourneyReel = {
@@ -37,6 +38,13 @@ export type JourneyDocumentary = {
 export type JourneyMedia = {
   reels?: JourneyReel[];
   documentary?: JourneyDocumentary;
+};
+
+export type JourneyRouteMap = {
+  src: string;
+  alt: Record<Locale, string>;
+  heading: Record<Locale, string>;
+  caption: Record<Locale, string>;
 };
 
 export type JourneyArticleImage = {
@@ -165,6 +173,18 @@ export const journeys: Journey[] = [
         ctaLabel: "Choose This Route",
         galleryAfterIntro: true,
         pricingSummary: "12 days / Approx. 3,000 km / Indicative price $3,500 USD per private trip.",
+        routeMap: {
+          src: "/journeys/12-days/expedition-route-map.png",
+          alt: {
+            en: "Map overview of the 12-day Kyrgyzstan expedition route",
+            ru: "Карта маршрута 12-дневной экспедиции по Кыргызстану",
+          },
+          heading: { en: "Route overview", ru: "Карта маршрута" },
+          caption: {
+            en: "A visual overview of the expedition route across Kyrgyzstan.",
+            ru: "Визуальная схема маршрута экспедиции по Кыргызстану.",
+          },
+        },
         ctaLinks: [
           { label: "Choose This Route", href: "/plan-your-trip?trip=I%20would%20like%20the%2012-day%20Kyrgyzstan%20route%2C%20around%203%2C000%20km.&duration=12&source=journey-12-days-kyrgyzstan" },
           { label: "Get a Custom Quote", href: "/plan-your-trip?trip=I%20would%20like%20a%20similar%20private%20journey%20through%20Kyrgyzstan.&duration=12&source=journey-12-days-kyrgyzstan", variant: "secondary" },
@@ -232,6 +252,18 @@ export const journeys: Journey[] = [
         ctaLabel: "Выбрать этот маршрут",
         galleryAfterIntro: true,
         pricingSummary: "12 дней / около 3000 км / ориентировочная стоимость $3,500 USD за индивидуальную поездку.",
+        routeMap: {
+          src: "/journeys/12-days/expedition-route-map.png",
+          alt: {
+            en: "Map overview of the 12-day Kyrgyzstan expedition route",
+            ru: "Карта маршрута 12-дневной экспедиции по Кыргызстану",
+          },
+          heading: { en: "Route overview", ru: "Карта маршрута" },
+          caption: {
+            en: "A visual overview of the expedition route across Kyrgyzstan.",
+            ru: "Визуальная схема маршрута экспедиции по Кыргызстану.",
+          },
+        },
         ctaLinks: [
           { label: "Выбрать этот маршрут", href: "/plan-your-trip?trip=%D0%AF%20%D1%85%D0%BE%D1%87%D1%83%2012-%D0%B4%D0%BD%D0%B5%D0%B2%D0%BD%D1%8B%D0%B9%20%D0%BC%D0%B0%D1%80%D1%88%D1%80%D1%83%D1%82%20%D0%BF%D0%BE%20%D0%9A%D1%8B%D1%80%D0%B3%D1%8B%D0%B7%D1%81%D1%82%D0%B0%D0%BD%D1%83%20%D0%BE%D0%BA%D0%BE%D0%BB%D0%BE%203000%20%D0%BA%D0%BC.&duration=12&source=journey-12-days-kyrgyzstan" },
           { label: "Рассчитать похожее путешествие", href: "/plan-your-trip?trip=%D0%A5%D0%BE%D1%87%D1%83%20%D0%BF%D0%BE%D1%85%D0%BE%D0%B6%D0%B5%D0%B5%20%D0%B8%D0%BD%D0%B4%D0%B8%D0%B2%D0%B8%D0%B4%D1%83%D0%B0%D0%BB%D1%8C%D0%BD%D0%BE%D0%B5%20%D0%BF%D1%83%D1%82%D0%B5%D1%88%D0%B5%D1%81%D1%82%D0%B2%D0%B8%D0%B5%20%D0%BF%D0%BE%20%D0%9A%D1%8B%D1%80%D0%B3%D0%B8%D0%B7%D1%81%D1%82%D0%B0%D0%BD%D1%83.&duration=12&source=journey-12-days-kyrgyzstan", variant: "secondary" },
