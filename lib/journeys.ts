@@ -7,6 +7,16 @@ type JourneyArticleSection = {
   paragraphs: string[];
 };
 
+type JourneyArticleFact = {
+  label: string;
+  value: string;
+};
+
+type JourneyItineraryGroup = {
+  country: string;
+  places: string;
+};
+
 type JourneyArticleCopy = {
   title: string;
   subtitle: string;
@@ -24,6 +34,13 @@ type JourneyArticleCopy = {
   media?: JourneyMedia;
   routeMap?: JourneyRouteMap;
   photoAlbum?: JourneyPhotoAlbum;
+  facts?: JourneyArticleFact[];
+  itinerary?: {
+    heading: string;
+    intro: string;
+    groups: JourneyItineraryGroup[];
+    note: string;
+  };
 };
 
 export type JourneyReel = {
@@ -107,7 +124,234 @@ const twelveDayExpeditionImages: JourneyArticleImage[] = [
 ];
 
 export const journeys: Journey[] = [
-  { slug: "25-days-central-asia", title: "25 DAYS ACROSS CENTRAL ASIA", season: "summer", coverImage: "/hero-kyrgyzstan.jpg", galleryImages: imageSet, duration: "25 days", countries: ["Kazakhstan", "Kyrgyzstan", "Uzbekistan", "Tajikistan"], route: ["Kazakhstan", "Kyrgyzstan", "Uzbekistan", "Tajikistan"], featured: true },
+  {
+    slug: "25-days-central-asia",
+    title: "25 DAYS ACROSS CENTRAL ASIA",
+    season: "summer",
+    coverImage: "",
+    galleryImages: [],
+    duration: "25 days",
+    countries: ["Uzbekistan", "Tajikistan", "Kyrgyzstan", "Kazakhstan"],
+    route: ["Tashkent", "Almaty"],
+    featured: true,
+    article: {
+      en: {
+        title: "25 Days Across Central Asia: Four Countries, One Epic Adventure",
+        subtitle: "From the ancient cities of the Silk Road to the breathtaking mountains of the Tian Shan. Twenty-five days, four countries, and thousands of kilometers of unforgettable roads.",
+        cardTitle: "25 Days Across Central Asia",
+        cardSubtitle: "Four countries, one private overland expedition",
+        heroAlt: "",
+        facts: [
+          { label: "Duration", value: "25 days" },
+          { label: "Countries", value: "4" },
+          { label: "Departure", value: "Tashkent" },
+          { label: "Arrival", value: "Almaty" },
+        ],
+        sections: [
+          {
+            heading: "One Journey, Four Countries",
+            paragraphs: [
+              "In autumn 2026, I set off on one of the most ambitious expeditions of my guiding career — a 25-day journey across Central Asia with a family of four travelers.",
+              "I accompanied the group as their driver-guide, helping coordinate the route, transportation, logistics, and experiences along the way.",
+              "Our expedition brought together four incredible countries: Uzbekistan, Tajikistan, Kyrgyzstan, and Kazakhstan.",
+              "Ancient cities, deserts, mountain passes, turquoise lakes, remote villages, and stunning landscapes — all became part of one extraordinary adventure.",
+            ],
+          },
+          {
+            heading: "Uzbekistan — Following the Silk Road",
+            paragraphs: [
+              "Our journey began in Tashkent.",
+              "Uzbekistan is a country of fascinating contrasts, where modern cities stand alongside centuries-old architectural masterpieces.",
+              "Samarkand is famous for its majestic madrasas and Registan Square. Bukhara takes you back to the days of ancient Silk Road traders, while Khiva welcomes travelers with its historic city walls and maze of narrow streets.",
+              "But we wanted to discover more than the famous tourist highlights.",
+              "Our journey continued into Karakalpakstan, toward Nukus, Muynak, and the former Aral Sea.",
+              "The abandoned ships near Muynak tell a powerful story about one of the world's most significant environmental disasters.",
+              "Standing where the sea once stretched across the landscape gives you a completely different perspective on the region.",
+              "Our itinerary also included the Savitsky Museum and the ancient desert fortresses of Khorezm.",
+            ],
+          },
+          {
+            heading: "Tajikistan — Into the Fann Mountains",
+            paragraphs: [
+              "Traveling through Khujand, our route led toward the spectacular Fann Mountains and the famous Seven Lakes.",
+              "Tajikistan reveals another side of Central Asia: dramatic mountain landscapes, winding roads, traditional villages, and peaceful valleys.",
+              "It's the kind of place where you can leave the noise of the city behind and simply enjoy the beauty of nature.",
+            ],
+          },
+          {
+            heading: "Kyrgyzstan — The Heart of the Mountains",
+            paragraphs: [
+              "After Uzbekistan's ancient cities and desert landscapes, our expedition continued into a completely different world.",
+              "Kyrgyzstan is a country of mountain roads, incredible lakes, and constantly changing scenery.",
+              "Our itinerary connected Osh, Arslanbob, the Suusamyr Valley, Kyzyl-Oi, and the dramatic highlands around Naryn.",
+              "The planned highlights also included Song-Kul and Kel-Suu lakes, the southern shore of Issyk-Kul, Skazka Canyon, Barskoon, and Karakol.",
+              "Mountain experiences such as Altyn-Arashan, famous for its hot springs, and the remote Sary-Jaz region were also part of the expedition program.",
+              "Traveling through Kyrgyzstan requires flexibility. Mountain weather, road conditions, and seasonal access can sometimes change plans.",
+              "But these challenges are part of what makes a true overland expedition so special.",
+            ],
+          },
+          {
+            heading: "Kazakhstan — The Final Chapter",
+            paragraphs: [
+              "The final stage of our itinerary led from eastern Kyrgyzstan into Kazakhstan.",
+              "The route included the Kolsai Lakes region, the mountain village of Saty, and the extraordinary landscapes of Charyn Canyon.",
+              "Our adventure concluded in Almaty.",
+              "In just 25 days, we experienced how incredibly diverse Central Asia can be — from ancient Silk Road cities and vast deserts to green valleys, snow-covered peaks, and high-altitude lakes.",
+            ],
+          },
+          {
+            heading: "More Than Just a Tour",
+            paragraphs: [
+              "Over the years, I've learned that the most memorable journeys don't always follow traditional tourist itineraries.",
+              "A real expedition is about much more than checking famous places off a list.",
+              "It's about the roads between destinations, the people you meet, unexpected discoveries, and the freedom of exploring somewhere new.",
+              "That's exactly the kind of personalized travel experience we create at Kyrgyzstan360.",
+            ],
+          },
+        ],
+        galleryHeading: "Photos from the expedition",
+        ctaHeading: "Experience Central Asia Your Way",
+        ctaParagraphs: [
+          "Would you like to explore four countries in one unforgettable private expedition?",
+          "We can organize a customized 25-day journey across Central Asia, designed around your interests, preferred dates, and group size.",
+          "Start in Tashkent, Uzbekistan. Finish in Almaty, Kazakhstan.",
+          "Whether you're interested in Silk Road history, mountain adventures, scenic road trips, cultural experiences, or remote destinations, we'll help create the right itinerary.",
+          "Our team can assist with route planning, transportation, accommodation arrangements, local activities, and guiding throughout your adventure.",
+          "Tell us when you'd like to travel and who you're traveling with, and we'll prepare a personalized proposal.",
+        ],
+        ctaLabel: "Choose This Route",
+        pricingSummary: "25 days / 4 countries / Tashkent to Almaty / Indicative price from €15,000 per private expedition for up to 4 travelers.",
+        itinerary: {
+          heading: "Route outline",
+          intro: "A compact overview of the expedition program, grouped by country.",
+          groups: [
+            { country: "Uzbekistan", places: "Tashkent, Samarkand, Bukhara, Khiva, Karakalpakstan, Nukus and Muynak" },
+            { country: "Tajikistan", places: "Khujand, the Fann Mountains and the Seven Lakes" },
+            { country: "Kyrgyzstan", places: "Osh, Arslanbob, Suusamyr, Kyzyl-Oi, Naryn, Song-Kul, Kel-Suu, Issyk-Kul and Karakol" },
+            { country: "Kazakhstan", places: "Kolsai Lakes, Saty, Charyn Canyon and Almaty" },
+          ],
+          note: "Some mountain locations are weather- and access-dependent; the final route remains flexible.",
+        },
+        routeMap: {
+          src: "/journeys/25-days/central-asia-route-map.png",
+          alt: { en: "Owner-provided map overview of the Central Asia expedition from Tashkent to Almaty", ru: "Предоставленная владельцем карта маршрута экспедиции по Центральной Азии от Ташкента до Алматы" },
+          heading: { en: "Expedition route", ru: "Маршрут экспедиции" },
+          caption: { en: "A visual route overview from Tashkent to Almaty, provided by the expedition owner.", ru: "Визуальная схема пути от Ташкента до Алматы, предоставленная владельцем экспедиции." },
+        },
+        ctaLinks: [
+          { label: "Choose This Route", href: "/plan-your-trip?trip=I%20would%20like%20the%2025-day%20Central%20Asia%20expedition%20from%20Tashkent%20to%20Almaty.&duration=25&source=journey-25-days-central-asia" },
+          { label: "Get a Custom Quote", href: "/plan-your-trip?trip=I%20would%20like%20a%20custom%20Central%20Asia%20expedition.&duration=25&source=journey-25-days-central-asia", variant: "secondary" },
+        ],
+      },
+      ru: {
+        title: "25 дней по Центральной Азии: четыре страны, одно большое приключение",
+        subtitle: "От древних городов Шёлкового пути до высокогорных озёр Тянь-Шаня. 25 дней, четыре страны и тысячи километров удивительных дорог.",
+        cardTitle: "25 дней по Центральной Азии",
+        cardSubtitle: "Четыре страны и одна большая индивидуальная экспедиция",
+        heroAlt: "",
+        facts: [
+          { label: "Продолжительность", value: "25 дней" },
+          { label: "Страны", value: "4" },
+          { label: "Старт", value: "Ташкент" },
+          { label: "Финиш", value: "Алматы" },
+        ],
+        sections: [
+          {
+            heading: "Одно путешествие — четыре страны",
+            paragraphs: [
+              "Осенью 2026 года я отправился в одну из самых масштабных экспедиций за время своей работы гидом — 25-дневное путешествие по Центральной Азии с семьёй из четырёх человек.",
+              "В этой поездке я сопровождал гостей как гид и водитель, помогал организовывать маршрут, решать логистические вопросы и знакомил путешественников с интересными местами.",
+              "Мы объединили четыре страны — Узбекистан, Таджикистан, Кыргызстан и Казахстан — в одно большое приключение.",
+              "Древние города, пустыни, высокогорные перевалы, бирюзовые озёра, маленькие горные деревни и бесконечно красивые дороги — всё это стало частью нашего путешествия.",
+            ],
+          },
+          {
+            heading: "Узбекистан — по следам Великого шёлкового пути",
+            paragraphs: [
+              "Наше путешествие началось в Ташкенте.",
+              "Узбекистан удивляет контрастами. Здесь современные города соседствуют с архитектурными памятниками, которым сотни лет.",
+              "Самарканд впечатляет величественными медресе и площадью Регистан. Бухара переносит в атмосферу древнего торгового города, а Хива встречает крепостными стенами и лабиринтами старинных улочек.",
+              "Но мы хотели увидеть не только известные туристические достопримечательности.",
+              "Поэтому отправились дальше, в Каракалпакстан — к Нукусу, Муйнаку и бывшему Аральскому морю.",
+              "Кладбище кораблей в Муйнаке — место, которое заставляет задуматься о масштабах экологических изменений. Там, где когда-то была вода, сегодня простираются огромные пространства высохшего морского дна.",
+              "В программе также были музей Савицкого и древние крепости Хорезма.",
+            ],
+          },
+          {
+            heading: "Таджикистан — невероятные Фанские горы",
+            paragraphs: [
+              "Через Худжанд наш маршрут проходил в сторону Фанских гор и знаменитых Семи озёр.",
+              "Таджикистан открывает совершенно другую сторону Центральной Азии: высокие горы, глубокие ущелья, извилистые дороги и небольшие поселения.",
+              "Здесь особенно приятно забыть о городской суете, остановиться среди гор и просто наслаждаться окружающей природой.",
+            ],
+          },
+          {
+            heading: "Кыргызстан — настоящее приключение начинается в горах",
+            paragraphs: [
+              "После исторических городов и пустынных пейзажей нас ждала совсем другая Центральная Азия.",
+              "Кыргызстан — это свобода горных дорог, невероятные озёра и постоянно меняющиеся пейзажи.",
+              "Маршрут был спланирован через Ош, Арсланбоб, долину Суусамыр, Кызыл-Ой и высокогорные районы Нарына.",
+              "В программе были запланированы озёра Сон-Куль и Кель-Суу, южное побережье Иссык-Куля, каньон Сказка, Барскоон и Каракол.",
+              "Горные направления Алтын-Арашан с горячими источниками и труднодоступные районы Сары-Джаза также были частью программы экспедиции.",
+              "В таких поездках каждый день — это небольшое приключение. Погода, состояние дорог и высота горных перевалов могут менять планы, поэтому настоящий экспедиционный маршрут всегда требует гибкости.",
+              "Но именно благодаря этому путешествия по Кыргызстану получаются такими живыми и запоминающимися.",
+            ],
+          },
+          {
+            heading: "Казахстан — финальная глава путешествия",
+            paragraphs: [
+              "Заключительный этап маршрута проходил через восточный Кыргызстан в Казахстан.",
+              "В программу вошли район Кольсайских озёр, посёлок Саты и знаменитый Чарынский каньон с его необычными скальными образованиями.",
+              "Финальной точкой нашего большого путешествия стал Алматы.",
+              "За 25 дней мы увидели, насколько разной может быть Центральная Азия — от древних городов и пустынь до зелёных долин, заснеженных вершин и высокогорных озёр.",
+            ],
+          },
+          {
+            heading: "Больше, чем обычный тур",
+            paragraphs: [
+              "За годы работы гидом я понял одну вещь: самые интересные путешествия редко укладываются в стандартные туристические программы.",
+              "Большая экспедиция — это не просто поездка от одной достопримечательности к другой.",
+              "Это новые знакомства, неожиданные открытия, дороги, которые сами становятся частью приключения, и воспоминания, которые остаются на всю жизнь.",
+              "Именно такие индивидуальные путешествия мы создаём в Kyrgyzstan360.",
+            ],
+          },
+        ],
+        galleryHeading: "Фотографии экспедиции",
+        ctaHeading: "Путешествие по Центральной Азии под ваши интересы",
+        ctaParagraphs: [
+          "Хотите пройти через четыре страны в одной большой индивидуальной экспедиции?",
+          "Мы можем организовать для вас 25-дневное путешествие по Центральной Азии, адаптировав программу под ваши даты, интересы и количество путешественников.",
+          "Начало — Ташкент, Узбекистан. Завершение — Алматы, Казахстан.",
+          "Исторические города, горные маршруты, природные достопримечательности, внедорожные приключения или сочетание всего сразу — маршрут строится вокруг ваших пожеланий.",
+          "Мы поможем с планированием поездки, транспортом, размещением, активностями и сопровождением.",
+          "Расскажите нам, с кем и когда хотите отправиться в путь, — и мы подготовим индивидуальное предложение.",
+        ],
+        ctaLabel: "Выбрать этот маршрут",
+        pricingSummary: "25 дней / 4 страны / Ташкент — Алматы / предварительная стоимость от €15 000 за индивидуальную экспедицию для группы до 4 человек.",
+        itinerary: {
+          heading: "Обзор маршрута",
+          intro: "Краткая схема экспедиционной программы по странам.",
+          groups: [
+            { country: "Узбекистан", places: "Ташкент, Самарканд, Бухара, Хива, Каракалпакстан, Нукус и Муйнак" },
+            { country: "Таджикистан", places: "Худжанд, Фанские горы и Семь озёр" },
+            { country: "Кыргызстан", places: "Ош, Арсланбоб, Суусамыр, Кызыл-Ой, Нарын, Сон-Куль, Кель-Суу, Иссык-Куль и Каракол" },
+            { country: "Казахстан", places: "Кольсайские озёра, Саты, Чарынский каньон и Алматы" },
+          ],
+          note: "Часть горных направлений зависит от погоды и доступности; окончательный маршрут остаётся гибким.",
+        },
+        routeMap: {
+          src: "/journeys/25-days/central-asia-route-map.png",
+          alt: { en: "Owner-provided map overview of the Central Asia expedition from Tashkent to Almaty", ru: "Предоставленная владельцем карта маршрута экспедиции по Центральной Азии от Ташкента до Алматы" },
+          heading: { en: "Expedition route", ru: "Маршрут экспедиции" },
+          caption: { en: "A visual route overview from Tashkent to Almaty, provided by the expedition owner.", ru: "Визуальная схема пути от Ташкента до Алматы, предоставленная владельцем экспедиции." },
+        },
+        ctaLinks: [
+          { label: "Выбрать этот маршрут", href: "/plan-your-trip?trip=%D0%AF%20%D1%85%D0%BE%D1%87%D1%83%2025-%D0%B4%D0%BD%D0%B5%D0%B2%D0%BD%D1%83%D1%8E%20%D1%8D%D0%BA%D1%81%D0%BF%D0%B5%D0%B4%D0%B8%D1%86%D0%B8%D1%8E%20%D0%BF%D0%BE%20%D0%A6%D0%B5%D0%BD%D1%82%D1%80%D0%B0%D0%BB%D1%8C%D0%BD%D0%BE%D0%B9%20%D0%90%D0%B7%D0%B8%D0%B8%20%D0%B8%D0%B7%20%D0%A2%D0%B0%D1%88%D0%BA%D0%B5%D0%BD%D1%82%D0%B0%20%D0%B2%20%D0%90%D0%BB%D0%BC%D0%B0%D1%82%D1%8B.&duration=25&source=journey-25-days-central-asia" },
+          { label: "Рассчитать моё путешествие", href: "/plan-your-trip?trip=%D0%A5%D0%BE%D1%87%D1%83%20%D1%80%D0%B0%D1%81%D1%81%D1%87%D0%B8%D1%82%D0%B0%D1%82%D1%8C%20%D0%B8%D0%BD%D0%B4%D0%B8%D0%B2%D0%B8%D0%B4%D1%83%D0%B0%D0%BB%D1%8C%D0%BD%D1%83%D1%8E%20%D1%8D%D0%BA%D1%81%D0%BF%D0%B5%D0%B4%D0%B8%D1%86%D0%B8%D1%8E%20%D0%BF%D0%BE%20%D0%A6%D0%B5%D0%BD%D1%82%D1%80%D0%B0%D0%BB%D1%8C%D0%BD%D0%BE%D0%B9%20%D0%90%D0%B7%D0%B8%D0%B8.&duration=25&source=journey-25-days-central-asia", variant: "secondary" },
+        ],
+      },
+    },
+  },
   {
     slug: "12-days-kyrgyzstan",
     title: "12 DAYS ACROSS KYRGYZSTAN",
