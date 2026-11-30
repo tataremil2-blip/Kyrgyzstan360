@@ -1,0 +1,21 @@
+.journey-photo-album { margin-top: 34px; padding: 32px 0; border-top: 1px solid var(--k360-line); border-bottom: 1px solid var(--k360-line); }
+.journey-photo-album h2 { margin: 0; color: var(--k360-forest); font-family: var(--k360-font); font-size: clamp(23px, 2.3vw, 30px); font-weight: 750; letter-spacing: -0.04em; line-height: 1.14; }
+.journey-photo-album-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
+.journey-photo-album-thumb { position: relative; aspect-ratio: 1; min-width: 0; overflow: hidden; border: 1px solid var(--k360-line); border-radius: var(--k360-radius); background: var(--k360-surface); cursor: zoom-in; }
+.journey-photo-album-thumb img { object-fit: cover; transition: transform .2s ease; }
+.journey-photo-album-thumb:hover img { transform: scale(1.04); }
+.journey-photo-album-thumb:focus-visible { outline: 3px solid var(--k360-orange); outline-offset: 3px; }
+.journey-photo-lightbox { position: fixed; z-index: 1000; inset: 0; display: grid; place-items: center; padding: 16px; background: rgba(6, 18, 15, .92); }
+.journey-photo-lightbox-dialog { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; width: min(1120px, 100%); max-height: calc(100svh - 32px); }
+.journey-photo-lightbox figure { width: min(100%, 960px); margin: 0 auto; }
+.journey-photo-lightbox-image { position: relative; width: 100%; height: min(76svh, 720px); }
+.journey-photo-lightbox-image img { object-fit: contain; }
+.journey-photo-lightbox figcaption { margin-top: 8px; color: #fff; font: 700 14px/1.4 var(--k360-font); text-align: center; }
+.journey-photo-lightbox-close, .journey-photo-lightbox-nav { border: 0; color: #fff; cursor: pointer; }
+.journey-photo-lightbox-close { position: absolute; z-index: 1; top: -2px; right: -2px; width: 44px; height: 44px; border-radius: 999px; background: rgba(0, 0, 0, .45); font: 400 34px/1 var(--k360-font); }
+.journey-photo-lightbox-nav { width: 44px; height: 60px; background: transparent; font: 400 56px/.8 var(--k360-font); }
+.journey-photo-lightbox-close:hover, .journey-photo-lightbox-nav:hover { background: rgba(255, 255, 255, .12); }
+.journey-photo-lightbox-close:focus-visible, .journey-photo-lightbox-nav:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.journey-photo-album-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+@media (max-width: 1050px) { .journey-photo-album-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 700px) { .journey-photo-album { margin-top: 28px; padding: 26px 0; } .journey-photo-album h2 { font-size: 23px; } .journey-photo-album-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 15px; } .journey-photo-lightbox { padding: 10px; } .journey-photo-lightbox-dialog { grid-template-columns: 36px minmax(0, 1fr) 36px; width: 100%; } .journey-photo-lightbox-image { height: min(72svh, 680px); } .journey-photo-lightbox-nav { width: 36px; height: 54px; font-size: 46px; } .journey-photo-lightbox-close { top: -6px; right: -2px; } }

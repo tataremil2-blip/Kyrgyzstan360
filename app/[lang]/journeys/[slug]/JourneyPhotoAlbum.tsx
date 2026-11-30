@@ -1,0 +1,76 @@
+"use client";
+
+import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
+import type { JourneyArticleImage } from "@/lib/journeys";
+import type { Locale } from "@/lib/i18n";
+import "./journey-photo-album.css";
+
+type JourneyPhotoAlbumProps = {
+  heading: string;
+  images: JourneyArticleImage[];
+  locale: Locale;
+};
+
+export default function JourneyPhotoAlbum({ heading, images, locale }: JourneyPhotoAlbumProps) {
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const returnFocusRef = useRef<HTMLButtonElement | null>(null);
+  const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+  const touchStartX = useRef<number | null>(null);
+  const copy = locale === "ru"
+    ? { close: "Закрыть альбом", previous: "Предыдущая фотография", next: "Следующая фотография", view: "Открыть фотографию" }
+    : { close: "Close album", previous: "Previous photo", next: "Next photo", view: "Open photo" };
+
+  const close = () => {
+    setSelectedIndex(null);
+    requestAnimationFrame(() => returnFocusRef.current?.focus());
+  };
+
+  const move = (offset: number) => {
+    setSelectedIndex((current) => current === null ? null : (current + offset + images.length) % images.length);
+  };
+
+  useEffect(() => {
+    if (selectedIndex === null) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    closeButtonRef.current?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") close();
+      if (event.key === "ArrowLeft") move(-1);
+      if (event.key === "ArrowRight") move(1);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [selectedIndex]);
+
+  if (images.length === 0) return null;
+  const activeIndex = selectedIndex ?? 0;
+  const selected = selectedIndex === null ? null : images[activeIndex];
+
+  return <section className="journey-photo-album" aria-labelledby="journey-photo-album-heading">
+    <div className="journey-article-shell">
+      <h2 id="journey-photo-album-heading">{heading}</h2>
+      <div className="journey-photo-album-grid">
+        {images.map((image, index) => <button key={image.src} type="button" className="journey-photo-album-thumb" aria-haspopup="dialog" aria-label={`${copy.view}: ${index + 1} / ${images.length}`} onClick={(event) => { returnFocusRef.current = event.currentTarget; setSelectedIndex(index); }}>
+          <Image src={image.src} alt={image.alt[locale]} fill sizes="(max-width: 700px) 30vw, (max-width: 1050px) 22vw, 180px" />
+        </button>)}
+      </div>
+    </div>
+    {selected && <div className="journey-photo-lightbox" role="presentation" onClick={(event) => { if (event.target === event.currentTarget) close(); }}>
+      <section className="journey-photo-lightbox-dialog" role="dialog" aria-modal="true" aria-labelledby="journey-photo-lightbox-title" onClick={(event) => event.stopPropagation()} onTouchStart={(event) => { touchStartX.current = event.touches[0]?.clientX ?? null; }} onTouchEnd={(event) => { const start = touchStartX.current; const end = event.changedTouches[0]?.clientX; touchStartX.current = null; if (start !== null && end !== undefined && Math.abs(end - start) > 48) move(end > start ? -1 : 1); }}>
+        <h2 id="journey-photo-lightbox-title" className="journey-photo-album-sr-only">{heading}</h2>
+        <button ref={closeButtonRef} type="button" className="journey-photo-lightbox-close" aria-label={copy.close} onClick={close}>×</button>
+        <button type="button" className="journey-photo-lightbox-nav journey-photo-lightbox-nav--previous" aria-label={copy.previous} onClick={() => move(-1)}>‹</button>
+        <figure>
+          <div className="journey-photo-lightbox-image"><Image src={selected.src} alt={selected.alt[locale]} fill sizes="(max-width: 700px) 94vw, 88vw" priority /></div>
+          <figcaption>{activeIndex + 1} / {images.length}</figcaption>
+        </figure>
+        <button type="button" className="journey-photo-lightbox-nav journey-photo-lightbox-nav--next" aria-label={copy.next} onClick={() => move(1)}>›</button>
+      </section>
+    </div>}
+  </section>;
+}

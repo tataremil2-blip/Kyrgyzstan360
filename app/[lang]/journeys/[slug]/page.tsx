@@ -9,6 +9,7 @@ import LanguageSwitcher from "@/app/LanguageSwitcher";
 import MobileNav from "@/app/[lang]/MobileNav";
 import HomeNavLinks from "@/app/[lang]/HomeNavLinks";
 import JourneyMedia from "./JourneyMedia";
+import JourneyPhotoAlbum from "./JourneyPhotoAlbum";
 import "../journeys.css";
 import "../../phase4-home.css";
 import "./journey-detail.css";
@@ -84,6 +85,7 @@ export default async function JourneyDetail({ params }: { params: Promise<{ lang
       {narrativeSections.length > 0 && <article className="journey-article-content journey-article-content--narrative">{sections(narrativeSections)}</article>}
       {!article.galleryAfterIntro && gallery}
       <JourneyMedia media={article.media} lang={lang} />
+      {article.photoAlbum && <JourneyPhotoAlbum heading={article.photoAlbum.heading} images={article.photoAlbum.images} locale={lang} />}
       {article.routeMap && <section className="journey-article-route-map" aria-labelledby="journey-route-map-heading"><div className="journey-article-shell"><h2 id="journey-route-map-heading">{article.routeMap.heading[lang]}</h2><figure><Image src={article.routeMap.src} alt={article.routeMap.alt[lang]} width={1920} height={1080} sizes="(max-width: 800px) calc(100vw - 34px), 980px" /><figcaption>{article.routeMap.caption[lang]}</figcaption></figure></div></section>}
       <section className="journey-article-cta"><div className="journey-article-shell"><h2>{article.ctaHeading}</h2>{article.pricingSummary && <p className="journey-article-pricing">{article.pricingSummary}</p>}{article.ctaParagraphs.slice(article.pricingSummary ? 1 : 0).map((paragraph) => <p key={paragraph}>{paragraph}</p>)}<div className="journey-article-cta-actions">{(article.ctaLinks ?? [{ label: article.ctaLabel, href: "/plan-your-trip" }]).map((cta) => <Link key={cta.label} className={`journey-article-cta-button${cta.variant === "secondary" ? " journey-article-cta-button--secondary" : ""}`} href={cta.href}>{cta.label}</Link>)}</div></div></section>
     </main>;
