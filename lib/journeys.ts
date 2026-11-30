@@ -18,6 +18,7 @@ type JourneyArticleCopy = {
   ctaHeading: string;
   ctaParagraphs: string[];
   ctaLabel: string;
+  ctaLinks?: Array<{ label: string; href: string; variant?: "secondary" }>;
   media?: JourneyMedia;
 };
 
@@ -96,79 +97,133 @@ export const journeys: Journey[] = [
     article: {
       en: {
         title: "12 Days Across Kyrgyzstan: A 3,000 km Adventure",
-        subtitle: "A private expedition through Kyrgyzstan, beginning in Osh.",
+        subtitle: "One traveller from Switzerland. One local guide. Twelve days among Kyrgyzstan’s mountains, lakes and remarkable landscapes.",
         cardTitle: "12 Days Across Kyrgyzstan",
-        cardSubtitle: "A private expedition from Osh to Sary-Chelek",
+        cardSubtitle: "3,000 km of mountains, lakes and remote roads",
         heroAlt: "A mountain road winding through the Kyrgyz landscape",
         sections: [
           {
-            heading: "A Meeting in Osh",
+            heading: "It Started with One Request",
             paragraphs: [
-              "Daniel, a solo traveller from Switzerland, contacted us through IndiGuide to plan a private expedition across Kyrgyzstan.",
-              "The journey began in Osh, where our guide met Daniel before the road led west towards Sary-Chelek.",
+              "One day, Daniel — a traveller from Switzerland — contacted me to organise an unusual journey through Kyrgyzstan.",
+              "He was looking for something beyond standard sightseeing: high-mountain lakes, remote gorges, passes, mountain roads and nights in nature.",
+              "I created a personal 12-day programme of around 3,000 kilometres, planning the logistics and organisation for the expedition.",
+              "After agreeing the details, we met in Osh, packed the essential equipment and set off to explore Kyrgyzstan.",
             ],
           },
           {
-            heading: "Day One: Osh to Sary-Chelek",
+            heading: "The First Adventure: Sary-Chelek",
             paragraphs: [
-              "The first day of the expedition took the route from Osh to Sary-Chelek, moving from the city into Kyrgyzstan’s mountain landscapes.",
+              "Our journey began with the road to Sary-Chelek, one of Kyrgyzstan’s most scenic lakes.",
+              "Mountain roads, green valleys, small villages and ever-changing views made even the first transfer part of the adventure.",
+              "The next day, we explored the lake’s surroundings and set up camp beside the water.",
+              "It began to rain that evening. We cooked a barbecue, lit a fire and spent the evening talking about travel. The rain continued through the night.",
+              "By morning the sky had cleared, revealing a remarkable view of the mountain lake straight from the tent. That camp became one of the journey’s brightest memories.",
             ],
           },
           {
-            heading: "A Night by the Lake",
+            heading: "Kyrgyzstan Beyond the Usual Routes",
             paragraphs: [
-              "On the second day, Daniel stayed at Sary-Chelek. The group camped by the lake, with rain during the night, a campfire and barbecue in the evening, and lake views the following morning.",
+              "The aim was simple and ambitious at once: to see as many different corners of the country as possible in 12 days.",
+              "We planned the journey through high-mountain areas, historic places, remote valleys and Kyrgyzstan’s scenic roads.",
+              "The programme included Sary-Chelek, Tash-Rabat, the Kel-Suu area, the mountain valleys of Naryn, Issyk-Kul and Karakol.",
+              "A journey like this needs careful preparation, a flexible schedule and a good understanding of local roads and conditions. That is exactly what gives a private expedition its special character: every new day can bring different landscapes, impressions and discoveries.",
             ],
           },
           {
-            heading: "The Road Ahead",
+            heading: "Twelve Days of Real Emotion",
             paragraphs: [
-              "The wider 12-day itinerary includes further planned destinations. The complete GPS route is still being verified, so this story shares only the confirmed beginning of the expedition.",
+              "Along the way, we filmed videos, photographed the most memorable moments and shared the journey in our travel blog.",
+              "The reels, expedition photos and a full documentary will be added to this page as they are published. It is a chance to see Kyrgyzstan as we saw it — without staged scenes or a pre-written script.",
+            ],
+          },
+          {
+            heading: "Not Just a Tour, but a Journey Around Your Interests",
+            paragraphs: [
+              "The most rewarding part of guiding for me is creating journeys that suit a particular person.",
+              "Some travellers want to see famous lakes and landmarks. Others dream of remote mountain routes. And for some, it is simply important to get away from the city and feel genuine freedom.",
+              "These are the private journeys we create at Kyrgyzstan360.",
             ],
           },
         ],
-        galleryHeading: "Moments from the first days",
-        ctaHeading: "Planning your own Kyrgyzstan adventure?",
-        ctaParagraphs: ["Tell us what you have in mind, and we’ll help shape a private journey around your interests and pace."],
-        ctaLabel: "Plan your trip",
+        galleryHeading: "Moments from the expedition",
+        ctaHeading: "Repeat This Adventure",
+        ctaParagraphs: [
+          "12 days · Around 3,000 km · Private expedition",
+          "Would you like to take a similar route? We can organise a 12-day journey through Kyrgyzstan and adapt it to your interests, number of travellers and preferred dates.",
+          "Indicative price — $3,500 USD. This is a preliminary estimate for a private journey, not a per-person price. The final cost depends on the number of travellers, transport, accommodation, dates and extra activities.",
+          "Tell us how many people are travelling and which places you would like to visit. We’ll prepare a personal proposal.",
+        ],
+        ctaLabel: "Choose this route",
+        ctaLinks: [
+          { label: "Choose this route", href: "/plan-your-trip?trip=I%20would%20like%20the%2012-day%20Kyrgyzstan%20route%2C%20around%203%2C000%20km." },
+          { label: "Plan a similar journey", href: "/plan-your-trip?trip=I%20would%20like%20a%20similar%20private%20journey%20through%20Kyrgyzstan.", variant: "secondary" },
+        ],
       },
       ru: {
         title: "12 дней вокруг Кыргызстана: 3000 километров приключений",
-        subtitle: "Частная экспедиция по Кыргызстану, начавшаяся в Оше.",
+        subtitle: "Один путешественник из Швейцарии. Один местный гид. 12 дней среди гор, озёр и невероятных пейзажей Кыргызстана.",
         cardTitle: "12 дней вокруг Кыргызстана",
-        cardSubtitle: "Частная экспедиция из Оша в Сары-Челек",
+        cardSubtitle: "3000 км гор, озёр и труднодоступных дорог",
         heroAlt: "Горная дорога среди пейзажей Кыргызстана",
         sections: [
           {
-            heading: "Встреча в Оше",
+            heading: "Всё началось с одной заявки",
             paragraphs: [
-              "Даниэль, путешественник из Швейцарии, отправившийся в путь один, обратился к нам через IndiGuide, чтобы организовать частную экспедицию по Кыргызстану.",
-              "Путешествие началось в Оше: здесь гид встретил Даниэля, и затем дорога повела их на запад, к Сары-Челеку.",
+              "Однажды ко мне обратился Даниэль — путешественник из Швейцарии, который хотел организовать необычное путешествие по Кыргызстану.",
+              "Его интересовали не стандартные экскурсии, а настоящее приключение: высокогорные озёра, труднодоступные ущелья, перевалы, горные дороги и ночёвки на природе.",
+              "Я разработал для него индивидуальную программу на 12 дней с маршрутом протяжённостью около 3000 километров, продумал логистику и организацию экспедиции.",
+              "После согласования всех деталей мы встретились в городе Ош, загрузили необходимое снаряжение и отправились исследовать Кыргызстан.",
             ],
           },
           {
-            heading: "Первый день: Ош — Сары-Челек",
+            heading: "Первое приключение — Сары-Челек",
             paragraphs: [
-              "Первый день экспедиции прошёл в дороге из Оша в Сары-Челек — от города к горным пейзажам Кыргызстана.",
+              "Наше путешествие началось с дороги к одному из самых живописных озёр Кыргызстана — Сары-Челек.",
+              "Горные дороги, зелёные долины, небольшие деревни и постоянно меняющиеся пейзажи сделали даже первый переезд настоящей частью приключения.",
+              "На следующий день мы исследовали окрестности озера и разбили лагерь у воды.",
+              "Вечером начался дождь. Мы приготовили шашлык, развели костёр и провели вечер за разговорами о путешествиях. Дождь продолжался всю ночь.",
+              "А утром небо прояснилось, и прямо из палатки открылся потрясающий вид на горное озеро. Эта ночёвка стала одним из самых ярких воспоминаний нашего путешествия.",
             ],
           },
           {
-            heading: "Ночь у озера",
+            heading: "Кыргызстан за пределами обычных маршрутов",
             paragraphs: [
-              "На второй день Даниэль остановился у Сары-Челека. Мы разбили лагерь у озера; ночью шёл дождь, вечером были костёр и барбекю, а утром открывались виды на озеро.",
+              "Наша задача была простой и одновременно амбициозной — за 12 дней увидеть как можно больше разных уголков страны.",
+              "Мы планировали путешествие через высокогорные районы, исторические места, отдалённые долины и живописные дороги Кыргызстана.",
+              "В программу вошли направления Сары-Челек, Таш-Рабат, район озера Кель-Суу, горные долины Нарына, Иссык-Куль и Каракол.",
+              "Такое путешествие требует тщательной подготовки, гибкого графика и хорошего понимания местных дорог и условий. Но именно в этом и заключается особая атмосфера индивидуальной экспедиции: каждый новый день может подарить совершенно другие пейзажи, впечатления и открытия.",
             ],
           },
           {
-            heading: "Дорога впереди",
+            heading: "12 дней настоящих эмоций",
             paragraphs: [
-              "В полный 12-дневный маршрут включены и другие запланированные места. Точный GPS-трек всей экспедиции ещё проверяется, поэтому в этой истории мы рассказываем только о подтверждённом начале пути.",
+              "Во время путешествия мы снимали видео, фотографировали самые интересные моменты и делились происходящим в своём тревел-блоге.",
+              "Рилсы, фотографии экспедиции и полноценный фильм появятся на этой странице по мере публикации. Это возможность увидеть Кыргызстан таким, каким мы увидели его сами — без постановочных кадров и заранее написанных сценариев.",
+            ],
+          },
+          {
+            heading: "Не просто тур, а путешествие под ваши интересы",
+            paragraphs: [
+              "Для меня самое интересное в работе гида — создавать путешествия, которые подходят конкретному человеку.",
+              "Кто-то хочет увидеть знаменитые озёра и достопримечательности. Кто-то мечтает о труднодоступных горных маршрутах. А кому-то важно просто уехать подальше от городской суеты и почувствовать настоящую свободу.",
+              "Именно такие индивидуальные путешествия мы создаём в Kyrgyzstan360.",
             ],
           },
         ],
-        galleryHeading: "Моменты первых дней",
-        ctaHeading: "Планируете своё путешествие по Кыргызстану?",
-        ctaParagraphs: ["Расскажите, что вам интересно, — и мы поможем составить частное путешествие в вашем темпе."],
-        ctaLabel: "Спланировать поездку",
+        galleryHeading: "Моменты экспедиции",
+        ctaHeading: "Повторите это приключение",
+        ctaParagraphs: [
+          "12 дней · Около 3000 км · Индивидуальная экспедиция",
+          "Хотите отправиться по похожему маршруту? Мы можем организовать для вас 12-дневное путешествие по Кыргызстану, адаптировав программу под ваши интересы, количество участников и желаемые даты.",
+          "Ориентировочная стоимость — $3,500 USD. Это предварительный ориентир за индивидуальную поездку, а не цена за человека. Итоговая стоимость зависит от количества путешественников, выбранного транспорта, проживания, дат и дополнительных активностей.",
+          "Расскажите нам, сколько человек планирует путешествовать и какие места вы хотите посетить. Мы подготовим для вас индивидуальное предложение.",
+        ],
+        ctaLabel: "Выбрать этот маршрут",
+        ctaLinks: [
+          { label: "Выбрать этот маршрут", href: "/plan-your-trip?trip=%D0%AF%20%D1%85%D0%BE%D1%87%D1%83%2012-%D0%B4%D0%BD%D0%B5%D0%B2%D0%BD%D1%8B%D0%B9%20%D0%BC%D0%B0%D1%80%D1%88%D1%80%D1%83%D1%82%20%D0%BF%D0%BE%20%D0%9A%D1%8B%D1%80%D0%B3%D1%8B%D0%B7%D1%81%D1%82%D0%B0%D0%BD%D1%83%20%D0%BE%D0%BA%D0%BE%D0%BB%D0%BE%203000%20%D0%BA%D0%BC." },
+          { label: "Рассчитать похожее путешествие", href: "/plan-your-trip?trip=%D0%A5%D0%BE%D1%87%D1%83%20%D0%BF%D0%BE%D1%85%D0%BE%D0%B6%D0%B5%D0%B5%20%D0%B8%D0%BD%D0%B4%D0%B8%D0%B2%D0%B8%D0%B4%D1%83%D0%B0%D0%BB%D1%8C%D0%BD%D0%BE%D0%B5%20%D0%BF%D1%83%D1%82%D0%B5%D1%88%D0%B5%D1%81%D1%82%D0%B2%D0%B8%D0%B5%20%D0%BF%D0%BE%20%D0%9A%D1%8B%D1%80%D0%B3%D0%B8%D0%B7%D1%81%D1%82%D0%B0%D0%BD%D1%83.", variant: "secondary" },
+        ],
       },
     },
   },

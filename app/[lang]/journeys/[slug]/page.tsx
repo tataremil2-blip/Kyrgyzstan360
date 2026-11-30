@@ -77,7 +77,7 @@ export default async function JourneyDetail({ params }: { params: Promise<{ lang
         </div></div>
       </section>}
       <JourneyMedia media={article.media} lang={lang} />
-      <section className="journey-article-cta"><div className="journey-article-shell"><h2>{article.ctaHeading}</h2>{article.ctaParagraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}<Link className="journey-article-cta-button" href="/plan-your-trip">{article.ctaLabel}</Link></div></section>
+      <section className="journey-article-cta"><div className="journey-article-shell"><h2>{article.ctaHeading}</h2>{article.ctaParagraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}<div className="journey-article-cta-actions">{(article.ctaLinks ?? [{ label: article.ctaLabel, href: "/plan-your-trip" }]).map((cta) => <Link key={cta.label} className={`journey-article-cta-button${cta.variant === "secondary" ? " journey-article-cta-button--secondary" : ""}`} href={cta.href}>{cta.label}</Link>)}</div></div></section>
     </main>;
   }
 
