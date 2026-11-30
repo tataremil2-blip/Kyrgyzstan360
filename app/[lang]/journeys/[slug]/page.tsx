@@ -8,6 +8,7 @@ import type { Metadata } from "next";
 import LanguageSwitcher from "@/app/LanguageSwitcher";
 import MobileNav from "@/app/[lang]/MobileNav";
 import HomeNavLinks from "@/app/[lang]/HomeNavLinks";
+import JourneyMedia from "./JourneyMedia";
 import "../journeys.css";
 import "../../phase4-home.css";
 import "./journey-detail.css";
@@ -61,7 +62,7 @@ export default async function JourneyDetail({ params }: { params: Promise<{ lang
           <p>{article.subtitle}</p>
         </header>
         <div className="journey-article-hero-media">
-          <Image src={journey.coverImage} alt={lang === "ru" ? "Гости на конной прогулке среди зелёных гор Кыргызстана" : "Guests horseback riding in the green mountains of Kyrgyzstan"} fill priority sizes="(max-width: 800px) calc(100vw - 34px), 1160px" />
+          <Image src={journey.coverImage} alt={article.heroAlt} fill priority sizes="(max-width: 800px) calc(100vw - 34px), 1160px" />
         </div>
       </div>
       <article className="journey-article-content">
@@ -75,6 +76,7 @@ export default async function JourneyDetail({ params }: { params: Promise<{ lang
           {journey.articleImages.map((image) => <figure key={image.src}><Image src={image.src} alt={image.alt[lang]} width={1280} height={900} sizes="(max-width: 700px) calc(100vw - 34px), (max-width: 1100px) 50vw, 380px" /></figure>)}
         </div></div>
       </section>}
+      <JourneyMedia media={article.media} lang={lang} />
       <section className="journey-article-cta"><div className="journey-article-shell"><h2>{article.ctaHeading}</h2>{article.ctaParagraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}<Link className="journey-article-cta-button" href="/plan-your-trip">{article.ctaLabel}</Link></div></section>
     </main>;
   }
