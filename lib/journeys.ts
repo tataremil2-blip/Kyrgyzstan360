@@ -123,13 +123,34 @@ const twelveDayExpeditionImages: JourneyArticleImage[] = [
   { src: "/journeys/12-days/mountain-trail.jpeg", alt: { en: "A traveller on a mountain trail", ru: "Путешественник на горной тропе" } },
 ];
 
+const centralAsiaExpeditionImages: JourneyArticleImage[] = [
+  { src: "/journeys/25-days/central-asia-group-bridge.jpg", alt: { en: "Travelers standing on a wooden bridge above a mountain river", ru: "Путешественники на деревянном мосту над горной рекой" } },
+  { src: "/journeys/25-days/central-asia-tiled-arch-entrance.jpg", alt: { en: "Tiled entrance of a historic building", ru: "Мозаичный вход в историческое здание" } },
+  { src: "/journeys/25-days/central-asia-river-road-4x4.jpg", alt: { en: "A 4×4 on a cliffside road beside a mountain river", ru: "Внедорожник на горной дороге у реки" } },
+  { src: "/journeys/25-days/central-asia-donkey-mountains.jpg", alt: { en: "Local people with a donkey in a mountain valley", ru: "Местные жители с ослом в горной долине" } },
+  { src: "/journeys/25-days/central-asia-lakeside-cliff-road.jpg", alt: { en: "Travelers in a 4×4 on a narrow road beside a mountain lake", ru: "Путешественники на внедорожнике на узкой дороге у горного озера" } },
+  { src: "/journeys/25-days/central-asia-tiled-arch-orange.jpg", alt: { en: "Traveler beneath a tiled historic arch", ru: "Путешественник под мозаичной исторической аркой" } },
+  { src: "/journeys/25-days/central-asia-market-hat.jpg", alt: { en: "Traveler at a market wearing a traditional fur hat", ru: "Путешественник на рынке в традиционной меховой шапке" } },
+  { src: "/journeys/25-days/central-asia-desert-ruins.jpg", alt: { en: "Ancient ruins in a desert landscape", ru: "Древние руины в пустынном пейзаже" } },
+  { src: "/journeys/25-days/central-asia-aral-ship-top.jpg", alt: { en: "A shipwreck on the dry seabed near the former Aral Sea", ru: "Корабль на высохшем дне бывшего Аральского моря" } },
+  { src: "/journeys/25-days/central-asia-aral-ship-desert.jpg", alt: { en: "Traveler beside a shipwreck in the desert", ru: "Путешественник рядом с кораблём в пустыне" } },
+  { src: "/journeys/25-days/central-asia-desert-canyon.jpg", alt: { en: "Desert canyon landscape", ru: "Пустынный каньон" } },
+  { src: "/journeys/25-days/central-asia-horses-river-road.jpg", alt: { en: "Horses on a road beside a mountain river", ru: "Лошади на дороге у горной реки" } },
+  { src: "/journeys/25-days/central-asia-highland-road.jpg", alt: { en: "Off-road vehicle on a highland track", ru: "Внедорожник на высокогорной дороге" } },
+  { src: "/journeys/25-days/central-asia-mountain-panorama.jpg", alt: { en: "Snowy mountain range above a high plateau", ru: "Заснеженный горный хребет над высокогорным плато" } },
+  { src: "/journeys/25-days/central-asia-eagle-hunting-demo.jpg", alt: { en: "Traditional eagle-hunting demonstration", ru: "Традиционная демонстрация охоты с беркутом" } },
+  { src: "/journeys/25-days/central-asia-turquoise-lake-boat.jpg", alt: { en: "Travelers in a boat on a turquoise mountain lake", ru: "Путешественники в лодке на бирюзовом горном озере" } },
+  { src: "/journeys/25-days/central-asia-river-crossing.jpg", alt: { en: "Off-road vehicle crossing a mountain river", ru: "Внедорожник пересекает горную реку" } },
+  { src: "/journeys/25-days/central-asia-eagle-hunter.jpg", alt: { en: "Local eagle hunter with a golden eagle", ru: "Местный беркутчи с беркутом" } },
+];
+
 export const journeys: Journey[] = [
   {
     slug: "25-days-central-asia",
     title: "25 DAYS ACROSS CENTRAL ASIA",
     season: "summer",
-    coverImage: "",
-    galleryImages: [],
+    coverImage: "/journeys/25-days/central-asia-turquoise-lake-boat.jpg",
+    galleryImages: centralAsiaExpeditionImages.map((image) => image.src),
     duration: "25 days",
     countries: ["Uzbekistan", "Tajikistan", "Kyrgyzstan", "Kazakhstan"],
     route: ["Tashkent", "Almaty"],
@@ -140,7 +161,7 @@ export const journeys: Journey[] = [
         subtitle: "From the ancient cities of the Silk Road to the breathtaking mountains of the Tian Shan. Twenty-five days, four countries, and thousands of kilometers of unforgettable roads.",
         cardTitle: "25 Days Across Central Asia",
         cardSubtitle: "Four countries, one private overland expedition",
-        heroAlt: "",
+        heroAlt: "Travelers in a boat on a turquoise mountain lake",
         facts: [
           { label: "Duration", value: "25 days" },
           { label: "Countries", value: "4" },
@@ -238,6 +259,7 @@ export const journeys: Journey[] = [
           heading: { en: "Expedition route", ru: "Маршрут экспедиции" },
           caption: { en: "A visual route overview from Tashkent to Almaty, provided by the expedition owner.", ru: "Визуальная схема пути от Ташкента до Алматы, предоставленная владельцем экспедиции." },
         },
+        photoAlbum: { heading: "Photos from the expedition", images: centralAsiaExpeditionImages },
         ctaLinks: [
           { label: "Choose This Route", href: "/plan-your-trip?trip=I%20would%20like%20the%2025-day%20Central%20Asia%20expedition%20from%20Tashkent%20to%20Almaty.&duration=25&source=journey-25-days-central-asia" },
           { label: "Get a Custom Quote", href: "/plan-your-trip?trip=I%20would%20like%20a%20custom%20Central%20Asia%20expedition.&duration=25&source=journey-25-days-central-asia", variant: "secondary" },
@@ -248,7 +270,7 @@ export const journeys: Journey[] = [
         subtitle: "От древних городов Шёлкового пути до высокогорных озёр Тянь-Шаня. 25 дней, четыре страны и тысячи километров удивительных дорог.",
         cardTitle: "25 дней по Центральной Азии",
         cardSubtitle: "Четыре страны и одна большая индивидуальная экспедиция",
-        heroAlt: "",
+        heroAlt: "Путешественники в лодке на бирюзовом горном озере",
         facts: [
           { label: "Продолжительность", value: "25 дней" },
           { label: "Страны", value: "4" },
@@ -345,6 +367,7 @@ export const journeys: Journey[] = [
           heading: { en: "Expedition route", ru: "Маршрут экспедиции" },
           caption: { en: "A visual route overview from Tashkent to Almaty, provided by the expedition owner.", ru: "Визуальная схема пути от Ташкента до Алматы, предоставленная владельцем экспедиции." },
         },
+        photoAlbum: { heading: "Фотографии экспедиции", images: centralAsiaExpeditionImages },
         ctaLinks: [
           { label: "Выбрать этот маршрут", href: "/plan-your-trip?trip=%D0%AF%20%D1%85%D0%BE%D1%87%D1%83%2025-%D0%B4%D0%BD%D0%B5%D0%B2%D0%BD%D1%83%D1%8E%20%D1%8D%D0%BA%D1%81%D0%BF%D0%B5%D0%B4%D0%B8%D1%86%D0%B8%D1%8E%20%D0%BF%D0%BE%20%D0%A6%D0%B5%D0%BD%D1%82%D1%80%D0%B0%D0%BB%D1%8C%D0%BD%D0%BE%D0%B9%20%D0%90%D0%B7%D0%B8%D0%B8%20%D0%B8%D0%B7%20%D0%A2%D0%B0%D1%88%D0%BA%D0%B5%D0%BD%D1%82%D0%B0%20%D0%B2%20%D0%90%D0%BB%D0%BC%D0%B0%D1%82%D1%8B.&duration=25&source=journey-25-days-central-asia" },
           { label: "Рассчитать моё путешествие", href: "/plan-your-trip?trip=%D0%A5%D0%BE%D1%87%D1%83%20%D1%80%D0%B0%D1%81%D1%81%D1%87%D0%B8%D1%82%D0%B0%D1%82%D1%8C%20%D0%B8%D0%BD%D0%B4%D0%B8%D0%B2%D0%B8%D0%B4%D1%83%D0%B0%D0%BB%D1%8C%D0%BD%D1%83%D1%8E%20%D1%8D%D0%BA%D1%81%D0%BF%D0%B5%D0%B4%D0%B8%D1%86%D0%B8%D1%8E%20%D0%BF%D0%BE%20%D0%A6%D0%B5%D0%BD%D1%82%D1%80%D0%B0%D0%BB%D1%8C%D0%BD%D0%BE%D0%B9%20%D0%90%D0%B7%D0%B8%D0%B8.&duration=25&source=journey-25-days-central-asia", variant: "secondary" },
