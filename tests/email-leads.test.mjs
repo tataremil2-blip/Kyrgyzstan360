@@ -68,7 +68,7 @@ test("duration is optional, validated server-side, and included in the operator 
   }
 });
 test("approved story sources are retained and unknown sources are discarded",()=>{
-  for (const source of ["journey-12-days-kyrgyzstan", "journey-25-days-central-asia", "journey-colors-and-traditions"]) {
+  for (const source of ["journey-12-days-kyrgyzstan", "journey-25-days-central-asia", "journey-colors-and-traditions", "winter-freeride-8-days"]) {
     assert.equal(validation.validateLead(input({source})).data.source, source);
   }
   assert.equal(validation.validateLead(input({source:"untrusted-source"})).data.source, "");

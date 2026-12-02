@@ -32,9 +32,9 @@ function isContact(value: string) {
   return /^\+?[\d ().-]{7,40}$/.test(value) || /^@?[a-zA-Z][a-zA-Z0-9_]{4,31}$/.test(value);
 }
 
-export default function TripRequestForm({ locale, context = "", initialDuration = "", source = "" }: { locale: "en" | "ru"; context?: string; initialDuration?: string; source?: string }) {
+export default function TripRequestForm({ locale, context = "", initialDuration = "", initialTravelers = "", source = "" }: { locale: "en" | "ru"; context?: string; initialDuration?: string; initialTravelers?: string; source?: string }) {
   const text = copy[locale];
-  const [form, setForm] = useState({ ...initial, preferences: context, durationDays: initialDuration });
+  const [form, setForm] = useState({ ...initial, preferences: context, durationDays: initialDuration, travelers: initialTravelers });
   const [errors, setErrors] = useState<string[]>([]);
   const [reference, setReference] = useState("");
   const [token, setToken] = useState("");

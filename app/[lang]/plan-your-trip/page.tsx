@@ -32,12 +32,13 @@ export default async function PlanYourTrip({ params, searchParams }: PageProps<"
   const text = copy[lang];
   const query = await searchParams;
   const context = typeof query.trip === "string" ? query.trip.slice(0, 1500) : "";
-  const journeySources = { "journey-12-days-kyrgyzstan": "12", "journey-25-days-central-asia": "25", "journey-colors-and-traditions": "" } as const;
+  const journeySources = { "journey-12-days-kyrgyzstan": "12", "journey-25-days-central-asia": "25", "journey-colors-and-traditions": "", "winter-freeride-8-days": "8" } as const;
   const source = typeof query.source === "string" && query.source in journeySources ? query.source as keyof typeof journeySources : "";
   const initialDuration = source && journeySources[source] && query.duration === journeySources[source] ? journeySources[source] : "";
+  const initialTravelers = typeof query.travelers === "string" && /^(1|2|3)$/.test(query.travelers) ? query.travelers : "";
   return <main className="trip-request">
     <header className="trip-request-hero"><a href={`/${lang}`} className="trip-request-brand">KYRGYZSTAN360</a><h1 id="trip-form-heading">{text.title}</h1><p>{text.description}</p></header>
-    <TripRequestForm locale={lang} context={context} initialDuration={initialDuration} source={source} />
+    <TripRequestForm locale={lang} context={context} initialDuration={initialDuration} initialTravelers={initialTravelers} source={source} />
     <section className="trip-supporting-links" aria-label={lang === "ru" ? "Полезные ссылки" : "Helpful links"}>
       <article><h2>{text.storiesTitle}</h2><p>{text.storiesText}</p><a href={`/${lang}/journeys`}>{text.storiesLink} <span>→</span></a></article>
       <article><h2>{text.whyTitle}</h2><p>{text.whyText}</p><a href={`/${lang}/#why-travel-with-us`}>{text.whyLink} <span>→</span></a></article>

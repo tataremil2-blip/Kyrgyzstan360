@@ -1,118 +1,52 @@
-import { getTranslator } from "@/lib/server-translations";
-import { LocalizedAnchor } from "@/app/LocalizedLink";
+import type { Metadata } from "next";
+import Image from "next/image";
+import { notFound } from "next/navigation";
 import Link from "@/app/LocalizedLink";
-import DepartureCalendar from "./DepartureCalendar";
-import InquiryForm from "../InquiryForm";
-import SectionPageNav from "../SectionPageNav";
+import LanguageSwitcher from "@/app/LanguageSwitcher";
+import HomeNavLinks from "@/app/[lang]/HomeNavLinks";
+import MobileNav from "@/app/[lang]/MobileNav";
+import { isLocale, type Locale } from "@/lib/i18n";
+import JourneyPhotoAlbum from "../journeys/[slug]/JourneyPhotoAlbum";
+import WinterMedia from "./WinterMedia";
+import "../phase4-home.css";
 import "./winter-tour.css";
-import "./winter-places.css";
-import "./winter-videos.css";
-import "./winter-booking-details.css";
-import "./winter-typography.css";
 
-const itinerary = [
-  { title: "Arrival in Bishkek & transfer to Karakol", description: "Meet us at Bishkek airport and travel to Karakol. Check in to your hotel and settle in before the riding begins." },
-  { title: "Karakol ski resort", description: "Spend the day skiing or snowboarding at Karakol ski resort. Get used to the altitude, find your rhythm and get to know your guide and fellow riders. Overnight at your hotel in Karakol." },
-  { title: "Jyrgalan & the first snowcat day", description: "Head to the village of Jyrgalan, board the snowcat and ride until the evening. After your first day of freeriding, check in to your hotel in Jyrgalan." },
-  { title: "A full day of snowcat freeriding", description: "Board the snowcat in the morning for a full day in the mountains. Return to your hotel afterwards, with an optional banya session to unwind." },
-  { title: "More fresh tracks & back to Karakol", description: "Enjoy another full day of snowcat freeriding. In the evening, leave Jyrgalan and transfer back to Karakol." },
-  { title: "Kyrgyz culture & horseback riding", description: "Take a break from the slopes to get to know the culture of Kyrgyzstan and explore on horseback." },
-  { title: "Eagle show & departure", description: "Watch a traditional eagle show, then travel to Bishkek and transfer to the airport for your departure." },
+const origin = "https://www.kyrgyzstan360.com";
+const photoAlbum: [] = [];
+const videos = [
+  { title: "Winter freeride in Kyrgyzstan", id: "CMJK4tQrscI" },
+  { title: "Kyrgyzstan winter riding", id: "fc2AbHvf9TM" },
 ];
+const itinerary = {
+  en: [
+    ["Day 1 — Welcome to Kyrgyzstan", ["Meet your local guide at Manas International Airport and transfer to Bishkek.", "Check into your hotel, relax after your flight, and get to know your guide.", "If you arrive late at night, we'll arrange accommodation so you can rest before the adventure begins.", "We'll discuss the itinerary, check equipment, and prepare for the upcoming riding days."], "Overnight: Bishkek."],
+    ["Day 2 — Bishkek, Ak-Sai Canyons, Jeti-Oguz and Karakol", ["In the morning, we begin our journey toward Issyk-Kul Lake.", "Along the southern shore, we'll explore the fascinating Ak-Sai Canyons and enjoy Kyrgyzstan's dramatic winter landscapes.", "We'll also visit the famous Jeti-Oguz Gorge, known for its impressive red rock formations.", "By evening, we'll reach Karakol and check into our accommodation."], "Overnight: Karakol."],
+    ["Day 3 — Karakol Ski Resort", ["Our first full day of snowboarding.", "We'll start on the groomed slopes of Karakol Ski Resort, warm up, and assess everyone's riding level.", "We'll explore suitable runs and, if conditions and skills allow, introduce you to accessible off-piste terrain.", "This day helps us prepare for the freeride adventures ahead."], "Overnight: Karakol."],
+    ["Day 4 — Freeriding in Karakol Gorge", ["Today, we head into the mountains for our first dedicated freeride day.", "Surrounded by the spectacular peaks of the Tian Shan, Karakol Gorge offers opportunities for exciting backcountry riding.", "Our route will depend on the group's ability, snow conditions, weather, and avalanche safety assessment.", "After an exciting day in the mountains, we'll return for some well-earned rest."], "Overnight: Karakol."],
+    ["Day 5 — Freeriding in Jyrgalan", ["Today, we'll discover Jyrgalan Valley, one of Kyrgyzstan's well-known winter mountain destinations.", "Expect spectacular landscapes and another day of freeride exploration.", "Riding locations and routes will be selected according to weather, snow stability, and safety conditions."], "Overnight: Karakol or Jyrgalan, depending on logistics."],
+    ["Day 6 — Ala-Too Resort & Hot Springs", ["After two days of freeriding, we'll return to resort snowboarding.", "We'll spend the day exploring the groomed slopes of Ala-Too Resort and enjoying the surrounding mountain scenery.", "After riding, we'll relax in hot springs."], "Overnight: Karakol."],
+    ["Day 7 — Horseback Riding & Return to Bishkek", ["Today, we'll trade our snowboards for horses!", "Enjoy a guided horseback ride through the winter scenery of Karakol Gorge.", "It's a wonderful way to experience the mountains from a different perspective and discover an important part of Kyrgyz culture.", "After the ride, we'll return to Bishkek."], "Overnight: Bishkek."],
+    ["Day 8 — Eagle Hunting Show, Bishkek & Departure", ["On our final day, we'll introduce you to one of Kyrgyzstan's most fascinating cultural traditions.", "Experience a traditional Eagle Hunting Show and learn about the ancient skills of Kyrgyz eagle hunters, known as berkutchi.", "Discover the importance of hunting birds in nomadic history and culture.", "If your flight schedule allows, we'll also enjoy a short sightseeing tour of Bishkek.", "Afterwards, we'll transfer you to Manas International Airport.", "The Eagle Hunting Show is already included in your tour price at no additional charge.", "The final day's schedule depends on your flight time. Any necessary rescheduling of the demonstration must be agreed with the guests."], ""],
+  ],
+  ru: [
+    ["День 1. Добро пожаловать в Кыргызстан", ["Встреча в международном аэропорту Манас и трансфер в Бишкек.", "Заселение в отель, отдых после перелёта и знакомство с гидом. Если вы прилетаете ночью, организуем размещение и отдых перед началом путешествия.", "Обсуждаем программу предстоящей экспедиции, проверяем снаряжение и готовимся к катанию."], "Ночёвка: Бишкек."],
+    ["День 2. Бишкек — Ак-Сай — Джеты-Огуз — Каракол", ["Утром отправляемся на восток Кыргызстана, в сторону Иссык-Куля.", "По дороге посетим живописные каньоны Ак-Сай, полюбуемся зимними пейзажами южного побережья озера и заедем в знаменитое ущелье Джеты-Огуз с его красными скалами.", "К вечеру прибываем в Каракол и размещаемся в отеле или гостевом доме."], "Ночёвка: Каракол."],
+    ["День 3. Горнолыжная база Каракол", ["Первый полноценный день катания.", "Начинаем с подготовленных трасс горнолыжной базы Каракол, разминаемся и оцениваем уровень катания каждого участника.", "Изучаем трассы, подбираем подходящий темп и, если позволяют подготовка группы и снежные условия, знакомимся с доступными зонами внетрассового катания.", "Это день адаптации перед настоящим горным фрирайдом."], "Ночёвка: Каракол."],
+    ["День 4. Фрирайд в Каракольском ущелье", ["Отправляемся в горы на первый полноценный день фрирайда.", "Каракольское ущелье окружено величественными вершинами Тянь-Шаня и предлагает интересные возможности для внетрассового катания.", "Конкретные линии спусков выбираются с учётом уровня группы, снежных условий, погоды и оценки лавинной обстановки.", "Вечером возвращаемся на отдых."], "Ночёвка: Каракол."],
+    ["День 5. Фрирайд в Жыргалане", ["Сегодня нас ждёт долина Жыргалан — один из известных районов зимних горных приключений в Кыргызстане.", "Новые склоны, снежные пейзажи и второй день организованного фрирайда.", "Выбор района катания и маршрутов зависит от состояния снега, погоды и условий безопасности."], "Ночёвка: Каракол или Жыргалан — в зависимости от организации маршрута."],
+    ["День 6. Ala-Too Resort и горячие источники", ["После двух насыщенных дней фрирайда возвращаемся к катанию на горнолыжном курорте.", "Проводим день на Ala-Too Resort, исследуем подготовленные трассы и наслаждаемся горными пейзажами.", "После катания отправляемся отдыхать в горячие источники."], "Ночёвка: Каракол."],
+    ["День 7. Конная прогулка и возвращение в Бишкек", ["Сегодня меняем сноуборды на лошадей!", "Отправляемся на конную прогулку по живописному Каракольскому ущелью.", "Это возможность увидеть зимние горы с совершенно другой стороны и познакомиться с одной из важных традиций Кыргызстана.", "После прогулки отправляемся обратно в Бишкек."], "Ночёвка: Бишкек."],
+    ["День 8. Eagle Hunting Show, Бишкек и трансфер в аэропорт", ["Последний день посвятим знакомству с культурой Кыргызстана.", "Мы организуем традиционное представление с беркутом — Eagle Hunting Show, во время которого вы познакомитесь с искусством кыргызских беркутчи.", "Узнаете об истории охоты с ловчими птицами и их роли в культуре кочевников.", "Если время вылета позволит, также проведём небольшую экскурсию по Бишкеку.", "После программы организуем трансфер в международный аэропорт Манас.", "Eagle Hunting Show уже включено в стоимость тура и не требует дополнительной оплаты.", "Программа последнего дня зависит от времени обратного рейса. Если мероприятие невозможно провести до вылета, его перенос требует согласования с гостями."], ""],
+  ],
+} as const;
+const copy = {
+  en: { title: "Winter Snowboard & Freeride Expedition", subtitle: "8 days of snowboarding, freeriding and mountain adventures in Kyrgyzstan. Private groups of up to 3 guests.", plan: "Plan your trip", home: "Home", facts: [["Duration", "8 days / 7 nights"], ["Group", "1–3 guests"], ["Route", "Bishkek — Karakol — Bishkek"], ["Riding", "2 resort days · 2 planned freeride days"]], introTitle: "A private winter expedition", intro: "A guided winter journey through Kyrgyzstan, balancing resort snowboarding, freeride exploration and time with local culture. Freeride plans and routes are always selected according to the group’s ability, weather, snow stability and safety conditions.", itinerary: "Eight days in the mountains", video: "Watch the expedition", included: "What’s included", excluded: "Not included", prices: "Choose your group size", priceNote: "These prices apply only to this specific 8-day itinerary.", customize: "Your Adventure, Your Way", customizeText: "This 8-day itinerary is just one example of a winter adventure in Kyrgyzstan. We can fully customize the experience to suit your budget, riding level, travel preferences, preferred dates and the balance of freeriding and groomed slopes.", customizeStrong: "Tell us your budget, group size, and preferred dates, and we'll create a personalized itinerary and quotation.", customButton: "Customize My Winter Trip", final: "Ready for Your Winter Adventure?", book: "Book This Tour", gallery: "Photos from the winter expedition", price: "per person", unsuitable: "Riding suitability and required skills are assessed before the trip; this expedition is not designed for complete freeride beginners.", includes: ["Airport pickup and departure transfer.", "Private transportation throughout the trip.", "7 nights of accommodation with breakfast.", "Snowboard guide services.", "Two resort riding days.", "Two organized freeride days.", "Guided horseback riding.", "Traditional Eagle Hunting Show.", "Sightseeing stops along the route."], excludes: ["Lunches and dinners.", "Personal expenses.", "Personal purchases."] },
+  ru: { title: "Зимняя сноуборд-экспедиция по Кыргызстану", subtitle: "8 дней сноубординга, фрирайда и горных приключений в Кыргызстане. Индивидуальные группы до 3 человек.", plan: "Спланировать поездку", home: "Главная", facts: [["Продолжительность", "8 дней / 7 ночей"], ["Группа", "1–3 человека"], ["Маршрут", "Бишкек — Каракол — Бишкек"], ["Катание", "2 дня на курортах · 2 плановых дня фрирайда"]], introTitle: "Индивидуальная зимняя экспедиция", intro: "Путешествие с гидом по Кыргызстану, где катание на курортах и фрирайд сочетаются с культурными открытиями. План фрирайда и маршруты всегда выбираются с учётом уровня группы, погоды, устойчивости снега и условий безопасности.", itinerary: "Восемь дней в горах", video: "Видео из экспедиции", included: "Что включено", excluded: "Не включено", prices: "Выберите размер группы", priceNote: "Эти цены действуют только для конкретной 8-дневной программы.", customize: "Ваше путешествие — ваши правила", customizeText: "Эта 8-дневная программа — один из вариантов зимнего путешествия по Кыргызстану. Мы можем полностью адаптировать маршрут под ваш бюджет, уровень катания, пожелания, даты и соотношение фрирайда с подготовленными трассами.", customizeStrong: "Расскажите нам свой бюджет, количество участников и желаемые даты — мы составим индивидуальную программу и рассчитаем её стоимость.", customButton: "Создать свой зимний тур", final: "Готовы к зимнему приключению?", book: "Забронировать этот тур", gallery: "Фотографии зимней экспедиции", price: "с человека", unsuitable: "Перед поездкой оцениваются необходимый уровень и навыки катания; эта экспедиция не предназначена для начинающих фрирайдеров.", includes: ["Встреча и трансфер в аэропорт.", "Транспортное сопровождение по маршруту.", "7 ночей проживания с завтраками.", "Услуги сноуборд-гида.", "Два дня катания на горнолыжных курортах.", "Два дня организованного фрирайда.", "Конная прогулка.", "Eagle Hunting Show.", "Посещение достопримечательностей по программе."], excludes: ["Обеды и ужины.", "Личные расходы.", "Личные покупки."] },
+} as const;
 
-const included = [
-  "All program transfers, including airport transfers",
-  "English-speaking guide",
-  "Accommodation",
-  "Meals",
-  "Lift pass for Karakol ski resort",
-  "Snowcat rides on days 3, 4 and 5",
-  "Horseback riding",
-  "Eagle show",
-];
-
-const excluded = [
-  "Ski and snowboard equipment rental",
-  "Freeride equipment rental",
-  "Travel insurance",
-  "Additional and personal expenses",
-];
-
-const need = [
-  "Confident off-piste skiing or snowboarding skills",
-  "Freeride equipment and avalanche safety kit",
-  "A good mood and appetite for the wild",
-];
-
-const detailSymbols: Record<string, string> = {
-  "All program transfers, including airport transfers": "🚐",
-  "English-speaking guide": "🗣️",
-  Accommodation: "🛏️",
-  Meals: "🍽️",
-  "Lift pass for Karakol ski resort": "🎿",
-  "Snowcat rides on days 3, 4 and 5": "🚜",
-  "Horseback riding": "🐎",
-  "Eagle show": "🦅",
-  "Ski and snowboard equipment rental": "🎿",
-  "Freeride equipment rental": "🏂",
-  "Travel insurance": "🛡️",
-  "Additional and personal expenses": "💳",
-  "Confident off-piste skiing or snowboarding skills": "⛷️",
-  "Freeride equipment and avalanche safety kit": "🎒",
-  "A good mood and appetite for the wild": "😊",
-};
-
-function DetailIcon({ kind }: { kind: "included" | "excluded" | "bring" }) {
-  if (kind === "included") return <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="m8 12.2 2.5 2.5 5.5-6" /></svg>;
-  if (kind === "excluded") return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7.5h15v11h-15z" /><path d="M7 7.5V5.8h9v1.7M15.5 12h4M8 13h4" /></svg>;
-  return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8.5h10a2 2 0 0 1 2 2v9H5v-9a2 2 0 0 1 2-2Z" /><path d="M9 8.5V6.8a3 3 0 0 1 6 0v1.7M5 13H3.5v4H5m14-4h1.5v4H19M9 12h6" /></svg>;
+export async function generateMetadata({ params }: PageProps<"/[lang]/winter-freeride">): Promise<Metadata> { const { lang } = await params; if (!isLocale(lang)) notFound(); const path = (locale: Locale) => `${origin}/${locale}/winter-freeride`; return { title: `${copy[lang].title} | Kyrgyzstan360`, description: copy[lang].subtitle, alternates: { canonical: path(lang), languages: { en: path("en"), ru: path("ru"), "x-default": path("en") } } }; }
+export default async function WinterFreeride({ params }: PageProps<"/[lang]/winter-freeride">) {
+  const { lang } = await params; if (!isLocale(lang)) notFound(); const t = copy[lang];
+  const plan = (travelers?: number, custom = false) => ({ pathname: "/plan-your-trip", query: { source: "winter-freeride-8-days", duration: "8", ...(travelers ? { travelers: String(travelers) } : {}), trip: custom ? (lang === "ru" ? "Хочу индивидуальный зимний тур: бюджет, даты, количество участников и соотношение фрирайда и курортного катания." : "I would like a custom winter trip: budget, dates, group size, and preferred mix of freeride and resort riding.") : (lang === "ru" ? "Хочу забронировать 8-дневную зимнюю сноуборд-экспедицию по Кыргызстану." : "I would like to book the 8-day Winter Snowboard & Freeride Expedition.") } });
+  return <main className="winter-page journey-detail--article"><header className="k360-header winter-site-header"><Link className="k360-brand" href="/">KYRGYZSTAN360</Link><nav className="k360-desktop-nav" aria-label="Primary navigation"><HomeNavLinks /><LanguageSwitcher inline /><Link className="k360-header-cta" href="/plan-your-trip">{t.plan}</Link></nav><div className="k360-mobile-actions"><LanguageSwitcher inline /><MobileNav className="k360-mobile-menu"><nav aria-label="Mobile navigation"><HomeNavLinks /><Link className="k360-mobile-menu-cta" href="/plan-your-trip">{t.plan}</Link></nav></MobileNav></div></header><div className="winter-shell"><nav className="winter-breadcrumbs" aria-label="Breadcrumbs"><Link href="/">{t.home}</Link><span>/</span><span>{t.title}</span></nav><header className="winter-heading"><h1>{t.title}</h1><p>{t.subtitle}</p><dl>{t.facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></header><figure className="winter-hero"><Image src="/winter-freeride-snowcat.png" alt={lang === "ru" ? "Зимние горы Кыргызстана" : "Winter mountains of Kyrgyzstan"} fill priority sizes="(max-width: 800px) calc(100vw - 34px), 1160px" /></figure></div><article className="winter-content"><section><h2>{t.introTitle}</h2><p>{t.intro}</p><p className="winter-suitability">{t.unsuitable}</p></section><section><h2>{t.itinerary}</h2><ol className="winter-itinerary">{itinerary[lang].map(([heading, paragraphs, overnight]) => <li key={heading}><h3>{heading}</h3>{paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}{overnight && <p><strong>{overnight}</strong></p>}</li>)}</ol></section></article><WinterMedia heading={t.video} videos={videos} reelUrl="https://www.instagram.com/reel/DVX-Z75CIWX/?utm_source=ig_embed&utm_campaign=loading" reelLabel={lang === "ru" ? "Смотреть Reel в Instagram" : "Watch the Reel on Instagram"} /><JourneyPhotoAlbum heading={t.gallery} images={photoAlbum} locale={lang} /><section className="winter-inclusions"><div className="winter-shell winter-inclusion-grid"><div><h2>{t.included}</h2><ul>{t.includes.map((item) => <li key={item}>{item}</li>)}</ul></div><div><h2>{t.excluded}</h2><ul>{t.excludes.map((item) => <li key={item}>{item}</li>)}</ul></div></div></section><section className="winter-pricing"><div className="winter-shell"><h2>{t.prices}</h2><div className="winter-price-grid">{[[1, "€3,300"], [2, "€2,800"], [3, "€2,200"]].map(([guests, price]) => <article key={guests}><p>{guests} {lang === "ru" ? (guests === 1 ? "человек" : "человека") : guests === 1 ? "guest" : "guests"}</p><strong>{price}</strong><span>{t.price}</span><Link className="k360-primary-button" href={plan(Number(guests))}>{t.book}</Link></article>)}</div><p className="winter-price-note">{t.priceNote}</p></div></section><section className="winter-custom"><div className="winter-shell"><h2>{t.customize}</h2><p>{t.customizeText}</p><p><strong>{t.customizeStrong}</strong></p><Link className="k360-secondary-button" href={plan(undefined, true)}>{t.customButton}</Link></div></section><section className="k360-final-cta"><div className="k360-container"><h2>{t.final}</h2><div className="winter-final-actions"><Link className="k360-primary-button" href={plan()}>{t.book}</Link><Link className="winter-final-secondary" href={plan(undefined, true)}>{t.customButton}</Link></div></div></section></main>;
 }
-
-export default async function WinterFreeridePage() {
-  const translate = await getTranslator();
-  return <main className="winter-tour">
-    <header className="winter-tour-header"><Link className="brand" href="/">KYRGYZSTAN<span>360</span></Link></header>
-    <section className="winter-tour-hero" id="overview"><img src="/winter-freeride-snowcat.png" alt={translate("Three freeride skiers beside a snowcat in the snowy Tian Shan mountains")} /><div className="winter-tour-shade" /><div className="winter-tour-hero-copy"><p>{translate("KYRGYZSTAN · WINTER FREERIDE")}</p><h1>{translate("FIRST LINES")}<br />{translate("WILD PLACES")}</h1></div><LocalizedAnchor className="winter-scroll" href="#program">{translate("DISCOVER THE RIDE ↓")}</LocalizedAnchor></section>
-    <SectionPageNav label={translate("Winter tour sections")} items={[{ href: "#overview", label: "Overview" }, { href: "#videos", label: "Videos" }, { href: "#program", label: "Program" }, { href: "#dates", label: "Dates" }, { href: "#details", label: "Included" }, { href: "#places", label: "Places" }, { href: "#book", label: "Book" }]} />
-    <section className="winter-videos" id="videos" aria-labelledby="winter-videos-title"><div className="winter-videos-heading"><div><p className="winter-kicker">{translate("SEE IT FOR YOURSELF")}</p><h2 id="winter-videos-title">{translate("The art of")}<br />{translate("flight")}</h2></div><LocalizedAnchor className="instagram-link" href="https://www.instagram.com/reel/DVX-Z75CIWX/?utm_source=ig_embed&utm_campaign=loading" target="_blank" rel="noreferrer"><span>{translate("Instagram Reel")}</span><strong>{translate("Watch on Instagram ↗")}</strong></LocalizedAnchor></div><div className="youtube-grid"><article><div className="video-frame"><iframe src="https://www.youtube-nocookie.com/embed/CMJK4tQrscI" title={translate("Freeride in Kyrgyzstan — video one")} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen /></div><LocalizedAnchor href="https://www.youtube.com/watch?v=CMJK4tQrscI" target="_blank" rel="noreferrer"><span>{translate("Watch on YouTube")}</span><svg className="youtube-icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4" fill="#ff0000" /><path d="m10 9 5 3-5 3V9Z" fill="#fff" /></svg></LocalizedAnchor></article><article><div className="video-frame"><iframe src="https://www.youtube-nocookie.com/embed/fc2AbHvf9TM" title={translate("Freeride in Kyrgyzstan — video two")} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen /></div><LocalizedAnchor href="https://www.youtube.com/watch?v=fc2AbHvf9TM" target="_blank" rel="noreferrer"><span>{translate("Watch on YouTube")}</span><svg className="youtube-icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4" fill="#ff0000" /><path d="m10 9 5 3-5 3V9Z" fill="#fff" /></svg></LocalizedAnchor></article></div></section>
-    <section className="winter-program" id="program" aria-labelledby="winter-program-title">
-      <div className="winter-program-heading"><p className="winter-kicker">{translate("THE 7-DAY PROGRAM")}</p><h2 id="winter-program-title">{translate("Seven days")}<br />{translate("Beyond the slopes")}</h2><p className="winter-weekly">{translate("7 days: Karakol ski resort, three snowcat freeride days in Jyrgalan, Kyrgyz culture and airport transfers from Bishkek.")}</p></div>
-      <ol className="winter-program-steps">
-        {translate(itinerary.map((day, index) => <li key={day.title}><span>{translate("DAY ")}{translate(index + 1)}</span><div><h3>{translate(day.title)}</h3><p>{translate(day.description)}</p></div></li>))}
-      </ol>
-    </section>
-    <section className="winter-price" id="dates" aria-labelledby="winter-price-title">
-      <div><p className="winter-kicker">{translate("PRICE & DEPARTURES")}</p><h2 id="winter-price-title">{translate("Your week")}<br /><em>{translate("in the mountains.")}</em></h2></div>
-      <div className="winter-price-details"><p className="winter-price-amount">&euro;1,900 <span>{translate("per person")}</span></p><p className="winter-price-duration">{translate("7 days · 1 resort day · 3 snowcat days")}</p><div className="winter-departures"><h3>{translate("Departures every week")}</h3><p>{translate("Every Monday to Sunday, from 21 December 2026 to 28 March 2027.")}</p></div><LocalizedAnchor className="winter-price-link" href="#book">{translate("ENQUIRE ABOUT DATES ")}<span aria-hidden="true">&rarr;</span></LocalizedAnchor></div>
-      <DepartureCalendar />
-    </section>
-    <section className="winter-details-section" id="details" aria-labelledby="winter-details-title">
-      <p className="winter-kicker">{translate("THE PRACTICAL DETAILS")}</p><h2 id="winter-details-title">{translate("Your trip,")}<br /><em>{translate("taken care of.")}</em></h2>
-      <div className="winter-details-grid">{translate([
-        { title: "Included", icon: "included" as const, itemIcon: "✓", items: included },
-        { title: "Not included", icon: "excluded" as const, itemIcon: "×", items: excluded },
-        { title: "What to bring", icon: "bring" as const, itemIcon: "→", items: need },
-      ].map((group) => <article key={group.title}><div className="winter-detail-heading"><span className="winter-detail-icon"><DetailIcon kind={group.icon} /></span><h3>{translate(group.title)}</h3></div><ul>{translate(group.items.map((item) => <li key={item}><span className={`winter-item-icon winter-item-icon-${group.icon}`} aria-hidden="true">{translate(group.itemIcon)}</span><span>{translate(item)}</span><span className="winter-item-symbol" aria-hidden="true">{translate(detailSymbols[item])}</span></li>))}</ul></article>))}</div>
-    </section>
-    <section className="winter-places" id="places" aria-labelledby="winter-places-title">
-      <div className="winter-places-heading"><p className="winter-kicker">{translate("THE PLACES & THE PEOPLE")}</p><h2 id="winter-places-title">{translate("Beyond")}<br /><em>{translate("the itinerary.")}</em></h2></div>
-      <article className="winter-place-feature"><figure><img src="/winter/karakol.jpg" alt={translate("Snow-covered forest and mountains in Karakol")} loading="lazy" /><figcaption>{translate("Winter in Karakol · Collab Media / Unsplash")}</figcaption></figure><div><p className="winter-kicker">{translate("DAYS 1 & 2")}</p><h3>{translate("Karakol")}<br /><em>{translate("Ski Resort.")}</em></h3><p>{translate("Start in a Karakol hotel, then spend a day at the ski resort with the group. Your resort lift pass is included.")}</p><LocalizedAnchor href="https://www.karakol-ski.kg/gallery/zima" target="_blank" rel="noreferrer">{translate("Explore the resort →")}</LocalizedAnchor></div></article>
-      <article className="winter-village"><p className="winter-kicker">{translate("DAYS 3 – 5")}</p><h3>{translate("Jyrgalan ")}<em>{translate("Valley.")}</em></h3><p>{translate("Our base for three days of snowcat freeriding. Ride the surrounding mountains by day and return to the village after the first two riding days, before heading back to Karakol on day five.")}</p><h4>{translate("A place to come home to")}</h4><p>{translate("Warm, simple rooms and comfortable beds are waiting after a full day in the mountains. We confirm your accommodation and room arrangements when planning your booking.")}</p>
-        <div className="winter-stays" aria-label={translate("Guest rooms in Jyrgalan")}>
-          <figure className="winter-stay"><img src="/winter/room-alakol-020.jpg" alt={translate("Twin room with wooden beds and patterned bedding at Alakol-Jyrgalan Guesthouse")} loading="lazy" /></figure>
-          <figure className="winter-stay"><img src="/winter/room-salamat.jpg" alt={translate("Bright triple room with prepared beds at Salamat Guesthouse")} loading="lazy" /></figure>
-          <figure className="winter-stay"><img src="/winter/snowcat-slope.webp" alt={translate("Red snowcat climbing a powder-covered mountain slope in the Tian Shan")} loading="lazy" /></figure>
-          <figure className="winter-stay"><img src="/winter/skiers-descent.webp" alt={translate("A group of four skiers descending together through fresh powder")} loading="lazy" /></figure>
-        </div>
-        
-      </article>
-      <div className="winter-culture-grid"><article><img src="/winter/horseback-winter.png" alt={translate("Riders beside a river in a winter gorge with snow-covered spruce trees")} loading="lazy" /><div><p className="winter-kicker">{translate("DAY 6")}</p><h3>{translate("On ")}<em>{translate("horseback.")}</em></h3><p>{translate("Swap skis for a saddle. Discover Kyrgyz culture and enjoy a horseback ride as part of your day away from the slopes.")}</p></div></article><article><img src="/winter/eagle-hunter-winter.png" alt={translate("Golden eagle perched on the gloved hand of a mounted hunter in traditional Kyrgyz clothing against snowy mountains")} loading="lazy" /><div><p className="winter-kicker">{translate("DAY 7")}</p><h3>{translate("The eagle ")}<em>{translate("tradition.")}</em></h3><p>{translate("Watch a traditional eagle show before the journey back to Bishkek and your airport transfer. A final encounter with Kyrgyz heritage to round off the week.")}</p></div></article></div>
-    </section>
-    <section className="winter-booking" id="book"><div className="winter-booking-inner"><p className="winter-kicker">{translate("Your winter starts here")}</p><h2>{translate("Join the ride")}</h2><p>{translate("Leave your details or contact us directly. We'll help you choose your week and plan your trip.")}</p><InquiryForm winter /></div></section>
-  </main>;
-}
-
-
-
-
-
