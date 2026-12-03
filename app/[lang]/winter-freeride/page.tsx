@@ -41,24 +41,24 @@ const itinerary = {
 } as const;
 const itineraryOverview = {
   en: [
-    ["Day 1", "Bishkek", "Arrival, guide meeting and equipment check", "Bishkek"],
-    ["Day 2", "Bishkek → Karakol", "Ak-Sai Canyons and Jeti-Oguz Gorge", "Karakol"],
-    ["Day 3", "Karakol Ski Resort", "Resort riding, warm-up and group assessment", "Karakol"],
-    ["Day 4", "Karakol Gorge", "A dedicated freeride day", "Karakol"],
-    ["Day 5", "Jyrgalan Valley", "Freeride exploration in the mountains", "Karakol or Jyrgalan"],
-    ["Day 6", "Ala-Too Resort", "Resort riding and hot springs", "Karakol"],
-    ["Day 7", "Karakol Gorge → Bishkek", "Horseback riding and Eagle Hunting Show", "Bishkek"],
-    ["Day 8", "Bishkek", "Airport transfer around your flight time", "—"],
+    ["Day 1", "Bishkek", "Arrival, guide meeting and equipment check", "Bishkek", "✈️"],
+    ["Day 2", "Bishkek → Karakol", "Ak-Sai Canyons and Jeti-Oguz Gorge", "Karakol", "🚙"],
+    ["Day 3", "Karakol Ski Resort", "Resort riding, warm-up and group assessment", "Karakol", "🎿"],
+    ["Day 4", "Karakol Gorge", "Cat ski access and a dedicated freeride day", "Karakol", "🐈‍⬛"],
+    ["Day 5", "Jyrgalan Valley", "Cat ski and freeride exploration in the mountains", "Karakol or Jyrgalan", "🐈‍⬛"],
+    ["Day 6", "Ala-Too Resort", "Resort riding and hot springs", "Karakol", "♨️"],
+    ["Day 7", "Karakol Gorge → Bishkek", "Horseback riding and Eagle Hunting Show", "Bishkek", "🐎🦅"],
+    ["Day 8", "Bishkek", "Airport transfer around your flight time", "—", "✈️"],
   ],
   ru: [
-    ["День 1", "Бишкек", "Прилёт, встреча с гидом и проверка снаряжения", "Бишкек"],
-    ["День 2", "Бишкек → Каракол", "Каньоны Ак-Сай и ущелье Джеты-Огуз", "Каракол"],
-    ["День 3", "Горнолыжная база Каракол", "Катание на курорте, разминка и оценка уровня группы", "Каракол"],
-    ["День 4", "Каракольское ущелье", "Полноценный день фрирайда", "Каракол"],
-    ["День 5", "Долина Жыргалан", "Фрирайд в горах", "Каракол или Жыргалан"],
-    ["День 6", "Ala-Too Resort", "Катание на курорте и горячие источники", "Каракол"],
-    ["День 7", "Каракольское ущелье → Бишкек", "Конная прогулка и Eagle Hunting Show", "Бишкек"],
-    ["День 8", "Бишкек", "Трансфер в аэропорт в соответствии с вылетом", "—"],
+    ["День 1", "Бишкек", "Прилёт, встреча с гидом и проверка снаряжения", "Бишкек", "✈️"],
+    ["День 2", "Бишкек → Каракол", "Каньоны Ак-Сай и ущелье Джеты-Огуз", "Каракол", "🚙"],
+    ["День 3", "Горнолыжная база Каракол", "Катание на курорте, разминка и оценка уровня группы", "Каракол", "🎿"],
+    ["День 4", "Каракольское ущелье", "Cat ski и полноценный день фрирайда", "Каракол", "🐈‍⬛"],
+    ["День 5", "Долина Жыргалан", "Cat ski и фрирайд в горах", "Каракол или Жыргалан", "🐈‍⬛"],
+    ["День 6", "Ala-Too Resort", "Катание на курорте и горячие источники", "Каракол", "♨️"],
+    ["День 7", "Каракольское ущелье → Бишкек", "Конная прогулка и Eagle Hunting Show", "Бишкек", "🐎🦅"],
+    ["День 8", "Бишкек", "Трансфер в аэропорт в соответствии с вылетом", "—", "✈️"],
   ],
 } as const;
 const copy = {
@@ -77,7 +77,7 @@ export default async function WinterFreeride({ params }: PageProps<"/[lang]/wint
       <section><h2>{t.introTitle}</h2><p>{t.intro}</p><p className="winter-suitability">{t.unsuitable}</p></section>
       <section>
         <h2>{t.itinerary}</h2>
-        <div className="winter-route"><div className="winter-route-heading"><div><span className="winter-section-kicker">{lang === "ru" ? "ПРОГРАММА · 8 ДНЕЙ" : "PROGRAMME · 8 DAYS"}</span><h3>{t.routeAtAGlance}</h3><p>{t.routeIntro}</p></div><div className="winter-program-term"><div><span>{t.programStart}</span><strong>{t.programStartValue}</strong></div><div><span>{t.programFinish}</span><strong>{t.programFinishValue}</strong></div></div></div><div className="winter-route-labels"><span>{lang === "ru" ? "ДЕНЬ" : "DAY"}</span><span>{lang === "ru" ? "МАРШРУТ И ГЛАВНОЕ" : "ROUTE & HIGHLIGHTS"}</span><span>{t.overnight.toUpperCase()}</span></div><ol>{itineraryOverview[lang].map(([day, place, activity, overnight]) => <li key={day}><span className="winter-route-day">{day}</span><div className="winter-route-main"><strong>{place}</strong><span>{activity}</span></div><span className="winter-route-night"><b>{t.overnight}</b>{overnight}</span></li>)}</ol><p className="winter-route-note">{t.itineraryNote}</p></div>
+        <div className="winter-route"><div className="winter-route-heading"><div><span className="winter-section-kicker">{lang === "ru" ? "ПРОГРАММА · 8 ДНЕЙ" : "PROGRAMME · 8 DAYS"}</span><h3>{t.routeAtAGlance}</h3><p>{t.routeIntro}</p></div><div className="winter-program-term"><div><span>{t.programStart}</span><strong>{t.programStartValue}</strong></div><div><span>{t.programFinish}</span><strong>{t.programFinishValue}</strong></div></div></div><div className="winter-route-labels"><span>{lang === "ru" ? "ДЕНЬ" : "DAY"}</span><span>{lang === "ru" ? "МАРШРУТ И ГЛАВНОЕ" : "ROUTE & HIGHLIGHTS"}</span><span>{t.overnight.toUpperCase()}</span></div><ol>{itineraryOverview[lang].map(([day, place, activity, overnight, icon]) => <li key={day}><span className="winter-route-day"><span className="winter-route-icon" role="img" aria-label={activity}>{icon}</span><b>{day}</b></span><div className="winter-route-main"><strong>{place}</strong><span>{activity}</span></div><span className="winter-route-night"><b>{t.overnight}</b>{overnight}</span></li>)}</ol><p className="winter-route-note">{t.itineraryNote}</p></div>
         <h3 className="winter-day-by-day-title">{t.dayByDay}</h3>
         <ol className="winter-itinerary">{itinerary[lang].map(([heading, paragraphs, overnight], index) => { const overview = itineraryOverview[lang][index]; return <li key={heading}><details open={index === 0}><summary><span className="winter-detail-day">{overview[0]}</span><span className="winter-detail-summary"><strong>{heading.replace(/^Day \d+ — |^День \d+\. /, "")}</strong><small>{overview[1]} · {overnight || (lang === "ru" ? "день вылета" : "departure day")}</small></span><i aria-hidden="true" /></summary><div className="winter-itinerary-detail">{paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</div></details></li>; })}</ol>
       </section>
