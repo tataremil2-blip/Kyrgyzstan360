@@ -6,13 +6,79 @@ import LanguageSwitcher from "@/app/LanguageSwitcher";
 import HomeNavLinks from "@/app/[lang]/HomeNavLinks";
 import MobileNav from "@/app/[lang]/MobileNav";
 import { isLocale, type Locale } from "@/lib/i18n";
+import type { JourneyArticleImage } from "@/lib/journeys";
 import JourneyPhotoAlbum from "../journeys/[slug]/JourneyPhotoAlbum";
 import WinterMedia from "./WinterMedia";
 import "../phase4-home.css";
 import "./winter-tour.css";
 
 const origin = "https://www.kyrgyzstan360.com";
-const photoAlbum: [] = [];
+const photoAlbum: JourneyArticleImage[] = [
+  {
+    src: "/winter/expedition/snowboard-group.jpg",
+    alt: { en: "Snowboarders preparing for a descent in the Kyrgyz mountains", ru: "Сноубордисты готовятся к спуску в горах Кыргызстана" },
+  },
+  {
+    src: "/winter/expedition/snowboarders-slope.jpg",
+    alt: { en: "Riders gathering on a snowy slope", ru: "Участники экспедиции на заснеженном склоне" },
+  },
+  {
+    src: "/winter/expedition/powder-rider.jpg",
+    alt: { en: "Snowboarder riding fresh powder", ru: "Сноубордист спускается по свежему снегу" },
+  },
+  {
+    src: "/winter/expedition/group-ski-tour.jpg",
+    alt: { en: "Skiers crossing a wide winter basin", ru: "Лыжники пересекают заснеженную горную долину" },
+  },
+  {
+    src: "/winter/expedition/ski-descent.jpg",
+    alt: { en: "Skier carving through a bright mountain slope", ru: "Лыжник спускается по солнечному горному склону" },
+  },
+  {
+    src: "/winter/expedition/winter-panorama.jpg",
+    alt: { en: "Snowy mountain panorama with a snowboard in the foreground", ru: "Зимняя панорама гор со сноубордом на переднем плане" },
+  },
+  {
+    src: "/winter/expedition/snowboards-by-lake.jpg",
+    alt: { en: "Snowboards resting beside a frozen mountain lake", ru: "Сноуборды на фоне замёрзшего горного озера" },
+  },
+  {
+    src: "/winter/expedition/winter-lake-walk.jpg",
+    alt: { en: "A winter walk beside Issyk-Kul with the mountains beyond", ru: "Зимняя прогулка у Иссык-Куля на фоне гор" },
+  },
+  {
+    src: "/winter/expedition/chairlift-snow.jpg",
+    alt: { en: "Chairlift rising through a snowy mountain forest", ru: "Подъёмник проходит через заснеженный горный лес" },
+  },
+  {
+    src: "/winter/expedition/chairlift-riders.jpg",
+    alt: { en: "Riders on a chairlift above the winter forest", ru: "Участники экспедиции на подъёмнике над зимним лесом" },
+  },
+  {
+    src: "/winter/expedition/snowy-forest.jpg",
+    alt: { en: "Snow-covered fir trees in the mountains", ru: "Заснеженные ели в горах" },
+  },
+  {
+    src: "/winter/expedition/horseback-trail.jpg",
+    alt: { en: "Horseback riders following a snowy forest trail", ru: "Всадники идут по заснеженной лесной тропе" },
+  },
+  {
+    src: "/winter/expedition/horseback-ridge.jpg",
+    alt: { en: "A horseback ride through a snowy valley", ru: "Конная прогулка по заснеженной долине" },
+  },
+  {
+    src: "/winter/expedition/horseback-forest.jpg",
+    alt: { en: "Horseback riders in a winter forest", ru: "Всадники в зимнем лесу" },
+  },
+  {
+    src: "/winter/expedition/snowmobile-crossing.jpg",
+    alt: { en: "A snowmobile crossing an open winter basin", ru: "Снегоход пересекает открытую зимнюю долину" },
+  },
+  {
+    src: "/winter/expedition/powder-descent.jpg",
+    alt: { en: "A rider descending a powder-covered slope", ru: "Участник спускается по заснеженному склону" },
+  },
+];
 const videos = [
   { title: "Winter freeride in Kyrgyzstan", id: "CMJK4tQrscI" },
   { title: "Kyrgyzstan winter riding", id: "fc2AbHvf9TM" },
