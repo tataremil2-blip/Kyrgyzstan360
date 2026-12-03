@@ -26,18 +26,26 @@ body:has(.winter-page)>.language-switcher,body:has(.winter-page)>.mobile-site-he
 .winter-itinerary details[open]{box-shadow:inset 3px 0 0 var(--k360-orange)}
 .winter-itinerary summary{display:grid;grid-template-columns:72px minmax(0,1fr) 22px;gap:14px;align-items:center;padding:16px 17px;cursor:pointer;list-style:none}
 .winter-itinerary summary::-webkit-details-marker{display:none}
-.winter-availability{padding:22px;border:1px solid var(--k360-line);border-radius:var(--k360-radius);background:var(--k360-surface);box-shadow:0 10px 24px rgba(15,46,38,.04)}
+.winter-availability{padding:20px;border:1px solid var(--k360-line);border-radius:var(--k360-radius);background:var(--k360-surface);box-shadow:0 10px 24px rgba(15,46,38,.04)}
 .winter-availability-heading{display:flex;justify-content:space-between;gap:22px;align-items:flex-start}
 .winter-availability h2{margin:0;font-size:clamp(24px,2.5vw,30px)}
 .winter-availability-heading p{max-width:52ch;margin:8px 0 0;font-size:15px;line-height:1.5}
 .winter-availability-note{max-width:220px;padding:10px 12px;border:1px solid rgba(239,126,37,.28);border-radius:10px;background:#fff8f1;color:rgba(15,46,38,.78);font-size:13px;line-height:1.45}
-.winter-calendar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:20px}
-.winter-calendar-card{display:grid;grid-template-columns:32px minmax(0,1fr);column-gap:10px;align-items:center;padding:13px;border:1px solid var(--k360-line);border-radius:12px;background:#fff;color:var(--k360-forest);text-decoration:none;transition:border-color .2s ease,transform .2s ease,box-shadow .2s ease}
+.winter-availability-details{margin-top:16px;border-top:1px solid var(--k360-line)}
+.winter-availability-details summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0 1px;color:var(--k360-forest);font-size:14px;font-weight:800;cursor:pointer;list-style:none}
+.winter-availability-details summary::-webkit-details-marker{display:none}
+.winter-availability-details summary:hover{color:var(--k360-orange)}
+.winter-availability-details summary i{position:relative;width:20px;height:20px;border:1px solid var(--k360-line);border-radius:50%;flex:none}
+.winter-availability-details summary i:before,.winter-availability-details summary i:after{content:"";position:absolute;top:9px;left:5px;width:8px;height:1px;background:var(--k360-forest);transition:transform .2s ease}
+.winter-availability-details summary i:after{transform:rotate(90deg)}
+.winter-availability-details[open] summary i:after{transform:rotate(0)}
+.winter-calendar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px;padding-bottom:2px}
+.winter-calendar-card{display:grid;grid-template-columns:minmax(0,1fr);row-gap:2px;align-items:center;padding:11px 12px;border:1px solid var(--k360-line);border-radius:12px;background:#fff;color:var(--k360-forest);text-decoration:none;transition:border-color .2s ease,transform .2s ease,box-shadow .2s ease}
 .winter-calendar-card:hover,.winter-calendar-card:focus-visible{border-color:var(--k360-orange);transform:translateY(-1px);box-shadow:0 7px 16px rgba(15,46,38,.08)}
 .winter-calendar-card strong{font-size:14px;line-height:1.35}
 .winter-calendar-card small{margin-top:3px;color:rgba(15,46,38,.62);font-size:12px;line-height:1.35}
 .winter-calendar-cta{margin-top:5px;color:var(--k360-orange);font-size:12px;font-weight:800}
-@media(max-width:700px){.winter-availability{padding:17px}.winter-availability-heading{display:grid;gap:12px}.winter-availability-note{max-width:none}.winter-calendar{grid-template-columns:1fr;gap:8px}.winter-calendar-card{padding:12px}}
+@media(max-width:700px){.winter-availability{padding:17px}.winter-availability-heading{display:grid;gap:12px}.winter-availability-note{max-width:none}.winter-calendar{grid-template-columns:1fr;gap:8px}.winter-calendar-card{padding:11px 12px}}
 .winter-itinerary summary:hover{background:rgba(239,126,37,.055)}
 .winter-detail-day{color:var(--k360-orange);font-size:13px;font-weight:800;white-space:nowrap}
 .winter-detail-summary{display:grid;gap:4px;min-width:0}
