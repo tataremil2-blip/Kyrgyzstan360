@@ -14,6 +14,7 @@ import BackButton from "./BackButton";
 import CookieConsent from "./CookieConsent";
 import MobileHeader from "./MobileHeader";
 import PublicFooter from "./PublicFooter";
+import { Analytics } from "@vercel/analytics/next";
 
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
@@ -40,6 +41,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
           <CookieConsent />
           <Suspense fallback={null}><PublicAnalytics /></Suspense>
         </LocaleProvider>
+        <Analytics />
       </body>
     </html>
   );
