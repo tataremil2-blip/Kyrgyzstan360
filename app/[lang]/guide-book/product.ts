@@ -1,9 +1,18 @@
 export const guideBookProduct = {
-  name: "THE KYRGYZSTAN GUIDE",
-  edition: "12-Day Kyrgyzstan Road Trip Guide",
-  price: "$10",
-  updateYear: "2026",
-  // Add final PDF paths here when they are ready.
-  guideAsset: null as string | null,
-  previewAsset: null as string | null,
+  name: "Kyrgyzstan360 2027",
+  price: "$14.99",
 };
+
+/** The hosted checkout owns payment confirmation and private email fulfilment. */
+export function getGuideCheckoutUrl() {
+  const configuredUrl = process.env.GUIDEBOOK_CHECKOUT_URL;
+  if (!configuredUrl) return null;
+
+  try {
+    const url = new URL(configuredUrl);
+    if (url.protocol !== "https:" || url.username || url.password) return null;
+    return url.href;
+  } catch {
+    return null;
+  }
+}

@@ -29,6 +29,7 @@ export default function PublicFooter({ lang }: { lang: Locale }) {
             <InstagramIcon />
             Emil
           </LocalizedAnchor>
+          <LocalizedAnchor href="/guide-book">{isRussian ? "Гайдбук 2027" : "2027 Guidebook"}</LocalizedAnchor>
           <a href="mailto:tataremil2@gmail.com">{isRussian ? "Контакты" : "Contacts"}</a>
           <LocalizedAnchor href="/privacy">{isRussian ? "Конфиденциальность" : "Privacy"}</LocalizedAnchor>
         </div>
