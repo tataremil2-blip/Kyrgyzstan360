@@ -1,10 +1,11 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { utmKeys } from "@/lib/travel-requests/validation";
 import Turnstile from "./Turnstile";
 import TripRequestSuccess from "./TripRequestSuccess";
 import { trackAcceptedTripRequest, trackPublicEvent } from "../analytics";
+import { cookieConsentEvent, cookieConsentKey } from "../browser-preferences";
 
 const initial = { name: "", email: "", phone: "", travelDates: "", durationDays: "", travelers: "", preferences: "" };
 type FieldError = "name" | "email" | "contact" | "duration" | "travelers" | "preferences";
@@ -42,16 +43,50 @@ export default function TripRequestForm({ locale, context = "", initialDuration 
   const [sending, setSending] = useState(false);
   const pending = useRef(false);
   const submission = useRef<{ payload: string; key: string } | null>(null);
+  const formShell = useRef<HTMLElement>(null);
+  const viewed = useRef(false);
   const started = useRef(false);
 
+  const viewedOnce = useCallback(() => {
+    if (!viewed.current) viewed.current = trackPublicEvent("trip_request_viewed", locale);
+  }, [locale]);
+
+  useEffect(() => {
+    const section = formShell.current;
+    if (!section || typeof IntersectionObserver === "undefined") return;
+    let visible = false;
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry?.isIntersecting === true;
+      if (visible) viewedOnce();
+    });
+    observer.observe(section);
+
+    function onConsent() { if (visible) viewedOnce(); }
+    function onStorage(event: StorageEvent) {
+      if (!event.key || event.key === cookieConsentKey) onConsent();
+    }
+    window.addEventListener(cookieConsentEvent, onConsent);
+    window.addEventListener("storage", onStorage);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener(cookieConsentEvent, onConsent);
+      window.removeEventListener("storage", onStorage);
+    };
+  }, [viewedOnce]);
+
   function update<K extends keyof typeof initial>(key: K, value: (typeof initial)[K]) { setForm((current) => ({ ...current, [key]: value })); }
-  function startedOnce() { if (!started.current) { started.current = true; trackPublicEvent("trip_request_started", locale); } }
+  function startedOnce() {
+    viewedOnce();
+    if (!started.current) started.current = trackPublicEvent("trip_request_started", locale);
+  }
   function errorFor(code: FieldError) { return errors.includes(code) ? text.errors[code] : undefined; }
   function error(code: FieldError) { const message = errorFor(code); return message && <span className="trip-field-error" id={`trip-${code}-error`} role="alert">{message}</span>; }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending.current) return;
+    startedOnce();
+    trackPublicEvent("trip_request_submit_attempted", locale);
     const invalid: string[] = [];
     const name = form.name.trim();
     const email = form.email.trim();
@@ -63,10 +98,18 @@ export default function TripRequestForm({ locale, context = "", initialDuration 
     const wholeNumber = (value: string, max: number) => value === "" || (/^[1-9]\d{0,2}$/.test(value) && Number(value) <= max);
     if (!wholeNumber(form.travelers, 100)) invalid.push("travelers");
     if (!wholeNumber(form.durationDays, 365)) invalid.push("duration");
-    if (invalid.length) { setErrors(invalid); return; }
-    startedOnce();
-    if (!token) { setErrors(["challenge"]); return; }
+    if (invalid.length) {
+      setErrors(invalid);
+      trackPublicEvent("trip_request_validation_failed", locale, "validation", "client");
+      return;
+    }
+    if (!token) {
+      setErrors(["challenge"]);
+      trackPublicEvent("trip_request_failed", locale, "challenge", "client");
+      return;
+    }
     pending.current = true; setSending(true); setErrors([]);
+    let stage: "client" | "transport" | "api" = "client";
     try {
       const params = new URLSearchParams(window.location.search);
       const lead = {
@@ -78,12 +121,29 @@ export default function TripRequestForm({ locale, context = "", initialDuration 
       };
       const payload = JSON.stringify(lead);
       if (submission.current?.payload !== payload) submission.current = { payload, key: crypto.randomUUID() };
-      const response = await fetch("/api/email-leads", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...lead, key: submission.current.key, token }), signal: AbortSignal.timeout(25_000) });
+      const request = {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...lead, key: submission.current.key, token }),
+        signal: AbortSignal.timeout(25_000),
+      };
+      stage = "transport";
+      const response = await fetch("/api/email-leads", request);
+      stage = "api";
       const result = await response.json();
-      if (!response.ok || typeof result.reference !== "string") { const reason = ["challenge", "rate", "conflict", "validation"].includes(result.code) ? result.code : "unavailable"; if (reason === "conflict") submission.current = null; setErrors(reason === "validation" && Array.isArray(result.errors) ? result.errors : [reason]); trackPublicEvent("trip_request_failed", locale, reason); return; }
+      if (response.status !== 201 || typeof result?.reference !== "string" || !/^WEB-[A-F0-9]{16}$/.test(result.reference)) {
+        const reason = ["challenge", "rate", "conflict", "validation"].includes(result?.code) ? result.code : "unavailable";
+        if (reason === "conflict") submission.current = null;
+        setErrors(reason === "validation" && Array.isArray(result.errors) ? result.errors : [reason]);
+        trackPublicEvent("trip_request_failed", locale, reason, "api");
+        return;
+      }
       setReference(result.reference);
       trackAcceptedTripRequest(response.status, result, locale);
-    } catch { setErrors(["unavailable"]); trackPublicEvent("trip_request_failed", locale, "network"); }
+    } catch {
+      setErrors(["unavailable"]);
+      trackPublicEvent("trip_request_failed", locale, stage === "transport" ? "network" : "unavailable", stage);
+    }
     finally { pending.current = false; setSending(false); setToken(""); setReset((value) => value + 1); }
   }
 
@@ -91,7 +151,7 @@ export default function TripRequestForm({ locale, context = "", initialDuration 
   const describedBy = (code: FieldError) => errorFor(code) ? `trip-${code}-error` : undefined;
 
   if (reference) return <TripRequestSuccess locale={locale} />;
-  return <section className="trip-form-shell" id="trip-form" aria-labelledby="trip-form-heading">
+  return <section ref={formShell} className="trip-form-shell" id="trip-form" aria-labelledby="trip-form-heading">
     <form onSubmit={submit} onChange={startedOnce} noValidate aria-describedby={generalErrors.length ? "trip-errors" : undefined}>
       <fieldset disabled={sending} className="trip-fields">
         <label className="trip-field">{text.wishes}<textarea rows={5} maxLength={3000} placeholder={text.wishesPlaceholder} value={form.preferences} onChange={(event) => update("preferences", event.target.value)} aria-invalid={Boolean(errorFor("preferences"))} aria-describedby={describedBy("preferences")} />{error("preferences")}</label>

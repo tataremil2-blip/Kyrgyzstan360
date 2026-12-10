@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { trackPublicEvent } from "../analytics";
 
 type Widget = {
   render: (node: HTMLElement, options: Record<string, unknown>) => string;
@@ -63,11 +64,22 @@ export default function Turnstile({ locale, reset, onToken }: {
   locale: "en" | "ru"; reset: number; onToken: (token: string) => void;
 }) {
   const host = useRef<HTMLDivElement>(null);
+  const reportedFailure = useRef<Failure | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [failure, setFailure] = useState<{ reset: number; reason: Failure } | null>(null);
   useEffect(() => {
     const node = host.current;
-    if (!node || !siteKey) return;
+    function trackFailure(reason: Failure) {
+      if (reportedFailure.current === reason) return;
+      if (trackPublicEvent("trip_request_verification_failed", locale, reason, "client")) {
+        reportedFailure.current = reason;
+      }
+    }
+    if (!siteKey) {
+      trackFailure("unavailable");
+      return;
+    }
+    if (!node) return;
     let active = true;
     let widget: Widget | undefined;
     let widgetId: string | undefined;
@@ -78,6 +90,7 @@ export default function Turnstile({ locale, reset, onToken }: {
       if (!active) return;
       onToken("");
       setFailure({ reset, reason });
+      trackFailure(reason);
     }
 
     function renderWidget() {
@@ -109,6 +122,7 @@ export default function Turnstile({ locale, reset, onToken }: {
           callback: (token: string) => {
             if (!active || instance !== generation) return;
             setFailure(null);
+            reportedFailure.current = null;
             onToken(token);
           },
           "expired-callback": () => fail("expired"),
@@ -120,8 +134,9 @@ export default function Turnstile({ locale, reset, onToken }: {
       }
     }
 
-    const observer = new ResizeObserver(renderWidget);
-    observer.observe(node);
+    const observer = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(renderWidget);
+    if (observer) observer.observe(node);
+    else window.addEventListener("resize", renderWidget);
 
     void loadWidget().then((loaded) => {
       widget = loaded;
@@ -130,7 +145,8 @@ export default function Turnstile({ locale, reset, onToken }: {
 
     return () => {
       active = false;
-      observer.disconnect();
+      if (observer) observer.disconnect();
+      else window.removeEventListener("resize", renderWidget);
       if (widgetId !== undefined) widget?.remove(widgetId);
     };
   }, [attempt, locale, onToken, reset]);

@@ -12,6 +12,17 @@ const modules = Object.fromEntries(files.map((name) => [
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
   }).outputText,
 ]));
+function compileComponent(name) {
+  return ts.transpileModule(readFileSync(new URL(`plan-your-trip/${name}.tsx`, directory), "utf8"), {
+    compilerOptions: {
+      module: ts.ModuleKind.CommonJS,
+      target: ts.ScriptTarget.ES2022,
+      jsx: ts.JsxEmit.ReactJSX,
+    },
+  }).outputText;
+}
+const compiledForm = compileComponent("TripRequestForm");
+const compiledTurnstile = compileComponent("Turnstile");
 
 const origin = "https://www.kyrgyzstan360.com";
 const click = "CjwKCAiA_TESTclick_123456789";
@@ -29,7 +40,7 @@ function storage() {
 function setup({ search = "", measurementId = "G-TESTANALYTICS", session = storage() } = {}) {
   const local = storage();
   const scripts = [];
-  const window = { location: new URL(`${origin}/en${search}`) };
+  const window = Object.assign(new EventTarget(), { location: new URL(`${origin}/en${search}`) });
   const document = {
     referrer: "https://www.google.com/search?q=private+search",
     title: "Private browser title",
@@ -55,8 +66,300 @@ function setup({ search = "", measurementId = "G-TESTANALYTICS", session = stora
     .filter((args) => args[0] === "event" && (!name || args[1] === name))
     .map((args) => args[2]);
   const navigate = (path) => { window.location = new URL(path, origin); };
-  return { ...exports.analytics, consent, navigate, events, scripts, session, window };
+  return { ...exports.analytics, consent, navigate, events, scripts, session, window,
+    preferences: exports["browser-preferences"],
+  };
 }
+
+function setupForm({ locale = "en", consent, visible = true, abortSignal = AbortSignal,
+  respond = () => Response.json({ reference, replayed: false }, { status: 201 }),
+} = {}) {
+  const analytics = setup();
+  analytics.navigate(`/${locale}/plan-your-trip?trip=Private%20query%20note&utm_source=google`);
+  const chooseConsent = (choice) => {
+    analytics.consent(choice);
+    analytics.syncPublicAnalytics();
+    analytics.window.dispatchEvent(new Event(analytics.preferences.cookieConsentEvent));
+  };
+  chooseConsent(consent);
+
+  const slots = [];
+  const calls = [];
+  const observed = new Set();
+  let cursor = 0;
+  let effects = [];
+  let tree;
+  const sameDeps = (previous, deps) => deps && previous?.length === deps.length &&
+    deps.every((value, i) => Object.is(value, previous[i]));
+  const React = {
+    useRef(initial) { return slots[cursor++] ??= { current: initial }; },
+    useState(initial) {
+      const index = cursor++;
+      if (!(index in slots)) slots[index] = typeof initial === "function" ? initial() : initial;
+      return [slots[index], (value) => {
+        slots[index] = typeof value === "function" ? value(slots[index]) : value;
+      }];
+    },
+    useCallback(callback, deps) {
+      const index = cursor++;
+      if (!sameDeps(slots[index]?.deps, deps)) slots[index] = { deps, callback };
+      return slots[index].callback;
+    },
+    useEffect(effect, deps) {
+      const index = cursor++;
+      const previous = slots[index];
+      if (sameDeps(previous?.deps, deps)) return;
+      effects.push(() => {
+        previous?.cleanup?.();
+        slots[index] = { deps, cleanup: effect() };
+      });
+    },
+  };
+  const element = (type, props) => {
+    if (props.ref) props.ref.current = { nodeName: type.toUpperCase() };
+    return { type, props };
+  };
+  const imports = {
+    react: React,
+    "react/jsx-runtime": { jsx: element, jsxs: element },
+    "@/lib/travel-requests/validation": { utmKeys: ["utm_source"] },
+    "./Turnstile": { default: "Turnstile" },
+    "./TripRequestSuccess": { default: "TripRequestSuccess" },
+    "../analytics": analytics,
+    "../browser-preferences": analytics.preferences,
+  };
+  const exports = {};
+  class IntersectionObserver {
+    constructor(callback) { this.callback = callback; }
+    observe(target) { this.target = target; observed.add(this); }
+    disconnect() { observed.delete(this); }
+    unobserve() { this.disconnect(); }
+  }
+  analytics.window.IntersectionObserver = IntersectionObserver;
+  vm.runInNewContext(compiledForm, {
+    exports, window: analytics.window, URLSearchParams, AbortSignal: abortSignal, IntersectionObserver,
+    crypto: { randomUUID: () => "00000000-0000-4000-8000-000000000001" },
+    require(name) {
+      assert.ok(Object.hasOwn(imports, name), `Unexpected import ${name}`);
+      return imports[name];
+    },
+    fetch(url, options) {
+      assert.equal(url, "/api/email-leads");
+      assert.equal(options.method, "POST");
+      calls.push(JSON.parse(options.body));
+      return respond();
+    },
+  });
+  function render() {
+    cursor = 0;
+    effects = [];
+    tree = exports.default({ locale });
+    effects.forEach((effect) => effect());
+  }
+  function elements(type) {
+    function find(node) {
+      if (Array.isArray(node)) return node.flatMap(find);
+      if (!node?.props) return [];
+      return [...(node.type === type ? [node] : []), ...find(node.props.children)];
+    }
+    return find(tree);
+  }
+  const intersect = (isIntersecting) => {
+    for (const observer of [...observed]) {
+      observer.callback([{ isIntersecting, target: observer.target, intersectionRatio: isIntersecting ? 1 : 0 }]);
+    }
+  };
+  render();
+  intersect(visible);
+  return {
+    ...analytics, chooseConsent, calls, elements, intersect, render,
+    change(type, predicate, value) {
+      elements(type).find(predicate).props.onChange({ target: { value } });
+      const form = elements("form")[0].props;
+      form.onChange?.();
+      render();
+    },
+    token() {
+      elements("Turnstile")[0].props.onToken("fake-turnstile-token");
+      render();
+    },
+    submit() { return elements("form")[0].props.onSubmit({ preventDefault() {} }); },
+  };
+}
+
+function fillRequired(form) {
+  form.change("input", (node) => node.props.autoComplete === "name", "Synthetic Traveler");
+  form.change("input", (node) => node.props.type === "email", "synthetic@example.invalid");
+}
+
+test("a form view requires both visibility and consent and is only counted once per mount", () => {
+  const form = setupForm({ visible: false });
+  assert.equal(form.events("trip_request_viewed").length, 0);
+  form.chooseConsent("accepted");
+  assert.equal(form.events("trip_request_viewed").length, 0);
+  form.chooseConsent("rejected");
+  form.intersect(true);
+  assert.equal(form.events("trip_request_viewed").length, 0);
+  form.chooseConsent("accepted");
+  assert.equal(form.events("trip_request_viewed").length, 1);
+  form.intersect(false);
+  form.intersect(true);
+  form.render();
+  form.chooseConsent("rejected");
+  form.chooseConsent("accepted-attribution");
+  assert.equal(form.events("trip_request_viewed").length, 1);
+  assert.equal(form.events("trip_request_started").length, 0);
+  assert.equal(form.events("trip_request_conversion").length, 0);
+});
+
+test("an empty form and missing Turnstile token report distinct client failures without sending a POST", async () => {
+  const form = setupForm({ consent: "accepted" });
+  await form.submit();
+  form.render();
+  assert.equal(form.calls.length, 0);
+  assert.equal(form.events("trip_request_started").length, 1);
+  assert.equal(form.events("trip_request_submit_attempted").length, 1);
+  assert.equal(form.events("trip_request_validation_failed")[0].reason, "validation");
+  assert.equal(form.events("trip_request_validation_failed")[0].stage, "client");
+  assert.equal(form.elements("input").filter((node) => node.props["aria-invalid"]).length, 2);
+  assert.equal(form.events("trip_request_failed").length, 0);
+
+  fillRequired(form);
+  await form.submit();
+  assert.equal(form.calls.length, 0);
+  assert.equal(form.events("trip_request_started").length, 1);
+  assert.equal(form.events("trip_request_submit_attempted").length, 2);
+  assert.equal(form.events("trip_request_failed")[0].reason, "challenge");
+  assert.equal(form.events("trip_request_failed")[0].stage, "client");
+  assert.equal(form.events("trip_request_conversion").length, 0);
+});
+
+test("English and Russian travel inquiries accept just name and email, with analytics optional", async () => {
+  for (const locale of ["en", "ru"]) {
+    const form = setupForm({ locale, consent: locale === "en" ? "accepted" : "rejected" });
+    const required = form.elements("input").filter((node) => node.props.required).map((node) => node.props.autoComplete);
+    assert.deepEqual(required, ["name", "email"]);
+    fillRequired(form);
+    form.token();
+    await form.submit();
+    form.render();
+    assert.equal(form.calls.length, 1);
+    assert.equal(form.calls[0].locale, locale);
+    assert.equal(form.calls[0].phone, "");
+    assert.equal(form.calls[0].preferences, "");
+    assert.equal(form.calls[0].durationDays, null);
+    assert.equal(form.calls[0].adults, null);
+    assert.equal(form.elements("TripRequestSuccess").length, 1);
+    const hits = form.events("trip_request_conversion");
+    assert.equal(hits.length, locale === "en" ? 1 : 0);
+    if (hits.length) assert.equal(hits[0].language, locale);
+    if (locale === "ru") assert.equal(form.events().length, 0);
+  }
+});
+
+test("a second submit while the POST is pending cannot emit another attempt or conversion", async () => {
+  let complete;
+  const response = new Promise((resolve) => { complete = resolve; });
+  const form = setupForm({ consent: "accepted", respond: () => response });
+  fillRequired(form);
+  form.change("input", (node) => node.props.autoComplete === "tel", "+1 (800) 555-0100");
+  form.change("textarea", () => true, "Private travel wishes");
+  form.token();
+  const first = form.submit();
+  form.render();
+  assert.equal(form.elements("button").find((node) => node.props.type === "submit").props.disabled, true);
+  await form.submit();
+  assert.equal(form.calls.length, 1);
+  assert.equal(form.events("trip_request_submit_attempted").length, 1);
+  assert.equal(form.events("trip_request_conversion").length, 0);
+  complete(Response.json({ reference, replayed: false }, { status: 201 }));
+  await first;
+  assert.equal(form.events("trip_request_conversion").length, 1);
+  assert.equal(form.calls[0].phone, "+1 (800) 555-0100");
+  assert.equal(form.calls[0].preferences, "Private travel wishes");
+  assert(!JSON.stringify(form.window.dataLayer).match(/Synthetic Traveler|synthetic@example|555-0100|Private|fake-turnstile|WEB-/));
+});
+
+test("API rejections, network errors and replayed requests do not convert", async () => {
+  const cases = [
+    { respond: () => Response.json({ code: "rate" }, { status: 429 }), reason: "rate", stage: "api" },
+    { respond: () => Response.json({ code: "challenge" }, { status: 400 }), reason: "challenge", stage: "api" },
+    { respond: () => Response.json({ reference, replayed: false }, { status: 200 }), reason: "unavailable", stage: "api" },
+    { respond: () => new Response("not json", { status: 502 }), reason: "unavailable", stage: "api" },
+    { respond: () => { throw new TypeError("Private transport detail"); }, reason: "network", stage: "transport" },
+    { respond: () => Response.json({ reference, replayed: true }, { status: 201 }) },
+  ];
+  for (const { respond, reason, stage } of cases) {
+    const form = setupForm({ consent: "accepted", respond });
+    fillRequired(form);
+    form.token();
+    await form.submit();
+    form.render();
+    assert.equal(form.calls.length, 1);
+    assert.equal(form.events("trip_request_submit_attempted").length, 1);
+    assert.equal(form.events("trip_request_conversion").length, 0);
+    assert.equal(form.elements("TripRequestSuccess").length, reason ? 0 : 1);
+    const failure = form.events("trip_request_failed");
+    assert.equal(failure.length, reason ? 1 : 0);
+    if (reason) {
+      assert.equal(failure[0].reason, reason);
+      assert.equal(failure[0].stage, stage);
+    }
+    assert(!JSON.stringify(form.window.dataLayer).includes("Private transport detail"));
+  }
+});
+
+test("a browser missing AbortSignal.timeout reports a client failure before sending", async () => {
+  const form = setupForm({ consent: "accepted", abortSignal: {} });
+  fillRequired(form);
+  form.token();
+  await form.submit();
+  form.render();
+  assert.equal(form.calls.length, 0);
+  assert.equal(form.events("trip_request_submit_attempted").length, 1);
+  assert.equal(form.events("trip_request_failed")[0].reason, "unavailable");
+  assert.equal(form.events("trip_request_failed")[0].stage, "client");
+  assert.equal(form.events("trip_request_conversion").length, 0);
+  assert.equal(form.elements("button").find((node) => node.props.type === "submit").props.disabled, false);
+});
+
+test("missing Turnstile configuration reports only a consented, deduplicated client failure", () => {
+  const analytics = setup();
+  analytics.navigate("/ru/plan-your-trip");
+  const effects = [];
+  const imports = {
+    react: {
+      useRef: (current) => ({ current }),
+      useState: (value) => [value, () => assert.fail("Missing configuration must not initialize a widget")],
+      useEffect: (effect) => effects.push(effect),
+    },
+    "react/jsx-runtime": { jsx: (type, props) => ({ type, props }) },
+    "../analytics": analytics,
+  };
+  const exports = {};
+  vm.runInNewContext(compiledTurnstile, {
+    exports, process: { env: {} },
+    require(name) {
+      assert.ok(Object.hasOwn(imports, name), `Unexpected import ${name}`);
+      return imports[name];
+    },
+  });
+  const alert = exports.default({ locale: "ru", reset: 0, onToken() { assert.fail("No token is available"); } });
+  assert.equal(alert.props.role, "alert");
+  assert.match(alert.props.children, /Проверка формы временно недоступна/);
+  effects[0]();
+  assert.equal(analytics.events().length, 0);
+  analytics.consent("accepted");
+  effects[0]();
+  effects[0]();
+  const failures = analytics.events("trip_request_verification_failed");
+  assert.equal(failures.length, 1);
+  assert.equal(failures[0].reason, "unavailable");
+  assert.equal(failures[0].stage, "client");
+  assert.equal(failures[0].language, "ru");
+  assert.equal(analytics.events("trip_request_submit_attempted").length, 0);
+  assert.equal(analytics.events("trip_request_conversion").length, 0);
+});
 
 test("no GA tag, hits or attribution storage without opt-in or a configured measurement ID", () => {
   const a = setup({ search: `?gclid=${click}&utm_source=google` });

@@ -150,18 +150,26 @@ export function syncPublicAnalytics() {
 
 function emit(browser: AnalyticsWindow, name: string, params: Record<string, string | undefined>) {
   try {
-    browser.gtag?.("event", name, params);
-  } catch { /* Analytics is optional. */ }
+    if (!browser.gtag) return false;
+    browser.gtag("event", name, params);
+    return true;
+  } catch { return false; }
 }
 
-export function trackPublicEvent(name: "build_your_adventure_click" | "trip_request_started" | "trip_request_failed",
-  language: "en" | "ru", reason?: "challenge" | "rate" | "conflict" | "validation" | "unavailable" | "network") {
+type PublicEvent = "build_your_adventure_click" | "trip_request_viewed" | "trip_request_started" |
+  "trip_request_submit_attempted" | "trip_request_validation_failed" | "trip_request_failed" |
+  "trip_request_verification_failed";
+
+export function trackPublicEvent(name: PublicEvent, language: "en" | "ru",
+  reason?: "challenge" | "rate" | "conflict" | "validation" | "unavailable" | "network" | "expired",
+  stage?: "client" | "transport" | "api") {
   const context = syncPublicAnalytics();
-  if (!context) return;
-  emit(context.browser, name, {
+  if (!context) return false;
+  return emit(context.browser, name, {
     send_to: id, language, page_location: context.location, page_referrer: context.referrer,
     landing_path: context.visit.landingPath,
     ...(reason ? { reason } : {}),
+    ...(stage ? { stage } : {}),
   });
 }
 
