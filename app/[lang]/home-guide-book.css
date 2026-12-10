@@ -1,0 +1,40 @@
+.k360-home-guide {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(110px, 19vw, 180px);
+  grid-template-areas: "copy cover" "action cover";
+  align-content: center;
+  align-items: center;
+  gap: 16px clamp(16px, 5vw, 64px);
+  padding: clamp(16px, 3.5vw, 36px);
+  border: 1px solid var(--k360-line);
+  border-radius: var(--k360-radius);
+  background: var(--k360-surface);
+}
+
+.k360-home-guide-copy { grid-area: copy; }
+.k360-home-guide-copy p { max-width: 53ch; margin: 10px 0 0; line-height: 1.5; }
+.k360-home-guide-copy .k360-home-guide-meta { font-size: 0.94rem; font-weight: 750; }
+
+.k360-home-guide-cover {
+  grid-area: cover;
+  align-self: start;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.12;
+  object-fit: cover;
+  object-position: top;
+  border: 1px solid var(--k360-line);
+  border-radius: var(--k360-radius);
+}
+
+.k360-home-guide > a { grid-area: action; justify-self: start; gap: 8px; }
+
+@media (max-width: 600px) {
+  .k360-home-guide {
+    grid-template-columns: minmax(0, 1fr) clamp(72px, 24vw, 110px);
+    grid-template-areas: "copy cover" "action action";
+  }
+  .k360-home-guide-copy h2 { font-size: clamp(19px, 5.5vw, 26px); }
+  .k360-home-guide-copy p { font-size: 0.94rem; }
+  .k360-home-guide > a { justify-self: stretch; }
+}

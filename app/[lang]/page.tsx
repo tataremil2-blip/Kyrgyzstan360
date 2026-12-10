@@ -6,7 +6,22 @@ import MobileNav from "./MobileNav";
 import Image from "next/image";
 import PhotoCards, { type PhotoCard } from "./PhotoCards";
 import { travelIdeas } from "@/lib/travel-ideas";
+import { guideBookProduct } from "./guide-book/product";
 import "./phase4-home.css";
+import "./home-guide-book.css";
+
+const homeGuideCopy = {
+  ru: {
+    description: "Гайдбук Эмиля Закирова для самостоятельной поездки по Кыргызстану. Девять вариантов маршрута и личные советы Эмиля в WhatsApp.",
+    details: "PDF на английском",
+    action: "Посмотреть гайдбук",
+  },
+  en: {
+    description: "Emil Zakirov’s guidebook for independent travel in Kyrgyzstan, with nine sample itineraries and personal advice from Emil on WhatsApp.",
+    details: "English PDF",
+    action: "Explore the guidebook",
+  },
+} as const;
 
 type ActivityIcon = "mountain" | "horse" | "jeep" | "ornament" | "hiking" | "snow" | "water" | "eagle";
 type HomeActivity = { id: string; slug: string; icon: ActivityIcon };
@@ -44,10 +59,22 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const text = copy[lang];
+  const guide = homeGuideCopy[lang];
   return <main className="k360-home">
     <header className="k360-header" id="top"><LocalizedAnchor className="k360-brand" href="/">KYRGYZSTAN360</LocalizedAnchor><nav className="k360-desktop-nav" aria-label="Primary navigation"><a href="#styles">{text.nav.experiences}</a><a href="#trips">{text.nav.ideas}</a><a href="#how-it-works">{text.nav.stories}</a><a href="#why-travel-with-us">{text.nav.team}</a><LanguageSwitcher inline /><LocalizedAnchor className="k360-header-cta" href="/plan-your-trip">{text.plan}</LocalizedAnchor></nav><div className="k360-mobile-actions"><LanguageSwitcher inline /><MobileNav className="k360-mobile-menu"><nav aria-label="Mobile navigation"><a href="#styles">{text.nav.experiences}</a><a href="#trips">{text.nav.ideas}</a><a href="#how-it-works">{text.nav.stories}</a><a href="#why-travel-with-us">{text.nav.team}</a><LocalizedAnchor className="k360-mobile-menu-cta" href="/plan-your-trip">{text.plan}</LocalizedAnchor></nav></MobileNav></div></header>
     <section className="k360-hero-photo" aria-label="Central Asia mountain landscape"><Image src="/hero-kyrgyzstan.jpg" fill priority sizes="100vw" alt="Mountain lake in Kyrgyzstan" /></section>
     <section className="k360-intro k360-container"><h1>{text.introTitle}</h1><p>{text.introText}</p><LocalizedAnchor className="k360-primary-button" href="/plan-your-trip">{text.plan}</LocalizedAnchor><small>{text.countries}</small></section>
+    <section className="k360-section k360-container" id="guidebook" aria-labelledby="home-guidebook-title">
+      <div className="k360-home-guide">
+        <div className="k360-home-guide-copy">
+          <h2 id="home-guidebook-title">{guideBookProduct.name}</h2>
+          <p>{guide.description}</p>
+          <p className="k360-home-guide-meta">{guideBookProduct.price} USD · {guide.details}</p>
+        </div>
+        <Image className="k360-home-guide-cover" src="/guidebook-2027-cover.png" alt="" width={552} height={780} sizes="(max-width: 600px) 110px, 180px" />
+        <LocalizedAnchor className="k360-secondary-button" href="/guide-book">{guide.action} <span aria-hidden="true">→</span></LocalizedAnchor>
+      </div>
+    </section>
     <section className="k360-section k360-container" id="styles"><h2>{text.experiences}</h2><div className="k360-activity-grid">{homeActivities.map((activity, index) => <LocalizedAnchor className="k360-activity" href={`/experiences/${activity.slug}`} key={activity.id}><ActivityIcon kind={activity.icon} /><span>{text.activityLabels[index]}</span></LocalizedAnchor>)}</div></section>
     <section className="k360-section k360-container" id="trips"><h2>{text.ideas}</h2><PhotoCards cards={travelIdeas[lang]} action={text.viewRoute} showAll={{ href: "/trips", label: text.showAll }} /></section>
     <section className="k360-section k360-container" id="how-it-works"><h2>{text.stories}</h2><p className="k360-section-lead">{text.storySubtitle}</p><PhotoCards cards={text.storyCards} action={text.readStory} showAll={{ href: "/journeys", label: text.showAll }} /></section>
