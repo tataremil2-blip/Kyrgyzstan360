@@ -7,6 +7,12 @@ import "./guide-book.css";
 
 type Props = { params: Promise<{ lang: string }> };
 
+const samplePages = [
+  "/guidebook-sample/contents.png",
+  "/guidebook-sample/regions.png",
+  "/guidebook-sample/itinerary.png",
+] as const;
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang } = await params;
   const copy = guideCopy[lang === "ru" ? "ru" : "en"];
@@ -31,7 +37,10 @@ export default async function GuideBookPage({ params }: Props) {
           <p className="guide-label">{copy.label}</p>
           <h1>{name}</h1>
           <p className="guide-lead">{copy.description}</p>
-          <a className="guide-cta" href="#purchase">{copy.action} · {price}</a>
+          <div className="guide-actions">
+            <a className="guide-cta" href="#purchase">{copy.action} · {price}</a>
+            <a className="guide-sample-link" href="#sample">{copy.sampleAction}</a>
+          </div>
         </div>
       </section>
       <section className="guide-container guide-story">
@@ -52,6 +61,27 @@ export default async function GuideBookPage({ params }: Props) {
             <li key={title}><h3>{title}</h3><p>{description}</p></li>
           ))}
         </ul>
+      </section>
+      <section className="guide-container guide-sample" id="sample" aria-labelledby="guide-sample-title">
+        <h2 id="guide-sample-title">{copy.sampleTitle}</h2>
+        <p>{copy.sampleIntro}</p>
+        <ul className="guide-sample-grid">
+          {samplePages.map((src, index) => {
+            const [title, summary] = copy.samples[index];
+            return (
+              <li key={src}>
+                <a href={src} target="_blank" rel="noopener noreferrer" aria-label={`${copy.sampleOpen} ${title}`}>
+                  <div className="guide-sample-image">
+                    <Image src={src} alt="" width={778} height={1100} sizes="(max-width: 760px) calc(100vw - 34px), 380px" />
+                  </div>
+                  <h3>{title} <span aria-hidden="true">↗</span></h3>
+                </a>
+                <p>{summary}</p>
+              </li>
+            );
+          })}
+        </ul>
+        <a className="guide-cta" href="#purchase">{copy.action} · {price}</a>
       </section>
       <section className="guide-support">
         <div className="guide-container">
