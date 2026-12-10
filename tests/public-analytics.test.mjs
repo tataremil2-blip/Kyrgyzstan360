@@ -136,6 +136,24 @@ test("only a 201 fresh accepted lead counts once and its reference stays out of 
   assert(!JSON.stringify(a.window.dataLayer).includes(reference));
 });
 
+test("page views and form lifecycle events never become lead conversions", () => {
+  const a = setup();
+  a.consent("accepted");
+  a.syncPublicAnalytics();
+  a.trackPublicEvent("trip_request_started", "en");
+  a.trackPublicEvent("trip_request_failed", "en", "validation");
+  a.navigate("/en/plan-your-trip");
+  a.syncPublicAnalytics();
+  a.navigate("/ru/winter-freeride");
+  a.syncPublicAnalytics();
+
+  assert.equal(a.events("page_view").length, 3);
+  assert.equal(a.events("trip_request_started").length, 1);
+  assert.equal(a.events("trip_request_failed").length, 1);
+  assert.equal(a.events("trip_request_conversion").length, 0);
+  assert.equal(a.events("ads_conversion___1").length, 0);
+});
+
 test("dynamic URLs and later referrers cannot disclose arbitrary path segments", () => {
   const a = setup();
   a.consent("accepted");
