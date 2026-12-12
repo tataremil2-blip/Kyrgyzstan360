@@ -1,9 +1,6 @@
 export const guideBookProduct = {
-  name: "THE KYRGYZSTAN GUIDE",
-  edition: "12-Day Kyrgyzstan Road Trip Guide",
-  price: "$10",
-  updateYear: "2026",
-  // Add final PDF paths here when they are ready.
-  guideAsset: null as string | null,
-  previewAsset: null as string | null,
+  name: "Kyrgyzstan360 Travel Guide 2027",
+  price: "$14.99",
+  updateYear: "2027",
+  checkoutUrl: "https://kyrgyzstan-360.exno.app/products/kyrgyzstan360-travel-guide-2027-bishkek",
 };
