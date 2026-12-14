@@ -25,7 +25,7 @@ export async function renderTrip({lang,guide,ids}:Plan){
   const en=lang==='en',title=guide?.[lang]??(en?'My trip':'Мой маршрут');
   const pdf=await PDFDocument.create();
   pdf.registerFontkit(fontkit);
-  const font=await pdf.embedFont(await readFile(process.cwd()+'/public/k360-inter.ttf'),{subset:false});
+  const font=await pdf.embedFont(await readFile(process.cwd()+'/lib/trip-pdf/k360-inter.ttf'),{subset:false});
   pdf.setTitle(title);pdf.setAuthor('Kyrgyzstan360');
   let page=pdf.addPage([595,842]);
   const width=(s:string,size:number)=>font.widthOfTextAtSize(s,size);
@@ -131,4 +131,3 @@ export async function renderTrip({lang,guide,ids}:Plan){
   pdf.getPages().forEach((p,i)=>{page=p;text('Kyrgyzstan360   /   KyrgyzMap',34,23,9,muted);text((i+1)+' / '+pdf.getPageCount(),512,23,9,muted)});
   return pdf.save();
 }
-
