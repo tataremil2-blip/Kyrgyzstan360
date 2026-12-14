@@ -60,8 +60,8 @@ const copy = {
 };
 type Failure = "unavailable" | "expired";
 
-export default function Turnstile({ locale, reset, onToken }: {
-  locale: "en" | "ru"; reset: number; onToken: (token: string) => void;
+export default function Turnstile({ locale, reset, onToken, action = "trip_request" }: {
+  action?: "trip_request" | "trip_pdf"; locale: "en" | "ru"; reset: number; onToken: (token: string) => void;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const reportedFailure = useRef<Failure | null>(null);
@@ -70,7 +70,7 @@ export default function Turnstile({ locale, reset, onToken }: {
   useEffect(() => {
     const node = host.current;
     function trackFailure(reason: Failure) {
-      if (reportedFailure.current === reason) return;
+      if (action === "trip_pdf" || reportedFailure.current === reason) return;
       if (trackPublicEvent("trip_request_verification_failed", locale, reason, "client")) {
         reportedFailure.current = reason;
       }
@@ -113,7 +113,7 @@ export default function Turnstile({ locale, reset, onToken }: {
       try {
         widgetId = widget.render(node, {
           sitekey: siteKey,
-          action: "trip_request",
+          action,
           language: locale,
           size,
           retry: "never",
@@ -149,7 +149,7 @@ export default function Turnstile({ locale, reset, onToken }: {
       else window.removeEventListener("resize", renderWidget);
       if (widgetId !== undefined) widget?.remove(widgetId);
     };
-  }, [attempt, locale, onToken, reset]);
+  }, [action, attempt, locale, onToken, reset]);
 
   const text = copy[locale];
   const problem = failure?.reset === reset ? failure.reason : null;

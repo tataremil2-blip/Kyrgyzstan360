@@ -1,0 +1,9 @@
+.route-pdf{width:min(500px,calc(100% - 32px));margin:106px auto 50px;padding:clamp(18px,4vw,32px);border-radius:24px;background:white;box-shadow:var(--k360-lift)}
+.route-pdf h1{font-size:32px;line-height:1.15;margin:18px 0;letter-spacing:-.04em}
+.route-pdf p,.route-pdf small{color:var(--k360-muted);line-height:1.55;margin:12px 0}
+.route-pdf input,.route-pdf button{display:block;margin:12px 0;width:100%;min-height:48px;border:1px solid var(--k360-line);border-radius:14px;padding:12px;font-size:16px}
+.route-pdf button{color:white;background:var(--k360-pine);cursor:pointer}
+.route-pdf button:disabled{opacity:.5;cursor:default}
+.route-pdf form{margin-top:24px}
+.route-pdf form button{background:var(--k360-mist);color:var(--k360-forest)}
+body:has(.route-pdf) .back-button{display:none}

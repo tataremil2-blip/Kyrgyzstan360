@@ -9,6 +9,7 @@ import PublicAnalytics from "./PublicAnalytics";
 import "./globals.css";
 import "./typography.css";
 import "./design-system.css";
+import "./map-style.css";
 import "./cookie-mobile-overrides.css";
 import BackButton from "./BackButton";
 import CookieConsent from "./CookieConsent";

@@ -1,0 +1,118 @@
+/* Shared public travel pages. */
+body :is(.guide-page,.tour-detail,.rent-page,.experience-page,.journeys-section,.journeys-page,.journey-detail,.trip-request,.k360-home,.about-emil,.legal-page) {
+  background-color: var(--k360-paper);
+  color: var(--k360-forest);
+  font-family: var(--k360-font);
+}
+body :is(.section-page-nav,.mobile-site-header,.k360-header,.journeys-site-header) {
+  background: #ffffffef;
+  border-bottom: 1px solid var(--k360-line);
+}
+body .k360-header .k360-brand {
+  display: inline-flex; align-items: center; font-size: 21px; letter-spacing: -.055em;
+}
+.k360-header .k360-brand svg { width: 34px; height: 30px; margin-right: 8px; }
+.k360-header .k360-brand span { color: #31776b; }
+body .k360-header .language-switcher-inline {
+  background: var(--k360-mist); border-radius: 30px; padding: 4px; gap: 0;
+}
+body .k360-header .language-switcher-inline a {
+  padding: 7px 9px; border-radius: 24px; font-size: 13px; color: var(--k360-pine);
+}
+body .k360-header .language-switcher-inline a[aria-current] {
+  background: white; box-shadow: var(--k360-lift); text-decoration: none;
+}
+body .k360-desktop-nav { gap: clamp(12px,1.6vw,24px); }
+body .k360-desktop-nav > a { letter-spacing: -.02em; font-size: 14px; }
+body .k360-desktop-nav > a:not(.k360-header-cta):hover { color: #31776b; }
+body :is(.k360-primary-button,.k360-header-cta,.k360-mobile-menu .k360-mobile-menu-cta,.experience-cta,.trip-submit,.guide-button:not(:disabled),.tour-detail-cta) {
+  background: var(--k360-pine); border-radius: 15px; min-height: 46px;
+  color: white; font-weight: 650; text-transform: none; letter-spacing: -.01em;
+  font-size: 15px; justify-content: center; text-align: center;
+}
+body :is(.k360-primary-button,.k360-header-cta,.trip-submit,.experience-cta,.tour-detail-cta,.guide-button):not(:disabled):hover {
+  background: #0d463d; color: white;
+}
+body .k360-home .k360-atlas {
+  background: white; color: var(--k360-forest); box-shadow: var(--k360-lift);
+  border: 1px solid var(--k360-line); border-radius: 28px; margin-block: 26px 0;
+}
+body .k360-home .atlas-label { display: flex; align-items: center; gap: 8px; color: var(--k360-pine); letter-spacing: .055em; }
+.atlas-label::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #df914f; }
+body .k360-home .atlas-copy h2 { letter-spacing: -.05em; font-weight: 750; }
+body .k360-home .atlas-copy p { color: var(--k360-muted); }
+body .k360-home .atlas-copy .k360-primary-button { border-radius: 15px; min-height: 50px; }
+body .k360-home .atlas-picture { background: var(--k360-mist); }
+body .k360-home .k360-intro { padding-block: 46px 30px; border: none; }
+body .k360-home .k360-intro h1 { max-width: none; font-size: clamp(30px,3vw,42px); letter-spacing: -.05em; }
+body .k360-home .k360-intro p, body .k360-section-lead, body .k360-team p { color: var(--k360-muted); line-height: 1.55; }
+body .k360-home .k360-hero-photo { width: min(1160px,calc(100% - 48px)); margin-inline: auto; border-radius: 24px; }
+body .k360-section { padding-block: 38px; }
+body .k360-activity, body .k360-photo-card, body .journey-card {
+  background-color: white; border: 1px solid var(--k360-line);
+  border-radius: var(--k360-radius); overflow: hidden; box-shadow: 0 2px 8px #12332b08;
+}
+body .k360-activity { color: var(--k360-pine); border-radius: 16px; }
+body .k360-activity:hover { background: var(--k360-mist); }
+body .k360-activity svg { color: #31776b; }
+body .k360-photo-card > a:first-child { border-radius: 0; }
+body .k360-photo-card h3 { margin: 16px 18px 0; }
+body .k360-photo-card .k360-text-link { margin: 0 18px 8px; }
+body .k360-text-link { color: var(--k360-pine)!important; min-height: 44px; }
+body .k360-secondary-button { border-radius: 14px; background: var(--k360-mist); color: var(--k360-pine); border: none; }
+body .k360-team > img, body .trip-form-shell { border-radius: var(--k360-radius); }
+body .k360-final-cta { background: var(--k360-mist); color: var(--k360-forest); }
+body .k360-final-cta h2 { color: inherit; }
+body .trip-request :is(input:not([type=checkbox],[type=radio]),textarea,select) { border-radius: 12px; }
+body .trip-request .trip-submit { min-height: 52px; }
+body .section-page-nav a { color: var(--k360-pine); text-transform: none; letter-spacing: 0; font-size: 14px; }
+body :is(.tour-detail-hero,.experience-hero,.guide-hero,.rent-hero,.journeys-intro,.trip-request-hero) h1 {
+  font-family: var(--k360-font); line-height: 1.06; letter-spacing: -.05em;
+  font-size: clamp(34px,5vw,70px); text-transform: none; text-wrap: balance;
+}
+@media(max-width:1024px) {
+  body .k360-header .k360-brand { font-size: 18px; }
+  .k360-header .k360-brand svg { width: 27px; margin-right: 5px; }
+  body .k360-mobile-actions { gap: 8px; }
+  body .k360-mobile-menu summary { width: 44px; height: 44px; gap: 4px; border-radius: 14px; }
+  body .k360-mobile-menu summary span { width: 22px; background: var(--k360-pine); }
+  body .k360-mobile-menu[open]>nav { background: var(--k360-paper); }
+  body .k360-header .language-switcher-inline a { padding: 8px; }
+}
+@media(max-width:760px) {
+  body .k360-home .k360-atlas { border-radius: 22px; margin-top: 16px; }
+  body .k360-home .k360-intro { padding-block: 30px 20px; }
+  body .k360-home .k360-hero-photo { width: calc(100% - 34px); border-radius: 18px; }
+  body .k360-section { padding-block: 26px; }
+  body .k360-photo-card h3 { margin: 12px 11px 0; }
+  body .k360-photo-card .k360-text-link { margin: 0 11px 6px; }
+  body .k360-activity { overflow-wrap: anywhere; }
+}
+@media(max-width:359px) {
+  body .k360-header .k360-brand { font-size: 16px; }
+  body .k360-header { gap: 4px; padding-inline: 10px; }
+  body .k360-header .language-switcher-inline a { padding-inline: 5px; }
+}
+body .mobile-site-header {
+  color: var(--k360-forest);
+  font-family: var(--k360-font);
+}
+body .mobile-site-brand { font-family: inherit; letter-spacing: -.02em; }
+body .mobile-site-header .mobile-menu summary { background: var(--k360-mist); color: var(--k360-pine); border: none; border-radius: 14px; }
+body:has(.k360-trips-page) .back-button { display: none; }
+body .k360-trips-page .k360-trips-intro { padding-top: 76px; }
+body .k360-trips-intro .k360-text-link { opacity: 1; }
+body .group-page-nav { background: #fafbf8f5; border-color: var(--k360-line); }
+body :is(.group-booking,.group-departures-heading) h2 {
+  font-size: clamp(28px, 6vw, 66px); line-height: 1.12; letter-spacing: -.04em;
+  overflow-wrap: anywhere; text-transform: none;
+}
+@media(max-width:700px) {
+  body .k360-trips-page .k360-trips-intro { padding-top: 84px; }
+  body .k360-trips-intro .k360-kicker { display: none; }
+  body .k360-trips-intro h1 { font-size: 30px; line-height: 1.1; }
+  body .k360-trips-intro .k360-two-card-grid { grid-template-columns: 1fr; }
+  body .k360-trips-intro .k360-photo-card :is(h3,.k360-text-link) { margin-inline: 16px; }
+  body .group-booking h2, body .group-departures-heading h2 { font-size: clamp(24px, 7vw, 34px); }
+  body .atlas-credit { padding-right: 6px; }
+}

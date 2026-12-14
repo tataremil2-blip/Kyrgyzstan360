@@ -7,6 +7,7 @@ import Image from "next/image";
 import PhotoCards, { type PhotoCard } from "./PhotoCards";
 import { travelIdeas } from "@/lib/travel-ideas";
 import "./phase4-home.css";
+import "./atlas.css";
 
 type ActivityIcon = "mountain" | "horse" | "jeep" | "ornament" | "hiking" | "snow" | "water" | "eagle";
 type HomeActivity = { id: string; slug: string; icon: ActivityIcon };
@@ -44,12 +45,26 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const text = copy[lang];
+  const mapUrl = process.env.NODE_ENV === "development" ? `http://127.0.0.1:3884/?lang=${lang}` : `https://kyrgyzcraft-journey.iphone11proemil.chatgpt.site/?lang=${lang}`;
   return <main className="k360-home">
-    <header className="k360-header" id="top"><LocalizedAnchor className="k360-brand" href="/">KYRGYZSTAN360</LocalizedAnchor><nav className="k360-desktop-nav" aria-label="Primary navigation"><a href="#styles">{text.nav.experiences}</a><a href="#trips">{text.nav.ideas}</a><a href="#how-it-works">{text.nav.stories}</a><a href="#why-travel-with-us">{text.nav.team}</a><LanguageSwitcher inline /><LocalizedAnchor className="k360-header-cta" href="/plan-your-trip">{text.plan}</LocalizedAnchor></nav><div className="k360-mobile-actions"><LanguageSwitcher inline /><MobileNav className="k360-mobile-menu"><nav aria-label="Mobile navigation"><a href="#styles">{text.nav.experiences}</a><a href="#trips">{text.nav.ideas}</a><a href="#how-it-works">{text.nav.stories}</a><a href="#why-travel-with-us">{text.nav.team}</a><LocalizedAnchor className="k360-mobile-menu-cta" href="/plan-your-trip">{text.plan}</LocalizedAnchor></nav></MobileNav></div></header>
-    <section className="k360-hero-photo" aria-label="Central Asia mountain landscape"><Image src="/hero-kyrgyzstan.jpg" fill priority sizes="100vw" alt="Mountain lake in Kyrgyzstan" /></section>
+    <header className="k360-header" id="top"><LocalizedAnchor className="k360-brand" href="/"><svg viewBox="0 0 40 32" aria-hidden="true"><circle cx="30" cy="8" r="6" fill="#df914f"/><path fill="#31776b" d="M0 28 15 3l14 25z"/><path fill="#9ccab2" d="m15 28 12-17 13 17Z"/><path fill="white" d="m9 13 6-10 6 11-6-4z"/></svg>Kyrgyzstan<span>360</span></LocalizedAnchor><nav className="k360-desktop-nav" aria-label="Primary navigation"><a href="#styles">{text.nav.experiences}</a><a href="#trips">{text.nav.ideas}</a><a href="#map">{lang === "ru" ? "Карта" : "Map"}</a><a href="#how-it-works">{text.nav.stories}</a><a href="#why-travel-with-us">{text.nav.team}</a><LanguageSwitcher inline /><LocalizedAnchor className="k360-header-cta" href="/plan-your-trip">{text.plan}</LocalizedAnchor></nav><div className="k360-mobile-actions"><LanguageSwitcher inline /><MobileNav className="k360-mobile-menu"><nav aria-label="Mobile navigation"><a href="#styles">{text.nav.experiences}</a><a href="#trips">{text.nav.ideas}</a><a href="#map">{lang === "ru" ? "Карта" : "Map"}</a><a href="#how-it-works">{text.nav.stories}</a><a href="#why-travel-with-us">{text.nav.team}</a><LocalizedAnchor className="k360-mobile-menu-cta" href="/plan-your-trip">{text.plan}</LocalizedAnchor></nav></MobileNav></div></header>
+    <section className="k360-container k360-atlas" id="map" aria-labelledby="atlas-title">
+      <div className="atlas-copy">
+        <h2 id="atlas-title">{lang === "ru" ? "Собери свой маршрут по Кыргызстану" : "Map your own trip through Kyrgyzstan"}</h2>
+        <a className="k360-primary-button" href={mapUrl}>{lang === "ru" ? "Открыть карту" : "Explore the map"}<span aria-hidden="true">→</span></a>
+      </div>
+      <div className="atlas-picture">
+        <a href={mapUrl} aria-label={lang === "ru" ? "Открыть интерактивную карту Кыргызстана" : "Open the interactive map of Kyrgyzstan"}>
+          <Image src="/kyrgyzstan-map.png" width={1290} height={710} priority sizes="(max-width: 760px) 100vw, (max-width: 1200px) 60vw, 720px" alt="" />
+        </a>
+        <a className="atlas-credit" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
+      </div>
+    </section>
     <section className="k360-intro k360-container"><h1>{text.introTitle}</h1><p>{text.introText}</p><LocalizedAnchor className="k360-primary-button" href="/plan-your-trip">{text.plan}</LocalizedAnchor><small>{text.countries}</small></section>
+    <section className="k360-hero-photo" aria-label="Central Asia mountain landscape"><Image src="/hero-kyrgyzstan.jpg" fill priority sizes="100vw" alt="Mountain lake in Kyrgyzstan" /></section>
     <section className="k360-section k360-container" id="styles"><h2>{text.experiences}</h2><div className="k360-activity-grid">{homeActivities.map((activity, index) => <LocalizedAnchor className="k360-activity" href={`/experiences/${activity.slug}`} key={activity.id}><ActivityIcon kind={activity.icon} /><span>{text.activityLabels[index]}</span></LocalizedAnchor>)}</div></section>
     <section className="k360-section k360-container" id="trips"><h2>{text.ideas}</h2><PhotoCards cards={travelIdeas[lang]} action={text.viewRoute} showAll={{ href: "/trips", label: text.showAll }} /></section>
+
     <section className="k360-section k360-container" id="how-it-works"><h2>{text.stories}</h2><p className="k360-section-lead">{text.storySubtitle}</p><PhotoCards cards={text.storyCards} action={text.readStory} showAll={{ href: "/journeys", label: text.showAll }} /></section>
     <section className="k360-section k360-container k360-team" id="why-travel-with-us"><h2>{text.team}</h2><Image src="/rent-service-camp.jpg" width={1160} height={520} sizes="(max-width: 700px) calc(100vw - 34px), 1160px" alt="A local team on a Central Asia road trip" /><p>{text.teamText}</p><LocalizedAnchor className="k360-text-link" href="/about-emil">{text.teamLink} <span>→</span></LocalizedAnchor></section>
     <section className="k360-final-cta"><div className="k360-container"><h2>{text.finalTitle}</h2><p>{text.finalText}</p><LocalizedAnchor className="k360-primary-button" href="/plan-your-trip">{text.plan}</LocalizedAnchor></div></section>

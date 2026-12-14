@@ -5,7 +5,7 @@ export function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
   const withoutLocale = path.replace(/^\/(en|ru)(?=\/|$)/, "");
   // Email-first release: prevent legacy API calls AND Next Server Action POST forwarding.
-  if (path === "/api/email-leads") return NextResponse.next();
+  if (path === "/api/email-leads" || path === "/api/route-pdf") return NextResponse.next();
   if (withoutLocale === "/api" || withoutLocale.startsWith("/api/") ||
       /^\/(admin(?:-v2)?|account)(?:\/|$)/.test(withoutLocale)) {
     return new NextResponse("Not available in this release", { status: 404, headers: { "Cache-Control": "no-store" } });
