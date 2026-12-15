@@ -26,7 +26,7 @@ test('Unknown or empty selections are rejected and return visits are retained',(
 test('Only verified recipients receive a server-generated PDF payload',async()=>{
  const origin='https://example.org',email='traveler@example.org';
  let attachment,allow=false;
- const api=load('app/api/route-pdf/route.ts',{'@/lib/trip-pdf/render':render,'@vercel/firewall':{checkRateLimit:async()=>({rateLimited:false})}},
+ const api=load('app/api/route-pdf/route.ts',{'@/lib/trip-pdf/render':render,'@/lib/trip-pdf/access':{hasPaidPdfAccess:()=>true},'@vercel/firewall':{checkRateLimit:async()=>({rateLimited:false})}},
  {process:{env:{TURNSTILE_SECRET_KEY:'test',RESEND_API_KEY:'test',RESEND_FROM_EMAIL:'test@example.org',APP_BASE_URL:origin,VERCEL_ENV:'production'}},
  fetch:async(url,opt)=>{
   if(url.includes('siteverify'))return Response.json({success:allow,action:'trip_pdf',hostname:'example.org'});
@@ -59,7 +59,7 @@ test('All seven commercial tours have verified catalogue stops and full bilingua
  assert.equal(render.resolveTrip({lang:'ru',tour:tours[0].id,stops:['bishkek']}),null);
 });
 
-test('Commercial maps and PDFs reuse the complete KyrgyzCraft road network with real approach gaps',()=>{
+test('Commercial maps and PDFs reuse the complete KyrgyzMap road network with real approach gaps',()=>{
  const {tourRoutes,tourStopIds,tourRoadSegments,tourRoad}=tourGeometry;
  for(const tour of tourRoutes){
   for(const ids of [tourStopIds(tour),...tour.days.map(d=>d.ids)]){
@@ -75,4 +75,14 @@ test('Commercial maps and PDFs reuse the complete KyrgyzCraft road network with 
  assert.ok(tourRoadSegments(['bishkek','ak-sai-canyons'])[0].gaps.length>0);
  assert.deepEqual(tourRoad('bishkek','karakol'),tourRoad('karakol','bishkek').slice().reverse());
  assert.equal(tourRoadSegments(['bishkek','burana'])[0].road,undefined);
+});
+
+test('Paid PDF exports fail closed for both download and email until purchase verification exists',async()=>{
+ const access=load('lib/trip-pdf/access.ts');
+ const api=load('app/api/route-pdf/route.ts',{'@/lib/trip-pdf/access':access,'@/lib/trip-pdf/render':{resolveTrip:()=>assert.fail('must not resolve unpaid PDF')},'@vercel/firewall':{}});
+ for(const action of ['download','send']){
+  const body=JSON.stringify({action,lang:'en',tour:'ski-weekend-almaty',paid:true});
+  const result=await api.POST(new Request('https://example.org/api/route-pdf',{method:'POST',body,headers:{origin:'https://example.org','content-type':'application/json','content-length':String(Buffer.byteLength(body)),cookie:'paid=true'}}));
+  assert.equal(result.status,403);assert.equal((await result.json()).code,'FULL_ACCESS_REQUIRED');assert.equal(result.headers.get('cache-control'),'no-store');
+ }
 });

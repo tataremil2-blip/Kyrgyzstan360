@@ -1,12 +1,14 @@
 import {createHash} from 'node:crypto';
 import {isIP} from 'node:net';
 import {checkRateLimit} from '@vercel/firewall';
+import {hasPaidPdfAccess} from '@/lib/trip-pdf/access';
 import {renderTrip,resolveTrip} from '@/lib/trip-pdf/render';
 
 export const runtime='nodejs';
 export const maxDuration=30;
 const error=(status:number)=>Response.json({ok:false},{status});
 export async function POST(req:Request){
+  if(!hasPaidPdfAccess(req.headers))return Response.json({ok:false,code:'FULL_ACCESS_REQUIRED'},{status:403,headers:{'Cache-Control':'no-store'}});
   const origin=new URL(req.url);
   const local=process.env.NODE_ENV==='development' && req.headers.get('origin')==='http://127.0.0.1:3277' && origin.hostname==='localhost';
   if((!local && req.headers.get('origin')!==origin.origin)||req.headers.get('content-type')!=='application/json')return error(403);

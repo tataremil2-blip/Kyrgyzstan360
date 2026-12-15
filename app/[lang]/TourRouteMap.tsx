@@ -8,8 +8,6 @@ import './tour-route-map.css';
 export default function TourRouteMap({route,lang}:{route:TourRoute;lang:Locale}){
   const ru=lang==='ru';
   const [day,setDay]=useState<number|null>(null);
-  const [busy,setBusy]=useState(false);
-  const [error,setError]=useState('');
   const [zoom,setZoom]=useState(false);
   const full=useMemo(()=>tourStopIds(route),[route]);
   const ids=day===null?full:route.days[day].ids;
@@ -22,16 +20,9 @@ export default function TourRouteMap({route,lang}:{route:TourRoute;lang:Locale})
   const scale=Math.min(640/Math.max((Math.max(...lngs)-Math.min(...lngs))*aspect,.32),330/Math.max(Math.max(...lats)-Math.min(...lats),.25));
   const xy=(lon:number,lat:number)=>[360+(lon-centerX)*aspect*scale,200-(lat-centerY)*scale];
   const path=(points:number[][])=>points.map(([lon,lat],i)=>xy(lon,lat).map(v=>v.toFixed(2)).join(',')).map((p,i)=>(i?'L':'M')+p).join(' ');
-  async function download(){
-    setBusy(true);setError('');
-    try{const res=await fetch('/api/route-pdf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tour:route.id,lang,action:'download'})});
-      if(!res.ok)throw new Error();
-      const url=URL.createObjectURL(await res.blob());const a=document.createElement('a');a.href=url;a.download='Kyrgyzstan360-'+route.id+'-'+lang+'.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
-    }catch{setError(ru?'Не удалось скачать PDF. Попробуйте ещё раз.':'Could not download PDF. Please try again.')}finally{setBusy(false)}
-  }
+  const premiumUrl='https://kyrgyzcraft-journey.iphone11proemil.chatgpt.site/premium?'+new URLSearchParams({lang,feature:'pdf',tour:route.id});
   return <section className="tour-map-section" id="tour-map">
-    <header className="tour-map-heading"><div><h2>{ru?'Маршрут на карте':'Tour route on the map'}</h2><p>{ru?'Весь маршрут, остановки и ночёвки по дням.':'The full itinerary, stops and overnight stays, day by day.'}</p></div><a className="tour-map-open" href={"https://kyrgyzcraft-journey.iphone11proemil.chatgpt.site/?lang="+lang+"&tour="+encodeURIComponent(route.id)} target="_blank" rel="noreferrer">{ru?"Открыть в KyrgyzCraft":"Open in KyrgyzCraft"}</a><button className="tour-pdf-download" disabled={busy} onClick={download}>{busy?(ru?'Готовим PDF…':'Preparing PDF…'):(ru?'Скачать маршрут PDF':'Download itinerary PDF')}</button></header>
-    {error&&<p role="alert">{error}</p>}
+    <header className="tour-map-heading"><div><h2>{ru?'Маршрут на карте':'Tour route on the map'}</h2><p>{ru?'Весь маршрут, остановки и ночёвки по дням.':'The full itinerary, stops and overnight stays, day by day.'}</p></div><a className="tour-map-open" href={"https://kyrgyzcraft-journey.iphone11proemil.chatgpt.site/?lang="+lang+"&tour="+encodeURIComponent(route.id)} target="_blank" rel="noreferrer">{ru?"Открыть в KyrgyzMap":"Open in KyrgyzMap"}</a><a className="tour-pdf-download" href={premiumUrl} aria-label={ru?'Скачать маршрут PDF — полный доступ за $14.99':'Download itinerary PDF — Full Access $14.99'}><span className="tour-pdf-lock" aria-hidden="true">🔒</span><span>{ru?'Скачать маршрут PDF':'Download itinerary PDF'}</span></a></header>
     <div className="tour-map-days" aria-label={ru?'Выбрать день':'Select day'}><button aria-pressed={day===null} onClick={()=>{setDay(null);setZoom(false)}}>{ru?'Весь маршрут':'Full route'}</button>{route.days.map((d,i)=><button key={i} aria-pressed={day===i} onClick={()=>{setDay(i);setZoom(true)}}>{ru?'День':'Day'} {i+1}</button>)}</div>
     <div className="tour-map-grid"><div className="tour-map-canvas">
       <TourStreetMap ids={ids} fitIds={fitIds} lang={lang} fallback={<svg className="tour-route-fallback" viewBox="0 0 720 400" role="img" aria-label={ru?'Карта маршрута по дорогам':'Map of the road route'}>

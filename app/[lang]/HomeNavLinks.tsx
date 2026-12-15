@@ -6,7 +6,7 @@ import { useTranslator } from "@/app/LocaleProvider";
 const sections = [
   ["Experiences", "styles"],
   ["Travel programs", "trips"],
-  ["Travel stories", "journeys"],
+  ["Our Guests", "how-it-works"],
   ["Why travel with us", "why-travel-with-us"],
 ] as const;
 

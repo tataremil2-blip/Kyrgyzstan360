@@ -7,3 +7,5 @@
 .route-pdf form{margin-top:24px}
 .route-pdf form button{background:var(--k360-mist);color:var(--k360-forest)}
 body:has(.route-pdf) .back-button{display:none}
+
+.route-pdf-upgrade{display:flex;justify-content:center;gap:8px;background:var(--k360-pine);color:white!important;text-decoration:none;border-radius:14px;padding:14px;font-weight:700;text-align:center}
