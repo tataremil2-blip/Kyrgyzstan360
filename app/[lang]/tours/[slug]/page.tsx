@@ -1,3 +1,6 @@
+import SkiWeekend from "../SkiWeekend";
+import { isWeekendSlug, weekendSlugs } from "@/lib/winter-weekends";
+import { isLocale } from "@/lib/i18n";
 import { getTranslator } from "@/lib/server-translations";
 import { LocalizedAnchor } from "@/app/LocalizedLink";
 import Link from "@/app/LocalizedLink";
@@ -110,7 +113,7 @@ const tours = {
 type TourSlug = keyof typeof tours;
 
 export function generateStaticParams() {
-  return Object.keys(tours).map((slug) => ({ slug }));
+  return [...Object.keys(tours), ...weekendSlugs].map((slug) => ({ slug }));
 }
 
 async function GroupTourPage({ tour }: { tour: typeof tours.group }) {
@@ -133,7 +136,9 @@ async function GroupTourPage({ tour }: { tour: typeof tours.group }) {
 
 export default async function TourDetailPage({ params }: PageProps<"/[lang]/tours/[slug]">) {
   const translate = await getTranslator();
-  const { slug } = await params;
+  const { lang, slug } = await params;
+  if (!isLocale(lang)) notFound();
+  if (isWeekendSlug(slug)) return <SkiWeekend lang={lang} slug={slug} />;
   if (!(slug in tours)) notFound();
   const tour = tours[slug as TourSlug];
   if (slug === "group") return <GroupTourPage tour={tours.group} />;

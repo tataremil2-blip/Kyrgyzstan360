@@ -1,0 +1,12 @@
+.ski-weekend-heading{max-width:960px}
+.ski-weekend-actions{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0 4px}
+.ski-weekend .ski-weekend-note{font-size:14px;color:var(--k360-muted);margin-top:12px}
+.ski-weekend .winter-hero{aspect-ratio: 2.15 / 1}
+.ski-weekend .winter-itinerary li{padding:18px}
+.ski-weekend-faq{display:grid;gap:10px;margin-top:16px}
+.ski-weekend-faq details{padding:15px 18px;background:var(--k360-surface);border:1px solid var(--k360-line);border-radius:14px}
+.ski-weekend-faq summary{font-weight:700;cursor:pointer}
+.ski-weekend-faq p{margin:10px 0 0}
+.ski-weekend-links{display:grid;gap:12px;padding-left:20px;margin-top:16px}
+.ski-weekend-links a{color:var(--k360-pine);text-decoration:underline;text-underline-offset:4px}
+@media(max-width:600px){.ski-weekend .winter-hero{aspect-ratio:4/3}.ski-weekend-actions>a{width:100%;text-align:center}.ski-weekend .winter-heading dl div{min-width:0;flex:1 1 130px}}

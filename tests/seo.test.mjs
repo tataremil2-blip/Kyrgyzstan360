@@ -84,3 +84,19 @@ test('structured data describes real pages without fabricated ratings, pricing o
     }
   }
 });
+
+test('winter weekend products have localized prices, published metadata and linked travel cards', () => {
+  const winter = load('lib/winter-weekends.ts');
+  const ideas = load('lib/travel-ideas.ts').travelIdeas;
+  for (const slug of winter.weekendSlugs) {
+    for (const locale of ['en', 'ru']) {
+      const copy = winter.weekendCopy(slug, locale);
+      const path = '/tours/' + slug;
+      assert.equal(copy.days.length, 3);
+      assert.ok(copy.price.includes(slug.endsWith('bishkek') ? (locale === 'ru' ? '17 000' : '17,000') : (locale === 'ru' ? '140 000' : '140,000')));
+      assert.ok(entries[path]);
+      assert.ok(ideas[locale].some(item => item.href === path));
+      assert.ok(seo.pageSchema(locale, path)['@graph'].some(x => x['@type'] === 'TouristTrip'));
+    }
+  }
+});
