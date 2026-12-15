@@ -6,13 +6,14 @@ import './pdf.css';
 
 export default function TripPdf(){
   const ru=useParams().lang==='ru',lang=ru?'ru':'en';
-  const [plan,setPlan]=useState<{guide:string}|{stops:string[]}>();
+  const [plan,setPlan]=useState<{guide:string}|{stops:string[]}|{tour:string}>();
   const [email,setEmail]=useState(''),[token,setToken]=useState(''),[reset,setReset]=useState(0);
   const [busy,setBusy]=useState(false),[message,setMessage]=useState('');
   useEffect(()=>{
     const query=new URLSearchParams(location.hash.slice(1));
-    const guide=query.get('guide'),ids=query.get('stops');
-    if(guide)setPlan({guide});
+    const guide=query.get('guide'),ids=query.get('stops'),tour=query.get('tour');
+    if(tour)setPlan({tour});
+    else if(guide)setPlan({guide});
     else if(ids)setPlan({stops:ids.split(',')});
     else setMessage(ru?'Откройте эту страницу из маршрута на карте.':'Open this page from your trip on the map.');
   },[ru]);

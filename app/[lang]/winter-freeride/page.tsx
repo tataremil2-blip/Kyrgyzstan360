@@ -1,3 +1,5 @@
+import TourRouteMap from "../TourRouteMap";
+import {getTourRoute} from "@/lib/trip-pdf/tour-routes";
 import { metadataFor } from "@/lib/seo";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -156,6 +158,7 @@ export default async function WinterFreeride({ params }: PageProps<"/[lang]/wint
   return <main className="winter-page journey-detail--article">
     <header className="k360-header winter-site-header"><Link className="k360-brand" href="/">KYRGYZSTAN360</Link><nav className="k360-desktop-nav" aria-label="Primary navigation"><HomeNavLinks /><LanguageSwitcher inline /><Link className="k360-header-cta" href="/plan-your-trip">{t.plan}</Link></nav><div className="k360-mobile-actions"><LanguageSwitcher inline /><MobileNav className="k360-mobile-menu"><nav aria-label="Mobile navigation"><HomeNavLinks /><Link className="k360-mobile-menu-cta" href="/plan-your-trip">{t.plan}</Link></nav></MobileNav></div></header>
     <div className="winter-shell"><nav className="winter-breadcrumbs" aria-label="Breadcrumbs"><Link href="/">{t.home}</Link><span>/</span><span>{t.title}</span></nav><header className="winter-heading"><h1>{t.title}</h1><p>{t.subtitle}</p><dl>{t.facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></header><figure className="winter-hero"><Image src="/winter-freeride-snowcat.png" alt={lang === "ru" ? "Зимние горы Кыргызстана" : "Winter mountains of Kyrgyzstan"} fill priority sizes="(max-width: 800px) calc(100vw - 34px), 1160px" /></figure></div>
+    <TourRouteMap route={getTourRoute("winter-freeride")!} lang={lang} />
     <article className="winter-content">
       <section><h2>{t.introTitle}</h2><p>{t.intro}</p><p className="winter-suitability">{t.unsuitable}</p></section>
       <section>

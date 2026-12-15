@@ -4,24 +4,29 @@ import fontkit from '@pdf-lib/fontkit';
 import QRCode from 'qrcode';
 import catalog from './catalog.json';
 import guideRoads from './guide-roads.json';
+import tourRoutes from './tour-routes.json';
 const roadByPair:Record<string,number[][]>=guideRoads;
 
 type Lang='en'|'ru';
 type Point=typeof catalog.points.bishkek;
 const points:Record<string,Point>=catalog.points;
-export function resolveTrip(input:{lang?:unknown;guide?:unknown;stops?:unknown}){
+export function resolveTrip(input:{lang?:unknown;guide?:unknown;stops?:unknown;tour?:unknown}){
   const lang=input.lang;
   if(lang!=='ru' && lang!=='en')return null;
-  const guide=catalog.guides.find(g=>g.id===input.guide);
+  const tour=tourRoutes.find(r=>r.id===input.tour);
+  if(input.tour!==undefined&&(!tour||input.guide!==undefined||input.stops!==undefined))return null;
+  const guide=tour?{id:tour.id,...tour.title,days:tour.days.map(d=>({ids:d.ids,
+    en:d.title.en+' — '+d.description.en+' Overnight: '+d.overnight.en+'.',
+    ru:d.title.ru+' — '+d.description.ru+' Ночёвка: '+d.overnight.ru+'.'}))}:catalog.guides.find(g=>g.id===input.guide);
   if(input.guide!==undefined && (!guide || input.stops!==undefined))return null;
   const ids=guide?.days.flatMap(day=>day.ids).filter((id,i,all)=>id!==all[i-1])??input.stops;
   if(!Array.isArray(ids)||!ids.length||ids.length>Object.keys(points).length||
     ids.some(id=>typeof id!=='string'||!Object.hasOwn(points,id)))return null;
-  return {lang:lang as Lang,guide,ids:ids as string[]};
+  return {lang:lang as Lang,guide,tour,ids:ids as string[]};
 }
 type Plan=NonNullable<ReturnType<typeof resolveTrip>>;
 const pine=rgb(.08,.35,.31),ink=rgb(.09,.2,.18),soft=rgb(.89,.94,.91),white=rgb(1,1,1),muted=rgb(.27,.39,.36);
-export async function renderTrip({lang,guide,ids}:Plan){
+export async function renderTrip({lang,guide,tour,ids}:Plan){
   const en=lang==='en',title=guide?.[lang]??(en?'My trip':'Мой маршрут');
   const pdf=await PDFDocument.create();
   pdf.registerFontkit(fontkit);
@@ -61,7 +66,7 @@ export async function renderTrip({lang,guide,ids}:Plan){
     const key=ids[i-1]+'/'+ids[i];
     if(used.has(key))return;
     used.add(key);
-    const road=(!i||ids[i-1]==='bishkek')&&ids[i]==='too-ashuu-pass'?catalog.roads[0]:
+    const road=tour&&!['individual','group'].includes(tour.id)?undefined:(!i||ids[i-1]==='bishkek')&&ids[i]==='too-ashuu-pass'?catalog.roads[0]:
       key==='too-ashuu-pass/sarychelek'?catalog.roads[1]:
       key==='almaty/korday-border'?catalog.roads[2]:key==='korday-border/bishkek'?catalog.roads[3]:roadByPair[key];
     if(road){
@@ -89,13 +94,13 @@ export async function renderTrip({lang,guide,ids}:Plan){
   text(en?'Reading the map':'Как читать карту',34,301,19,pine);
   const border=ids.some(id=>id.endsWith('-border'));
   const notes=en?[
-    guide?'Numbers refer to the first visit.': 'Numbers refer to the first visit. Dashes show stop order, not driving directions.',
+    'Numbers refer to the first visit. Dashes show stop order, not driving directions.',
     ...(roads?['Solid line: calculated road sections (OSRM / OpenStreetMap).']:[]),
     'Each stop has GPS coordinates and a QR code. Scan it or tap Google Maps.',
     ...(border?['Check crossing hours and allow extra time for border formalities.']:[]),
     'Check local access and seasonal road conditions before you travel.'
   ]:[
-    guide?'Номер на карте — первое посещение.': 'Номер на карте — первое посещение. Пунктир показывает порядок остановок.',
+    'Номер на карте — первое посещение. Пунктир показывает порядок остановок.',
     ...(roads?['Сплошная линия — рассчитанные участки дорог (OSRM / OpenStreetMap).']:[]),
     'У каждой точки есть GPS и QR-код. Сканируйте код или нажмите Google Maps.',
     ...(border?['Уточните режим работы КПП и заложите время на прохождение границы.']:[]),
@@ -115,6 +120,18 @@ export async function renderTrip({lang,guide,ids}:Plan){
       lines.forEach((s,j)=>text(s,111,y-j*16,11));
       y-=lines.length*16+22;
     });
+  }
+  if(tour){
+    for(const note of tour.notes){
+      const lines:string[]=[];
+      for(const word of note[lang].split(' ')){
+        if(!lines.length||width(lines.at(-1)+' '+word,11)>525)lines.push(word);
+        else lines[lines.length-1]+=' '+word;
+      }
+      if(y<75+lines.length*16){page=pdf.addPage([595,842]);heading(en?'Important information':'Важная информация');y=704}
+      lines.forEach((line,j)=>text(line,34,y-j*16,11,muted));
+      y-=lines.length*16+20;
+    }
   }
   for(const [i,id] of ids.entries()){
     if(i%6===0){page=pdf.addPage([595,842]);heading(en?'Stops & GPS':'Остановки и GPS');y=715}

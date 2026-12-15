@@ -1,3 +1,5 @@
+import TourRouteMap from "../TourRouteMap";
+import {getTourRoute} from "@/lib/trip-pdf/tour-routes";
 import Image from "next/image";
 import Link from "@/app/LocalizedLink";
 import LanguageSwitcher from "@/app/LanguageSwitcher";
@@ -21,9 +23,10 @@ export default function EnilchekWinter({ lang }: { lang: Locale }) {
       <nav className="winter-breadcrumbs" aria-label={ru ? "Путь" : "Breadcrumbs"}><Link href="/">{ru ? "Главная" : "Home"}</Link><span>/</span><Link href="/trips">{ru ? "Туры" : "Trips"}</Link><span>/</span><span>{ru ? "Энильчек" : "Enilchek"}</span></nav>
       <header className="winter-heading ski-weekend-heading"><h1>{t.title}</h1><p>{t.subtitle}</p>
         <dl><div><dt>{ru ? "Продолжительность" : "Duration"}</dt><dd>{t.duration}</dd></div><div><dt>{ru ? "Уровень сложности" : "Difficulty"}</dt><dd>{t.difficulty}</dd></div><div><dt>{ru ? "Стоимость" : "Price"}</dt><dd>{t.price}</dd></div></dl>
-        <div className="ski-weekend-actions"><Link className="k360-primary-button" href={plan}>{cta}</Link></div><p className="ski-weekend-note">{t.priceNote}</p><p className="ski-weekend-note">{t.leadTime} · {ru ? "требуется погранпропуск" : "border permit required"}</p></header>
+        <div className="ski-weekend-actions"><Link className="k360-primary-button" href={plan}>{cta}</Link><a className="k360-secondary-button" href="#tour-map">{ru ? "Маршрут тура" : "Tour route"}</a></div><p className="ski-weekend-note">{t.priceNote}</p><p className="ski-weekend-note">{t.leadTime} · {ru ? "требуется погранпропуск" : "border permit required"}</p></header>
       <figure className="kel-suu-figure"><div className="winter-hero"><Image src={enilchekWinterImage} alt={t.imageAlt} fill priority sizes="(max-width: 800px) calc(100vw - 34px), 1160px" /></div><figcaption>{t.imageNote}</figcaption></figure>
     </div>
+    <TourRouteMap route={getTourRoute(enilchekWinterSlug)!} lang={lang} />
     <article className="winter-content">
       <section><h2>{ru ? "Зимнее путешествие к Энильчеку" : "A winter journey to Enilchek"}</h2><p>{t.intro}</p><p><strong>{t.route}</strong></p></section>
       <section><h2>{ru ? "Программа экспедиции" : "Expedition itinerary"}</h2><ol className="winter-itinerary">{t.itinerary.map(([title, text]) => <li key={title}><h3>{title}</h3><p>{text}</p></li>)}</ol></section>

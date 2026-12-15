@@ -39,3 +39,21 @@ test('Only verified recipients receive a server-generated PDF payload',async()=>
  allow=true;assert.equal((await send()).status,200);
  assert.equal((await PDFDocument.load(attachment)).getPageCount(),2);
 });
+
+test('All seven commercial tours have verified catalogue stops and full bilingual programs',async()=>{
+ const tours=require('../lib/trip-pdf/tour-routes.json');
+ assert.deepEqual(tours.map(r=>r.days.length),[3,3,3,3,8,6,8]);
+ for(const tour of tours){
+  for(const lang of ['ru','en']){
+   const plan=render.resolveTrip({lang,tour:tour.id});
+   assert.equal(plan.guide.days.length,tour.days.length);
+   assert.deepEqual(plan.ids,tour.days.flatMap(day=>day.ids).filter((id,i,ids)=>id!==ids[i-1]));
+   assert.ok(plan.guide.days.every(d=>d[lang].includes(lang==='ru'?'Ночёвка:':'Overnight:')));
+   for (const d of tour.days) assert.ok(d.title[lang]&&d.description[lang]&&d.overnight[lang]);
+  }
+  const pdf=await PDFDocument.load(await render.renderTrip(render.resolveTrip({lang:'ru',tour:tour.id})));
+  assert.ok(pdf.getPageCount()>=3);
+ }
+ assert.equal(render.resolveTrip({lang:'ru',tour:'unknown'}),null);
+ assert.equal(render.resolveTrip({lang:'ru',tour:tours[0].id,stops:['bishkek']}),null);
+});

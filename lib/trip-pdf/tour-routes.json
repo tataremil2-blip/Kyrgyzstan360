@@ -1,0 +1,784 @@
+[
+  {
+    "id": "ski-weekend-bishkek",
+    "title": {
+      "en": "Ala-Too Resort & Karakol Ski Weekend from Bishkek",
+      "ru": "Ала-Тоо Резорт и Каракол — горнолыжный тур из Бишкека"
+    },
+    "days": [
+      {
+        "title": {
+          "en": "Friday — travel to Karakol",
+          "ru": "Пятница — дорога в Каракол"
+        },
+        "description": {
+          "en": "Leave Bishkek in the evening, arrive in Karakol and check into your hotel.",
+          "ru": "Вечером выезжаем из Бишкека, приезжаем в Каракол и размещаемся в гостинице."
+        },
+        "ids": [
+          "bishkek",
+          "karakol"
+        ],
+        "overnight": {
+          "en": "Karakol",
+          "ru": "Каракол"
+        }
+      },
+      {
+        "title": {
+          "en": "Saturday — Ala-Too Resort",
+          "ru": "Суббота — Ala-Too Resort"
+        },
+        "description": {
+          "en": "Spend a full day skiing or snowboarding at the resort near Jyrgalan. Relax at optional hot springs or a sauna in the evening.",
+          "ru": "Полноценный день катания на новом курорте в районе Жыргалана. Вечером по желанию отдыхаем в горячих источниках или бане."
+        },
+        "ids": [
+          "karakol",
+          "jyrgalan",
+          "karakol"
+        ],
+        "overnight": {
+          "en": "Karakol",
+          "ru": "Каракол"
+        }
+      },
+      {
+        "title": {
+          "en": "Sunday — Karakol Ski Resort",
+          "ru": "Воскресенье — горнолыжная база Каракол"
+        },
+        "description": {
+          "en": "A second riding day at Karakol Ski Resort. After riding, return to Bishkek, arriving late on Sunday night, subject to road and travel conditions.",
+          "ru": "Второй день катания на базе Каракол. После катания выезжаем обратно; возвращаемся в Бишкек ночью. Время зависит от дороги и условий поездки."
+        },
+        "ids": [
+          "karakol",
+          "karakol-ski-base",
+          "bishkek"
+        ],
+        "overnight": {
+          "en": "No overnight stay",
+          "ru": "Без ночёвки"
+        }
+      }
+    ],
+    "notes": [
+      {
+        "en": "The line is an itinerary overview, not a navigation track. Weather, mountain roads, permits and accommodation may change the program.",
+        "ru": "Линия показывает порядок поездки, а не навигационный трек. Погода, горные дороги, разрешения и размещение могут изменить программу."
+      },
+      {
+        "en": "Ala-Too Resort is represented by the Jyrgalan area, not a verified lift entrance. Hot springs and the border crossing (Almaty) are agreed before departure.",
+        "ru": "Ala-Too Resort отмечен районом Жыргалан, а не проверенным входом к подъёмнику. Горячие источники и КПП (для Алматы) согласуются перед выездом."
+      }
+    ]
+  },
+  {
+    "id": "ski-weekend-almaty",
+    "title": {
+      "en": "Ala-Too Resort & Karakol Ski Weekend from Almaty",
+      "ru": "Ала-Тоо Резорт и Каракол — горнолыжный тур из Алматы"
+    },
+    "days": [
+      {
+        "title": {
+          "en": "Friday — travel to Karakol",
+          "ru": "Пятница — дорога в Каракол"
+        },
+        "description": {
+          "en": "Leave Almaty in the evening, arrive in Karakol and check into your hotel.",
+          "ru": "Вечером выезжаем из Алматы, приезжаем в Каракол и размещаемся в гостинице."
+        },
+        "ids": [
+          "almaty",
+          "karakol"
+        ],
+        "overnight": {
+          "en": "Karakol",
+          "ru": "Каракол"
+        }
+      },
+      {
+        "title": {
+          "en": "Saturday — Ala-Too Resort",
+          "ru": "Суббота — Ala-Too Resort"
+        },
+        "description": {
+          "en": "Spend a full day skiing or snowboarding at the resort near Jyrgalan. Relax at optional hot springs or a sauna in the evening.",
+          "ru": "Полноценный день катания на новом курорте в районе Жыргалана. Вечером по желанию отдыхаем в горячих источниках или бане."
+        },
+        "ids": [
+          "karakol",
+          "jyrgalan",
+          "karakol"
+        ],
+        "overnight": {
+          "en": "Karakol",
+          "ru": "Каракол"
+        }
+      },
+      {
+        "title": {
+          "en": "Sunday — Karakol Ski Resort",
+          "ru": "Воскресенье — горнолыжная база Каракол"
+        },
+        "description": {
+          "en": "A second riding day at Karakol Ski Resort. After riding, return to Almaty, arriving late on Sunday night, subject to road and travel conditions.",
+          "ru": "Второй день катания на базе Каракол. После катания выезжаем обратно; возвращаемся в Алматы ночью. Время зависит от дороги и условий поездки."
+        },
+        "ids": [
+          "karakol",
+          "karakol-ski-base",
+          "almaty"
+        ],
+        "overnight": {
+          "en": "No overnight stay",
+          "ru": "Без ночёвки"
+        }
+      }
+    ],
+    "notes": [
+      {
+        "en": "The line is an itinerary overview, not a navigation track. Weather, mountain roads, permits and accommodation may change the program.",
+        "ru": "Линия показывает порядок поездки, а не навигационный трек. Погода, горные дороги, разрешения и размещение могут изменить программу."
+      },
+      {
+        "en": "Ala-Too Resort is represented by the Jyrgalan area, not a verified lift entrance. Hot springs and the border crossing (Almaty) are agreed before departure.",
+        "ru": "Ala-Too Resort отмечен районом Жыргалан, а не проверенным входом к подъёмнику. Горячие источники и КПП (для Алматы) согласуются перед выездом."
+      }
+    ]
+  },
+  {
+    "id": "kel-suu-winter-expedition",
+    "title": {
+      "en": "Frozen Kel-Suu Lake Winter 4×4 Expedition",
+      "ru": "Зимняя экспедиция на замёрзшее озеро Кель-Суу"
+    },
+    "days": [
+      {
+        "title": {
+          "en": "Day 1 — Bishkek → Naryn",
+          "ru": "День 1 — Бишкек → Нарын"
+        },
+        "description": {
+          "en": "Depart Bishkek for Naryn, check into your hotel rooms on arrival, rest and prepare for the next day's early departure.",
+          "ru": "Выезжаем из Бишкека в Нарын. По прибытии размещаемся в номерах отеля, отдыхаем и готовимся к раннему выезду следующего дня."
+        },
+        "ids": [
+          "bishkek",
+          "naryn"
+        ],
+        "overnight": {
+          "en": "Naryn",
+          "ru": "Нарын"
+        }
+      },
+      {
+        "title": {
+          "en": "Day 2 — Naryn → Kel-Suu → Naryn",
+          "ru": "День 2 — Нарын → Кель-Суу → Нарын"
+        },
+        "description": {
+          "en": "Set out early with two off-road vehicles. Experience snow-covered highland roads, rugged mountain scenery and demanding off-road terrain, which may include frozen streams. We plan lunch by the lake beneath the cliffs before returning to Naryn in the evening for an overnight hotel stay.",
+          "ru": "Ранним утром отправляемся к озеру на двух внедорожниках. Нас ждут заснеженные дороги, суровые высокогорные пейзажи и сложные участки бездорожья, включая возможные замёрзшие речки. У озера планируем обед среди высоких скал. Вечером возвращаемся в Нарын и ночуем в отеле."
+        },
+        "ids": [
+          "naryn",
+          "kel-suu",
+          "naryn"
+        ],
+        "overnight": {
+          "en": "Naryn",
+          "ru": "Нарын"
+        }
+      },
+      {
+        "title": {
+          "en": "Day 3 — Naryn → Bishkek",
+          "ru": "День 3 — Нарын → Бишкек"
+        },
+        "description": {
+          "en": "After breakfast, leave Naryn and return to Bishkek.",
+          "ru": "После завтрака выезжаем из Нарына и возвращаемся в Бишкек."
+        },
+        "ids": [
+          "naryn",
+          "bishkek"
+        ],
+        "overnight": {
+          "en": "No overnight stay",
+          "ru": "Без ночёвки"
+        }
+      }
+    ],
+    "notes": [
+      {
+        "en": "The line is an itinerary overview, not a navigation track. Weather, mountain roads, permits and accommodation may change the program.",
+        "ru": "Линия показывает порядок поездки, а не навигационный трек. Погода, горные дороги, разрешения и размещение могут изменить программу."
+      },
+      {
+        "en": "A border-zone permit is required. Permit arrangements and fees are confirmed when booking. Request your trip at least two weeks before departure; entry to the border zone is subject to approval.",
+        "ru": "Необходим пограничный пропуск. Оформление и стоимость пропуска уточняются при бронировании. Подавайте заявку минимум за две недели до выезда; доступ в пограничную зону зависит от получения разрешения."
+      },
+      {
+        "en": "Extreme route. Access to the lake, crossings and the itinerary depend on weather, snow, road and water conditions, and permits. The team assesses conditions before and during the trip; unsafe conditions may require an alternative itinerary or postponement. Access onto lake ice and water crossings are not guaranteed.",
+        "ru": "Экстремальный маршрут. Доступность озера, переезды и программа зависят от погоды, снежной обстановки, состояния дорог, водных препятствий и разрешений. Команда оценивает условия перед выездом и по пути; при небезопасной обстановке маршрут меняется или поездка переносится. Выход на лёд озера и пересечение водных препятствий не гарантируются."
+      }
+    ]
+  },
+  {
+    "id": "enilchek-winter-expedition",
+    "title": {
+      "en": "Enilchek Ghost Town Winter 4×4 Expedition",
+      "ru": "Зимняя экспедиция в заброшенный город Энильчек"
+    },
+    "days": [
+      {
+        "title": {
+          "en": "Day 1 — Bishkek → Karakol",
+          "ru": "День 1 — Бишкек → Каракол"
+        },
+        "description": {
+          "en": "Depart Bishkek along the southern shore of Issyk-Kul. Visit Ak-Sai Canyon and Skazka (Fairy Tale) Canyon for walks through the winter landscape. Arrive in Karakol in the evening, check into your hotel and rest.",
+          "ru": "Выезжаем из Бишкека вдоль южного берега Иссык-Куля. Посещаем каньоны Ак-Сай и Сказка, гуляем среди зимних пейзажей. Вечером приезжаем в Каракол, заселяемся в отель и отдыхаем."
+        },
+        "ids": [
+          "bishkek",
+          "ak-sai-canyons",
+          "skazka-canyon",
+          "karakol"
+        ],
+        "overnight": {
+          "en": "Karakol",
+          "ru": "Каракол"
+        }
+      },
+      {
+        "title": {
+          "en": "Day 2 — Karakol → Enilchek → Karakol",
+          "ru": "День 2 — Каракол → Энильчек → Каракол"
+        },
+        "description": {
+          "en": "Set out early across Chong-Ashuu Pass and Sary-Jaz Valley towards Enilchek. Explore the former mining settlement from safe, accessible areas, see the exterior of the hot-water mine adit and visit the natural hot springs if conditions are safe. Enjoy a snack before returning to Karakol for your second hotel night.",
+          "ru": "Ранним утром отправляемся через перевал Чон-Ашуу и долину Сары-Джаз к бывшему шахтёрскому посёлку Энильчек. Осматриваем заброшенные здания с безопасных доступных участков, знакомимся с горячей штольней снаружи и посещаем природные горячие источники при безопасных условиях. Перекусываем и возвращаемся в Каракол на вторую ночь."
+        },
+        "ids": [
+          "karakol",
+          "enilchek",
+          "enilchek-hot-adit",
+          "enilchek-hot-springs",
+          "karakol"
+        ],
+        "overnight": {
+          "en": "Karakol",
+          "ru": "Каракол"
+        }
+      },
+      {
+        "title": {
+          "en": "Day 3 — Karakol → Bishkek",
+          "ru": "День 3 — Каракол → Бишкек"
+        },
+        "description": {
+          "en": "After breakfast, travel along the northern shore of Issyk-Kul. Stop for a walk through the snowy forest of Semenov Gorge, have lunch in Cholpon-Ata and return to Bishkek in the evening.",
+          "ru": "После завтрака отправляемся по северному берегу Иссык-Куля. Заезжаем в Семёновское ущелье, гуляем по зимнему лесу, обедаем в Чолпон-Ате и вечером возвращаемся в Бишкек."
+        },
+        "ids": [
+          "karakol",
+          "kyrchyn-gorge",
+          "cholpon-ata",
+          "bishkek"
+        ],
+        "overnight": {
+          "en": "No overnight stay",
+          "ru": "Без ночёвки"
+        }
+      }
+    ],
+    "notes": [
+      {
+        "en": "The line is an itinerary overview, not a navigation track. Weather, mountain roads, permits and accommodation may change the program.",
+        "ru": "Линия показывает порядок поездки, а не навигационный трек. Погода, горные дороги, разрешения и размещение могут изменить программу."
+      },
+      {
+        "en": "A border-zone permit is required for Enilchek. Book at least two weeks before departure; the trip can proceed only once the permit has been approved.",
+        "ru": "Для посещения Энильчека необходим пограничный пропуск. Бронируйте минимум за две недели до выезда; отправление возможно после получения разрешения."
+      },
+      {
+        "en": "This remote winter mountain route depends on snow, weather, pass and road conditions, and border-zone access. Disused buildings and the hot-water mine adit are viewed from safe areas; entry into unstable structures and mine workings is not included. Hot-spring bathing is subject to safe conditions. The itinerary may change or the trip may be postponed when necessary.",
+        "ru": "Маршрут проходит через удалённые горы и зависит от снега, погоды, состояния перевала, дороги и доступа в пограничную зону. Осмотр заброшенных зданий и горячей штольни проводится с безопасной территории; вход в аварийные сооружения и шахтные выработки не входит в программу. Купание в источниках возможно только при подходящих условиях. При необходимости маршрут меняется или поездка переносится."
+      },
+      {
+        "en": "Chong-Ashuu Pass and Sary-Jaz Valley are in the daily program; exact map pins have not been verified. Kyrchyn represents the upper Semenov Gorge.",
+        "ru": "Перевал Чон-Ашуу и долина Сары-Джаз указаны в программе; точные точки на карте пока не проверены. Кырчын обозначает верховья Семёновского ущелья."
+      }
+    ]
+  },
+  {
+    "id": "winter-freeride",
+    "title": {
+      "en": "Jyrgalan & Karakol Freeride",
+      "ru": "Фрирайд в Джыргалане и Караколе"
+    },
+    "days": [
+      {
+        "title": {
+          "en": "Day 1 — Welcome to Kyrgyzstan",
+          "ru": "День 1. Добро пожаловать в Кыргызстан"
+        },
+        "description": {
+          "en": "Meet your local guide at Manas International Airport and transfer to Bishkek. Check into your hotel, relax after your flight, and get to know your guide. If you arrive late at night, we'll arrange accommodation so you can rest before the adventure begins. We'll discuss the itinerary, check equipment, and prepare for the upcoming riding days.",
+          "ru": "Встреча в международном аэропорту Манас и трансфер в Бишкек. Заселение в отель, отдых после перелёта и знакомство с гидом. Если вы прилетаете ночью, организуем размещение и отдых перед началом путешествия. Обсуждаем программу предстоящей экспедиции, проверяем снаряжение и готовимся к катанию."
+        },
+        "ids": [
+          "manas",
+          "bishkek"
+        ],
+        "overnight": {
+          "en": "Bishkek",
+          "ru": "Бишкек"
+        }
+      },
+      {
+        "title": {
+          "en": "Day 2 — Bishkek, Ak-Sai Canyons, Jeti-Oguz and Karakol",
+          "ru": "День 2. Бишкек — Ак-Сай — Джеты-Огуз — Каракол"
+        },
+        "description": {
+          "en": "In the morning, we begin our journey toward Issyk-Kul Lake. Along the southern shore, we'll explore the fascinating Ak-Sai Canyons and enjoy Kyrgyzstan's dramatic winter landscapes. We'll also visit the famous Jeti-Oguz Gorge, known for its impressive red rock formations. By evening, we'll reach Karakol and check into our accommodation.",
+          "ru": "Утром отправляемся на восток Кыргызстана, в сторону Иссык-Куля. По дороге посетим живописные каньоны Ак-Сай, полюбуемся зимними пейзажами южного побережья озера и заедем в знаменитое ущелье Джеты-Огуз с его красными скалами. К вечеру прибываем в Каракол и размещаемся в отеле или гостевом доме."
+        },
+        "ids": [
+          "bishkek",
+          "ak-sai-canyons",
+          "seven-bulls",
+          "karakol"
+        ],
+        "overnight": {
+          "en": "Karakol",
+          "ru": "Каракол"
+        }
+      },
+      {
+        "title": {
+          "en": "Day 3 — Karakol Ski Resort",
+          "ru": "День 3. Горнолыжная база Каракол"
+        },
+        "description": {
+          "en": "Our first full day of skiing and snowboarding. We'll start on the groomed slopes of Karakol Ski Resort, warm up, and assess everyone's riding level. We'll explore suitable runs and, if conditions and skills allow, introduce you to accessible off-piste terrain. This day helps us prepare for the freeride adventures ahead.",
+          "ru": "Первый полноценный день катания. Начинаем с подготовленных трасс горнолыжной базы Каракол, разминаемся и оцениваем уровень катания каждого участника. Изучаем трассы, подбираем подходящий темп и, если позволяют подготовка группы и снежные условия, знакомимся с доступными зонами внетрассового катания. Это день адаптации перед настоящим горным фрирайдом."
+        },
+        "ids": [
+          "karakol",
+          "karakol-ski-base",
+          "karakol"
+        ],
+        "overnight": {
+          "en": "Karakol",
+          "ru": "Каракол"
+        }
+      },
+      {
+        "title": {
+          "en": "Day 4 — Freeriding in Karakol Gorge",
+          "ru": "День 4. Фрирайд в Каракольском ущелье"
+        },
+        "description": {
+          "en": "Today, we head into the mountains for our first dedicated freeride day. Surrounded by the spectacular peaks of the Tian Shan, Karakol Gorge offers opportunities for exciting backcountry riding. Our route will depend on the group's ability, snow conditions, weather, and avalanche safety assessment. After an exciting day in the mountains, we'll return for some well-earned rest.",
+          "ru": "Отправляемся в горы на первый полноценный день фрирайда. Каракольское ущелье окружено величественными вершинами Тянь-Шаня и предлагает интересные возможности для внетрассового катания. Конкретные линии спусков выбираются с учётом уровня группы, снежных условий, погоды и оценки лавинной обстановки. Вечером возвращаемся на отдых."
+        },
+        "ids": [
+          "karakol"
+        ],
+        "overnight": {
+          "en": "Karakol",
+          "ru": "Каракол"
+        }
+      },
+      {
+        "title": {
+          "en": "Day 5 — Freeriding in Jyrgalan",
+          "ru": "День 5. Фрирайд в Жыргалане"
+        },
+        "description": {
+          "en": "Today, we'll discover Jyrgalan Valley, one of Kyrgyzstan's well-known winter mountain destinations. Expect spectacular landscapes and another day of freeride exploration. Riding locations and routes will be selected according to weather, snow stability, and safety conditions.",
+          "ru": "Сегодня нас ждёт долина Жыргалан — один из известных районов зимних горных приключений в Кыргызстане. Новые склоны, снежные пейзажи и второй день организованного фрирайда. Выбор района катания и маршрутов зависит от состояния снега, погоды и условий безопасности."
+        },
+        "ids": [
+          "karakol",
+          "jyrgalan"
+        ],
+        "overnight": {
+          "en": "Karakol or Jyrgalan",
+          "ru": "Каракол или Жыргалан"
+        }
+      },
+      {
+        "title": {
+          "en": "Day 6 — Ala-Too Resort & Hot Springs",
+          "ru": "День 6. Ala-Too Resort и горячие источники"
+        },
+        "description": {
+          "en": "After two days of freeriding, we'll return to resort skiing and snowboarding. We'll spend the day exploring the groomed slopes of Ala-Too Resort and enjoying the surrounding mountain scenery. After riding, we'll relax in hot springs.",
+          "ru": "После двух насыщенных дней фрирайда возвращаемся к катанию на лыжах и сноубордах на горнолыжном курорте. Проводим день на Ala-Too Resort, исследуем подготовленные трассы и наслаждаемся горными пейзажами. После катания отправляемся отдыхать в горячие источники."
+        },
+        "ids": [
+          "jyrgalan",
+          "karakol"
+        ],
+        "overnight": {
+          "en": "Karakol",
+          "ru": "Каракол"
+        }
+      },
+      {
+        "title": {
+          "en": "Day 7 — Horseback Riding, Eagle Hunting Show & Return to Bishkek",
+          "ru": "День 7. Конная прогулка, Eagle Hunting Show и возвращение в Бишкек"
+        },
+        "description": {
+          "en": "Today, we'll trade skis and snowboards for horses! Enjoy a guided horseback ride through the winter scenery of Karakol Gorge. It's a wonderful way to experience the mountains from a different perspective and discover an important part of Kyrgyz culture. Later, experience a traditional Eagle Hunting Show and learn about the ancient skills of Kyrgyz eagle hunters, known as berkutchi. The Eagle Hunting Show is already included in your tour price at no additional charge. After the program, we'll return to Bishkek.",
+          "ru": "Сегодня меняем лыжи и сноуборды на лошадей! Отправляемся на конную прогулку по живописному Каракольскому ущелью. Это возможность увидеть зимние горы с совершенно другой стороны и познакомиться с одной из важных традиций Кыргызстана. Позже организуем традиционное представление с беркутом — Eagle Hunting Show, во время которого вы познакомитесь с искусством кыргызских беркутчи. Eagle Hunting Show уже включено в стоимость тура и не требует дополнительной оплаты. После программы отправляемся обратно в Бишкек."
+        },
+        "ids": [
+          "karakol",
+          "bishkek"
+        ],
+        "overnight": {
+          "en": "Bishkek",
+          "ru": "Бишкек"
+        }
+      },
+      {
+        "title": {
+          "en": "Day 8 — Bishkek & Departure",
+          "ru": "День 8. Бишкек и трансфер в аэропорт"
+        },
+        "description": {
+          "en": "If your flight schedule allows, we'll enjoy a short sightseeing tour of Bishkek. Afterwards, we'll transfer you to Manas International Airport. The final day's schedule depends on your flight time.",
+          "ru": "Если время вылета позволит, проведём небольшую экскурсию по Бишкеку. После программы организуем трансфер в международный аэропорт Манас. Программа последнего дня зависит от времени обратного рейса."
+        },
+        "ids": [
+          "bishkek",
+          "manas"
+        ],
+        "overnight": {
+          "en": "No overnight stay",
+          "ru": "Без ночёвки"
+        }
+      }
+    ],
+    "notes": [
+      {
+        "en": "The line is an itinerary overview, not a navigation track. Weather, mountain roads, permits and accommodation may change the program.",
+        "ru": "Линия показывает порядок поездки, а не навигационный трек. Погода, горные дороги, разрешения и размещение могут изменить программу."
+      },
+      {
+        "en": "Ala-Too Resort is represented by the Jyrgalan area, not a verified lift entrance. Hot springs and the border crossing (Almaty) are agreed before departure.",
+        "ru": "Ala-Too Resort отмечен районом Жыргалан, а не проверенным входом к подъёмнику. Горячие источники и КПП (для Алматы) согласуются перед выездом."
+      },
+      {
+        "en": "Karakol Gorge, horseback riding and eagle-hunting locations are described in the program; exact meeting points are confirmed locally.",
+        "ru": "Каракольское ущелье, конная прогулка и шоу с беркутом описаны в программе; точные точки согласуются на месте."
+      }
+    ]
+  },
+  {
+    "id": "individual",
+    "title": {
+      "en": "Private mountains & lakes · 6 days",
+      "ru": "Индивидуальный тур: горы и озёра · 6 дней"
+    },
+    "days": [
+      {
+        "title": {
+          "en": "Bishkek → Kochkor → Song-Kul",
+          "ru": "Бишкек → Кочкор → Сон-Куль"
+        },
+        "description": {
+          "en": "Drive through Kochkor to the highland lake of Song-Kul. Sleep in yurts and begin to feel the rhythm of Kyrgyz nomadic culture.",
+          "ru": "Через Кочкор едем к высокогорному озеру Сон-Куль. Ночуем в юртах и знакомимся с ритмом кочевой жизни."
+        },
+        "ids": [
+          "bishkek",
+          "kochkor",
+          "sonkol"
+        ],
+        "overnight": {
+          "en": "Yurt camp at Song-Kul",
+          "ru": "Юрточный лагерь на Сон-Куле"
+        }
+      },
+      {
+        "title": {
+          "en": "Song-Kul → Naryn → Kel-Suu",
+          "ru": "Сон-Куль → Нарын → Кель-Суу"
+        },
+        "description": {
+          "en": "Travel through Naryn towards Kel-Suu, a dramatic alpine lake beneath the high peaks of the Tien Shan.",
+          "ru": "Через Нарын направляемся к Кель-Суу — впечатляющему горному озеру под высокими вершинами Тянь-Шаня."
+        },
+        "ids": [
+          "sonkol",
+          "naryn",
+          "kel-suu"
+        ],
+        "overnight": {
+          "en": "Mountain-view camp at Kel-Suu",
+          "ru": "Лагерь с видом на горы у Кель-Суу"
+        }
+      },
+      {
+        "title": {
+          "en": "Kel-Suu → Naryn",
+          "ru": "Кель-Суу → Нарын"
+        },
+        "description": {
+          "en": "Choose your way to the lake: hike, ride horses or take a special off-road transfer. Spend time on the water by boat, then return to camp before driving to Naryn.",
+          "ru": "Выберите путь к озеру: пешком, верхом или на специальном внедорожном транспорте. Прогуляйтесь на лодке, затем вернитесь в лагерь перед переездом в Нарын."
+        },
+        "ids": [
+          "kel-suu",
+          "naryn"
+        ],
+        "overnight": {
+          "en": "Hotel in Naryn",
+          "ru": "Отель в Нарыне"
+        }
+      },
+      {
+        "title": {
+          "en": "Naryn → South Issyk-Kul",
+          "ru": "Нарын → Южный Иссык-Куль"
+        },
+        "description": {
+          "en": "Cross a mountain pass towards the southern shore of Issyk-Kul and settle into a comfortable yurt camp by the lake.",
+          "ru": "Через перевал едем к южному берегу Иссык-Куля и размещаемся в комфортабельном юрточном лагере у озера."
+        },
+        "ids": [
+          "naryn"
+        ],
+        "overnight": {
+          "en": "Comfortable yurts on Issyk-Kul",
+          "ru": "Комфортабельные юрты на Иссык-Куле"
+        }
+      },
+      {
+        "title": {
+          "en": "Barskoon → Skazka → Karakol",
+          "ru": "Барскоон → Сказка → Каракол"
+        },
+        "description": {
+          "en": "See the Barskoon waterfalls, explore Fairy Tale Canyon, watch an eagle-hunting show and continue to Karakol.",
+          "ru": "Посетим водопады Барскоон и каньон Сказка, посмотрим шоу с беркутом и продолжим путь в Каракол."
+        },
+        "ids": [
+          "barskoon-waterfall",
+          "skazka-canyon",
+          "karakol"
+        ],
+        "overnight": {
+          "en": "Hotel in Karakol",
+          "ru": "Отель в Караколе"
+        }
+      },
+      {
+        "title": {
+          "en": "Kyrchyn Gorge → Bishkek",
+          "ru": "Ущелье Кырчын → Бишкек"
+        },
+        "description": {
+          "en": "Travel back via Kyrchyn Gorge, the setting of the World Nomad Games, then arrive in Bishkek in the evening.",
+          "ru": "Возвращаемся через ущелье Кырчын, где проходили Всемирные игры кочевников, и вечером прибываем в Бишкек."
+        },
+        "ids": [
+          "karakol",
+          "kyrchyn-gorge",
+          "bishkek"
+        ],
+        "overnight": {
+          "en": "Evening arrival in Bishkek",
+          "ru": "Прибытие в Бишкек вечером"
+        }
+      }
+    ],
+    "notes": [
+      {
+        "en": "The line is an itinerary overview, not a navigation track. Weather, mountain roads, permits and accommodation may change the program.",
+        "ru": "Линия показывает порядок поездки, а не навигационный трек. Погода, горные дороги, разрешения и размещение могут изменить программу."
+      },
+      {
+        "en": "South shore camp and specific cultural stops are confirmed when booking and are not pinned to an arbitrary map location.",
+        "ru": "Юрточный лагерь южного берега и конкретные культурные остановки согласуются при бронировании и не отмечены произвольными точками."
+      }
+    ]
+  },
+  {
+    "id": "group",
+    "title": {
+      "en": "Group 4×4 expedition · 8 days",
+      "ru": "Групповая экспедиция 4×4 · 8 дней"
+    },
+    "days": [
+      {
+        "title": {
+          "en": "Arrival in Bishkek",
+          "ru": "Прибытие в Бишкек"
+        },
+        "description": {
+          "en": "Meet your hosts at the airport, settle into a comfortable Bishkek hotel and ease into the adventure.",
+          "ru": "Встреча в аэропорту, размещение в комфортабельном отеле Бишкека и спокойное начало приключения."
+        },
+        "ids": [
+          "manas",
+          "bishkek"
+        ],
+        "overnight": {
+          "en": "Bishkek",
+          "ru": "Бишкек"
+        }
+      },
+      {
+        "title": {
+          "en": "Bishkek → Kochkor → Song-Kul",
+          "ru": "Бишкек → Кочкор → Сон-Куль"
+        },
+        "description": {
+          "en": "Cross beautiful mountain passes, stop for picnic lunches with big views and sleep in yurts on the shore of the high-altitude lake.",
+          "ru": "Красивые перевалы, пикники с панорамными видами и ночёвка в юртах на берегу высокогорного озера."
+        },
+        "ids": [
+          "bishkek",
+          "kochkor",
+          "sonkol"
+        ],
+        "overnight": {
+          "en": "Yurt camp at Song-Kul",
+          "ru": "Юрточный лагерь на Сон-Куле"
+        }
+      },
+      {
+        "title": {
+          "en": "Song-Kul → Tash-Rabat",
+          "ru": "Сон-Куль → Таш-Рабат"
+        },
+        "description": {
+          "en": "Travel through dramatic gorges to Tash-Rabat, the Silk Road caravanserai and one of Kyrgyzstan’s most important landmarks. Overnight in comfortable rooms.",
+          "ru": "Через живописные ущелья едем к Таш-Рабату — караван-сараю Шёлкового пути и одной из главных достопримечательностей Кыргызстана. Ночуем в уютных комнатах."
+        },
+        "ids": [
+          "sonkol",
+          "tashrabat"
+        ],
+        "overnight": {
+          "en": "Tash-Rabat",
+          "ru": "Таш-Рабат"
+        }
+      },
+      {
+        "title": {
+          "en": "Tash-Rabat → Kel-Suu",
+          "ru": "Таш-Рабат → Кель-Суу"
+        },
+        "description": {
+          "en": "Enter the border zone and follow the Chinese frontier to Kel-Suu, one of the country’s most beautiful and remote lakes.",
+          "ru": "Въезжаем в пограничную зону и вдоль границы с Китаем направляемся к Кель-Суу — одному из самых красивых и отдалённых озёр страны."
+        },
+        "ids": [
+          "tashrabat",
+          "kel-suu"
+        ],
+        "overnight": {
+          "en": "Kel-Suu area",
+          "ru": "Район Кель-Суу"
+        }
+      },
+      {
+        "title": {
+          "en": "Kel-Suu → Naryn",
+          "ru": "Кель-Суу → Нарын"
+        },
+        "description": {
+          "en": "Reach the lake by special transport across fast rivers and wetlands, take a boat ride when conditions allow, then continue to Naryn for a comfortable hotel stay.",
+          "ru": "На специальном транспорте пересекаем быстрые реки и заболоченные участки к озеру. Если позволяют условия, катаемся на лодке, затем едем в Нарын и размещаемся в отеле."
+        },
+        "ids": [
+          "kel-suu",
+          "naryn"
+        ],
+        "overnight": {
+          "en": "Naryn",
+          "ru": "Нарын"
+        }
+      },
+      {
+        "title": {
+          "en": "Naryn → Kadji-Sai",
+          "ru": "Нарын → Каджи-Сай"
+        },
+        "description": {
+          "en": "Cross a 4,000-metre pass, with views of snowy summits and glaciers, before reaching the southern shore of Issyk-Kul.",
+          "ru": "Пересекаем перевал высотой 4 000 метров с видами на снежные вершины и ледники, затем спускаемся к южному берегу Иссык-Куля."
+        },
+        "ids": [
+          "naryn",
+          "kadji-sai"
+        ],
+        "overnight": {
+          "en": "Kadji-Sai",
+          "ru": "Кажы-Сай"
+        }
+      },
+      {
+        "title": {
+          "en": "Kadji-Sai → Karakol",
+          "ru": "Каджи-Сай → Каракол"
+        },
+        "description": {
+          "en": "Watch an eagle-hunting show, explore Skazka Nature Park and Barskoon Waterfall — where Yuri Gagarin once recovered — then settle into Karakol.",
+          "ru": "Посмотрим шоу с беркутом, посетим природный парк Сказка и водопад Барскоон, где когда-то отдыхал Юрий Гагарин, затем разместимся в Караколе."
+        },
+        "ids": [
+          "kadji-sai",
+          "skazka-canyon",
+          "barskoon-waterfall",
+          "karakol"
+        ],
+        "overnight": {
+          "en": "Karakol",
+          "ru": "Каракол"
+        }
+      },
+      {
+        "title": {
+          "en": "Karakol → Kyrchyn → Bishkek",
+          "ru": "Каракол → Кырчын → Бишкек"
+        },
+        "description": {
+          "en": "Return to Bishkek via Kyrchyn Gorge, home of the World Nomad Games. Celebrate the journey with a farewell dinner and a transfer to your hotel.",
+          "ru": "Возвращаемся в Бишкек через ущелье Кырчын, место проведения Всемирных игр кочевников. Завершаем поездку прощальным ужином и трансфером в отель."
+        },
+        "ids": [
+          "karakol",
+          "kyrchyn-gorge",
+          "bishkek"
+        ],
+        "overnight": {
+          "en": "Bishkek",
+          "ru": "Бишкек"
+        }
+      }
+    ],
+    "notes": [
+      {
+        "en": "The line is an itinerary overview, not a navigation track. Weather, mountain roads, permits and accommodation may change the program.",
+        "ru": "Линия показывает порядок поездки, а не навигационный трек. Погода, горные дороги, разрешения и размещение могут изменить программу."
+      },
+      {
+        "en": "Kel-Suu requires border-zone permit support; final accommodation and access are confirmed before departure.",
+        "ru": "Для Кель-Суу требуется пограничный пропуск; размещение и доступ подтверждаются перед выездом."
+      }
+    ]
+  }
+]
