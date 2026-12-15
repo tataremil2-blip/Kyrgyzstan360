@@ -114,3 +114,17 @@ test('Kel-Suu winter expedition has localized itinerary, per-expedition price an
     assert.ok(load('lib/travel-ideas.ts').travelIdeas[locale].some(item => item.href === path));
   }
 });
+
+test('Enilchek winter expedition has localized itinerary, starting price, hotel inclusions and booking lead time', () => {
+  const enil = load('lib/enilchek-winter.ts');
+  const path = '/tours/' + enil.enilchekWinterSlug;
+  for (const locale of ['en', 'ru']) {
+    const copy = enil.enilchekWinterCopy(locale);
+    assert.equal(copy.itinerary.length, 3);
+    assert.ok(copy.price.includes(locale === 'ru' ? '1 200' : '1,200'));
+    assert.ok(copy.leadTime.includes('14'));
+    assert.equal(copy.includes.length, 3);
+    assert.ok(entries[path]);
+    assert.ok(load('lib/travel-ideas.ts').travelIdeas[locale].some(item => item.href === path));
+  }
+});

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { locales, type Locale } from "./i18n";
 import { activities } from "./activities";
 import { journeys } from "./journeys";
+import { enilchekWinterImage, enilchekWinterSlug } from "./enilchek-winter";
 import { kelSuuWinterImages, kelSuuWinterSlug } from "./kel-suu-winter";
 import { weekendImages } from "./winter-weekends";
 
@@ -28,6 +29,7 @@ export const staticSeo: Record<string, Entry> = {
 };
 
 export const tourSeo: Record<string, Entry> = {
+  [enilchekWinterSlug]: entry("Enilchek Ghost Town Winter 4x4 Expedition from Bishkek", "Three-day winter tour via Issyk-Kul canyons, Karakol, Sary-Jaz and Enilchek hot springs. From USD 1,200; border permit required, book 14 days ahead.", "Зимняя экспедиция в заброшенный город Энильчек", "Джип-тур на 3 дня из Бишкека через каньоны Иссык-Куля, Каракол и Сары-Джаз в Энильчек. От $1 200, нужен погранпропуск; бронирование за 14 дней.", enilchekWinterImage, "trip"),
   [kelSuuWinterSlug]: entry("Frozen Kel-Suu Lake Winter 4x4 Expedition from Bishkek", "Three-day extreme private winter expedition to frozen Kel-Suu via Naryn. Two vehicles, English-speaking guide and mechanic. From USD 3,000 per expedition; book 14 days ahead.", "Зимняя экспедиция на замёрзшее озеро Кель-Суу", "Экстремальный джип-тур из Бишкека на 3 дня через Нарын: две машины, гид и механик. От 3 000 долларов за экспедицию, бронирование за 14 дней.", kelSuuWinterImages.lake, "trip"),
   "ski-weekend-bishkek": entry("Ala-Too Resort & Karakol Ski Weekend from Bishkek", "Friday to Sunday ski and snowboard tour from Bishkek: two resort days, accommodation and transfers. KGS 17,000 per person on regular weekends.", "Ала-Тоо Резорт и Каракол — тур из Бишкека", "Горнолыжный тур на выходные из Бишкека: два дня катания, проживание, трансфер. 17 000 сом с человека; праздничные даты уточняйте.", weekendImages["ski-weekend-bishkek"], "trip"),
   "ski-weekend-almaty": entry("Almaty to Karakol & Ala-Too Resort Ski Weekend", "Explore two Kyrgyzstan ski resorts on a Friday to Sunday trip from Almaty with accommodation and transfers. From KZT 140,000 per person.", "Горнолыжный тур из Алматы в Каракол и Ала-Тоо Резорт", "Два дня катания в Кыргызстане с выездом из Алматы, проживанием и трансфером. От 140 000 тенге с человека.", weekendImages["ski-weekend-almaty"], "trip"),
