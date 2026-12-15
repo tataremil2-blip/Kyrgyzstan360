@@ -1,7 +1,7 @@
 From 4a5ff8836b85e6adca18ee600e6438f8d0866322 Mon Sep 17 00:00:00 2001
 From: Codex <codex@openai.com>
 Date: Tue, 15 Dec 2026 14:17:35 +0600
-Subject: [PATCH] Add commercial tour route selection, deep links and PDF
+Subject: [PATCH 1/2] Add commercial tour route selection, deep links and PDF
  handoff
 
 ---
@@ -915,6 +915,488 @@ index 0000000..50d5d63
 +  assert.equal(matchingCommercial(store.getIds()).id,route.id);
 +  assert.ok(route.days.every(d=>d[0].includes('Ночёвка: ')));
 + }
++});
+-- 
+2.56.1
+
+
+From 5677486be4e5835efa9c3512fc254429a009977b Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Tue, 15 Dec 2026 14:26:27 +0600
+Subject: [PATCH 2/2] Replace Directions with a bilingual Ready Tours catalog
+ and independent map overlay
+
+---
+ dist/app.js                      | 25 ++++++---
+ dist/data/commercialRoutes.js    |  2 +-
+ dist/index.html                  |  5 +-
+ dist/map/CommercialRouteLayer.js | 54 ++++++++++++++++++++
+ dist/map/GeographicMap.js        |  6 ++-
+ dist/ready-tours.css             | 20 ++++++++
+ dist/ui/GuidebookRoutes.js       | 33 ++++--------
+ dist/ui/Intro.js                 |  6 +--
+ dist/ui/ReadyTours.js            | 87 ++++++++++++++++++++++++++++++++
+ tests/commercial-routes.test.mjs | 27 ++++++++++
+ 10 files changed, 228 insertions(+), 37 deletions(-)
+ create mode 100644 dist/map/CommercialRouteLayer.js
+ create mode 100644 dist/ready-tours.css
+ create mode 100644 dist/ui/ReadyTours.js
+
+diff --git a/dist/app.js b/dist/app.js
+index 64e7aa3..37df797 100644
+--- a/dist/app.js
++++ b/dist/app.js
+@@ -20,6 +20,7 @@ import { createWorldController } from "./world/WorldController.js";
+ import { MyTripStore } from "./state/MyTripStore.js";
+ import { createMyTripView } from "./ui/MyTripView.js";
+ import { attachGuidebookRoutes } from './ui/GuidebookRoutes.js';
++import {createReadyTours} from './ui/ReadyTours.js';
+ 
+ const repository = new LocalLocationRepository();
+ async function start() {
+@@ -46,6 +47,7 @@ async function start() {
+   const mapLocations = getDiscoverableLocations(locations, {scope:'country'});
+   const selectableLocations = getMapDiscoverableLocations(locations, {zoom:18});
+   const departure = locations.find(l=>l.role==='departure' && isVerifiedGeo(l));
++let readyTours;
+ const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const desktopDrive = matchMedia('(min-width:761px) and (hover:hover) and (pointer:fine)');
+ // Some verified guide stops are hidden from regular map discovery.
+@@ -86,6 +88,7 @@ const geo = createGeographicMap({
+   },
+   onPlace: (id) => {
+     if (state.moving) return;
++    readyTours?.close({restoreFocus:false});
+     const location = locations.find((p) => p.id === id);
+     if (!location) { panel.status((english ? "This place is temporarily unavailable." : "Место временно недоступно.")); return; }
+     if (id === "ala-too") { window.location.href = "ala-too.html"; return; }
+@@ -143,6 +146,7 @@ $('#my-trip-panel-count').textContent = String(tripStore.count);
+ $('#my-trip-button').onclick = () => { location.hash = '#/my-trip'; };
+ $('#my-trip-panel-button').onclick = () => { location.hash = '#/my-trip'; };
+ function syncTripRoute() {
++  readyTours?.close({restoreFocus:false});
+   resetPlanner();
+   const isTrip = location.hash === '#/my-trip';
+   if (isTrip) { navigation.close({restoreFocus:false}); intro.close(); tripView.show(); geo.fitTrip(tripView.shell.getBoundingClientRect()); }
+@@ -159,7 +163,7 @@ function syncTripRoute() {
+ }
+ addEventListener('hashchange', syncTripRoute);
+ const navigation = createNavigation({
+-  onOpen: panel.updateTripAction,
++  onOpen: () => {readyTours?.close({restoreFocus:false});panel.updateTripAction();},
+   onDismiss: () => { if (location.hash.startsWith('#/my-trip/place/')) location.hash = '#/my-trip'; },
+   onLayout: () => geo.resize(),
+ });
+@@ -239,12 +243,11 @@ function updateEntry() {
+     state.current = geo.lastDrivenStop() || (first?.id === 'almaty' ? first : departure);
+     render();
+   }
+-  directionsEntry.lastChild.textContent = tripStore.count ? (english ? 'Where next?' : 'Куда дальше?') : (english ? 'Directions' : 'Направления');
+-  directionsEntry.setAttribute('aria-label',tripStore.count ? (english ? 'Where next?' : 'Куда дальше?') : (english ? 'Choose a destination' : 'Выбрать направление'));
++;
+ }
+ tripStore.subscribe(updateEntry);
+ updateEntry();
+-directionsEntry.onclick = continueDrive;
++
+ async function openDirections(originId, entry) {
+   const suggestions = await getDirectionSuggestions(originId, repository);
+   $("#directions-title").textContent = entry.getAttribute('aria-label') || entry.textContent;
+@@ -321,8 +324,18 @@ if (geo.ready) {
+ directionsEntry.disabled = !geo.ready;
+ syncTripRoute();
+ // Region deep links return from the scene viewer without replaying the flight.
+-const previewId = new URLSearchParams(location.search).get('place');
+-if (location.hash) await world.applyRoute();
++const params=new URLSearchParams(location.search);
++const previewId = params.get('place');
++if(geo.ready){
++  readyTours=createReadyTours({entry:directionsEntry,panel:$('#ready-tours'),
++    showRoute:(route,day,rect)=>geo.showCommercial(route,day,rect),
++    clearRoute:()=>geo.clearCommercial(),
++    beforeOpen(){intro.close();navigation.close({restoreFocus:false});resetPlanner();tripView.hide();if(location.hash)history.replaceState(null,'',location.pathname+location.search);},
++    onBuildOwn:continueDrive});
++  $('#guidebook-entry').addEventListener('click',()=>readyTours.close({restoreFocus:false}));
++}
++if (readyTours?.openRequested(params.get('tour'))) { /* commercial layer is independent */ }
++else if (location.hash) await world.applyRoute();
+ else if (selectableLocations.some(place => place.id === previewId)) {
+   select(previewId);
+   navigation.open();
+diff --git a/dist/data/commercialRoutes.js b/dist/data/commercialRoutes.js
+index c9da2d6..e94d31f 100644
+--- a/dist/data/commercialRoutes.js
++++ b/dist/data/commercialRoutes.js
+@@ -783,5 +783,5 @@ const routes = [
+     ]
+   }
+ ];
+-export const commercialRoutes = routes.map(r=>({id:r.id,title:r.title[english?"en":"ru"],days:r.days.map(d=>[d.title[english?"en":"ru"]+" — "+d.description[english?"en":"ru"]+" · "+(english?"Overnight: ":"Ночёвка: ")+d.overnight[english?"en":"ru"],...d.ids]),notes:r.notes.map(n=>n[english?"en":"ru"])}));
++export const commercialRoutes = routes.map(r=>({id:r.id,season:["individual","group"].includes(r.id)?"summer":"winter",href:r.id==="winter-freeride"?"/winter-freeride":"/tours/"+r.id,title:r.title[english?"en":"ru"],days:r.days.map(d=>[d.title[english?"en":"ru"]+" — "+d.description[english?"en":"ru"]+" · "+(english?"Overnight: ":"Ночёвка: ")+d.overnight[english?"en":"ru"],...d.ids]),notes:r.notes.map(n=>n[english?"en":"ru"])}));
+ export function matchingCommercial(ids){return commercialRoutes.find(r=>r.days.flatMap(d=>d.slice(1)).filter((id,i,a)=>id!==a[i-1]).join(",")===ids.join(","));}
+diff --git a/dist/index.html b/dist/index.html
+index a7205b5..ce78f2a 100644
+--- a/dist/index.html
++++ b/dist/index.html
+@@ -7,7 +7,7 @@
+   <meta name="description" content="Интерактивное путешествие по Кыргызстану: прилёт в Манас, интересные места и маршруты на игровой карте.">
+   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23835534' d='M0 22h6v-8h7V6h7v8h6v8h6v10H0z'/%3E%3Cpath fill='%23fff' d='M13 6h7v8h-7z'/%3E%3C/svg%3E">
+   <link rel="stylesheet" href="vendor/leaflet.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="fullscreen-map.css"><link rel="stylesheet" href="world.css"><link rel="stylesheet" href="geo.css">
+-  <link rel="stylesheet" href="guidebook-routes.css">
++  <link rel="stylesheet" href="guidebook-routes.css"><link rel="stylesheet" href="ready-tours.css">
+   <link rel="stylesheet" href="travel.css">
+ </head>
+ <body class="discovery-view">
+@@ -18,7 +18,7 @@
+       <button id="menu-toggle" class="explore-toggle" aria-expanded="false" aria-controls="explore-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h12"/></svg>Меню</button>
+       <output id="drive-status" hidden></output><div class="road-captions"><output id="planned-road-caption" hidden></output><output id="lake-road-caption" hidden></output></div>
+       <nav class="map-dock" aria-label="Планирование поездки">
+-        <button id="directions-entry" type="button" aria-label="Куда поехать из Бишкека?" aria-haspopup="dialog" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="m16 8-2.4 5.6L8 16l2.4-5.6z"/></svg>Из Бишкека</button>
++        <button id="directions-entry" type="button" aria-label="Готовые туры" aria-controls="ready-tours" aria-expanded="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="m16 8-2.4 5.6L8 16l2.4-5.6z"/></svg>Готовые туры</button>
+         <button id="guidebook-entry" type="button" aria-label="Маршруты из гайдбука" aria-haspopup="dialog" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg>Гайдбук</button>
+         <button id="my-trip-button" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="6" r="2.5"/><path d="M16.5 6H7a3 3 0 0 0 0 6h10a3 3 0 0 1 0 6H8"/></svg>Мой маршрут <span id="my-trip-count">0</span></button>
+       </nav>
+@@ -56,6 +56,7 @@
+         <p id="transport-note" class="transport-note"></p><div id="status" aria-live="polite">Твоё путешествие начинается в Манасе</div><div class="trip-progress">✦ <b id="visited">0</b> из 10 мест открыто</div></details>
+       </section>
+     </aside>
++    <aside id="ready-tours" class="ready-tours" hidden aria-labelledby="ready-tours-title"></aside>
+   </main>
+   <dialog id="intro"><div class="intro-scene"><img src="previews/airport.webp" alt="Кубический путешественник выходит из аэропорта на фоне гор"><span class="flight" aria-hidden="true">✈</span><span class="boarding">Кыргызстан</span><button id="skip" class="skip">На карту ↗</button></div><div class="intro-copy"><div class="eyebrow" id="intro-step">РЕЙС В ПРИКЛЮЧЕНИЕ</div><h2 id="intro-title">Следующая остановка — Кыргызстан.</h2><p id="intro-text">За окном уже видны горы. Заходим на посадку в аэропорт Манас…</p><button id="start" class="primary">Выбрать направление <span>→</span></button></div></dialog>
+   <script src="vendor/leaflet.js"></script><script src="localize-page.js"></script><script type="module" src="app.js"></script>
+diff --git a/dist/map/CommercialRouteLayer.js b/dist/map/CommercialRouteLayer.js
+new file mode 100644
+index 0000000..e46076a
+--- /dev/null
++++ b/dist/map/CommercialRouteLayer.js
+@@ -0,0 +1,54 @@
++import {isVerifiedGeo,markerCoordinates} from '../data/geography.js';
++
++export function tourSelection(route,locations,day=null){
++  const byId=new Map(locations.filter(isVerifiedGeo).map(p=>[p.id,p]));
++  const days=day===null?route.days:[route.days[day]].filter(Boolean);
++  const ids=days.flatMap(d=>d.slice(1)).filter((id,i,all)=>id!==all[i-1]);
++  if(!ids.length||ids.some(id=>!byId.has(id)))return null;
++  return ids.map(id=>byId.get(id));
++}
++
++/** Independent view-only overlay; never mutates the user's My Trip store. */
++export function createCommercialRouteLayer({L,map,locations,fit,reduced}){
++  let overlay=L.featureGroup(),serial=0,roadPromise;
++  function clear(){serial++;overlay.remove();overlay.clearLayers();}
++  function show(route,day,drawer){
++    clear();
++    const stops=tourSelection(route,locations,day);
++    if(!stops)return false;
++    const current=serial;
++    const points=stops.map(markerCoordinates);
++    overlay.addTo(map);
++    const lines=stops.slice(1).map((to,i)=>L.polyline([points[i],points[i+1]],{
++      color:'#b65c20',weight:5,dashArray:'9 7',opacity:.95,interactive:false,className:'commercial-route-line'
++    }).addTo(overlay));
++    const seen=new Set();
++    stops.forEach((p,i)=>{
++      if(seen.has(p.id))return;
++      seen.add(p.id);
++      const pin=L.marker(points[i],{
++        icon:L.divIcon({className:'commercial-route-pin',html:'<span>'+String(i+1)+'</span>',iconSize:[27,27],iconAnchor:[13,13]}),
++        title:p.name,alt:p.name,zIndexOffset:1300
++      }).addTo(overlay);
++      const tip=document.createElement('span');tip.textContent=p.name;
++      pin.bindTooltip(tip,{direction:'top',offset:[0,-15]});
++    });
++    fit(drawer,points,day===null?9:12);
++    // Only use already stored OSRM geometry for summer routes. Winter passages
++    // remain clearly indicative; we don't claim current road availability.
++    if(route.season==='summer'){
++      roadPromise??=fetch('data/guide-roads.json').then(r=>r.ok?r.json():null).then(data=>data?.legs||{}).catch(()=>({}));
++      roadPromise.then(roads=>{
++        if(current!==serial)return;
++        stops.slice(1).forEach((to,i)=>{
++          const leg=roads[stops[i].id+'/'+to.id];
++          if(!Array.isArray(leg?.coords)||leg.coords.length<2)return;
++          lines[i].setLatLngs(leg.coords.map(c=>[c[1],c[0]]));
++          lines[i].setStyle({dashArray:null});
++        });
++      });
++    }
++    return true;
++  }
++  return {show,clear};
++}
+diff --git a/dist/map/GeographicMap.js b/dist/map/GeographicMap.js
+index 8ed75de..ff079c0 100644
+--- a/dist/map/GeographicMap.js
++++ b/dist/map/GeographicMap.js
+@@ -1,3 +1,4 @@
++import {createCommercialRouteLayer} from './CommercialRouteLayer.js';
+ import {createTripRoads} from './TripRoads.js';
+ import {english} from '../locale.js';
+ import {tripMetrics, gapText} from '../ui/RouteMetrics.js';
+@@ -29,7 +30,7 @@ export function createGeographicMap({
+   const countryIds = new Set(countryPlaces.map(p => p.id));
+   const places = locations.filter(location => location.role !== "departure" && isVerifiedGeo(location));
+   const L = window.L;
+-  let map;
++  let map, commercial;
+   const drives = new Map();
+   const roadKey = (from,to) => from + '/' + to;
+   const driveCache = 'kyrgyzcraft-driven:v1';
+@@ -245,6 +246,7 @@ export function createGeographicMap({
+         maxZoom: 18,
+         zoomSnap: 0.25,
+       });
++      commercial=createCommercialRouteLayer({L,map,locations,fit:fitTrip,reduced});
+       map.attributionControl.setPrefix(false);
+       L.control
+         .zoom({
+@@ -453,6 +455,8 @@ export function createGeographicMap({
+     refresh: updateVisibleMarkers,
+     fitTrip,
+     playGuide,
++    showCommercial:(route,day,drawer)=>commercial?.show(route,day,drawer),
++    clearCommercial:()=>commercial?.clear(),
+     reset,
+     addStop(id) {
+       if (tripStore.has(id)) return;
+diff --git a/dist/ready-tours.css b/dist/ready-tours.css
+new file mode 100644
+index 0000000..165dba2
+--- /dev/null
++++ b/dist/ready-tours.css
+@@ -0,0 +1,20 @@
++.ready-tours[hidden]{display:none!important}
++.ready-tours{position:fixed;inset:0 0 0 auto;z-index:1450;width:min(445px,43vw);height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:#fafbf8;color:#193832;box-shadow:-16px 0 40px #12332b26;border-left:1px solid #d8e5de;font-family:inherit}
++.ready-tours-header{padding: max(18px,env(safe-area-inset-top)) 22px 16px;display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:1px solid #d8e5de;background:#fff}
++.ready-tours-header h2{font-size:25px;line-height:1.2;letter-spacing:-.03em;margin:0;color:#193832}
++.ready-tours-close{width:44px;height:44px;border:1px solid #d8e5de;border-radius:12px;background:white;color:#193832;font-size:27px;line-height:1;cursor:pointer}
++.ready-tours-body{overflow:auto;overscroll-behavior:contain;padding:20px 22px max(24px,env(safe-area-inset-bottom));scrollbar-gutter:stable}
++.ready-tours-intro{font-size:15px;line-height:1.55;color:#496660;margin:0 0 20px}
++.ready-tours-group{margin-top:24px}.ready-tours-group h3{margin:0 0 10px;color:#193832;font-size:18px}
++.ready-tour-row{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:center;gap:5px 12px;width:100%;border:1px solid #d8e5de;border-radius:12px;background:#fff;color:#193832;text-align:left;padding:14px 16px;margin:0 0 8px;cursor:pointer}
++.ready-tour-row:hover,.ready-tour-row:focus-visible{border-color:#14594e;background:#eaf2ee}.ready-tour-row-name{font-size:16px;font-weight:700;line-height:1.35}.ready-tour-row-duration{grid-column:1;font-size:13px;color:#496660}.ready-tour-chevron{grid-column:2;grid-row:1/3;font-size:25px;color:#b65c20}
++.ready-tours-own,.ready-tours-back,.ready-tour-days button{border:1px solid #d8e5de;border-radius:10px;background:#fff;color:#14594e;font-weight:700;font-size:14px;padding:12px;cursor:pointer}
++.ready-tours-own{display:block;width:100%;margin-top:22px}.ready-tours-back{margin-bottom:16px}.ready-tour-title{font-size:25px!important;line-height:1.2;margin:0;color:#193832;letter-spacing:-.025em}.ready-tour-meta{font-size:14px;color:#496660;margin:10px 0 18px}
++.ready-tour-actions{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:16px}.ready-tour-cta,.ready-tour-actions .trip-pdf{min-height:46px;border:0;border-radius:10px;padding:13px 15px;display:flex;align-items:center;justify-content:center;text-align:center;background:#b65c20;color:white!important;font-weight:750;font-size:15px;text-decoration:none;cursor:pointer;margin:0;width:100%}.ready-tour-actions .trip-pdf{background:#14594e}
++.ready-tour-days{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 12px}.ready-tour-days button{padding:9px 12px}.ready-tour-days button[aria-pressed=true]{background:#14594e;color:white;border-color:#14594e}
++.ready-tour-day{padding:15px 0;border-top:1px solid #d8e5de}.ready-tour-day h4{font-size:15px;margin:0 0 5px;color:#b65c20}.ready-tour-day p,.ready-tour-notes p{font-size:14px;line-height:1.6;margin:0;color:#193832}.ready-tour-notes p{font-size:13px;color:#496660;margin:10px 0}.ready-tour-error{color:#9b372b}
++.ready-tours-open .driving-line,.ready-tours-open .planned-road,.ready-tours-open .road-captions{visibility:hidden}
++.commercial-route-pin{display:grid;place-items:center}.commercial-route-pin span{display:grid;place-items:center;border-radius:50%;background:#14594e;border:2px solid white;color:white;box-shadow:0 2px 8px #19383255;width:27px;height:27px;font-size:12px;font-weight:750}
++.ready-tours :focus-visible,#directions-entry:focus-visible{outline:2px solid #b65c20;outline-offset:3px}
++@media(max-width:760px){.ready-tours{inset:auto 0 0;width:100%;height: min(57dvh,560px);border-left:0;border-top:1px solid #d8e5de;border-radius:18px 18px 0 0;box-shadow:0 -8px 25px #12332b26}.ready-tours-header{padding:10px 16px}.ready-tours-header h2{font-size:20px}.ready-tours-body{padding:12px 16px max(20px,env(safe-area-inset-bottom))}.ready-tour-title{font-size:21px!important}.ready-tour-actions{grid-template-columns:1fr 1fr}.ready-tour-cta,.ready-tour-actions .trip-pdf{font-size:13px;padding:11px 8px}.ready-tours-open .map-dock,.ready-tours-open .location-chip{visibility:hidden}}
++@media(prefers-reduced-motion:reduce){.ready-tours *{scroll-behavior:auto}}
+diff --git a/dist/ui/GuidebookRoutes.js b/dist/ui/GuidebookRoutes.js
+index c633a33..7dcea2f 100644
+--- a/dist/ui/GuidebookRoutes.js
++++ b/dist/ui/GuidebookRoutes.js
+@@ -3,7 +3,6 @@ import {pdfButton} from './TripPdf.js';
+ import { guidebookRoutes, guideStops } from '../data/guidebookRoutes.js';
+ import { isVerifiedGeo } from '../data/geography.js';
+ import { $ } from './dom.js';
+-import {commercialRoutes} from '../data/commercialRoutes.js';
+ 
+ const dayCount = new Intl.NumberFormat(english ? 'en' : 'ru', { style: 'unit', unit: 'day', unitDisplay: 'long' });
+ 
+@@ -19,26 +18,17 @@ export function attachGuidebookRoutes({ locations, store, onShow }) {
+   const days = $('#guidebook-days');
+   let activeId;
+ 
+-  const routes = [...guidebookRoutes,...commercialRoutes];
+-  const routeGroups = [guidebookRoutes,commercialRoutes];
+-  for (const [index,group] of routeGroups.entries()) {
+-    const groupElement=document.createElement("optgroup");
+-    groupElement.label=index?(english?"Guided tours & expeditions":"Туры и экспедиции"):(english?"Guidebook routes":"Маршруты гайдбука");
+-    select.append(groupElement);
+-    for(const route of group){
+-    const option = document.createElement('option');
+-    option.value = route.id;
+-    option.textContent = `${dayCount.format(route.days.length)} · ${route.title}`;
+-    groupElement.append(option);
+-    }
++  for (const route of guidebookRoutes) {
++    const option=document.createElement("option");
++    option.value=route.id;
++    option.textContent=`${dayCount.format(route.days.length)} · ${route.title}`;
++    select.append(option);
+   }
+-  const selected = () => routes.find(r=>r.id===select.value);
+-  show.parentElement.after(pdfButton(() => commercialRoutes.includes(selected())?({tour:selected().id}):({guide:selected().id})));
+-  $('#guidebook-title').textContent=english?'Routes, tours & expeditions':'Маршруты, туры и экспедиции';
+-  entry.setAttribute('aria-label',english?'Routes, tours and expeditions':'Маршруты, туры и экспедиции');
+-  const notes=document.createElement('p'); days.after(notes);
++  const selected = () => guidebookRoutes[select.selectedIndex];
++  show.parentElement.after(pdfButton(() => ({guide:selected().id})));
++  $('#guidebook-title').textContent=english?'Guidebook routes':'Маршруты из гайдбука';
++  entry.setAttribute('aria-label',english?'Guidebook routes':'Маршруты из гайдбука');
+   const renderDays = () => {
+-    notes.textContent=(selected().notes||[]).join(' ');
+     error.textContent = '';
+     days.replaceChildren(...selected().days.map(([summary]) => {
+       const item = document.createElement('li');
+@@ -71,9 +61,4 @@ export function attachGuidebookRoutes({ locations, store, onShow }) {
+   };
+   show.addEventListener("click", showRoute);
+   entry.disabled = false;
+-  const requested=new URLSearchParams(location.search).get("tour");
+-  if(commercialRoutes.some(r=>r.id===requested)){
+-    select.value=requested; renderDays();
+-    if(!showRoute())dialog.showModal();
+-  }
+ }
+diff --git a/dist/ui/Intro.js b/dist/ui/Intro.js
+index 809c58b..d32463a 100644
+--- a/dist/ui/Intro.js
++++ b/dist/ui/Intro.js
+@@ -19,7 +19,7 @@ export function createIntro({isMoving, onDrive}) {
+   map.className = '';
+   map.textContent = english ? 'Explore map' : 'Исследовать карту';
+   const routes = document.createElement('button');
+-  routes.textContent = english ? 'Choose a ready-made route' : 'Выбрать готовый маршрут';
++  routes.textContent = english ? 'Ready tours' : 'Готовые туры';
+   plan.textContent = english ? 'Choose a destination' : 'Выбрать направление';
+   plan.classList.remove('primary');
+   routes.className = 'primary';
+@@ -27,11 +27,11 @@ export function createIntro({isMoving, onDrive}) {
+ 
+   function close() { dialog.close(); }
+   map.onclick = close;
+-  routes.onclick = () => { close(); $('#guidebook-entry').click(); };
++  routes.onclick = () => { close(); $('#directions-entry').click(); };
+   plan.onclick = () => { close(); onDrive(); };
+   return {close, open() {
+     if (isMoving()) return;
+-    routes.disabled = plan.disabled = $('#guidebook-entry').disabled;
++    routes.disabled = plan.disabled = $('#directions-entry').disabled;
+     dialog.showModal();
+     title.focus({preventScroll:true});
+   }};
+diff --git a/dist/ui/ReadyTours.js b/dist/ui/ReadyTours.js
+new file mode 100644
+index 0000000..c68702d
+--- /dev/null
++++ b/dist/ui/ReadyTours.js
+@@ -0,0 +1,87 @@
++import {english} from '../locale.js';
++import {commercialRoutes} from '../data/commercialRoutes.js';
++import {pdfButton} from './TripPdf.js';
++
++const t=(en,ru)=>english?en:ru;
++const seasonName={winter:t('Winter tours','Зимние туры'),summer:t('Summer tours','Летние туры')};
++const daysCount=n=>new Intl.NumberFormat(english?'en':'ru',{style:'unit',unit:'day',unitDisplay:'long'}).format(n);
++export const commercialTourUrl=(route,lang=english?'en':'ru')=> 'https://www.kyrgyzstan360.com/'+lang+route.href;
++
++export function createReadyTours({entry,panel,showRoute,clearRoute,beforeOpen,onBuildOwn}){
++  let selected=null,day=null,open=false;
++  const make=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text)el.textContent=text;return el};
++  function button(text,cls,fn){const el=make('button',cls,text);el.type='button';el.onclick=fn;return el}
++  const heading=make('header','ready-tours-header');
++  const title=make('h2','',t('Ready tours','Готовые туры'));title.id='ready-tours-title';
++  const closeButton=button('×','ready-tours-close',()=>close());closeButton.setAttribute('aria-label',t('Close tours','Закрыть туры'));
++  heading.append(title,closeButton);
++  const body=make('div','ready-tours-body');
++  panel.append(heading,body);
++  entry.lastChild.textContent=t('Ready tours','Готовые туры');
++  entry.setAttribute('aria-label',title.textContent);
++  entry.onclick=()=>open?close():openList();
++  function close({restoreFocus=true}={}){
++    if(!open)return;
++    open=false;panel.hidden=true;entry.setAttribute('aria-expanded','false');
++    document.body.classList.remove('ready-tours-open');clearRoute();selected=null;day=null;
++    if(restoreFocus)entry.focus({preventScroll:true});
++  }
++  function activate(){
++    if(!open){beforeOpen();open=true;panel.hidden=false;entry.setAttribute('aria-expanded','true');document.body.classList.add('ready-tours-open')}
++  }
++  function openList(){
++    activate();selected=null;day=null;clearRoute();renderList();closeButton.focus({preventScroll:true});
++  }
++  function renderList(){
++    body.replaceChildren(make('p','ready-tours-intro',t('Choose a trip to see its entire route on the map.','Выберите тур, чтобы увидеть весь маршрут на карте.')));
++    for(const season of ['winter','summer']){
++      const group=make('section','ready-tours-group');group.append(make('h3','',seasonName[season]));
++      for(const route of commercialRoutes.filter(r=>r.season===season)){
++        const row=button('', 'ready-tour-row',()=>select(route));
++        row.append(make('span','ready-tour-row-name',route.title),make('span','ready-tour-row-duration',daysCount(route.days.length)),make('span','ready-tour-chevron','›'));
++        group.append(row);
++      }
++      body.append(group);
++    }
++    body.append(button(t('Build my own route','Составить свой маршрут'),'ready-tours-own',()=>{close({restoreFocus:false});onBuildOwn()}));
++    body.scrollTop=0;
++  }
++  function select(route){
++    activate();selected=route;day=null;renderDetail();draw();
++  }
++  function draw(){
++    const success=showRoute(selected,day,panel.getBoundingClientRect());
++    panel.querySelector('.ready-tour-error').hidden=!!success;
++  }
++  function renderDetail(){
++    const route=selected;
++    const back=button(t('All tours','Все туры'),'ready-tours-back',()=>{selected=null;day=null;clearRoute();renderList()});
++    const h=make('h3','ready-tour-title',route.title);
++    const meta=make('p','ready-tour-meta',seasonName[route.season]+' · '+daysCount(route.days.length));
++    const link=make('a','ready-tour-cta',t('Explore this tour','Изучить тур'));link.href=commercialTourUrl(route);
++    const actions=make('div','ready-tour-actions');actions.append(link,pdfButton(()=>({tour:route.id})));
++    const status=make('p','ready-tour-error',t('Some route stops are unavailable.','Некоторые точки маршрута недоступны.'));status.hidden=true;status.setAttribute('role','alert');
++    const tabs=make('div','ready-tour-days');
++    const program=make('div','ready-tour-program');
++    function renderDay(){
++      for(const [i,b] of [...tabs.children].entries())b.setAttribute('aria-pressed',String(day===(i===0?null:i-1)));
++      program.replaceChildren();
++      route.days.forEach((d,i)=>{
++        if(day!==null&&i!==day)return;
++        const item=make('article','ready-tour-day');
++        item.append(make('h4','',t('Day ','День ')+(i+1)),make('p','',d[0]));program.append(item);
++      });
++    }
++    const choose=(value)=>{day=value;renderDay();draw()};
++    tabs.append(button(t('Full route','Весь маршрут'),'',()=>choose(null)));
++    route.days.forEach((d,i)=>tabs.append(button(t('Day ','День ')+(i+1),'',()=>choose(i))));
++    const notes=make('div','ready-tour-notes');
++    notes.append(make('p','',t('Dashed lines indicate stop order, not verified navigation.','Пунктир показывает порядок остановок, а не точную дорогу.')));
++    route.notes.forEach(n=>notes.append(make('p','',n)));
++    body.replaceChildren(back,h,meta,actions,status,tabs,program,notes);renderDay();body.scrollTop=0;back.focus({preventScroll:true});
++  }
++  document.addEventListener('keydown',event=>{if(open&&event.key==='Escape')close()});
++  addEventListener('resize',()=>{if(open&&selected)draw()});
++  function openRequested(id){const r=commercialRoutes.find(r=>r.id===id);if(!r)return false;select(r);return true}
++  return {openList,close,openRequested,get open(){return open}};
++}
+diff --git a/tests/commercial-routes.test.mjs b/tests/commercial-routes.test.mjs
+index 50d5d63..724e274 100644
+--- a/tests/commercial-routes.test.mjs
++++ b/tests/commercial-routes.test.mjs
+@@ -16,3 +16,30 @@ test('Commercial tours have verified ordered stops, round trips and a PDF select
+   assert.ok(route.days.every(d=>d[0].includes('Ночёвка: ')));
+  }
+ });
++
++import {tourSelection} from '../dist/map/CommercialRouteLayer.js';
++import {commercialTourUrl} from '../dist/ui/ReadyTours.js';
++test('Ready tours are grouped and links lead to the bilingual tour detail pages',()=>{
++ assert.equal(commercialRoutes.filter(r=>r.season==='winter').length,5);
++ assert.equal(commercialRoutes.filter(r=>r.season==='summer').length,2);
++ for(const route of commercialRoutes)for(const lang of ['en','ru']){
++  const url=new URL(commercialTourUrl(route,lang));
++  assert.equal(url.origin,'https://www.kyrgyzstan360.com');
++  assert.equal(url.pathname,'/'+lang+(route.id==='winter-freeride'?'/winter-freeride':'/tours/'+route.id));
++ }
++});
++test('Commercial route preview selects every stop in order without modifying a personal trip',()=>{
++ const user=new MyTripStore({locations,storage:null});
++ user.add('burana');
++ const before=user.getIds();
++ for(const route of commercialRoutes){
++  assert.deepEqual(tourSelection(route,locations).map(p=>p.id),guideStops(route));
++  for(let i=0;i<route.days.length;i++){
++   const ids=route.days[i].slice(1).filter((id,j,a)=>id!==a[j-1]);
++   assert.deepEqual(tourSelection(route,locations,i).map(p=>p.id),ids);
++  }
++ }
++ assert.deepEqual(user.getIds(),before);
++ assert.equal(tourSelection(commercialRoutes[0],[],null),null);
++ assert.equal(tourSelection(commercialRoutes[0],locations,99),null);
 +});
 -- 
 2.56.1
