@@ -1,0 +1,10 @@
+.kel-suu-figure{margin:0}
+.kel-suu-figure figcaption,.kel-suu-gallery>p{color:var(--k360-muted);font-size:13px;margin:8px 0 0}
+.kel-suu-gallery{padding:30px 0 0}
+.kel-suu-gallery h2{font-size:clamp(24px,3vw,32px);line-height:1.15;font-weight:750;letter-spacing:-.035em;margin:0 0 18px}
+.kel-suu-card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.kel-suu-card-grid figure{margin:0;min-width:0}
+.kel-suu-card-grid figure>div,.kel-suu-card-grid iframe{position:relative;width:100%;aspect-ratio:3/2;border:0;overflow:hidden;border-radius:var(--k360-radius);background:var(--k360-mist)}
+.kel-suu-card-grid img{object-fit:cover}
+.kel-suu-card-grid figcaption{font-weight:650;margin:8px 0}
+@media(max-width:680px){.kel-suu-card-grid{grid-template-columns:1fr}}

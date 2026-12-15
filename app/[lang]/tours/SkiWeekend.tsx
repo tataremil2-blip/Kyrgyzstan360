@@ -1,0 +1,42 @@
+import TourRouteMap from "../TourRouteMap";
+import {getTourRoute} from "@/lib/trip-pdf/tour-routes";
+import Image from "next/image";
+import Link from "@/app/LocalizedLink";
+import LanguageSwitcher from "@/app/LanguageSwitcher";
+import HomeNavLinks from "../HomeNavLinks";
+import MobileNav from "../MobileNav";
+import type { Locale } from "@/lib/i18n";
+import { weekendCopy, type WeekendSlug } from "@/lib/winter-weekends";
+import "../phase4-home.css";
+import "../winter-freeride/winter-tour.css";
+import "./ski-weekend.css";
+
+export default function SkiWeekend({ lang, slug }: { lang: Locale; slug: WeekendSlug }) {
+  const t = weekendCopy(slug, lang);
+  const ru = lang === "ru";
+  const other = slug === "ski-weekend-bishkek" ? "ski-weekend-almaty" : "ski-weekend-bishkek";
+  const plan = (custom = false) => ({
+    pathname: "/plan-your-trip",
+    query: { source: slug, ...(custom ? {} : { duration: "3" }), trip: custom ? t.customContext : t.context },
+  });
+  const cta = ru ? "Узнать свободные даты" : "Check availability";
+  return <main className="winter-page ski-weekend">
+    <header className="k360-header winter-site-header"><Link className="k360-brand" href="/">KYRGYZSTAN360</Link><nav className="k360-desktop-nav" aria-label={ru ? "Навигация" : "Primary navigation"}><HomeNavLinks /><LanguageSwitcher inline /><Link className="k360-header-cta" href={plan()}>{cta}</Link></nav><div className="k360-mobile-actions"><LanguageSwitcher inline /><MobileNav className="k360-mobile-menu"><nav aria-label={ru ? "Мобильная навигация" : "Mobile navigation"}><HomeNavLinks /><Link className="k360-mobile-menu-cta" href={plan()}>{cta}</Link></nav></MobileNav></div></header>
+    <div className="winter-shell">
+      <nav className="winter-breadcrumbs" aria-label={ru ? "Путь" : "Breadcrumbs"}><Link href="/">{ru ? "Главная" : "Home"}</Link><span>/</span><Link href="/trips">{ru ? "Туры" : "Trips"}</Link><span>/</span><span>{t.city}</span></nav>
+      <header className="ski-weekend-heading winter-heading"><h1>{t.title}</h1><p>{t.subtitle}</p><dl><div><dt>{ru ? "Продолжительность" : "Duration"}</dt><dd>{t.duration}</dd></div><div><dt>{ru ? "Группа" : "Group"}</dt><dd>{t.group}</dd></div><div><dt>{ru ? "Стоимость" : "Price"}</dt><dd>{t.price} · {t.priceLabel}</dd></div></dl><div className="ski-weekend-actions"><Link className="k360-primary-button" href={plan()}>{cta}</Link><Link className="k360-secondary-button" href={plan(true)}>{ru ? "Индивидуальный тур" : "Private trip"}</Link><a className="k360-secondary-button" href="#tour-map">{ru ? "Маршрут тура" : "Tour route"}</a></div><p className="ski-weekend-note">{t.priceNote}</p></header>
+      <figure className="winter-hero"><Image src={t.image} alt={t.photoAlt} fill priority sizes="(max-width: 800px) calc(100vw - 34px), 1160px" /></figure>
+    </div>
+    <TourRouteMap route={getTourRoute(slug)!} lang={lang} />
+    <article className="winter-content">
+      <section><h2>{ru ? "Программа тура" : "The itinerary"}</h2><ol className="winter-itinerary">{t.days.map(([title, text]) => <li key={title}><h3>{title}</h3><p>{text}</p></li>)}</ol><p>{ru ? "Программа может меняться по погоде, состоянию трасс и дорог." : "The itinerary may change depending on weather, slope and road conditions."}</p></section>
+    </article>
+    <section className="winter-inclusions"><div className="winter-shell winter-inclusion-grid"><div><h2>{ru ? "Что входит" : "What's included"}</h2><ul>{t.includes.map(item => <li key={item}>{item}</li>)}</ul></div><div><h2>{ru ? "Не входит" : "Not included"}</h2><ul>{t.excludes.map(item => <li key={item}>{item}</li>)}</ul><p>{t.extra}</p></div></div></section>
+    <article className="winter-content">
+      <section><h2>{t.customTitle}</h2><p>{t.custom}</p><Link className="k360-primary-button" href={plan(true)}>{ru ? "Запросить индивидуальный тур" : "Request a private trip"}</Link></section>
+      <section><h2>{ru ? "Частые вопросы" : "Frequently asked questions"}</h2><div className="ski-weekend-faq">{t.faq.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div></section>
+      <section><h2>{ru ? "Другие зимние туры" : "Other winter tours"}</h2><ul className="ski-weekend-links"><li><Link href={"/tours/" + other}>{weekendCopy(other, lang).title}</Link></li><li><Link href="/winter-freeride">{ru ? "Фрирайд в Джыргалане и Караколе — 8 дней" : "Jyrgalan & Karakol freeride — 8 days"}</Link></li></ul></section>
+    </article>
+    <section className="k360-final-cta"><div className="k360-container"><h2>{ru ? "Поехали в горы?" : "Ready for a ski weekend?"}</h2><p>{t.priceNote}</p><Link className="k360-primary-button" href={plan()}>{cta}</Link></div></section>
+  </main>;
+}

@@ -2,6 +2,10 @@ import type { Metadata } from "next";
 import { locales, type Locale } from "./i18n";
 import { activities } from "./activities";
 import { journeys } from "./journeys";
+import { enilchekWinterImage, enilchekWinterSlug } from "./enilchek-winter";
+import { kelSuuWinterImages, kelSuuWinterSlug } from "./kel-suu-winter";
+import { weekendImages } from "./winter-weekends";
+import {winterOffers,winterExperiencePath} from "./winter-offers";
 
 export const siteOrigin = "https://www.kyrgyzstan360.com";
 type Copy = { title: string; description: string };
@@ -18,7 +22,7 @@ export const staticSeo: Record<string, Entry> = {
   "/trips": entry("Kyrgyzstan Trip Ideas & Itineraries", "Explore mountains, lakes and winter adventure formats; choose a starting point for your own Kyrgyzstan itinerary.", "Идеи путешествий и маршруты по Кыргызстану", "Горы, озёра и зимние приключения: выберите основу для индивидуального маршрута по Кыргызстану."),
   "/rent": entry("4x4, Motorcycle & Hiking Gear Rental in Kyrgyzstan", "Ask about availability of off-road vehicles, motorcycles and hiking equipment for independent travel.", "Аренда внедорожников, мотоциклов и снаряжения в Кыргызстане", "Узнайте о доступности внедорожников, мотоциклов и туристического снаряжения для самостоятельного путешествия.", "/rent-service-camp.jpg"),
   "/plan-your-trip": entry("Plan Your Trip to Kyrgyzstan", "Tell us your dates, interests and group size. Our local team will help plan a journey around you.", "Спланируйте поездку по Кыргызстану", "Расскажите о датах, интересах и составе группы — местная команда поможет подобрать маршрут."),
-  "/winter-freeride": entry("Winter Ski & Snowboard Expedition in Kyrgyzstan", "Eight days of skiing, snowboarding, freeride and mountain experiences for private groups of up to three guests.", "Зимняя горнолыжная экспедиция по Кыргызстану", "Восемь дней катания, фрирайда и горных приключений для индивидуальных групп до трёх человек.", "/winter-freeride-snowcat.png", "trip"),
+  "/winter-freeride": entry("Jyrgalan & Karakol Freeride Ski Tour in Kyrgyzstan", "8 days / 7 nights from Bishkek: Karakol, Ala-Too Resort near Jyrgalan and two planned cat-ski freeride days for private groups of up to three guests.", "Фрирайд-тур в Джыргалане и Караколе — Кыргызстан", "8 дней и 7 ночей из Бишкека: Каракол, Ала-Тоо Резорт в районе Жыргалана и два плановых дня кэтски-фрирайда для групп до трёх человек.", "/winter-freeride-snowcat.png", "trip"),
   "/legal": entry("Legal Information", "Information about Kyrgyzstan360, tour booking, payment and cancellation policies.", "Юридическая информация", "Информация о Kyrgyzstan360, бронировании туров, оплате и правилах отмены."),
   "/privacy": entry("Privacy Policy", "Learn how Kyrgyzstan360 handles personal information and protects visitor privacy.", "Политика конфиденциальности", "Узнайте, как Kyrgyzstan360 обрабатывает персональные данные и защищает конфиденциальность посетителей."),
   "/terms": entry("Booking & Travel Terms", "Read the terms and conditions for booking and participating in Kyrgyzstan360 travel experiences.", "Условия бронирования и путешествий", "Правила бронирования и участия в путешествиях Kyrgyzstan360."),
@@ -26,6 +30,10 @@ export const staticSeo: Record<string, Entry> = {
 };
 
 export const tourSeo: Record<string, Entry> = {
+  [enilchekWinterSlug]: entry("Enilchek Ghost Town Winter 4x4 Expedition from Bishkek", "Three-day winter tour via Issyk-Kul canyons, Karakol, Sary-Jaz and Enilchek hot springs. From USD 1,200 per expedition; border permit required, book 14 days ahead.", "Зимняя экспедиция в заброшенный город Энильчек", "Джип-тур на 3 дня из Бишкека через каньоны Иссык-Куля, Каракол и Сары-Джаз в Энильчек. От $1 200 за экспедицию, нужен погранпропуск; бронирование за 14 дней.", enilchekWinterImage, "trip"),
+  [kelSuuWinterSlug]: entry("Frozen Kel-Suu Lake Winter 4x4 Expedition from Bishkek", "Three-day extreme private winter expedition to frozen Kel-Suu via Naryn. Two vehicles, English-speaking guide and mechanic. From USD 3,000 per expedition; book 14 days ahead.", "Зимняя экспедиция на замёрзшее озеро Кель-Суу", "Экстремальный джип-тур из Бишкека на 3 дня через Нарын: две машины, гид и механик. От 3 000 долларов за экспедицию, бронирование за 14 дней.", kelSuuWinterImages.lake, "trip"),
+  "ski-weekend-bishkek": entry("Ala-Too Resort & Karakol Ski Weekend from Bishkek", "Friday to Sunday ski and snowboard tour from Bishkek: two resort days, accommodation and transfers. KGS 17,000 per person on regular weekends.", "Ала-Тоо Резорт и Каракол — тур из Бишкека", "Горнолыжный тур на выходные из Бишкека: два дня катания, проживание, трансфер. 17 000 сом с человека; праздничные даты уточняйте.", weekendImages["ski-weekend-bishkek"], "trip"),
+  "ski-weekend-almaty": entry("Almaty to Karakol & Ala-Too Resort Ski Weekend", "Explore two Kyrgyzstan ski resorts on a Friday to Sunday trip from Almaty with accommodation and transfers. From KZT 140,000 per person.", "Горнолыжный тур из Алматы в Каракол и Ала-Тоо Резорт", "Два дня катания в Кыргызстане с выездом из Алматы, проживанием и трансфером. От 140 000 тенге с человека.", weekendImages["ski-weekend-almaty"], "trip"),
   individual: entry("Private Kyrgyzstan Tours with a Local Guide", "Create a private itinerary around your interests, from mountain lakes and yurt stays to off-road adventures.", "Индивидуальные туры по Кыргызстану с гидом", "Составьте личный маршрут: горные озёра, юрты, поездки на внедорожнике и приключения в вашем темпе.", "/individual-tour.jpg", "trip"),
   group: entry("Group 4x4 Expeditions in Kyrgyzstan", "Explore Kyrgyzstan on a group expedition through remote mountain valleys, high lakes and nomadic landscapes.", "Групповые джип-туры по Кыргызстану", "Групповые экспедиции на внедорожниках по высокогорным озёрам, удалённым долинам и кочевым маршрутам.", "/group-tour.jpg", "trip"),
   "extreme-group": entry("Adventure & Extreme Group Tours in Kyrgyzstan", "Discover challenging mountain routes and remote landscapes with experienced local support.", "Экстремальные групповые туры по Кыргызстану", "Откройте удалённые горные маршруты и приключения с поддержкой опытной местной команды.", "/individual-tour.jpg", "trip"),
@@ -89,6 +97,7 @@ export function pageSchema(locale: Locale, path: string) {
       { "@type": "ListItem", position: 2, name: copy.title, item: url },
     ] },
   ];
+  if(path===winterExperiencePath) graph.push({"@type":"ItemList",name:copy.title,itemListElement:winterOffers(locale).map((offer,i)=>({"@type":"ListItem",position:i+1,name:offer.title,url:canonical(locale,offer.href)}))});
   if (data.kind === "trip") graph.push({ "@type": "TouristTrip", name: copy.title, description: copy.description, url, provider: { "@id": siteOrigin + "/#organization" }, inLanguage: locale });
   if (data.kind === "story") graph.push({ "@type": "Article", headline: copy.title, description: copy.description, url, mainEntityOfPage: url, inLanguage: locale, publisher: { "@id": siteOrigin + "/#organization" }, ...(data.image ? { image: new URL(data.image, siteOrigin).href } : {}) });
   return { "@context": "https://schema.org", "@graph": graph };

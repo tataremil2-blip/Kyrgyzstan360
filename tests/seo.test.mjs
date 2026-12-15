@@ -84,3 +84,68 @@ test('structured data describes real pages without fabricated ratings, pricing o
     }
   }
 });
+
+test('winter weekend products have localized prices, published metadata and linked travel cards', () => {
+  const winter = load('lib/winter-weekends.ts');
+  const ideas = load('lib/travel-ideas.ts').travelIdeas;
+  for (const slug of winter.weekendSlugs) {
+    for (const locale of ['en', 'ru']) {
+      const copy = winter.weekendCopy(slug, locale);
+      const path = '/tours/' + slug;
+      assert.equal(copy.days.length, 3);
+      assert.ok(copy.price.includes(slug.endsWith('bishkek') ? (locale === 'ru' ? '17 000' : '17,000') : (locale === 'ru' ? '140 000' : '140,000')));
+      assert.ok(entries[path]);
+      assert.ok(ideas[locale].some(item => item.href === path));
+      assert.ok(seo.pageSchema(locale, path)['@graph'].some(x => x['@type'] === 'TouristTrip'));
+    }
+  }
+});
+
+test('Kel-Suu winter expedition has localized itinerary, per-expedition price and booking lead time', () => {
+  const kel = load('lib/kel-suu-winter.ts');
+  const path = '/tours/' + kel.kelSuuWinterSlug;
+  for (const locale of ['en', 'ru']) {
+    const copy = kel.kelSuuWinterCopy(locale);
+    assert.equal(copy.itinerary.length, 3);
+    assert.ok(copy.price.includes(locale === 'ru' ? '3 000' : '3,000'));
+    assert.ok(copy.leadTime.includes('14'));
+    assert.ok(copy.priceLabel.includes(locale === 'ru' ? 'за экспедицию' : 'per expedition'));
+    assert.ok(entries[path]);
+    assert.ok(load('lib/travel-ideas.ts').travelIdeas[locale].some(item => item.href === path));
+  }
+});
+
+test('Enilchek winter expedition has localized itinerary, starting price, hotel inclusions and booking lead time', () => {
+  const enil = load('lib/enilchek-winter.ts');
+  const path = '/tours/' + enil.enilchekWinterSlug;
+  for (const locale of ['en', 'ru']) {
+    const copy = enil.enilchekWinterCopy(locale);
+    assert.equal(copy.itinerary.length, 3);
+    assert.ok(copy.price.includes(locale === 'ru' ? '1 200' : '1,200'));
+    assert.ok(copy.leadTime.includes('14'));
+    assert.equal(copy.includes.length, 3);
+    assert.ok(entries[path]);
+    assert.ok(load('lib/travel-ideas.ts').travelIdeas[locale].some(item => item.href === path));
+  }
+});
+
+test('Winter experience lists all five bookable tours with consistent localized links and pricing units', () => {
+  const { winterOffers,winterExperiencePath } = load('lib/winter-offers.ts');
+  const enil = load('lib/enilchek-winter.ts');
+  for(const locale of ['en','ru']){
+    const offers=winterOffers(locale);
+    assert.equal(offers.length,5);
+    assert.equal(offers.filter(o=>o.category==='ski').length,3);
+    assert.equal(offers.filter(o=>o.category==='expedition').length,2);
+    for(const o of offers){
+      assert.ok(entries[o.href]);
+      assert.ok(existsSync('public'+o.image));
+      assert.ok(o.price&&o.priceLabel&&o.duration);
+    }
+    const enilOffer=offers.find(o=>o.href.endsWith(enil.enilchekWinterSlug));
+    assert.equal(enilOffer.priceLabel,enil.enilchekWinterCopy(locale).priceLabel);
+    assert.match(enilOffer.priceLabel,locale==='ru'?/за всю экспедицию/:/per expedition/);
+    assert.equal(enilOffer.imageCredit.license,'CC BY-SA 4.0');
+    assert.equal(seo.pageSchema(locale,winterExperiencePath)['@graph'].find(x=>x['@type']==='ItemList').itemListElement.length,5);
+  }
+});
