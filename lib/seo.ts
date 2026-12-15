@@ -5,6 +5,7 @@ import { journeys } from "./journeys";
 import { enilchekWinterImage, enilchekWinterSlug } from "./enilchek-winter";
 import { kelSuuWinterImages, kelSuuWinterSlug } from "./kel-suu-winter";
 import { weekendImages } from "./winter-weekends";
+import {winterOffers,winterExperiencePath} from "./winter-offers";
 
 export const siteOrigin = "https://www.kyrgyzstan360.com";
 type Copy = { title: string; description: string };
@@ -29,7 +30,7 @@ export const staticSeo: Record<string, Entry> = {
 };
 
 export const tourSeo: Record<string, Entry> = {
-  [enilchekWinterSlug]: entry("Enilchek Ghost Town Winter 4x4 Expedition from Bishkek", "Three-day winter tour via Issyk-Kul canyons, Karakol, Sary-Jaz and Enilchek hot springs. From USD 1,200; border permit required, book 14 days ahead.", "Зимняя экспедиция в заброшенный город Энильчек", "Джип-тур на 3 дня из Бишкека через каньоны Иссык-Куля, Каракол и Сары-Джаз в Энильчек. От $1 200, нужен погранпропуск; бронирование за 14 дней.", enilchekWinterImage, "trip"),
+  [enilchekWinterSlug]: entry("Enilchek Ghost Town Winter 4x4 Expedition from Bishkek", "Three-day winter tour via Issyk-Kul canyons, Karakol, Sary-Jaz and Enilchek hot springs. From USD 1,200 per expedition; border permit required, book 14 days ahead.", "Зимняя экспедиция в заброшенный город Энильчек", "Джип-тур на 3 дня из Бишкека через каньоны Иссык-Куля, Каракол и Сары-Джаз в Энильчек. От $1 200 за экспедицию, нужен погранпропуск; бронирование за 14 дней.", enilchekWinterImage, "trip"),
   [kelSuuWinterSlug]: entry("Frozen Kel-Suu Lake Winter 4x4 Expedition from Bishkek", "Three-day extreme private winter expedition to frozen Kel-Suu via Naryn. Two vehicles, English-speaking guide and mechanic. From USD 3,000 per expedition; book 14 days ahead.", "Зимняя экспедиция на замёрзшее озеро Кель-Суу", "Экстремальный джип-тур из Бишкека на 3 дня через Нарын: две машины, гид и механик. От 3 000 долларов за экспедицию, бронирование за 14 дней.", kelSuuWinterImages.lake, "trip"),
   "ski-weekend-bishkek": entry("Ala-Too Resort & Karakol Ski Weekend from Bishkek", "Friday to Sunday ski and snowboard tour from Bishkek: two resort days, accommodation and transfers. KGS 17,000 per person on regular weekends.", "Ала-Тоо Резорт и Каракол — тур из Бишкека", "Горнолыжный тур на выходные из Бишкека: два дня катания, проживание, трансфер. 17 000 сом с человека; праздничные даты уточняйте.", weekendImages["ski-weekend-bishkek"], "trip"),
   "ski-weekend-almaty": entry("Almaty to Karakol & Ala-Too Resort Ski Weekend", "Explore two Kyrgyzstan ski resorts on a Friday to Sunday trip from Almaty with accommodation and transfers. From KZT 140,000 per person.", "Горнолыжный тур из Алматы в Каракол и Ала-Тоо Резорт", "Два дня катания в Кыргызстане с выездом из Алматы, проживанием и трансфером. От 140 000 тенге с человека.", weekendImages["ski-weekend-almaty"], "trip"),
@@ -96,6 +97,7 @@ export function pageSchema(locale: Locale, path: string) {
       { "@type": "ListItem", position: 2, name: copy.title, item: url },
     ] },
   ];
+  if(path===winterExperiencePath) graph.push({"@type":"ItemList",name:copy.title,itemListElement:winterOffers(locale).map((offer,i)=>({"@type":"ListItem",position:i+1,name:offer.title,url:canonical(locale,offer.href)}))});
   if (data.kind === "trip") graph.push({ "@type": "TouristTrip", name: copy.title, description: copy.description, url, provider: { "@id": siteOrigin + "/#organization" }, inLanguage: locale });
   if (data.kind === "story") graph.push({ "@type": "Article", headline: copy.title, description: copy.description, url, mainEntityOfPage: url, inLanguage: locale, publisher: { "@id": siteOrigin + "/#organization" }, ...(data.image ? { image: new URL(data.image, siteOrigin).href } : {}) });
   return { "@context": "https://schema.org", "@graph": graph };
