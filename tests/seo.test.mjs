@@ -100,3 +100,17 @@ test('winter weekend products have localized prices, published metadata and link
     }
   }
 });
+
+test('Kel-Suu winter expedition has localized itinerary, per-expedition price and booking lead time', () => {
+  const kel = load('lib/kel-suu-winter.ts');
+  const path = '/tours/' + kel.kelSuuWinterSlug;
+  for (const locale of ['en', 'ru']) {
+    const copy = kel.kelSuuWinterCopy(locale);
+    assert.equal(copy.itinerary.length, 3);
+    assert.ok(copy.price.includes(locale === 'ru' ? '3 000' : '3,000'));
+    assert.ok(copy.leadTime.includes('14'));
+    assert.ok(copy.priceLabel.includes(locale === 'ru' ? 'за экспедицию' : 'per expedition'));
+    assert.ok(entries[path]);
+    assert.ok(load('lib/travel-ideas.ts').travelIdeas[locale].some(item => item.href === path));
+  }
+});

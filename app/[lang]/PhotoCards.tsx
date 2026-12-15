@@ -11,6 +11,7 @@ export default function PhotoCards({ cards, action, showAll }: { cards: PhotoCar
     <div className="k360-two-card-grid">
       {cards.map((card) => <article className="k360-photo-card" key={card.href}>
         <LocalizedAnchor href={card.href}><Image src={card.image} width={720} height={430} sizes="(max-width: 680px) 50vw, 50vw" alt={card.alt} /></LocalizedAnchor>
+        {card.imageNote && <small style={{ color: "var(--k360-muted)", display: "block", marginTop: 4 }}>{card.imageNote}</small>}
         <h3>{card.title}</h3>
         <LocalizedAnchor className="k360-text-link" href={card.href}>{action} <span>→</span></LocalizedAnchor>
       </article>)}

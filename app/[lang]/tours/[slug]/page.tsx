@@ -1,3 +1,5 @@
+import KelSuuWinter from "../KelSuuWinter";
+import { kelSuuWinterSlug } from "@/lib/kel-suu-winter";
 import SkiWeekend from "../SkiWeekend";
 import { isWeekendSlug, weekendSlugs } from "@/lib/winter-weekends";
 import { isLocale } from "@/lib/i18n";
@@ -113,7 +115,7 @@ const tours = {
 type TourSlug = keyof typeof tours;
 
 export function generateStaticParams() {
-  return [...Object.keys(tours), ...weekendSlugs].map((slug) => ({ slug }));
+  return [...Object.keys(tours), ...weekendSlugs, kelSuuWinterSlug].map((slug) => ({ slug }));
 }
 
 async function GroupTourPage({ tour }: { tour: typeof tours.group }) {
@@ -138,6 +140,7 @@ export default async function TourDetailPage({ params }: PageProps<"/[lang]/tour
   const translate = await getTranslator();
   const { lang, slug } = await params;
   if (!isLocale(lang)) notFound();
+  if (slug === kelSuuWinterSlug) return <KelSuuWinter lang={lang} />;
   if (isWeekendSlug(slug)) return <SkiWeekend lang={lang} slug={slug} />;
   if (!(slug in tours)) notFound();
   const tour = tours[slug as TourSlug];
