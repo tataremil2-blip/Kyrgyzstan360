@@ -1,3 +1,4 @@
+import { metadataFor } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { isLocale } from "@/lib/i18n";
 import { LocalizedAnchor } from "@/app/LocalizedLink";
@@ -69,4 +70,10 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
     <section className="k360-section k360-container k360-team" id="why-travel-with-us"><h2>{text.team}</h2><Image src="/rent-service-camp.jpg" width={1160} height={520} sizes="(max-width: 700px) calc(100vw - 34px), 1160px" alt="A local team on a Central Asia road trip" /><p>{text.teamText}</p><LocalizedAnchor className="k360-text-link" href="/about-emil">{text.teamLink} <span>→</span></LocalizedAnchor></section>
     <section className="k360-final-cta"><div className="k360-container"><h2>{text.finalTitle}</h2><p>{text.finalText}</p><LocalizedAnchor className="k360-primary-button" href="/plan-your-trip">{text.plan}</LocalizedAnchor></div></section>
   </main>;
+}
+
+export async function generateMetadata({ params }: PageProps<"/[lang]">) {
+  const { lang } = await params;
+  if (!isLocale(lang)) notFound();
+  return metadataFor(lang, "");
 }

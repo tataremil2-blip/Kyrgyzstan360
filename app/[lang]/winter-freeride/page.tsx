@@ -1,3 +1,4 @@
+import { metadataFor } from "@/lib/seo";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
@@ -5,14 +6,13 @@ import Link from "@/app/LocalizedLink";
 import LanguageSwitcher from "@/app/LanguageSwitcher";
 import HomeNavLinks from "@/app/[lang]/HomeNavLinks";
 import MobileNav from "@/app/[lang]/MobileNav";
-import { isLocale, type Locale } from "@/lib/i18n";
+import { isLocale } from "@/lib/i18n";
 import type { JourneyArticleImage } from "@/lib/journeys";
 import JourneyPhotoAlbum from "../journeys/[slug]/JourneyPhotoAlbum";
 import WinterMedia from "./WinterMedia";
 import "../phase4-home.css";
 import "./winter-tour.css";
 
-const origin = "https://www.kyrgyzstan360.com";
 const photoAlbum: JourneyArticleImage[] = [
   {
     src: "/winter/expedition/snowboard-group.jpg",
@@ -144,7 +144,12 @@ const copy = {
   ru: { title: "Зимняя горнолыжная экспедиция по Кыргызстану", subtitle: "8 дней катания на лыжах и сноубордах, фрирайда и горных приключений в Кыргызстане. Индивидуальные группы до 3 человек.", plan: "Спланировать поездку", home: "Главная", facts: [["Продолжительность", "8 дней / 7 ночей"], ["Группа", "1–3 человека"], ["Маршрут", "Бишкек — Каракол — Бишкек"], ["Катание", "2 дня на курортах · 2 плановых дня фрирайда"]], introTitle: "Индивидуальная зимняя экспедиция", intro: "Путешествие с гидом по Кыргызстану, где катание на лыжах и сноубордах на курортах и фрирайд сочетаются с культурными открытиями. План фрирайда и маршруты всегда выбираются с учётом уровня группы, погоды, устойчивости снега и условий безопасности.", itinerary: "Восемь дней в горах", routeAtAGlance: "Маршрут по дням", routeIntro: "Короткий и понятный план: куда мы едем, что происходит в этот день и где ночуем.", dayByDay: "Подробная программа", overnight: "Ночёвка", itineraryNote: "Порядок программы и горные активности могут меняться в зависимости от погоды, состояния снега и оценки безопасности.", programStart: "Старт", programStartValue: "Международный аэропорт Манас", programFinish: "Финиш", programFinishValue: "Международный аэропорт Манас", video: "Видео из экспедиции", included: "Что включено", excluded: "Не включено", prices: "Стоимость экспедиции", priceNote: "Ориентировочная стоимость этой 8-дневной частной экспедиции. Итоговая цена зависит от дат, состава группы и выбранных деталей.", availabilityTitle: "Выберите дату начала", availabilityIntro: "Выберите одну из запланированных дат начала 8-дневной экспедиции.", availabilityNote: "Запланированные старты: с 15 декабря 2026 года по 15 марта 2027 года.", viewDates: "Показать даты стартов", chooseDate: "Выбрать эти даты", customize: "Ваше путешествие — ваши правила", customizeText: "Эта 8-дневная программа — один из вариантов зимнего путешествия по Кыргызстану. Мы можем полностью адаптировать маршрут под ваш бюджет, уровень катания, пожелания, даты и соотношение фрирайда с подготовленными трассами.", customizeStrong: "Расскажите нам свой бюджет, количество участников и желаемые даты — мы составим индивидуальную программу и рассчитаем её стоимость.", customButton: "Создать свой зимний тур", final: "Готовы к зимнему приключению?", book: "Забронировать этот тур", gallery: "Фотографии зимней экспедиции", price: "за частную экспедицию", unsuitable: "Перед поездкой оцениваются необходимый уровень и навыки катания; эта экспедиция не предназначена для начинающих фрирайдеров.", includes: ["Встреча и трансфер в аэропорт.", "Транспортное сопровождение по маршруту.", "7 ночей проживания с завтраками.", "Услуги горнолыжного гида для лыжников и сноубордистов.", "Два дня катания на горнолыжных курортах.", "Два дня организованного фрирайда.", "Конная прогулка.", "Eagle Hunting Show.", "Посещение достопримечательностей по программе."], excludes: ["Обеды и ужины.", "Личные расходы.", "Личные покупки."] },
 } as const;
 
-export async function generateMetadata({ params }: PageProps<"/[lang]/winter-freeride">): Promise<Metadata> { const { lang } = await params; if (!isLocale(lang)) notFound(); const path = (locale: Locale) => `${origin}/${locale}/winter-freeride`; return { title: `${copy[lang].title} | Kyrgyzstan360`, description: copy[lang].subtitle, alternates: { canonical: path(lang), languages: { en: path("en"), ru: path("ru"), "x-default": path("en") } } }; }
+export async function generateMetadata({ params }: PageProps<"/[lang]/winter-freeride">): Promise<Metadata> {
+  const { lang } = await params;
+  if (!isLocale(lang)) notFound();
+  return metadataFor(lang, "/winter-freeride");
+}
+
 export default async function WinterFreeride({ params }: PageProps<"/[lang]/winter-freeride">) {
   const { lang } = await params; if (!isLocale(lang)) notFound(); const t = copy[lang];
   const plan = (travelers?: number, custom = false, dates = "") => ({ pathname: "/plan-your-trip", query: { source: "winter-freeride-8-days", duration: "8", ...(travelers ? { travelers: String(travelers) } : {}), ...(dates ? { dates } : {}), trip: custom ? (lang === "ru" ? "Хочу индивидуальный зимний тур: бюджет, даты, количество участников и соотношение фрирайда и курортного катания." : "I would like a custom winter trip: budget, dates, group size, and preferred mix of freeride and resort riding.") : (lang === "ru" ? "Хочу забронировать 8-дневную зимнюю горнолыжную экспедицию по Кыргызстану." : "I would like to book the 8-day Winter Ski & Snowboard Expedition.") } });
