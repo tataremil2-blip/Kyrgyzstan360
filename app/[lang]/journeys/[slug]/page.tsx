@@ -1,3 +1,4 @@
+import { metadataFor } from "@/lib/seo";
 import { getTranslator } from "@/lib/server-translations";
 import Image from "next/image";
 import { notFound } from "next/navigation";
@@ -17,24 +18,11 @@ import "./journey-route-map.css";
 
 export function generateStaticParams() { return journeys.map(({ slug }) => ({ slug })); }
 
-const origin = "https://www.kyrgyzstan360.com";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string; slug: string }> }): Promise<Metadata> {
   const { lang, slug } = await params;
-  if (!isLocale(lang)) notFound();
-  const journey = getJourney(slug);
-  if (!journey) notFound();
-  const article = journey.article?.[lang];
-  const title = article?.title ?? journey.title;
-  const description = article?.subtitle ?? "A travel story from Kyrgyzstan and Central Asia.";
-  const path = (locale: string) => `${origin}/${locale}/journeys/${slug}`;
-  return {
-    metadataBase: new URL(origin),
-    title: `${title} | Kyrgyzstan360`,
-    description,
-    alternates: { canonical: path(lang), languages: { en: path("en"), ru: path("ru"), "x-default": path("en") } },
-    openGraph: { title, description, images: journey.coverImage ? [{ url: journey.coverImage }] : undefined },
-  };
+  if (!isLocale(lang) || !getJourney(slug)) notFound();
+  return metadataFor(lang, "/journeys/" + slug);
 }
 
 export default async function JourneyDetail({ params }: { params: Promise<{ lang: string; slug: string }> }) {

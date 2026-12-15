@@ -1,0 +1,95 @@
+import type { Metadata } from "next";
+import { locales, type Locale } from "./i18n";
+import { activities } from "./activities";
+import { journeys } from "./journeys";
+
+export const siteOrigin = "https://www.kyrgyzstan360.com";
+type Copy = { title: string; description: string };
+type Entry = { en: Copy; ru: Copy; image?: string; kind?: "trip" | "story" };
+const entry = (enTitle: string, enDescription: string, ruTitle: string, ruDescription: string, image?: string, kind?: Entry["kind"]): Entry => ({
+  en: { title: enTitle, description: enDescription }, ru: { title: ruTitle, description: ruDescription }, image, kind,
+});
+
+export const staticSeo: Record<string, Entry> = {
+  "": entry("Kyrgyzstan Tours & Private Adventures", "Explore Kyrgyzstan and Central Asia with local guides: private road trips, mountain experiences and tailor-made itineraries.", "Туры по Кыргызстану и Центральной Азии", "Авторские путешествия с местными гидами: индивидуальные маршруты, горные приключения и джип-туры.", "/hero-kyrgyzstan.jpg"),
+  "/about-emil": entry("Emil Zakirov — Local Adventure Guide", "Meet Emil Zakirov, founder of Kyrgyzstan360, and discover his journey into mountain travel and guiding across Central Asia.", "Эмиль Закиров — гид по Кыргызстану", "Познакомьтесь с основателем Kyrgyzstan360, его историей и подходом к путешествиям по горам и дорогам Центральной Азии.", "/founder-kyrgyzstan.jpg"),
+  "/guide-book": entry("Kyrgyzstan Travel Guide 2027", "Plan an independent trip using our Kyrgyzstan guidebook, interactive map and practical local travel knowledge.", "Путеводитель по Кыргызстану 2027", "Планируйте самостоятельную поездку по Кыргызстану с авторским путеводителем, интерактивной картой и советами местного гида.", "/guide-2027.webp"),
+  "/journeys": entry("Travel Stories from Kyrgyzstan & Central Asia", "Discover real journeys, expedition stories and ideas for exploring Kyrgyzstan and Central Asia.", "Истории путешествий по Кыргызстану и Центральной Азии", "Реальные экспедиции, истории с дороги и идеи для будущих путешествий по Кыргызстану и Центральной Азии."),
+  "/trips": entry("Kyrgyzstan Trip Ideas & Itineraries", "Explore mountains, lakes and winter adventure formats; choose a starting point for your own Kyrgyzstan itinerary.", "Идеи путешествий и маршруты по Кыргызстану", "Горы, озёра и зимние приключения: выберите основу для индивидуального маршрута по Кыргызстану."),
+  "/rent": entry("4x4, Motorcycle & Hiking Gear Rental in Kyrgyzstan", "Ask about availability of off-road vehicles, motorcycles and hiking equipment for independent travel.", "Аренда внедорожников, мотоциклов и снаряжения в Кыргызстане", "Узнайте о доступности внедорожников, мотоциклов и туристического снаряжения для самостоятельного путешествия.", "/rent-service-camp.jpg"),
+  "/plan-your-trip": entry("Plan Your Trip to Kyrgyzstan", "Tell us your dates, interests and group size. Our local team will help plan a journey around you.", "Спланируйте поездку по Кыргызстану", "Расскажите о датах, интересах и составе группы — местная команда поможет подобрать маршрут."),
+  "/winter-freeride": entry("Winter Ski & Snowboard Expedition in Kyrgyzstan", "Eight days of skiing, snowboarding, freeride and mountain experiences for private groups of up to three guests.", "Зимняя горнолыжная экспедиция по Кыргызстану", "Восемь дней катания, фрирайда и горных приключений для индивидуальных групп до трёх человек.", "/winter-freeride-snowcat.png", "trip"),
+  "/legal": entry("Legal Information", "Information about Kyrgyzstan360, tour booking, payment and cancellation policies.", "Юридическая информация", "Информация о Kyrgyzstan360, бронировании туров, оплате и правилах отмены."),
+  "/privacy": entry("Privacy Policy", "Learn how Kyrgyzstan360 handles personal information and protects visitor privacy.", "Политика конфиденциальности", "Узнайте, как Kyrgyzstan360 обрабатывает персональные данные и защищает конфиденциальность посетителей."),
+  "/terms": entry("Booking & Travel Terms", "Read the terms and conditions for booking and participating in Kyrgyzstan360 travel experiences.", "Условия бронирования и путешествий", "Правила бронирования и участия в путешествиях Kyrgyzstan360."),
+  "/cookies": entry("Cookie Policy", "Learn about cookies and privacy choices on the Kyrgyzstan360 website.", "Политика файлов cookie", "Информация об использовании файлов cookie и настройках конфиденциальности сайта Kyrgyzstan360."),
+};
+
+export const tourSeo: Record<string, Entry> = {
+  individual: entry("Private Kyrgyzstan Tours with a Local Guide", "Create a private itinerary around your interests, from mountain lakes and yurt stays to off-road adventures.", "Индивидуальные туры по Кыргызстану с гидом", "Составьте личный маршрут: горные озёра, юрты, поездки на внедорожнике и приключения в вашем темпе.", "/individual-tour.jpg", "trip"),
+  group: entry("Group 4x4 Expeditions in Kyrgyzstan", "Explore Kyrgyzstan on a group expedition through remote mountain valleys, high lakes and nomadic landscapes.", "Групповые джип-туры по Кыргызстану", "Групповые экспедиции на внедорожниках по высокогорным озёрам, удалённым долинам и кочевым маршрутам.", "/group-tour.jpg", "trip"),
+  "extreme-group": entry("Adventure & Extreme Group Tours in Kyrgyzstan", "Discover challenging mountain routes and remote landscapes with experienced local support.", "Экстремальные групповые туры по Кыргызстану", "Откройте удалённые горные маршруты и приключения с поддержкой опытной местной команды.", "/individual-tour.jpg", "trip"),
+};
+
+const journeyFallback: Record<string, Entry> = {
+  "private-adventure-with-friends": entry("Private Adventure with Friends in Kyrgyzstan", "A travel story about a private adventure with friends across Kyrgyzstan.", "Индивидуальное путешествие с друзьями по Кыргызстану", "История личного путешествия по Кыргызстану в компании друзей."),
+  "4x4-adventure-with-friends": entry("4x4 Adventure with Friends in Kyrgyzstan", "A journey with friends along the roads and mountain landscapes of Kyrgyzstan.", "Джип-путешествие с друзьями по Кыргызстану", "История поездки с друзьями по дорогам и горным пейзажам Кыргызстана."),
+  "summer-festival-adventure": entry("Summer Festival Adventure in Kyrgyzstan", "A summer travel story from the Kyrgyzstan360 journey archive.", "Летнее фестивальное путешествие в Кыргызстане", "Летняя история путешествия из архива Kyrgyzstan360."),
+  "freeride-in-jyrgalan": entry("Freeride in Jyrgalan", "A winter journey featuring the mountains of Jyrgalan in Kyrgyzstan.", "Фрирайд в Джыргалане", "История зимнего путешествия в горы Джыргалана в Кыргызстане."),
+  "winter-adventures-kyrgyzstan": entry("Winter Adventures in Kyrgyzstan", "Discover a winter travel story from the Kyrgyzstan360 archive.", "Зимние приключения в Кыргызстане", "История зимнего путешествия из архива Kyrgyzstan360."),
+  "fwtq-kyrgyzstan": entry("FWTQ Kyrgyzstan — Journey Story", "A mountain journey from Kyrgyzstan360's winter travel archive.", "FWTQ Кыргызстан — история путешествия", "Горная история из архива зимних путешествий Kyrgyzstan360."),
+};
+
+export function publicSeoEntries(): Record<string, Entry> {
+  return {
+    ...staticSeo,
+    ...Object.fromEntries(Object.entries(tourSeo).map(([slug, data]) => ["/tours/" + slug, data])),
+    ...Object.fromEntries(activities.map(a => ["/experiences/" + a.slug, entry(a.en.title + " in Kyrgyzstan", a.en.summary, a.ru.title + " в Кыргызстане", a.ru.summary, a.image)])),
+    ...Object.fromEntries(journeys.map(j => {
+      const fallback = journeyFallback[j.slug];
+      const en = j.article?.en;
+      const ru = j.article?.ru;
+      if (!en && !ru && !fallback) throw new Error("Missing localized journey SEO: " + j.slug);
+      return ["/journeys/" + j.slug, {
+        en: en ? { title: en.title, description: en.subtitle } : fallback.en,
+        ru: ru ? { title: ru.title, description: ru.subtitle } : fallback.ru,
+        image: j.coverImage, kind: j.article ? "story" : undefined,
+      } satisfies Entry];
+    })),
+  };
+}
+export function canonical(locale: Locale, path: string) { return siteOrigin + "/" + locale + path; }
+export function languageAlternates(path: string) { return { en: canonical("en", path), ru: canonical("ru", path), "x-default": canonical("en", path) }; }
+export function publicUrls() { return Object.keys(publicSeoEntries()).flatMap(path => locales.map(locale => ({ url: canonical(locale, path), alternates: { languages: languageAlternates(path) } }))); }
+export function metadataFor(locale: Locale, path: string): Metadata {
+  const data = publicSeoEntries()[path];
+  if (!data) throw new Error("Unknown SEO path: " + path);
+  const copy = data[locale], url = canonical(locale, path);
+  const image = new URL(data.image ?? "/hero-kyrgyzstan.jpg", siteOrigin).href;
+  return { metadataBase: new URL(siteOrigin), title: copy.title + " | Kyrgyzstan360", description: copy.description,
+    alternates: { canonical: url, languages: languageAlternates(path) },
+    openGraph: { type: data.kind === "story" ? "article" : "website", siteName: "Kyrgyzstan360", url, title: copy.title, description: copy.description, locale: locale === "en" ? "en_US" : "ru_RU", alternateLocale: [locale === "en" ? "ru_RU" : "en_US"], images: [{ url: image }] },
+    twitter: { card: "summary_large_image", title: copy.title, description: copy.description, images: [image] },
+    ...(process.env.VERCEL_ENV === "preview" ? { robots: { index: false, follow: false } } : {}),
+  };
+}
+export function siteSchema() {
+  return { "@context": "https://schema.org", "@graph": [
+    { "@type": "TravelAgency", "@id": siteOrigin + "/#organization", name: "Kyrgyzstan360", url: siteOrigin, areaServed: { "@type": "Country", name: "Kyrgyzstan" }, founder: { "@id": siteOrigin + "/#emil" } },
+    { "@type": "Person", "@id": siteOrigin + "/#emil", name: "Emil Zakirov", url: canonical("en", "/about-emil"), image: siteOrigin + "/founder-kyrgyzstan.jpg" },
+    { "@type": "WebSite", "@id": siteOrigin + "/#website", name: "Kyrgyzstan360", url: siteOrigin, inLanguage: locales, publisher: { "@id": siteOrigin + "/#organization" } },
+  ] };
+}
+export function pageSchema(locale: Locale, path: string) {
+  const data = publicSeoEntries()[path], copy = data[locale], url = canonical(locale, path);
+  const graph: Record<string, unknown>[] = [
+    { "@type": "WebPage", "@id": url + "#webpage", url, name: copy.title, description: copy.description, inLanguage: locale, isPartOf: { "@id": siteOrigin + "/#website" } },
+    { "@type": "BreadcrumbList", itemListElement: [
+      { "@type": "ListItem", position: 1, name: locale === "en" ? "Home" : "Главная", item: canonical(locale, "") },
+      { "@type": "ListItem", position: 2, name: copy.title, item: url },
+    ] },
+  ];
+  if (data.kind === "trip") graph.push({ "@type": "TouristTrip", name: copy.title, description: copy.description, url, provider: { "@id": siteOrigin + "/#organization" }, inLanguage: locale });
+  if (data.kind === "story") graph.push({ "@type": "Article", headline: copy.title, description: copy.description, url, mainEntityOfPage: url, inLanguage: locale, publisher: { "@id": siteOrigin + "/#organization" }, ...(data.image ? { image: new URL(data.image, siteOrigin).href } : {}) });
+  return { "@context": "https://schema.org", "@graph": graph };
+}

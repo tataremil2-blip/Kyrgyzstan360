@@ -1,3 +1,5 @@
+import { siteOrigin, siteSchema } from "@/lib/seo";
+import SeoJsonLd from "./SeoJsonLd";
 import { createTranslator } from "@/lib/translate";
 import { notFound } from "next/navigation";
 import { isLocale, locales, dictionaries } from "@/lib/i18n";
@@ -24,7 +26,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Promise<Metadata> {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
-  return { title: createTranslator(lang)("Kyrgyzstan360 — Wild, your way"), description: dictionaries[lang].description };
+  return { metadataBase: new URL(siteOrigin), title: createTranslator(lang)("Kyrgyzstan360 — Wild, your way"), description: dictionaries[lang].description, ...(process.env.VERCEL_ENV === "preview" ? { robots: { index: false, follow: false } } : {}) };
 }
 
 export default async function RootLayout({ children, params }: LayoutProps<"/[lang]">) {
@@ -33,6 +35,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   return (
     <html lang={lang} className="h-full antialiased">
       <body className="min-h-full flex flex-col">
+        <SeoJsonLd data={siteSchema()} />
         <LocaleProvider locale={lang}>
           <LanguageSwitcher />
           <MobileHeader />

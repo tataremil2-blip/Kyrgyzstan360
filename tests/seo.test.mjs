@@ -1,0 +1,86 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { resolve, dirname } from 'node:path';
+import vm from 'node:vm';
+import ts from 'typescript';
+
+const cache = new Map();
+function load(file) {
+  file = resolve(file);
+  if (cache.has(file)) return cache.get(file);
+  const exports = {};
+  cache.set(file, exports);
+  const code = ts.transpileModule(readFileSync(file, 'utf8'), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+  }).outputText;
+  vm.runInNewContext(code, { exports, URL, process, require: (id) => load(resolve(id.startsWith('@/') ? '.' : dirname(file), id.replace(/^@\//, '') + '.ts')) });
+  return exports;
+}
+const seo = load('lib/seo.ts');
+const robots = load('app/robots.ts').default;
+const sitemap = load('app/sitemap.ts').default;
+const entries = seo.publicSeoEntries();
+
+test('sitemap covers each published EN/RU page exactly once; excludes noncanonical and private URLs', () => {
+  const urls = sitemap();
+  assert.equal(urls.length, Object.keys(entries).length * 2);
+  assert.equal(new Set(urls.map(x => x.url)).size, urls.length);
+  assert.ok(urls.every(x => /^https:\/\/www\.kyrgyzstan360\.com\/(en|ru)(\/|$)/.test(x.url)));
+  assert.ok(urls.every(x => !/\/admin|\/account|\/api|\/route-pdf|\/plan-my-trip|\?|\/detail$/.test(x.url)));
+  for (const { url, alternates } of urls) {
+    const { languages } = alternates;
+    assert.ok([languages.en, languages.ru].includes(url));
+    assert.equal(languages['x-default'], languages.en);
+    assert.ok(urls.find(x => x.url === languages.en));
+    assert.ok(urls.find(x => x.url === languages.ru));
+  }
+});
+
+test('unique localized metadata and existing social images for every public route', () => {
+  const titles = new Set(), descriptions = new Set();
+  for (const path of Object.keys(entries)) {
+    for (const locale of ['en', 'ru']) {
+      const metadata = seo.metadataFor(locale, path);
+      assert.ok(!titles.has(metadata.title), metadata.title);
+      assert.ok(!descriptions.has(metadata.description), metadata.description);
+      titles.add(metadata.title); descriptions.add(metadata.description);
+      assert.equal(metadata.alternates.canonical, seo.canonical(locale, path));
+      assert.equal(metadata.openGraph.url, metadata.alternates.canonical);
+      assert.equal(metadata.openGraph.description, metadata.description);
+      assert.equal(metadata.openGraph.locale, locale === 'en' ? 'en_US' : 'ru_RU');
+      const image = new URL(metadata.openGraph.images[0].url);
+      if (image.origin === seo.siteOrigin) assert.ok(existsSync('public' + decodeURIComponent(image.pathname)), image.pathname);
+    }
+  }
+});
+
+test('robots exposes public crawling in production and blocks preview; private routes remain excluded', () => {
+  const prior = process.env.VERCEL_ENV;
+  try {
+    process.env.VERCEL_ENV = 'production';
+    assert.equal(robots().rules.allow, '/');
+    assert.ok(robots().rules.disallow.includes('/admin'));
+    assert.equal(robots().sitemap, seo.siteOrigin + '/sitemap.xml');
+    assert.equal(seo.metadataFor('en', '').robots, undefined);
+    process.env.VERCEL_ENV = 'preview';
+    assert.equal(robots().rules.disallow, '/');
+    assert.equal(seo.metadataFor('ru', '').robots.index, false);
+  } finally {
+    if (prior === undefined) delete process.env.VERCEL_ENV; else process.env.VERCEL_ENV = prior;
+  }
+});
+
+test('structured data describes real pages without fabricated ratings, pricing or offers', () => {
+  const site = seo.siteSchema();
+  assert.ok(site['@graph'].some(x => x['@type'] === 'TravelAgency'));
+  assert.ok(site['@graph'].some(x => x['@type'] === 'Person'));
+  for (const path of Object.keys(entries).filter(Boolean)) {
+    for (const locale of ['en', 'ru']) {
+      const data = seo.pageSchema(locale, path);
+      const serialized = JSON.stringify(data);
+      assert.ok(data['@graph'].some(x => x['@type'] === 'BreadcrumbList'));
+      assert.ok(!/aggregateRating|"offers"|"price"/.test(serialized));
+    }
+  }
+});

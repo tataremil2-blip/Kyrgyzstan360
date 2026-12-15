@@ -1,3 +1,4 @@
+import { metadataFor } from "@/lib/seo";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { isLocale } from "@/lib/i18n";
@@ -5,8 +6,6 @@ import TripRequestForm from "./TripRequestForm";
 import "./trip-request.css";
 import "./mobile-overrides.css";
 
-const origin = "https://www.kyrgyzstan360.com";
-const path = (lang: string) => `${origin}/${lang}/plan-your-trip`;
 const copy = {
   en: {
     title: "Plan your trip", description: "Tell us what you’d love to see and experience. The Kyrgyzstan360 team will help plan a journey around your interests and available time.",
@@ -23,7 +22,7 @@ const copy = {
 export async function generateMetadata({ params }: PageProps<"/[lang]/plan-your-trip">): Promise<Metadata> {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
-  return { title: `${copy[lang].title} | Kyrgyzstan360`, description: copy[lang].description, alternates: { canonical: path(lang), languages: { en: path("en"), ru: path("ru"), "x-default": path("en") } } };
+  return metadataFor(lang, "/plan-your-trip");
 }
 
 export default async function PlanYourTrip({ params, searchParams }: PageProps<"/[lang]/plan-your-trip">) {
