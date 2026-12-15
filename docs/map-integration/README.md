@@ -8,3 +8,6 @@ Release after approval only:
 4. Ensure changes to either application's commercial program remain synchronized; do not generate driving geometry for unverified winter sections.
 
 The Vercel preview uses a self-contained geographic route map with the same verified data and PDF output, and does not depend on the public map having been upgraded.
+
+## Shared road geometry (December 15, 2026)
+The published KyrgyzCraft snapshot 0b508b47fe8a10f2f12b34fd8e7a80d349f3eb35 is the source of the 32 bidirectional road corridors in lib/trip-pdf/commercial-roads.json. The geometry is reduced to 15 m tolerance for the marketing website and PDF, preserving exact road endpoints and the route corridor; reversing a segment depicts the same corridor, not lane-level navigation. The shared helper tourRoadSegments distinguishes mapped OSRM geometry from pin-to-road gaps; the UI and PDF use it rather than inventing a straight road. Route selection, catalogue locations and PDF delivery are unchanged. The Leaflet map loads near the viewport, with a server-rendered road SVG fallback. Almaty uses Kegen–Karkyra, with the actual crossing confirmed before departure. Data indicates the mapped network, not current winter access, border restrictions or road safety.
