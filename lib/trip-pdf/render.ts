@@ -1,10 +1,11 @@
 import {readFile} from 'node:fs/promises';
-import {PDFDocument,PDFName,PDFString,rgb} from 'pdf-lib';
+import {PDFDocument,PDFName,PDFString,rgb,pushGraphicsState,popGraphicsState,rectangle,clip,endPath} from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
 import QRCode from 'qrcode';
 import catalog from './catalog.json';
 import guideRoads from './guide-roads.json';
 import tourRoutes from './tour-routes.json';
+import {tourRoadSegments,almatyCorridorNote} from './tour-routes';
 const roadByPair:Record<string,number[][]>=guideRoads;
 
 type Lang='en'|'ru';
@@ -54,7 +55,14 @@ export async function renderTrip({lang,guide,tour,ids}:Plan){
   text(summary,34,88,Math.min(14,526/width(summary,1)),pine);
   text((en?'Stops · ':'Остановки · ')+ids.length+(guide?'    /    '+(en?'Days · ':'Дни · ')+guide.days.length:''),34,716,14,pine);
   page.drawRectangle({x:26,y:375,width:543,height:311,color:soft});
-  function xy([lon,lat]:number[]){return {x:40+(lon-69.15)*46.3,y:394+(lat-39.15)*58}}
+  const commercial=tour?tourRoadSegments(ids):null;
+  const fitPoints=ids.map(id=>[points[id].lng,points[id].lat]).concat(commercial?.flatMap(segment=>segment.road??[])??[]);
+  const lngs=fitPoints.map(p=>p[0]),lats=fitPoints.map(p=>p[1]);
+  const cx=(Math.max(...lngs)+Math.min(...lngs))/2,cy=(Math.max(...lats)+Math.min(...lats))/2;
+  const aspect=Math.cos(cy*Math.PI/180);
+  const scale=Math.min(475/Math.max((Math.max(...lngs)-Math.min(...lngs))*aspect,.15),250/Math.max(Math.max(...lats)-Math.min(...lats),.15));
+  function xy([lon,lat]:number[]){return commercial?{x:297.5+(lon-cx)*aspect*scale,y:530+(lat-cy)*scale}:{x:40+(lon-69.15)*46.3,y:394+(lat-39.15)*58}}
+  page.pushOperators(pushGraphicsState(),rectangle(26,375,543,311),clip(),endPath());
   for(const ring of catalog.regions){
     page.drawSvgPath(ring.map((pair,i)=>{const p=xy(pair);return (i?'L':'M')+p.x+' '+(-p.y)}).join(' ')+' Z',
       {x:0,y:0,color:white,borderColor:rgb(.64,.77,.71),borderWidth:.7});
@@ -62,11 +70,20 @@ export async function renderTrip({lang,guide,tour,ids}:Plan){
   const pins=ids.map(id=>xy([points[id].lng,points[id].lat]));
   const used=new Set<string>();
   let roads=false;
-  pins.forEach((end,i)=>{
+  const gapColor=rgb(.71,.36,.13);
+  if(commercial){
+    for(const segment of commercial){
+      const key=segment.from+'/'+segment.to;
+      if(used.has(key))continue;
+      used.add(key);
+      if(segment.road){roads=true;const road=segment.road;road.slice(1).forEach((pair,j)=>page.drawLine({start:xy(road[j]),end:xy(pair),color:pine,thickness:1.8}));}
+      for(const gap of segment.gaps)page.drawLine({start:xy(gap[0]),end:xy(gap[1]),color:gapColor,thickness:1.4,dashArray:[4,3]});
+    }
+  }else pins.forEach((end,i)=>{
     const key=ids[i-1]+'/'+ids[i];
     if(used.has(key))return;
     used.add(key);
-    const road=tour&&!['individual','group'].includes(tour.id)?undefined:(!i||ids[i-1]==='bishkek')&&ids[i]==='too-ashuu-pass'?catalog.roads[0]:
+    const road=(!i||ids[i-1]==='bishkek')&&ids[i]==='too-ashuu-pass'?catalog.roads[0]:
       key==='too-ashuu-pass/sarychelek'?catalog.roads[1]:
       key==='almaty/korday-border'?catalog.roads[2]:key==='korday-border/bishkek'?catalog.roads[3]:roadByPair[key];
     if(road){
@@ -74,6 +91,7 @@ export async function renderTrip({lang,guide,tour,ids}:Plan){
       road.slice(1).forEach((pair,j)=>page.drawLine({start:xy(road[j]),end:xy(pair),color:pine,thickness:1.7}));
     }else if(i)page.drawLine({start:pins[i-1],end,color:pine,thickness:1.4,dashArray:[4,3]});
   });
+  page.pushOperators(popGraphicsState());
   const labels:{x:number;y:number}[]=[];
   pins.forEach((p,i)=>{
     if(ids.indexOf(ids[i])!==i)return;
@@ -94,13 +112,13 @@ export async function renderTrip({lang,guide,tour,ids}:Plan){
   text(en?'Reading the map':'Как читать карту',34,301,19,pine);
   const border=ids.some(id=>id.endsWith('-border'));
   const notes=en?[
-    'Numbers refer to the first visit. Dashes show stop order, not driving directions.',
+    commercial?'Numbers refer to the first visit. Orange dashes show unmapped approaches.':'Numbers refer to the first visit. Dashes show stop order, not driving directions.',
     ...(roads?['Solid line: calculated road sections (OSRM / OpenStreetMap).']:[]),
     'Each stop has GPS coordinates and a QR code. Scan it or tap Google Maps.',
     ...(border?['Check crossing hours and allow extra time for border formalities.']:[]),
     'Check local access and seasonal road conditions before you travel.'
   ]:[
-    'Номер на карте — первое посещение. Пунктир показывает порядок остановок.',
+    commercial?'Номер — первое посещение. Оранжевый пунктир — ненанесённые подъезды.':'Номер на карте — первое посещение. Пунктир показывает порядок остановок.',
     ...(roads?['Сплошная линия — рассчитанные участки дорог (OSRM / OpenStreetMap).']:[]),
     'У каждой точки есть GPS и QR-код. Сканируйте код или нажмите Google Maps.',
     ...(border?['Уточните режим работы КПП и заложите время на прохождение границы.']:[]),
@@ -122,7 +140,8 @@ export async function renderTrip({lang,guide,tour,ids}:Plan){
     });
   }
   if(tour){
-    for(const note of tour.notes){
+    const notes=tour.id==='ski-weekend-almaty'?[almatyCorridorNote,...tour.notes]:tour.notes;
+    for(const note of notes){
       const lines:string[]=[];
       for(const word of note[lang].split(' ')){
         if(!lines.length||width(lines.at(-1)+' '+word,11)>525)lines.push(word);

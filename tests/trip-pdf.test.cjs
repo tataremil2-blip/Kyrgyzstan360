@@ -9,7 +9,8 @@ function load(file,stub={},globals={}){
  new Function('exports','require',...Object.keys(globals),code)(exports,name=>stub[name]??local(name),...Object.values(globals));
  return exports;
 }
-const render=load('lib/trip-pdf/render.ts');
+const tourGeometry=load('lib/trip-pdf/tour-routes.ts');
+const render=load('lib/trip-pdf/render.ts',{'./tour-routes':tourGeometry});
 const catalog=require('../lib/trip-pdf/catalog.json');
 test('All guidebook stops and days export in order',async()=>{
  for(const guide of catalog.guides){
@@ -56,4 +57,22 @@ test('All seven commercial tours have verified catalogue stops and full bilingua
  }
  assert.equal(render.resolveTrip({lang:'ru',tour:'unknown'}),null);
  assert.equal(render.resolveTrip({lang:'ru',tour:tours[0].id,stops:['bishkek']}),null);
+});
+
+test('Commercial maps and PDFs reuse the complete KyrgyzCraft road network with real approach gaps',()=>{
+ const {tourRoutes,tourStopIds,tourRoadSegments,tourRoad}=tourGeometry;
+ for(const tour of tourRoutes){
+  for(const ids of [tourStopIds(tour),...tour.days.map(d=>d.ids)]){
+   const segments=tourRoadSegments(ids);
+   assert.equal(segments.length,Math.max(0,ids.length-1));
+   for(const segment of segments){
+    assert.ok(segment.road?.length>=2,tour.id+' '+segment.from+'/'+segment.to);
+    assert.ok(segment.road.every(p=>p.length===2&&p.every(Number.isFinite)));
+   }
+  }
+ }
+ assert.ok(tourRoadSegments(['naryn','kel-suu'])[0].gaps.length>0);
+ assert.ok(tourRoadSegments(['bishkek','ak-sai-canyons'])[0].gaps.length>0);
+ assert.deepEqual(tourRoad('bishkek','karakol'),tourRoad('karakol','bishkek').slice().reverse());
+ assert.equal(tourRoadSegments(['bishkek','burana'])[0].road,undefined);
 });
