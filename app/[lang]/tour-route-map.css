@@ -12,3 +12,6 @@
 .tour-road-key{display:inline-flex;align-items:center;gap:8px}.tour-road-key i{display:inline-block;width:28px;border-top:4px solid #126c5b;border-radius:2px;flex:none}.tour-road-key i.is-gap{border-top:3px dashed #b65c20}
 .tour-map-tile-status{position:absolute;z-index:1000;left:10px;bottom:22px;max-width:calc(100% - 20px);font-size:12px;background:#fff;padding:6px 10px;border-radius:6px}
 @media(max-width:700px){.tour-map-frame{height:340px;min-height:280px}.tour-map-canvas .tour-route-fallback{min-height:0}}
+
+/* Site image rules must never resize Leaflet raster tiles. */
+.tour-map-frame .tour-map-leaflet .leaflet-tile-container img.leaflet-tile{width:256px!important;height:256px!important;min-width:256px!important;max-width:none!important;max-height:none!important;object-fit:fill!important;border:0!important;border-radius:0!important;padding:0!important;margin:0!important}
