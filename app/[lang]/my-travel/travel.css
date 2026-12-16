@@ -51,9 +51,8 @@ body:has(.mt) :is(.back-button,.mobile-site-header,.language-switcher){display:n
 .mt-provider{border-top:1px solid var(--k360-line);padding-top:14px;margin-top:6px}
 .mt .mt-link,.mt-cards button{display:inline-flex;align-self:flex-start;margin-top:16px;align-items:center;padding:10px 16px;color:white;background:var(--k360-pine);border-radius:12px;font-size:15px}
 .mt .mt-link:hover{background:#0d463d}
-.mt-dot{display:grid;place-items:center}
-.mt-dot:before{content:"";border:2px solid #fff;width:13px;height:13px;border-radius:50%;background:#126c5b;box-shadow:0 1px 5px #0006}
-.mt-dot-active:before,.mt-dot:hover:before{background:var(--k360-orange);width:21px;height:21px}
+.mt .leaflet-marker-icon.mt-dot:before{position:absolute;display:block;left:50%;top:50%;transform:translate(-50%,-50%);box-sizing:border-box;content:"";border:2px solid #fff;width:13px;height:13px;border-radius:50%;background:#126c5b;box-shadow:0 1px 5px #0006}
+.mt .leaflet-marker-icon.mt-dot-active:before,.mt .leaflet-marker-icon.mt-dot:hover:before{background:#dc6527;width:21px;height:21px}
 .mt-place{margin:14px 0;padding:16px;background:var(--k360-mist);border-radius:12px}
 .mt .mt-places button:first-child[aria-pressed=true]{color:var(--k360-orange)}
 .mt details{margin-top:12px}

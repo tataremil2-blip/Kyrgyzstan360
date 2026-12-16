@@ -16,7 +16,7 @@ export default function Directory({lang}:{lang:"ru"|"en"}) {
       detail:t("Request a motorcycle and a day route from Bishkek. Confirm guide availability, deposit and return time.","Попросите подобрать мотоцикл и маршрут на день из Бишкека. Уточните, есть ли сопровождение, какой залог и во сколько вернуть технику.")
     },{
       place:t("Bishkek · Kegeti","Бишкек · Кегеты"),title:t("ATV day trip","Дневной тур на квадроциклах"),
-      company:"Meiman · ATV Adventure",source:"https://meiman.kg/en/tours/atv-adventure-kegeti",
+      company:"Extrem ATV KG · Meiman",help:"996550993993",source:"https://meiman.kg/en/tours/atv-adventure-kegeti",
       detail:t("A guided day in Kegeti Gorge. Confirm the meeting point on the Bishkek ring road and whether the quote is per person or per ATV.","Поездка с гидами в ущелье Кегеты. Уточните место сбора на объездной Бишкека и расчёт цены за человека или за квадроцикл."),
       link:t("Tour and booking","Программа и бронь")
     },{
@@ -62,6 +62,7 @@ export default function Directory({lang}:{lang:"ru"|"en"}) {
         <h3>{item.title}</h3>
         <p>{item.detail}</p>
         <div className="mt-provider">{item.source?<a href={item.source} target="_blank" rel="noopener noreferrer">{item.company} ↗</a>:item.company}
+        {item.help&&<a href={"tel:+"+item.help}>{t("Meiman support","Поддержка Meiman")} · +996 550 993 993</a>}
         {number&&<a href={"tel:+"+number}>+{number.replace(/(\d{3})(\d{3})(\d{3})(\d{3})/,"$1 $2 $3 $4")}</a>}</div>
         <a className="mt-link" href={item.wa?"https://wa.me/"+item.wa+"?text="+encodeURIComponent(message):item.phone?"tel:+"+item.phone:item.source}
           target={item.phone?undefined:"_blank"} rel="noopener noreferrer">{item.wa?"WhatsApp":item.phone?t("Call","Позвонить"):item.link} ↗</a>

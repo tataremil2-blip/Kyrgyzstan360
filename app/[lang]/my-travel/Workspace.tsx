@@ -63,7 +63,7 @@ export default function Workspace({lang,initialData,emil,directory}:{emil:Author
     set({ids:stops,guide:g?.id});notify("");show("trip");
     document.getElementById("mt-tools")?.scrollIntoView({block:"start"});
   }
-  const days=(n:number)=>n+" "+t(n===1?"day":"days","дн.");
+  const days=(n:number)=>n+" "+t(n===1?"day":"days",n===1||n===21?"день":n<5?"дня":"дней");
   return <>
   <nav className="mt-tools" id="mt-tools" aria-label={t("Travel tools","Планирование поездки")}>
     {([["trip",t("My route","Мой маршрут")],["places",t("All places","Все места")+" · "+Object.keys(tourPoints).length],
@@ -115,7 +115,7 @@ export default function Workspace({lang,initialData,emil,directory}:{emil:Author
       <h2>{t("Places","Места")}</h2>
       <input type="search" aria-label={t("Place search","Поиск мест")} value={query} onChange={e=>{pick("");search(e.target.value)}} placeholder={t("Search places","Поиск по названию")}/>
       <button aria-pressed={onlyStars} onClick={()=>filter(!onlyStars)}>{onlyStars?t("All places","Все места"):t("Favorites","Избранное")+" · "+stars.length}</button>
-      <p>{guide?t("Pick a place to start your own route.","Выберите место, чтобы начать свой маршрут."):t("Add stops in travel order, up to 24.","Добавляйте остановки по порядку, до 24 точек.")}</p>
+      <p>{guide?t("Adding a place starts a new route.","Добавление места начнёт новый маршрут."):t("Add stops in travel order, up to 24.","Добавляйте остановки по порядку, до 24 точек.")}</p>
       <div className="mt-places">{matches.map(id=><div key={id}>
         {view==="places"?<button aria-pressed={selected===id} onClick={()=>{pick(id);document.getElementById("mt-tools")?.scrollIntoView()}}>{tourPoints[id][lang]}</button>:
         <button disabled={blocked(id)} onClick={()=>add(id)}>+ {tourPoints[id][lang]}</button>}
