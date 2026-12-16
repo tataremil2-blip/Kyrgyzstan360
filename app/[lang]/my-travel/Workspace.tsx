@@ -16,12 +16,13 @@ import PlaceFilters from "../map/PlaceFilters";
 import details from "@/lib/travel/place-details.json";
 import {filterPlaces} from "@/lib/travel/place-categories.mjs";
 import {moveStop} from "@/lib/travel/route-stops.mjs";
+import {useTripSync,type Route,type Snapshot} from "./useTripSync";
+import "./trip-sync.css";
 
 type AuthorGuide=(typeof catalog.guides)[number]&{season:{ru:string;en:string}};
-type Route={ids:string[],guide?:string};
 type Panel=Collection|"menu"|"trip"|"places"|"place"|"tours"|"contacts"|null;
 type Props={lang:"ru"|"en";initialTour:string;emil:AuthorGuide[];directory:ReactNode;descriptions:Record<string,string>;
- initialView:"trip"|"places"|Collection|null;initialPlace:string;initialData:{route:Route,saved:Route[],stars:string[]}};
+ initialView:"trip"|"places"|Collection|null;initialPlace:string;initialData:Snapshot};
 const empty:string[]=[];
 const searchPlaces=createPlaceSearch(tourPoints);
 function Favourite({active,label,toggle}:{active:boolean;label:string;toggle:()=>void}){
@@ -45,28 +46,15 @@ export default function Workspace({lang,initialData,emil,directory,initialView,i
   const [choosing,chooseOnMap]=useState(false);
   const [backStack,setBackStack]=useState<{panel:Panel;place:string;selected:string;scroll:number}[]>([]);
   const body=useRef<HTMLDivElement>(null);
-  const [saved,save]=useState<Route[]>(initialData.saved);
-  const [stars,star]=useState<string[]>(initialData.stars);
+  const {saved,stars,phase,change,flush,discard,recover,preserve,dirty}=useTripSync(initialData);
   const [query,search]=useState("");
   const [onlyStars,filter]=useState(false);
   const [category,setCategory]=useState("all");
   const [busy,loading]=useState(false);
   const [message,notify]=useState("");
-  const queue=useRef(Promise.resolve());
-  const [sync,status]=useState("");
-  function change(action:string,values:object){
-    status(t("Saving…","Сохраняем…"));
-    queue.current=queue.current.then(async()=>{
-      const res=await fetch("/api/travel-preview",{method:"POST",keepalive:true,headers:{"Content-Type":"application/json"},body:JSON.stringify({action,...values})});
-      if([401,403].includes(res.status)){location.reload();return}
-      if(!res.ok)throw Error();
-      const data=await res.json();
-      save(data.saved);star(data.stars);
-      status(t("Saved to your account","Сохранено в кабинете"));
-    }).catch(()=>status(t("Could not save. Retry your change.","Не удалось сохранить. Повторите изменение.")));
-  }
+  const sync=phase==="pending"?t("Saving…","Сохраняем…"):phase==="saved"?t("Saved to your account","Сохранено в кабинете"):"";
   function set(next:Route){
-    setRoute(next);change("draft",{route:next});
+    setRoute(next);change({action:"draft",route:next});
     // On reload an edited draft must not reopen the original saved trip.
     window.history.replaceState(null,"","/"+lang+"/map?view=trip");
   }
@@ -86,7 +74,7 @@ export default function Workspace({lang,initialData,emil,directory,initialView,i
   const candidates=useMemo(()=>searchPlaces(query).filter(id=>!onlyStars||stars.includes(id)),[query,onlyStars,stars]);
   const matches=useMemo(()=>filterPlaces(candidates,category,details),[candidates,category]);
   const filtered=panel==="places"&&(query.trim()||onlyStars||category!=="all")?matches:undefined;
-  const title=(r:Route)=>guides.find(g=>g.id===r.guide)?.[lang]||r.ids.map(name).join(" — ");
+  const title=(r:Route)=>r.name||guides.find(g=>g.id===r.guide)?.[lang]||r.ids.map(name).join(" — ");
   const account="/"+lang+"/my-travel";
   const onPlace=useCallback((id:string)=>{
     if(selected===id&&panel==="place")return;
@@ -128,7 +116,7 @@ export default function Workspace({lang,initialData,emil,directory,initialView,i
   }
   function selectRoute(next:Route){
     const index=saved.indexOf(next);
-    if(index>=0)window.history.replaceState(null,"","/"+lang+"/map?saved="+index);
+    if(index>=0)window.history.replaceState(null,"","/"+lang+"/map?saved="+(next.key??index));
     setRoute(next);open("trip");expand(next.ids.length===1);
   }
   function choose(g:(typeof catalog.guides)[number]){
@@ -138,7 +126,8 @@ export default function Workspace({lang,initialData,emil,directory,initialView,i
     readBook(false);set(next);open("trip");expand(false);
   }
   async function switchLanguage(){
-    await queue.current;
+    await flush();
+    if(dirty())return;
     const url=new URL(location.href);
     url.pathname=ru?"/en/map":"/ru/map";
     url.searchParams.delete("place");
@@ -168,7 +157,7 @@ export default function Workspace({lang,initialData,emil,directory,initialView,i
   }
 
   const labels={sights:collectionTitle.sights[lang],bars:collectionTitle.bars[lang],menu:t("Menu","Меню"),trip:t("My route","Мой маршрут"),places:t("All places","Все места"),place:t("Selected place","Выбранное место"),book:t("Guidebook","Гайдбук"),tours:t("Ready tours","Готовые туры"),contacts:t("Contacts","Контакты")};
-  const toggleFavourite=(id:string)=>change("star",{id,selected:!stars.includes(id)});
+  const toggleFavourite=(id:string)=>change({action:"star",id,selected:!stars.includes(id)});
   const starLabel=(id:string)=>t("Favourite ","В избранное ")+name(id);
   const pdf=(guideId?:string)=><button className="km-primary km-pdf" disabled={busy||(!guideId&&!tour&&!ids.length)} onClick={()=>download(guideId)}>{busy?t("Preparing…","Готовим…"):t("Download PDF","Скачать PDF")}</button>;
   const count=new Intl.PluralRules(lang).select(ids.length);
@@ -191,7 +180,27 @@ export default function Workspace({lang,initialData,emil,directory,initialView,i
     {!matches.length&&<><p role="status">{t("No places found.","Ничего не найдено.")}</p>
       <button className="km-soft" onClick={()=>{setCategory("all");filter(false);search("")}}>{t("Reset filters","Сбросить фильтры")}</button></>}
   </>;
+  if(phase==="expired")return <main className="mt"><section className="mt-title" role="alert">
+    <h1>{t("Check your access","Проверьте доступ")}</h1>
+    <p>{t("Your session or map access has ended. Sign in again with the same email.","Сессия или доступ к карте истекли. Войдите снова с той же почтой.")}</p>
+    <a className="mt-link" href={account}>{t("My account","Личный кабинет")} →</a>
+  </section></main>;
+  const blocked=phase==="conflict"||phase==="recover";
   return <main className={"km"+(panel?" km-open km-"+panel+"-open":"")}>
+    {(blocked||phase==="error")&&<div className={blocked?"km-sync-block":"km-sync-warning"}>
+      <div role="alert">
+        {phase==="error"?<>
+          <p>{t("Changes not saved. Check your connection and retry.","Изменения не сохранены. Проверьте связь и повторите попытку.")}</p>
+          <button onClick={flush}>{t("Retry","Повторить")}</button>
+        </>:<>
+          <p>{phase==="conflict"?t("Another device changed this draft. Keep your stops as a separate route or load the newer draft.","На другом устройстве изменили черновик. Сохраните свои остановки отдельно или загрузите новую версию."):
+            t("This tab has unsaved changes. Try to save them now?","В этой вкладке остались несохранённые изменения. Попробовать сохранить их сейчас?")}</p>
+          <button onClick={phase==="conflict"?preserve:recover}>{phase==="conflict"?t("Keep my stops separately","Сохранить остановки отдельно"):t("Restore","Восстановить")}</button>
+          <button onClick={discard}>{t("Discard local edits","Отменить местные изменения")}</button>
+        </>}
+      </div>
+    </div>}
+    <div className="km-sync-content" inert={blocked}>
     <div className="km-stage">
       <MapCanvas points={tourPoints} matches={filtered} suggestions={suggestions} choosing={choosing} collection={collection} lang={lang} ids={visible} segments={segments} selected={selected} onPlace={onPlace} overview={focus}/>
       <div className="km-brand">
@@ -271,7 +280,7 @@ export default function Workspace({lang,initialData,emil,directory,initialView,i
                 </div>
               </div>}
             </div>
-            <h2>{labels.trip}</h2>
+            <h2>{route.name||labels.trip}</h2>
             {guide&&<h3>{guide[lang]}</h3>}
             <p><b>{ids.length}</b> {stops} {t("in your trip","в маршруте")}</p>
             {distance&&<strong className="km-distance">{complete?t("Trip distance","Длина маршрута"):t("Calculated sections","Рассчитанные участки")} · {distance}</strong>}
@@ -282,7 +291,7 @@ export default function Workspace({lang,initialData,emil,directory,initialView,i
             {directions}
             {!clearing?<div className="km-buttons">
               <button className="km-clear" onClick={()=>confirmClear(true)}>{t("Clear map","Очистить карту")}</button>
-              <button className="km-soft" onClick={()=>change("save",{route})}>{t("Save route","Сохранить маршрут")}</button>
+              <button className="km-soft" disabled={phase==="pending"} onClick={()=>change({action:"save",route})}>{t("Save route","Сохранить маршрут")}</button>
             </div>:<div className="km-confirm" role="alert">
               <p>{t("Remove all stops? Saved routes and favourites will stay in your account.","Убрать все остановки? Сохранённые маршруты и избранное останутся в кабинете.")}</p>
               <div className="km-buttons">
@@ -312,5 +321,6 @@ export default function Workspace({lang,initialData,emil,directory,initialView,i
         {sync&&(!ids.length||panel!=="trip")&&<p role="status">{sync}</p>}
       </div>
     </MapSheet>}
+    </div>
   </main>;
 }

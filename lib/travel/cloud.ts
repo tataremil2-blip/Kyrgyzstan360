@@ -9,8 +9,14 @@ import {accountPath} from "./map-intent";
 export const sessionName="k360_preview_session";
 export const lifetime=30*86400;
 export const digest=(s:string)=>createHash("sha256").update(s).digest("hex");
-type Trip={ids:string[],guide?:string};
-type Profile={id:string, mode:"demo",sale?:{id:string,owner:string,status:string},route:Trip,saved:Trip[],stars:string[]};
+type Trip={ids:string[],guide?:string,key?:string,name?:string};
+type Profile={id:string, mode:"demo",sale?:{id:string,owner:string,status:string},route:Trip,revision?:number,saved:Trip[],trash?:Trip[],stars:string[]};
+const sameTrip=(a:Trip,b:Trip)=>a.guide===b.guide&&a.ids.join()===b.ids.join();
+function library(profile:Profile){
+  // Existing versions did not have stable IDs. Hydrate without writing on reads.
+  const keyed=(r:Trip)=>r.key?r:{...r,key:digest(profile.id+":"+JSON.stringify(r)).slice(0,32)};
+  return {...profile,revision:profile.revision??0,saved:profile.saved.map(keyed),trash:(profile.trash??[]).map(keyed)};
+}
 type Entry<T>={value:T,etag:string};
 export class Reject extends Error{constructor(public status:number){super("Request declined")}}
 const token=()=>randomBytes(32).toString("hex");
@@ -92,7 +98,7 @@ export async function identify(key?:string){
   if(!s||s.expires<=Date.now()||!valid(s.uid))return null;
   const profile=(await read<Profile>(profilePath(s.uid)))?.value;
   if(!profile)throw new Reject(503);
-  return {uid:s.uid,account:{...profile,expires:s.expires}};
+  return {uid:s.uid,account:{...library(profile),expires:s.expires}};
 }
 const point=(id:unknown):id is string=>typeof id==="string"&&Object.hasOwn(catalog.points,id);
 function trip(v:Trip):Trip{
@@ -101,15 +107,20 @@ function trip(v:Trip):Trip{
     if(!g)throw new Reject(400);
     return {guide:g.id,ids:g.days.flatMap(d=>d.ids).filter((id,i,a)=>id!==a[i-1])};
   }
-  if(!Array.isArray(v?.ids)||v.ids.length>24||!v.ids.every(point))throw new Reject(400);
+  if(!Array.isArray(v?.ids)||v.ids.length>24||!v.ids.every(point)||v.ids.some((id,i)=>id===v.ids[i-1]))throw new Reject(400);
   return {ids:v.ids};
 }
 type Identity=NonNullable<Awaited<ReturnType<typeof identify>>>;
-export async function update(user:Identity,body:{action:string,route?:Trip,id?:string,selected?:boolean}){
+function tripName(value:unknown){
+  if(typeof value!=="string"||value.length>60||Array.from(value).some(c=>c.charCodeAt(0)<32||c.charCodeAt(0)===127))throw new Reject(400);
+  return value.trim();
+}
+export async function update(user:Identity,body:{action:string,route?:Trip,id?:string,selected?:boolean,revision?:number,name?:string}){
   const {action}=body;
   return change<Profile>(profilePath(user.uid),old=>{
     if(!old||old.id!==user.account.id)throw new Reject(401);
     const current={...old,expires:user.account.expires};
+    if(current.expires<=Date.now())throw new Reject(401);
     if(["pay","fail"].includes(action)){
       return {...old,sale:simulate(current,action).sale};
     }
@@ -122,10 +133,34 @@ export async function update(user:Identity,body:{action:string,route?:Trip,id?:s
     }
     if(!body.route)throw new Reject(400);
     const route=trip(body.route);
-    if(action==="draft")return {...old,route};
-    if(!route.ids.length||!["save","remove"].includes(action))throw new Reject(400);
-    const saved=old.saved.filter(r=>JSON.stringify(r)!==JSON.stringify(route));
-    if(action==="save")saved.unshift(route);
-    return {...old,saved};
+    const {revision,saved,trash}=library(old);
+    if(action==="draft"){
+      if(sameTrip(route,old.route))return old; // response lost on the way back
+      if(body.revision!==revision)throw new Reject(409);
+      return {...old,route,revision:revision+1};
+    }
+    if(!route.ids.length)throw new Reject(400);
+    if(action==="save"){
+      if(saved.some(r=>sameTrip(r,route)))return {...old,saved,trash};
+      const name=tripName(body.name??"");
+      saved.unshift({...route,key:randomUUID().replaceAll("-",""),...(name?{name}:{})});
+      return {...old,saved,trash};
+    }
+    const key=body.route.key;
+    const source=action==="restore"?trash:saved;
+    const item=source.find(r=>r.key===key);
+    if(!item||!sameTrip(item,route)||item.name!==body.route.name)throw new Reject(409);
+    source.splice(source.indexOf(item),1);
+    if(action==="rename"){
+      const name=tripName(body.name);
+      saved.unshift({...item,name:name||undefined});
+    }else if(action==="remove"){
+      trash.unshift(item);
+      trash.length=Math.min(trash.length,10);
+    }else if(action==="restore"){
+      if(saved.some(r=>sameTrip(r,item)))throw new Reject(409);
+      saved.unshift(item);
+    }else throw new Reject(400);
+    return {...old,saved,trash};
   });
 }

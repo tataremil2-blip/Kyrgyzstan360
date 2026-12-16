@@ -1,0 +1,16 @@
+.shared-trip header a {display:inline-flex;align-items:center;min-height:44px}
+.shared-trip header a:last-child {min-width:44px;justify-content:center}
+.shared-itinerary {display:grid;grid-template-columns:1fr 1fr;gap:var(--k360-space-4);align-items:start}
+.shared-itinerary img {display:block;width:100%;height:clamp(260px,33vw,460px);object-fit:cover}
+.shared-itinerary section {background:var(--k360-surface);padding:var(--k360-space-4);border:1px solid var(--k360-line);border-radius:var(--k360-radius);min-width:0}
+.shared-itinerary ol {margin:var(--k360-space-3) 0 0;padding:0;list-style:none}
+.shared-itinerary li {display:flex;align-items:center;gap:var(--k360-space-2);position:relative;padding-block:var(--k360-space-1);font-weight:650;overflow-wrap:anywhere}
+.shared-itinerary li span {display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;background:var(--k360-mist);font-size:14px;font-weight:700;color:var(--k360-pine)}
+.shared-itinerary li:not(:last-child)::after {content:"";position:absolute;left:15px;top:calc(50% + 16px);height:calc(50% - 16px);width:2px;background:var(--k360-line)}
+.shared-itinerary li:not(:first-child)::before {content:"";position:absolute;left:15px;bottom:calc(50% + 16px);height:calc(50% - 16px);width:2px;background:var(--k360-line)}
+.shared-itinerary li:is(:first-child,:last-child) span {color:var(--k360-surface);background:var(--k360-pine)}
+@media (max-width:720px) {
+  .shared-itinerary {grid-template-columns:minmax(0,1fr);gap:var(--k360-space-3)}
+  .shared-itinerary section {padding:var(--k360-space-3)}
+  .shared-itinerary img {height:clamp(130px,34vw,200px)}
+}

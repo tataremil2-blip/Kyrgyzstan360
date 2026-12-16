@@ -1,5 +1,6 @@
 import {notFound, redirect} from "next/navigation";
 import {travelSession} from "@/lib/travel/session";
+import {accessUntil} from "@/lib/travel/access.mjs";
 import emil from "@/lib/travel/emil.json";
 import {guestPoints,guides,mapIntent,selection,selectionTitle} from "@/lib/travel/map-intent";
 import {tourPoints,getTourRoute} from "@/lib/trip-pdf/tour-routes";
@@ -23,7 +24,7 @@ export default async function MapPage({params,searchParams}:PageProps<"/[lang]/m
     price={lang==="ru"?guideBookProduct.priceRu:guideBookProduct.price}
     title={selectionTitle(destination,lang)} destination={destination}/>;
   const index=typeof query.saved==="string"&&/^\d+$/.test(query.saved)?Number(query.saved):-1;
-  const saved=account.saved[index];
+  const saved=index>=0?account.saved[index]:account.saved.find(r=>r.key===query.saved);
   const author=guides.find(g=>g.id===query.guide);
   const tour=getTourRoute(query.tour);
   const fromGuest=typeof query.stops==="string"&&mapIntent("stops="+query.stops)?{ids:query.stops.split(",")}:null;
@@ -31,6 +32,7 @@ export default async function MapPage({params,searchParams}:PageProps<"/[lang]/m
   const initialView=query.view==="sights"||query.view==="bars"?query.view:
     author||fromGuest||saved||query.view==="trip"?"trip":query.view==="places"?"places":null;
   const descriptions=Object.fromEntries(Object.entries(summaries).map(([id,copy])=>[id,copy[lang]]));
-  return <Workspace initialPlace={typeof query.place==="string"&&Object.hasOwn(summaries,query.place)?query.place:""} lang={lang} emil={emil} descriptions={descriptions} initialView={initialView} directory={<Directory lang={lang}/>}
-    initialTour={tour?.id||""} initialData={{route,saved:account.saved,stars:account.stars}}/>;
+  return <Workspace key={account.id} initialPlace={typeof query.place==="string"&&Object.hasOwn(summaries,query.place)?query.place:""} lang={lang} emil={emil} descriptions={descriptions} initialView={initialView} directory={<Directory lang={lang}/>}
+    initialTour={tour?.id||""} initialData={{route,saved:account.saved,stars:account.stars,owner:account.id,
+      revision:account.revision,until:Math.min(account.expires,accessUntil(account.sale))}}/>;
 }

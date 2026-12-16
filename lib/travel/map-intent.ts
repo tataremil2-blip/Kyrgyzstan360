@@ -18,7 +18,7 @@ export function mapIntent(input: unknown): string {
     case "tour": return tours.some(t => t.id === value) ? input : "";
     case "place": return Object.hasOwn(catalog.points,value) ? input : "";
     case "view": return ["trip","places","sights","bars"].includes(value) ? input : "";
-    case "saved": return /^\d{1,6}$/.test(value) ? input : "";
+    case "saved": return /^(?:\d{1,6}|[a-f0-9]{32})$/.test(value) ? input : "";
     case "stops": {
       const ids = value.split(",");
       return ids.length <= 12 && ids.every((id,i) => Object.hasOwn(guestPoints,id) && id !== ids[i-1]) ? input : "";

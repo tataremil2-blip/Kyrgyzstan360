@@ -43,6 +43,7 @@ export async function POST(req:NextRequest){
     }
     const user=await identify(key);
     if(!user)return deny(401);
+    if(action==="session"&&json)return body.owner===user.account.id&&canExplore(user.account)?ok():deny(403);
     if(action==="download"||action==="roads"){
       if(!canExplore(user.account))return deny(403);
       if(!json||body.email!==undefined||(body.tour!==undefined&&(body.guide!==undefined||body.stops!==undefined))||
@@ -60,8 +61,9 @@ export async function POST(req:NextRequest){
     }
     if(!json&&!["pay","fail"].includes(action))return deny(400);
     if(action==="refund")return deny(400);
+    if(json&&body.owner!==user.account.id)return deny(403);
     const profile=await update(user,body);
-    return json?NextResponse.json({stars:profile.stars,saved:profile.saved},{headers}):redirect();
+    return json?NextResponse.json({stars:profile.stars,saved:profile.saved,trash:profile.trash??[],revision:profile.revision??0},{headers}):redirect();
   }catch(e){
     if(e instanceof Reject)return deny(e.status);
     console.warn("Travel request failed",e instanceof Error?e.name:"error");

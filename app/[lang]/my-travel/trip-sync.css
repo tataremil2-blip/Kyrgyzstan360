@@ -1,0 +1,7 @@
+.km-sync-content{display:contents}
+.km-sync-block,.km-sync-warning{position:absolute;z-index:12;inset:0;display:grid;place-items:center;background:#19383255;padding:16px}
+.km-sync-warning{bottom:auto;background:transparent;pointer-events:none}
+.km-sync-block>div,.km-sync-warning>div{pointer-events:auto;width:min(100%,420px);background:var(--k360-paper);padding:16px;border:1px solid var(--k360-line);border-radius:var(--k360-radius);box-shadow:var(--k360-lift)}
+.km-sync-block p,.km-sync-warning p{margin:0 0 12px;font-size:16px}
+.km .km-sync-block button:first-of-type,.km .km-sync-warning button{color:white;background:var(--k360-orange);border-radius:12px}
+.km .km-body h2{overflow-wrap:anywhere}

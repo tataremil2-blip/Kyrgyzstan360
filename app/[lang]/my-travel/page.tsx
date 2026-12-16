@@ -72,7 +72,7 @@ export default async function MyTravel({params,searchParams}:PageProps<"/[lang]/
           </div>
         </div>
       </section>
-      <AccountTrips lang={lang} emil={emil} savedTrips={account.saved} stars={account.stars} directory={<Directory lang={lang}/>}/>
+      <AccountTrips lang={lang} owner={account.id} emil={emil} savedTrips={account.saved} trashTrips={account.trash} stars={account.stars} directory={<Directory lang={lang}/>}/>
       <section className="mt-order" id="order">
         <Image src="/guide-2027.webp" width={105} height={105} alt="Kyrgyzstan 2027"/>
         <div><h2>{t("My purchase","Моя покупка")}</h2>
