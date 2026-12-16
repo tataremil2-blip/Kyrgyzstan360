@@ -12,6 +12,19 @@ function load(file,stub={},globals={}){
 const tourGeometry=load('lib/trip-pdf/tour-routes.ts');
 const render=load('lib/trip-pdf/render.ts',{'./tour-routes':tourGeometry});
 const catalog=require('../lib/trip-pdf/catalog.json');
+test('Almaty ski weekends allow for checkpoint hours on both legs across the tour page, map and PDF',()=>{
+ const {weekendCopy}=load('lib/winter-weekends.ts');
+ const tour=tourGeometry.getTourRoute('ski-weekend-almaty');
+ for(const lang of ['ru','en']){
+  const page=weekendCopy(tour.id,lang),evening=lang==='ru'?/вечером/i:/evening/i;
+  assert.doesNotMatch(page.subtitle+' '+page.days[0][1],evening);
+  assert.match(weekendCopy('ski-weekend-bishkek',lang).subtitle,evening);
+  for(const index of [0,2]){
+   assert.match(page.days[index][1],lang==='ru'?/КПП/:/border/);
+   assert.equal(tour.days[index].description[lang],page.days[index][1]);
+  }
+ }
+});
 test('Guide advice includes transit passes in both directions without changing stops',()=>{
  const {guideAdvice}=require('../lib/travel/guide-access.mjs');
  const names=ids=>guideAdvice(tourGeometry.withTransit(ids)).map(note=>note.place.ru);

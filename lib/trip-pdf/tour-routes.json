@@ -87,8 +87,8 @@
           "ru": "Пятница — дорога в Каракол"
         },
         "description": {
-          "en": "Leave Almaty in the evening, arrive in Karakol and check into your hotel.",
-          "ru": "Вечером выезжаем из Алматы, приезжаем в Каракол и размещаемся в гостинице."
+          "en": "We confirm the departure time from Almaty in advance based on the opening hours of the chosen border crossing. Check into your hotel in Karakol.",
+          "ru": "Время выезда из Алматы согласуем заранее с учётом графика выбранного КПП. В Караколе заселяемся в гостиницу."
         },
         "ids": [
           "almaty",
@@ -124,8 +124,8 @@
           "ru": "Воскресенье — горнолыжная база Каракол"
         },
         "description": {
-          "en": "A second riding day at Karakol Ski Resort. After riding, return to Almaty, arriving late on Sunday night, subject to road and travel conditions.",
-          "ru": "Второй день катания на базе Каракол. После катания выезжаем обратно; возвращаемся в Алматы ночью. Время зависит от дороги и условий поездки."
+          "en": "Ski at Karakol Ski Resort. We plan the return journey around border opening hours, allowing time for the drive and queues. Expect to reach Almaty late on Sunday.",
+          "ru": "Катаемся на базе Каракол. Время выезда выбираем по графику КПП, оставляя запас на дорогу и очередь на границе. В Алматы возвращаемся ночью."
         },
         "ids": [
           "karakol",

@@ -19,14 +19,14 @@ export function weekendCopy(slug: WeekendSlug, lang: Locale) {
   const image = weekendImages[slug];
   if (lang === "ru") return {
     city, image, price, title: `Ала-Тоо Резорт и Каракол — горнолыжный тур из ${from}`,
-    subtitle: `Два дня катания на лыжах и сноуборде, горы и горячие источники. Выезд из ${from} в пятницу вечером, возвращение в воскресенье ночью.`,
+    subtitle: `Два дня катания на лыжах и сноуборде, горы и горячие источники. Выезд из ${from} в пятницу${bishkek ? " вечером" : ""}, возвращение в воскресенье ночью.`,
     photoAlt: bishkek ? "Подъёмник среди снежного леса в Кыргызстане" : "Сноубордисты на заснеженном горном склоне",
     priceLabel: "за человека", duration: "3 дня / 2 ночи", group: "До 4 человек",
     priceNote: bishkek ? "Цена на обычные выходные — 17 000 сом с человека. На праздничные и новогодние даты стоимость уточняйте." : "Цена от 26 200 KGS (≈ $300) с человека. Итоговая стоимость зависит от дат и состава группы; на праздничные даты уточняйте.",
     days: [
-      ["Пятница — дорога в Каракол", `Вечером выезжаем из ${from}, приезжаем в Каракол и размещаемся в гостинице.`],
+      ["Пятница — дорога в Каракол", bishkek ? "Вечером выезжаем из Бишкека, приезжаем в Каракол и размещаемся в гостинице." : "Время выезда из Алматы согласуем заранее с учётом графика выбранного КПП. В Караколе заселяемся в гостиницу."],
       ["Суббота — Ala-Too Resort", "Полноценный день катания на новом курорте в районе Жыргалана. Вечером по желанию отдыхаем в горячих источниках или бане."],
-      ["Воскресенье — горнолыжная база Каракол", `Второй день катания на базе Каракол. После катания выезжаем обратно; возвращаемся в ${city === "Бишкек" ? "Бишкек" : "Алматы"} ночью. Время зависит от дороги и условий поездки.`],
+      ["Воскресенье — горнолыжная база Каракол", bishkek ? "Второй день катания на базе Каракол. После катания выезжаем обратно и возвращаемся в Бишкек ночью. Время зависит от дороги и условий поездки." : "Катаемся на базе Каракол. Время выезда выбираем по графику КПП, оставляя запас на дорогу и очередь на границе. В Алматы возвращаемся ночью."],
     ],
     includes: ["Трансфер туда и обратно и поездки до курортов на комфортном внедорожнике Lexus LX 470.", "Проживание в Караколе (2 ночи).", "Сопровождение сноуборд-инструктора.", "Небольшая группа."],
     excludes: ["Ски-пассы.", "Обеды и ужины.", "Горячие источники и баня — по желанию, отдельно."],
@@ -44,14 +44,14 @@ export function weekendCopy(slug: WeekendSlug, lang: Locale) {
   };
   return {
     city, image, price, title: `Ala-Too Resort & Karakol Ski Weekend from ${city}`,
-    subtitle: `Two days of skiing or snowboarding, mountain scenery and optional hot springs. Leave ${city} on Friday evening and return late on Sunday.`,
+    subtitle: `Two days of skiing or snowboarding, mountain scenery and optional hot springs. Leave ${city} on Friday${bishkek ? " evening" : ""} and return late on Sunday.`,
     photoAlt: bishkek ? "Chairlift above a snow-covered forest in Kyrgyzstan" : "Snowboarders on a snowy mountain slope",
     priceLabel: "per person", duration: "3 days / 2 nights", group: "Up to 4 guests",
     priceNote: bishkek ? "Regular weekends: KGS 17,000 per person. Please ask for a quote for public holidays and New Year dates." : "From 26 200 KGS (≈ $300) per person. The final price depends on dates and group size; please ask for holiday rates.",
     days: [
-      ["Friday — travel to Karakol", `Leave ${city} in the evening, arrive in Karakol and check into your hotel.`],
+      ["Friday — travel to Karakol", bishkek ? "Leave Bishkek in the evening, arrive in Karakol and check into your hotel." : "We confirm the departure time from Almaty in advance based on the opening hours of the chosen border crossing. Check into your hotel in Karakol."],
       ["Saturday — Ala-Too Resort", "Spend a full day skiing or snowboarding at the resort near Jyrgalan. Relax at optional hot springs or a sauna in the evening."],
-      ["Sunday — Karakol Ski Resort", `A second riding day at Karakol Ski Resort. After riding, return to ${city}, arriving late on Sunday night, subject to road and travel conditions.`],
+      ["Sunday — Karakol Ski Resort", bishkek ? "A second riding day at Karakol Ski Resort. After riding, return to Bishkek, arriving late on Sunday night, subject to road and travel conditions." : "Ski at Karakol Ski Resort. We plan the return journey around border opening hours, allowing time for the drive and queues. Expect to reach Almaty late on Sunday."],
     ],
     includes: ["Round-trip transport and resort transfers in a comfortable Lexus LX 470 4×4.", "Two nights of accommodation in Karakol.", "Snowboard instructor accompaniment.", "Small-group travel."],
     excludes: ["Lift passes.", "Lunches and dinners.", "Optional hot springs and sauna."],
