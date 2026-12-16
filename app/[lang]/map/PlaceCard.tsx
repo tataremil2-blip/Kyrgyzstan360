@@ -1,3 +1,4 @@
+import PlaceGallery from "./PlaceGallery";
 import {useState,type ReactNode} from "react";
 import {tourPoints} from "@/lib/trip-pdf/tour-routes";
 import factData from "@/lib/travel/place-facts.json";
@@ -35,7 +36,7 @@ export default function PlaceCard({id,lang,browse,description,favourite,count,la
     catch{setFeedback(coords)}
   }
   return <div className="km-place">
-    <Thumbnail id={id}/>
+    <PlaceGallery id={id} name={p[lang]} lang={lang}/>
     <small>{data.kind[lang]}</small>
     <div className="km-name"><h3>{p[lang]}</h3>{favourite}</div>
     <p>{description}</p>
