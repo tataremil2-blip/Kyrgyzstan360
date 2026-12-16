@@ -2,7 +2,7 @@
 import {useRef,useState} from "react";
 import {tourPoints} from "@/lib/trip-pdf/tour-routes";
 import catalog from "@/lib/trip-pdf/catalog.json";
-import TourStreetMap from "../TourStreetMap";
+import TravelMap from "./TravelMap";
 import "../tour-route-map.css";
 
 const guides=catalog.guides;
@@ -59,8 +59,7 @@ export default function Workspace({lang,initialData}:{lang:"ru"|"en",initialData
         <option value="">{t("Build your own","Свой маршрут")}</option>
         {guides.map(g=><option key={g.id} value={g.id}>{g.days.length} {t("days","дн.")} · {g[lang]}</option>)}
       </select>
-      <TourStreetMap ids={ids} fitIds={ids.length?ids:initial.ids} lang={lang} fallback={<p>{t("Loading map…","Загружаем карту…")}</p>}/>
-      <p>{t("Dashed lines show connections, not verified roads.","Пунктир обозначает связь между точками. Дорога на этом участке не проверена.")}</p>
+      <TravelMap ids={ids} initial={initial.ids} lang={lang}/>
       {guide?<details><summary>{t("Day by day","Программа по дням")}</summary>{guide.days.map((day,i)=><p key={i}>{i+1}. {day[lang]}</p>)}</details>:
       <div className="mt-list">{ids.map((id,i)=><button key={i} onClick={()=>set({ids:ids.filter((_,j)=>j!==i)})}>{i+1}. {tourPoints[id][lang]} ×</button>)}</div>}
       <div className="mt-actions">

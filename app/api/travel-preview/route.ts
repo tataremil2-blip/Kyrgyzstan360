@@ -1,6 +1,7 @@
 import {NextRequest,NextResponse} from "next/server";
 import {previewEnabled,canExplore} from "@/lib/travel/demo.mjs";
 import {sessionName,lifetime,identify,logout,confirmLink,requestLink,update,Reject} from "@/lib/travel/cloud";
+import {travelRoads} from "@/lib/travel/roads";
 import {renderTrip,resolveTrip} from "@/lib/trip-pdf/render";
 
 export const runtime="nodejs";
@@ -40,13 +41,15 @@ export async function POST(req:NextRequest){
     }
     const user=await identify(key);
     if(!user)return deny(401);
-    if(action==="download"){
+    if(action==="download"||action==="roads"){
       if(!canExplore(user.account))return deny(403);
       if(!json||body.tour!==undefined||body.email!==undefined||
         (body.stops!==undefined&&(!Array.isArray(body.stops)||body.stops.length>24)))return deny(400);
       const plan=resolveTrip(body);
       if(!plan)return deny(400);
-      const pdf=await renderTrip(plan);
+      const segments=await travelRoads(plan.ids);
+      if(action==="roads")return NextResponse.json({segments},{headers});
+      const pdf=await renderTrip(plan,segments);
       return new Response(new Uint8Array(pdf),{headers:{...headers,"Content-Type":"application/pdf",
         "Content-Disposition":'attachment; filename="KyrgyzMap.pdf"'}});
     }

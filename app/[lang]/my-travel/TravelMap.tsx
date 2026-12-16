@@ -1,0 +1,75 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { pointCoordinates, tourPoints, type RoadPoint, type TourRoadSegment } from "@/lib/trip-pdf/tour-routes";
+import TourStreetMap from "../TourStreetMap";
+
+const empty: TourRoadSegment[] = [];
+function approaches(segments: TourRoadSegment[]) {
+  const gaps = new Map<string, number>();
+  function check(id: string, [x, y]: RoadPoint) {
+    const [lon, lat] = pointCoordinates(id);
+    const metres = Math.hypot((x - lon) * 111200 * Math.cos(lat * Math.PI / 180), (y - lat) * 111200);
+    if (metres >= 100) gaps.set(id, Math.max(gaps.get(id) ?? 0, metres));
+  }
+  for (const { road, from, to } of segments) {
+    if (!road) continue;
+    check(from, road[0]);
+    check(to, road[road.length - 1]);
+  }
+  return [...gaps];
+}
+
+type Result = { ids: string[]; segments: TourRoadSegment[]; error?: boolean };
+export default function TravelMap({ ids, initial, lang }: { ids: string[]; initial: string[]; lang: "ru" | "en" }) {
+  const [result, setResult] = useState<Result>();
+  const [attempt, retry] = useState(0);
+  const ru = lang === "ru";
+  const t = (en: string, russian: string) => ru ? russian : en;
+  useEffect(() => {
+    if (ids.length < 2) return;
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const response = await fetch("/api/travel-preview", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "roads", lang, stops: ids }),
+          signal: controller.signal,
+        });
+        if (!response.ok) throw Error();
+        const { segments } = await response.json();
+        if (!controller.signal.aborted) setResult({ ids, segments });
+      } catch {
+        if (!controller.signal.aborted) setResult({ ids, segments: empty, error: true });
+      }
+    }, 250);
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [ids, lang, attempt]);
+
+  const active = result?.ids === ids ? result : undefined;
+  const segments = active?.segments ?? empty;
+  const missing = segments.filter(s => !s.road);
+  const gaps = approaches(segments);
+  const name = (id: string) => tourPoints[id][lang];
+  const format = (m: number) => m < 1000
+    ? Math.round(m / 10) * 10 + t(" m", " м")
+    : (m / 1000).toLocaleString(ru ? "ru-RU" : "en-US", {maximumFractionDigits: 1}) + t(" km", " км");
+  return <>
+    <TourStreetMap ids={ids} fitIds={ids.length ? ids : initial} lang={lang} roads={segments}
+      fallback={<p>{t("Loading map…", "Загружаем карту…")}</p>} />
+    <div role="status">
+      {ids.length > 1 && !active && <p>{t("Finding roads…", "Прокладываем маршрут по дорогам…")}</p>}
+      {segments.some(s => s.road) && <div className="tour-road-legend">
+        <span className="tour-road-key"><i />{t("Driving route", "Маршрут по дорогам")}</span>
+        <small>OSRM · <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener noreferrer">{t("Fix the map", "Исправить карту")}</a></small>
+      </div>}
+      {gaps.length > 0 && <p>{t("From road to marker in a straight line", "От дороги до метки по прямой")} — {gaps.map(([id, m]) => name(id) + " ≈ " + format(m)).join(", ")}.</p>}
+      {(active?.error || missing.length > 0) && <p>
+        {active?.error ? t("Could not load roads.", "Не удалось загрузить дороги.") :
+          t("No road found for ", "Не удалось проложить путь для участков ") +
+          missing.map(s => name(s.from) + " → " + name(s.to)).join(", ")}{" "}
+        <button type="button" onClick={() => { setResult(undefined); retry(n => n + 1); }}>{t("Retry", "Повторить")}</button>
+      </p>}
+    </div>
+  </>;
+}

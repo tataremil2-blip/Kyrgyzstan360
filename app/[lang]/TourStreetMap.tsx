@@ -2,12 +2,12 @@
 import {useEffect,useRef,useState,type ReactNode} from 'react';
 import type {Map as LeafletMap,FeatureGroup,LatLngTuple} from 'leaflet';
 import type {Locale} from '@/lib/i18n';
-import {pointCoordinates,tourPoints,tourRoadSegments,type RoadPoint} from '@/lib/trip-pdf/tour-routes';
+import {pointCoordinates,tourPoints,tourRoadSegments,type RoadPoint,type TourRoadSegment} from '@/lib/trip-pdf/tour-routes';
 import 'leaflet/dist/leaflet.css';
 
 const latLng=([lon,lat]:RoadPoint):LatLngTuple=>[lat,lon];
 
-export default function TourStreetMap({ids,fitIds,lang,fallback}:{ids:string[];fitIds:string[];lang:Locale;fallback:ReactNode}){
+export default function TourStreetMap({ids,fitIds,lang,fallback,roads}:{roads?:TourRoadSegment[];ids:string[];fitIds:string[];lang:Locale;fallback:ReactNode}){
   const host=useRef<HTMLDivElement>(null);
   const mapRef=useRef<LeafletMap|null>(null);
   const layersRef=useRef<FeatureGroup|null>(null);
@@ -54,7 +54,7 @@ export default function TourStreetMap({ids,fitIds,lang,fallback}:{ids:string[];f
     const L=leafletRef.current,map=mapRef.current,layers=layersRef.current;
     if(!ready||!L||!map||!layers)return;
     layers.clearLayers();
-    const segments=tourRoadSegments(ids);
+    const segments=roads??tourRoadSegments(ids);
     for(const segment of segments){
       if(segment.road){
         const line=segment.road.map(latLng);
@@ -72,10 +72,12 @@ export default function TourStreetMap({ids,fitIds,lang,fallback}:{ids:string[];f
       const tip=document.createElement('span');tip.textContent=name;marker.bindTooltip(tip,{direction:'top',offset:[0,-14]});
     });
     const bounds=fitIds.map(id=>latLng(pointCoordinates(id)));
-    for(const segment of tourRoadSegments(fitIds))if(segment.road)bounds.push(...segment.road.map(latLng));
+    for(const segment of roads??tourRoadSegments(fitIds)){
+      if(segment.road)for(const point of segment.road)bounds.push(latLng(point));
+    }
     map.invalidateSize({pan:false});
     if(bounds.length)map.fitBounds(L.latLngBounds(bounds),{padding:[28,28],maxZoom:12,animate:false});
-  },[ready,ids,fitIds,lang]);
+  },[ready,ids,fitIds,lang,roads]);
   return <div className="tour-map-frame">
     <div className={'tour-map-leaflet'+(ready?' is-ready':'')} ref={host} aria-label={ru?'Интерактивная карта маршрута по дорогам':'Interactive map of the road route'} />
     {!ready&&fallback}
