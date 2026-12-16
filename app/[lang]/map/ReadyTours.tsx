@@ -12,7 +12,7 @@ export default function ReadyTours({lang,tour,day,selectDay,choose,close,custom,
   const days=(n:number)=>new Intl.NumberFormat(lang,{style:"unit",unit:"day",unitDisplay:"long"}).format(n);
   const offer=tour?pricing[tour.id as keyof typeof pricing]?.[lang]:null;
   const book=new URLSearchParams({trip:tour?.title[lang]||"",duration:String(tour?.days.length||0)});
-  if(offer&&"source" in offer)book.set("source",offer.source);
+  if(offer&&"source" in offer&&typeof offer.source==="string")book.set("source",offer.source);
   return <aside className="ready-tours" aria-labelledby="km-tour-title">
     <div className="ready-tours-header">
       <h2 id="km-tour-title">{t("Ready tours","Готовые туры")}</h2>
