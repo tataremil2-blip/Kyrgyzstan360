@@ -1,5 +1,6 @@
 "use client";
 import {useEffect,useState,useSyncExternalStore} from "react";
+import {trackConfirmedLogin} from "../travel-metrics";
 
 // A sign-in link is consumed once on page load. Never render its fragment on
 // the server or leave it in browser history while the user confirms.
@@ -22,7 +23,10 @@ export default function EmailLogin({ru,next}:{ru:boolean;next:string}){
     try{
       const res=await fetch("/api/travel-preview",{method:"POST",headers:{"Content-Type":"application/json"},
         body:JSON.stringify({action:key?"confirm":"request",key,email,next,lang:ru?"ru":"en"})});
-      if(res.ok&&key){location.replace(location.pathname+location.search);return;}
+      if(res.ok&&key){
+        await trackConfirmedLogin(ru?"ru":"en",res);
+        location.replace(location.pathname+location.search);return;
+      }
       if(res.ok)setMessage(t("Check your email and spam folder. The sign-in link is valid for 15 minutes.","Проверьте почту и папку «Спам». Ссылка для входа действует 15 минут."));
       else if(res.status===429)setMessage(t("Please wait before requesting another link.","Подождите перед повторной отправкой."));
       else if(key&&[400,410,409].includes(res.status)){

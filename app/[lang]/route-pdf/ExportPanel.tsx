@@ -1,22 +1,22 @@
 "use client";
 import {useParams} from 'next/navigation';
-import {useEffect,useState} from 'react';
+import {useSyncExternalStore,useState} from 'react';
 import Turnstile from '../plan-your-trip/Turnstile';
 import './pdf.css';
 
+function subscribeHash(notify:()=>void){
+  window.addEventListener("hashchange",notify);
+  return ()=>window.removeEventListener("hashchange",notify);
+}
 export default function TripPdf(){
   const ru=useParams().lang==='ru',lang=ru?'ru':'en';
-  const [plan,setPlan]=useState<{guide:string}|{stops:string[]}|{tour:string}>();
+  const hash=useSyncExternalStore(subscribeHash,()=>location.hash,()=>null);
+  const query=new URLSearchParams(hash?.slice(1));
+  const guide=query.get("guide"),ids=query.get("stops"),tour=query.get("tour");
+  const plan=tour?{tour}:guide?{guide}:ids?{stops:ids.split(",")}:null;
   const [email,setEmail]=useState(''),[token,setToken]=useState(''),[reset,setReset]=useState(0);
   const [busy,setBusy]=useState(false),[message,setMessage]=useState('');
-  useEffect(()=>{
-    const query=new URLSearchParams(location.hash.slice(1));
-    const guide=query.get('guide'),ids=query.get('stops'),tour=query.get('tour');
-    if(tour)setPlan({tour});
-    else if(guide)setPlan({guide});
-    else if(ids)setPlan({stops:ids.split(',')});
-    else setMessage(ru?'Откройте эту страницу из маршрута на карте.':'Open this page from your trip on the map.');
-  },[ru]);
+  const hint=hash!==null&&!plan?(ru?'Откройте эту страницу из маршрута на карте.':'Open this page from your trip on the map.'):'';
   async function exportPlan(action:'download'|'send'){
     setBusy(true);setMessage('');
     try{
@@ -42,6 +42,6 @@ export default function TripPdf(){
       {process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?<Turnstile action="trip_pdf" locale={lang} reset={reset} onToken={setToken}/>:<small>{ru?'Отправка писем пока не подключена. PDF можно скачать на устройство.':'Email is not connected yet. Download the PDF to your device.'}</small>}
       <button disabled={busy||!token}>{ru?'Отправить PDF':'Send PDF'}</button>
     </form></>}
-    <p role="status">{busy?(ru?'Готовим маршрут…':'Preparing your trip…'):message}</p>
+    <p role="status">{busy?(ru?'Готовим маршрут…':'Preparing your trip…'):hint||message}</p>
   </main>
 }

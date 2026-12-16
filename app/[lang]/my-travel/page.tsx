@@ -11,13 +11,17 @@ import {travelSession} from "@/lib/travel/session";
 import {guideBookProduct} from "../guide-book/product";
 import AccountTrips from "./AccountTrips";
 import BookDownload from "./BookDownload";
+import {checkoutState} from "../payment/checkout-state";
+import {CheckoutForm,PaidMapLink,PaymentReceipt,SignOut} from "../payment/Checkout";
 import "./travel.css";
 
 export const metadata={title:"My KyrgyzMap · Kyrgyzstan360",robots:{index:false,follow:false}};
 export default async function MyTravel({params,searchParams}:PageProps<"/[lang]/my-travel">){
   const {lang}=await params;
-  const {enabled,account,active,bookAllowed}=await travelSession();
+  const session=await travelSession();
+  const {enabled,account,active,bookAllowed}=session;
   if(!enabled || (lang!=="ru"&&lang!=="en"))notFound();
+  const checkout=checkoutState(session);
   const next=mapIntent((await searchParams).next);
   const mapPath="/"+lang+"/map"+(next?"?"+next:"");
   if(active&&next)redirect(mapPath);
@@ -25,9 +29,9 @@ export default async function MyTravel({params,searchParams}:PageProps<"/[lang]/
   const t=(en:string,russian:string)=>ru?russian:en;
   const placeCount=Object.keys(catalog.points).length;
   const price=ru?guideBookProduct.priceRu:guideBookProduct.price;
-  const action=(id:string,label:string,primary=false)=><form action="/api/travel-preview" method="post">
+  const action=(id:"pay"|"fail",label:string,primary=false)=><form action="/api/travel-preview" method="post">
     <input type="hidden" name="lang" value={lang}/>
-    {next&&id!=="logout"&&<input type="hidden" name="next" value={next}/>}
+    {next&&<input type="hidden" name="next" value={next}/>}
     <button className={primary?"mt-primary":"mt-secondary"} name="action" value={id}>{label}</button>
   </form>;
   const state=account?.sale?.status;
@@ -37,7 +41,7 @@ export default async function MyTravel({params,searchParams}:PageProps<"/[lang]/
   return <main className="mt">
     <header><a href={"/"+lang}>Kyrgyzstan<span>360</span></a>
       <a href={accountPath(ru?"en":"ru",next)}>{ru?"EN":"RU"}</a>
-      {account && action("logout",t("Sign out","Выйти"))}
+      {account&&<SignOut lang={lang}/>}
     </header>
     <div className="mt-title">
       <p className="mt-kicker">{t("Preview · No real payments","Предпросмотр · Без списаний")}</p>
@@ -50,13 +54,22 @@ export default async function MyTravel({params,searchParams}:PageProps<"/[lang]/
         {account&&<p className="mt-kicker">{t("Signed in · Basic access","Вы вошли · Базовый доступ")}</p>}
         <h2>{next?selectionTitle(next,lang):account?"KyrgyzMap Full Access":t("Sign in by email","Вход по почте")}</h2>
         {!account&&<div className="mt-actions"><EmailLogin ru={ru} next={next}/></div>}
-        {account&&<p>{t("Try the map with 10 trips by Emil, 9 guidebook routes, local contacts and PDF export.","В деморежиме доступны карта, 10 маршрутов Эмиля, 9 маршрутов из книги, контакты и выгрузка PDF.")}</p>}
+        {account&&<p>{t("Full access includes 10 trips by Emil, 9 guidebook routes, local contacts and PDF export.","С полным доступом вы получите 10 маршрутов Эмиля, 9 маршрутов из книги, местные контакты и выгрузку в PDF.")}</p>}
         {state==="failed"&&<p role="status">{t("Payment failed. Access remains closed.","Платёж не прошёл. Полный доступ закрыт.")}</p>}
         {state==="captured"&&!active&&<p role="status">{t("Your year of access has ended.","Год доступа истёк.")}</p>}
+        {checkout==="refunded"&&<p role="status">{t("This test payment was refunded. Full access has ended.","Тестовый платёж возвращён. Полный доступ закрыт.")}</p>}
+        {checkout==="unavailable"&&<p role="status">{t("Freedom Pay test checkout is unavailable for this account.","Тестовая оплата через Freedom Pay недоступна для этого аккаунта.")}</p>}
+        {checkout==="pending"&&<p role="status">{t("Waiting for confirmation. If you’ve paid, check the status without paying again. If checkout was interrupted, resume the same order.","Ждём подтверждения. Если уже оплатили, просто проверьте статус. Если оплата прервалась, можно продолжить с тем же заказом.")}</p>}
         {next&&<p>{t("Once you have full access, your selection will open on the map.","Когда полный доступ будет активен, выбранное откроется на карте.")}</p>}
         {terms}
         {account && <a href="#updates">{t("Map updates for one year", "Обновления карты в течение года")} ↓</a>}
-        {account&&<div className="mt-actions">{action("pay",t("Simulate purchase","Тестовая покупка")+" · "+price,true)}{action("fail",t("Simulate decline","Проверить отказ"))}</div>}
+        {account&&checkout==="off"&&<div className="mt-actions">{action("pay",t("Simulate purchase","Тестовая покупка")+" · "+price,true)}{action("fail",t("Simulate decline","Проверить отказ"))}</div>}
+        {account&&(checkout==="ready"||checkout==="failed"||checkout==="refunded")&&
+          <div className="mt-actions"><CheckoutForm lang={lang} owner={account.id} next={next} price={price}/></div>}
+        {account&&checkout==="pending"&&<div className="mt-actions">
+          <a className="mt-link" href={"/"+lang+"/payment/pending"}>{t("Check payment status","Проверить статус платежа")}</a>
+          <CheckoutForm lang={lang} owner={account.id} next={next} price={price} resume/>
+        </div>}
         <a href={mapPath}>{t("Explore the public map","Посмотреть открытую карту")} →</a>
       </div>
     </section> : <>
@@ -68,7 +81,8 @@ export default async function MyTravel({params,searchParams}:PageProps<"/[lang]/
           <h2>{t("Your travel map","Ваша карта путешествий")}</h2>
           <p>{t("Explore "+placeCount+" places, plan a road trip or download an itinerary as a PDF.","На карте "+placeCount+" места. Соберите маршрут по дорогам и скачайте его в PDF.")}</p>
           <div className="mt-actions">
-            <a className="mt-link" href={"/"+lang+"/map"}>{t("Open the map","Открыть карту")} →</a>
+            {checkout==="confirmed"?<><PaidMapLink lang={lang} owner={account.id}/><PaymentReceipt lang={lang}/></>:
+              <a className="mt-link" href={"/"+lang+"/map"}>{t("Open the map","Открыть карту")} →</a>}
             <a href={"/"+lang+"/map?view=trip"}>{t("My route","Мой маршрут")} · {account.route.ids.length}</a>
           </div>
         </div>
@@ -78,6 +92,7 @@ export default async function MyTravel({params,searchParams}:PageProps<"/[lang]/
         <Image src="/guide-2027.webp" width={105} height={105} alt="Kyrgyzstan 2027"/>
         <div><h2>{t("My purchase","Моя покупка")}</h2>
           <p>KyrgyzMap · {price} · {t("Test order","Тестовый заказ")} {account.sale?.id.slice(0,8)}</p>
+          {checkout==="confirmed"&&<p>{t("Freedom Pay · Paid in test mode","Freedom Pay · Оплачено в тестовом режиме")}</p>}
           {terms}
           {bookAllowed?<BookDownload ru={ru} setup={(await searchParams).setup==="book"}/>:
             <p>{t("The full guidebook is restricted to the designated test account in this preview.","В предпросмотре полная книга доступна только на выделенном тестовом аккаунте.")}</p>}

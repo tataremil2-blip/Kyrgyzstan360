@@ -16,6 +16,7 @@ const blobs={
  }
 };
 process.env.VERCEL_ENV="preview";
+process.env.FREEDOM_TEST_ENABLED="0";
 process.env.TRAVEL_STORE_ID="fixture";process.env.TRAVEL_RESEND_KEY="fixture";process.env.RESEND_FROM_EMAIL="fixture";
 function loadIntent(){
  const source=fs.readFileSync("lib/travel/map-intent.ts","utf8");
@@ -26,12 +27,21 @@ function loadIntent(){
  return out;
 }
 const intent=loadIntent();
+function transpile(file,fake){
+ const source=fs.readFileSync(file,"utf8");
+ const code=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,esModuleInterop:true,target:ts.ScriptTarget.ES2022}}).outputText;
+ const out={};
+ new Function("exports","require",code)(out,name=>{
+  if(Object.hasOwn(fake,name))return fake[name];
+  assert.ok(name.startsWith("node:"),"Unexpected dependency in isolated test: "+name);
+  return require(name);
+ });
+ return out;
+}
 const load=async()=>{
  const fake={"./emil.json":require("../lib/travel/emil.json"),"./demo.mjs":await import("../lib/travel/demo.mjs"),resend:{Resend},"@vercel/blob":blobs,"@/lib/trip-pdf/catalog.json":require("../lib/trip-pdf/catalog.json")};
  fake["./map-intent"]=intent;
- const source=fs.readFileSync("lib/travel/cloud.ts","utf8");
- const code=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,esModuleInterop:true,target:ts.ScriptTarget.ES2022}}).outputText;
- const out={};new Function("exports","require",code)(out,name=>fake[name]||require(name));return out;
+ return transpile("lib/travel/cloud.ts",fake);
 };
 test("email proof, two devices, isolated accounts, concurrent writes, logout and blocked self-refund",async()=>{
  const {requestLink,confirmLink,identify,logout,update}=await load();
@@ -112,4 +122,210 @@ test("return paths keep a known selection only, in either language",()=>{
   assert.equal(mapIntent(invalid),"");
   assert.equal(accountPath("ru",invalid),"/ru/my-travel");
  }
+});
+
+const buyer="buyer@example.com",hosted="https://api.freedompay.kg/ok";
+async function sandboxFixture(t,{interruptInit=false,interruptMail=false}={}){
+ const env={VERCEL_ENV:"preview",VERCEL_BRANCH_URL:"shop.example",FREEDOM_TEST_ENABLED:"1",
+  FREEDOM_TEST_EMAIL:buyer,FREEDOM_TEST_MERCHANT_ID:"123",FREEDOM_TEST_SECRET:"fixture",
+  FREEDOM_TEST_SEND_RECEIPT:"1"};
+ const before=Object.fromEntries(Object.keys(env).map(key=>[key,process.env[key]]));
+ t.after(()=>{
+  for(const key of Object.keys(env)){
+   if(before[key]===undefined)delete process.env[key];else process.env[key]=before[key];
+  }
+  db.clear();links.length=mail.length=0;
+ });
+ Object.assign(process.env,env);
+ db.clear();links.length=mail.length=0;
+ const cloud=await load(),receipts=[],attempts=[],quotes=[];
+ const initTestPayment=async(merchant,order)=>{
+  quotes.push({order,fields:merchant.prepare(order).fields});
+  if(interruptInit&&quotes.length===1)throw new Error("Init timed out");
+  return {paymentId:"111",redirect:hosted};
+ };
+ class ReceiptSender {
+  emails={send:async(message,options)=>{
+   // A retry after a lost response may reach the provider twice. Model its
+   // idempotency contract separately from the count of outbound requests.
+   const key=options?.idempotencyKey;
+   assert.ok(key);
+   attempts.push(key);
+   const previous=receipts.find(r=>r.key===key);
+   if(previous)assert.deepEqual(previous.message,message);
+   else receipts.push({message,key});
+   if(interruptMail&&attempts.length===1)return {error:{name:"timeout"}};
+   return {data:{id:"mock-receipt"},error:null};
+  }};
+ }
+ const api=transpile("lib/payments/sandbox.ts",{
+  "../travel/cloud":cloud,"./freedompay.mjs":await import("../lib/payments/freedompay.mjs"),
+  "./guide.mjs":await import("../lib/payments/guide.mjs"),"./init-test.mjs":{initTestPayment},
+  resend:{Resend:ReceiptSender},
+ });
+ async function login(email){
+  await cloud.requestLink(email,"local","https://shop.example",false);
+  const token=await cloud.confirmLink(mail.at(-1));
+  return ()=>cloud.identify(token);
+ }
+ const current=await login(buyer);
+ const user=await current(),path="profiles/"+user.uid+".json";
+ const profile=()=>JSON.parse(db.get(path).body);
+ return {api,cloud,current,user,login,receipts,attempts,quotes,profile,path};
+}
+
+function signedResult(order,change={}){
+ const fields={pg_order_id:order.id,pg_payment_id:"111",pg_merchant_id:"123",pg_currency:"KGS",
+  pg_amount:"1300.00",pg_result:"1",pg_captured:"1",pg_testing_mode:"1",pg_salt:"abc",...change};
+ const body=Object.keys(fields).sort().map(k=>fields[k]).join(";");
+ const pg_sig=require("node:crypto").createHash("md5").update("result;"+body+";fixture").digest("hex");
+ return Object.entries({...fields,pg_sig});
+}
+
+test("sandbox requires an enabled Preview, the designated signed-in owner and a current session",async t=>{
+ const {api,cloud,login,user,quotes,receipts,profile}=await sandboxFixture(t);
+ const other=await (await login("another@example.com"))();
+ for(const invalid of [other,{...user,account:{...user.account,expires:0}},{...user,account:other.account}]){
+  await assert.rejects(()=>api.checkout(invalid,"en"));
+  await assert.rejects(()=>api.claimReceipt(invalid));
+ }
+ await assert.rejects(()=>cloud.update(user,{action:"pay"}));
+ for(const [key,value] of [["FREEDOM_TEST_ENABLED","0"],["VERCEL_ENV","production"],["FREEDOM_TEST_SECRET",""]]){
+  const original=process.env[key];
+  process.env[key]=value;
+  await assert.rejects(()=>api.checkout(user,"ru"));
+  process.env[key]=original;
+ }
+ assert.equal(quotes.length,0);
+ assert.equal(receipts.length,0);
+ assert.equal(profile().testOrder,undefined);
+});
+
+test("sandbox pending, invalid and declined results never open access or trigger a receipt",async t=>{
+ const {api,cloud,user,current,profile,quotes,receipts}=await sandboxFixture(t);
+ const {canExplore}=await import("../lib/travel/access.mjs");
+ assert.equal(await api.checkout(user,"ru"),hosted);
+ assert.equal(quotes.length,1);
+ const {fields}=quotes[0],order=profile().testOrder;
+ assert.equal(order.mode,"test");
+ assert.equal(order.merchantId,"123");
+ assert.equal(order.owner,user.account.id);
+ assert.equal(order.paymentId,"111");
+ assert.equal(fields.pg_testing_mode,"1");
+ assert.equal(fields.pg_result_url,"https://shop.example/api/freedompay/result");
+ assert.equal(fields.pg_language,"ru");
+ assert.equal(fields.pg_amount,"1300.00");
+ assert.equal(fields.pg_order_id,order.id);
+ const locked=async status=>{
+  const owner=await current();
+  assert.equal(owner.account.sale.status,status);
+  assert.ok(!("testOrder" in owner.account));
+  assert.ok(!("paymentId" in owner.account.sale)&&!("merchantId" in owner.account.sale));
+  assert.equal(canExplore(owner.account),false);
+  await assert.rejects(()=>api.claimReceipt(owner));
+  await assert.rejects(()=>cloud.update(owner,{action:"save",route:{ids:["burana"]}}));
+  assert.equal(receipts.length,0);
+ };
+ await locked("pending");
+ for(const change of [{pg_testing_mode:"0"},{pg_payment_id:"222"},{pg_captured:"0"},{pg_amount:"1.00"}]){
+  await assert.rejects(()=>api.acceptResult(signedResult(order,change)));
+ }
+ await assert.rejects(()=>api.acceptResult(signedResult(order).slice(0,-1)));
+ const confirm=async pg_result=>{
+  const xml=await api.acceptResult(signedResult(order,{pg_result,pg_captured:"0"}));
+  assert.match(xml,/<pg_status>ok<\/pg_status>/);
+ };
+ await confirm("2");await locked("pending");
+ await confirm("0");await locked("failed");
+});
+
+test("sandbox captures once across parallel callbacks, consent claims and refund replay",async t=>{
+ const {api,cloud,user,current,profile,path,login,receipts,attempts}=await sandboxFixture(t);
+ const {canExplore}=await import("../lib/travel/access.mjs");
+ assert.equal(await api.checkout(user,"en"),hosted);
+ const order=profile().testOrder;
+ const callback=()=>api.acceptResult(signedResult(order));
+ const replies=await Promise.all([callback(),callback()]);
+ for(const xml of replies)assert.match(xml,/<pg_status>ok<\/pg_status>/);
+ const calls=attempts.length;
+ assert.deepEqual([...new Set(attempts)],["travel-preview-"+order.id]);
+ assert.equal(profile().testOrder.receiptSent,true);
+ assert.ok(!profile().testOrder.metricClaimed);
+ const owner=await current(),at=owner.account.sale.capturedAt;
+ assert.equal(owner.account.sale.status,"captured");
+ assert.ok(Number.isSafeInteger(at));
+ assert.equal(canExplore(owner.account),true);
+ await cloud.update(owner,{action:"save",route:{ids:["burana"]}});
+ const other=await (await login("another@example.com"))();
+ assert.equal(canExplore(other.account),false);
+ await assert.rejects(()=>api.claimReceipt(other));
+ const claims=await Promise.all([api.claimReceipt(owner),api.claimReceipt(owner)]);
+ assert.ok(claims.every(c=>c.ok===true));
+ assert.deepEqual(claims.map(c=>c.replayed).sort(),[false,true]);
+ for(const claim of claims)assert.deepEqual(Object.keys(claim).sort(),["mode","ok","replayed","status"]);
+ await callback();
+ await assert.rejects(()=>api.checkout(owner,"en"));
+ assert.equal((await current()).account.sale.capturedAt,at);
+ assert.equal((await api.claimReceipt(await current())).replayed,true);
+ assert.equal(receipts.length,1);
+ assert.equal(receipts[0].message.to,buyer);
+ assert.match(receipts[0].message.text,/https:\/\/shop\.example\/en\/my-travel#order/);
+ assert.equal(attempts.length,calls);
+ await assert.rejects(()=>cloud.update(owner,{action:"refund"}));
+ // Simulate a trusted back-office refund by changing the private test row.
+ const data=profile();
+ data.testOrder.status="refunded";
+ await blobs.put(path,JSON.stringify(data),{access:"private",ifMatch:db.get(path).etag});
+ await callback();
+ const refunded=await current();
+ assert.equal(refunded.account.sale.status,"refunded");
+ assert.equal(canExplore(refunded.account),false);
+ await assert.rejects(()=>api.claimReceipt(owner));
+ await assert.rejects(()=>cloud.update(owner,{action:"save",route:{ids:["osh"]}}));
+ assert.equal(refunded.account.saved.length,1);
+ assert.equal(receipts.length,1);
+ assert.equal(attempts.length,calls);
+});
+
+test("sandbox retries an interrupted checkout and lost receipt acknowledgment with stable keys",async t=>{
+ const {api,user,profile,quotes,attempts,receipts}=await sandboxFixture(t,{interruptInit:true,interruptMail:true});
+ await assert.rejects(()=>api.checkout(user,"ru"),/Init timed out/);
+ const pending=profile().testOrder;
+ assert.equal(pending.paymentId,undefined);
+ await assert.rejects(()=>api.acceptResult(signedResult(pending)));
+ assert.equal(profile().testOrder.status,"pending");
+ assert.equal(await api.checkout(user,"ru"),hosted);
+ assert.deepEqual(quotes.map(q=>q.fields.pg_idempotency_key),[pending.id,pending.id]);
+ await assert.rejects(()=>api.acceptResult(signedResult(pending)),{status:503});
+ const captured=profile().testOrder;
+ assert.equal(captured.status,"captured");
+ assert.ok(!captured.receiptSent);
+ await api.acceptResult(signedResult(pending));
+ assert.equal(profile().testOrder.capturedAt,captured.capturedAt);
+ assert.equal(profile().testOrder.receiptSent,true);
+ assert.deepEqual(attempts,Array(2).fill("travel-preview-"+pending.id));
+ assert.equal(receipts.length,1);
+ assert.match(receipts[0].message.text,/https:\/\/shop\.example\/ru\/my-travel#order/);
+});
+
+test("switching Preview between demo and checkout keeps their grants separate",async t=>{
+ const {api,cloud,current,profile,receipts}=await sandboxFixture(t);
+ const {canExplore}=await import("../lib/travel/access.mjs");
+ process.env.FREEDOM_TEST_ENABLED="0";
+ await cloud.update(await current(),{action:"pay"});
+ const demo=(await current()).account;
+ assert.equal(canExplore(demo),true);
+ process.env.FREEDOM_TEST_ENABLED="1";
+ const buyer=await current();
+ assert.equal(buyer.account.mode,"test");
+ assert.equal(canExplore(buyer.account),false);
+ await api.checkout(buyer,"en");
+ const order=profile().testOrder;
+ process.env.FREEDOM_TEST_ENABLED="0";
+ await assert.rejects(()=>api.acceptResult(signedResult(order)));
+ const restored=(await current()).account;
+ assert.deepEqual(restored.sale,demo.sale);
+ assert.ok(!("testOrder" in restored));
+ assert.equal(profile().testOrder.status,"pending");
+ assert.equal(receipts.length,0);
 });

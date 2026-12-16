@@ -4,6 +4,9 @@ import { isLocale } from "./lib/i18n";
 export function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
   const withoutLocale = path.replace(/^\/(en|ru)(?=\/|$)/, "");
+  if(/^\/api\/freedompay\/(init|receipt|result)$/.test(path) && request.method==="POST" &&
+     process.env.VERCEL_ENV==="preview" && process.env.FREEDOM_TEST_ENABLED==="1" &&
+     !request.headers.has("next-action")) return NextResponse.next();
   if(path==="/api/travel-preview" && request.method==="POST" && !request.headers.has("next-action") && (process.env.VERCEL_ENV==="preview" || (!process.env.VERCEL && !process.env.VERCEL_ENV && process.env.K360_LOCAL_DEMO==="1"))) return NextResponse.next();
   // Email-first release: prevent legacy API calls AND Next Server Action POST forwarding.
   if (path === "/api/email-leads" || path === "/api/route-pdf") return NextResponse.next();

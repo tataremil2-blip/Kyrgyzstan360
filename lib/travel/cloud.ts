@@ -10,9 +10,32 @@ export const sessionName="k360_preview_session";
 export const lifetime=30*86400;
 export const digest=(s:string)=>createHash("sha256").update(s).digest("hex");
 type Trip={ids:string[],guide?:string,key?:string,name?:string};
-type Profile={id:string, mode:"demo",sale?:{id:string,owner:string,status:string},route:Trip,revision?:number,saved:Trip[],trash?:Trip[],stars:string[]};
+export type TestOrder={
+  mode:"test",id:string,owner:string,merchantId:string,paymentId?:string,
+  product:string,minor:number,currency:string,lang:"en"|"ru",createdAt:number,
+  status:"pending"|"captured"|"failed"|"refunded",capturedAt?:number,
+  receiptSent?:boolean,metricClaimed?:boolean
+};
+export type Profile={id:string, mode:"demo",sale?:{id:string,owner:string,status:string},testOrder?:TestOrder,route:Trip,revision?:number,saved:Trip[],trash?:Trip[],stars:string[]};
+export const sandboxEnabled=()=>process.env.VERCEL_ENV==="preview"&&process.env.FREEDOM_TEST_ENABLED==="1";
+export const testUID=()=>digest("k360-preview:"+(process.env.FREEDOM_TEST_EMAIL??"").trim().toLowerCase());
+export function isTestBuyer(uid:string){
+  return !!(sandboxEnabled()&&uid===testUID()&&/^[^\s@,]+@[^\s@,]+\.[a-z]+$/i.test(process.env.FREEDOM_TEST_EMAIL??"")&&
+    /^[1-9]\d*$/.test(process.env.FREEDOM_TEST_MERCHANT_ID??"")&&process.env.FREEDOM_TEST_SECRET?.trim()&&process.env.VERCEL_BRANCH_URL);
+}
+// A demo grant and a bank test order are independent. Never expose merchant,
+// payment or delivery metadata to the map or overwrite an existing demo sale.
+function sessionProfile(profile:Profile,uid:string,expires:number){
+  const {testOrder,...base}=profile;
+  if(!sandboxEnabled())return {...base,expires};
+  const order=isTestBuyer(uid)&&testOrder?.merchantId===process.env.FREEDOM_TEST_MERCHANT_ID&&
+    testOrder?.owner===base.id&&testOrder.mode==="test"?testOrder:undefined;
+  const sale=order&&{id:order.id,owner:order.owner,status:order.status,mode:order.mode,product:order.product,
+    capturedAt:order.capturedAt,minor:order.minor,currency:order.currency};
+  return {...base,expires,mode:"test" as const,sale};
+}
 const sameTrip=(a:Trip,b:Trip)=>a.guide===b.guide&&a.ids.join()===b.ids.join();
-function library(profile:Profile){
+function library<T extends Pick<Profile,"id"|"saved"|"trash"|"revision">>(profile:T){
   // Existing versions did not have stable IDs. Hydrate without writing on reads.
   const keyed=(r:Trip)=>r.key?r:{...r,key:digest(profile.id+":"+JSON.stringify(r)).slice(0,32)};
   return {...profile,revision:profile.revision??0,saved:profile.saved.map(keyed),trash:(profile.trash??[]).map(keyed)};
@@ -26,7 +49,7 @@ const storage=()=>{
   if(!previewEnabled()||!storeId)throw new Reject(503);
   return {access:"private" as const,storeId};
 };
-async function read<T>(path:string):Promise<Entry<T>|null>{
+export async function read<T>(path:string):Promise<Entry<T>|null>{
   const result=await get(path,{...storage(),useCache:false});
   if(!result)return null;
   if(result.statusCode!==200)throw new Reject(503);
@@ -36,7 +59,7 @@ async function write(path:string,value:unknown,etag?:string,days?:number){
   await put(path,JSON.stringify(value),{...storage(),addRandomSuffix:false,
     contentType:"application/json",allowOverwrite:!!etag,ifMatch:etag,ttlDays:days});
 }
-async function change<T>(path:string,fn:(old?:T)=>T,days?:number){
+export async function change<T>(path:string,fn:(old?:T)=>T,days?:number){
   for(let i=0;i<4;i++){
     const prev=await read<T>(path);
     const value=fn(prev?.value);
@@ -45,7 +68,7 @@ async function change<T>(path:string,fn:(old?:T)=>T,days?:number){
   }
   throw new Reject(409);
 }
-async function limit(id:string,window:number,max:number){
+export async function limit(id:string,window:number,max:number){
   await change<number>("limits/"+digest(id)+"/"+Math.floor(Date.now()/window)+".json",(n=0)=>{
     if(n>=max)throw new Reject(429);
     return n+1;
@@ -53,7 +76,7 @@ async function limit(id:string,window:number,max:number){
 }
 type Login={uid:string,until:number,used:boolean};
 type Session={uid:string,expires:number};
-const profilePath=(uid:string)=>"profiles/"+uid+".json";
+export const profilePath=(uid:string)=>"profiles/"+uid+".json";
 const sessionPath=(key:string)=>"sessions/"+digest(key)+".json";
 const ticketPath=(key:string)=>"links/"+digest(key)+".json";
 
@@ -98,7 +121,7 @@ export async function identify(key?:string){
   if(!s||s.expires<=Date.now()||!valid(s.uid))return null;
   const profile=(await read<Profile>(profilePath(s.uid)))?.value;
   if(!profile)throw new Reject(503);
-  return {uid:s.uid,account:{...library(profile),expires:s.expires}};
+  return {uid:s.uid,account:{...library(sessionProfile(profile,s.uid,s.expires)),expires:s.expires}};
 }
 const point=(id:unknown):id is string=>typeof id==="string"&&Object.hasOwn(catalog.points,id);
 function trip(v:Trip):Trip{
@@ -119,9 +142,10 @@ export async function update(user:Identity,body:{action:string,route?:Trip,id?:s
   const {action}=body;
   return change<Profile>(profilePath(user.uid),old=>{
     if(!old||old.id!==user.account.id)throw new Reject(401);
-    const current={...old,expires:user.account.expires};
+    const current=sessionProfile(old,user.uid,user.account.expires);
     if(current.expires<=Date.now())throw new Reject(401);
     if(["pay","fail"].includes(action)){
+      if(sandboxEnabled())throw new Reject(403);
       return {...old,sale:simulate(current,action).sale};
     }
     if(action==="refund")throw new Reject(400);

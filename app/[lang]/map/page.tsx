@@ -6,6 +6,7 @@ import {guestPoints,guides,mapIntent,selection,selectionTitle} from "@/lib/trave
 import {tourPoints,getTourRoute} from "@/lib/trip-pdf/tour-routes";
 import {guideBookProduct} from "../guide-book/product";
 import GuestMap from "./GuestMap";
+import TravelMetrics from "../TravelMetrics";
 import summaries from "@/lib/travel/place-summaries.json";
 import Workspace from "../my-travel/Workspace";
 import Directory from "../my-travel/Directory";
@@ -20,9 +21,9 @@ export default async function MapPage({params,searchParams}:PageProps<"/[lang]/m
   if(!enabled)redirect("https://kyrgyzcraft-journey.iphone11proemil.chatgpt.site/?lang="+lang);
   const query=await searchParams;
   const destination=selection(query);
-  if(!active||!account)return <GuestMap lang={lang} points={guestPoints} total={Object.keys(tourPoints).length}
+  if(!active||!account)return <>{!account&&<TravelMetrics lang={lang}/>}<GuestMap lang={lang} points={guestPoints} total={Object.keys(tourPoints).length}
     price={lang==="ru"?guideBookProduct.priceRu:guideBookProduct.price}
-    title={selectionTitle(destination,lang)} destination={destination}/>;
+    title={selectionTitle(destination,lang)} destination={destination}/></>;
   const index=typeof query.saved==="string"&&/^\d+$/.test(query.saved)?Number(query.saved):-1;
   const saved=index>=0?account.saved[index]:account.saved.find(r=>r.key===query.saved);
   const author=guides.find(g=>g.id===query.guide);

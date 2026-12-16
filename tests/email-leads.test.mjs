@@ -140,9 +140,21 @@ test("user content is plain text, never additional email headers or HTML",async(
 });
 test("release proxy blocks APIs, all legacy server actions, account and CRM without importing auth",()=>{
  const exports={};const next={NextResponse:class extends Response{static next(){return new Response(null,{status:200});}static redirect(url,status){return new Response(null,{status,headers:{Location:String(url)}});}}};
- vm.runInNewContext(compile(source("proxy.ts")),{exports,require(name){if(name==="next/server")return next;if(name==="./lib/i18n")return {isLocale:s=>["en","ru"].includes(s)};throw Error("Unexpected import");}});
+ const env={VERCEL_ENV:"production",FREEDOM_TEST_ENABLED:"1"};
+ vm.runInNewContext(compile(source("proxy.ts")),{exports,process:{env},require(name){if(name==="next/server")return next;if(name==="./lib/i18n")return {isLocale:s=>["en","ru"].includes(s)};throw Error("Unexpected import");}});
  const request=(path,method="GET")=>({method,nextUrl:{pathname:path,clone:()=>new URL("https://test.vercel.app"+path)},cookies:{get:()=>undefined}});
  for(const path of ["/api/trip-requests","/api/inquiries","/api/internal/trip-request-notifications","/account","/admin","/en/account/login","/ru/admin"]){assert.equal(exports.proxy(request(path)).status,404);}
  for(const path of ["/en","/en/plan-your-trip","/en/about-emil","/en/tours/arbitrary.jpg"]){assert.equal(exports.proxy(request(path,"POST")).status,405);assert.equal(exports.proxy(request(path)).status,200);}
  assert.equal(exports.proxy(request("/api/email-leads","POST")).status,200);
+ for(const path of ["/api/freedompay/init","/api/freedompay/receipt","/api/freedompay/result"]){
+   const post={...request(path,"POST"),headers:new Headers()};
+   env.VERCEL_ENV="production";
+   assert.equal(exports.proxy(post).status,404);
+   env.VERCEL_ENV="preview";
+   assert.equal(exports.proxy(post).status,200);
+   assert.equal(exports.proxy(request(path)).status,404);
+   post.headers.set("next-action","x");
+   assert.equal(exports.proxy(post).status,404);
+ }
+ assert.equal(exports.proxy(request("/api/freedompay/refund","POST")).status,404);
 });
