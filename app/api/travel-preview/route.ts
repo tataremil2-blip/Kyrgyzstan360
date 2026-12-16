@@ -1,36 +1,61 @@
 import {NextRequest,NextResponse} from "next/server";
-import {canExplore, demoCookie, encodeDemo, previewEnabled, readDemo, simulate} from "@/lib/travel/demo.mjs";
+import {previewEnabled,canExplore} from "@/lib/travel/demo.mjs";
+import {sessionName,lifetime,identify,logout,confirmLink,requestLink,update,Reject} from "@/lib/travel/cloud";
 import {renderTrip,resolveTrip} from "@/lib/trip-pdf/render";
 
 export const runtime="nodejs";
 export const maxDuration=30;
 const headers={"Cache-Control":"private, no-store"};
 const deny=(status:number)=>new Response(null,{status,headers});
+const ok=()=>NextResponse.json({ok:true},{headers});
 export async function POST(req:NextRequest){
-  if(!previewEnabled()) return deny(404);
-  if(req.headers.get("origin")!==req.nextUrl.origin || req.headers.has("next-action")) return deny(403);
+  if(!previewEnabled())return deny(404);
+  const origin=req.nextUrl.origin;
+  if(req.headers.get("origin")!==origin || req.headers.has("next-action"))return deny(403);
   const size=Number(req.headers.get("content-length"));
-  if(!size || size>4096) return deny(413);
-  const account=readDemo(req.cookies.get(demoCookie)?.value);
-  if(req.headers.get("content-type")==="application/json"){
-    if(!canExplore(account)) return deny(403);
-    const body=await req.json().catch(()=>null);
-    if(!body || body.action!=="download" || body.tour!==undefined || body.email!==undefined ||
-      (body.stops!==undefined && (!Array.isArray(body.stops)||body.stops.length>24))) return deny(400);
-    const plan=resolveTrip(body);
-    if(!plan) return deny(400);
-    const pdf=await renderTrip(plan);
-    return new Response(new Uint8Array(pdf),{headers:{...headers,"Content-Type":"application/pdf",
-      "Content-Disposition":'attachment; filename="KyrgyzMap-demo.pdf"'}});
+  if(!size||size>10000)return deny(413);
+  const key=req.cookies.get(sessionName)?.value;
+  const json=req.headers.get("content-type")==="application/json";
+  if(!json&&!req.headers.get("content-type")?.startsWith("application/x-www-form-urlencoded"))return deny(415);
+  try{
+    const body=json?await req.json().catch(()=>null):Object.fromEntries(await req.formData());
+    if(!body||typeof body.action!=="string")return deny(400);
+    const {action}=body;
+    const lang=body.lang==="ru"?"ru":"en";
+    const redirect=()=>NextResponse.redirect(new URL("/"+lang+"/my-travel",origin),{status:303,headers});
+    const options={httpOnly:true,secure:process.env.VERCEL_ENV==="preview",path:"/",sameSite:"lax" as const};
+    if(action==="logout"){
+      await logout(key);
+      const res=redirect();res.cookies.set(sessionName,"",{...options,maxAge:0});return res;
+    }
+    if(json&&action==="request"){
+      if(process.env.VERCEL_ENV==="preview"&&![process.env.VERCEL_URL,process.env.VERCEL_BRANCH_URL].includes(req.nextUrl.host))return deny(403);
+      const ip=req.headers.get("x-vercel-forwarded-for")?.split(",")[0]||"local";
+      await requestLink(body.email,ip,origin,lang==="ru");
+      return ok();
+    }
+    if(json&&action==="confirm"){
+      const session=await confirmLink(body.key);
+      const res=ok();res.cookies.set(sessionName,session,{...options,maxAge:lifetime});return res;
+    }
+    const user=await identify(key);
+    if(!user)return deny(401);
+    if(action==="download"){
+      if(!canExplore(user.account))return deny(403);
+      if(!json||body.tour!==undefined||body.email!==undefined||
+        (body.stops!==undefined&&(!Array.isArray(body.stops)||body.stops.length>24)))return deny(400);
+      const plan=resolveTrip(body);
+      if(!plan)return deny(400);
+      const pdf=await renderTrip(plan);
+      return new Response(new Uint8Array(pdf),{headers:{...headers,"Content-Type":"application/pdf",
+        "Content-Disposition":'attachment; filename="KyrgyzMap.pdf"'}});
+    }
+    if(!json&&!["pay","fail","refund"].includes(action))return deny(400);
+    const profile=await update(user,body);
+    return json?NextResponse.json({stars:profile.stars,saved:profile.saved},{headers}):redirect();
+  }catch(e){
+    if(e instanceof Reject)return deny(e.status);
+    console.warn("Travel request failed",e instanceof Error?e.name:"error");
+    return deny(503);
   }
-  if(!req.headers.get("content-type")?.startsWith("application/x-www-form-urlencoded")) return deny(415);
-  const form=await req.formData();
-  const locale=form.get("lang")==="ru"?"ru":"en";
-  let next;
-  try{next=simulate(account,form.get("action"));}catch{return deny(409)}
-  const res=NextResponse.redirect(new URL("/"+locale+"/my-travel",req.url),303);
-  res.headers.set("Cache-Control","private, no-store");
-  res.cookies.set(demoCookie,next?encodeDemo(next):"",{httpOnly:true,secure:process.env.VERCEL_ENV==="preview",
-    path:"/",sameSite:"lax",maxAge:next?Math.max(1,Math.floor((next.expires-Date.now())/1000)):0});
-  return res;
 }

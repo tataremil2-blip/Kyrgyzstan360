@@ -1,8 +1,10 @@
-import { cookies } from 'next/headers';
-import { demoCookie, readDemo, previewEnabled, canExplore } from './demo.mjs';
+import {cookies} from "next/headers";
+import {identify,sessionName} from "./cloud";
+import {previewEnabled,canExplore} from "./demo.mjs";
 
 export async function travelSession(){
-  if(!previewEnabled()) return {enabled:false,account:null,active:false};
-  const account=readDemo((await cookies()).get(demoCookie)?.value);
-  return {enabled:true,account,active:canExplore(account)};
+  const enabled=previewEnabled();
+  const user=enabled?await identify((await cookies()).get(sessionName)?.value):null;
+  const account=user?.account??null;
+  return {enabled,account,active:canExplore(account)};
 }
