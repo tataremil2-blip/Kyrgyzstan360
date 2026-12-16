@@ -39,10 +39,10 @@ export default function PublicFooter({ lang }: { lang: Locale }) {
         </div>
       </div>
       <div className="k360-container" style={{display:"flex",flexWrap:"wrap",alignItems:"center",gap:12,paddingBlock:16}}>
-        <small>{isRussian ? "Оплата картами готовится к запуску" : "Card payments coming soon"}</small>
+        <small>{isRussian ? "Оплата туров через Freedom Pay готовится к запуску" : "Tour payments via Freedom Pay coming soon"}</small>
         <Image src="/payment/visa.svg" alt="Visa" width={50} height={32} unoptimized />
         <Image src="/payment/mastercard.svg" alt="Mastercard" width={50} height={32} unoptimized />
-        <Image src="https://ipc.kg/wp-content/uploads/2023/10/elcard_logo_newrus2-300x269.png" alt="Элкарт" width={36} height={32} referrerPolicy="no-referrer" unoptimized />
+        <Image src="/payment/elcart.png" alt="Элкарт" width={36} height={32} referrerPolicy="no-referrer" unoptimized />
       </div>
     </footer>
   );
