@@ -1,6 +1,7 @@
 import {NextRequest,NextResponse} from "next/server";
 import {previewEnabled,canExplore} from "@/lib/travel/demo.mjs";
 import {sessionName,lifetime,identify,logout,confirmLink,requestLink,update,Reject} from "@/lib/travel/cloud";
+import emil from "@/lib/travel/emil.json";
 import {travelRoads} from "@/lib/travel/roads";
 import {renderTrip,resolveTrip} from "@/lib/trip-pdf/render";
 
@@ -45,7 +46,10 @@ export async function POST(req:NextRequest){
       if(!canExplore(user.account))return deny(403);
       if(!json||body.tour!==undefined||body.email!==undefined||
         (body.stops!==undefined&&(!Array.isArray(body.stops)||body.stops.length>24)))return deny(400);
-      const plan=resolveTrip(body);
+      const author=emil.find(g=>g.id===body.guide);
+      if(author&&body.stops!==undefined)return deny(400);
+      const plan=resolveTrip(author?{lang:body.lang,stops:author.days.flatMap(d=>d.ids).filter((id,i,all)=>id!==all[i-1])}:body);
+      if(plan&&author)plan.guide=author;
       if(!plan)return deny(400);
       const segments=await travelRoads(plan.ids);
       if(action==="roads")return NextResponse.json({segments},{headers});
@@ -53,7 +57,8 @@ export async function POST(req:NextRequest){
       return new Response(new Uint8Array(pdf),{headers:{...headers,"Content-Type":"application/pdf",
         "Content-Disposition":'attachment; filename="KyrgyzMap.pdf"'}});
     }
-    if(!json&&!["pay","fail","refund"].includes(action))return deny(400);
+    if(!json&&!["pay","fail"].includes(action))return deny(400);
+    if(action==="refund")return deny(400);
     const profile=await update(user,body);
     return json?NextResponse.json({stars:profile.stars,saved:profile.saved},{headers}):redirect();
   }catch(e){

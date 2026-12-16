@@ -2,6 +2,7 @@ import { get, put, BlobPreconditionFailedError } from "@vercel/blob";
 import {createHash,randomBytes,randomUUID} from "node:crypto";
 import {Resend} from "resend";
 import {previewEnabled, simulate, canExplore} from "./demo.mjs";
+import emil from "./emil.json";
 import catalog from "@/lib/trip-pdf/catalog.json";
 
 export const sessionName="k360_preview_session";
@@ -95,7 +96,7 @@ export async function identify(key?:string){
 const point=(id:unknown):id is string=>typeof id==="string"&&Object.hasOwn(catalog.points,id);
 function trip(v:Trip):Trip{
   if(v?.guide){
-    const g=catalog.guides.find(g=>g.id===v.guide);
+    const g=[...emil,...catalog.guides].find(g=>g.id===v.guide);
     if(!g)throw new Reject(400);
     return {guide:g.id,ids:g.days.flatMap(d=>d.ids).filter((id,i,a)=>id!==a[i-1])};
   }
@@ -108,10 +109,10 @@ export async function update(user:Identity,body:{action:string,route?:Trip,id?:s
   return change<Profile>(profilePath(user.uid),old=>{
     if(!old||old.id!==user.account.id)throw new Reject(401);
     const current={...old,expires:user.account.expires};
-    if(["pay","fail","refund"].includes(action)){
-      if(action==="refund"&&!canExplore(current))throw new Reject(409);
+    if(["pay","fail"].includes(action)){
       return {...old,sale:simulate(current,action).sale};
     }
+    if(action==="refund")throw new Reject(400);
     if(!canExplore(current))throw new Reject(403);
     if(action==="star"&&point(body.id)&&typeof body.selected==="boolean"){
       const stars=old.stars.filter(id=>id!==body.id);

@@ -22,7 +22,7 @@ const router = fetch => load("lib/travel/roads.ts",fetch,{"../trip-pdf/tour-rout
 test("All guide itineraries and saved reverse legs use local roads",async()=>{
   let requests=0;
   const roads=router(()=>{requests++;throw Error()});
-  for(const guide of catalog.guides){
+  for(const guide of [...catalog.guides,...require("../lib/travel/emil.json")]){
     const ids=guide.days.flatMap(d=>d.ids).filter((s,i,a)=>a[i-1]!==s);
     const result=await roads(ids);
     assert.equal(result.length,ids.length-1);

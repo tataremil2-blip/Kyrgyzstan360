@@ -27,6 +27,7 @@ export default async function GuideBookPage() {
     ["21", t("All four areas with an optional remote detour", "Все четыре направления с выездом в отдалённые места по желанию")],
   ];
   const questions = [
+    [t("How long does access last?", "Как долго действует доступ?"), t("One payment gives you one year of access to the guide and KyrgyzMap, including updates. No automatic renewal. Once activated, purchases cannot be cancelled or refunded in your account. Statutory rights remain unaffected.", "Один платёж открывает гайдбук, KyrgyzMap и обновления на год. Автопродления нет. После активации отменить покупку или оформить возврат в кабинете нельзя. Права, предусмотренные законом, сохраняются.")],
     [t("Can I read it in Russian?", "Есть ли версия на русском?"), t("The 2027 PDF is in English only. Changing the language of this page does not change the book.", "Издание 2027 года доступно только на английском. Язык сайта не меняет язык книги.")],
     [t("Can I use it offline?", "Можно читать без интернета?"), t("Yes. Download the PDF to your phone before you leave. Save maps separately for offline navigation. Links to external sites need a connection.", "Да. Заранее скачайте PDF на телефон. Для навигации сохраните карты отдельно. Чтобы открыть внешние ссылки, понадобится интернет.")],
     [t("Does the price include a tour?", "В стоимость входит тур?"), t("The planned bundle is for independent travel. You arrange transport, stays and permits yourself. Check seasonal access before departure.", "Пакет рассчитан на самостоятельную поездку. Транспорт, ночлег и пропуска нужно организовать самостоятельно. Перед выездом уточните, открыты ли дороги.")],
@@ -51,7 +52,7 @@ export default async function GuideBookPage() {
           <p className="gb-label">{t("Emil Zakirov · 2027 edition", "Эмиль Закиров · Издание 2027")}</p>
           <h1>{t("Kyrgyzstan travel guide", "Путеводитель по Кыргызстану")}</h1>
           <p className="gb-lead">{t("Choose from 70 places and nine itineraries. Plan a weekend in Bishkek or take three weeks to explore Chuy, Naryn and Issyk-Kul.", "70 мест и 9 маршрутов для самостоятельной поездки. Проведите выходные в Бишкеке или выделите три недели на Чуйскую область, Нарын и Иссык-Куль.")}</p>
-          <p className="gb-format">{format}<br /><a href="#updates">{t("All future map updates included", "Все обновления карты без доплаты")} ↓</a></p>
+          <p className="gb-format">{format}<br /><a href="#updates">{t("One year of map updates included", "Обновления карты на год без доплаты")} ↓</a></p>
           <div className="gb-buy">{session.enabled ? <a className="gb-action" href={ru?"/ru/my-travel":"/en/my-travel"}>{session.active?t("My travels","Мои путешествия"):t("My account","Личный кабинет")} →</a> : <a className="gb-action" href="#access">{t("Explore the bundle","Что войдёт в пакет")} ↓</a>}<a href="#why">{t("Read a sample", "Посмотреть пример")} ↓</a></div>
           <small>{session.active?t("Demo access active","Демодоступ открыт"):t("Planned price", "Стоимость пакета")+" · "+price+". "+status}</small>
         </div>
@@ -110,10 +111,10 @@ export default async function GuideBookPage() {
       </section>
       <section id="purchase" className="gb-purchase">
         <div><h2>{t("KyrgyzMap and the 2027 guide", "KyrgyzMap и путеводитель 2027")}</h2>
-          <p>{format} · {t("Nine itineraries", "Девять маршрутов")}</p>
+          <p>{format} · {t("9 book itineraries + 10 routes by Emil online · 1 year · No automatic renewal", "9 маршрутов в книге и 10 от Эмиля в кабинете · 1 год без автопродления")}</p>
           <small>{session.active?t("Demo access active","Демодоступ открыт"):t("Planned price", "Стоимость пакета")+" · "+price+". "+status}</small>
         </div>
-        <div><LocalizedAnchor className="gb-action" href="/#map">{t("Open the map","Открыть карту")} →</LocalizedAnchor><LocalizedAnchor href="/terms#payment">{t("Payment and refunds","Оплата и возврат")}</LocalizedAnchor></div>
+        <div><LocalizedAnchor className="gb-action" href="/#map">{t("Open the map","Открыть карту")} →</LocalizedAnchor><LocalizedAnchor href="/terms#guidebook">{t("Payment and refunds","Оплата и возврат")}</LocalizedAnchor></div>
       </section>
       <section id="questions">
         <h2>{t("Before you buy", "Вопросы перед покупкой")}</h2>

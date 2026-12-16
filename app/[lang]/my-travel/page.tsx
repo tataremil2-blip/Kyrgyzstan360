@@ -1,3 +1,6 @@
+import {accessUntil} from "@/lib/travel/access.mjs";
+import emil from "@/lib/travel/emil.json";
+import Directory from "./Directory";
 import EmailLogin from "./EmailLogin";
 import MapUpdates from "../MapUpdates";
 import {notFound} from "next/navigation";
@@ -20,6 +23,9 @@ export default async function MyTravel({params}:PageProps<"/[lang]/my-travel">){
     <button className={primary?"mt-primary":"mt-secondary"} name="action" value={id}>{label}</button>
   </form>;
   const state=account?.sale?.status;
+  const until=accessUntil(account?.sale);
+  const expires=until?new Intl.DateTimeFormat(ru?"ru-RU":"en-GB",{dateStyle:"long",timeStyle:"short",timeZone:"Asia/Bishkek"}).format(until):"";
+  const terms=<p>{t("One payment gives you one year of access to the guide and KyrgyzMap, including updates. No automatic renewal. Once activated, purchases cannot be cancelled or refunded in your account. Statutory rights remain unaffected.", "Один платёж открывает гайдбук, KyrgyzMap и обновления на год. Автопродления нет. После активации отменить покупку или оформить возврат в кабинете нельзя. Права, предусмотренные законом, сохраняются.")} <a href={"/"+lang+"/terms#guidebook"}>{t("Terms","Условия")}</a></p>;
   return <main className="mt">
     <header><a href={"/"+lang}>Kyrgyzstan<span>360</span></a>
       <a href={"/"+(ru?"en":"ru")+"/my-travel"}>{ru?"EN":"RU"}</a>
@@ -35,23 +41,25 @@ export default async function MyTravel({params}:PageProps<"/[lang]/my-travel">){
       <div>
         <p className="mt-kicker">{account?t("Signed in · Basic access","Вы вошли · Базовый доступ"):t("Guest","Гость")}</p>
         <h2>{account?"KyrgyzMap Full Access":t("Your next trip starts here","С чего начнётся ваша поездка?")}</h2>
-        <p>{account?t("Try a test purchase to unlock the map, nine itineraries, saved places and a downloadable route PDF.","Проверьте покупку в деморежиме. Откроются карта, девять маршрутов, избранное и скачивание маршрута в PDF."):t("No password required. We’ll send you a single-use sign-in link.","Пароль не нужен. Отправим на почту одноразовую ссылку для входа.")}</p>
+        <p>{account?t("Try the map with 10 trips by Emil, 9 guidebook routes, local contacts and PDF export.","В деморежиме доступны карта, 10 маршрутов Эмиля, 9 маршрутов из книги, контакты и выгрузка PDF."):t("No password required. We’ll send you a single-use sign-in link.","Пароль не нужен. Отправим на почту одноразовую ссылку для входа.")}</p>
         {state==="failed"&&<p role="status">{t("Payment failed. Access remains closed.","Платёж не прошёл. Полный доступ закрыт.")}</p>}
-        {state==="refunded"&&<p role="status">{t("Refund simulated. Full access has ended.","Возврат выполнен в деморежиме. Полный доступ закрыт.")}</p>}
-        {account && <a href="#updates">{t("Future map updates included", "Обновления карты входят в стоимость")} ↓</a>}
+        {state==="captured"&&!active&&<p role="status">{t("Your year of access has ended.","Год доступа истёк.")}</p>}
+        {terms}
+        {account && <a href="#updates">{t("Map updates for one year", "Обновления карты в течение года")} ↓</a>}
         <div className="mt-actions">{account?<>{action("pay",t("Simulate purchase","Тестовая покупка")+" · "+price,true)}{action("fail",t("Simulate decline","Проверить отказ"))}</>:<EmailLogin ru={ru}/>}</div>
         <a href={"/"+lang+"#map"}>{t("Explore the public map","Посмотреть открытую карту")} →</a>
       </div>
     </section> : <>
-      <div className="mt-status"><strong>KyrgyzMap Full Access · {t("Active","Доступ открыт")}</strong><a href="#order">{t("View test order","Тестовый заказ")} ↓</a></div>
-      <Workspace lang={lang} initialData={{route:account.route,saved:account.saved,stars:account.stars}}/>
+      <div className="mt-status"><strong>KyrgyzMap Full Access · {t("Access until ","Доступ до ")+expires+t(" (Bishkek)"," (Бишкек)")}</strong><a href="#order">{t("View test order","Тестовый заказ")} ↓</a></div>
+      <Workspace lang={lang} emil={emil} directory={<Directory lang={lang}/>}  initialData={{route:account.route,saved:account.saved,stars:account.stars}}/>
       <section className="mt-order" id="order">
         <Image src="/guide-2027.webp" width={105} height={105} alt="Kyrgyzstan 2027"/>
         <div><h2>{t("My purchase","Моя покупка")}</h2>
           <p>KyrgyzMap · {price} · {t("Test order","Тестовый заказ")} {account.sale?.id.slice(0,8)}</p>
+          {terms}
           <p>{t("Guidebook delivery and email are off in this demo.","Выдача самой книги и отправка писем в деморежиме отключены.")}</p>
           <a href={"/"+lang+"/guide-book"}>{t("See the guidebook","Посмотреть гайдбук")} →</a></div>
-        {action("refund",t("Simulate refund","Проверить возврат"))}
+
       </section>
     </>}
     <MapUpdates ru={ru} />

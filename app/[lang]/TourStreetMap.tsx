@@ -7,7 +7,7 @@ import 'leaflet/dist/leaflet.css';
 
 const latLng=([lon,lat]:RoadPoint):LatLngTuple=>[lat,lon];
 
-export default function TourStreetMap({ids,fitIds,lang,fallback,roads}:{roads?:TourRoadSegment[];ids:string[];fitIds:string[];lang:Locale;fallback:ReactNode}){
+export default function TourStreetMap({ids,fitIds,lang,fallback,roads,explore}:{explore?:{selected:string;pick:(id:string)=>void};roads?:TourRoadSegment[];ids:string[];fitIds:string[];lang:Locale;fallback:ReactNode}){
   const host=useRef<HTMLDivElement>(null);
   const mapRef=useRef<LeafletMap|null>(null);
   const layersRef=useRef<FeatureGroup|null>(null);
@@ -54,6 +54,28 @@ export default function TourStreetMap({ids,fitIds,lang,fallback,roads}:{roads?:T
     const L=leafletRef.current,map=mapRef.current,layers=layersRef.current;
     if(!ready||!L||!map||!layers)return;
     layers.clearLayers();
+    if(explore){
+      const bounds=L.latLngBounds([]);
+      for(const id of ids){
+        const pos=latLng(pointCoordinates(id));
+        bounds.extend(pos);
+        const active=explore.selected===id;
+        const name=tourPoints[id][lang];
+        const pin=L.marker(pos,{
+          title:name,alt:name,zIndexOffset:active?1000:0,
+          icon:L.divIcon({className:"mt-dot"+(active?" mt-dot-active":""),iconSize:[24,24],iconAnchor:[12,12]}),
+        }).addTo(layers);
+        const label=document.createElement('span');
+        label.textContent=name;
+        pin.bindTooltip(label,{direction:"top",offset:[0,-9],permanent:active});
+        pin.on("click",()=>explore.pick(id));
+      }
+      map.invalidateSize({pan:false});
+      if(explore.selected && ids.includes(explore.selected)){
+        map.setView(latLng(pointCoordinates(explore.selected)),Math.max(map.getZoom(),11),{animate:false});
+      }else if(bounds.isValid())map.fitBounds(bounds,{padding:[26,26],maxZoom:11,animate:false});
+      return;
+    }
     const segments=roads??tourRoadSegments(ids);
     for(const segment of segments){
       if(segment.road){
@@ -77,9 +99,9 @@ export default function TourStreetMap({ids,fitIds,lang,fallback,roads}:{roads?:T
     }
     map.invalidateSize({pan:false});
     if(bounds.length)map.fitBounds(L.latLngBounds(bounds),{padding:[28,28],maxZoom:12,animate:false});
-  },[ready,ids,fitIds,lang,roads]);
+  },[ready,ids,fitIds,lang,roads,explore]);
   return <div className="tour-map-frame">
-    <div className={'tour-map-leaflet'+(ready?' is-ready':'')} ref={host} aria-label={ru?'Интерактивная карта маршрута по дорогам':'Interactive map of the road route'} />
+    <div className={'tour-map-leaflet'+(ready?' is-ready':'')} ref={host} aria-label={explore?(ru?'Карта всех мест':'Map of places'):ru?'Интерактивная карта маршрута по дорогам':'Interactive map of the road route'} />
     {!ready&&fallback}
     {ready&&tileError&&<p className="tour-map-tile-status" role="status">{ru?'Часть подложки не загрузилась. Маршрут остаётся на карте.':'Some map tiles did not load. The route is still visible.'}</p>}
   </div>;

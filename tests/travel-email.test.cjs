@@ -18,12 +18,12 @@ const blobs={
 process.env.VERCEL_ENV="preview";
 process.env.TRAVEL_STORE_ID="fixture";process.env.TRAVEL_RESEND_KEY="fixture";process.env.RESEND_FROM_EMAIL="fixture";
 const load=async()=>{
- const fake={"./demo.mjs":await import("../lib/travel/demo.mjs"),resend:{Resend},"@vercel/blob":blobs,"@/lib/trip-pdf/catalog.json":require("../lib/trip-pdf/catalog.json")};
+ const fake={"./emil.json":require("../lib/travel/emil.json"),"./demo.mjs":await import("../lib/travel/demo.mjs"),resend:{Resend},"@vercel/blob":blobs,"@/lib/trip-pdf/catalog.json":require("../lib/trip-pdf/catalog.json")};
  const source=fs.readFileSync("lib/travel/cloud.ts","utf8");
  const code=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,esModuleInterop:true,target:ts.ScriptTarget.ES2022}}).outputText;
  const out={};new Function("exports","require",code)(out,name=>fake[name]||require(name));return out;
 };
-test("email proof, two devices, isolated accounts, concurrent writes, logout and refund",async()=>{
+test("email proof, two devices, isolated accounts, concurrent writes, logout and blocked self-refund",async()=>{
  const {requestLink,confirmLink,identify,logout,update}=await load();
  const send=email=>requestLink(email,"local","https://test.example",true);
  await send("alex@example.com");
@@ -48,10 +48,10 @@ test("email proof, two devices, isolated accounts, concurrent writes, logout and
  const c=await confirmLink(mail[2]);
  assert.deepEqual((await identify(c)).account.saved,[]);
  assert.equal((await identify(c)).account.sale,undefined);
- await update(other,{action:"refund"});
- await assert.rejects(()=>update(first,{action:"save",route}),{status:403});
+ await assert.rejects(()=>update(other,{action:"refund"}),{status:400});
+ await update(first,{action:"save",route});
  await logout(a);assert.equal(await identify(a),null);
- assert.equal((await identify(b)).account.sale.status,"refunded");
+ assert.equal((await identify(b)).account.sale.status,"captured");
  await update(other,{action:"pay"});
  assert.deepEqual((await identify(b)).account.saved,[route]);
  await assert.rejects(()=>update(other,{action:"draft",route:{ids:["fake"]}}),{status:400});

@@ -78,9 +78,9 @@ test("only verified owner can access a captured guide order and refund survives 
   const user={id:row.owner,email_confirmed_at:"2026-12-16"};
   let count=0;
   const store={lookup:async()=>({...row}),latestCapture:async()=>({...row}),
-    captureIfPending:async(id,paymentId,owner)=>{
+    captureIfPending:async(id,paymentId,owner,capturedAt)=>{
       assert.deepEqual([id,paymentId,owner],[order.id,order.paymentId,user.id]);
-      if(row.status==="pending"){row.status="captured";count++;}
+      if(row.status==="pending"){row.status="captured";row.capturedAt=capturedAt;count++;}
     }};
   const adapter=paymentStore(store);
   const access=()=>loadMapAccess(user,store,"test");

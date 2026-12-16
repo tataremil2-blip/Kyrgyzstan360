@@ -6,12 +6,12 @@ export default function MapUpdates({ ru }: { ru: boolean }) {
       <div>
         <p className={styles.label}>KyrgyzMap Full Access</p>
         <h2 id="updates-heading">
-          {ru ? "Одна покупка, все обновления карты" : "One purchase, every map update"}
+          {ru ? "Год доступа к карте и обновлениям" : "One year of maps and updates"}
         </h2>
         <p>
           {ru
-            ? "После покупки вы получите все будущие обновления KyrgyzMap без доплаты. Новые маршруты, дороги и места появятся на вашей карте сразу после публикации."
-            : "Your purchase includes every future KyrgyzMap update at no extra cost. New itineraries, roads and places will appear on your map as soon as we publish them."}
+            ? "Платите один раз. В течение года с момента оплаты все обновления KyrgyzMap включены. Автопродления нет. Новые маршруты, дороги и места появятся на вашей карте сразу после публикации."
+            : "Pay once for one year of KyrgyzMap access and updates. There is no automatic renewal. New itineraries, roads and places will appear on your map as soon as we publish them."}
         </p>
       </div>
       <div>

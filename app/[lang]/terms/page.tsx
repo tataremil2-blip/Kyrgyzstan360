@@ -1,3 +1,4 @@
+import { lang } from "next/root-params";
 import { getTranslator } from "@/lib/server-translations";
 import LegalLayout from "../legal/LegalLayout";
 
@@ -28,13 +29,14 @@ const sections = [
 
 export default async function TermsPage() {
   const translate = await getTranslator();
+  const guideTerms=(await lang())==="ru"?"Один платёж открывает гайдбук, KyrgyzMap и обновления на год. Автопродления нет. После активации отменить покупку или оформить возврат в кабинете нельзя. Права, предусмотренные законом, сохраняются. Срок считается с момента подтверждения оплаты. По вопросам доступа и платежей напишите на tataremil2@gmail.com, указав номер заказа.":"One payment gives you one year of access to the guide and KyrgyzMap, including updates. No automatic renewal. Once activated, purchases cannot be cancelled or refunded in your account. Statutory rights remain unaffected. The year starts when payment is confirmed. For help with access or payments, email tataremil2@gmail.com with your order reference.";
   return <LegalLayout eyebrow={translate("KYRGYZSTAN360 · LEGAL")} title={translate("Public offer")} accent={translate("Travel services")} intro={translate("Clear booking, payment and cancellation information for travelling with Kyrgyzstan360.")}>
     <section id="payment" className="policy-summary" aria-labelledby="booking-summary-title">
       <div><p>{translate("BOOKING YOUR TRIP")}</p><h2 id="booking-summary-title">{translate("Simple payment")}<br /><em>{translate("options.")}</em></h2></div>
       <div className="policy-summary-items"><article><strong>20%</strong><span>{translate("Deposit at booking")}</span><small>{translate("80% payable upon arrival in Kyrgyzstan before the tour begins.")}</small></article><b>{translate("OR")}</b><article><strong>100%</strong><span>{translate("Pay the full tour price at booking")}</span><small>{translate("Choose full payment when booking your tour.")}</small></article></div>
     </section>
     <section className="legal-content legal-document">
-      {translate(sections.map(([title, body], index) => <article id={title === "Cancellations and refunds" ? "refunds" : undefined} style={{scrollMarginTop: "6rem"}} key={title}><span>{translate(String(index + 1).padStart(2, "0"))}</span><div><h2>{translate(title)}</h2><p>{translate(body)}</p></div></article>))}
+      {translate(sections.map(([title, body], index) => <article id={title==="Guidebook"?"guidebook":title === "Cancellations and refunds" ? "refunds" : undefined} style={{scrollMarginTop: "6rem"}} key={title}><span>{translate(String(index + 1).padStart(2, "0"))}</span><div><h2>{translate(title)}</h2><p>{translate(body)}</p>{title==="Guidebook"&&<p>{guideTerms}</p>}</div></article>))}
     </section>
 
   </LegalLayout>;
