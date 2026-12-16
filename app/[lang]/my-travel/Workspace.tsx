@@ -148,7 +148,6 @@ export default function Workspace({lang,initialData,emil,directory,initialView,i
         <button onClick={()=>open("tours")}><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m16 8-2.4 5.6L8 16l2.4-5.6z"/></svg>{labels.tours}</button>
         <button aria-haspopup="dialog" aria-label={t("Guidebook routes","Маршруты из гайдбука")} onClick={()=>{open(null);readBook(true)}}><svg viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg>{labels.book}</button>
         <button className="km-main" onClick={()=>{setTour("");open("trip")}}><svg viewBox="0 0 24 24"><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="6" r="2.5"/><path d="M16.5 6H7a3 3 0 0 0 0 6h10a3 3 0 0 1 0 6H8"/></svg>{labels.trip} <b>{route.ids.length}</b></button>
-        <button className="km-access" onClick={()=>open("places")}><svg viewBox="0 0 24 24"><path d="M12 22S4 14 4 9a8 8 0 0 1 16 0c0 5-8 13-8 13Z"/><circle cx="12" cy="9" r="3"/></svg><span>{t("Unique places","Уникальные места")}<small>{labels.places} · {Object.keys(tourPoints).length}</small></span></button>
       </nav>}
     </div>
 

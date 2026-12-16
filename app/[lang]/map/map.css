@@ -74,10 +74,6 @@ body:has(.km) :is(.language-switcher,.mobile-site-header,.back-button,body>foote
 .km-locate span{color:var(--secondary);font-weight:400}
 .km-locate i{width:8px;height:8px;border-radius:50%;background:#158163;box-shadow:0 0 0 3px #e2f3ea;margin-right:3px}
 .km .km-dock{max-width:calc(100% - 16px);background:#fffffff7;bottom:calc(24px + env(safe-area-inset-bottom))}
-.km .km-dock .km-access{color:white;background:#a95323;gap:8px;padding-inline:13px}
-.km .km-dock .km-access:hover{background:#93451c}
-.km-access span{display:grid;text-align:left;line-height:1.18;gap:3px}
-.km-access small{color:#fff4e4;font-size:12px;font-weight:720}
 .km .km-soft,.km .km-clear{display:flex;align-items:center;justify-content:center;min-height:44px;background:var(--mist);border:none;color:var(--pine);border-radius:13px;font-size:14px;font-weight:620;padding:10px 12px}
 .km .km-primary{min-height:44px;padding:12px 16px;border-radius:13px}
 .km .km-pdf{display:block;width:100%;margin-top:12px;min-height:46px;line-height:1.35;font-size:15px;font-weight:650}
@@ -187,12 +183,8 @@ body:has(.km) :is(.language-switcher,.mobile-site-header,.back-button,body>foote
   .km-menu-open .km-floating{top:auto;bottom:0;max-height:67dvh}
   .km .km-head{padding:12px 14px}
   .km .km-head h2{font-size:18px}
-  .km .km-dock{display:grid;grid-template-columns:1fr .87fr 1fr 1.2fr;width:min(510px,calc(100% - 18px));gap:3px;padding:5px}
+  .km .km-dock{display:grid;grid-template-columns:1fr .87fr 1.2fr;width:min(420px,calc(100% - 18px));gap:3px;padding:5px}
   .km .km-dock button{flex-direction:column;white-space:normal;font-size:clamp(10px,2.8vw,12px);line-height:1.15;min-width:0;min-height:68px;gap:4px;padding:6px 3px;position:relative}
-  .km .km-dock .km-access{padding:5px 3px;gap:3px}
-  .km-access span{text-align:center;gap:2px}
-  .km-access small{font-size:10px}
-  .km .km-access svg{width:19px;height:19px}
   .km-dock b{position:absolute;top:3px;left:calc(50% + 12px);min-width:18px;height:18px;font-size:11px;padding:0 3px}
   .km .leaflet-control-attribution{font-size:8px}
   .km .km-brand,.km .km-menu{height:46px}
