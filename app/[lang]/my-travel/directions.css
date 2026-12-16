@@ -2,7 +2,7 @@
 .km .km-directions nav { display: grid; gap: 6px; }
 .km .km-directions a,
 .km .km-directions summary {
-  min-height: 44px; padding: 11px 12px; color: var(--pine);
+  min-height: 44px; padding: 11px 12px; color: var(--pine); text-transform: none; letter-spacing: normal;
   line-height: 1.4; font-size: 14px; font-weight: 650; border-radius: 13px;
 }
 .km .km-directions a { display: flex; gap: 8px; justify-content: space-between; align-items: center; }

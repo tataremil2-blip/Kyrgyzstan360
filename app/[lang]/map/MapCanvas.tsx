@@ -133,9 +133,10 @@ export default function MapCanvas({points,matches,suggestions,choosing,collectio
       updateCity();
       ordinary.clearLayers();
       const zoom=map.getZoom();
-      for(const badge of arrangeStops(numbered,id=>map.project(point(id)))){
+      const visits=matches?numbered.filter(stop=>matches.includes(stop.id)):numbered;
+      const badges=arrangeStops(visits,id=>map.project(point(id)));
+      for(const badge of badges){
         const {id,label,width,dx,dy,numbers}=badge;
-        if(matches&&!matches.includes(id))continue;
         const active=id===selected;
         const text=points[id][lang]+" · "+numbers.join(", ");
         const icon=L.divIcon({
@@ -150,12 +151,21 @@ export default function MapCanvas({points,matches,suggestions,choosing,collectio
         marker.getElement()?.setAttribute("aria-label",text);
       }
       const groups=groupPins([...candidates.keys()],id=>map.project(point(id)),map.getSize().x,zoom,Object.keys(points).length);
+      // Leave the numbered stops tappable. Nearby unrelated markers return
+      // when zooming in or searching for the next place.
+      const reserved=choosing||matches||selected||zoom>=16?[]:badges.map(b=>{
+        const p=map.project(point(b.id));
+        return {x:p.x+b.dx,y:p.y+b.dy,width:b.width};
+      });
       for(const group of groups){
+        const area=L.latLngBounds(group.map(point));
+        const pos=map.project(area.getCenter());
+        const radius=group.length>1?21:13;
+        if(reserved.some(b=>Math.abs(b.x-pos.x)<b.width/2+radius&&Math.abs(b.y-pos.y)<17+radius))continue;
         if(group.length===1){
           candidates.get(group[0])?.addTo(ordinary);
           continue;
         }
-        const area=L.latLngBounds(group.map(point));
         const label=lang==="ru"?"Приблизить группу мест ("+group.length+")":"Zoom in on "+group.length+" places";
         const marker=L.marker(area.getCenter(),{
           title:label,keyboard:true,
@@ -189,14 +199,14 @@ export default function MapCanvas({points,matches,suggestions,choosing,collectio
     autoZoom.current=undefined;
     if(matches?.length){
       const h=map.getSize().y;
-      map.fitBounds(matches.map(point),{paddingTopLeft:[32,Math.min(108,h*.35)],
-        paddingBottomRight:[66,Math.min(45,h*.2)],maxZoom:matches.every(inCity)?17:11,animate:false});
+      map.fitBounds(matches.map(point),{paddingTopLeft:[32,h<=270?Math.min(76,h*.43):112],
+        paddingBottomRight:[76,Math.min(45,h*.2)],maxZoom:matches.every(inCity)?17:11,animate:false});
       autoZoom.current=map.getZoom();
       return;
     }
     if(collection){
       const h=map.getSize().y;
-      map.fitBounds(city[collection].map(point),{paddingTopLeft:[40,Math.min(108,h*.35)],
+      map.fitBounds(city[collection].map(point),{paddingTopLeft:[40,h<=270?Math.min(76,h*.43):118],
         paddingBottomRight:[80,Math.min(68,h*.2)],animate:false,maxZoom:16});
       autoZoom.current=map.getZoom();
       return;
@@ -219,11 +229,9 @@ export default function MapCanvas({points,matches,suggestions,choosing,collectio
     for(const id of suggestions)trip.extend(point(id));
     for(const segment of segments)if(segment.road)for(const [x,y] of segment.road)trip.extend([y,x]);
     const {x:width,y:height}=map.getSize();
-    const compact=width<520;
-    const tour=map.getContainer().closest(".km-tours-open");
-    const right=compact&&tour?68:34;
-    const top=height<290?50:tour?110:77;
-    map.fitBounds(trip,{paddingTopLeft:[34,Math.min(top,height*.35)],paddingBottomRight:[right,Math.min(48,height*.2)],animate:false,maxZoom:12});
+    const right=width<520?80:46;
+    const top=height<=270?Math.min(78,height*.43):map.getContainer().closest(".km-trip-open")?85:122;
+    map.fitBounds(trip,{paddingTopLeft:[36,top],paddingBottomRight:[right,Math.min(48,height*.22)],animate:false,maxZoom:12});
     autoZoom.current=map.getZoom();
   },[instance,ids,segments,selected,overview,tripLayout,collection,suggestions,choosing,point,matches]);
   return <>

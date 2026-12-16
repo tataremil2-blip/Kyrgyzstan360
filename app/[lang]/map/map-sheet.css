@@ -48,7 +48,7 @@
     border-radius: 22px 22px 0 0; overflow: hidden;
   }
   .km.km-open aside[data-sheet=max], .km.km-guest aside[data-sheet=max] {
-    height: min(83%, calc(100% - 150px)); max-height: 100%;
+    height: clamp(56%, calc(100% - 180px), 83%); max-height: 100%;
   }
   .km.km-open aside[data-sheet=min], .km.km-guest aside[data-sheet=min] {
     height: calc(48px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom);
@@ -79,6 +79,19 @@
   .km.km-guest .guest-access { padding-block: 4px; }
   .km.km-guest .guest-access a { margin: 0; }
   .km .km-body .km-head { padding-inline: 10px; }
+}
+/* With a short strip of map, keep all controls in the first row above the route. */
+@container (max-height: 270px) {
+  .km:is(.km-open,.km-guest) .km-canvas .leaflet-top.leaflet-right { top: 0; right: 0; }
+  .km:is(.km-open,.km-guest) .km-brand { top: max(6px, env(safe-area-inset-top)); left: 8px; }
+  .km:is(.km-open,.km-guest) .km-brand:has(+ .km-locate) { padding: 0; width: 50px; justify-content: center; }
+  .km:is(.km-open,.km-guest) .km-brand:has(+ .km-locate) > :not(.km-lang),
+  .km:is(.km-open,.km-guest) .km-locate > span { display: none; }
+  .km:is(.km-open,.km-guest) .km-locate {
+    left: 64px; top: max(6px, env(safe-area-inset-top)); min-height: 46px;
+    max-width: calc(100% - 125px); max-height: 46px; overflow: hidden;
+    line-height: 1.15; padding: 4px 8px;
+  }
 }
 body[data-km-keyboard]:has(.km) {
   position: fixed; inset: var(--km-visible-top) 0 auto; height: var(--km-visible-height); min-height: 0;

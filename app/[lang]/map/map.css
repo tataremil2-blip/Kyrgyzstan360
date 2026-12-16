@@ -71,7 +71,7 @@ body:has(.km) :is(.language-switcher,.mobile-site-header,.back-button,body>foote
 .km .tour-road-legend{display:flex;flex-wrap:wrap;gap:6px 12px;padding:8px 0;font-size:13px}
 .km .tour-road-key i{display:inline-block;vertical-align:middle;width:25px;border-top:4px solid #117567;margin-right:5px}
 
-.km-stage{container-type:inline-size}
+.km-stage{container-type:size}
 .km .km-brand .km-lang{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:48px;min-height:44px;padding:0 5px;color:#164f47;font:650 12px/1 var(--k360-font);border-radius:14px;letter-spacing:.02em}
 .km-lang svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.6;margin:0}
 .km .km-lang:hover,.km .km-menu:hover,.km .km-soft:hover{background:#daf0e5}
