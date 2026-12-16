@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  outputFileTracingIncludes: { '/api/route-pdf': ['./lib/trip-pdf/k360-inter.ttf'] },
+  outputFileTracingIncludes: { '/*': ['./.travel-preview.key'], '/api/travel-preview': ['./lib/trip-pdf/k360-inter.ttf', './.travel-preview.key'], '/api/route-pdf': ['./lib/trip-pdf/k360-inter.ttf'] },
   async redirects() {
     return [
       { source: "/:lang(en|ru)/plan-my-trip", destination: "/:lang/plan-your-trip", permanent: true },

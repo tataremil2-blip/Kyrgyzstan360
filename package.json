@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "prebuild": "node scripts/check-preview-key.mjs",
+    "prebuild": "node scripts/check-preview-key.mjs && node scripts/travel-preview.mjs",
     "dev": "next dev",
     "build": "next build --webpack",
     "start": "next start",

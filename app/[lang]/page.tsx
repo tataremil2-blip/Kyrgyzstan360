@@ -1,3 +1,4 @@
+import {travelSession} from "@/lib/travel/session";
 import { metadataFor } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { isLocale } from "@/lib/i18n";
@@ -47,12 +48,14 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const text = copy[lang];
+  const session = await travelSession();
   const guideLabel = lang === "ru" ? "Гайдбук" : "Guidebook";
-  const mapUrl = process.env.NODE_ENV === "development" ? `http://127.0.0.1:3884/?lang=${lang}` : `https://kyrgyzcraft-journey.iphone11proemil.chatgpt.site/?lang=${lang}`;
+  const mapUrl = session.active ? "/"+lang+"/my-travel" : process.env.NODE_ENV === "development" ? `http://127.0.0.1:3884/?lang=${lang}` : `https://kyrgyzcraft-journey.iphone11proemil.chatgpt.site/?lang=${lang}`;
   return <main className="k360-home">
     <header className="k360-header" id="top"><LocalizedAnchor className="k360-brand" href="/"><svg viewBox="0 0 40 32" aria-hidden="true"><circle cx="30" cy="8" r="6" fill="#df914f"/><path fill="#31776b" d="M0 28 15 3l14 25z"/><path fill="#9ccab2" d="m15 28 12-17 13 17Z"/><path fill="white" d="m9 13 6-10 6 11-6-4z"/></svg>Kyrgyzstan<span>360</span></LocalizedAnchor><nav className="k360-desktop-nav" aria-label="Primary navigation"><a href="#styles">{text.nav.experiences}</a><a href="#trips">{text.nav.ideas}</a><a href="#map">{lang === "ru" ? "Карта" : "Map"}</a><LocalizedAnchor href="/guide-book">{guideLabel}</LocalizedAnchor><a href="#how-it-works">{text.nav.stories}</a><a href="#why-travel-with-us">{text.nav.team}</a><LanguageSwitcher inline /><LocalizedAnchor className="k360-header-cta" href="/plan-your-trip">{text.plan}</LocalizedAnchor></nav><div className="k360-mobile-actions"><LanguageSwitcher inline /><MobileNav className="k360-mobile-menu"><nav aria-label="Mobile navigation"><a href="#styles">{text.nav.experiences}</a><a href="#trips">{text.nav.ideas}</a><a href="#map">{lang === "ru" ? "Карта" : "Map"}</a><LocalizedAnchor href="/guide-book">{guideLabel}</LocalizedAnchor><a href="#how-it-works">{text.nav.stories}</a><a href="#why-travel-with-us">{text.nav.team}</a><LocalizedAnchor className="k360-mobile-menu-cta" href="/plan-your-trip">{text.plan}</LocalizedAnchor></nav></MobileNav></div></header>
     <section className="k360-container k360-atlas" id="map" aria-labelledby="atlas-title">
       <div className="atlas-copy">
+        {session.enabled && <a className="travel-entry" style={{fontWeight:700,color:"var(--k360-pine)"}} href={"/"+lang+"/my-travel"}>{lang==="ru" ? (session.active ? "Мои путешествия · Полный доступ" : "Личный кабинет") : (session.active ? "My travels · Full access" : "Traveler account")} →</a>}
         <h2 id="atlas-title">{lang === "ru" ? "Собери свой маршрут по Кыргызстану" : "Map your own trip through Kyrgyzstan"}</h2>
         <a className="k360-primary-button" href={mapUrl}>{lang === "ru" ? "Открыть карту" : "Explore the map"}<span aria-hidden="true">→</span></a>
       </div>
@@ -74,10 +77,10 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           <p>{lang === "ru"
             ? "9 маршрутов от местного гида Эмиля. Где ночевать, как добраться и когда ехать."
             : "9 itineraries by Emil, a local guide. Where to stay, how to get there and when to go."}</p>
-          <small>{lang === "ru" ? "PDF на английском · 72 страницы · Продажи на паузе" : "English PDF · 72 pages · Sales paused"}</small>
+          <small>{session.active ? "KyrgyzMap · Full Access" : lang === "ru" ? "PDF на английском · 72 страницы · Продажи на паузе" : "English PDF · 72 pages · Sales paused"}</small>
         </div>
         <span className="home-guide-action">
-          {lang === "ru" ? "Смотреть гайдбук" : "View guidebook"} · {lang === "ru" ? guideBookProduct.priceRu : guideBookProduct.price}
+          {lang === "ru" ? "Смотреть гайдбук" : "View guidebook"}{!session.active && " · "+(lang === "ru" ? guideBookProduct.priceRu : guideBookProduct.price)}
           <span aria-hidden="true">→</span>
         </span>
       </LocalizedAnchor>

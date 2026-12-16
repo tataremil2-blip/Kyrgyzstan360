@@ -71,3 +71,30 @@ test("guide checkout accepts only the listed KGS price, including on callback", 
     assert.equal(store.jobs.size,0);
   }
 });
+
+test("only verified owner can access a captured guide order and refund survives callback retry",async()=>{
+  const {paymentStore,loadMapAccess}=await import("../lib/travel/access.mjs");
+  const row={...order,status:"pending",owner:"traveler"};
+  const user={id:row.owner,email_confirmed_at:"2026-12-16"};
+  let count=0;
+  const store={lookup:async()=>({...row}),latestCapture:async()=>({...row}),
+    captureIfPending:async(id,paymentId,owner)=>{
+      assert.deepEqual([id,paymentId,owner],[order.id,order.paymentId,user.id]);
+      if(row.status==="pending"){row.status="captured";count++;}
+    }};
+  const adapter=paymentStore(store);
+  const access=()=>loadMapAccess(user,store,"test");
+  assert.equal(await access(),false);
+  await api.result(signed({...event,pg_result:"0"}),adapter);
+  assert.equal(await access(),false);
+  await Promise.all([api.result(signed(event),adapter),api.result(signed(event),adapter)]);
+  assert.equal(count,1);
+  assert.equal(await access(),true);
+  assert.equal(await loadMapAccess(user,store,"live"),false);
+  assert.equal(await loadMapAccess({id:user.id},store,"test"),false);
+  assert.equal(await loadMapAccess({...user,id:"other"},store,"test"),false);
+  row.status="refunded";
+  await api.result(signed(event),adapter);
+  assert.equal(await access(),false);
+  assert.equal(count,1);
+});

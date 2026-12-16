@@ -1,3 +1,4 @@
+import {travelSession} from "@/lib/travel/session";
 import { lang } from "next/root-params";
 import Image from "next/image";
 import LanguageSwitcher from "@/app/LanguageSwitcher";
@@ -8,6 +9,7 @@ import "./guide-book.css";
 export default async function GuideBookPage() {
   const ru = (await lang()) === "ru";
   const t = (en: string, ruText: string) => ru ? ruText : en;
+  const session = await travelSession();
   const format = t("72 pages · PDF in English", "72 страницы · PDF на английском");
   const price = ru ? product.priceRu : product.price;
   const status = t("Sales are paused while we connect Freedom Pay. Full map access and personal PDF delivery are still in development.",
@@ -49,8 +51,8 @@ export default async function GuideBookPage() {
           <h1>{t("Kyrgyzstan travel guide", "Путеводитель по Кыргызстану")}</h1>
           <p className="gb-lead">{t("Choose from 70 places and nine itineraries. Plan a weekend in Bishkek or take three weeks to explore Chuy, Naryn and Issyk-Kul.", "70 мест и 9 маршрутов для самостоятельной поездки. Проведите выходные в Бишкеке или выделите три недели на Чуйскую область, Нарын и Иссык-Куль.")}</p>
           <p className="gb-format">{format}</p>
-          <div className="gb-buy"><a className="gb-action" href="#access">{t("Explore the bundle","Что войдёт в пакет")} ↓</a><a href="#why">{t("Read a sample", "Посмотреть пример")} ↓</a></div>
-          <small>{t("Planned price", "Стоимость пакета")} · {price}. {status}</small>
+          <div className="gb-buy">{session.enabled ? <a className="gb-action" href={ru?"/ru/my-travel":"/en/my-travel"}>{session.active?t("My travels","Мои путешествия"):t("Try the demo account","Открыть демокабинет")} →</a> : <a className="gb-action" href="#access">{t("Explore the bundle","Что войдёт в пакет")} ↓</a>}<a href="#why">{t("Read a sample", "Посмотреть пример")} ↓</a></div>
+          <small>{session.active?t("Demo access active","Демодоступ открыт"):t("Planned price", "Стоимость пакета")+" · "+price+". "+status}</small>
         </div>
         <Image src="/guide-2027.webp" alt={product.name} width={1024} height={1024} priority sizes="(max-width: 760px) 70vw, 480px"/>
       </section>
@@ -107,7 +109,7 @@ export default async function GuideBookPage() {
       <section id="purchase" className="gb-purchase">
         <div><h2>{t("KyrgyzMap and the 2027 guide", "KyrgyzMap и путеводитель 2027")}</h2>
           <p>{format} · {t("Nine itineraries", "Девять маршрутов")}</p>
-          <small>{t("Planned price", "Стоимость пакета")} · {price}. {status}</small>
+          <small>{session.active?t("Demo access active","Демодоступ открыт"):t("Planned price", "Стоимость пакета")+" · "+price+". "+status}</small>
         </div>
         <div><LocalizedAnchor className="gb-action" href="/#map">{t("Open the map","Открыть карту")} →</LocalizedAnchor><LocalizedAnchor href="/terms#payment">{t("Payment and refunds","Оплата и возврат")}</LocalizedAnchor></div>
       </section>
