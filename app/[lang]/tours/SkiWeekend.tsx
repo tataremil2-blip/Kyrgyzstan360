@@ -1,3 +1,4 @@
+import SiteMark from "@/app/[lang]/SiteMark";
 import TourRouteMap from "../TourRouteMap";
 import {getTourRoute} from "@/lib/trip-pdf/tour-routes";
 import Image from "next/image";
@@ -21,7 +22,7 @@ export default function SkiWeekend({ lang, slug }: { lang: Locale; slug: Weekend
   });
   const cta = ru ? "Узнать свободные даты" : "Check availability";
   return <main className="winter-page ski-weekend">
-    <header className="k360-header winter-site-header"><Link className="k360-brand" href="/">KYRGYZSTAN360</Link><nav className="k360-desktop-nav" aria-label={ru ? "Навигация" : "Primary navigation"}><HomeNavLinks /><LanguageSwitcher inline /><Link className="k360-header-cta" href={plan()}>{cta}</Link></nav><div className="k360-mobile-actions"><LanguageSwitcher inline /><MobileNav className="k360-mobile-menu"><nav aria-label={ru ? "Мобильная навигация" : "Mobile navigation"}><HomeNavLinks /><Link className="k360-mobile-menu-cta" href={plan()}>{cta}</Link></nav></MobileNav></div></header>
+    <header className="k360-header winter-site-header"><Link className="k360-brand" href="/"><SiteMark/></Link><nav className="k360-desktop-nav" aria-label={ru ? "Навигация" : "Primary navigation"}><HomeNavLinks /><LanguageSwitcher inline /><Link className="k360-header-cta" href={plan()}>{cta}</Link></nav><div className="k360-mobile-actions"><LanguageSwitcher inline /><MobileNav className="k360-mobile-menu"><nav aria-label={ru ? "Мобильная навигация" : "Mobile navigation"}><HomeNavLinks /><Link className="k360-mobile-menu-cta" href={plan()}>{cta}</Link></nav></MobileNav></div></header>
     <div className="winter-shell">
       <nav className="winter-breadcrumbs" aria-label={ru ? "Путь" : "Breadcrumbs"}><Link href="/">{ru ? "Главная" : "Home"}</Link><span>/</span><Link href="/trips">{ru ? "Туры" : "Trips"}</Link><span>/</span><span>{t.city}</span></nav>
       <header className="ski-weekend-heading winter-heading"><h1>{t.title}</h1><p>{t.subtitle}</p><dl><div><dt>{ru ? "Продолжительность" : "Duration"}</dt><dd>{t.duration}</dd></div><div><dt>{ru ? "Группа" : "Group"}</dt><dd>{t.group}</dd></div><div><dt>{ru ? "Стоимость" : "Price"}</dt><dd>{t.price} · {t.priceLabel}</dd></div></dl><div className="ski-weekend-actions"><Link className="k360-primary-button" href={plan()}>{cta}</Link><Link className="k360-secondary-button" href={plan(true)}>{ru ? "Индивидуальный тур" : "Private trip"}</Link><a className="k360-secondary-button" href="#tour-map">{ru ? "Маршрут тура" : "Tour route"}</a></div><p className="ski-weekend-note">{t.priceNote}</p></header>

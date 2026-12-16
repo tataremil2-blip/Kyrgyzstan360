@@ -1,3 +1,4 @@
+import SiteMark from "@/app/[lang]/SiteMark";
 import TourRouteMap from "../TourRouteMap";
 import {getTourRoute} from "@/lib/trip-pdf/tour-routes";
 import Image from "next/image";
@@ -18,7 +19,7 @@ export default function KelSuuWinter({ lang }: { lang: Locale }) {
   const cta = ru ? "Запросить экспедицию" : "Request expedition";
   const plan = { pathname: "/plan-your-trip", query: { source: kelSuuWinterSlug, duration: "3", trip: t.context } };
   return <main className="winter-page ski-weekend kel-suu-winter">
-    <header className="k360-header winter-site-header"><Link className="k360-brand" href="/">KYRGYZSTAN360</Link><nav className="k360-desktop-nav" aria-label={ru ? "Навигация" : "Primary navigation"}><HomeNavLinks /><LanguageSwitcher inline /><Link className="k360-header-cta" href={plan}>{cta}</Link></nav><div className="k360-mobile-actions"><LanguageSwitcher inline /><MobileNav className="k360-mobile-menu"><nav aria-label={ru ? "Мобильная навигация" : "Mobile navigation"}><HomeNavLinks /><Link className="k360-mobile-menu-cta" href={plan}>{cta}</Link></nav></MobileNav></div></header>
+    <header className="k360-header winter-site-header"><Link className="k360-brand" href="/"><SiteMark/></Link><nav className="k360-desktop-nav" aria-label={ru ? "Навигация" : "Primary navigation"}><HomeNavLinks /><LanguageSwitcher inline /><Link className="k360-header-cta" href={plan}>{cta}</Link></nav><div className="k360-mobile-actions"><LanguageSwitcher inline /><MobileNav className="k360-mobile-menu"><nav aria-label={ru ? "Мобильная навигация" : "Mobile navigation"}><HomeNavLinks /><Link className="k360-mobile-menu-cta" href={plan}>{cta}</Link></nav></MobileNav></div></header>
     <div className="winter-shell">
       <nav className="winter-breadcrumbs" aria-label={ru ? "Путь" : "Breadcrumbs"}><Link href="/">{ru ? "Главная" : "Home"}</Link><span>/</span><Link href="/trips">{ru ? "Туры" : "Trips"}</Link><span>/</span><span>{ru ? "Кель-Суу" : "Kel-Suu"}</span></nav>
       <header className="winter-heading ski-weekend-heading"><h1>{t.title}</h1><p>{t.subtitle}</p>

@@ -1,3 +1,4 @@
+import SiteMark from "@/app/[lang]/SiteMark";
 import TourRouteMap from "../../TourRouteMap";
 import {getTourRoute} from "@/lib/trip-pdf/tour-routes";
 import type {Locale} from "@/lib/i18n";
@@ -48,10 +49,10 @@ const recommendedRoute = [
 ];
 
 const groupTourRoute = [
-  { day: "PREP", route: "Arrival in Bishkek", text: "Meet your hosts at the airport, settle into a comfortable Bishkek hotel and ease into the adventure.", image: "https://kabar.kg/media/images/IMG_5713.2e16d0ba.fill-1200x630.png", imageAlt: "Bishkek with mountains in the distance" },
+  { day: "PREP", route: "Arrival in Bishkek", text: "Meet your hosts at the airport, settle into a comfortable Bishkek hotel and ease into the adventure.", image: "/journeys/birthday-45/arrival-transport.jpeg", imageAlt: "Transport welcoming the group in Kyrgyzstan" },
   { day: "01", route: "Bishkek → Kochkor → Song-Kul", text: "Cross beautiful mountain passes, stop for picnic lunches with big views and sleep in yurts on the shore of the high-altitude lake.", image: "https://trevelor.com/wp-content/uploads/2024/07/Son-Kol-lake-yurt-camps.jpg", imageAlt: "Yurts on the shore of Song-Kul" },
   { day: "02", route: "Song-Kul → Tash-Rabat", text: "Travel through dramatic gorges to Tash-Rabat, the Silk Road caravanserai and one of Kyrgyzstan’s most important landmarks. Overnight in comfortable rooms.", image: "https://cdn-1.aki.kg/127/.storage/ennews/images/Culture/002ed5d80f3f9decb4ab8334446a91b2.jpg", imageAlt: "Tash-Rabat caravanserai" },
-  { day: "03", route: "Tash-Rabat → Kel-Suu", text: "Enter the border zone and follow the Chinese frontier to Kel-Suu, one of the country’s most beautiful and remote lakes.", image: "https://images.locationscout.net/2023/11/kel-suu-lake-kyrgyz-republic-9ahr.webp?h=1400&q=80", imageAlt: "Turquoise waters of Kel-Suu Lake" },
+  { day: "03", route: "Tash-Rabat → Kel-Suu", text: "Enter the border zone and follow the Chinese frontier to Kel-Suu, one of the country’s most beautiful and remote lakes.", image: "/journeys/25-days/central-asia-turquoise-lake-boat.jpg", imageAlt: "Turquoise waters of Kel-Suu Lake" },
   { day: "04", route: "Kel-Suu → Naryn", text: "Reach the lake by special transport across fast rivers and wetlands, take a boat ride when conditions allow, then continue to Naryn for a comfortable hotel stay.", image: "https://static.tildacdn.one/tild6434-3662-4566-b762-386263636537/1200px-Kel-Suu_lake_.jpg", imageAlt: "Kel-Suu Lake in a mountain gorge" },
   { day: "05", route: "Naryn → Kadji-Sai", text: "Cross a 4,000-metre pass, with views of snowy summits and glaciers, before reaching the southern shore of Issyk-Kul.", image: "https://static.tildacdn.com/tild3939-3931-4866-b438-633435333933/2023-09-06_014611.jpg", imageAlt: "Mountain road in Kyrgyzstan" },
   { day: "06", route: "Kadji-Sai → Karakol", text: "Watch an eagle-hunting show, explore Skazka Nature Park and Barskoon Waterfall — where Yuri Gagarin once recovered — then settle into Karakol.", image: "https://triptokyrgyzstan.com/sites/default/files/media/image/19020235_waterfall0377_0.jpg", imageAlt: "Barskoon waterfall" },
@@ -72,7 +73,7 @@ const groupDepartures = [
 const groupRoutePhotos = [
   { title: "Song-Kul", subtitle: "Yurts by the high lake", image: "https://trevelor.com/wp-content/uploads/2024/07/Son-Kol-lake-yurt-camps.jpg", source: "https://trevelor.com/tours/3-days-horse-back-riding-to-song-kul-lake/" },
   { title: "Tash-Rabat", subtitle: "Silk Road caravanserai", image: "https://cdn-1.aki.kg/127/.storage/ennews/images/Culture/002ed5d80f3f9decb4ab8334446a91b2.jpg", source: "https://akipress.com/news%3A617987%3A8_wild_and_beautiful_places_in_Kyrgyzstan__National_Geographic/" },
-  { title: "Kel-Suu", subtitle: "A lake beyond the frontier", image: "https://images.locationscout.net/2023/11/kel-suu-lake-kyrgyz-republic-9ahr.webp?h=1400&q=80", source: "https://www.locationscout.net/kyrgyz-republic/47612-kel-suu-lake" },
+  { title: "Kel-Suu", subtitle: "A lake beyond the frontier", image: "/journeys/25-days/central-asia-turquoise-lake-boat.jpg", source: "/journeys/25-days-central-asia" },
   { title: "Barskoon", subtitle: "Waterfall in the Tien Shan", image: "https://triptokyrgyzstan.com/sites/default/files/media/image/19020235_waterfall0377_0.jpg", source: "https://triptokyrgyzstan.com/en/destinations/places/tears-bars-waterfall" },
 ];
 
@@ -126,7 +127,7 @@ export function generateStaticParams() {
 async function GroupTourPage({ tour, lang }: { tour: typeof tours.group; lang:Locale }) {
   const translate = await getTranslator();
   return <main className="tour-detail group-tour-page">
-    <header className="tour-detail-header group-tour-header"><Link className="brand" href="/">KYRGYZSTAN<span>360</span></Link><Link className="tour-detail-back" href="/#explore">{translate("← ALL TOURS")}</Link></header>
+    <header className="tour-detail-header group-tour-header"><Link className="brand" href="/"><SiteMark/></Link><Link className="tour-detail-back" href="/#explore">{translate("← ALL TOURS")}</Link></header>
     <section className="tour-detail-hero group-tour-hero" id="overview"><img src={tour.image} alt={translate("A convoy of jeeps in the mountains of Kyrgyzstan")} /><div className="tour-detail-shade" /><div className="group-hero-content"><div className="group-hero-copy"><div className="group-hero-meta"><span>{translate("8 DAYS")}</span><span>{translate("MAY—OCT")}</span></div><p>{translate(tour.label)}</p><h1 dangerouslySetInnerHTML={{ __html: translate(tour.title) }} /><span>{translate(tour.copy)}</span></div><div className="group-hero-form"><p>{translate("PLAN A GROUP JOURNEY")}</p><strong>{translate("Get dates and a tailored quote.")}</strong><InquiryForm compact tour="Group tour" /></div></div></section>
     <nav className="group-page-nav" aria-label={translate("Group tour sections")}><LocalizedAnchor href="#overview">{translate("Overview")}</LocalizedAnchor><LocalizedAnchor href="#experience">{translate("Highlights")}</LocalizedAnchor><LocalizedAnchor href="#program">{translate("Program")}</LocalizedAnchor><LocalizedAnchor href="#vehicles">{translate("Vehicles")}</LocalizedAnchor><LocalizedAnchor href="#included">{translate("Included")}</LocalizedAnchor><LocalizedAnchor href="#booking">{translate("Book")}</LocalizedAnchor><LocalizedAnchor href="#extreme">{translate("Extreme")}</LocalizedAnchor></nav>
     <section className="group-facts"><span><b>8</b>{translate(" DAYS")}</span><span><b>{translate("MAY—OCT")}</b>{translate(" BOOKING SEASON")}</span><span><b>{translate("LOST")}</b>{translate(" LOCATIONS")}</span><span><b>4×4</b>{translate(" JEEP EXPEDITION")}</span></section>
@@ -154,7 +155,7 @@ export default async function TourDetailPage({ params }: PageProps<"/[lang]/tour
   if (slug === "group") return <GroupTourPage tour={tours.group} lang={lang} />;
 
   return <main className="tour-detail">
-    <header className="tour-detail-header"><Link className="brand" href="/">KYRGYZSTAN<span>360</span></Link></header>
+    <header className="tour-detail-header"><Link className="brand" href="/"><SiteMark/></Link></header>
     <section className="tour-detail-hero" id="overview"><img src={tour.image} alt={translate(slug === "individual" ? "Jeep on a mountain road in Kyrgyzstan" : slug === "group" ? "A convoy of jeeps in the mountains of Kyrgyzstan" : "Mountain landscape in Kyrgyzstan")} /><div className="tour-detail-shade" /><div className="tour-detail-copy"><p>{translate(tour.label)}</p><h1 dangerouslySetInnerHTML={{ __html: translate(tour.title) }} /><span>{translate(tour.copy)}</span>{translate(slug === "individual" ? <IndividualTourInquiry /> : <Link className="tour-detail-cta" href="/#contact">{translate("PLAN THIS TOUR ")}<b>↗</b></Link>)}</div></section>
     <SectionPageNav label={translate("Tour sections")} items={slug === "individual" ? [{ href: "#overview", label: "Overview" }, { href: "#route", label: "Route" }, { href: "#details", label: "Details" }] : [{ href: "#overview", label: "Overview" }, { href: "#details", label: "Details" }]} />
     {slug === "individual" && <TourRouteMap route={getTourRoute("individual")!} lang={lang} />}

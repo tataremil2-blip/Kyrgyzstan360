@@ -1,5 +1,6 @@
 "use client";
 
+import SiteMark from "@/app/[lang]/SiteMark";
 import Link from "@/app/LocalizedLink";
 import LanguageSwitcher from "@/app/LanguageSwitcher";
 import { stripLocale } from "@/lib/i18n";
@@ -15,7 +16,8 @@ export default function MobileHeader() {
   if (pathname === "/") return null;
   return (
     <header className="mobile-site-header">
-      <Link className="mobile-site-brand" href="/" aria-label={t("Kyrgyzstan360 home")}>KYRGYZSTAN360</Link>
+      <Link className="mobile-site-brand" href="/" aria-label={t("Kyrgyzstan360 home")}><SiteMark/></Link>
+      <LanguageSwitcher inline />
       <MobileNav className="mobile-menu">
         <div className="mobile-menu-panel">
           <nav aria-label={t("Mobile navigation")}>

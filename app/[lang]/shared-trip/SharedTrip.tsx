@@ -1,4 +1,5 @@
 "use client";
+import SiteMark from "@/app/[lang]/SiteMark";
 import {useSyncExternalStore} from "react";
 import Image from "next/image";
 import {sharedPath,sharedStops} from "./links.mjs";
@@ -16,7 +17,7 @@ export default function SharedTrip({lang,labels}:{lang:"ru"|"en";labels:Record<s
   const ids=sharedStops(hash??"",labels);
   return <main className="mt shared-trip">
     <header>
-      <a href={"/"+lang}>Kyrgyzstan<span>360</span></a>
+      <a href={"/"+lang}><SiteMark/></a>
       <a href={sharedPath(other,ids)} lang={other} hrefLang={other} aria-label={ru?"English":"Русский"}>{other.toUpperCase()}</a>
     </header>
     <div className="mt-title">

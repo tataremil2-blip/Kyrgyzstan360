@@ -1,3 +1,4 @@
+import SiteMark from "@/app/[lang]/SiteMark";
 import type {Metadata} from "next";
 import Image from "next/image";
 import {notFound} from "next/navigation";
@@ -59,7 +60,7 @@ export default async function PaymentReturn({params}:{params:Promise<{lang:strin
   const path="/payment/"+result;
   return <main className="mt">
     <header>
-      <a href={"/"+lang}>Kyrgyzstan<span>360</span></a>
+      <a href={"/"+lang}><SiteMark/></a>
       <a href={(ru?"/en":"/ru")+path}>{ru?"EN":"RU"}</a>
     </header>
     <div className="mt-title">

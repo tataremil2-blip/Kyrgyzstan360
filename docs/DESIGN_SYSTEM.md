@@ -2,21 +2,22 @@
 
 ## Purpose
 
-The public website should feel like a clear, local-led travel journal: warm, practical, photographic, and easy to act on. The visual system is mobile-first and deliberately avoids card-heavy marketplace patterns.
+The public website uses the photographs and voice of a local guide. Start with the mobile layout. Shared tokens live in `app/[lang]/design-system.css`, the heading scale in `typography.css` and the common frame in `page-layout.css`. Use `SiteMark` for the logo.
 
 ## Foundations
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `--k360-paper` | `#f1ede4` | Default page background |
-| `--k360-surface` | `#f7f5f1` | Quiet surfaces and form panels |
-| `--k360-forest` | `#0f2e26` | Primary type, icons and dark CTA backgrounds |
+| `--k360-paper` | `#fafbf8` | Default page background |
+| `--k360-surface` | `#ffffff` | Panels and type over dark photos |
+| `--k360-forest` | `#193832` | Primary type and dark sections |
+| `--k360-pine` | `#14594e` | Links and selected controls |
+| `--k360-muted` | `#496660` | Secondary type |
+| `--k360-mist` | `#e5eee9` | Quiet panels |
 | `--k360-orange` | `#b65c20` | Primary action |
 | `--k360-orange-hover` | `#984916` | Hover state for primary action |
-| `--k360-line` | `rgba(15,46,38,.2)` | Dividers and quiet borders |
-| `--k360-font` | Manrope-compatible system sans stack | All interface and editorial text |
-
-The global stack begins with Manrope when available and falls back to modern system sans-serif fonts. It is intentionally used for both headings and body copy so a page never mixes unrelated typefaces.
+| `--k360-line` | `#d8e5de` | Dividers and quiet borders |
+| `--k360-font` | K360 Inter, Segoe UI, Arial, sans-serif | Local variable font for both languages |
 
 ## Layout and spacing
 
@@ -24,11 +25,11 @@ The global stack begins with Manrope when available and falls back to modern sys
 - Page gutters: `24px` desktop, `17px` mobile.
 - Spacing scale: 8, 12, 16, 24, 32, 48 and 64px.
 - Sections use a thin forest divider instead of large empty bands.
-- Cards use a 5–6px radius at most; photographs remain the focus.
+- Use the shared 20px radius on photo cards and panels and 14px on primary actions.
 
 ## Typography
 
-- Main headings: forest, 700–750 weight, tight tracking (`-.035em` to `-.04em`).
+- Main headings scale from 30px to 48px at weight 750 with 1.12 line height. Section headings scale from 24px to 34px. The map sheet, PDF panel and form legends have their own compact scale.
 - Navigation, labels and text links: 700 weight, compact but readable.
 - Body text: 16–20px depending on context, at least 1.4 line-height.
 - Do not force uppercase for editorial titles. Use it only where content is genuinely a short utility label.
@@ -36,7 +37,7 @@ The global stack begins with Manrope when available and falls back to modern sys
 ## Components
 
 - **Primary action:** orange, white text, 52px minimum height, visible keyboard focus.
-- **Text link:** orange, restrained arrow motion on hover.
+- **Text links** use pine on paper and a light surface colour over dark photography.
 - **Activity card:** quiet paper surface, line border, icon plus short label; two columns on mobile.
 - **Photo card:** image first, small title and text link beneath; two columns on mobile where legible.
 - **Form:** light bordered surface, clear fields and one primary action. Validation, Turnstile, rate limiting, Resend and analytics stay in the shared Email-first implementation.
@@ -55,3 +56,7 @@ The global stack begins with Manrope when available and falls back to modern sys
 - Image alternatives describe the place or activity, not marketing claims.
 - Use responsive image sizing and `object-fit: cover`; avoid background-image-only content that cannot be described.
 - Do not couple visual components to lead submission, authentication or CRM behavior.
+
+## Regression check
+
+Start an isolated local Next server on port 3176 with `K360_LOCAL_DEMO=1` and no real service credentials. With Playwright on the Node search path, run `node scripts/audit-design.mjs`. Use `K360_QA_WIDTHS=320,390,1360` for the full pass. The script checks both languages, follows the planner redirect and records measurements under `coverage`. External images and tiles are blocked in this test. Verify them separately in the authenticated preview.

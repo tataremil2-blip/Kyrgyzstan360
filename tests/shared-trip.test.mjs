@@ -56,6 +56,7 @@ test("Shared trips are Preview only and the browser receives place names without
 test("Read-only view shows only the selected stops, keeps the language link, and rejects invalid fragments",()=>{
   let hash="#stops=bishkek,burana,bishkek";
   const Shared=component("shared-trip/SharedTrip",{
+    "@/app/[lang]/SiteMark":component("SiteMark"),
     "./links.mjs":{sharedPath,sharedStops},
     "next/image":()=>null,
     react:{useSyncExternalStore:()=>hash}

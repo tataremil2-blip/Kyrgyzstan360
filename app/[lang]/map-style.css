@@ -41,7 +41,6 @@ body .k360-home .atlas-label { display: flex; align-items: center; gap: 8px; col
 .atlas-label::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #df914f; }
 body .k360-home .atlas-copy h2 { letter-spacing: -.05em; font-weight: 750; }
 body .k360-home .atlas-copy p { color: var(--k360-muted); }
-body .k360-home .atlas-copy .k360-primary-button { border-radius: 15px; min-height: 50px; }
 body .k360-home .atlas-picture { background: var(--k360-mist); }
 body .k360-home .k360-intro { padding-block: 46px 30px; border: none; }
 body .k360-home .k360-intro h1 { max-width: none; font-size: clamp(30px,3vw,42px); letter-spacing: -.05em; }
@@ -90,7 +89,7 @@ body :is(.tour-detail-hero,.experience-hero,.guide-hero,.rent-hero,.journeys-int
 }
 @media(max-width:359px) {
   body .k360-header .k360-brand { font-size: 16px; }
-  body .k360-header { gap: 4px; padding-inline: 10px; }
+  body .k360-header { gap: 4px; padding-inline: var(--k360-gutter); }
   body .k360-header .language-switcher-inline a { padding-inline: 5px; }
 }
 body .mobile-site-header {

@@ -1,3 +1,4 @@
+import SiteMark from "@/app/[lang]/SiteMark";
 import {accessUntil} from "@/lib/travel/access.mjs";
 import catalog from "@/lib/trip-pdf/catalog.json";
 import emil from "@/lib/travel/emil.json";
@@ -39,7 +40,7 @@ export default async function MyTravel({params,searchParams}:PageProps<"/[lang]/
   const expires=until?new Intl.DateTimeFormat(ru?"ru-RU":"en-GB",{dateStyle:"long",timeStyle:"short",timeZone:"Asia/Bishkek"}).format(until):"";
   const terms=<p>{t("One payment gives you one year of access to the guide and KyrgyzMap, including updates. No automatic renewal. Once activated, purchases cannot be cancelled or refunded in your account. Statutory rights remain unaffected.", "Один платёж открывает гайдбук, KyrgyzMap и обновления на год. Автопродления нет. После активации отменить покупку или оформить возврат в кабинете нельзя. Права, предусмотренные законом, сохраняются.")} <a href={"/"+lang+"/terms#guidebook"}>{t("Terms","Условия")}</a></p>;
   return <main className="mt">
-    <header><a href={"/"+lang}>Kyrgyzstan<span>360</span></a>
+    <header><a href={"/"+lang}><SiteMark/></a>
       <a href={accountPath(ru?"en":"ru",next)}>{ru?"EN":"RU"}</a>
       {account&&<SignOut lang={lang}/>}
     </header>

@@ -1,3 +1,4 @@
+import SiteMark from "@/app/[lang]/SiteMark";
 import { metadataFor } from "@/lib/seo";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -37,7 +38,7 @@ export default async function PlanYourTrip({ params, searchParams }: PageProps<"
   const initialTravelers = typeof query.travelers === "string" && /^(1|2|3)$/.test(query.travelers) ? query.travelers : "";
   const initialTravelDates = typeof query.dates === "string" ? query.dates.slice(0, 180) : "";
   return <main className="trip-request">
-    <header className="trip-request-hero"><a href={`/${lang}`} className="trip-request-brand">KYRGYZSTAN360</a><h1 id="trip-form-heading">{text.title}</h1><p>{text.description}</p></header>
+    <header className="trip-request-hero"><a href={`/${lang}`} className="trip-request-brand"><SiteMark/></a><h1 id="trip-form-heading">{text.title}</h1><p>{text.description}</p></header>
     <TripRequestForm locale={lang} context={context} initialDuration={initialDuration} initialTravelers={initialTravelers} initialTravelDates={initialTravelDates} source={source} />
     <section className="trip-supporting-links" aria-label={lang === "ru" ? "Полезные ссылки" : "Helpful links"}>
       <article><h2>{text.storiesTitle}</h2><p>{text.storiesText}</p><a href={`/${lang}/journeys`}>{text.storiesLink} <span>→</span></a></article>

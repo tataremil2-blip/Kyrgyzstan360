@@ -12,7 +12,7 @@
 .atlas-label { font-size: 12px; letter-spacing: .1em; font-weight: 750; text-transform: uppercase; color: #f5bd8d; }
 .k360-home .atlas-copy h2 { margin: 0 0 24px; color: inherit; font-size: clamp(30px, 3vw, 42px); line-height: 1.08; letter-spacing: -.035em; text-wrap: balance; }
 .k360-home .atlas-copy p { color: #e0e6dc; margin: 0 0 24px; font-size: 16px; line-height: 1.55; }
-.k360-home .atlas-copy .k360-primary-button { gap: 18px; min-width: 0; border-radius: var(--k360-radius); }
+.k360-home .atlas-copy .k360-primary-button { gap: 18px; min-width: 0; }
 .atlas-picture { min-height: 0; align-self: center; width: 100%; aspect-ratio: 1290/710; position: relative; background: #e5eee9; }
 .atlas-picture > a:first-child { display: grid; position: absolute; inset: 0; place-items: center; }
 .atlas-picture img { width: 100%; height: auto; transition: transform .25s ease; }
@@ -59,10 +59,10 @@
   gap: 12px;
   align-items: center;
   justify-content: center;
-  min-height: 48px;
+  min-height: 52px;
   padding: 12px 16px;
-  border-radius: 15px;
-  background: var(--k360-pine);
+  border-radius: 14px;
+  background: var(--k360-orange);
   color: var(--k360-surface);
   font-weight: 650;
   font-size: 15px;
@@ -70,7 +70,7 @@
 }
 .home-guide-action span { font-size: 20px; line-height: 1; }
 .home-guide-link:focus-visible { outline: 2px solid var(--k360-forest); outline-offset: 3px; }
-.home-guide-link:is(:hover,:focus-visible) .home-guide-action { background: #0d463d; }
+.home-guide-link:is(:hover,:focus-visible) .home-guide-action { background: var(--k360-orange-hover); }
 @media (min-width: 1025px) and (max-width: 1210px) {
   .k360-home .k360-desktop-nav { gap: 12px; }
   .k360-home .k360-header { gap: 12px; }

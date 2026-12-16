@@ -1,3 +1,4 @@
+import SiteMark from "@/app/[lang]/SiteMark";
 import MapUpdates from "../MapUpdates";
 import {travelSession} from "@/lib/travel/session";
 import { lang } from "next/root-params";
@@ -36,8 +37,7 @@ export default async function GuideBookPage() {
   return <main className="guide-page">
     <header className="gb-header k360-header">
       <LocalizedAnchor className="k360-brand" href="/">
-        <svg viewBox="0 0 40 32" aria-hidden="true"><circle cx="30" cy="8" r="6" fill="#df914f"/><path fill="#31776b" d="M0 28 15 3l14 25z"/><path fill="#9ccab2" d="m15 28 12-17 13 17Z"/><path fill="white" d="m9 13 6-10 6 11-6-4z"/></svg>
-        Kyrgyzstan<span>360</span>
+        <SiteMark/>
       </LocalizedAnchor>
       <nav aria-label={t("Guidebook", "Путеводитель")}>
         <a href="#access">{t("Full access", "Полный доступ")}</a>

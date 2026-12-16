@@ -1,3 +1,4 @@
+import SiteMark from "@/app/[lang]/SiteMark";
 import { metadataFor } from "@/lib/seo";
 import { getTranslator } from "@/lib/server-translations";
 import Image from "next/image";
@@ -50,7 +51,7 @@ export default async function JourneyDetail({ params }: { params: Promise<{ lang
     </section>);
     return <main className="journey-detail journey-detail--article">
       <header className="k360-header journey-article-site-header">
-        <Link className="k360-brand" href="/">KYRGYZSTAN360</Link>
+        <Link className="k360-brand" href="/"><SiteMark/></Link>
         <nav className="k360-desktop-nav" aria-label="Primary navigation"><HomeNavLinks /><LanguageSwitcher inline /><Link className="k360-header-cta" href="/plan-your-trip">{labels.plan}</Link></nav>
         <div className="k360-mobile-actions"><LanguageSwitcher inline /><MobileNav className="k360-mobile-menu"><nav aria-label="Mobile navigation"><HomeNavLinks /><Link className="k360-mobile-menu-cta" href="/plan-your-trip">{labels.plan}</Link></nav></MobileNav></div>
       </header>
