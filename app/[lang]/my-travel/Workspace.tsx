@@ -159,7 +159,7 @@ export default function Workspace({lang,initialData,emil,directory,initialView,i
       choose={id=>{setTour(id);selectDay(-1);drawTrip(!!id);notify("")}} close={overview} custom={()=>open("trip")}
       pdf={pdf()} status={<>{roads}{message&&<p role="alert">{message}</p>}</>}/>}
     {panel==="menu"&&<div className="km-shade" onClick={()=>open(null)}/>}
-    {panel&&panel!=="tours"&&<aside className={"km-sheet"+(floating?" km-floating":"")} key={panel+selected} aria-label={labels[panel]}>
+    {panel&&panel!=="tours"&&<aside className={"km-sheet"+(floating?" km-floating":"")} key={panel+selected+(panel==="trip"&&!ids.length?"-start":"")} aria-label={labels[panel]}>
       {panel==="trip"?<div className="km-trip-head">
         <a href={"/"+lang}>{brand}KyrgyzCraft</a>
         <button className="km-soft" onClick={()=>open(null)}>{t("← Map","← На карту")}</button>
@@ -181,15 +181,27 @@ export default function Workspace({lang,initialData,emil,directory,initialView,i
         {panel==="places"&&placeList}
         {panel==="contacts"&&<div className="mt">{directory}</div>}
         {panel==="trip"&&<>
-          <button className="km-primary km-next" disabled={ids.length>=24} onClick={()=>open("places")}>
-            {ids.length>=24?t("24 stops added","Добавлено 24 остановки"):t("Where next?","Куда дальше?")}
-          </button>
-          <h2>{labels.trip}</h2>
-          {guide&&<h3>{guide[lang]}</h3>}
-          <p><b>{ids.length}</b> {stops} {t("in your trip","в маршруте")}</p>
-          {distance&&<strong className="km-distance">{complete?t("Trip distance","Длина маршрута"):t("Calculated sections","Рассчитанные участки")} · {distance}</strong>}
-          {minutes>0&&<div className="km-time">≈ {minutes>=60?Math.floor(minutes/60)+t(" hr "," ч "):""}{minutes%60?minutes%60+t(" min"," мин"):""} {t("without stops","без остановок")}</div>}
-          {!!ids.length?<><div className="km-save-info">{sync||t("You can save this trip in your account.","Маршрут можно сохранить в личном кабинете.")}</div>
+          {!ids.length?<div className="km-start">
+            <h2>{labels.trip}</h2>
+            <p>{t("Choose where you’d like to start your trip.","Выберите место, откуда хотите начать маршрут.")}</p>
+            <div className="km-start-places">
+              {["bishkek","almaty","osh","manas"].map(id=>
+                <button className="km-soft" key={id} onClick={()=>onPlace(id)}>{name(id)}</button>)}
+            </div>
+            <button className="km-primary" onClick={()=>{search("");filter(false);open("places")}}>
+              {t("Choose another place","Выбрать другое место")}
+            </button>
+            <button className="km-start-map" onClick={overview}>{t("Choose on the map","Выбрать на карте")}</button>
+          </div>:<>
+            <button className="km-primary km-next" disabled={ids.length>=24} onClick={()=>open("places")}>
+              {ids.length>=24?t("24 stops added","Добавлено 24 остановки"):t("Where next?","Куда дальше?")}
+            </button>
+            <h2>{labels.trip}</h2>
+            {guide&&<h3>{guide[lang]}</h3>}
+            <p><b>{ids.length}</b> {stops} {t("in your trip","в маршруте")}</p>
+            {distance&&<strong className="km-distance">{complete?t("Trip distance","Длина маршрута"):t("Calculated sections","Рассчитанные участки")} · {distance}</strong>}
+            {minutes>0&&<div className="km-time">≈ {minutes>=60?Math.floor(minutes/60)+t(" hr "," ч "):""}{minutes%60?minutes%60+t(" min"," мин"):""} {t("without stops","без остановок")}</div>}
+            <div className="km-save-info">{sync||t("You can save this trip in your account.","Маршрут можно сохранить в личном кабинете.")}</div>
             {pdf()}
             {!clearing?<div className="km-buttons">
               <button className="km-clear" onClick={()=>confirmClear(true)}>{t("Clear map","Очистить карту")}</button>
@@ -203,20 +215,18 @@ export default function Workspace({lang,initialData,emil,directory,initialView,i
             </div>}
             {message&&<p role="alert">{message}</p>}
             {roads}
-          </>:<div className="km-stop"><h3>{t("Your trip is empty","Твой маршрут пока пуст")}</h3>
-            <p>{t("Explore the map and add places you want to visit.","Исследуй карту и добавляй места, которые хочешь посетить.")}</p>
-            <button className="km-primary" onClick={overview}>{t("Open map","Открыть карту")}</button></div>}
-          {guide&&<details><summary>{t("Day by day","Программа по дням")}</summary>{guide.days.map((d,i)=><p key={i}><b>{i+1}. </b>{d[lang]}</p>)}</details>}
-          {ids.map((id,i)=><details className="km-stop" key={id+"-"+i}>
-            <summary><Thumbnail id={id}/><span><small>{t("Stop","Остановка")} {i+1}</small>{name(id)}</span></summary>
-            <p>{descriptions[id]}</p>
-            <div className="km-stop-actions">
-              <button className="km-primary" onClick={()=>onPlace(id)}>{t("Open","Открыть")}</button>
-              <button className="km-clear" onClick={()=>edit(ids.filter((_,j)=>j!==i).filter((x,j,a)=>x!==a[j-1]))}>{t("Remove","Убрать")}</button>
-              <button className="km-soft" disabled={!i} onClick={()=>move(i,-1)}>{t("Move up","Выше")}</button>
-              <button className="km-soft" disabled={i===ids.length-1} onClick={()=>move(i,1)}>{t("Move down","Ниже")}</button>
-            </div>
-          </details>)}
+            {guide&&<details><summary>{t("Day by day","Программа по дням")}</summary>{guide.days.map((d,i)=><p key={i}><b>{i+1}. </b>{d[lang]}</p>)}</details>}
+            {ids.map((id,i)=><details className="km-stop" key={id+"-"+i}>
+              <summary><Thumbnail id={id}/><span><small>{t("Stop","Остановка")} {i+1}</small>{name(id)}</span></summary>
+              <p>{descriptions[id]}</p>
+              <div className="km-stop-actions">
+                <button className="km-primary" onClick={()=>onPlace(id)}>{t("Open","Открыть")}</button>
+                <button className="km-clear" onClick={()=>edit(ids.filter((_,j)=>j!==i).filter((x,j,a)=>x!==a[j-1]))}>{t("Remove","Убрать")}</button>
+                <button className="km-soft" disabled={!i} onClick={()=>move(i,-1)}>{t("Move up","Выше")}</button>
+                <button className="km-soft" disabled={i===ids.length-1} onClick={()=>move(i,1)}>{t("Move down","Ниже")}</button>
+              </div>
+            </details>)}
+          </>}
           {!!saved.length&&<h3>{t("Saved routes","Сохранённые маршруты")}</h3>}
           {saved.map((r,i)=><button key={i} className="km-choice" onClick={()=>selectRoute(r)}>{title(r)}</button>)}
         </>}

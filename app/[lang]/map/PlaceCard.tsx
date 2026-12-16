@@ -11,6 +11,13 @@ export function Thumbnail({id}:{id:string}){
     referrerPolicy="no-referrer" onError={e=>e.currentTarget.hidden=true}/>:null;
 }
 
+// Russian starting points take the genitive. Use a neutral label for other landmarks.
+const starts:Record<string,string>={
+  almaty:"с Алматы",bishkek:"с Бишкека",osh:"с Оша",manas:"с аэропорта Манас",
+  karakol:"с Каракола",naryn:"с Нарына",kochkor:"с Кочкора",jyrgalan:"с Жыргалана",
+  "cholpon-ata":"с Чолпон-Аты",issyk:"с Иссык-Куля",sonkol:"с Сон-Куля",
+  "ala-too":"с площади Ала-Тоо",alaarcha:"с Ала-Арчи",burana:"с башни Бурана",
+};
 type Props={id:string;lang:"ru"|"en";description:string;favourite:ReactNode;
   browse:(group:Collection)=>void;count:number;last?:string;add:()=>void;openPlaces:()=>void;pick:(id:string)=>void};
 export default function PlaceCard({id,lang,browse,description,favourite,count,last,add,openPlaces,pick}:Props){
@@ -18,6 +25,7 @@ export default function PlaceCard({id,lang,browse,description,favourite,count,la
   const [feedback,setFeedback]=useState("");
   const [mode,transport]=useState(0);
   const data=details[id],p=tourPoints[id];
+  const startLabel=t("Start from "+p.en,starts[id]?"Начать "+starts[id]:"Начать маршрут здесь");
   const group=collectionOf(id);
   const coords=p.lat+", "+p.lng;
   const fact=factData[id as keyof typeof factData]?.[lang];
@@ -41,7 +49,7 @@ export default function PlaceCard({id,lang,browse,description,favourite,count,la
     {data.scene&&<a className="km-soft" href={scene} target="_blank" rel="noopener noreferrer">{t("What to see","Что здесь посмотреть")}</a>}
     {fact&&<details className="km-more"><summary>{t("Place guide","Карточка места")}</summary><p>{fact}</p></details>}
     <button className="km-primary" disabled={count>=24||last===id} onClick={add}>
-      {last===id?t("✓ In your trip","✓ В маршруте"):count>=24?t("24 stops added","Добавлено 24 остановки"):t("+ Add to trip","+ Добавить в маршрут")}
+      {count===0?startLabel:last===id?t("✓ In your trip","✓ В маршруте"):count>=24?t("24 stops added","Добавлено 24 остановки"):t("+ Add to trip","+ Добавить в маршрут")}
     </button>
     <div className="km-geo">
       {t("Map pin","Точка")} · {data.pin[lang]||coords}

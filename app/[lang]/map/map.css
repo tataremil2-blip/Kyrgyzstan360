@@ -233,3 +233,11 @@ body:has(.km) :is(.language-switcher,.mobile-site-header,.back-button,body>foote
 @media(max-height:500px) and (orientation:landscape){
   .km:is(.km-sights-open,.km-bars-open) .km-sheet{height:100%}
 }
+
+/* First stop */
+.km .km-start{display:grid;gap:12px;padding-top:4px}
+.km .km-start p{margin:0;font-size:16px;line-height:1.4}
+.km-start-places{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.km .km-start-places button{min-height:46px;padding:8px}
+.km .km-start-map{font-size:14px;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:760px){.km .km-start{gap:8px}.km .km-start p{font-size:15px}}
