@@ -13,6 +13,7 @@ type Props={lang:"ru"|"en";ids:string[];segments:TourRoadSegment[];selected:stri
 export default function MapCanvas({lang,ids,segments,selected,onPlace,overview}:Props){
   const node=useRef<HTMLDivElement>(null);
   const [instance,ready]=useState<MapState>();
+  const [layout,setLayout]=useState(0);
   const [error,failed]=useState(false);
   const ru=lang==="ru";
   useEffect(()=>{
@@ -54,7 +55,12 @@ export default function MapCanvas({lang,ids,segments,selected,onPlace,overview}:
       let failures=0;
       tile.on("tileerror",()=>{if(!disposed&&++failures>3)failed(true)});
       tile.on("tileload",()=>{if(!disposed){failures=0;failed(false)}});
-      resize=new ResizeObserver(frame);resize.observe(host);
+      resize=new ResizeObserver(()=>{
+        if(disposed)return;
+        frame();
+        setLayout(n=>n+1);
+      });
+      resize.observe(host);
       ready({map:view,L});
     }
     start().catch(()=>{if(!disposed)failed(true)});
@@ -84,6 +90,9 @@ export default function MapCanvas({lang,ids,segments,selected,onPlace,overview}:
     }
     return ()=>{layer.remove()};
   },[instance,ids,lang,selected,segments,onPlace]);
+  // Refit a trip when the drawer changes the map size or the device rotates.
+  // Keep manual zoom and pan on the free map.
+  const tripLayout=ids.length?layout:0;
   useEffect(()=>{
     if(!instance)return;
     const {L,map}=instance;
@@ -93,7 +102,7 @@ export default function MapCanvas({lang,ids,segments,selected,onPlace,overview}:
     const trip=L.latLngBounds(ids.map(point));
     for(const segment of segments)if(segment.road)for(const [x,y] of segment.road)trip.extend([y,x]);
     map.fitBounds(trip,{paddingTopLeft:[34,77],paddingBottomRight:[34,60],animate:false,maxZoom:12});
-  },[instance,ids,segments,selected,overview]);
+  },[instance,ids,segments,selected,overview,tripLayout]);
   return <>
     <div className="km-canvas" ref={node} aria-label={ru?"Карта Кыргызстана и юго-востока Казахстана":"Kyrgyzstan and south-eastern Kazakhstan"}/>
     {(!instance||error)&&<div className="km-hint" role="status">{error?(ru?"Не удалось загрузить часть карты. Обновите страницу.":"Some map data could not load. Reload the page."):(ru?"Загружаем карту…":"Loading map…")}</div>}
