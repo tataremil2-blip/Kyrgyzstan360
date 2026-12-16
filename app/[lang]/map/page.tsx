@@ -18,7 +18,8 @@ export default async function MapPage({params,searchParams}:PageProps<"/[lang]/m
   const saved=account.saved[index];
   const author=emil.find(g=>g.id===query.guide);
   const route=author?{guide:author.id,ids:author.days.flatMap(d=>d.ids).filter((id,i,a)=>a[i-1]!==id)}:saved??account.route;
-  const initialView=author||saved||query.view==="trip"?"trip":query.view==="places"?"places":null;
+  const initialView=query.view==="sights"||query.view==="bars"?query.view:
+    author||saved||query.view==="trip"?"trip":query.view==="places"?"places":null;
   const descriptions=Object.fromEntries(Object.entries(summaries).map(([id,copy])=>[id,copy[lang]]));
   return <Workspace initialPlace={typeof query.place==="string"&&Object.hasOwn(summaries,query.place)?query.place:""} lang={lang} emil={emil} descriptions={descriptions} initialView={initialView} directory={<Directory lang={lang}/>}
     initialData={{route,saved:account.saved,stars:account.stars}}/>;

@@ -1,6 +1,7 @@
 import {useState,type ReactNode} from "react";
 import {tourPoints} from "@/lib/trip-pdf/tour-routes";
 import factData from "@/lib/travel/place-facts.json";
+import {collectionOf,collectionTitle,type Collection} from "./BishkekList";
 import metadata from "@/lib/travel/place-details.json";
 
 const source="https://kyrgyzcraft-journey.iphone11proemil.chatgpt.site/";
@@ -11,12 +12,13 @@ export function Thumbnail({id}:{id:string}){
 }
 
 type Props={id:string;lang:"ru"|"en";description:string;favourite:ReactNode;
-  count:number;last?:string;add:()=>void;openPlaces:()=>void;pick:(id:string)=>void};
-export default function PlaceCard({id,lang,description,favourite,count,last,add,openPlaces,pick}:Props){
+  browse:(group:Collection)=>void;count:number;last?:string;add:()=>void;openPlaces:()=>void;pick:(id:string)=>void};
+export default function PlaceCard({id,lang,browse,description,favourite,count,last,add,openPlaces,pick}:Props){
   const t=(en:string,ru:string)=>lang==="ru"?ru:en;
   const [feedback,setFeedback]=useState("");
   const [mode,transport]=useState(0);
   const data=details[id],p=tourPoints[id];
+  const group=collectionOf(id);
   const coords=p.lat+", "+p.lng;
   const fact=factData[id as keyof typeof factData]?.[lang];
   const scene=data.scene.startsWith("#")?source+"?lang="+lang+data.scene:source+data.scene+"?lang="+lang;
@@ -30,6 +32,12 @@ export default function PlaceCard({id,lang,description,favourite,count,last,add,
     <div className="km-name"><h3>{p[lang]}</h3>{favourite}</div>
     <p>{description}</p>
     {data.high[lang]&&<div className="km-high">{data.high[lang]}</div>}
+    {id==="bishkek"&&(["sights","bars"] as const).map(key=>
+      <button key={key} className="km-soft km-city-entry" onClick={()=>browse(key)}>
+        <svg aria-hidden="true" viewBox="0 0 24 24">{key==="sights"?<path d="M3 9h18L12 3 3 9ZM5 12v6m5-6v6m4-6v6m5-6v6M3 21h18"/>:<path d="M3 4h18L12 14 3 4Zm9 10v7m-5 0h10M7 8h10"/>}</svg>
+        {collectionTitle[key][lang]}
+      </button>)}
+    {group&&<button className="km-soft" onClick={()=>browse(group)}>{collectionTitle[group][lang]}</button>}
     {data.scene&&<a className="km-soft" href={scene} target="_blank" rel="noopener noreferrer">{t("What to see","Что здесь посмотреть")}</a>}
     {fact&&<details className="km-more"><summary>{t("Place guide","Карточка места")}</summary><p>{fact}</p></details>}
     <button className="km-primary" disabled={count>=24||last===id} onClick={add}>
@@ -39,6 +47,7 @@ export default function PlaceCard({id,lang,description,favourite,count,last,add,
       {t("Map pin","Точка")} · {data.pin[lang]||coords}
       <div><a href={"https://www.google.com/maps/search/?api=1&query="+p.lat+","+p.lng} target="_blank" rel="noopener noreferrer">{t("Open in Google Maps","Открыть в Google Maps")}</a>
         <button onClick={copy}>{t("Copy coordinates","Копировать координаты")}</button></div>
+      {id==="obshchestvo-bar"&&<a className="km-venue" href="https://2gis.kg/bishkek/firm/70000001089270819" target="_blank" rel="noopener noreferrer">{t("Bar entrance in 2GIS","Бар на карте 2ГИС")}</a>}
       <span role="status">{feedback}</span>
     </div>
     <details>

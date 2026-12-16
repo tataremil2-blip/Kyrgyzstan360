@@ -2,6 +2,8 @@
 import {useEffect,useRef,useState} from "react";
 import type {Map as LeafletMap,LatLngTuple} from "leaflet";
 import {tourPoints,pointCoordinates,type TourRoadSegment} from "@/lib/trip-pdf/tour-routes";
+import city from "@/lib/travel/bishkek.json";
+import {collectionOf,type Collection} from "./BishkekList";
 import extent from "@/lib/travel/kyrgyzmap-area.json";
 import "leaflet/dist/leaflet.css";
 
@@ -9,8 +11,8 @@ const bounds=extent.bounds as [LatLngTuple,LatLngTuple];
 const point=(id:string):LatLngTuple=>{const [x,y]=pointCoordinates(id);return [y,x]};
 type Leaflet=typeof import("leaflet");
 type MapState={map:LeafletMap;L:Leaflet};
-type Props={lang:"ru"|"en";ids:string[];segments:TourRoadSegment[];selected:string;onPlace:(id:string)=>void;overview:number};
-export default function MapCanvas({lang,ids,segments,selected,onPlace,overview}:Props){
+type Props={collection:Collection|null;lang:"ru"|"en";ids:string[];segments:TourRoadSegment[];selected:string;onPlace:(id:string)=>void;overview:number};
+export default function MapCanvas({collection,lang,ids,segments,selected,onPlace,overview}:Props){
   const node=useRef<HTMLDivElement>(null);
   const [instance,ready]=useState<MapState>();
   const [layout,setLayout]=useState(0);
@@ -85,27 +87,56 @@ export default function MapCanvas({lang,ids,segments,selected,onPlace,overview}:
       L.polyline(track,{color:"#117567",weight:4.5,interactive:false,className:"tour-road-line"}).addTo(layer);
     }
     const stops=new Set(ids);
-    for(const id of Object.keys(tourPoints)){
+    const cityOnly=L.layerGroup();
+    const updateCity=()=>{
+      if(map.getZoom()>=13)cityOnly.addTo(map);
+      else cityOnly.remove();
+    };
+    const places=collection?city[collection]:Object.keys(tourPoints);
+    for(const id of places){
       const name=tourPoints[id][lang], active=selected===id, included=stops.has(id);
+      if(collection){
+        // Leave the actual pin on the POI and offset close downtown badges.
+        const offset=id==="history-museum"?"west":id==="frunze-museum"?"north":id==="ala-too"?"south":"";
+        const icon=L.divIcon({className:"km-city-pin "+collection+" "+offset,
+          iconSize:[32,32],iconAnchor:[16,16],html:"<span>"+(places.indexOf(id)+1)+"</span>"});
+        L.marker(point(id),{title:name,alt:name,icon}).addTo(layer)
+          .bindTooltip(name,{direction:"auto",className:"km-tooltip"})
+          .on("click",()=>onPlace(id));
+        continue;
+      }
+      const pinLayer=collectionOf(id)&&!active&&!included?cityOnly:layer;
       const marker=L.marker(point(id),{
         title:name,alt:name,zIndexOffset:active?2000:included?1000:0,
         icon:L.divIcon({className:"km-pin"+(included?" in-trip":"")+(active?" selected":""),
           iconSize:[24,24],iconAnchor:[12,12],html:"<span>"+(included?ids.indexOf(id)+1:"")+"</span>"})
-      }).addTo(layer);
+      }).addTo(pinLayer);
       const tip=document.createElement("span");tip.textContent=name;
       marker.bindTooltip(tip,{permanent:active,direction:"top",offset:[0,-12],className:"km-tooltip"});
       marker.on("click",()=>onPlace(id));
     }
-    return ()=>{layer.remove()};
-  },[instance,ids,lang,selected,segments,onPlace]);
+    updateCity();
+    map.on("zoomend",updateCity);
+    return ()=>{map.off("zoomend",updateCity);cityOnly.remove();layer.remove()};
+  },[instance,ids,lang,selected,segments,onPlace,collection]);
   // Refit a trip when the drawer changes the map size or the device rotates.
   // Keep manual zoom and pan on the free map.
-  const tripLayout=ids.length?layout:0;
+  const tripLayout=ids.length||collection||selected?layout:0;
   useEffect(()=>{
     if(!instance)return;
     const {L,map}=instance;
     map.invalidateSize({pan:false});
-    if(selected){map.setView(point(selected),Math.max(map.getZoom(),10),{animate:false});return}
+    if(collection){
+      const h=map.getSize().y;
+      map.fitBounds(city[collection].map(point),{paddingTopLeft:[40,h<300?80:108],
+        paddingBottomRight:[80,h<300?42:68],animate:false,maxZoom:16});
+      return;
+    }
+    if(selected){
+      const zoom=collectionOf(selected)?17:Math.max(map.getZoom(),10);
+      map.setView(point(selected),zoom,{animate:false});
+      return;
+    }
     if(!ids.length){map.fitBounds(bounds,{padding:[15,53],animate:false});return}
     const trip=L.latLngBounds(ids.map(point));
     for(const segment of segments)if(segment.road)for(const [x,y] of segment.road)trip.extend([y,x]);
@@ -115,7 +146,7 @@ export default function MapCanvas({lang,ids,segments,selected,onPlace,overview}:
     const right=compact&&tour?68:34;
     const top=height<290?50:tour?110:77;
     map.fitBounds(trip,{paddingTopLeft:[34,top],paddingBottomRight:[right,48],animate:false,maxZoom:12});
-  },[instance,ids,segments,selected,overview,tripLayout]);
+  },[instance,ids,segments,selected,overview,tripLayout,collection]);
   return <>
     <div className="km-canvas" ref={node} aria-label={ru?"Карта Кыргызстана и юго-востока Казахстана":"Kyrgyzstan and south-eastern Kazakhstan"}/>
     {(!instance||error)&&<div className="km-hint" role="status">{error?(ru?"Не удалось загрузить часть карты. Обновите страницу.":"Some map data could not load. Reload the page."):(ru?"Загружаем карту…":"Loading map…")}</div>}

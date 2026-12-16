@@ -1,4 +1,5 @@
 import {accessUntil} from "@/lib/travel/access.mjs";
+import catalog from "@/lib/trip-pdf/catalog.json";
 import emil from "@/lib/travel/emil.json";
 import Directory from "./Directory";
 import EmailLogin from "./EmailLogin";
@@ -17,6 +18,7 @@ export default async function MyTravel({params}:PageProps<"/[lang]/my-travel">){
   if(!enabled || (lang!=="ru"&&lang!=="en"))notFound();
   const ru=lang==="ru";
   const t=(en:string,russian:string)=>ru?russian:en;
+  const placeCount=Object.keys(catalog.points).length;
   const price=ru?guideBookProduct.priceRu:guideBookProduct.price;
   const action=(id:string,label:string,primary=false)=><form action="/api/travel-preview" method="post">
     <input type="hidden" name="lang" value={lang}/>
@@ -56,7 +58,7 @@ export default async function MyTravel({params}:PageProps<"/[lang]/my-travel">){
         <div>
           <p className="mt-kicker">KyrgyzMap · Full Access</p>
           <h2>{t("Your travel map","Ваша карта путешествий")}</h2>
-          <p>{t("Explore 98 places, plan a road trip or download an itinerary as a PDF.","Откройте 98 мест, соберите маршрут по дорогам и скачайте его в PDF.")}</p>
+          <p>{t("Explore "+placeCount+" places, plan a road trip or download an itinerary as a PDF.","На карте "+placeCount+" места. Соберите маршрут по дорогам и скачайте его в PDF.")}</p>
           <div className="mt-actions">
             <a className="mt-link" href={"/"+lang+"/map"}>{t("Open the map","Открыть карту")} →</a>
             <a href={"/"+lang+"/map?view=trip"}>{t("My route","Мой маршрут")} · {account.route.ids.length}</a>

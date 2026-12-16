@@ -1,7 +1,7 @@
 {
   "bishkek": {
-    "ru": "Зелёные бульвары, площадь Ала-Тоо и шумный Ошский базар. Отличная первая остановка после прилёта.",
-    "en": "Start with Bishkek’s tree-lined boulevards, Ala-Too Square and the lively Osh Bazaar."
+    "ru": "Начните с площади Ала-Тоо и музеев, загляните на Ошский рынок, а вечером выберите один из моих любимых баров.",
+    "en": "Start with Ala-Too Square and the museums, visit Osh Bazaar, then spend the evening at one of my favourite bars."
   },
   "alaarcha": {
     "ru": "Еловые леса, горная река и снежные вершины. Здесь начинается знакомство с Тянь-Шанем.",
@@ -364,8 +364,8 @@
     "en": "The beginning of the journey: the main passenger terminal."
   },
   "ala-too": {
-    "ru": "Центральная площадь Бишкека.",
-    "en": "Central Square of Bishkek."
+    "ru": "Главная площадь Бишкека. Встретьтесь у большого флагштока и пройдите к Национальному историческому музею на северной стороне площади.",
+    "en": "Bishkek’s central square. Meet by the flagpole and walk across to the National History Museum on the north side."
   },
   "almaty": {
     "ru": "Начните поездку из центра Алматы. К Бишкеку ведёт дорога через Кордай, к восточному Иссык-Кулю — через Кеген.",
@@ -390,5 +390,29 @@
   "korday-border": {
     "ru": "Погранпереход на дороге из Алматы в Бишкек. Проверьте режим работы перед поездкой. Время прохождения границы в расчёт не входит.",
     "en": "Border crossing on the road from Almaty to Bishkek. Check opening hours before departure. Driving times exclude border delays."
+  },
+  "osh-bazaar": {
+    "ru": "Начните с рядов со специями и сухофруктами. Попробуйте разные виды курута и выберите сушёный абрикос в дорогу.",
+    "en": "Start with the spice and dried fruit stalls. Try a few varieties of kurut, a local dried cheese, and pick up some dried apricots for the road."
+  },
+  "frunze-museum": {
+    "ru": "Загляните в сохранившийся флигель дома семьи Фрунзе. Он находится внутри музейного здания. Сюда удобно дойти пешком от площади Ала-Тоо.",
+    "en": "Look for the preserved wing of the Frunze family home inside the museum building. It’s a short walk from Ala-Too Square."
+  },
+  "history-museum": {
+    "ru": "Музей стоит на северной стороне площади Ала-Тоо. Начните с археологических находок и посмотрите, как менялся быт кочевников.",
+    "en": "The museum faces the northern side of Ala-Too Square. Start with the archaeological finds and explore how nomadic life changed over time."
+  },
+  "riad-bar": {
+    "ru": "Коктейльный бар в марокканском стиле недалеко от Ошского рынка. К авторскому коктейлю можно взять закуски в духе североафриканской кухни.",
+    "en": "A Moroccan-style cocktail bar near Osh Bazaar. Pair a house cocktail with North African-inspired small plates."
+  },
+  "no-name-bar": {
+    "ru": "Для вечера с друзьями в центре Бишкека. Загляните на коктейль, если хочется посидеть за разговором под фоновую музыку.",
+    "en": "A central spot for an evening with friends. Stop by for a cocktail and a conversation over background music."
+  },
+  "obshchestvo-bar": {
+    "ru": "Здесь проходят камерные концерты, диджей-сеты и вечера настольных игр. Перед визитом посмотрите афишу на выбранную дату.",
+    "en": "The bar hosts intimate gigs, DJ sets and board game nights. Check the programme for your date before heading over."
   }
 }

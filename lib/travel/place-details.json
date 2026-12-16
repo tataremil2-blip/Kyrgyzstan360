@@ -5,15 +5,15 @@
    "en": "City"
   },
   "high": {
-   "ru": "Ала-Тоо · Ошский базар · Дубовый парк",
-   "en": "Ala-Too · Osh Bazaar · Oak Park"
+   "ru": "",
+   "en": ""
   },
   "pin": {
    "ru": "Центральная точка Бишкека",
    "en": "Bishkek city centre"
   },
   "image": true,
-  "scene": "ala-too.html",
+  "scene": "",
   "transfer": false
  },
  "alaarcha": {
@@ -1548,8 +1548,8 @@
  },
  "ala-too": {
   "kind": {
-   "ru": "",
-   "en": ""
+   "ru": "Площадь",
+   "en": "Square"
   },
   "high": {
    "ru": "",
@@ -1660,6 +1660,108 @@
   "pin": {
    "ru": "КПП Кордай, Казахстан",
    "en": "Korday checkpoint, Kazakhstan"
+  },
+  "image": false,
+  "scene": "",
+  "transfer": false
+ },
+ "osh-bazaar": {
+  "kind": {
+   "ru": "Рынок",
+   "en": "Market"
+  },
+  "high": {
+   "ru": "",
+   "en": ""
+  },
+  "pin": {
+   "ru": "Ошский базар, со стороны ул. Токтогула",
+   "en": "Osh Bazaar, Toktogul Street side"
+  },
+  "image": false,
+  "scene": "",
+  "transfer": false
+ },
+ "frunze-museum": {
+  "kind": {
+   "ru": "Музей",
+   "en": "Museum"
+  },
+  "high": {
+   "ru": "",
+   "en": ""
+  },
+  "pin": {
+   "ru": "ул. Фрунзе, 364",
+   "en": "364 Frunze Street"
+  },
+  "image": false,
+  "scene": "",
+  "transfer": false
+ },
+ "history-museum": {
+  "kind": {
+   "ru": "Музей",
+   "en": "Museum"
+  },
+  "high": {
+   "ru": "",
+   "en": ""
+  },
+  "pin": {
+   "ru": "пр. Чуй, 203 · площадь Ала-Тоо",
+   "en": "203 Chuy Avenue · Ala-Too Square"
+  },
+  "image": false,
+  "scene": "",
+  "transfer": false
+ },
+ "riad-bar": {
+  "kind": {
+   "ru": "Бар",
+   "en": "Bar"
+  },
+  "high": {
+   "ru": "",
+   "en": ""
+  },
+  "pin": {
+   "ru": "ул. Киевская, 203/2",
+   "en": "203/2 Kievskaya Street"
+  },
+  "image": false,
+  "scene": "",
+  "transfer": false
+ },
+ "no-name-bar": {
+  "kind": {
+   "ru": "Бар",
+   "en": "Bar"
+  },
+  "high": {
+   "ru": "",
+   "en": ""
+  },
+  "pin": {
+   "ru": "ул. Боконбаева, 92",
+   "en": "92 Bokonbaeva Street"
+  },
+  "image": false,
+  "scene": "",
+  "transfer": false
+ },
+ "obshchestvo-bar": {
+  "kind": {
+   "ru": "Бар",
+   "en": "Bar"
+  },
+  "high": {
+   "ru": "",
+   "en": ""
+  },
+  "pin": {
+   "ru": "ул. Боконбаева, 126/1",
+   "en": "126/1 Bokonbaeva Street"
   },
   "image": false,
   "scene": "",
