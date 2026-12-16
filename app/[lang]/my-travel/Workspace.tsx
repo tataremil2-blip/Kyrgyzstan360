@@ -1,6 +1,7 @@
 "use client";
 import {useCallback,useEffect,useMemo,useRef,useState,type ReactNode} from "react";
 import {tourPoints,tourRoutes,tourStopIds} from "@/lib/trip-pdf/tour-routes";
+import {nextStops} from "@/lib/travel/next-stops";
 import catalog from "@/lib/trip-pdf/catalog.json";
 import {useTravelRoads} from "./TravelMap";
 import Guidebook from "../map/Guidebook";
@@ -29,6 +30,10 @@ export default function Workspace({lang,initialData,emil,directory,initialView,i
   const ru=lang==="ru";
   const t=(en:string,russian:string)=>ru?russian:en;
   const [route,setRoute]=useState<Route>(initialData.route);
+  const [expanded,expand]=useState(initialData.route.ids.length===1);
+  const [choosing,chooseOnMap]=useState(false);
+  const backStack=useRef<{panel:Panel;current:string;selected:string;scroll:number}[]>([]);
+  const body=useRef<HTMLDivElement>(null);
   const [saved,save]=useState<Route[]>(initialData.saved);
   const [stars,star]=useState<string[]>(initialData.stars);
   const [query,search]=useState("");
@@ -58,6 +63,7 @@ export default function Workspace({lang,initialData,emil,directory,initialView,i
   const ids=useMemo(()=>tour?(tour.days[day]?.ids??tourStopIds(tour)):route.ids,[day,tour,route.ids]);
   const collection=panel==="sights"||panel==="bars"?panel:null;
   const visible=draw&&!collection?ids:empty;
+  const suggestions=useMemo(()=>panel==="trip"&&expanded?nextStops(route.ids):empty,[panel,expanded,route.ids]);
   const guide=!tour?guides.find(g=>g.id===route.guide):undefined;
   const {segments,status:roads,distance,complete,minutes}=useTravelRoads(visible,lang);
   const name=(id:string)=>tourPoints[id][lang];
@@ -66,33 +72,51 @@ export default function Workspace({lang,initialData,emil,directory,initialView,i
   const title=(r:Route)=>guides.find(g=>g.id===r.guide)?.[lang]||r.ids.map(name).join(" — ");
   const account="/"+lang+"/my-travel";
   const onPlace=useCallback((id:string)=>{
+    if(selected===id&&panel==="place")return;
+    backStack.current.push({panel,current,selected,scroll:body.current?.scrollTop??0});
     setCurrent(id);pick(id);show("place");notify("");confirmClear(false);
-  },[]);
+  },[panel,current,selected]);
+  function back(){
+    const previous=backStack.current.pop();
+    if(!previous){open("trip");return}
+    setCurrent(previous.current);pick(previous.selected);show(previous.panel);notify("");confirmClear(false);
+    if(previous.scroll)requestAnimationFrame(()=>body.current?.scrollTo(0,previous.scroll));
+  }
   function open(next:Panel){
+    backStack.current=[];chooseOnMap(false);
     pick("");show(next);notify("");confirmClear(false);setTour("");selectDay(-1);
     if(next==="sights"||next==="bars")setCurrent("bishkek");
-    if(next==="trip"){drawTrip(true);reset(n=>n+1)}
+    if(next==="trip"){drawTrip(true);expand(route.ids.length===1);reset(n=>n+1)}
     else if(next==="tours"||tour)drawTrip(false);
+  }
+  function browseMap(){
+    open(null);chooseOnMap(true);drawTrip(true);reset(n=>n+1);
+  }
+  function browsePlaces(){
+    open("places");search("");filter(false);
+    backStack.current.push({panel:"trip",current,selected:"",scroll:body.current?.scrollTop??0});
   }
   function overview(){open(null);drawTrip(false);setTour("");reset(n=>n+1)}
   useEffect(()=>{
-    const esc=(event:KeyboardEvent)=>{if(!book&&event.key==="Escape"){pick("");show(null);setTour("");confirmClear(false)}};
+    const esc=(event:KeyboardEvent)=>{if(!book&&event.key==="Escape"){pick("");show(null);setTour("");chooseOnMap(false);backStack.current=[];confirmClear(false)}};
     window.addEventListener("keydown",esc);
     return ()=>window.removeEventListener("keydown",esc);
   },[book]);
   function edit(next:string[]){
-    setTour("");set({ids:next});drawTrip(true);open("trip");
+    const added=next.length>route.ids.length;
+    set({ids:next});open("trip");expand(added||next.length===1);
+    if(added)setCurrent(next[next.length-1]);
   }
   function selectRoute(next:Route){
     const index=saved.indexOf(next);
     if(index>=0)window.history.replaceState(null,"","/"+lang+"/map?saved="+index);
-    setRoute(next);open("trip");
+    setRoute(next);open("trip");expand(next.ids.length===1);
   }
   function choose(g:(typeof catalog.guides)[number]){
     const next={guide:g.id,ids:g.days.flatMap(d=>d.ids).filter((id,i,a)=>id!==a[i-1])};
     if(route.ids.length&&route.ids.join()!==next.ids.join()&&!window.confirm(t(
       "Replace all stops in My trip with this route?","Заменить все остановки в «Моём маршруте» выбранным маршрутом?")))return;
-    readBook(false);set(next);open("trip");
+    readBook(false);set(next);open("trip");expand(false);
   }
   async function switchLanguage(){
     await queue.current;
@@ -129,6 +153,9 @@ export default function Workspace({lang,initialData,emil,directory,initialView,i
   const stops=ru?(count==="one"?"место":count==="few"?"места":"мест"):(ids.length===1?"stop":"stops");
   const floating=panel==="menu"||panel==="place";
   const brand=<svg viewBox="0 0 40 32" aria-hidden="true"><circle cx="30" cy="8" r="6" fill="#df914f"/><path fill="#31776b" d="M0 28 15 3l14 25z"/><path fill="#9ccab2" d="m15 28 12-17 13 17Z"/><path fill="white" d="m9 13 6-10 6 11-6-4z"/></svg>;
+  const backButton=<button className="km-back" onClick={back}>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>{t("Back","Назад")}
+  </button>;
   const tripButton=<button className="km-mini-trip" onClick={()=>open("trip")}>{labels.trip} <b>{route.ids.length}</b></button>;
   const placeList=<>
     <input type="search" placeholder={t("Search places","Поиск по названию")} aria-label={t("Search places","Поиск мест")} value={query} onChange={e=>search(e.target.value)}/>
@@ -138,16 +165,19 @@ export default function Workspace({lang,initialData,emil,directory,initialView,i
   </>;
   return <main className={"km"+(panel?" km-open km-"+panel+"-open":"")}>
     <div className="km-stage">
-      <MapCanvas collection={collection} lang={lang} ids={visible} segments={segments} selected={selected} onPlace={onPlace} overview={focus}/>
+      <MapCanvas suggestions={suggestions} choosing={choosing} collection={collection} lang={lang} ids={visible} segments={segments} selected={selected} onPlace={onPlace} overview={focus}/>
       <div className="km-brand">
         <a href={"/"+lang}>{brand}Kyrgyzstan<span>360</span></a><span>KyrgyzMap</span>
         <button className="km-lang" title={ru?"English":"Русский"} aria-label={t("Switch to Russian","Переключить на английский")} onClick={switchLanguage}>
           <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12H21"/></svg>{ru?"EN":"RU"}
         </button>
       </div>
-      {!panel&&<button className="km-menu" onClick={()=>{if(collectionOf(current))setCurrent("bishkek");open("menu")}}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h12"/></svg>{labels.menu}</button>}
-      {panel!=="trip"&&<button className="km-locate" onClick={overview} title={t("Map overview","Вся карта")} aria-label={t("Map overview","Вся карта")}><i/><span>{t("Now","Сейчас")}</span> {name(collectionOf(current)?"bishkek":current)}</button>}
-      {(!panel||panel==="menu")&&<nav inert={panel==="menu"} className="km-dock" aria-label={t("Plan your trip","Планирование поездки")}>
+      {!panel&&!choosing&&<button className="km-menu" onClick={()=>{if(collectionOf(current))setCurrent("bishkek");open("menu")}}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h12"/></svg>{labels.menu}</button>}
+      {choosing&&!panel?<div className="km-locate km-picking">
+        <button className="km-back" onClick={()=>open("trip")}>{t("Back","Назад")}</button>
+        <span>{route.ids.length?t("Choose the next stop","Выберите следующую точку"):t("Choose a starting point","Выберите точку старта")}</span>
+      </div>:panel!=="trip"&&<button className="km-locate" onClick={overview} title={t("Map overview","Вся карта")} aria-label={t("Map overview","Вся карта")}><i/><span>{t("Now","Сейчас")}</span> {name(collectionOf(current)?"bishkek":current)}</button>}
+      {((!panel&&!choosing)||panel==="menu")&&<nav inert={panel==="menu"} className="km-dock" aria-label={t("Plan your trip","Планирование поездки")}>
         <button onClick={()=>open("tours")}><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m16 8-2.4 5.6L8 16l2.4-5.6z"/></svg>{labels.tours}</button>
         <button aria-haspopup="dialog" aria-label={t("Guidebook routes","Маршруты из гайдбука")} onClick={()=>{open(null);readBook(true)}}><svg viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg>{labels.book}</button>
         <button className="km-main" onClick={()=>{setTour("");open("trip")}}><svg viewBox="0 0 24 24"><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="6" r="2.5"/><path d="M16.5 6H7a3 3 0 0 0 0 6h10a3 3 0 0 1 0 6H8"/></svg>{labels.trip} <b>{route.ids.length}</b></button>
@@ -164,10 +194,11 @@ export default function Workspace({lang,initialData,emil,directory,initialView,i
         <a href={"/"+lang}>{brand}KyrgyzCraft</a>
         <button className="km-soft" onClick={()=>open(null)}>{t("← Map","← На карту")}</button>
       </div>:<div className="km-head">
+        {(panel==="place"||(panel==="places"&&backStack.current.length>0))&&backButton}
         {floating?tripButton:<h2>{labels[panel]}</h2>}
         <button className="km-close" aria-label={t("Close panel","Закрыть панель")} onClick={()=>open(null)}>×</button>
       </div>}
-      <div className="km-body">
+      <div ref={body} className="km-body">
         {floating&&<>
           {panel==="menu"&&<nav className="km-actions" aria-label={t("Map navigation","Навигация по карте")}>
             <a className="km-soft" href={account}>{t("My account","Личный кабинет")}</a>
@@ -188,14 +219,28 @@ export default function Workspace({lang,initialData,emil,directory,initialView,i
               {["bishkek","almaty","osh","manas"].map(id=>
                 <button className="km-soft" key={id} onClick={()=>onPlace(id)}>{name(id)}</button>)}
             </div>
-            <button className="km-primary" onClick={()=>{search("");filter(false);open("places")}}>
+            <button className="km-primary" onClick={browsePlaces}>
               {t("Choose another place","Выбрать другое место")}
             </button>
-            <button className="km-start-map" onClick={overview}>{t("Choose on the map","Выбрать на карте")}</button>
+            <button className="km-start-map" onClick={browseMap}>{t("Choose on the map","Выбрать на карте")}</button>
           </div>:<>
-            <button className="km-primary km-next" disabled={ids.length>=24} onClick={()=>open("places")}>
-              {ids.length>=24?t("24 stops added","Добавлено 24 остановки"):t("Where next?","Куда дальше?")}
-            </button>
+            <div className="km-continue">
+              <button className="km-primary km-next" disabled={ids.length>=24} aria-expanded={expanded&&ids.length<24}
+                onClick={()=>expand(value=>!value)}>
+                {ids.length>=24?t("24 stops added","Добавлено 24 остановки"):t("Where next?","Куда дальше?")}
+                {ids.length<24&&<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>}
+              </button>
+              {suggestions.length>0&&<div className="km-options">
+                <div className="km-origin">{t("Current stop","Текущая точка")} · <strong>{name(ids[ids.length-1])}</strong></div>
+                {suggestions.map(id=><button className="km-option" key={id} onClick={()=>onPlace(id)}>
+                  <i aria-hidden="true"/>{name(id)}
+                </button>)}
+                <div className="km-other">
+                  <button className="km-soft" onClick={browseMap}>{t("Choose on the map","Выбрать на карте")}</button>
+                  <button className="km-soft" onClick={browsePlaces}>{labels.places}</button>
+                </div>
+              </div>}
+            </div>
             <h2>{labels.trip}</h2>
             {guide&&<h3>{guide[lang]}</h3>}
             <p><b>{ids.length}</b> {stops} {t("in your trip","в маршруте")}</p>

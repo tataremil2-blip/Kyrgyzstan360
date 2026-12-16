@@ -11,8 +11,9 @@ const bounds=extent.bounds as [LatLngTuple,LatLngTuple];
 const point=(id:string):LatLngTuple=>{const [x,y]=pointCoordinates(id);return [y,x]};
 type Leaflet=typeof import("leaflet");
 type MapState={map:LeafletMap;L:Leaflet};
-type Props={collection:Collection|null;lang:"ru"|"en";ids:string[];segments:TourRoadSegment[];selected:string;onPlace:(id:string)=>void;overview:number};
-export default function MapCanvas({collection,lang,ids,segments,selected,onPlace,overview}:Props){
+type Props={suggestions:string[];choosing:boolean;collection:Collection|null;lang:"ru"|"en";ids:string[];segments:TourRoadSegment[];selected:string;onPlace:(id:string)=>void;overview:number};
+export default function MapCanvas({suggestions,choosing,collection,lang,ids,segments,selected,onPlace,overview}:Props){
+  const manualView=useRef<{center:LatLngTuple;zoom:number}|null>(null);
   const node=useRef<HTMLDivElement>(null);
   const [instance,ready]=useState<MapState>();
   const [layout,setLayout]=useState(0);
@@ -87,6 +88,7 @@ export default function MapCanvas({collection,lang,ids,segments,selected,onPlace
       L.polyline(track,{color:"#117567",weight:4.5,interactive:false,className:"tour-road-line"}).addTo(layer);
     }
     const stops=new Set(ids);
+    const options=new Set(suggestions);
     const cityOnly=L.layerGroup();
     const updateCity=()=>{
       if(map.getZoom()>=13)cityOnly.addTo(map);
@@ -105,20 +107,27 @@ export default function MapCanvas({collection,lang,ids,segments,selected,onPlace
           .on("click",()=>onPlace(id));
         continue;
       }
-      const pinLayer=collectionOf(id)&&!active&&!included?cityOnly:layer;
+      const suggested=options.has(id);
+      const pinLayer=collectionOf(id)&&!active&&!included&&!suggested?cityOnly:layer;
       const marker=L.marker(point(id),{
-        title:name,alt:name,zIndexOffset:active?2000:included?1000:0,
-        icon:L.divIcon({className:"km-pin"+(included?" in-trip":"")+(active?" selected":""),
+        title:name,alt:name,zIndexOffset:active?2000:included?1000:suggested?800:0,
+        icon:L.divIcon({className:"km-pin"+(included?" in-trip":"")+(active?" selected":"")+(suggested?" km-suggested":""),
           iconSize:[24,24],iconAnchor:[12,12],html:"<span>"+(included?ids.indexOf(id)+1:"")+"</span>"})
       }).addTo(pinLayer);
       const tip=document.createElement("span");tip.textContent=name;
       marker.bindTooltip(tip,{permanent:active,direction:"top",offset:[0,-12],className:"km-tooltip"});
-      marker.on("click",()=>onPlace(id));
+      marker.on("click",()=>{
+        if(choosing&&!selected){
+          const {lat,lng}=map.getCenter();
+          manualView.current={center:[lat,lng],zoom:map.getZoom()};
+        }
+        onPlace(id);
+      });
     }
     updateCity();
     map.on("zoomend",updateCity);
     return ()=>{map.off("zoomend",updateCity);cityOnly.remove();layer.remove()};
-  },[instance,ids,lang,selected,segments,onPlace,collection]);
+  },[instance,ids,lang,selected,segments,onPlace,collection,suggestions,choosing]);
   // Refit a trip when the drawer changes the map size or the device rotates.
   // Keep manual zoom and pan on the free map.
   const tripLayout=ids.length||collection||selected?layout:0;
@@ -137,8 +146,16 @@ export default function MapCanvas({collection,lang,ids,segments,selected,onPlace
       map.setView(point(selected),zoom,{animate:false});
       return;
     }
+    if(choosing){
+      const previous=manualView.current;
+      if(previous)map.setView(previous.center,previous.zoom,{animate:false});
+      else map.fitBounds(bounds,{padding:[15,53],animate:false});
+      return;
+    }
+    manualView.current=null;
     if(!ids.length){map.fitBounds(bounds,{padding:[15,53],animate:false});return}
     const trip=L.latLngBounds(ids.map(point));
+    for(const id of suggestions)trip.extend(point(id));
     for(const segment of segments)if(segment.road)for(const [x,y] of segment.road)trip.extend([y,x]);
     const {x:width,y:height}=map.getSize();
     const compact=width<520;
@@ -146,7 +163,7 @@ export default function MapCanvas({collection,lang,ids,segments,selected,onPlace
     const right=compact&&tour?68:34;
     const top=height<290?50:tour?110:77;
     map.fitBounds(trip,{paddingTopLeft:[34,top],paddingBottomRight:[right,48],animate:false,maxZoom:12});
-  },[instance,ids,segments,selected,overview,tripLayout,collection]);
+  },[instance,ids,segments,selected,overview,tripLayout,collection,suggestions,choosing]);
   return <>
     <div className="km-canvas" ref={node} aria-label={ru?"Карта Кыргызстана и юго-востока Казахстана":"Kyrgyzstan and south-eastern Kazakhstan"}/>
     {(!instance||error)&&<div className="km-hint" role="status">{error?(ru?"Не удалось загрузить часть карты. Обновите страницу.":"Some map data could not load. Reload the page."):(ru?"Загружаем карту…":"Loading map…")}</div>}

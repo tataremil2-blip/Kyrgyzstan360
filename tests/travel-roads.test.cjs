@@ -73,3 +73,20 @@ test("Guest itinerary metrics accompany the same road geometry",async()=>{
   assert.equal(first.seconds,time);
   assert.equal(missing.seconds,undefined);
 });
+
+const {nextStops}=load("lib/travel/next-stops.ts");
+test("Start, continue from the latest stop and reset without suggesting repeats",()=>{
+  assert.deepEqual(nextStops([]),[]);
+  assert.deepEqual(nextStops(["almaty"]),["korday-border","charyn-canyon","lower-kolsai"]);
+  assert.deepEqual(nextStops(["almaty","charyn-canyon"]),["lower-kolsai","kaindy","kegen-border"]);
+  assert.equal(nextStops(["almaty","korday-border"])[0],"bishkek");
+  assert.equal(nextStops(["almaty","charyn-canyon","lower-kolsai","kaindy","kegen-border"])[0],"karakol");
+  assert.deepEqual(nextStops(Array(24).fill("almaty")),[]);
+  for(const last of Object.keys(catalog.points)){
+    const trip=["bishkek","chong-kemin","burana","charyn-canyon",last];
+    const options=nextStops(trip);
+    assert.equal(options.length,3,last);
+    assert.equal(new Set(options).size,3);
+    assert.ok(options.every(id=>Object.hasOwn(catalog.points,id)&&!trip.includes(id)));
+  }
+});
