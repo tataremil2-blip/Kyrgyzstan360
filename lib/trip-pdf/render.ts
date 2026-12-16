@@ -1,5 +1,5 @@
 import {readFile} from 'node:fs/promises';
-import {PDFDocument,PDFName,PDFString,rgb,pushGraphicsState,popGraphicsState,rectangle,clip,endPath} from 'pdf-lib';
+import {PDFDocument,PDFString,rgb,pushGraphicsState,popGraphicsState,rectangle,clip,endPath} from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
 import QRCode from 'qrcode';
 import catalog from './catalog.json';
@@ -27,7 +27,31 @@ export function resolveTrip(input:{lang?:unknown;guide?:unknown;stops?:unknown;t
 }
 type Plan=NonNullable<ReturnType<typeof resolveTrip>>;
 const pine=rgb(.08,.35,.31),ink=rgb(.09,.2,.18),soft=rgb(.89,.94,.91),white=rgb(1,1,1),muted=rgb(.27,.39,.36);
-export async function renderTrip({lang,guide,tour,ids}:Plan,travel?:TourRoadSegment[]){
+type TravelLeg=TourRoadSegment & {meters?:number;seconds?:number};
+
+// Only display end-to-end totals for a complete ordered route. Approaches
+// beyond the last mapped road are deliberately excluded from driving time.
+export function drivingSummary(lang:Lang,ids:string[],legs?:TravelLeg[]){
+  if(!legs?.length || legs.length!==ids.length-1)return '';
+  let meters=0,seconds=0,hasDuration=true;
+  for(const [i,leg] of legs.entries()){
+    if(leg.from!==ids[i]||leg.to!==ids[i+1]||!leg.road||leg.road.length<2||
+      !leg.meters||!Number.isFinite(leg.meters)||leg.meters<0)return '';
+    meters+=leg.meters;
+    if(leg.seconds && leg.seconds>0 && Number.isFinite(leg.seconds))seconds+=leg.seconds;
+    else hasDuration=false;
+  }
+  const en=lang==='en';
+  const distance=meters<1000?Math.round(meters)+(en?' m':' м'):
+    (meters/1000).toLocaleString(en?'en-US':'ru-RU',{maximumFractionDigits:1})+(en?' km':' км');
+  const minutes=Math.round(seconds/60);
+  if(!hasDuration||!minutes)return distance;
+  const duration=[minutes>=60?Math.floor(minutes/60)+(en?' hr':' ч'):'',
+    minutes%60?minutes%60+(en?' min':' мин'):''].filter(Boolean).join(' ');
+  return distance+'    /    ≈ '+duration+(en?' without stops':' без остановок');
+}
+
+export async function renderTrip({lang,guide,tour,ids}:Plan,travel?:TravelLeg[]){
   const en=lang==='en',title=guide?.[lang]??(en?'My trip':'Мой маршрут');
   const pdf=await PDFDocument.create();
   pdf.registerFontkit(fontkit);
@@ -53,7 +77,9 @@ export async function renderTrip({lang,guide,tour,ids}:Plan,travel?:TourRoadSegm
   let summary=ids.slice(0,4).map(id=>points[id][lang]).join('  →  ');
   if(ids.length>4)summary+='  …';
   text(summary,34,88,Math.min(14,526/width(summary,1)),pine);
-  text((en?'Stops · ':'Остановки · ')+ids.length+(guide?'    /    '+(en?'Days · ':'Дни · ')+guide.days.length:''),34,716,14,pine);
+  const stats=[(en?'Stops · ':'Остановки · ')+ids.length,guide?(en?'Days · ':'Дни · ')+guide.days.length:'',
+    drivingSummary(lang,ids,travel)].filter(Boolean).join('    /    ');
+  text(stats,34,716,Math.min(14,526/width(stats,1)),pine);
   page.drawRectangle({x:26,y:375,width:543,height:311,color:soft});
   const commercial=travel??(tour?tourRoadSegments(ids):null);
   const fitPoints=ids.map(id=>[points[id].lng,points[id].lat]).concat(commercial?.flatMap(segment=>segment.road??[])??[]);
@@ -105,7 +131,7 @@ export async function renderTrip({lang,guide,tour,ids}:Plan,travel?:TourRoadSegm
     }else if(i)page.drawLine({start:pins[i-1],end,color:pine,thickness:1.4,dashArray:[4,3]});
   });
   page.pushOperators(popGraphicsState());
-  const labels:{x:number;y:number}[]=[];
+  const labels:{x:number;y:number;name:string}[]=[];
   pins.forEach((p,i)=>{
     if(ids.indexOf(ids[i])!==i)return;
     let q=p;
@@ -114,12 +140,29 @@ export async function renderTrip({lang,guide,tour,ids}:Plan,travel?:TourRoadSegm
       q={x:p.x+r*Math.cos(k*2.4),y:p.y+r*Math.sin(k*2.4)};
       if(q.x>35&&q.x<560&&q.y>387&&q.y<676&&labels.every(a=>Math.hypot(a.x-q.x,a.y-q.y)>17))break;
     }
-    labels.push(q);
+    labels.push({...q,name:points[ids[i]][lang]});
     page.drawLine({start:p,end:q,thickness:.8,color:muted});
     page.drawCircle({...p,size:2,color:pine});
     page.drawCircle({...q,size:8.3,color:pine,borderColor:white,borderWidth:1});
     const n=String(i+1);text(n,q.x-width(n,8)/2,q.y-3,8,white);
   });
+  // Label sparse maps directly. Leave dense clusters numbered, with their
+  // full names in the GPS list, instead of obscuring adjoining markers.
+  const captions:{left:number;right:number;y:number}[]=[];
+  const paths=commercial?.flatMap(s=>s.road?.map(xy)??[])??[];
+  for(const {x,y,name} of labels){
+    const w=width(name,10)+10;
+    for(const left of [x+12,x-12-w]){
+      const right=left+w;
+      if(left<32||right>563||labels.some(p=>Math.abs(y-p.y)<18&&p.x>left-10&&p.x<right+10)||
+        paths.some(p=>Math.abs(y-p.y)<9&&p.x>left-1&&p.x<right+1)||
+        captions.some(p=>Math.abs(y-p.y)<18&&p.right>left-3&&p.left<right+3))continue;
+      captions.push({left,right,y});
+      page.drawRectangle({x:left,y:y-8,width:w,height:16,color:white,opacity:.85});
+      text(name,left+5,y-3,10,ink);
+      break;
+    }
+  }
   text('© OpenStreetMap contributors  /  ODbL',34,354,9,muted);
   link('https://www.openstreetmap.org/copyright',34,350,200,15);
   text(en?'Reading the map':'Как читать карту',34,301,19,pine);
@@ -168,8 +211,14 @@ export async function renderTrip({lang,guide,tour,ids}:Plan,travel?:TourRoadSegm
       y-=lines.length*16+20;
     }
   }
+  const gpsTitle=en?'Stops & GPS':'Остановки и GPS';
+  const sharePage=y>=ids.length*110+100;
+  if(sharePage){
+    text(gpsTitle,34,y-16,19,pine);
+    y-=40;
+  }
   for(const [i,id] of ids.entries()){
-    if(i%6===0){page=pdf.addPage([595,842]);heading(en?'Stops & GPS':'Остановки и GPS');y=715}
+    if(!sharePage&&i%6===0){page=pdf.addPage([595,842]);heading(gpsTitle);y=715}
     const p=points[id],url='https://www.google.com/maps/search/?api=1&query='+p.lat+'%2C'+p.lng;
     const qr=await pdf.embedPng(await QRCode.toBuffer(url,{margin:4,scale:5,errorCorrectionLevel:'M'}));
     page.drawRectangle({x:30,y:y-105,width:535,height:102,color:soft});

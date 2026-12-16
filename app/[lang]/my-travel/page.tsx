@@ -4,7 +4,8 @@ import emil from "@/lib/travel/emil.json";
 import Directory from "./Directory";
 import EmailLogin from "./EmailLogin";
 import MapUpdates from "../MapUpdates";
-import {notFound} from "next/navigation";
+import {notFound,redirect} from "next/navigation";
+import {accountPath,mapIntent,selectionTitle} from "@/lib/travel/map-intent";
 import Image from "next/image";
 import {travelSession} from "@/lib/travel/session";
 import {guideBookProduct} from "../guide-book/product";
@@ -12,16 +13,20 @@ import AccountTrips from "./AccountTrips";
 import "./travel.css";
 
 export const metadata={title:"My KyrgyzMap · Kyrgyzstan360",robots:{index:false,follow:false}};
-export default async function MyTravel({params}:PageProps<"/[lang]/my-travel">){
+export default async function MyTravel({params,searchParams}:PageProps<"/[lang]/my-travel">){
   const {lang}=await params;
   const {enabled,account,active}=await travelSession();
   if(!enabled || (lang!=="ru"&&lang!=="en"))notFound();
+  const next=mapIntent((await searchParams).next);
+  const mapPath="/"+lang+"/map"+(next?"?"+next:"");
+  if(active&&next)redirect(mapPath);
   const ru=lang==="ru";
   const t=(en:string,russian:string)=>ru?russian:en;
   const placeCount=Object.keys(catalog.points).length;
   const price=ru?guideBookProduct.priceRu:guideBookProduct.price;
   const action=(id:string,label:string,primary=false)=><form action="/api/travel-preview" method="post">
     <input type="hidden" name="lang" value={lang}/>
+    {next&&id!=="logout"&&<input type="hidden" name="next" value={next}/>}
     <button className={primary?"mt-primary":"mt-secondary"} name="action" value={id}>{label}</button>
   </form>;
   const state=account?.sale?.status;
@@ -30,26 +35,28 @@ export default async function MyTravel({params}:PageProps<"/[lang]/my-travel">){
   const terms=<p>{t("One payment gives you one year of access to the guide and KyrgyzMap, including updates. No automatic renewal. Once activated, purchases cannot be cancelled or refunded in your account. Statutory rights remain unaffected.", "Один платёж открывает гайдбук, KyrgyzMap и обновления на год. Автопродления нет. После активации отменить покупку или оформить возврат в кабинете нельзя. Права, предусмотренные законом, сохраняются.")} <a href={"/"+lang+"/terms#guidebook"}>{t("Terms","Условия")}</a></p>;
   return <main className="mt">
     <header><a href={"/"+lang}>Kyrgyzstan<span>360</span></a>
-      <a href={"/"+(ru?"en":"ru")+"/my-travel"}>{ru?"EN":"RU"}</a>
+      <a href={accountPath(ru?"en":"ru",next)}>{ru?"EN":"RU"}</a>
       {account && action("logout",t("Sign out","Выйти"))}
     </header>
     <div className="mt-title">
       <p className="mt-kicker">{t("Preview · No real payments","Предпросмотр · Без списаний")}</p>
       <h1>{t("My account","Личный кабинет")}</h1>
-      <p>{t("Use the same email on every device to access your routes and map.","Входите с одной и той же почтой на любом устройстве, чтобы открыть свои маршруты и карту.")}</p>
+      {account&&<p>{t("Use the same email on every device to access your routes and map.","Входите с одной и той же почтой на любом устройстве, чтобы открыть свои маршруты и карту.")}</p>}
     </div>
-    {!active || !account ? <section className="mt-welcome">
+    {!active || !account ? <section className={"mt-welcome"+(!account?" mt-login":"")}>
       <Image src="/journeys/12-days/son-kul-lake.jpeg" width={540} height={420} alt={t("Song-Köl","Сон-Куль")}/>
       <div>
-        <p className="mt-kicker">{account?t("Signed in · Basic access","Вы вошли · Базовый доступ"):t("Guest","Гость")}</p>
-        <h2>{account?"KyrgyzMap Full Access":t("Your next trip starts here","С чего начнётся ваша поездка?")}</h2>
+        {account&&<p className="mt-kicker">{t("Signed in · Basic access","Вы вошли · Базовый доступ")}</p>}
+        <h2>{next?selectionTitle(next,lang):account?"KyrgyzMap Full Access":t("Sign in by email","Вход по почте")}</h2>
+        {!account&&<div className="mt-actions"><EmailLogin ru={ru} next={next}/></div>}
         <p>{account?t("Try the map with 10 trips by Emil, 9 guidebook routes, local contacts and PDF export.","В деморежиме доступны карта, 10 маршрутов Эмиля, 9 маршрутов из книги, контакты и выгрузка PDF."):t("No password required. We’ll send you a single-use sign-in link.","Пароль не нужен. Отправим на почту одноразовую ссылку для входа.")}</p>
         {state==="failed"&&<p role="status">{t("Payment failed. Access remains closed.","Платёж не прошёл. Полный доступ закрыт.")}</p>}
         {state==="captured"&&!active&&<p role="status">{t("Your year of access has ended.","Год доступа истёк.")}</p>}
+        {next&&<p>{t("Once you have full access, your selection will open on the map.","Когда полный доступ будет активен, выбранное откроется на карте.")}</p>}
         {terms}
         {account && <a href="#updates">{t("Map updates for one year", "Обновления карты в течение года")} ↓</a>}
-        <div className="mt-actions">{account?<>{action("pay",t("Simulate purchase","Тестовая покупка")+" · "+price,true)}{action("fail",t("Simulate decline","Проверить отказ"))}</>:<EmailLogin ru={ru}/>}</div>
-        <a href={"/"+lang+"#map"}>{t("Explore the public map","Посмотреть открытую карту")} →</a>
+        {account&&<div className="mt-actions">{action("pay",t("Simulate purchase","Тестовая покупка")+" · "+price,true)}{action("fail",t("Simulate decline","Проверить отказ"))}</div>}
+        <a href={mapPath}>{t("Explore the public map","Посмотреть открытую карту")} →</a>
       </div>
     </section> : <>
       <div className="mt-status"><strong>KyrgyzMap Full Access · {t("Access until ","Доступ до ")+expires+t(" (Bishkek)"," (Бишкек)")}</strong><a href="#order">{t("View test order","Тестовый заказ")} ↓</a></div>
@@ -71,7 +78,7 @@ export default async function MyTravel({params}:PageProps<"/[lang]/my-travel">){
         <div><h2>{t("My purchase","Моя покупка")}</h2>
           <p>KyrgyzMap · {price} · {t("Test order","Тестовый заказ")} {account.sale?.id.slice(0,8)}</p>
           {terms}
-          <p>{t("Guidebook delivery and email are off in this demo.","Выдача самой книги и отправка писем в деморежиме отключены.")}</p>
+          <p>{t("This test order does not include a guidebook download or a purchase email.","Для тестового заказа скачивание самой книги и письмо о покупке отключены.")}</p>
           <a href={"/"+lang+"/guide-book"}>{t("See the guidebook","Посмотреть гайдбук")} →</a></div>
 
       </section>

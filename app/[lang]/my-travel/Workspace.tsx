@@ -2,6 +2,7 @@
 import {useCallback,useEffect,useMemo,useRef,useState,type ReactNode} from "react";
 import {tourPoints,tourRoutes,tourStopIds} from "@/lib/trip-pdf/tour-routes";
 import {nextStops} from "@/lib/travel/next-stops";
+import {createPlaceSearch} from "@/lib/travel/place-search.mjs";
 import catalog from "@/lib/trip-pdf/catalog.json";
 import {useTravelRoads} from "./TravelMap";
 import Guidebook from "../map/Guidebook";
@@ -13,26 +14,30 @@ import MapCanvas from "../map/MapCanvas";
 type AuthorGuide=(typeof catalog.guides)[number]&{season:{ru:string;en:string}};
 type Route={ids:string[],guide?:string};
 type Panel=Collection|"menu"|"trip"|"places"|"place"|"tours"|"contacts"|null;
-type Props={lang:"ru"|"en";emil:AuthorGuide[];directory:ReactNode;descriptions:Record<string,string>;
+type Props={lang:"ru"|"en";initialTour:string;emil:AuthorGuide[];directory:ReactNode;descriptions:Record<string,string>;
  initialView:"trip"|"places"|Collection|null;initialPlace:string;initialData:{route:Route,saved:Route[],stars:string[]}};
 const empty:string[]=[];
-export default function Workspace({lang,initialData,emil,directory,initialView,initialPlace,descriptions}:Props){
+const searchPlaces=createPlaceSearch(tourPoints);
+function Favourite({active,label,toggle}:{active:boolean;label:string;toggle:()=>void}){
+  return <button className="km-star" aria-label={label} aria-pressed={active} onClick={toggle}>{active?"★":"☆"}</button>;
+}
+export default function Workspace({lang,initialData,emil,directory,initialView,initialPlace,initialTour,descriptions}:Props){
   const guides=[...emil,...catalog.guides];
-  const [panel,show]=useState<Panel>(initialPlace?"place":initialView);
+  const [panel,show]=useState<Panel>(initialPlace?"place":initialTour?"tours":initialView);
   const [book,readBook]=useState(false);
   const [current,setCurrent]=useState(initialPlace||"bishkek");
   const [day,selectDay]=useState(-1);
   const [clearing,confirmClear]=useState(false);
   const [selected,pick]=useState(initialPlace);
   const [focus,reset]=useState(0);
-  const [tourId,setTour]=useState("");
-  const [draw,drawTrip]=useState(initialView==="trip");
+  const [tourId,setTour]=useState(initialTour);
+  const [draw,drawTrip]=useState(initialView==="trip"||!!initialTour);
   const ru=lang==="ru";
   const t=(en:string,russian:string)=>ru?russian:en;
   const [route,setRoute]=useState<Route>(initialData.route);
   const [expanded,expand]=useState(initialData.route.ids.length===1);
   const [choosing,chooseOnMap]=useState(false);
-  const backStack=useRef<{panel:Panel;current:string;selected:string;scroll:number}[]>([]);
+  const [backStack,setBackStack]=useState<{panel:Panel;place:string;selected:string;scroll:number}[]>([]);
   const body=useRef<HTMLDivElement>(null);
   const [saved,save]=useState<Route[]>(initialData.saved);
   const [stars,star]=useState<string[]>(initialData.stars);
@@ -68,22 +73,24 @@ export default function Workspace({lang,initialData,emil,directory,initialView,i
   const {segments,status:roads,distance,complete,minutes}=useTravelRoads(visible,lang);
   const name=(id:string)=>tourPoints[id][lang];
 
-  const matches=Object.keys(tourPoints).filter(id=>(!onlyStars||stars.includes(id))&&name(id).toLowerCase().includes(query.trim().toLowerCase()));
+  const matches=searchPlaces(query).filter(id=>!onlyStars||stars.includes(id));
   const title=(r:Route)=>guides.find(g=>g.id===r.guide)?.[lang]||r.ids.map(name).join(" — ");
   const account="/"+lang+"/my-travel";
   const onPlace=useCallback((id:string)=>{
     if(selected===id&&panel==="place")return;
-    backStack.current.push({panel,current,selected,scroll:body.current?.scrollTop??0});
+    const previous={panel,place:current,selected,scroll:body.current?.scrollTop??0};
+    setBackStack(stack=>[...stack,previous]);
     setCurrent(id);pick(id);show("place");notify("");confirmClear(false);
   },[panel,current,selected]);
   function back(){
-    const previous=backStack.current.pop();
+    const previous=backStack.at(-1);
     if(!previous){open("trip");return}
-    setCurrent(previous.current);pick(previous.selected);show(previous.panel);notify("");confirmClear(false);
+    setBackStack(stack=>stack.slice(0,-1));
+    setCurrent(previous.place);pick(previous.selected);show(previous.panel);notify("");confirmClear(false);
     if(previous.scroll)requestAnimationFrame(()=>body.current?.scrollTo(0,previous.scroll));
   }
   function open(next:Panel){
-    backStack.current=[];chooseOnMap(false);
+    setBackStack([]);chooseOnMap(false);
     pick("");show(next);notify("");confirmClear(false);setTour("");selectDay(-1);
     if(next==="sights"||next==="bars")setCurrent("bishkek");
     if(next==="trip"){drawTrip(true);expand(route.ids.length===1);reset(n=>n+1)}
@@ -94,11 +101,11 @@ export default function Workspace({lang,initialData,emil,directory,initialView,i
   }
   function browsePlaces(){
     open("places");search("");filter(false);
-    backStack.current.push({panel:"trip",current,selected:"",scroll:body.current?.scrollTop??0});
+    setBackStack([{panel:"trip",place:current,selected:"",scroll:body.current?.scrollTop??0}]);
   }
   function overview(){open(null);drawTrip(false);setTour("");reset(n=>n+1)}
   useEffect(()=>{
-    const esc=(event:KeyboardEvent)=>{if(!book&&event.key==="Escape"){pick("");show(null);setTour("");chooseOnMap(false);backStack.current=[];confirmClear(false)}};
+    const esc=(event:KeyboardEvent)=>{if(!book&&event.key==="Escape"){pick("");show(null);setTour("");chooseOnMap(false);setBackStack([]);confirmClear(false)}};
     window.addEventListener("keydown",esc);
     return ()=>window.removeEventListener("keydown",esc);
   },[book]);
@@ -124,6 +131,8 @@ export default function Workspace({lang,initialData,emil,directory,initialView,i
     url.pathname=ru?"/en/map":"/ru/map";
     url.searchParams.delete("place");
     url.searchParams.delete("view");
+    url.searchParams.delete("tour");
+    if(tour)url.searchParams.set("tour",tour.id);
     if(panel==="place")url.searchParams.set("place",selected);
     if(collection||panel==="trip"||panel==="places"||(!panel&&draw))url.searchParams.set("view",panel||"trip");
     location.replace(url);
@@ -140,14 +149,16 @@ export default function Workspace({lang,initialData,emil,directory,initialView,i
         body:JSON.stringify({action:"download",lang,...(guideId?{guide:guideId}:tour?{tour:tour.id}:guide?{guide:guide.id}:{stops:ids})})});
       if(!res.ok)throw Error();
       const a=document.createElement("a");
-      a.href=URL.createObjectURL(await res.blob());a.download="KyrgyzMap.pdf";a.click();
+      const slug=guideId||tour?.id||guide?.id||ids.slice(0,3).join("-")||"trip";
+      a.href=URL.createObjectURL(await res.blob());a.download="KyrgyzMap-"+slug+"-"+lang+".pdf";a.click();
       setTimeout(()=>URL.revokeObjectURL(a.href),30000);
     }catch{notify(t("Download failed. Refresh and check your access.","Не удалось скачать PDF. Обновите страницу и проверьте доступ."));}
     finally{loading(false);}
   }
 
   const labels={sights:collectionTitle.sights[lang],bars:collectionTitle.bars[lang],menu:t("Menu","Меню"),trip:t("My route","Мой маршрут"),places:t("All places","Все места"),place:t("Selected place","Выбранное место"),book:t("Guidebook","Гайдбук"),tours:t("Ready tours","Готовые туры"),contacts:t("Contacts","Контакты")};
-  const favourite=(id:string)=><button className="km-star" aria-label={t("Favourite ","В избранное ")+name(id)} aria-pressed={stars.includes(id)} onClick={()=>change("star",{id,selected:!stars.includes(id)})}>{stars.includes(id)?"★":"☆"}</button>;
+  const toggleFavourite=(id:string)=>change("star",{id,selected:!stars.includes(id)});
+  const starLabel=(id:string)=>t("Favourite ","В избранное ")+name(id);
   const pdf=(guideId?:string)=><button className="km-primary km-pdf" disabled={busy||(!guideId&&!tour&&!ids.length)} onClick={()=>download(guideId)}>{busy?t("Preparing…","Готовим…"):t("Download PDF","Скачать PDF")}</button>;
   const count=new Intl.PluralRules(lang).select(ids.length);
   const stops=ru?(count==="one"?"место":count==="few"?"места":"мест"):(ids.length===1?"stop":"stops");
@@ -160,12 +171,13 @@ export default function Workspace({lang,initialData,emil,directory,initialView,i
   const placeList=<>
     <input type="search" placeholder={t("Search places","Поиск по названию")} aria-label={t("Search places","Поиск мест")} value={query} onChange={e=>search(e.target.value)}/>
     <button className="km-filter" aria-pressed={onlyStars} onClick={()=>filter(!onlyStars)}>{onlyStars?labels.places:t("Favourites","Избранное")+" · "+stars.length}</button>
-    {matches.map(id=><div className="km-row" key={id}><button onClick={()=>onPlace(id)}>{name(id)}</button>{favourite(id)}</div>)}
+    {matches.map(id=><div className="km-row" key={id}><button onClick={()=>onPlace(id)}>{name(id)}</button>
+      <Favourite active={stars.includes(id)} label={starLabel(id)} toggle={()=>toggleFavourite(id)}/></div>)}
     {!matches.length&&<p>{t("No places found.","Ничего не найдено.")}</p>}
   </>;
   return <main className={"km"+(panel?" km-open km-"+panel+"-open":"")}>
     <div className="km-stage">
-      <MapCanvas suggestions={suggestions} choosing={choosing} collection={collection} lang={lang} ids={visible} segments={segments} selected={selected} onPlace={onPlace} overview={focus}/>
+      <MapCanvas points={tourPoints} suggestions={suggestions} choosing={choosing} collection={collection} lang={lang} ids={visible} segments={segments} selected={selected} onPlace={onPlace} overview={focus}/>
       <div className="km-brand">
         <a href={"/"+lang}>{brand}Kyrgyzstan<span>360</span></a><span>KyrgyzMap</span>
         <button className="km-lang" title={ru?"English":"Русский"} aria-label={t("Switch to Russian","Переключить на английский")} onClick={switchLanguage}>
@@ -191,10 +203,10 @@ export default function Workspace({lang,initialData,emil,directory,initialView,i
     {panel==="menu"&&<div className="km-shade" onClick={()=>open(null)}/>}
     {panel&&panel!=="tours"&&<aside className={"km-sheet"+(floating?" km-floating":"")} key={panel+selected+(panel==="trip"&&!ids.length?"-start":"")} aria-label={labels[panel]}>
       {panel==="trip"?<div className="km-trip-head">
-        <a href={"/"+lang}>{brand}KyrgyzCraft</a>
+        <a href={account}>{brand}{t("My account","Личный кабинет")}</a>
         <button className="km-soft" onClick={()=>open(null)}>{t("← Map","← На карту")}</button>
       </div>:<div className="km-head">
-        {(panel==="place"||(panel==="places"&&backStack.current.length>0))&&backButton}
+        {(panel==="place"||(panel==="places"&&backStack.length>0))&&backButton}
         {floating?tripButton:<h2>{labels[panel]}</h2>}
         <button className="km-close" aria-label={t("Close panel","Закрыть панель")} onClick={()=>open(null)}>×</button>
       </div>}
@@ -205,7 +217,8 @@ export default function Workspace({lang,initialData,emil,directory,initialView,i
             <button className="km-soft" onClick={()=>open("places")}>{labels.places}</button>
             <button className="km-soft" onClick={()=>open("contacts")}>{labels.contacts}</button>
           </nav>}
-          <PlaceCard browse={open} key={current} id={current} lang={lang} description={descriptions[current]} favourite={favourite(current)}
+          <PlaceCard browse={open} key={current} id={current} lang={lang} description={descriptions[current]}
+            favourite={<Favourite active={stars.includes(current)} label={starLabel(current)} toggle={()=>toggleFavourite(current)}/>}
             last={route.ids.at(-1)} count={route.ids.length} add={()=>edit([...route.ids,current])} openPlaces={()=>open("places")} pick={onPlace}/>
         </>}
         {collection&&<BishkekList lang={lang} group={collection} choose={onPlace} switchTo={open}/>}

@@ -4,6 +4,7 @@ import {sessionName,lifetime,identify,logout,confirmLink,requestLink,update,Reje
 import emil from "@/lib/travel/emil.json";
 import {travelRoads} from "@/lib/travel/roads";
 import {renderTrip,resolveTrip} from "@/lib/trip-pdf/render";
+import {accountPath} from "@/lib/travel/map-intent";
 
 export const runtime="nodejs";
 export const maxDuration=30;
@@ -24,7 +25,7 @@ export async function POST(req:NextRequest){
     if(!body||typeof body.action!=="string")return deny(400);
     const {action}=body;
     const lang=body.lang==="ru"?"ru":"en";
-    const redirect=()=>NextResponse.redirect(new URL("/"+lang+"/my-travel",origin),{status:303,headers});
+    const redirect=()=>NextResponse.redirect(new URL(accountPath(lang,action==="logout"?"":body.next),origin),{status:303,headers});
     const options={httpOnly:true,secure:process.env.VERCEL_ENV==="preview",path:"/",sameSite:"lax" as const};
     if(action==="logout"){
       await logout(key);
@@ -33,7 +34,7 @@ export async function POST(req:NextRequest){
     if(json&&action==="request"){
       if(process.env.VERCEL_ENV==="preview"&&![process.env.VERCEL_URL,process.env.VERCEL_BRANCH_URL].includes(req.nextUrl.host))return deny(403);
       const ip=req.headers.get("x-vercel-forwarded-for")?.split(",")[0]||"local";
-      await requestLink(body.email,ip,origin,lang==="ru");
+      await requestLink(body.email,ip,origin,lang==="ru",body.next);
       return ok();
     }
     if(json&&action==="confirm"){

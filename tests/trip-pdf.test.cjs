@@ -1,7 +1,7 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),ts=require('typescript'),path=require('node:path');
 const {createRequire}=require('node:module');
-const {PDFDocument}=require('pdf-lib');
+const {PDFDocument,PDFName,PDFDict}=require('pdf-lib');
 function load(file,stub={},globals={}){
  const filename=path.resolve(file),local=createRequire(filename);
  const code=ts.transpileModule(fs.readFileSync(filename,'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,esModuleInterop:true}}).outputText;
@@ -12,12 +12,42 @@ function load(file,stub={},globals={}){
 const tourGeometry=load('lib/trip-pdf/tour-routes.ts');
 const render=load('lib/trip-pdf/render.ts',{'./tour-routes':tourGeometry});
 const catalog=require('../lib/trip-pdf/catalog.json');
+function checkStopLinks(pdf,ids){
+ const uris=pdf.getPages().slice(1).flatMap(page=>
+  (page.node.Annots()?.asArray()??[]).map(ref=>pdf.context.lookup(ref,PDFDict)
+   .lookup(PDFName.of('A'),PDFDict).get(PDFName.of('URI')).decodeText()));
+ assert.deepEqual(uris,ids.map(id=>{
+  const {lat,lng}=catalog.points[id];
+  return 'https://www.google.com/maps/search/?api=1&query='+lat+'%2C'+lng;
+ }));
+}
 test('All guidebook stops and days export in order',async()=>{
  for(const guide of catalog.guides){
   const plan=render.resolveTrip({lang:'ru',guide:guide.id});
   assert.deepEqual(plan.ids,guide.days.flatMap(day=>day.ids).filter((id,i,ids)=>id!==ids[i-1]));
   const pdf=await PDFDocument.load(await render.renderTrip(plan));
-  assert.ok(pdf.getPageCount()>=2+Math.ceil(plan.ids.length/6));
+  assert.ok(pdf.getPageCount()>=2);
+  checkStopLinks(pdf,plan.ids);
+ }
+});
+test('Ala-Archa PDF combines the day and all three GPS links, retaining the return stop',async()=>{
+ const author=require('../lib/travel/emil.json').find(g=>g.id==='emil-ala-archa');
+ const ids=author.days[0].ids;
+ const {travelRoads}=load('lib/travel/roads.ts',{'../trip-pdf/tour-routes':tourGeometry},
+  {fetch:async()=>assert.fail('Expected stored roads')});
+ const legs=await travelRoads(ids);
+ for(const lang of ['en','ru']){
+  const plan={...render.resolveTrip({lang,stops:ids}),guide:author};
+  const pdf=await PDFDocument.load(await render.renderTrip(plan,legs));
+  assert.equal(pdf.getPageCount(),2);
+  checkStopLinks(pdf,ids);
+ }
+ assert.match(render.drivingSummary('ru',ids,legs),/85,3 км.*2 ч 15 мин без остановок/);
+ assert.match(render.drivingSummary('en',ids,legs),/85.3 km.*2 hr 15 min without stops/);
+ assert.equal(render.drivingSummary('en',ids,[legs[0],{...legs[1],seconds:undefined}]),'85.3 km');
+ for(const invalid of [[],legs.slice(1),legs.slice().reverse(),[legs[0],{...legs[1],road:undefined}],
+  [legs[0],{...legs[1],meters:NaN}]]){
+  assert.equal(render.drivingSummary('en',ids,invalid),'');
  }
 });
 test('Unknown or empty selections are rejected and return visits are retained',()=>{

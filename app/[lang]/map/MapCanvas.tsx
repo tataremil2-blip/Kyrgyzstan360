@@ -1,18 +1,21 @@
 "use client";
-import {useEffect,useRef,useState} from "react";
-import type {Map as LeafletMap,LatLngTuple} from "leaflet";
-import {tourPoints,pointCoordinates,type TourRoadSegment} from "@/lib/trip-pdf/tour-routes";
+import {useCallback,useEffect,useRef,useState} from "react";
+import type {Map as LeafletMap,LatLngTuple,Marker} from "leaflet";
+import type {TourRoadSegment} from "@/lib/trip-pdf/tour-routes";
 import city from "@/lib/travel/bishkek.json";
-import {collectionOf,type Collection} from "./BishkekList";
+import type {Collection} from "./BishkekList";
 import extent from "@/lib/travel/kyrgyzmap-area.json";
 import "leaflet/dist/leaflet.css";
+import {groupPins} from "./pin-groups.mjs";
+import "./pin-groups.css";
 
 const bounds=extent.bounds as [LatLngTuple,LatLngTuple];
-const point=(id:string):LatLngTuple=>{const [x,y]=pointCoordinates(id);return [y,x]};
+const inCity=(id:string)=>city.sights.includes(id)||city.bars.includes(id);
 type Leaflet=typeof import("leaflet");
 type MapState={map:LeafletMap;L:Leaflet};
 type Props={suggestions:string[];choosing:boolean;collection:Collection|null;lang:"ru"|"en";ids:string[];segments:TourRoadSegment[];selected:string;onPlace:(id:string)=>void;overview:number};
-export default function MapCanvas({suggestions,choosing,collection,lang,ids,segments,selected,onPlace,overview}:Props){
+export default function MapCanvas({points,suggestions,choosing,collection,lang,ids,segments,selected,onPlace,overview}:Props & {points:Record<string,{lat:number;lng:number;ru:string;en:string}>}){
+  const point=useCallback((id:string):LatLngTuple=>[points[id].lat,points[id].lng],[points]);
   const manualView=useRef<{center:LatLngTuple;zoom:number}|null>(null);
   const node=useRef<HTMLDivElement>(null);
   const [instance,ready]=useState<MapState>();
@@ -94,9 +97,11 @@ export default function MapCanvas({suggestions,choosing,collection,lang,ids,segm
       if(map.getZoom()>=13)cityOnly.addTo(map);
       else cityOnly.remove();
     };
-    const places=collection?city[collection]:Object.keys(tourPoints);
+    const places=collection?city[collection]:Object.keys(points);
+    const candidates=new Map<string,Marker>();
+    const ordinary=L.layerGroup().addTo(map);
     for(const id of places){
-      const name=tourPoints[id][lang], active=selected===id, included=stops.has(id);
+      const name=points[id][lang], active=selected===id, included=stops.has(id);
       if(collection){
         // Leave the actual pin on the POI and offset close downtown badges.
         const offset=id==="history-museum"?"west":id==="frunze-museum"?"north":id==="ala-too"?"south":"";
@@ -108,12 +113,14 @@ export default function MapCanvas({suggestions,choosing,collection,lang,ids,segm
         continue;
       }
       const suggested=options.has(id);
-      const pinLayer=collectionOf(id)&&!active&&!included&&!suggested?cityOnly:layer;
       const marker=L.marker(point(id),{
         title:name,alt:name,zIndexOffset:active?2000:included?1000:suggested?800:0,
         icon:L.divIcon({className:"km-pin"+(included?" in-trip":"")+(active?" selected":"")+(suggested?" km-suggested":""),
           iconSize:[24,24],iconAnchor:[12,12],html:"<span>"+(included?ids.indexOf(id)+1:"")+"</span>"})
-      }).addTo(pinLayer);
+      });
+      if(active||included||suggested)marker.addTo(layer);
+      else if(inCity(id))marker.addTo(cityOnly);
+      else candidates.set(id,marker);
       const tip=document.createElement("span");tip.textContent=name;
       marker.bindTooltip(tip,{permanent:active,direction:"top",offset:[0,-12],className:"km-tooltip"});
       marker.on("click",()=>{
@@ -124,10 +131,42 @@ export default function MapCanvas({suggestions,choosing,collection,lang,ids,segm
         onPlace(id);
       });
     }
-    updateCity();
-    map.on("zoomend",updateCity);
-    return ()=>{map.off("zoomend",updateCity);cityOnly.remove();layer.remove()};
-  },[instance,ids,lang,selected,segments,onPlace,collection,suggestions,choosing]);
+    // Project against the world, not the viewport. Panning moves Leaflet's
+    // layers together without changing membership or replacing focused pins.
+    const drawPins=()=>{
+      updateCity();
+      ordinary.clearLayers();
+      const zoom=map.getZoom();
+      const groups=groupPins([...candidates.keys()],id=>map.project(point(id)),map.getSize().x,zoom,places.length);
+      for(const group of groups){
+        if(group.length===1){
+          candidates.get(group[0])?.addTo(ordinary);
+          continue;
+        }
+        const area=L.latLngBounds(group.map(point));
+        const label=lang==="ru"?"Приблизить группу мест ("+group.length+")":"Zoom in on "+group.length+" places";
+        const marker=L.marker(area.getCenter(),{
+          title:label,keyboard:true,
+          icon:L.divIcon({className:"km-pin-group",iconSize:[44,44],iconAnchor:[22,22],
+            html:"<span>"+group.length+"</span>"})
+        }).addTo(ordinary);
+        marker.getElement()?.setAttribute("aria-label",label);
+        const zoomIn=()=>{
+          const fit=map.getBoundsZoom(area,false,L.point(92,140));
+          map.setView(area.getCenter(),Math.min(16,Math.max(zoom+1,Number.isFinite(fit)?fit:zoom+2)),{animate:false});
+        };
+        marker.on("click",zoomIn).on("keydown",event=>{
+          if(event.originalEvent.key!=="Enter"&&event.originalEvent.key!==" ")return;
+          L.DomEvent.stop(event.originalEvent);
+          zoomIn();
+          map.getContainer().focus({preventScroll:true});
+        });
+      }
+    };
+    drawPins();
+    map.on("zoomend resize",drawPins);
+    return ()=>{map.off("zoomend resize",drawPins);ordinary.remove();cityOnly.remove();layer.remove()};
+  },[instance,ids,lang,selected,segments,onPlace,collection,suggestions,choosing,point,points]);
   // Refit a trip when the drawer changes the map size or the device rotates.
   // Keep manual zoom and pan on the free map.
   const tripLayout=ids.length||collection||selected?layout:0;
@@ -142,7 +181,7 @@ export default function MapCanvas({suggestions,choosing,collection,lang,ids,segm
       return;
     }
     if(selected){
-      const zoom=collectionOf(selected)?17:Math.max(map.getZoom(),10);
+      const zoom=inCity(selected)?17:Math.max(map.getZoom(),10);
       map.setView(point(selected),zoom,{animate:false});
       return;
     }
@@ -163,7 +202,7 @@ export default function MapCanvas({suggestions,choosing,collection,lang,ids,segm
     const right=compact&&tour?68:34;
     const top=height<290?50:tour?110:77;
     map.fitBounds(trip,{paddingTopLeft:[34,top],paddingBottomRight:[right,48],animate:false,maxZoom:12});
-  },[instance,ids,segments,selected,overview,tripLayout,collection,suggestions,choosing]);
+  },[instance,ids,segments,selected,overview,tripLayout,collection,suggestions,choosing,point]);
   return <>
     <div className="km-canvas" ref={node} aria-label={ru?"Карта Кыргызстана и юго-востока Казахстана":"Kyrgyzstan and south-eastern Kazakhstan"}/>
     {(!instance||error)&&<div className="km-hint" role="status">{error?(ru?"Не удалось загрузить часть карты. Обновите страницу.":"Some map data could not load. Reload the page."):(ru?"Загружаем карту…":"Loading map…")}</div>}

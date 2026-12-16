@@ -4,6 +4,7 @@ import {Resend} from "resend";
 import {previewEnabled, simulate, canExplore} from "./demo.mjs";
 import emil from "./emil.json";
 import catalog from "@/lib/trip-pdf/catalog.json";
+import {accountPath} from "./map-intent";
 
 export const sessionName="k360_preview_session";
 export const lifetime=30*86400;
@@ -50,7 +51,7 @@ const profilePath=(uid:string)=>"profiles/"+uid+".json";
 const sessionPath=(key:string)=>"sessions/"+digest(key)+".json";
 const ticketPath=(key:string)=>"links/"+digest(key)+".json";
 
-export async function requestLink(input:unknown,ip:string,origin:string,ru:boolean){
+export async function requestLink(input:unknown,ip:string,origin:string,ru:boolean,next?:unknown){
   if(typeof input!=="string")throw new Reject(400);
   const email=input.trim().toLowerCase();
   if(email.length>254||!/^[-a-z0-9._%+]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(email))throw new Reject(400);
@@ -62,7 +63,7 @@ export async function requestLink(input:unknown,ip:string,origin:string,ru:boole
   await limit("hour:"+uid,3600000,5);
   const key=token();
   await write(ticketPath(key),{uid,until:Date.now()+900000,used:false},undefined,1);
-  const link=origin+"/"+(ru?"ru":"en")+"/my-travel#login="+key;
+  const link=origin+accountPath(ru?"ru":"en",next)+"#login="+key;
   const subject=ru?"Вход в Kyrgyzstan360":"Sign in to Kyrgyzstan360";
   const text=ru?"Откройте ссылку и подтвердите вход. Ссылка действует один раз в течение 15 минут. Если вы не запрашивали вход, проигнорируйте письмо.":"Open this link and confirm sign-in. The link works once within 15 minutes. If you didn't request this, ignore the email.";
   const {error}=await new Resend(apiKey).emails.send({from,to:email,subject,text:text+"\n\n"+link,

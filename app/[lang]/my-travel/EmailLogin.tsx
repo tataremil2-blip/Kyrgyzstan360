@@ -1,26 +1,28 @@
 "use client";
-import {useEffect,useState} from "react";
+import {useEffect,useState,useSyncExternalStore} from "react";
 
-export default function EmailLogin({ru}:{ru:boolean}){
+// A sign-in link is consumed once on page load. Never render its fragment on
+// the server or leave it in browser history while the user confirms.
+const subscribe = () => () => {};
+const serverKey = () => "";
+
+export default function EmailLogin({ru,next}:{ru:boolean;next:string}){
   const t=(en:string,russian:string)=>ru?russian:en;
-  const [key,setKey]=useState("");
+  const [token,setKey]=useState(()=>typeof window==="undefined"?"":new URLSearchParams(window.location.hash.slice(1)).get("login")||"");
+  const key=useSyncExternalStore(subscribe,()=>token,serverKey);
   const [busy,setBusy]=useState(false);
   const [message,setMessage]=useState("");
   useEffect(()=>{
-    const token=new URLSearchParams(location.hash.slice(1)).get("login");
-    if(token){
-      setKey(token);
-      history.replaceState(null,"",location.pathname);
-    }
-  },[]);
+    if(token)history.replaceState(null,"",location.pathname+location.search);
+  },[token]);
   return <form onSubmit={async e=>{
     e.preventDefault();
     const email=new FormData(e.currentTarget).get("email");
     setBusy(true);setMessage("");
     try{
       const res=await fetch("/api/travel-preview",{method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({action:key?"confirm":"request",key,email,lang:ru?"ru":"en"})});
-      if(res.ok&&key){location.replace(location.pathname);return;}
+        body:JSON.stringify({action:key?"confirm":"request",key,email,next,lang:ru?"ru":"en"})});
+      if(res.ok&&key){location.replace(location.pathname+location.search);return;}
       if(res.ok)setMessage(t("Check your email and spam folder. The sign-in link is valid for 15 minutes.","Проверьте почту и папку «Спам». Ссылка для входа действует 15 минут."));
       else if(res.status===429)setMessage(t("Please wait before requesting another link.","Подождите перед повторной отправкой."));
       else if(key&&[400,410,409].includes(res.status)){

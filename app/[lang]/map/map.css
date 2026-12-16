@@ -1,5 +1,14 @@
 /* Full-screen KyrgyzMap. Keep these controls separate from account and public tour styles. */
 body:has(.km){overflow:hidden}
+/* Keep the first-visit privacy choice visible without covering the map dock
+   or the sign-in link. Give the space back as soon as a choice is made. */
+body:has(.km):has(.cookie-consent){height:100dvh;min-height:0;display:flex;flex-direction:column}
+body:has(.cookie-consent) .km{position:relative;inset:auto;flex:1 1 auto;min-height:0;height:auto}
+body:has(.km) .cookie-consent{position:relative;inset:auto;flex:none;width:100%;box-sizing:border-box;justify-content:center;border-radius:0;max-height:29dvh;overflow:auto;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+body:has(.km) .cookie-consent button{min-height:36px;font-size:10px}
+@media(max-width:760px) and (orientation:portrait){
+  body:has(.cookie-consent) .km .km-sheet:not(.km-floating){max-height:58%}
+}
 body:has(.km) :is(.language-switcher,.mobile-site-header,.back-button,body>footer){display:none}
 .km{--pine:#14594e;--text:#193832;--secondary:#496660;--mist:#e5eee9;--paper:#fafbf8;--line:#d8e5de;--lift:0 4px 20px #12332b14,0 1px 3px #12332b0c;--edge:max(14px,env(safe-area-inset-top));position:fixed;inset:0;z-index:1400;isolation:isolate;display:flex;height:100dvh;max-width:none;width:100%;padding:0;margin:0;background:var(--mist);color:var(--text);font:16px/1.45 var(--k360-font);text-align:left}
 .km *{box-sizing:border-box}

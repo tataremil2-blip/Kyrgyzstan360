@@ -15,6 +15,19 @@ body:has(.mt) :is(.back-button,.mobile-site-header,.language-switcher){display:n
 .mt :is(.mt-welcome,.mt-order,.mt-grid>*){background:white;border:1px solid var(--k360-line);border-radius:var(--k360-radius);padding:clamp(16px,2vw,28px);min-width:0}
 .mt img:not(.leaflet-tile){border-radius:14px;object-fit:cover}
 .mt-welcome img{width:100%;height:clamp(240px,30vw,365px)}
+.mt-login>div{min-width:0}
+.mt-login h2{overflow-wrap:anywhere}
+.mt-login form,.mt-login button{width:100%}
+.mt-login form{max-width:440px}
+.mt-login form p:empty{display:none}
+.mt .mt-login form p[role=status]{font-weight:650;color:var(--k360-forest)}
+@media(max-width:800px){
+  .mt:has(.mt-login) .mt-title{margin:14px 0}
+  .mt-login img{order:2}
+  .mt-login .mt-actions{margin:12px 0}
+  .mt-login form input{margin:6px 0 12px}
+  .mt-login h2{font-size:21px}
+}
 .mt .mt-welcome p:not(.mt-kicker){font-size:17px}
 .mt .mt-actions{justify-content:flex-start;flex-wrap:wrap;margin:18px 0}
 .mt :is(button,input,select){border:1px solid var(--k360-line);border-radius:13px;padding:10px 14px;min-height:44px;background:var(--k360-paper);color:var(--k360-forest);font-size:15px;max-width:100%}
