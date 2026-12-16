@@ -1,0 +1,101 @@
+"use client";
+import {useEffect,useRef,useState} from "react";
+import type {Map as LeafletMap,LatLngTuple} from "leaflet";
+import {tourPoints,pointCoordinates,type TourRoadSegment} from "@/lib/trip-pdf/tour-routes";
+import extent from "@/lib/travel/kyrgyzmap-area.json";
+import "leaflet/dist/leaflet.css";
+
+const bounds=extent.bounds as [LatLngTuple,LatLngTuple];
+const point=(id:string):LatLngTuple=>{const [x,y]=pointCoordinates(id);return [y,x]};
+type Leaflet=typeof import("leaflet");
+type MapState={map:LeafletMap;L:Leaflet};
+type Props={lang:"ru"|"en";ids:string[];segments:TourRoadSegment[];selected:string;onPlace:(id:string)=>void;overview:number};
+export default function MapCanvas({lang,ids,segments,selected,onPlace,overview}:Props){
+  const node=useRef<HTMLDivElement>(null);
+  const [instance,ready]=useState<MapState>();
+  const [error,failed]=useState(false);
+  const ru=lang==="ru";
+  useEffect(()=>{
+    const host=node.current;
+    if(!host)return;
+    let disposed=false,map:LeafletMap|undefined,resize:ResizeObserver|undefined;
+    async function start(){
+      const L=await import("leaflet");
+      if(disposed||!host)return;
+      const area=L.latLngBounds(bounds);
+      const view=L.map(host,{zoomControl:false,zoomSnap:.25,zoomDelta:.75,minZoom:3,maxZoom:18,
+        maxBounds:area.pad(.065),maxBoundsViscosity:1,bounceAtZoomLimits:false,scrollWheelZoom:true});
+      map=view;
+      view.attributionControl.setPrefix(false);
+      L.control.zoom({position:"topright",zoomInTitle:ru?"Приблизить":"Zoom in",zoomOutTitle:ru?"Отдалить":"Zoom out"}).addTo(view);
+      L.control.scale({imperial:false}).addTo(view);
+      const padding=L.point(30,105);
+      const frame=()=>{
+        const reset=!view.getZoom()||view.getZoom()<=view.getMinZoom()+.01;
+        view.invalidateSize({pan:false});
+        view.setMinZoom(3);
+        const min=view.getBoundsZoom(area,false,padding);
+        view.setMinZoom(min);
+        if(reset)view.setView(area.getCenter(),min,{animate:false});
+      };
+      view.fitBounds(area,{padding:[15,53],animate:false});
+      frame();
+      // Same cut-out and Kazakhstan tint as KyrgyzMap, below routes and markers.
+      view.createPane("country-mask").style.zIndex="350";
+      const renderer=L.svg({pane:"country-mask",padding:.6});
+      const style={renderer,pane:"country-mask",interactive:false,stroke:false,smoothFactor:.35};
+      L.polygon(extent.north as LatLngTuple[][],{...style,fillColor:"#72bd87",fillOpacity:.2}).addTo(view);
+      const outside:LatLngTuple[]=[[20,45],[20,110],[63,110],[63,45]];
+      L.polygon([outside,...extent.area as LatLngTuple[][]],{...style,fillRule:"evenodd",fillColor:"#e5eee9",fillOpacity:1,className:"km-cutout"}).addTo(view);
+      const tile=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{
+        noWrap:true,bounds:area,maxZoom:19,referrerPolicy:"strict-origin-when-cross-origin",
+        attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a> · geoBoundaries'
+      }).addTo(view);
+      let failures=0;
+      tile.on("tileerror",()=>{if(!disposed&&++failures>3)failed(true)});
+      tile.on("tileload",()=>{if(!disposed){failures=0;failed(false)}});
+      resize=new ResizeObserver(frame);resize.observe(host);
+      ready({map:view,L});
+    }
+    start().catch(()=>{if(!disposed)failed(true)});
+    return ()=>{disposed=true;resize?.disconnect();map?.remove()};
+  },[ru]);
+  useEffect(()=>{
+    if(!instance)return;
+    const {L,map}=instance;
+    const layer=L.featureGroup().addTo(map);
+    for(const {road} of segments){
+      if(!road)continue;
+      const track=road.map(([lng,lat]):LatLngTuple=>[lat,lng]);
+      L.polyline(track,{color:"#fff",weight:8,opacity:.94,interactive:false}).addTo(layer);
+      L.polyline(track,{color:"#117567",weight:4.5,interactive:false,className:"tour-road-line"}).addTo(layer);
+    }
+    const stops=new Set(ids);
+    for(const id of Object.keys(tourPoints)){
+      const name=tourPoints[id][lang], active=selected===id, included=stops.has(id);
+      const marker=L.marker(point(id),{
+        title:name,alt:name,zIndexOffset:active?2000:included?1000:0,
+        icon:L.divIcon({className:"km-pin"+(included?" in-trip":"")+(active?" selected":""),
+          iconSize:[24,24],iconAnchor:[12,12],html:"<span>"+(included?ids.indexOf(id)+1:"")+"</span>"})
+      }).addTo(layer);
+      const tip=document.createElement("span");tip.textContent=name;
+      marker.bindTooltip(tip,{permanent:active,direction:"top",offset:[0,-12],className:"km-tooltip"});
+      marker.on("click",()=>onPlace(id));
+    }
+    return ()=>{layer.remove()};
+  },[instance,ids,lang,selected,segments,onPlace]);
+  useEffect(()=>{
+    if(!instance)return;
+    const {L,map}=instance;
+    map.invalidateSize({pan:false});
+    if(selected){map.setView(point(selected),Math.max(map.getZoom(),10),{animate:false});return}
+    if(!ids.length){map.fitBounds(bounds,{padding:[15,53],animate:false});return}
+    const trip=L.latLngBounds(ids.map(point));
+    for(const segment of segments)if(segment.road)for(const [x,y] of segment.road)trip.extend([y,x]);
+    map.fitBounds(trip,{paddingTopLeft:[34,77],paddingBottomRight:[34,60],animate:false,maxZoom:12});
+  },[instance,ids,segments,selected,overview]);
+  return <>
+    <div className="km-canvas" ref={node} aria-label={ru?"Карта Кыргызстана и юго-востока Казахстана":"Kyrgyzstan and south-eastern Kazakhstan"}/>
+    {(!instance||error)&&<div className="km-hint" role="status">{error?(ru?"Не удалось загрузить часть карты. Обновите страницу.":"Some map data could not load. Reload the page."):(ru?"Загружаем карту…":"Loading map…")}</div>}
+  </>;
+}

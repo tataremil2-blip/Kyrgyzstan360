@@ -7,7 +7,7 @@ import {notFound} from "next/navigation";
 import Image from "next/image";
 import {travelSession} from "@/lib/travel/session";
 import {guideBookProduct} from "../guide-book/product";
-import Workspace from "./Workspace";
+import AccountTrips from "./AccountTrips";
 import "./travel.css";
 
 export const metadata={title:"My KyrgyzMap · Kyrgyzstan360",robots:{index:false,follow:false}};
@@ -33,7 +33,7 @@ export default async function MyTravel({params}:PageProps<"/[lang]/my-travel">){
     </header>
     <div className="mt-title">
       <p className="mt-kicker">{t("Preview · No real payments","Предпросмотр · Без списаний")}</p>
-      <h1>{t("My travels","Мои путешествия")}</h1>
+      <h1>{t("My account","Личный кабинет")}</h1>
       <p>{t("Use the same email on every device to access your routes and map.","Входите с одной и той же почтой на любом устройстве, чтобы открыть свои маршруты и карту.")}</p>
     </div>
     {!active || !account ? <section className="mt-welcome">
@@ -51,7 +51,19 @@ export default async function MyTravel({params}:PageProps<"/[lang]/my-travel">){
       </div>
     </section> : <>
       <div className="mt-status"><strong>KyrgyzMap Full Access · {t("Access until ","Доступ до ")+expires+t(" (Bishkek)"," (Бишкек)")}</strong><a href="#order">{t("View test order","Тестовый заказ")} ↓</a></div>
-      <Workspace lang={lang} emil={emil} directory={<Directory lang={lang}/>}  initialData={{route:account.route,saved:account.saved,stars:account.stars}}/>
+      <section className="mt-welcome">
+        <Image src="/journeys/12-days/son-kul-lake.jpeg" width={540} height={420} alt={t("Song-Köl","Сон-Куль")}/>
+        <div>
+          <p className="mt-kicker">KyrgyzMap · Full Access</p>
+          <h2>{t("Your travel map","Ваша карта путешествий")}</h2>
+          <p>{t("Explore 98 places, plan a road trip or download an itinerary as a PDF.","Откройте 98 мест, соберите маршрут по дорогам и скачайте его в PDF.")}</p>
+          <div className="mt-actions">
+            <a className="mt-link" href={"/"+lang+"/map"}>{t("Open the map","Открыть карту")} →</a>
+            <a href={"/"+lang+"/map?view=trip"}>{t("My route","Мой маршрут")} · {account.route.ids.length}</a>
+          </div>
+        </div>
+      </section>
+      <AccountTrips lang={lang} emil={emil} savedTrips={account.saved} stars={account.stars} directory={<Directory lang={lang}/>}/>
       <section className="mt-order" id="order">
         <Image src="/guide-2027.webp" width={105} height={105} alt="Kyrgyzstan 2027"/>
         <div><h2>{t("My purchase","Моя покупка")}</h2>

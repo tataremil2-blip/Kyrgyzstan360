@@ -63,7 +63,7 @@ export default async function GuideBookPage() {
           <p className="gb-label">{t("Coming soon · KyrgyzMap + guidebook", "Скоро · KyrgyzMap и путеводитель")}</p>
           <h2>{t("Your picks on the map, a personal itinerary in your inbox", "Вы выбираете места на карте, мы отправляем маршрут на почту")}</h2>
           <p>{t("Start with a route from the book or build your own around the places you want to see. Here’s what we’re preparing for full access.", "За основу можно будет взять маршрут из книги или начать с мест, о которых давно мечтали. Вот что мы готовим для полного доступа.")}</p>
-          <div className="gb-buy"><LocalizedAnchor className="gb-action" href="/#map">{t("Explore the public map", "Посмотреть открытую карту")} →</LocalizedAnchor></div>
+          <div className="gb-buy"><LocalizedAnchor className="gb-action" href={session.active?"/map":"/#map"}>{session.active?t("Open KyrgyzMap","Открыть KyrgyzMap"):t("Explore the public map", "Посмотреть открытую карту")} →</LocalizedAnchor></div>
         </div>
         <article>
           <h3>{t("01 · Unlock all locations", "01 · Откройте все точки")}</h3>
@@ -114,7 +114,7 @@ export default async function GuideBookPage() {
           <p>{format} · {t("9 book itineraries + 10 routes by Emil online · 1 year · No automatic renewal", "9 маршрутов в книге и 10 от Эмиля в кабинете · 1 год без автопродления")}</p>
           <small>{session.active?t("Demo access active","Демодоступ открыт"):t("Planned price", "Стоимость пакета")+" · "+price+". "+status}</small>
         </div>
-        <div><LocalizedAnchor className="gb-action" href="/#map">{t("Open the map","Открыть карту")} →</LocalizedAnchor><LocalizedAnchor href="/terms#guidebook">{t("Payment and refunds","Оплата и возврат")}</LocalizedAnchor></div>
+        <div><LocalizedAnchor className="gb-action" href={session.active?"/map":"/#map"}>{t("Open the map","Открыть карту")} →</LocalizedAnchor><LocalizedAnchor href="/terms#guidebook">{t("Payment and refunds","Оплата и возврат")}</LocalizedAnchor></div>
       </section>
       <section id="questions">
         <h2>{t("Before you buy", "Вопросы перед покупкой")}</h2>

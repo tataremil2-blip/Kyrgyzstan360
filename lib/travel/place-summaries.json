@@ -1,0 +1,394 @@
+{
+  "bishkek": {
+    "ru": "Зелёные бульвары, площадь Ала-Тоо и шумный Ошский базар. Отличная первая остановка после прилёта.",
+    "en": "Start with Bishkek’s tree-lined boulevards, Ala-Too Square and the lively Osh Bazaar."
+  },
+  "alaarcha": {
+    "ru": "Еловые леса, горная река и снежные вершины. Здесь начинается знакомство с Тянь-Шанем.",
+    "en": "A mountain river runs through spruce forests below the snowy peaks of the Tian Shan."
+  },
+  "burana": {
+    "ru": "Древний минарет в Чуйской долине — след города Баласагун на Великом шёлковом пути.",
+    "en": "This minaret in the Chuy Valley once stood in Balasagun, a city on the Silk Road."
+  },
+  "issyk": {
+    "ru": "Огромное горное озеро в окружении снежных хребтов. Берега, простор и невероятные рассветы.",
+    "en": "Watch the sun rise over a vast mountain lake framed by snow-capped peaks."
+  },
+  "karakol": {
+    "ru": "Город у восточного берега Иссык-Куля. Деревянная архитектура, ашлян-фу и начало горных маршрутов.",
+    "en": "Explore wooden architecture and taste ashlyan-fu in this gateway to the mountains east of Issyk-Kul."
+  },
+  "sonkol": {
+    "ru": "Юрты на зелёных пастбищах, лошади и открытое небо. Дороги к озеру зависят от сезона и погоды.",
+    "en": "Horses graze around yurts on open summer pastures. Road access depends on the season and weather."
+  },
+  "naryn": {
+    "ru": "Город вдоль бирюзовой реки среди гор. Отправная точка к высокогорным долинам и перевалам.",
+    "en": "This town follows a turquoise river between mountains, with roads to high valleys and passes."
+  },
+  "tashrabat": {
+    "ru": "Каменный караван-сарай в тихой горной долине. Место, где особенно легко представить путь караванов.",
+    "en": "A stone caravanserai in a quiet mountain valley recalls the caravans that once travelled this way."
+  },
+  "kel-suu": {
+    "ru": "Высокогорное озеро среди крутых скал. Точка ведёт к смотровому месту на подходе к Кель-Суу.",
+    "en": "Steep cliffs frame this alpine lake. The pin marks a viewpoint on the approach trail."
+  },
+  "eki-naryn": {
+    "ru": "Небольшое горное село к востоку от Нарына, окружённое долинами и высокими хребтами.",
+    "en": "A small mountain village east of Naryn, surrounded by valleys and high ridges."
+  },
+  "kochkor": {
+    "ru": "Город в широкой долине, известный ремесленными мастерскими и дорогами к высокогорным озёрам.",
+    "en": "A city in a wide valley, known for its craft workshops and roads to high-altitude lakes."
+  },
+  "shaar-waterfall": {
+    "ru": "Высокий водопад в горном ущелье Ат-Башинского района. Точка отмечает смотровое место у водопада.",
+    "en": "The pin marks a viewpoint by a tall waterfall in the mountains of At-Bashy."
+  },
+  "at-bashy": {
+    "ru": "Город в широкой долине южного Нарына и отправная точка к историческим местам Ат-Башинского района.",
+    "en": "The city in the wide valley of southern Naryn and the starting point to the historical sites of At-Bashinsky district."
+  },
+  "koshoy-korgon": {
+    "ru": "Остатки древней крепости рядом с Кара-Суу. Координата указывает на центр исторического объекта.",
+    "en": "Remains of an ancient fortress near Kara-Suu. The pin marks the centre of the site."
+  },
+  "salkyn-tor": {
+    "ru": "Горный парк к востоку от Нарына. Точка ведёт к обозначенному на карте смотровому месту у дороги.",
+    "en": "A mountain park east of Naryn, a dot leading to the mapped viewing spot by the road."
+  },
+  "dolon-pass": {
+    "ru": "Высокогорный перевал на дороге между Кочкорской долиной и внутренним Тянь-Шанем.",
+    "en": "High mountain pass on the road between Kochkor Valley and the inner Tien Shan."
+  },
+  "moldo-ashuu-pass": {
+    "ru": "Перевал с горным серпантином и широкими видами на внутренний Тянь-Шань.",
+    "en": "A winding road climbs to sweeping views of the inner Tian Shan."
+  },
+  "kara-keche-pass": {
+    "ru": "Высокогорный перевал в Жумгальском районе. Координата отмечает саму седловину перевала.",
+    "en": "The pin marks the saddle of this high pass in Jumgal District."
+  },
+  "min-kush": {
+    "ru": "Горное поселение в Жумгальском районе, расположенное в узкой долине западного Нарына.",
+    "en": "Mountain settlement in the Zhumgal district, located in a narrow valley of western Naryn."
+  },
+  "ak-tal": {
+    "ru": "Село в Ак-Талаинском районе среди сухих горных долин внутреннего Тянь-Шаня.",
+    "en": "A village in the Ak-Talainsky district among the dry mountain valleys of the inner Tien Shan."
+  },
+  "skazka-canyon": {
+    "ru": "Красные скальные формы и тропы каньона Сказка на южном берегу Иссык-Куля.",
+    "en": "Wander among the red rock formations of Fairy Tale Canyon on the south shore of Issyk-Kul."
+  },
+  "song-kol-waterfall": {
+    "ru": "В районе перевала «33 попугая» к водопаду ведёт короткая пешая тропа.",
+    "en": "A short walking trail leads to the waterfall near 33 Parrots Pass."
+  },
+  "big-d-lake-view": {
+    "ru": "Красивый панорамный вид на Сон-Куль и высокогорные пастбища.",
+    "en": "A wide view of Song-Kul and the surrounding mountain pastures."
+  },
+  "altyn-arashan": {
+    "ru": "Высокогорная долина к юго-востоку от Ак-Суу.",
+    "en": "High-mountain valley southeast of Ak-Suu."
+  },
+  "karakol-ski-base": {
+    "ru": "Горнолыжная база в горах над Караколом.",
+    "en": "Ski base in the mountains above Karakol."
+  },
+  "jyrgalan": {
+    "ru": "Горное село в восточной части Иссык-Кульской области.",
+    "en": "Mountain village in the eastern part of Issyk-Kul region."
+  },
+  "enilchek": {
+    "ru": "Удалённое поселение в восточном Тянь-Шане.",
+    "en": "A remote settlement in the eastern Tien Shan."
+  },
+  "seven-bulls": {
+    "ru": "Смотровая точка на красные скалы у Жети-Огуза.",
+    "en": "Observation point for the red rocks at Jeti-Oguz."
+  },
+  "broken-heart": {
+    "ru": "Скальное образование рядом с курортом Жети-Огуз.",
+    "en": "Rock formation near the resort of Jeti-Oguz."
+  },
+  "barskoon-waterfall": {
+    "ru": "Водопад в горной части долины Барскоон.",
+    "en": "Waterfall in the mountainous part of the Barskoon Valley."
+  },
+  "tosor": {
+    "ru": "Село на южном берегу Иссык-Куля.",
+    "en": "A village on the southern shore of Issyk-Kul."
+  },
+  "tamga-tash": {
+    "ru": "Памятный камень рядом с селом Тамга.",
+    "en": "A memorial stone near the village of Tamga."
+  },
+  "kadji-sai": {
+    "ru": "Посёлок на южном берегу Иссык-Куля.",
+    "en": "A village on the southern shore of Issyk-Kul."
+  },
+  "bokonbaevo": {
+    "ru": "Районный центр на южном берегу Иссык-Куля.",
+    "en": "District center on the southern shore of Issyk-Kul."
+  },
+  "kyzyl-tuu": {
+    "ru": "Село на юго-западном берегу Иссык-Куля.",
+    "en": "A village on the southwestern shore of Issyk-Kul."
+  },
+  "cholpon-ata": {
+    "ru": "Город на северном берегу Иссык-Куля.",
+    "en": "A city on the northern shore of Issyk-Kul."
+  },
+  "cholpon-ata-petroglyphs": {
+    "ru": "Музей-заповедник с петроглифами над Чолпон-Атой.",
+    "en": "Museum-reserve with petroglyphs over Cholpon-Ata."
+  },
+  "ruh-ordo": {
+    "ru": "Культурный центр на берегу Чолпон-Аты.",
+    "en": "Cultural center on the shore of Cholpon-Ata."
+  },
+  "grigorievskoe-gorge": {
+    "ru": "Горное ущелье к северу от Иссык-Куля.",
+    "en": "The mountain gorge north of Issyk-Kul."
+  },
+  "sarychelek": {
+    "ru": "Горное озеро среди лесов и крутых склонов. Уединённый уголок природы на западе страны.",
+    "en": "A mountain lake surrounded by forest and steep slopes in western Kyrgyzstan."
+  },
+  "osh": {
+    "ru": "Один из древних городов региона. Поднимись на Сулайман-Тоо и загляни на оживлённый базар.",
+    "en": "Climb Sulaiman-Too and explore the busy bazaar in one of the region’s oldest cities."
+  },
+  "chong-kemin": {
+    "ru": "Горная долина, сельские дома и конные традиции. Войди в иллюстрированный мир Чон-Кемина.",
+    "en": "Discover village life and horse riding traditions in the mountain valley of Chong-Kemin."
+  },
+  "ratsek-hut": {
+    "ru": "Горная хижина на маршрутах Ала-Арчи.",
+    "en": "A mountain hut on the trails of Ala-Archa."
+  },
+  "chunkurchak-ski-base": {
+    "ru": "Горнолыжная база в ущелье Чункурчак.",
+    "en": "Ski base in the Chunkurchak gorge."
+  },
+  "kashka-suu-ski-base": {
+    "ru": "Горнолыжная база к югу от Бишкека.",
+    "en": "Ski base south of Bishkek."
+  },
+  "kegeti-waterfall": {
+    "ru": "Водопад в ущелье Кегети.",
+    "en": "A waterfall in Kegeti Gorge."
+  },
+  "konorchek-access": {
+    "ru": "Транспортная точка начала подхода к каньонам.",
+    "en": "The drop-off point for the hike into the Konorchek canyons."
+  },
+  "too-ashuu-pass": {
+    "ru": "Высокогорный перевал на пути в Суусамырскую долину.",
+    "en": "A high mountain pass on the road to the Suusamyr Valley."
+  },
+  "kojomkul": {
+    "ru": "Село в Суусамырской долине, где сохранились вещи борца Кожомкула и камни, о которых здесь до сих пор рассказывают легенды.",
+    "en": "A village in the Suusamyr Valley where the wrestler Kojomkul’s belongings and the stones of local legend survive."
+  },
+  "kyzyl-oi": {
+    "ru": "Красные горы над Кёкёмереном, гостевые дома и конные прогулки. Здесь удобно переночевать по пути на Сон-Куль.",
+    "en": "Red mountains above the Kökömeren River, family guesthouses and horseback rides make this a natural overnight stop on the way to Song-Kul."
+  },
+  "sulaiman-too": {
+    "ru": "Священная гора и исторический символ Оша.",
+    "en": "Sacred mountain and historical symbol of Osh."
+  },
+  "sary-mogol": {
+    "ru": "Село и отправная точка к Алайской долине.",
+    "en": "The village and the starting point to the Alai valley."
+  },
+  "lenin-peak-panorama": {
+    "ru": "Высокогорная панорамная точка на пик Ленина.",
+    "en": "High-mountain panoramic point at Lenin Peak."
+  },
+  "sary-tash": {
+    "ru": "Дорожный узел и база для путешествий по Алайской долине.",
+    "en": "A road junction and a base for traveling in the Alai Valley."
+  },
+  "taldyk-pass": {
+    "ru": "Высокогорный перевал между Ошем и Алайской долиной.",
+    "en": "High mountain pass between Osh and Alai valley."
+  },
+  "abshir-ata": {
+    "ru": "Природная достопримечательность у водопада Абшир-Ата.",
+    "en": "Natural attraction at the waterfall of Abshir-Ata."
+  },
+  "daroot-korgon": {
+    "ru": "Опорное поселение для маршрутов по западной части Алайской долины.",
+    "en": "A reference settlement for routes in the western part of the Alai valley."
+  },
+  "arslanbob": {
+    "ru": "Посёлок у ореховых лесов и горных маршрутов.",
+    "en": "A village beside walnut forests and mountain trails."
+  },
+  "saimaluu-tash-access": {
+    "ru": "Установленная точка доступа к комплексу петроглифов.",
+    "en": "Established access point to the petroglyph complex."
+  },
+  "padysha-ata-mausoleum": {
+    "ru": "Исторический мавзолей в долине Падыша-Ата.",
+    "en": "Historical mausoleum in the valley of Padysha-Ata."
+  },
+  "padysha-ata-yurt-camp": {
+    "ru": "Юрточный лагерь у природного резервата Падыша-Ата.",
+    "en": "Yurt camp near the natural reserve Padysha-Ata."
+  },
+  "kan-i-gut": {
+    "ru": "Историческая пещера и древний рудник в Баткенской области.",
+    "en": "Historical cave and ancient mine in Batken region."
+  },
+  "manas-ordo": {
+    "ru": "Мемориальный и культурный комплекс в Таласской долине.",
+    "en": "Memorial and cultural complex in Talas Valley."
+  },
+  "manas-gumbez": {
+    "ru": "Исторический мавзолей в комплексе Манас Ордо.",
+    "en": "Historic mausoleum in the Manas Ordo complex."
+  },
+  "33-parrots-pass": {
+    "ru": "Горный перевал с известным серпантином на одном из маршрутов к Сон-Кулю.",
+    "en": "A winding mountain pass on one of the roads to Song-Kul."
+  },
+  "kalmak-ashuu-pass": {
+    "ru": "Горный перевал на одном из маршрутов к озеру Сон-Куль.",
+    "en": "A mountain pass on one of the routes to Song-Kul Lake."
+  },
+  "mels-pass": {
+    "ru": "Высокогорный перевал в Нарынской области.",
+    "en": "High mountain pass in the Naryn region."
+  },
+  "kol-tor-naryn": {
+    "ru": "Горное озеро Коль-Тор в Нарынской области.",
+    "en": "Mountain lake Kol-Tor in the Naryn region."
+  },
+  "tosor-pass": {
+    "ru": "Горный перевал к югу от Иссык-Куля.",
+    "en": "The mountain pass south of Issyk-Kul."
+  },
+  "shatyly-panorama": {
+    "ru": "Смотровая точка над южным берегом Иссык-Куля.",
+    "en": "Observation point over the southern shore of Issyk-Kul."
+  },
+  "ak-sai-canyons": {
+    "ru": "Каньоны Ак-Сай на южном берегу Иссык-Куля.",
+    "en": "Canyons Ak-Sai on the southern shore of Issyk-Kul."
+  },
+  "manjyly-ata": {
+    "ru": "Священное место и комплекс источников Манжылы-Ата.",
+    "en": "A sacred site with a cluster of springs near Issyk-Kul."
+  },
+  "kol-tor-kegeti": {
+    "ru": "Горное озеро Коль-Тор, к которому подходят через район Кегети.",
+    "en": "A mountain lake reached through Kegeti Gorge."
+  },
+  "kegeti-gorge": {
+    "ru": "Ущелье и точка доступа в районе Кегети.",
+    "en": "Gorge and access point in the Kegeti area."
+  },
+  "33-parrots-viewpoint": {
+    "ru": "Отсюда можно посмотреть на ущелье в сторону перевала «33 попугая». Сам перевал находится примерно в 15 км к западу-северо-западу по прямой.",
+    "en": "Look along the gorge towards 33 Parrots Pass. The pass is about 15 km west-northwest in a straight line."
+  },
+  "ak-tyuz": {
+    "ru": "Ак-Тюз — горное село в долине Кичи-Кемина. Здесь добывали руды редкоземельных металлов.",
+    "en": "Ak-Tyuz is a mountain village in the Kichi-Kemin valley where rare earth ores were mined."
+  },
+  "ak-kol-lake": {
+    "ru": "Ак-Көл находится к западу от Миң-Куша. От северного края озера до южного около 750 метров.",
+    "en": "Ak-Kol lies west of Min-Kush. The lake spans about 750 metres from north to south."
+  },
+  "kochkor-felt-museum": {
+    "ru": "Кочкор известен войлочными коврами. У шырдака узор складывают из вырезанных деталей, а у ала-кийиза цветную шерсть вваливают в основу.",
+    "en": "Kochkor is known for felt rugs. A shyrdak combines pieces of cut felt, while an ala-kiyiz gets its pattern from coloured wool felted into the base."
+  },
+  "suek-pass": {
+    "ru": "Суек (Сөөк) — высокогорный перевал в Иссык-Кульской области. Высота седловины по данным OpenStreetMap — 4 028 м.",
+    "en": "Suek (Söök) is a high mountain pass in the Issyk-Kul Region. OpenStreetMap records the saddle at 4,028 m."
+  },
+  "issyk-kul-hot-springs": {
+    "ru": "Горячие источники к юго-востоку от Каракола. Условия посещения уточняйте перед поездкой.",
+    "en": "Hot springs southeast of Karakol. Check access conditions before visiting."
+  },
+  "altyn-arashan-river-springs": {
+    "ru": "Ниже по течению от гостевых домов Алтын-Арашана горячие источники выходят прямо у реки.",
+    "en": "Downstream from the guesthouses of Altyn-Arashan, hot springs emerge right beside the river."
+  },
+  "altyn-arashan-hot-springs": {
+    "ru": "В долине Алтын-Арашан среди еловых лесов бьют горячие источники. Метка показывает один из них.",
+    "en": "Hot springs rise among the spruce forests of the Altyn-Arashan valley. The pin marks one of them."
+  },
+  "enilchek-hot-adit": {
+    "ru": "Горячая штольня находится в районе бывшего рудника к юго-востоку от посёлка Энильчек.",
+    "en": "The hot mine tunnel is in the former mining area southeast of Enilchek village."
+  },
+  "enilchek-hot-springs": {
+    "ru": "У подножия скал Кара-Таш термальная вода выходит на берегу Сары-Джаза, примерно в 6 км по дороге к югу от посёлка Энильчек.",
+    "en": "Thermal water emerges at the foot of the Kara-Tash cliffs on the Sary-Jaz riverbank, about 6 km by road south of Enilchek."
+  },
+  "kyrchyn-gorge": {
+    "ru": "В верховьях Семёновского ущелья еловый лес расступается у пастбищ Кырчына. Здесь ставили юрты для Всемирных игр кочевников.",
+    "en": "High in Semyonovka Gorge, spruce forests give way to the Kyrchyn pastures, where yurts were set up for the World Nomad Games."
+  },
+  "kyzyl-asker-glacier": {
+    "ru": "У двух ветвей ледника Кызыл-Аскер есть по озеру. Метка стоит на западной ветви ледника, куда нет автомобильного подъезда.",
+    "en": "Each branch of Kyzyl-Asker Glacier ends near a lake. The pin marks the western branch on the ice, beyond road access."
+  },
+  "laglan-canyon": {
+    "ru": "В Ошской области у села Лаглан вода и ветер выточили в песчаных склонах узкие проходы и ребристые стены.",
+    "en": "In the Osh region near the village of Laglan, water and wind carved narrow passages and ribbed walls in the sandy slopes."
+  },
+  "kara-kamysh-lake": {
+    "ru": "На картах Кара-Камыш также называют Кара-Суу. Озеро вытянулось между склонами с арчой и елью Шренка.",
+    "en": "Kara-Kamysh, also called Kara-Suu, stretches between slopes of juniper and Schrenk spruce."
+  },
+  "kara-kamysh-waterfall": {
+    "ru": "Ниже озера Кара-Камыш горная река Кара-Суу падает с уступа высотой около 15–18 м.",
+    "en": "Below Kara-Kamysh Lake, the Kara-Suu River drops about 15–18 m over a rock ledge."
+  },
+  "kuturma-pass": {
+    "ru": "Через Кутурму, которую ещё называют Котормой, проходит пеший путь между озёрной долиной Сары-Челека и Кара-Камышем.",
+    "en": "A hiking trail over Kuturma Pass, also called Kotorma, links the Sary-Chelek lake valley with Kara-Kamysh."
+  },
+  "manas": {
+    "ru": "Начало путешествия: главный пассажирский терминал.",
+    "en": "The beginning of the journey: the main passenger terminal."
+  },
+  "ala-too": {
+    "ru": "Центральная площадь Бишкека.",
+    "en": "Central Square of Bishkek."
+  },
+  "almaty": {
+    "ru": "Начните поездку из центра Алматы. К Бишкеку ведёт дорога через Кордай, к восточному Иссык-Кулю — через Кеген.",
+    "en": "Start in central Almaty. Take the Korday route for Bishkek or head towards Kegen for eastern Issyk-Kul."
+  },
+  "charyn-canyon": {
+    "ru": "Ориентир в Долине замков. Метка обозначает участок каньона, а не автомобильную парковку.",
+    "en": "The pin marks the Valley of Castles in the canyon, not a car park."
+  },
+  "lower-kolsai": {
+    "ru": "Ближнее к Саты из трёх Кольсайских озёр. Метка на воде, подъезд к берегу планируйте отдельно.",
+    "en": "The closest of the three Kolsai lakes to Saty. The pin is on the water. Plan access to the shore separately."
+  },
+  "kaindy": {
+    "ru": "Из воды выступают стволы затопленного леса. Метка обозначает само озеро. Условия подъезда уточните в Саты.",
+    "en": "Tree trunks rise out of the water here. The pin marks the lake itself. Check access in Saty."
+  },
+  "kegen-border": {
+    "ru": "Переход в сторону восточного Иссык-Куля и Каракола. Перед поездкой уточните режим работы и условия пересечения границы.",
+    "en": "Crossing towards eastern Issyk-Kul and Karakol. Check opening hours and entry requirements before you travel."
+  },
+  "korday-border": {
+    "ru": "Погранпереход на дороге из Алматы в Бишкек. Проверьте режим работы перед поездкой. Время прохождения границы в расчёт не входит.",
+    "en": "Border crossing on the road from Almaty to Bishkek. Check opening hours before departure. Driving times exclude border delays."
+  }
+}

@@ -44,7 +44,7 @@ export async function POST(req:NextRequest){
     if(!user)return deny(401);
     if(action==="download"||action==="roads"){
       if(!canExplore(user.account))return deny(403);
-      if(!json||body.tour!==undefined||body.email!==undefined||
+      if(!json||body.email!==undefined||(body.tour!==undefined&&(body.guide!==undefined||body.stops!==undefined))||
         (body.stops!==undefined&&(!Array.isArray(body.stops)||body.stops.length>24)))return deny(400);
       const author=emil.find(g=>g.id===body.guide);
       if(author&&body.stops!==undefined)return deny(400);

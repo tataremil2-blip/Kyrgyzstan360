@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { pointCoordinates, tourPoints, type RoadPoint, type TourRoadSegment } from "@/lib/trip-pdf/tour-routes";
-import TourStreetMap from "../TourStreetMap";
+
 
 const empty: TourRoadSegment[] = [];
 function approaches(segments: TourRoadSegment[]) {
@@ -21,7 +21,7 @@ function approaches(segments: TourRoadSegment[]) {
 }
 
 type Result = { ids: string[]; segments: TourRoadSegment[]; error?: boolean };
-export default function TravelMap({ ids, initial, lang }: { ids: string[]; initial: string[]; lang: "ru" | "en" }) {
+export function useTravelRoads(ids: string[], lang: "ru"|"en") {
   const [result, setResult] = useState<Result>();
   const [attempt, retry] = useState(0);
   const ru = lang === "ru";
@@ -54,10 +54,7 @@ export default function TravelMap({ ids, initial, lang }: { ids: string[]; initi
   const format = (m: number) => m < 1000
     ? Math.round(m / 10) * 10 + t(" m", " м")
     : (m / 1000).toLocaleString(ru ? "ru-RU" : "en-US", {maximumFractionDigits: 1}) + t(" km", " км");
-  return <>
-    <TourStreetMap ids={ids} fitIds={ids.length ? ids : initial} lang={lang} roads={segments}
-      fallback={<p>{t("Loading map…", "Загружаем карту…")}</p>} />
-    <div role="status">
+  const status=<div role="status">
       {ids.length > 1 && !active && <p>{t("Finding roads…", "Прокладываем маршрут по дорогам…")}</p>}
       {segments.some(s => s.road) && <div className="tour-road-legend">
         <span className="tour-road-key"><i />{t("Driving route", "Маршрут по дорогам")}</span>
@@ -70,6 +67,6 @@ export default function TravelMap({ ids, initial, lang }: { ids: string[]; initi
           missing.map(s => name(s.from) + " → " + name(s.to)).join(", ")}{" "}
         <button type="button" onClick={() => { setResult(undefined); retry(n => n + 1); }}>{t("Retry", "Повторить")}</button>
       </p>}
-    </div>
-  </>;
+    </div>;
+  return {segments,status};
 }
