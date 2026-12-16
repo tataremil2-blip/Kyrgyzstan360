@@ -1,6 +1,9 @@
+import { guideOffer } from "@/lib/payments/guide.mjs";
+
+const amount = (guideOffer.minor / 100).toLocaleString("ru-RU");
 export const guideBookProduct = {
   name: "Kyrgyzstan360 Travel Guide 2027",
-  price: "1 300 KGS (≈ $14.99)",
+  price: `${amount} KGS`,
+  priceRu: `${amount} сом`,
   updateYear: "2027",
-  checkoutUrl: "https://kyrgyzstan-360.exno.app/products/kyrgyzstan360-travel-guide-2027-bishkek",
 };

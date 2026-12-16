@@ -39,7 +39,7 @@ export default function PublicFooter({ lang }: { lang: Locale }) {
         </div>
       </div>
       <div className="k360-container" style={{display:"flex",flexWrap:"wrap",alignItems:"center",gap:12,paddingBlock:16}}>
-        <small>{isRussian ? "Оплата туров через Freedom Pay готовится к запуску" : "Tour payments via Freedom Pay coming soon"}</small>
+        <small>{isRussian ? "Подключаем оплату через Freedom Pay" : "Freedom Pay integration in progress"}</small>
         <Image src="/payment/visa.svg" alt="Visa" width={50} height={32} unoptimized />
         <Image src="/payment/mastercard.svg" alt="Mastercard" width={50} height={32} unoptimized />
         <Image src="/payment/elcart.png" alt="Элкарт" width={36} height={32} referrerPolicy="no-referrer" unoptimized />

@@ -60,3 +60,14 @@ test("retries use the same order key with an idempotent mock store",async()=>{
   assert.equal(store.jobs.size,1);
   await assert.rejects(api.result(signed(event),{...store,recordCapturedOnce:async()=>{throw Error("offline")}}));
 });
+
+test("guide checkout accepts only the listed KGS price, including on callback", async () => {
+  for (const change of [{minor:129999}, {currency:"USD"}]) {
+    const quote = {...order,...change};
+    assert.throws(() => api.prepare(quote));
+    const store = {...fixture(), lookup:async()=>quote};
+    const fields = {...event, pg_currency:quote.currency, pg_amount:(quote.minor/100).toFixed(2)};
+    await assert.rejects(api.result(signed(fields),store));
+    assert.equal(store.jobs.size,0);
+  }
+});
