@@ -1,7 +1,7 @@
 "use client";
 import {useMemo,useState} from 'react';
 import type {Locale} from '@/lib/i18n';
-import {tourPoints,routeRegions,tourRoadSegments,tourStopIds,pointCoordinates,roadPlanningNote,almatyCorridorNote,type TourRoute} from '@/lib/trip-pdf/tour-routes';
+import {dayHeading,tourPoints,routeRegions,tourRoadSegments,tourStopIds,pointCoordinates,roadPlanningNote,almatyCorridorNote,type TourRoute} from '@/lib/trip-pdf/tour-routes';
 import TourStreetMap from './TourStreetMap';
 import './tour-route-map.css';
 
@@ -32,7 +32,7 @@ export default function TourRouteContent({route,lang}:{route:TourRoute;lang:Loca
       <div className="tour-map-caption"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a>{day!==null&&<button aria-pressed={zoom} onClick={()=>setZoom(!zoom)}>{zoom?(ru?'Общий масштаб':'Full extent'):(ru?'Приблизить день':'Zoom to day')}</button>}</div>
       <div className="tour-road-legend"><span className="tour-road-key"><i/>{ru?'Маршрут по дорогам':'Road route'}</span><span className="tour-road-key"><i className="is-gap"/>{ru?'Подъезд / участок без дорожных данных':'Approach / road not mapped'}</span></div><small>{roadPlanningNote[lang]}</small>
     </div><div className="tour-map-stops"><h3>{ru?'Остановки на карте':'Map stops'}</h3><ol>{ids.map((id,i)=><li key={id+"-"+i}><a href={'https://www.google.com/maps/search/?api=1&query='+tourPoints[id].lat+'%2C'+tourPoints[id].lng} target="_blank" rel="noreferrer">{tourPoints[id][lang]}</a></li>)}</ol></div></div>
-    <div className="tour-map-program">{(day===null?route.days:route.days.slice(day,day+1)).map((d,i)=><article key={d.title[lang]}><span>{ru?'День':'Day'} {day===null?i+1:day+1}</span><h3>{d.title[lang]}</h3><p>{d.description[lang]}</p><strong>{ru?'Ночёвка':'Overnight'}: {d.overnight[lang]}</strong></article>)}</div>
+    <div className="tour-map-program">{(day===null?route.days:route.days.slice(day,day+1)).map((d,i)=><article key={d.title[lang]}><span>{ru?'День':'Day'} {day===null?i+1:day+1}</span><h3>{dayHeading(d.title[lang])}</h3><p>{d.description[lang]}</p><strong>{ru?'Ночёвка':'Overnight'}: {d.overnight[lang]}</strong></article>)}</div>
     {route.id==='ski-weekend-almaty'&&<p className="tour-map-note">{almatyCorridorNote[lang]}</p>}
     {route.notes.map(n=><p className="tour-map-note" key={n.en}>{n[lang]}</p>)}
   </>

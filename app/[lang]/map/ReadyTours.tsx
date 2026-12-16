@@ -1,5 +1,5 @@
 import type {ReactNode} from "react";
-import {tourRoutes,type TourRoute} from "@/lib/trip-pdf/tour-routes";
+import {dayHeading,tourRoutes,type TourRoute} from "@/lib/trip-pdf/tour-routes";
 import pricing from "@/lib/travel/tour-offers.json";
 import "./tours.css";
 
@@ -41,7 +41,7 @@ export default function ReadyTours({lang,tour,day,selectDay,choose,close,custom,
         </div>
         {status}
         {tour.days.map((d,i)=>day<0||day===i?<article className="ready-tour-day" key={i}>
-          <h4>{t("Day ","День ")+(i+1)} · {d.title[lang]}</h4><p>{d.description[lang]}</p>
+          <h4>{t("Day ","День ")+(i+1)} · {dayHeading(d.title[lang])}</h4><p>{d.description[lang]}</p>
         </article>:null)}
         <div className="ready-tour-notes">{tour.notes.map((n,i)=><p key={i}>{n[lang]}</p>)}</div>
       </>}

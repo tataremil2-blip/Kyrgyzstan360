@@ -5,7 +5,7 @@ import QRCode from 'qrcode';
 import catalog from './catalog.json';
 import guideRoads from './guide-roads.json';
 import tourRoutes from './tour-routes.json';
-import {tourRoadSegments,almatyCorridorNote,type TourRoadSegment} from './tour-routes';
+import {dayHeading,tourRoadSegments,almatyCorridorNote,type TourRoadSegment} from './tour-routes';
 const roadByPair:Record<string,number[][]>=guideRoads;
 
 type Lang='en'|'ru';
@@ -17,8 +17,8 @@ export function resolveTrip(input:{lang?:unknown;guide?:unknown;stops?:unknown;t
   const tour=tourRoutes.find(r=>r.id===input.tour);
   if(input.tour!==undefined&&(!tour||input.guide!==undefined||input.stops!==undefined))return null;
   const guide=tour?{id:tour.id,...tour.title,days:tour.days.map(d=>({ids:d.ids,
-    en:d.title.en+' — '+d.description.en+' Overnight: '+d.overnight.en+'.',
-    ru:d.title.ru+' — '+d.description.ru+' Ночёвка: '+d.overnight.ru+'.'}))}:catalog.guides.find(g=>g.id===input.guide);
+    en:dayHeading(d.title.en)+' — '+d.description.en+' Overnight: '+d.overnight.en+'.',
+    ru:dayHeading(d.title.ru)+' — '+d.description.ru+' Ночёвка: '+d.overnight.ru+'.'}))}:catalog.guides.find(g=>g.id===input.guide);
   if(input.guide!==undefined && (!guide || input.stops!==undefined))return null;
   const ids=guide?.days.flatMap(day=>day.ids).filter((id,i,all)=>id!==all[i-1])??input.stops;
   if(!Array.isArray(ids)||!ids.length||ids.length>Object.keys(points).length||

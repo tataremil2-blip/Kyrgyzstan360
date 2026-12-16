@@ -8,6 +8,10 @@ export type TourRoute = {id:string;title:RouteCopy;days:TourDay[];notes:RouteCop
 export const tourRoutes:TourRoute[] = data;
 export const tourPoints:Record<string,{en:string;ru:string;lat:number;lng:number}> = catalog.points;
 export const routeRegions = catalog.regions;
+// The map and PDF already render the day number beside the title.
+export function dayHeading(title:string) {
+  return title.replace(/^(?:Day|День)\s+\d+\s*[.·:—–-]\s*/iu, "") || title;
+}
 export type RoadPoint = [number,number]; // longitude, latitude
 type RoadRecord={coords:number[][];meters:number;source:string|string[];via:string[]};
 const savedRoads:Record<string,RoadRecord> = roads.legs;

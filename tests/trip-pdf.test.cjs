@@ -71,6 +71,16 @@ test('Only verified recipients receive a server-generated PDF payload',async()=>
  assert.equal((await PDFDocument.load(attachment)).getPageCount(),2);
 });
 
+test('Day headings keep place names and avoid repeating the adjacent day label',()=>{
+ assert.equal(tourGeometry.dayHeading('День 7. Конная прогулка'),'Конная прогулка');
+ assert.equal(tourGeometry.dayHeading('Day 2 — Naryn'),'Naryn');
+ assert.equal(tourGeometry.dayHeading('Friday — travel to Karakol'),'Friday — travel to Karakol');
+ for(const tour of tourGeometry.tourRoutes)for(const lang of ['en','ru']){
+  for(const day of render.resolveTrip({lang,tour:tour.id}).guide.days){
+   assert.doesNotMatch(day[lang],/^(Day|День)\s+\d+/iu);
+  }
+ }
+});
 test('All seven commercial tours have verified catalogue stops and full bilingual programs',async()=>{
  const tours=require('../lib/trip-pdf/tour-routes.json');
  assert.deepEqual(tours.map(r=>r.days.length),[3,3,3,3,8,6,8]);

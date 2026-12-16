@@ -34,6 +34,9 @@ export default function EmailLogin({ru,next}:{ru:boolean;next:string}){
     {!key&&<label>{t("Email address","Электронная почта")}<input type="email" name="email" autoComplete="email" required maxLength={254} placeholder="name@example.com"/></label>}
     <button className="mt-primary" disabled={busy}>{busy?"…":key?t("Confirm sign-in","Подтвердить вход"):t("Email me a sign-in link","Получить ссылку для входа")}</button>
     <p role="status">{message}</p>
+    {!message&&<p>{key
+      ? t("Confirm sign-in on this device. The link works once and expires after 15 minutes.","Подтвердите вход на этом устройстве. Ссылка действует один раз в течение 15 минут.")
+      : t("No password required. We’ll send you a single-use sign-in link.","Пароль не нужен. Отправим на почту одноразовую ссылку для входа.")}</p>}
     <p><a href={ru?"/ru/privacy":"/en/privacy"}>{t("Privacy policy","Конфиденциальность")}</a></p>
   </form>;
 }

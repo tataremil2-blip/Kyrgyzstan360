@@ -49,7 +49,7 @@ export default async function MyTravel({params,searchParams}:PageProps<"/[lang]/
         {account&&<p className="mt-kicker">{t("Signed in · Basic access","Вы вошли · Базовый доступ")}</p>}
         <h2>{next?selectionTitle(next,lang):account?"KyrgyzMap Full Access":t("Sign in by email","Вход по почте")}</h2>
         {!account&&<div className="mt-actions"><EmailLogin ru={ru} next={next}/></div>}
-        <p>{account?t("Try the map with 10 trips by Emil, 9 guidebook routes, local contacts and PDF export.","В деморежиме доступны карта, 10 маршрутов Эмиля, 9 маршрутов из книги, контакты и выгрузка PDF."):t("No password required. We’ll send you a single-use sign-in link.","Пароль не нужен. Отправим на почту одноразовую ссылку для входа.")}</p>
+        {account&&<p>{t("Try the map with 10 trips by Emil, 9 guidebook routes, local contacts and PDF export.","В деморежиме доступны карта, 10 маршрутов Эмиля, 9 маршрутов из книги, контакты и выгрузка PDF.")}</p>}
         {state==="failed"&&<p role="status">{t("Payment failed. Access remains closed.","Платёж не прошёл. Полный доступ закрыт.")}</p>}
         {state==="captured"&&!active&&<p role="status">{t("Your year of access has ended.","Год доступа истёк.")}</p>}
         {next&&<p>{t("Once you have full access, your selection will open on the map.","Когда полный доступ будет активен, выбранное откроется на карте.")}</p>}
