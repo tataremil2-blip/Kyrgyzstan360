@@ -50,7 +50,7 @@
 "kojomkul":{"ids":[194416584,194416587,194926215,194926219,148814934,194802762,149562519,194926218],"direct":0,"area":["Суусамырская долина","Suusamyr Valley"],"more":"https://kyrgyzstantravel.ru/glossary/kojomkul-ru.htm"},
 "kyzyl-oi":{"ids":[74266950,74266939,74266943,74266946,74266957,74266953,74266945,194416590],"direct":8},
 "sulaiman-too":{"ids":[165945295,166378215,165040072,166378218,58088268,165040077,165945301,166378216],"direct":8},
-"sary-mogol":{"ids":[23288593,23288392,23288478,193957322,193957325,193957315,149538400,149538407,149538412,149538420],"direct":10},
+"sary-mogol":{"ids":[149538407,23288392,23288478,23288593,193957322,149538412,193957325,193957315,149538400,149538420],"direct":10},
 "lenin-peak-panorama":{"ids":[62309157,7062743,80107374,44888260,80974212,23288526,62309156,200812198,62309153,148067234],"direct":6,"area":["Пик Ленина и окрестности","Lenin Peak area"]},
 "sary-tash":{"ids":[53918852,53918855,60327221,23288526,60327209,60327197,60327216,58618537],"direct":8},
 "taldyk-pass":{"ids":[57450633,74266763,44154394,58618515,58618537,60327216,58618528,58618508],"direct":8},
@@ -100,9 +100,9 @@
 "osh-bazaar":{"ids":[11689054,30581498,16686828,165348577,59428623,183237452,48660025,153788412],"direct":8},
 "frunze-museum":{"ids":[99867532,104078875,104078502,100666442,104085117,104080635,104078776,104085165],"direct":8},
 "history-museum":{"ids":[159625215,163037844,163039457,163039415,163039461,163039465,163039470,163039459],"direct":8},
-"riad-bar":{"ids":[83458550,126132420,165348577,126133709,126133696,83331130,183237452,126133707],"direct":0,"area":["Улицы Бишкека рядом","Nearby streets in Bishkek"],"more":"https://yandex.com/maps/org/riyad_bar/167627971465/"},
-"no-name-bar":{"ids":[194005771,23286140,59080130,132061181,59093156,126133734,59093147,158788365],"direct":0,"area":["Улицы Бишкека рядом","Nearby streets in Bishkek"],"more":"https://yandex.com/maps/org/kafe_no_name/169323714705/"},
-"obshchestvo-bar":{"ids":[126123245,126133698,59093178,104077570,59093197,194005771,60639787,23286140],"direct":0,"area":["Улицы Бишкека рядом","Nearby streets in Bishkek"],"more":"https://yandex.com/maps/org/obshchestvo/168286605660/"}
+"riad-bar":{"ids":[83458550,126132420,165348577,126133709,126133696,83331130,183237452,126133707],"direct":0,"area":["Улицы Бишкека","Streets of Bishkek"],"more":"https://yandex.com/maps/org/riyad_bar/167627971465/gallery/"},
+"no-name-bar":{"ids":[194005771,23286140,59080130,132061181,59093156,126133734,59093147,158788365],"direct":0,"area":["Улицы Бишкека","Streets of Bishkek"],"more":"https://yandex.com/maps/org/no_name/169323714705/gallery/"},
+"obshchestvo-bar":{"ids":[126123245,126133698,59093178,104077570,59093197,194005771,60639787,23286140],"direct":0,"area":["Улицы Бишкека","Streets of Bishkek"],"more":"https://yandex.com/maps/org/obshchestvo/168286605660/gallery/"}
 },"files":{
 "429952":["Kyrgyz Musicians in Karakol.jpg","e4","No machine-readable author provided. SiGarb assumed (based on copyright claims).","Public domain","","864"],
 "1482318":["Karakol cathedral.jpg","9f","en:User:hux","Public domain","","1600"],

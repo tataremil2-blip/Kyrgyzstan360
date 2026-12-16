@@ -7,6 +7,14 @@ type Series = {ids:number[];direct:number;area?:string[];more?:string};
 const places:Record<string,Series>=catalog.places;
 const files:Record<string,string[]>=catalog.files;
 const cdn="https://upload.wikimedia.org/wikipedia/commons/";
+const queries:Record<string,string>={
+  "kegen-border":"КПП Кеген Каркара Казахстан",
+  "33-parrots-viewpoint":"перевал 33 попугая Сон-Куль Кыргызстан",
+  "issyk-kul-hot-springs":"горячие источники Ак-Суу Каракол Кыргызстан",
+  "altyn-arashan-hot-springs":"Алтын-Арашан термальные источники",
+  "enilchek-hot-adit":"Энильчек горячая штольня Кыргызстан",
+  "kochkor-felt-museum":"Kochkor felt museum Kyrgyzstan"
+};
 
 function photo(id:number,width:number){
   const [title,hash,artist,license,licenseUrl,originalWidth]=files[id];
@@ -29,12 +37,14 @@ export default function PlaceGallery({id,name,lang}:{id:string;name:string;lang:
   if(!series)return null;
   const ids=series.ids.filter(pid=>!failed.includes(pid));
   const count=ids.length;
+  const search=series.more||"https://www.google.com/search?tbm=isch&q="+encodeURIComponent(queries[id]||name);
+  const linkTitle=id.endsWith("-bar")?(ru?"Фото бара":"Bar photos"):
+    series.more?(ru?"Посмотреть место":"View place"):(ru?"Найти фото":"Find photos");
+  const external=<a className="kg-more" target="_blank" rel="noopener noreferrer" href={search}>
+    {linkTitle} · {name} ↗</a>;
+  if(!count)return external;
   const at=index%count;
   const pid=ids[at];
-  const search=series.more||"https://www.google.com/search?tbm=isch&q="+encodeURIComponent(name+" "+(ru?"Кыргызстан":"Kyrgyzstan"));
-  const external=<a className="kg-more" target="_blank" rel="noopener noreferrer" href={search}>
-    {ru?"Посмотреть место":"View place"} · {name} ↗</a>;
-  if(!count)return external;
   const area=series.ids.indexOf(pid)>=series.direct&&series.area?.[ru?0:1];
   const title=area||name;
   const shot=photo(pid,opened?1280:960);
@@ -54,8 +64,11 @@ export default function PlaceGallery({id,name,lang}:{id:string;name:string;lang:
     }
   };
   const frame=<img key={shot.src} src={shot.src} alt={title+" · "+position} decoding="async" referrerPolicy="no-referrer"
+    onLoad={e=>{e.currentTarget.dataset.loaded="true"}}
     onError={e=>{
-      if(e.currentTarget.src!==shot.original){e.currentTarget.src=shot.original;return}
+      if(!e.currentTarget.dataset.retry&&shot.src!==shot.original){
+        e.currentTarget.dataset.retry="true";e.currentTarget.src=shot.original;return;
+      }
       skip(existing=>[...existing,pid]);
     }}/>;
   return <div className="kg-gallery">
@@ -64,7 +77,7 @@ export default function PlaceGallery({id,name,lang}:{id:string;name:string;lang:
         onClick={()=>{expand(true);dialog.current?.showModal()}}>
         {!opened&&frame}
         <span className="kg-count"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m4 17 5-5 4 4 3-3 5 5"/><circle cx="15" cy="9" r="1"/></svg>{position}</span>
-        {area&&<span className="kg-region">{ru?"В регионе · ":"In the region · "}{area}</span>}
+        {area&&<span className="kg-region">{area}</span>}
       </button>
       {!opened&&arrows}
     </div>
@@ -78,7 +91,12 @@ export default function PlaceGallery({id,name,lang}:{id:string;name:string;lang:
       <div className="kg-top"><strong>{name}</strong><span aria-live="polite">{position}</span>
         <button type="button" aria-label={ru?"Закрыть галерею":"Close gallery"} onClick={()=>dialog.current?.close()}>×</button>
       </div>
-      {opened&&<div className="kg-view" {...swipe}>{frame}{arrows}</div>}
+      {opened&&<div className="kg-view" {...swipe}>
+        {frame}
+        <img key={pid} className="kg-placeholder" alt="" referrerPolicy="no-referrer"
+          src={photo(pid,250).src} onError={e=>e.currentTarget.hidden=true}/>
+        {arrows}
+      </div>}
       <div className="kg-credit">
         {area&&<strong>{ru?"В регионе · ":"In the region · "}{area}</strong>}
         <a href={shot.source} target="_blank" rel="noopener noreferrer">{shot.artist} · Wikimedia Commons ↗</a>

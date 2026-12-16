@@ -303,3 +303,6 @@ body:has(.km) :is(.language-switcher,.mobile-site-header,.back-button,body>foote
 .km .kg-strip img+span{display:none}
 .km .kg-strip img[hidden]+span{display:inline}
 @media(max-height:500px){.kg-cover{height:110px}.kg-light[open]{gap:4px}.kg-strip{display:none}}
+.km .kg-view .kg-placeholder{position:absolute;inset:0;pointer-events:none}
+.km .kg-view img[data-loaded]+.kg-placeholder{display:none}
+.km .kg-gallery .kg-cover img{object-position:50% 41%}
