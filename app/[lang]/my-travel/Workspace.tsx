@@ -10,6 +10,11 @@ import PlaceCard,{Thumbnail} from "../map/PlaceCard";
 import ReadyTours from "../map/ReadyTours";
 import BishkekList,{collectionOf,collectionTitle,type Collection} from "../map/BishkekList";
 import MapCanvas from "../map/MapCanvas";
+import MapSheet from "../map/MapSheet";
+import PlaceFilters from "../map/PlaceFilters";
+import details from "@/lib/travel/place-details.json";
+import {filterPlaces} from "@/lib/travel/place-categories.mjs";
+import {moveStop} from "@/lib/travel/route-stops.mjs";
 
 type AuthorGuide=(typeof catalog.guides)[number]&{season:{ru:string;en:string}};
 type Route={ids:string[],guide?:string};
@@ -43,6 +48,7 @@ export default function Workspace({lang,initialData,emil,directory,initialView,i
   const [stars,star]=useState<string[]>(initialData.stars);
   const [query,search]=useState("");
   const [onlyStars,filter]=useState(false);
+  const [category,setCategory]=useState("all");
   const [busy,loading]=useState(false);
   const [message,notify]=useState("");
   const queue=useRef(Promise.resolve());
@@ -70,10 +76,12 @@ export default function Workspace({lang,initialData,emil,directory,initialView,i
   const visible=draw&&!collection?ids:empty;
   const suggestions=useMemo(()=>panel==="trip"&&expanded?nextStops(route.ids):empty,[panel,expanded,route.ids]);
   const guide=!tour?guides.find(g=>g.id===route.guide):undefined;
-  const {segments,status:roads,distance,complete,minutes}=useTravelRoads(visible,lang);
+  const {segments,status:roads,directions,distance,complete,minutes}=useTravelRoads(visible,lang);
   const name=(id:string)=>tourPoints[id][lang];
 
-  const matches=searchPlaces(query).filter(id=>!onlyStars||stars.includes(id));
+  const candidates=useMemo(()=>searchPlaces(query).filter(id=>!onlyStars||stars.includes(id)),[query,onlyStars,stars]);
+  const matches=useMemo(()=>filterPlaces(candidates,category,details),[candidates,category]);
+  const filtered=panel==="places"&&(query.trim()||onlyStars||category!=="all")?matches:undefined;
   const title=(r:Route)=>guides.find(g=>g.id===r.guide)?.[lang]||r.ids.map(name).join(" — ");
   const account="/"+lang+"/my-travel";
   const onPlace=useCallback((id:string)=>{
@@ -100,7 +108,7 @@ export default function Workspace({lang,initialData,emil,directory,initialView,i
     open(null);chooseOnMap(true);drawTrip(true);reset(n=>n+1);
   }
   function browsePlaces(){
-    open("places");search("");filter(false);
+    open("places");search("");filter(false);setCategory("all");
     setBackStack([{panel:"trip",place:current,selected:"",scroll:body.current?.scrollTop??0}]);
   }
   function overview(){open(null);drawTrip(false);setTour("");reset(n=>n+1)}
@@ -138,9 +146,8 @@ export default function Workspace({lang,initialData,emil,directory,initialView,i
     location.replace(url);
   }
   function move(i:number,step:number){
-    const list=ids.slice();
-    const [stop]=list.splice(i,1);list.splice(i+step,0,stop);
-    edit(list.filter((id,index)=>id!==list[index-1]));
+    const next=moveStop(ids,i,step);
+    if(next)edit(next);
   }
   async function download(guideId?:string){
     loading(true);notify("");
@@ -169,15 +176,20 @@ export default function Workspace({lang,initialData,emil,directory,initialView,i
   </button>;
   const tripButton=<button className="km-mini-trip" onClick={()=>open("trip")}>{labels.trip} <b>{route.ids.length}</b></button>;
   const placeList=<>
-    <input type="search" placeholder={t("Search places","Поиск по названию")} aria-label={t("Search places","Поиск мест")} value={query} onChange={e=>search(e.target.value)}/>
-    <button className="km-filter" aria-pressed={onlyStars} onClick={()=>filter(!onlyStars)}>{onlyStars?labels.places:t("Favourites","Избранное")+" · "+stars.length}</button>
+    <div className="km-search-row">
+      <input type="search" placeholder={t("Search places","Поиск по названию")} aria-label={t("Search places","Поиск мест")} value={query} onChange={e=>search(e.target.value)}/>
+      <button className="km-filter" aria-label={t("Favourites","Избранное")+" · "+stars.length} title={t("Favourites","Избранное")}
+        aria-pressed={onlyStars} onClick={()=>filter(!onlyStars)}><span aria-hidden="true">★</span> {stars.length}</button>
+    </div>
+    <PlaceFilters lang={lang} ids={candidates} category={category} onChange={setCategory} details={details}/>
     {matches.map(id=><div className="km-row" key={id}><button onClick={()=>onPlace(id)}>{name(id)}</button>
       <Favourite active={stars.includes(id)} label={starLabel(id)} toggle={()=>toggleFavourite(id)}/></div>)}
-    {!matches.length&&<p>{t("No places found.","Ничего не найдено.")}</p>}
+    {!matches.length&&<><p role="status">{t("No places found.","Ничего не найдено.")}</p>
+      <button className="km-soft" onClick={()=>{setCategory("all");filter(false);search("")}}>{t("Reset filters","Сбросить фильтры")}</button></>}
   </>;
   return <main className={"km"+(panel?" km-open km-"+panel+"-open":"")}>
     <div className="km-stage">
-      <MapCanvas points={tourPoints} suggestions={suggestions} choosing={choosing} collection={collection} lang={lang} ids={visible} segments={segments} selected={selected} onPlace={onPlace} overview={focus}/>
+      <MapCanvas points={tourPoints} matches={filtered} suggestions={suggestions} choosing={choosing} collection={collection} lang={lang} ids={visible} segments={segments} selected={selected} onPlace={onPlace} overview={focus}/>
       <div className="km-brand">
         <a href={"/"+lang}>{brand}Kyrgyzstan<span>360</span></a><span>KyrgyzMap</span>
         <button className="km-lang" title={ru?"English":"Русский"} aria-label={t("Switch to Russian","Переключить на английский")} onClick={switchLanguage}>
@@ -199,9 +211,10 @@ export default function Workspace({lang,initialData,emil,directory,initialView,i
     {book&&<Guidebook lang={lang} emil={emil} current={route.guide} onClose={()=>readBook(false)} select={choose} pdf={pdf} message={message}/>}
     {panel==="tours"&&<ReadyTours lang={lang} tour={tour} day={day} selectDay={selectDay}
       choose={id=>{setTour(id);selectDay(-1);drawTrip(!!id);notify("")}} close={overview} custom={()=>open("trip")}
-      pdf={pdf()} status={<>{roads}{message&&<p role="alert">{message}</p>}</>}/>}
+      pdf={pdf()} status={<>{directions}{roads}{message&&<p role="alert">{message}</p>}</>}/>}
     {panel==="menu"&&<div className="km-shade" onClick={()=>open(null)}/>}
-    {panel&&panel!=="tours"&&<aside className={"km-sheet"+(floating?" km-floating":"")} key={panel+selected+(panel==="trip"&&!ids.length?"-start":"")} aria-label={labels[panel]}>
+    {panel&&panel!=="tours"&&<MapSheet lang={lang} movable={panel!=="menu"} className={"km-sheet"+(floating?" km-floating":"")}
+      key={panel+selected+(panel==="trip"&&!ids.length?"-start":"")} label={panel==="place"?name(current):labels[panel]}>
       {panel==="trip"?<div className="km-trip-head">
         <a href={account}>{brand}{t("My account","Личный кабинет")}</a>
         <button className="km-soft" onClick={()=>open(null)}>{t("← Map","← На карту")}</button>
@@ -261,6 +274,7 @@ export default function Workspace({lang,initialData,emil,directory,initialView,i
             {minutes>0&&<div className="km-time">≈ {minutes>=60?Math.floor(minutes/60)+t(" hr "," ч "):""}{minutes%60?minutes%60+t(" min"," мин"):""} {t("without stops","без остановок")}</div>}
             <div className="km-save-info">{sync||t("You can save this trip in your account.","Маршрут можно сохранить в личном кабинете.")}</div>
             {pdf()}
+            {directions}
             {!clearing?<div className="km-buttons">
               <button className="km-clear" onClick={()=>confirmClear(true)}>{t("Clear map","Очистить карту")}</button>
               <button className="km-soft" onClick={()=>change("save",{route})}>{t("Save route","Сохранить маршрут")}</button>
@@ -280,9 +294,11 @@ export default function Workspace({lang,initialData,emil,directory,initialView,i
               <div className="km-stop-actions">
                 <button className="km-primary" onClick={()=>onPlace(id)}>{t("Open","Открыть")}</button>
                 <button className="km-clear" onClick={()=>edit(ids.filter((_,j)=>j!==i).filter((x,j,a)=>x!==a[j-1]))}>{t("Remove","Убрать")}</button>
-                <button className="km-soft" disabled={!i} onClick={()=>move(i,-1)}>{t("Move up","Выше")}</button>
-                <button className="km-soft" disabled={i===ids.length-1} onClick={()=>move(i,1)}>{t("Move down","Ниже")}</button>
+                <button className="km-soft" disabled={!moveStop(ids,i,-1)} onClick={()=>move(i,-1)}>{t("Move up","Выше")}</button>
+                <button className="km-soft" disabled={!moveStop(ids,i,1)} onClick={()=>move(i,1)}>{t("Move down","Ниже")}</button>
               </div>
+              {((i>0&&!moveStop(ids,i,-1))||(i<ids.length-1&&!moveStop(ids,i,1)))&&
+                <p className="km-visit-note">{t("Identical stops cannot be next to each other.","Одинаковые остановки нельзя ставить подряд.")}</p>}
             </details>)}
           </>}
           {!!saved.length&&<h3>{t("Saved routes","Сохранённые маршруты")}</h3>}
@@ -290,6 +306,6 @@ export default function Workspace({lang,initialData,emil,directory,initialView,i
         </>}
         {sync&&(!ids.length||panel!=="trip")&&<p role="status">{sync}</p>}
       </div>
-    </aside>}
+    </MapSheet>}
   </main>;
 }

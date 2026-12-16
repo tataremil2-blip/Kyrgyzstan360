@@ -1,0 +1,23 @@
+.km .km-directions { margin: 0 0 12px; overflow-wrap: anywhere; }
+.km .km-directions nav { display: grid; gap: 6px; }
+.km .km-directions a,
+.km .km-directions summary {
+  min-height: 44px; padding: 11px 12px; color: var(--pine);
+  line-height: 1.4; font-size: 14px; font-weight: 650; border-radius: 13px;
+}
+.km .km-directions a { display: flex; gap: 8px; justify-content: space-between; align-items: center; }
+.km .km-directions :is(a.km-google,.km-route-parts summary) {
+  justify-content: center; text-align: center; background: var(--mist);
+  border: 1px solid var(--line); font-size: 15px;
+}
+.km .km-directions :is(a,summary):hover { background: #daf0e5; }
+.km .km-directions details { margin: 0; }
+.km .km-directions details a { margin: 4px 0; background: var(--k360-surface); border: 1px solid var(--line); }
+.km .km-directions .km-leg-links summary { padding-inline: 2px; }
+.km .km-directions :is(small,p) { display: block; font-size: 13px; line-height: 1.45; color: var(--secondary); }
+.km .km-directions p { margin: 6px 0 10px; }
+.km .km-directions .km-road-warning {
+  padding: 12px; margin: 6px 0 10px; border-left: 3px solid var(--k360-orange);
+  border-radius: 0 12px 12px 0; background: var(--k360-surface); font-size: 14px;
+}
+.km .km-road-warning button { margin-top: 8px; }

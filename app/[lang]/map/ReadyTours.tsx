@@ -2,6 +2,7 @@ import type {ReactNode} from "react";
 import {dayHeading,tourRoutes,type TourRoute} from "@/lib/trip-pdf/tour-routes";
 import pricing from "@/lib/travel/tour-offers.json";
 import "./tours.css";
+import MapSheet from "./MapSheet";
 
 type Props={lang:"ru"|"en";tour?:TourRoute;day:number;selectDay:(n:number)=>void;
   choose:(id:string)=>void;close:()=>void;custom:()=>void;pdf:ReactNode;status:ReactNode};
@@ -13,7 +14,7 @@ export default function ReadyTours({lang,tour,day,selectDay,choose,close,custom,
   const offer=tour?pricing[tour.id as keyof typeof pricing]?.[lang]:null;
   const book=new URLSearchParams({trip:tour?.title[lang]||"",duration:String(tour?.days.length||0)});
   if(offer&&"source" in offer&&typeof offer.source==="string")book.set("source",offer.source);
-  return <aside className="ready-tours" aria-labelledby="km-tour-title">
+  return <MapSheet className="ready-tours" lang={lang} label={tour?.title[lang]||t("Ready tours","Готовые туры")}>
     <div className="ready-tours-header">
       <h2 id="km-tour-title">{t("Ready tours","Готовые туры")}</h2>
       <button className="ready-tours-close" onClick={close} aria-label={t("Close tours","Закрыть туры")}>×</button>
@@ -51,5 +52,5 @@ export default function ReadyTours({lang,tour,day,selectDay,choose,close,custom,
       <a className="ready-tour-booking-cta" href={"/"+lang+"/plan-your-trip?"+book}>{t("Book this tour","Забронировать тур")}</a>
       <p className="ready-tour-booking-note">{t("Dates and final price confirmed on request.","Даты и итоговая цена подтверждаются по запросу.")}</p>
     </div>}
-  </aside>
+  </MapSheet>
 }

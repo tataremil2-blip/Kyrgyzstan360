@@ -7,6 +7,8 @@ import type {Collection} from "./BishkekList";
 import extent from "@/lib/travel/kyrgyzmap-area.json";
 import "leaflet/dist/leaflet.css";
 import {groupPins} from "./pin-groups.mjs";
+import {numberedStops,arrangeStops} from "@/lib/travel/route-stops.mjs";
+import {useMapViewport} from "./MapSheet";
 import "./pin-groups.css";
 
 const bounds=extent.bounds as [LatLngTuple,LatLngTuple];
@@ -14,12 +16,14 @@ const inCity=(id:string)=>city.sights.includes(id)||city.bars.includes(id);
 type Leaflet=typeof import("leaflet");
 type MapState={map:LeafletMap;L:Leaflet};
 type Props={suggestions:string[];choosing:boolean;collection:Collection|null;lang:"ru"|"en";ids:string[];segments:TourRoadSegment[];selected:string;onPlace:(id:string)=>void;overview:number};
-export default function MapCanvas({points,suggestions,choosing,collection,lang,ids,segments,selected,onPlace,overview}:Props & {points:Record<string,{lat:number;lng:number;ru:string;en:string}>}){
+export default function MapCanvas({points,matches,suggestions,choosing,collection,lang,ids,segments,selected,onPlace,overview}:Props & {matches?:string[];points:Record<string,{lat:number;lng:number;ru:string;en:string}>}){
+  useMapViewport();
   const point=useCallback((id:string):LatLngTuple=>[points[id].lat,points[id].lng],[points]);
   const manualView=useRef<{center:LatLngTuple;zoom:number}|null>(null);
   const node=useRef<HTMLDivElement>(null);
   const [instance,ready]=useState<MapState>();
   const [layout,setLayout]=useState(0);
+  const autoZoom=useRef<number|undefined>(undefined);
   const [error,failed]=useState(false);
   const ru=lang==="ru";
   useEffect(()=>{
@@ -43,16 +47,15 @@ export default function MapCanvas({points,suggestions,choosing,collection,lang,i
       view.attributionControl.setPrefix(false);
       L.control.zoom({position:"topright",zoomInTitle:ru?"Приблизить":"Zoom in",zoomOutTitle:ru?"Отдалить":"Zoom out"}).addTo(view);
       L.control.scale({imperial:false}).addTo(view);
-      const padding=L.point(30,105);
       const frame=()=>{
         const reset=!view.getZoom()||view.getZoom()<=view.getMinZoom()+.01;
-        view.invalidateSize({pan:false});
+        view.invalidateSize({pan:true,animate:false});
         view.setMinZoom(3);
-        const min=view.getBoundsZoom(area,false,padding);
+        const min=view.getBoundsZoom(area,false,L.point(30,Math.min(105,host.clientHeight*.46)));
         view.setMinZoom(min);
         if(reset)view.setView(area.getCenter(),min,{animate:false});
       };
-      view.fitBounds(area,{padding:[15,53],animate:false});
+      view.fitBounds(area,{padding:[15,Math.min(53,host.clientHeight*.23)],animate:false});
       frame();
       scalePins();
       // Same cut-out and Kazakhstan tint as KyrgyzMap, below routes and markers.
@@ -70,9 +73,10 @@ export default function MapCanvas({points,suggestions,choosing,collection,lang,i
       tile.on("tileerror",()=>{if(!disposed&&++failures>3)failed(true)});
       tile.on("tileload",()=>{if(!disposed){failures=0;failed(false)}});
       resize=new ResizeObserver(()=>{
-        if(disposed)return;
+        if(disposed||!host.clientHeight||!host.clientWidth)return;
+        const manual=autoZoom.current!==undefined&&Math.abs(view.getZoom()-autoZoom.current)>.01;
         frame();
-        setLayout(n=>n+1);
+        if(!manual)setLayout(n=>n+1);
       });
       resize.observe(host);
       ready({map:view,L});
@@ -84,52 +88,44 @@ export default function MapCanvas({points,suggestions,choosing,collection,lang,i
     if(!instance)return;
     const {L,map}=instance;
     const layer=L.featureGroup().addTo(map);
-    for(const {road} of segments){
+    for(const {road} of matches?[]:segments){
       if(!road)continue;
       const track=road.map(([lng,lat]):LatLngTuple=>[lat,lng]);
       L.polyline(track,{color:"#fff",weight:8,opacity:.94,interactive:false}).addTo(layer);
       L.polyline(track,{color:"#117567",weight:4.5,interactive:false,className:"tour-road-line"}).addTo(layer);
     }
-    const stops=new Set(ids);
+    const places=collection?city[collection]:matches??Object.keys(points);
+    const numbered=numberedStops(collection?places:ids);
+    const stops=new Set(numbered.map(s=>s.id));
     const options=new Set(suggestions);
     const cityOnly=L.layerGroup();
     const updateCity=()=>{
       if(map.getZoom()>=13)cityOnly.addTo(map);
       else cityOnly.remove();
     };
-    const places=collection?city[collection]:Object.keys(points);
+    function choose(id:string){
+      if(choosing&&!selected){
+        const {lat,lng}=map.getCenter();
+        manualView.current={center:[lat,lng],zoom:map.getZoom()};
+      }
+      onPlace(id);
+    }
     const candidates=new Map<string,Marker>();
     const ordinary=L.layerGroup().addTo(map);
     for(const id of places){
-      const name=points[id][lang], active=selected===id, included=stops.has(id);
-      if(collection){
-        // Leave the actual pin on the POI and offset close downtown badges.
-        const offset=id==="history-museum"?"west":id==="frunze-museum"?"north":id==="ala-too"?"south":"";
-        const icon=L.divIcon({className:"km-city-pin "+collection+" "+offset,
-          iconSize:[32,32],iconAnchor:[16,16],html:"<span>"+(places.indexOf(id)+1)+"</span>"});
-        L.marker(point(id),{title:name,alt:name,icon}).addTo(layer)
-          .bindTooltip(name,{direction:"auto",className:"km-tooltip"})
-          .on("click",()=>onPlace(id));
-        continue;
-      }
-      const suggested=options.has(id);
+      if(stops.has(id))continue;
+      const name=points[id][lang], active=selected===id, suggested=options.has(id);
       const marker=L.marker(point(id),{
-        title:name,alt:name,zIndexOffset:active?2000:included?1000:suggested?800:0,
-        icon:L.divIcon({className:"km-pin"+(included?" in-trip":"")+(active?" selected":"")+(suggested?" km-suggested":""),
-          iconSize:[24,24],iconAnchor:[12,12],html:"<span>"+(included?ids.indexOf(id)+1:"")+"</span>"})
+        title:name,alt:name,zIndexOffset:active?2000:suggested?800:0,
+        icon:L.divIcon({className:"km-pin"+(active?" selected":"")+(suggested?" km-suggested":""),
+          iconSize:[26,26],iconAnchor:[13,13],html:"<span></span>"})
       });
-      if(active||included||suggested)marker.addTo(layer);
-      else if(inCity(id))marker.addTo(cityOnly);
+      if(active||suggested)marker.addTo(layer);
+      else if(!matches&&inCity(id))marker.addTo(cityOnly);
       else candidates.set(id,marker);
       const tip=document.createElement("span");tip.textContent=name;
       marker.bindTooltip(tip,{permanent:active,direction:"top",offset:[0,-12],className:"km-tooltip"});
-      marker.on("click",()=>{
-        if(choosing&&!selected){
-          const {lat,lng}=map.getCenter();
-          manualView.current={center:[lat,lng],zoom:map.getZoom()};
-        }
-        onPlace(id);
-      });
+      marker.on("click",()=>choose(id));
     }
     // Project against the world, not the viewport. Panning moves Leaflet's
     // layers together without changing membership or replacing focused pins.
@@ -137,7 +133,23 @@ export default function MapCanvas({points,suggestions,choosing,collection,lang,i
       updateCity();
       ordinary.clearLayers();
       const zoom=map.getZoom();
-      const groups=groupPins([...candidates.keys()],id=>map.project(point(id)),map.getSize().x,zoom,places.length);
+      for(const badge of arrangeStops(numbered,id=>map.project(point(id)))){
+        const {id,label,width,dx,dy,numbers}=badge;
+        if(matches&&!matches.includes(id))continue;
+        const active=id===selected;
+        const text=points[id][lang]+" · "+numbers.join(", ");
+        const icon=L.divIcon({
+          className:"km-visit"+(collection==="bars"?" km-bar":"")+(active?" selected":""),
+          iconSize:[width+8,38],iconAnchor:[width/2+4-dx,19-dy],
+          html:(dx||dy?'<i style="width:'+Math.hypot(dx,dy)+'px;transform:rotate('+Math.atan2(-dy,-dx)+'rad)"></i>':"")+"<span>"+label+"</span>"
+        });
+        const marker=L.marker(point(id),{title:text,alt:text,icon,zIndexOffset:active?2200:1300})
+          .addTo(ordinary).on("click",()=>choose(id));
+        const tip=document.createElement("span");tip.textContent=text;
+        marker.bindTooltip(tip,{permanent:active,direction:"top",offset:[dx,dy-14],className:"km-tooltip"});
+        marker.getElement()?.setAttribute("aria-label",text);
+      }
+      const groups=groupPins([...candidates.keys()],id=>map.project(point(id)),map.getSize().x,zoom,Object.keys(points).length);
       for(const group of groups){
         if(group.length===1){
           candidates.get(group[0])?.addTo(ordinary);
@@ -166,18 +178,27 @@ export default function MapCanvas({points,suggestions,choosing,collection,lang,i
     drawPins();
     map.on("zoomend resize",drawPins);
     return ()=>{map.off("zoomend resize",drawPins);ordinary.remove();cityOnly.remove();layer.remove()};
-  },[instance,ids,lang,selected,segments,onPlace,collection,suggestions,choosing,point,points]);
-  // Refit a trip when the drawer changes the map size or the device rotates.
-  // Keep manual zoom and pan on the free map.
-  const tripLayout=ids.length||collection||selected?layout:0;
+  },[instance,ids,lang,selected,segments,onPlace,collection,suggestions,choosing,point,points,matches]);
+  // Resize only automatically fitted views. Keep manual zoom on the free map and selected place.
+  const tripLayout=!selected&&(ids.length||collection||matches?.length)?layout:0;
   useEffect(()=>{
     if(!instance)return;
     const {L,map}=instance;
-    map.invalidateSize({pan:false});
+    if(!map.getContainer().clientHeight||!map.getContainer().clientWidth)return;
+    map.invalidateSize({pan:true,animate:false});
+    autoZoom.current=undefined;
+    if(matches?.length){
+      const h=map.getSize().y;
+      map.fitBounds(matches.map(point),{paddingTopLeft:[32,Math.min(108,h*.35)],
+        paddingBottomRight:[66,Math.min(45,h*.2)],maxZoom:matches.every(inCity)?17:11,animate:false});
+      autoZoom.current=map.getZoom();
+      return;
+    }
     if(collection){
       const h=map.getSize().y;
-      map.fitBounds(city[collection].map(point),{paddingTopLeft:[40,h<300?80:108],
-        paddingBottomRight:[80,h<300?42:68],animate:false,maxZoom:16});
+      map.fitBounds(city[collection].map(point),{paddingTopLeft:[40,Math.min(108,h*.35)],
+        paddingBottomRight:[80,Math.min(68,h*.2)],animate:false,maxZoom:16});
+      autoZoom.current=map.getZoom();
       return;
     }
     if(selected){
@@ -185,14 +206,15 @@ export default function MapCanvas({points,suggestions,choosing,collection,lang,i
       map.setView(point(selected),zoom,{animate:false});
       return;
     }
+    const verticalPadding=Math.min(53,map.getSize().y*.23);
     if(choosing){
       const previous=manualView.current;
       if(previous)map.setView(previous.center,previous.zoom,{animate:false});
-      else map.fitBounds(bounds,{padding:[15,53],animate:false});
+      else map.fitBounds(bounds,{padding:[15,verticalPadding],animate:false});
       return;
     }
     manualView.current=null;
-    if(!ids.length){map.fitBounds(bounds,{padding:[15,53],animate:false});return}
+    if(!ids.length){map.fitBounds(bounds,{padding:[15,verticalPadding],animate:false});return}
     const trip=L.latLngBounds(ids.map(point));
     for(const id of suggestions)trip.extend(point(id));
     for(const segment of segments)if(segment.road)for(const [x,y] of segment.road)trip.extend([y,x]);
@@ -201,8 +223,9 @@ export default function MapCanvas({points,suggestions,choosing,collection,lang,i
     const tour=map.getContainer().closest(".km-tours-open");
     const right=compact&&tour?68:34;
     const top=height<290?50:tour?110:77;
-    map.fitBounds(trip,{paddingTopLeft:[34,top],paddingBottomRight:[right,48],animate:false,maxZoom:12});
-  },[instance,ids,segments,selected,overview,tripLayout,collection,suggestions,choosing,point]);
+    map.fitBounds(trip,{paddingTopLeft:[34,Math.min(top,height*.35)],paddingBottomRight:[right,Math.min(48,height*.2)],animate:false,maxZoom:12});
+    autoZoom.current=map.getZoom();
+  },[instance,ids,segments,selected,overview,tripLayout,collection,suggestions,choosing,point,matches]);
   return <>
     <div className="km-canvas" ref={node} aria-label={ru?"Карта Кыргызстана и юго-востока Казахстана":"Kyrgyzstan and south-eastern Kazakhstan"}/>
     {(!instance||error)&&<div className="km-hint" role="status">{error?(ru?"Не удалось загрузить часть карты. Обновите страницу.":"Some map data could not load. Reload the page."):(ru?"Загружаем карту…":"Loading map…")}</div>}

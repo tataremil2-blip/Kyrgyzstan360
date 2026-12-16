@@ -1,0 +1,49 @@
+.km .km-categories,
+.km .km-category-track {
+  display: flex;
+  align-items: flex-start;
+  min-width: 0;
+  gap: 6px;
+}
+.km .km-categories {
+  margin: -4px 0 8px;
+}
+.km .km-category-track {
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #99b5aa transparent;
+}
+.km .km-categories button {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 13px;
+  white-space: nowrap;
+  background: var(--k360-mist);
+  color: var(--k360-pine);
+  font-size: 13px;
+  font-weight: 650;
+}
+.km .km-categories button[aria-pressed="true"] {
+  background: var(--k360-pine);
+  color: white;
+}
+.km .km-categories button span {
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  font-weight: 550;
+}
+.km .km-categories button:focus-visible {
+  outline-color: var(--k360-orange);
+  outline-offset: -3px;
+}
+@media (hover: hover) {
+  .km .km-categories button[aria-pressed="false"]:hover {
+    box-shadow: inset 0 0 0 1px var(--k360-pine);
+  }
+}
