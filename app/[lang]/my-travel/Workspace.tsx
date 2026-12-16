@@ -61,13 +61,15 @@ export default function Workspace({lang,initialData,emil,directory,initialView,i
   const name=(id:string)=>tourPoints[id][lang];
 
   const matches=Object.keys(tourPoints).filter(id=>(!onlyStars||stars.includes(id))&&name(id).toLowerCase().includes(query.trim().toLowerCase()));
-  const title=(r:Route)=>guides.find(g=>g.id===r.guide)?.[lang]||r.ids.map(name).join(" → ");
+  const title=(r:Route)=>guides.find(g=>g.id===r.guide)?.[lang]||r.ids.map(name).join(" — ");
   const account="/"+lang+"/my-travel";
-  const onPlace=useCallback((id:string)=>{setCurrent(id);pick(id);show("place");notify("")},[]);
+  const onPlace=useCallback((id:string)=>{
+    setCurrent(id);pick(id);show("place");notify("");confirmClear(false);
+  },[]);
   function open(next:Panel){
     pick("");show(next);notify("");confirmClear(false);setTour("");selectDay(-1);
     if(next==="trip"){drawTrip(true);reset(n=>n+1)}
-    if(next==="tours")drawTrip(false);
+    else if(next==="tours"||tour)drawTrip(false);
   }
   function overview(){open(null);drawTrip(false);setTour("");reset(n=>n+1)}
   useEffect(()=>{
@@ -79,7 +81,9 @@ export default function Workspace({lang,initialData,emil,directory,initialView,i
     setTour("");set({ids:next});drawTrip(true);open("trip");
   }
   function selectRoute(next:Route){
-    setTour("");setRoute(next);open("trip");
+    const index=saved.indexOf(next);
+    if(index>=0)window.history.replaceState(null,"","/"+lang+"/map?saved="+index);
+    setRoute(next);open("trip");
   }
   function choose(g:(typeof catalog.guides)[number]){
     const next={guide:g.id,ids:g.days.flatMap(d=>d.ids).filter((id,i,a)=>id!==a[i-1])};
@@ -94,7 +98,7 @@ export default function Workspace({lang,initialData,emil,directory,initialView,i
     url.searchParams.delete("place");
     url.searchParams.delete("view");
     if(panel==="place")url.searchParams.set("place",selected);
-    if(panel==="trip"||panel==="places")url.searchParams.set("view",panel);
+    if(panel==="trip"||panel==="places"||(!panel&&draw))url.searchParams.set("view",panel||"trip");
     location.replace(url);
   }
   function move(i:number,step:number){
@@ -140,7 +144,7 @@ export default function Workspace({lang,initialData,emil,directory,initialView,i
       </div>
       {!panel&&<button className="km-menu" onClick={()=>open("menu")}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h12"/></svg>{labels.menu}</button>}
       {panel!=="trip"&&<button className="km-locate" onClick={overview} title={t("Map overview","Вся карта")} aria-label={t("Map overview","Вся карта")}><i/><span>{t("Now","Сейчас")}</span> {name(current)}</button>}
-      {(!panel||panel==="menu")&&<nav className="km-dock" aria-label={t("Plan your trip","Планирование поездки")}>
+      {(!panel||panel==="menu")&&<nav inert={panel==="menu"} className="km-dock" aria-label={t("Plan your trip","Планирование поездки")}>
         <button onClick={()=>open("tours")}><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m16 8-2.4 5.6L8 16l2.4-5.6z"/></svg>{labels.tours}</button>
         <button aria-haspopup="dialog" aria-label={t("Guidebook routes","Маршруты из гайдбука")} onClick={()=>{open(null);readBook(true)}}><svg viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg>{labels.book}</button>
         <button className="km-main" onClick={()=>{setTour("");open("trip")}}><svg viewBox="0 0 24 24"><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="6" r="2.5"/><path d="M16.5 6H7a3 3 0 0 0 0 6h10a3 3 0 0 1 0 6H8"/></svg>{labels.trip} <b>{route.ids.length}</b></button>

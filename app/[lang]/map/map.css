@@ -33,9 +33,9 @@ body:has(.km) :is(.language-switcher,.mobile-site-header,.back-button,body>foote
 .km .leaflet-control-scale-line{color:var(--secondary);border-color:#59716a;background:#ffffffb3}
 .km .km-tooltip{background:#fffffff5;border:none;border-radius:12px;color:var(--text);box-shadow:var(--lift);font:600 13px var(--k360-font);padding:8px 12px}
 .km .km-tooltip:before{display:none}
-.km .km-pin span{position:absolute;display:grid;place-items:center;top:50%;left:50%;transform:translate(-50%,-50%);width:23px;height:23px;background:#805331;border:2px solid white;border-radius:50%;box-shadow:0 2px 6px #1c342c45;color:white;font:bold 12px/1 sans-serif}
-.km .km-pin:not(.in-trip) span:before{content:"";width:6px;height:6px;background:#fff4db;border-radius:50%}
-.km .km-pin.in-trip span{width:26px;height:26px;background:var(--pine);box-shadow:0 0 0 3px #76be97,0 2px 5px #20473444}
+.km .km-pin span{position:absolute;display:grid;place-items:center;top:50%;left:50%;transform:translate(-50%,-50%);width:var(--pin-size,16px);height:var(--pin-size,16px);background:#805331;border:clamp(1px,calc(var(--pin-size,16px) / 10),2px) solid white;border-radius:50%;box-shadow:0 2px 6px #1c342c45;color:white;font:bold 12px/1 sans-serif}
+.km .km-pin:not(.in-trip) span:before{content:"";width:30%;height:30%;background:#fff4db;border-radius:50%}
+.km .km-pin.in-trip span{width:26px;height:26px;border-width:2px;background:var(--pine);box-shadow:0 0 0 3px #76be97,0 2px 5px #20473444}
 .km .km-pin.selected span,.km .km-pin:hover span{background:#d18833;box-shadow:0 0 0 4px #d18c3740,0 2px 5px #2c1d1a40}
 .km-hint{top:35%;left:50%;transform:translateX(-50%);padding:10px 18px}
 .km-sheet{display:flex;flex-direction:column;width:min(390px,51vw);background:var(--paper);box-shadow:0 12px 48px #12372d24;min-height:0;z-index:3}
@@ -112,7 +112,14 @@ body:has(.km) :is(.language-switcher,.mobile-site-header,.back-button,body>foote
 .km .km-floating .km-head{padding:10px 16px 0;border:none}
 .km .km-floating .km-head .km-close{border-radius:50%;background:#eff4f0}
 .km .km-mini-trip{padding:0;font-size:14px;display:flex;gap:8px;align-items:center}
-.km-actions{display:flex;gap:5px;margin-bottom:10px;flex-wrap:wrap}
+.km .km-actions{display:grid;grid-template-columns:1.55fr 1fr 1fr;gap:5px;margin-bottom:10px}
+.km .km-actions :is(a,button){letter-spacing:-.02em;text-transform:none;font-weight:620;font-size:12px;padding-inline:3px;text-align:center;line-height:1.15}
+.km .ready-tours :is(.ready-tours-group h3,.ready-tour-title){font-weight:700}
+.km .km-trip-head .km-soft{font-size:13px}
+.km .km-body{overflow-anchor:none}
+.km .km-canvas .leaflet-control-zoom a{font-size:21px}
+.km .km-floating .km-place .km-star{position:static}
+@media(max-width:420px){.km .km-trip-head{padding:6px 0}.km-trip-open .km-body{padding-top:8px}.km-trip-open .km-body .km-next{min-height:42px;margin-bottom:6px}.km-trip-open .km-body h2{font-size:23px}}
 .km-actions .km-soft{flex:1 0 auto;padding:8px 6px;min-height:40px;font-size:12px}
 .km-place{display:flex;flex-direction:column;gap:8px}
 .km-place img{width:100%;height:clamp(88px,17vh,150px);object-fit:cover;object-position:center 38%;border-radius:16px;margin-bottom:5px}

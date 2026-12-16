@@ -64,3 +64,12 @@ test("Offline initial route follows the north shore. Unknown legs never get a st
   assert.deepEqual(await roads([]),[]);
   assert.deepEqual(await roads(["bishkek"]),[]);
 });
+
+test("Guest itinerary metrics accompany the same road geometry",async()=>{
+  const roads=router(async()=>{throw Error("Offline")});
+  const [first,missing]=await roads(["bishkek","burana","osh"]);
+  const [distance,time]=require("../lib/travel/road-metrics.json")["bishkek/burana"];
+  assert.equal(first.meters,distance);
+  assert.equal(first.seconds,time);
+  assert.equal(missing.seconds,undefined);
+});

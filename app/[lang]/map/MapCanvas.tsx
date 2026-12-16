@@ -24,9 +24,16 @@ export default function MapCanvas({lang,ids,segments,selected,onPlace,overview}:
       const L=await import("leaflet");
       if(disposed||!host)return;
       const area=L.latLngBounds(bounds);
-      const view=L.map(host,{zoomControl:false,zoomSnap:.25,zoomDelta:.75,minZoom:3,maxZoom:18,
+      const view=L.map(host,{zoomControl:false,zoomSnap:.125,zoomDelta:.75,minZoom:3,maxZoom:18,
         maxBounds:area.pad(.065),maxBoundsViscosity:1,bounceAtZoomLimits:false,scrollWheelZoom:true});
       map=view;
+      // The unlocked catalogue is much denser. Keep the full set of pins and
+      // scale only their visual footprint, without shrinking the tap targets.
+      const scalePins=()=>{
+        const size=Math.round(Math.min(23,Math.max(10,10+5*(view.getZoom()-5))));
+        view.getContainer().style.setProperty("--pin-size",size+"px");
+      };
+      view.on("zoomend",scalePins);
       view.attributionControl.setPrefix(false);
       L.control.zoom({position:"topright",zoomInTitle:ru?"Приблизить":"Zoom in",zoomOutTitle:ru?"Отдалить":"Zoom out"}).addTo(view);
       L.control.scale({imperial:false}).addTo(view);
@@ -41,6 +48,7 @@ export default function MapCanvas({lang,ids,segments,selected,onPlace,overview}:
       };
       view.fitBounds(area,{padding:[15,53],animate:false});
       frame();
+      scalePins();
       // Same cut-out and Kazakhstan tint as KyrgyzMap, below routes and markers.
       view.createPane("country-mask").style.zIndex="350";
       const renderer=L.svg({pane:"country-mask",padding:.6});
@@ -101,7 +109,12 @@ export default function MapCanvas({lang,ids,segments,selected,onPlace,overview}:
     if(!ids.length){map.fitBounds(bounds,{padding:[15,53],animate:false});return}
     const trip=L.latLngBounds(ids.map(point));
     for(const segment of segments)if(segment.road)for(const [x,y] of segment.road)trip.extend([y,x]);
-    map.fitBounds(trip,{paddingTopLeft:[34,77],paddingBottomRight:[34,60],animate:false,maxZoom:12});
+    const {x:width,y:height}=map.getSize();
+    const compact=width<520;
+    const tour=map.getContainer().closest(".km-tours-open");
+    const right=compact&&tour?68:34;
+    const top=height<290?50:tour?110:77;
+    map.fitBounds(trip,{paddingTopLeft:[34,top],paddingBottomRight:[right,48],animate:false,maxZoom:12});
   },[instance,ids,segments,selected,overview,tripLayout]);
   return <>
     <div className="km-canvas" ref={node} aria-label={ru?"Карта Кыргызстана и юго-востока Казахстана":"Kyrgyzstan and south-eastern Kazakhstan"}/>

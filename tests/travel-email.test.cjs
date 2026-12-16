@@ -44,6 +44,11 @@ test("email proof, two devices, isolated accounts, concurrent writes, logout and
  assert.equal(other.account.sale.status,"captured");
  assert.deepEqual(other.account.saved,[route]);assert.deepEqual(other.account.route,route);
  assert.deepEqual(other.account.stars,["burana"]);
+ await update(other,{action:"draft",route:{ids:[]}});
+ const cleared=(await identify(a)).account;
+ assert.deepEqual(cleared.route,{ids:[]});
+ assert.deepEqual(cleared.saved,[route]);
+ assert.deepEqual(cleared.stars,["burana"]);
  await send("someone@example.com");
  const c=await confirmLink(mail[2]);
  assert.deepEqual((await identify(c)).account.saved,[]);
