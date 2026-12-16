@@ -1,0 +1,31 @@
+.updates {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: clamp(24px, 4vw, 56px);
+  align-items: center;
+  margin-top: 32px;
+  scroll-margin-top: 80px;
+}
+.updates > div:last-child {
+  padding: clamp(20px, 3vw, 32px);
+  border-left: 3px solid var(--k360-orange);
+  background: var(--k360-surface);
+  border-radius: 0 var(--k360-radius) var(--k360-radius) 0;
+}
+.updates p.label {
+  margin: 0 0 10px;
+  color: var(--k360-orange);
+  text-transform: uppercase;
+  font-size: 13px;
+  font-weight: 750;
+  letter-spacing: .07em;
+}
+.updates div h3 {
+  margin: 0;
+  font-size: clamp(21px, 2vw, 26px);
+  line-height: 1.15;
+  letter-spacing: -.035em;
+}
+@media (max-width: 760px) {
+  .updates { grid-template-columns: 1fr; gap: 16px; }
+}

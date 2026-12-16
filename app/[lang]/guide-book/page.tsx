@@ -1,3 +1,4 @@
+import MapUpdates from "../MapUpdates";
 import {travelSession} from "@/lib/travel/session";
 import { lang } from "next/root-params";
 import Image from "next/image";
@@ -50,7 +51,7 @@ export default async function GuideBookPage() {
           <p className="gb-label">{t("Emil Zakirov · 2027 edition", "Эмиль Закиров · Издание 2027")}</p>
           <h1>{t("Kyrgyzstan travel guide", "Путеводитель по Кыргызстану")}</h1>
           <p className="gb-lead">{t("Choose from 70 places and nine itineraries. Plan a weekend in Bishkek or take three weeks to explore Chuy, Naryn and Issyk-Kul.", "70 мест и 9 маршрутов для самостоятельной поездки. Проведите выходные в Бишкеке или выделите три недели на Чуйскую область, Нарын и Иссык-Куль.")}</p>
-          <p className="gb-format">{format}</p>
+          <p className="gb-format">{format}<br /><a href="#updates">{t("All future map updates included", "Все обновления карты без доплаты")} ↓</a></p>
           <div className="gb-buy">{session.enabled ? <a className="gb-action" href={ru?"/ru/my-travel":"/en/my-travel"}>{session.active?t("My travels","Мои путешествия"):t("Try the demo account","Открыть демокабинет")} →</a> : <a className="gb-action" href="#access">{t("Explore the bundle","Что войдёт в пакет")} ↓</a>}<a href="#why">{t("Read a sample", "Посмотреть пример")} ↓</a></div>
           <small>{session.active?t("Demo access active","Демодоступ открыт"):t("Planned price", "Стоимость пакета")+" · "+price+". "+status}</small>
         </div>
@@ -72,6 +73,7 @@ export default async function GuideBookPage() {
           <p>{t("We’ll email your personal itinerary as a separate PDF. Save it to your phone or share it with your travel companions.", "Ваш маршрут придёт на почту отдельным PDF-файлом. Его можно будет сохранить на телефон и переслать попутчикам.")}</p>
         </article>
       </section>
+      <MapUpdates ru={ru} />
       <section id="inside">
         <p className="gb-label">{t("Inside the guide", "Что внутри")}</p>
         <h2>{t("From a wish list to a day plan", "Как собрать поездку по дням")}</h2>

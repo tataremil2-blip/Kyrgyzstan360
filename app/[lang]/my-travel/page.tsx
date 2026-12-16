@@ -1,3 +1,4 @@
+import MapUpdates from "../MapUpdates";
 import {notFound} from "next/navigation";
 import Image from "next/image";
 import {travelSession} from "@/lib/travel/session";
@@ -36,6 +37,7 @@ export default async function MyTravel({params}:PageProps<"/[lang]/my-travel">){
         <p>{account?t("Try a test purchase to unlock the map, nine itineraries, saved places and a downloadable route PDF.","Проверьте покупку в деморежиме. Откроются карта, девять маршрутов, избранное и скачивание маршрута в PDF."):t("Try the traveler account without entering your email or card details. You can plan a route and see what changes after purchase.","Войдите в демопрофиль без почты и карты. Посмотрите, как меняется кабинет после покупки, и соберите маршрут по Кыргызстану.")}</p>
         {state==="failed"&&<p role="status">{t("Payment failed. Access remains closed.","Платёж не прошёл. Полный доступ закрыт.")}</p>}
         {state==="refunded"&&<p role="status">{t("Refund simulated. Full access has ended.","Возврат выполнен в деморежиме. Полный доступ закрыт.")}</p>}
+        {account && <a href="#updates">{t("Future map updates included", "Обновления карты входят в стоимость")} ↓</a>}
         <div className="mt-actions">{account?<>{action("pay",t("Simulate purchase","Тестовая покупка")+" · "+price,true)}{action("fail",t("Simulate decline","Проверить отказ"))}</>:action("login",t("Enter demo account","Войти в демопрофиль")+" →",true)}</div>
         <a href={"/"+lang+"#map"}>{t("Explore the public map","Посмотреть открытую карту")} →</a>
       </div>
@@ -51,5 +53,6 @@ export default async function MyTravel({params}:PageProps<"/[lang]/my-travel">){
         {action("refund",t("Simulate refund","Проверить возврат"))}
       </section>
     </>}
+    <MapUpdates ru={ru} />
   </main>;
 }
