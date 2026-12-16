@@ -12,6 +12,45 @@ function load(file,stub={},globals={}){
 const tourGeometry=load('lib/trip-pdf/tour-routes.ts');
 const render=load('lib/trip-pdf/render.ts',{'./tour-routes':tourGeometry});
 const catalog=require('../lib/trip-pdf/catalog.json');
+test('Guide advice includes transit passes in both directions without changing stops',()=>{
+ const {guideAdvice}=require('../lib/travel/guide-access.mjs');
+ const names=ids=>guideAdvice(tourGeometry.withTransit(ids)).map(note=>note.place.ru);
+ for(const [a,b,name] of [
+  ['almaty','karakol','Кеген — Каркыра'],['almaty','karakol-ski-base','Кеген — Каркыра'],
+  ['naryn','barskoon-waterfall','Перевал Тосор'],['naryn','kadji-sai','Перевал Тосор']
+ ]){
+   assert.deepEqual(names([a,b]),[name]);assert.deepEqual(names([b,a]),[name]);
+   assert.deepEqual(names([a,b,a]),[name]);
+ }
+ assert.deepEqual(names(['almaty','korday-border','bishkek','tosor']),[]);
+ const day=tourGeometry.getTourRoute('individual').days[3];
+ assert.deepEqual(day.ids,['naryn']);assert.deepEqual(names(day.guidanceVia),['Перевал Тосор']);
+ assert.deepEqual(names(['enilchek','enilchek-hot-adit','enilchek-hot-springs']),['Чон-Ашуу и Энильчек']);
+});
+
+test('Map PDF prints the guide advice once per area in RU and EN with the original QR destinations',async t=>{
+ const {PDFPage}=require('pdf-lib');
+ const draw=PDFPage.prototype.drawText, printed=[];
+ t.mock.method(PDFPage.prototype,'drawText',function(str,options){
+   printed.push(str);
+   assert.ok(options.y>=20&&options.y<=810);
+   return draw.call(this,str,options);
+ });
+ for(const lang of ['ru','en']){
+   const plan=render.resolveTrip({lang,tour:'group'});
+   const pdf=await PDFDocument.load(await render.renderTrip(plan,tourGeometry.tourRoadSegments(plan.ids)));
+   checkStopLinks(pdf,plan.ids);
+   const copy=printed.join(' ');
+   assert.match(copy,lang==='ru'?/40 €/:/€40/);
+   assert.match(copy,lang==='ru'?/лето.*4×4/:/summer.*4×4/);
+   assert.equal(printed.filter(s=>s===(lang==='ru'?'Перевал Тосор':'Tosor Pass')).length,1);
+   printed.length=0;
+   const crossing=render.resolveTrip({lang,tour:'ski-weekend-almaty'});
+   await render.renderTrip(crossing,tourGeometry.tourRoadSegments(crossing.ids));
+   assert.match(printed.join(' '),/17:00.*16:00/);
+   printed.length=0;
+ }
+});
 function checkStopLinks(pdf,ids){
  const uris=pdf.getPages().slice(1).flatMap(page=>
   (page.node.Annots()?.asArray()??[]).map(ref=>pdf.context.lookup(ref,PDFDict)

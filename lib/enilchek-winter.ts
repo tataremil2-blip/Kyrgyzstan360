@@ -28,7 +28,7 @@ export function enilchekWinterCopy(lang: Locale) {
     ],
     includes: ["Трансфер на внедорожнике по маршруту.", "Сопровождение гида.", "Две ночи в отеле в Караколе с завтраками."],
     clarify: "Остальные расходы и условия, включая оформление пограничного пропуска, обеды, ужины и дополнительные услуги, согласуем при бронировании.",
-    permit: "Для посещения Энильчека необходим пограничный пропуск. Бронируйте минимум за две недели до выезда; отправление возможно после получения разрешения.",
+    permit: "Для поездки в Энильчек нужен погранпропуск. Напишите Эмилю минимум за две недели до выезда. Для иностранных граждан пропуск обычно оформляем на месяц. Отправляемся после получения разрешения.",
     safety: "Маршрут проходит через удалённые горы и зависит от снега, погоды, состояния перевала, дороги и доступа в пограничную зону. Осмотр заброшенных зданий и горячей штольни проводится с безопасной территории; вход в аварийные сооружения и шахтные выработки не входит в программу. Купание в источниках возможно только при подходящих условиях. При необходимости маршрут меняется или поездка переносится.",
     faq: [
       ["Нужен ли погранпропуск?", "Да. Оформление и сроки согласуем при бронировании; заявку оставляйте минимум за 14 дней."],
@@ -57,7 +57,7 @@ export function enilchekWinterCopy(lang: Locale) {
     ],
     includes: ["Off-road vehicle transfers throughout the itinerary.", "Guide accompaniment.", "Two hotel nights in Karakol with breakfasts."],
     clarify: "Other expenses and arrangements, including the border-zone permit, lunches, dinners and additional services, are confirmed when booking.",
-    permit: "A border-zone permit is required for Enilchek. Book at least two weeks before departure; the trip can proceed only once the permit has been approved.",
+    permit: "You need a border permit for Enilchek. Contact Emil at least two weeks before departure. We usually arrange a one-month permit for foreign visitors. The trip can proceed once the permit is approved.",
     safety: "This remote winter mountain route depends on snow, weather, pass and road conditions, and border-zone access. Disused buildings and the hot-water mine adit are viewed from safe areas; entry into unstable structures and mine workings is not included. Hot-spring bathing is subject to safe conditions. The itinerary may change or the trip may be postponed when necessary.",
     faq: [
       ["Is a border permit required?", "Yes. Permit arrangements and timing are confirmed at booking; request your trip at least 14 days in advance."],

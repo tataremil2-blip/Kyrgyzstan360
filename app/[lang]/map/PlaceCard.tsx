@@ -1,4 +1,5 @@
 import PlaceGallery from "./PlaceGallery";
+import GuideAdvice from "./GuideAdvice";
 import {useState,type ReactNode} from "react";
 import {tourPoints} from "@/lib/trip-pdf/tour-routes";
 import factData from "@/lib/travel/place-facts.json";
@@ -52,6 +53,7 @@ export default function PlaceCard({id,lang,browse,description,favourite,count,la
     <button className="km-primary" disabled={count>=24||last===id} onClick={add}>
       {count===0?startLabel:last===id?t("✓ In your trip","✓ В маршруте"):count>=24?t("24 stops added","Добавлено 24 остановки"):t("+ Add to trip","+ Добавить в маршрут")}
     </button>
+    <GuideAdvice ids={[id]} lang={lang} place/>
     <div className="km-geo">
       {t("Map pin","Точка")} · {data.pin[lang]||coords}
       <div><a href={"https://www.google.com/maps/search/?api=1&query="+p.lat+","+p.lng} target="_blank" rel="noopener noreferrer">{t("Open in Google Maps","Открыть в Google Maps")}</a>

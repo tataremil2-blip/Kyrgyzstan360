@@ -4,6 +4,7 @@ import {useMemo, useState} from "react";
 import {createPlaceSearch} from "@/lib/travel/place-search.mjs";
 import MapCanvas from "./MapCanvas";
 import MapSheet from "./MapSheet";
+import GuideAdvice from "./GuideAdvice";
 import PlaceFilters from "./PlaceFilters";
 import {filterPlaces} from "@/lib/travel/place-categories.mjs";
 import {moveStop} from "@/lib/travel/route-stops.mjs";
@@ -122,6 +123,7 @@ export default function GuestMap({lang, price, destination, title, total, points
             </div>
             {full && <p>{t("Remove a stop to add another. Limit of 12.", "Чтобы добавить место, уберите одну из 12 остановок.")}</p>}
             {highlights[selected] && <p>{highlights[selected][lang]}</p>}
+            <GuideAdvice ids={[selected]} lang={lang} place/>
             <button className="km-soft" onClick={() => openPanel(false)}>← {t("Popular places", "Популярные места")}</button>
           </> : !stops.length && requested && title && !Object.hasOwn(points, initial) &&
             <p>{t("Sign in with full access to open your selection.", "Войдите в аккаунт с полным доступом, чтобы открыть выбранное.")}</p>}
@@ -141,6 +143,7 @@ export default function GuestMap({lang, price, destination, title, total, points
               </div>
             </li>)}
           </ol>
+          <GuideAdvice ids={stops} lang={lang}/>
           {new Set(stops).size<stops.length&&<p>{t("You can revisit a place, but identical stops cannot be adjacent.","В одно место можно вернуться, но одинаковые остановки нельзя ставить подряд.")}</p>}
           <p>{t("Full access adds driving routes, saving and PDF export.",
             "С полным доступом можно построить путь по дорогам, сохранить маршрут и скачать PDF.")}</p>

@@ -94,8 +94,8 @@
    "en": "Yurts · Jailoo · Horse rides"
   },
   "pin": {
-   "ru": "Ориентир у южного берега Сон-Куля. Автомобильный подъезд не подтверждён.",
-   "en": "Near the southern shore of Song-Kul. Vehicle access unverified."
+   "ru": "Ориентир у южного берега Сон-Куля. Точку высадки уточните у своего лагеря.",
+   "en": "A landmark near the south shore of Song-Kul. Confirm the drop-off point with your camp."
   },
   "image": true,
   "scene": "#/explore/naryn/sonkol",
@@ -1403,8 +1403,8 @@
    "en": "Enilchek · Former mine"
   },
   "pin": {
-   "ru": "Территория бывшего рудника. Точное положение входа не подтверждено.",
-   "en": "Former mine site. The exact entrance has not been verified."
+   "ru": "Ориентир у горячей штольни бывшего рудника. Место остановки уточните у гида.",
+   "en": "Landmark near the former mine’s hot tunnel. Confirm where to stop with your guide."
   },
   "image": false,
   "scene": "",

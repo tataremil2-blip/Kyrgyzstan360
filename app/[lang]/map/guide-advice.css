@@ -1,0 +1,22 @@
+.km .km-guide-advice {
+  color: var(--text); background: var(--mist); padding-inline: 13px;
+  margin-block: 6px 12px; border-radius: 14px; overflow-wrap: anywhere;
+}
+.km .km-guide-advice details { margin: 0; }
+.km .km-guide-advice details + details { border-top: 1px solid #c8dcd3; }
+.km .km-guide-advice details[open] { padding-bottom: 8px; }
+.km .km-guide-advice details summary {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  padding-block: 10px; min-height: 48px; font-size: 13px; font-weight: 520;
+  line-height: 1.4; list-style: none; color: var(--secondary);
+}
+.km .km-guide-advice summary::-webkit-details-marker { display: none; }
+.km .km-guide-advice summary strong { display: block; font-size: 15px; color: var(--pine); }
+.km .km-guide-advice details summary::after { content: "+"; color: var(--pine); font-size: 20px; }
+.km .km-guide-advice details[open] summary::after { content: "−"; }
+.km .km-guide-advice details p { font-size: 14px; line-height: 1.5; margin: 0 0 8px; }
+.km .km-guide-advice details a {
+  display: flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 650;
+  color: var(--pine); text-transform: none; letter-spacing: normal;
+  text-decoration: underline; text-underline-offset: 3px;
+}

@@ -5,7 +5,8 @@ import QRCode from 'qrcode';
 import catalog from './catalog.json';
 import guideRoads from './guide-roads.json';
 import tourRoutes from './tour-routes.json';
-import {dayHeading,tourRoadSegments,almatyCorridorNote,type TourRoadSegment} from './tour-routes';
+import {dayHeading,tourRoadSegments,almatyCorridorNote,withTransit,type TourRoadSegment} from './tour-routes';
+import {guideAdvice} from '../travel/guide-access.mjs';
 const roadByPair:Record<string,number[][]>=guideRoads;
 
 type Lang='en'|'ru';
@@ -198,17 +199,27 @@ export async function renderTrip({lang,guide,tour,ids}:Plan,travel?:TravelLeg[])
       y-=lines.length*16+22;
     });
   }
+  const noteBlock=(copy:string, label?:string)=>{
+    const lines:string[]=[];
+    for(const word of copy.split(' ')){
+      if(!lines.length||width(lines.at(-1)+' '+word,11)>525)lines.push(word);
+      else lines[lines.length-1]+=' '+word;
+    }
+    if(y<75+lines.length*16+(label?21:0)){
+      page=pdf.addPage([595,842]);heading(en?'Important information':'Важная информация');y=704;
+    }
+    if(label){text(label,34,y,13,pine);y-=21}
+    lines.forEach((line,j)=>text(line,34,y-j*16,11,muted));
+    y-=lines.length*16+20;
+  };
   if(tour){
-    const notes=tour.id==='ski-weekend-almaty'?[almatyCorridorNote,...tour.notes]:tour.notes;
-    for(const note of notes){
-      const lines:string[]=[];
-      for(const word of note[lang].split(' ')){
-        if(!lines.length||width(lines.at(-1)+' '+word,11)>525)lines.push(word);
-        else lines[lines.length-1]+=' '+word;
-      }
-      if(y<75+lines.length*16){page=pdf.addPage([595,842]);heading(en?'Important information':'Важная информация');y=704}
-      lines.forEach((line,j)=>text(line,34,y-j*16,11,muted));
-      y-=lines.length*16+20;
+    if(tour.id==='ski-weekend-almaty'&&!travel)noteBlock(almatyCorridorNote[lang]);
+    for(const note of tour.notes)noteBlock(note[lang]);
+  }
+  // Only the travel-map export supplies road legs. Preserve public PDF exports.
+  if(travel){
+    for(const note of guideAdvice(withTransit(ids))){
+      noteBlock(note.text[lang].join(' '),note.place[lang]);
     }
   }
   const gpsTitle=en?'Stops & GPS':'Остановки и GPS';

@@ -1,6 +1,7 @@
 "use client";
 import {useCallback,useEffect,useMemo,useRef,useState,type ReactNode} from "react";
-import {tourPoints,tourRoutes,tourStopIds} from "@/lib/trip-pdf/tour-routes";
+import {tourPoints,tourRoutes,tourStopIds,withTransit} from "@/lib/trip-pdf/tour-routes";
+import GuideAdvice from "../map/GuideAdvice";
 import {nextStops} from "@/lib/travel/next-stops";
 import {createPlaceSearch} from "@/lib/travel/place-search.mjs";
 import catalog from "@/lib/trip-pdf/catalog.json";
@@ -77,6 +78,9 @@ export default function Workspace({lang,initialData,emil,directory,initialView,i
   const suggestions=useMemo(()=>panel==="trip"&&expanded?nextStops(route.ids):empty,[panel,expanded,route.ids]);
   const guide=!tour?guides.find(g=>g.id===route.guide):undefined;
   const {segments,status:roads,directions,distance,complete,minutes}=useTravelRoads(visible,lang);
+  // A day with an unpinned overnight camp can still cross a pass.
+  const adviceIds=[...withTransit(ids),...(tour?.days[day]?.guidanceVia??[])];
+  const advice=<GuideAdvice ids={adviceIds} lang={lang}/>;
   const name=(id:string)=>tourPoints[id][lang];
 
   const candidates=useMemo(()=>searchPlaces(query).filter(id=>!onlyStars||stars.includes(id)),[query,onlyStars,stars]);
@@ -211,7 +215,7 @@ export default function Workspace({lang,initialData,emil,directory,initialView,i
     {book&&<Guidebook lang={lang} emil={emil} current={route.guide} onClose={()=>readBook(false)} select={choose} pdf={pdf} message={message}/>}
     {panel==="tours"&&<ReadyTours lang={lang} tour={tour} day={day} selectDay={selectDay}
       choose={id=>{setTour(id);selectDay(-1);drawTrip(!!id);notify("")}} close={overview} custom={()=>open("trip")}
-      pdf={pdf()} status={<>{directions}{roads}{message&&<p role="alert">{message}</p>}</>}/>}
+      pdf={pdf()} status={<>{tour&&advice}{directions}{roads}{message&&<p role="alert">{message}</p>}</>}/>}
     {panel==="menu"&&<div className="km-shade" onClick={()=>open(null)}/>}
     {panel&&panel!=="tours"&&<MapSheet lang={lang} movable={panel!=="menu"} className={"km-sheet"+(floating?" km-floating":"")}
       key={panel+selected+(panel==="trip"&&!ids.length?"-start":"")} label={panel==="place"?name(current):labels[panel]}>
@@ -274,6 +278,7 @@ export default function Workspace({lang,initialData,emil,directory,initialView,i
             {minutes>0&&<div className="km-time">≈ {minutes>=60?Math.floor(minutes/60)+t(" hr "," ч "):""}{minutes%60?minutes%60+t(" min"," мин"):""} {t("without stops","без остановок")}</div>}
             <div className="km-save-info">{sync||t("You can save this trip in your account.","Маршрут можно сохранить в личном кабинете.")}</div>
             {pdf()}
+            {advice}
             {directions}
             {!clearing?<div className="km-buttons">
               <button className="km-clear" onClick={()=>confirmClear(true)}>{t("Clear map","Очистить карту")}</button>

@@ -218,8 +218,8 @@
         "ru": "Показан дорожный маршрут для планирования, не навигационный GPS-трек. Погода, горные дороги, разрешения и размещение могут изменить программу."
       },
       {
-        "en": "A border-zone permit is required. Permit arrangements and fees are confirmed when booking. Request your trip at least two weeks before departure; entry to the border zone is subject to approval.",
-        "ru": "Необходим пограничный пропуск. Оформление и стоимость пропуска уточняются при бронировании. Подавайте заявку минимум за две недели до выезда; доступ в пограничную зону зависит от получения разрешения."
+        "en": "Every participant needs an approved border permit. Book at least two weeks ahead and check whether your tour includes permit arrangements.",
+        "ru": "У каждого участника должен быть оформлен погранпропуск. Бронируйте минимум за две недели и уточните, входит ли оформление в стоимость тура."
       },
       {
         "en": "Extreme route. Access to the lake, crossings and the itinerary depend on weather, snow, road and water conditions, and permits. The team assesses conditions before and during the trip; unsafe conditions may require an alternative itinerary or postponement. Access onto lake ice and water crossings are not guaranteed.",
@@ -556,6 +556,7 @@
           "en": "Cross a mountain pass towards the southern shore of Issyk-Kul and settle into a comfortable yurt camp by the lake.",
           "ru": "Через перевал едем к южному берегу Иссык-Куля и размещаемся в комфортабельном юрточном лагере у озера."
         },
+          "guidanceVia": ["tosor-pass"],
         "ids": [
           "naryn"
         ],

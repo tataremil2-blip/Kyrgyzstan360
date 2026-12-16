@@ -18,6 +18,27 @@ function component(file,modules,hash=""){
   return props=>renderToStaticMarkup(out.default(props));
 }
 
+test("Place notes show the guide contact, distinguish the two permits and keep village and pass separate",()=>{
+  const render=component("map/GuideAdvice",{
+    "@/lib/travel/guide-access.mjs":load("../lib/travel/guide-access.mjs"),"./guide-advice.css":{}
+  });
+  for(const lang of ["en","ru"]){
+    const card=id=>render({lang,ids:[id],place:true});
+    const kel=card("kel-suu");
+    assert.match(kel,/2026–2027/);assert.match(kel,/40 €|€40/);
+    assert.match(kel,/wa\.me\/[0-9]+\?text=/);assert.match(kel,/rel="noopener noreferrer"/);
+    const ice=card("enilchek-hot-adit");
+    assert.doesNotMatch(ice,/€|40 EUR/);
+    for(const html of [kel,ice]){
+      assert.match(html,lang==="ru"?/две недели.*на месяц/:/two weeks.*one-month/);
+    }
+    assert.match(card("kegen-border"),/17:00.*16:00/);assert.match(card("kegen-border"),/digitalborder\.gps\.gov\.kg/);
+    assert.match(card("sonkol"),lang==="ru"?/мая по ноябрь/:/May through November/);
+    assert.equal(card("tosor"),"");assert.match(card("tosor-pass"),/4×4/);
+    assert.equal(card("bishkek"),"");
+  }
+});
+
 test("Tour pages keep map and PDF links on the same tour and language in Preview only",()=>{
   for(const preview of [true,false]){
     const render=component("TourRouteMap",{
