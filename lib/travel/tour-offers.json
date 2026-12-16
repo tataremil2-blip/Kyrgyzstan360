@@ -1,0 +1,82 @@
+{
+ "ski-weekend-bishkek": {
+  "ru": {
+   "amount": "от 17 000 сом",
+   "unit": "за человека",
+   "source": "ski-weekend-bishkek"
+  },
+  "en": {
+   "amount": "from KGS 17,000",
+   "unit": "per person",
+   "source": "ski-weekend-bishkek"
+  }
+ },
+ "ski-weekend-almaty": {
+  "ru": {
+   "amount": "от 140 000 ₸",
+   "unit": "за человека",
+   "source": "ski-weekend-almaty"
+  },
+  "en": {
+   "amount": "from KZT 140,000",
+   "unit": "per person",
+   "source": "ski-weekend-almaty"
+  }
+ },
+ "kel-suu-winter-expedition": {
+  "ru": {
+   "amount": "от $3 000",
+   "unit": "за всю экспедицию",
+   "source": "kel-suu-winter-expedition"
+  },
+  "en": {
+   "amount": "from $3,000",
+   "unit": "per expedition",
+   "source": "kel-suu-winter-expedition"
+  }
+ },
+ "enilchek-winter-expedition": {
+  "ru": {
+   "amount": "от $1 200",
+   "unit": "за всю экспедицию",
+   "source": "enilchek-winter-expedition"
+  },
+  "en": {
+   "amount": "from $1,200",
+   "unit": "per expedition",
+   "source": "enilchek-winter-expedition"
+  }
+ },
+ "winter-freeride": {
+  "ru": {
+   "amount": "от €2 090",
+   "unit": "за частную экспедицию",
+   "source": "winter-freeride-8-days"
+  },
+  "en": {
+   "amount": "from €2,090",
+   "unit": "per private expedition",
+   "source": "winter-freeride-8-days"
+  }
+ },
+ "individual": {
+  "ru": {
+   "amount": "от $1 800",
+   "unit": "индивидуальная программа · цена по запросу"
+  },
+  "en": {
+   "amount": "from $1,800",
+   "unit": "private program · quote on request"
+  }
+ },
+ "group": {
+  "ru": {
+   "amount": "от €1 750",
+   "unit": "за человека · при 3 местах"
+  },
+  "en": {
+   "amount": "from €1,750",
+   "unit": "per guest · 3 places"
+  }
+ }
+}

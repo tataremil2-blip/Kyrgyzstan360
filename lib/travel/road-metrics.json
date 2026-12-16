@@ -1,0 +1,378 @@
+{
+ "karakol/bishkek": [
+  398728.5,
+  23512.1
+ ],
+ "bishkek/karakol": [
+  398728.5,
+  23512.1
+ ],
+ "jyrgalan/karakol": [
+  65396.9,
+  7566.3
+ ],
+ "karakol/jyrgalan": [
+  65396.9,
+  7566.3
+ ],
+ "karakol-ski-base/karakol": [
+  13387.6,
+  1603.5
+ ],
+ "karakol/karakol-ski-base": [
+  13387.6,
+  1603.5
+ ],
+ "karakol-ski-base/bishkek": [
+  412116.1,
+  25115.6
+ ],
+ "bishkek/karakol-ski-base": [
+  412116.1,
+  25115.6
+ ],
+ "almaty/karakol": [
+  387714.6,
+  21378.8
+ ],
+ "karakol/almaty": [
+  387714.6,
+  21378.8
+ ],
+ "karakol-ski-base/almaty": [
+  401102.19999999995,
+  22982.3
+ ],
+ "almaty/karakol-ski-base": [
+  401102.19999999995,
+  22982.3
+ ],
+ "naryn/bishkek": [
+  314374.4,
+  16683.1
+ ],
+ "bishkek/naryn": [
+  314374.4,
+  16683.1
+ ],
+ "skazka-canyon/karakol": [
+  103076.2,
+  7889.6
+ ],
+ "karakol/skazka-canyon": [
+  103593,
+  7891.9
+ ],
+ "karakol/enilchek": [
+  141366.9,
+  10414.2
+ ],
+ "enilchek/karakol": [
+  141366.9,
+  10414.2
+ ],
+ "enilchek/enilchek-hot-adit": [
+  6063.1,
+  1530.4
+ ],
+ "enilchek-hot-adit/enilchek": [
+  6063.1,
+  1530.4
+ ],
+ "enilchek-hot-adit/enilchek-hot-springs": [
+  6752.6,
+  1723.3
+ ],
+ "enilchek-hot-springs/enilchek-hot-adit": [
+  6752.6,
+  1723.3
+ ],
+ "enilchek-hot-springs/karakol": [
+  145940.1,
+  11512.8
+ ],
+ "karakol/enilchek-hot-springs": [
+  145940.1,
+  11512.8
+ ],
+ "karakol/kyrchyn-gorge": [
+  112243.4,
+  13488
+ ],
+ "kyrchyn-gorge/karakol": [
+  112243.4,
+  13488
+ ],
+ "kyrchyn-gorge/cholpon-ata": [
+  55408.5,
+  10687.5
+ ],
+ "cholpon-ata/kyrchyn-gorge": [
+  55408.5,
+  10687.5
+ ],
+ "cholpon-ata/bishkek": [
+  257505.9,
+  14552.9
+ ],
+ "bishkek/cholpon-ata": [
+  257223,
+  14430.8
+ ],
+ "manas/bishkek": [
+  29096.4,
+  1887.7
+ ],
+ "bishkek/manas": [
+  29096.4,
+  1887.7
+ ],
+ "seven-bulls/karakol": [
+  31805,
+  2617.6
+ ],
+ "karakol/seven-bulls": [
+  31085.8,
+  2461.6
+ ],
+ "bishkek/kochkor": [
+  193547.9,
+  10461.5
+ ],
+ "kochkor/bishkek": [
+  193547.9,
+  10461.5
+ ],
+ "kochkor/sonkol": [
+  124797.1,
+  9485.5
+ ],
+ "sonkol/kochkor": [
+  124698.1,
+  9426.6
+ ],
+ "sonkol/naryn": [
+  114366.5,
+  8753
+ ],
+ "naryn/sonkol": [
+  114366.5,
+  8753
+ ],
+ "naryn/barskoon-waterfall": [
+  241762.1,
+  21356.4
+ ],
+ "barskoon-waterfall/naryn": [
+  241762.1,
+  21356.4
+ ],
+ "skazka-canyon/barskoon-waterfall": [
+  42486.5,
+  2847.1
+ ],
+ "barskoon-waterfall/skazka-canyon": [
+  42486.5,
+  2847.1
+ ],
+ "kyrchyn-gorge/bishkek": [
+  312914.4,
+  25240.4
+ ],
+ "bishkek/kyrchyn-gorge": [
+  312914.4,
+  25240.4
+ ],
+ "sonkol/tashrabat": [
+  228178.2,
+  15168.2
+ ],
+ "tashrabat/sonkol": [
+  228178.2,
+  15168.2
+ ],
+ "naryn/kadji-sai": [
+  227362.5,
+  20578.6
+ ],
+ "kadji-sai/naryn": [
+  227362.5,
+  20578.6
+ ],
+ "barskoon-waterfall/karakol": [
+  102094,
+  7490.5
+ ],
+ "karakol/barskoon-waterfall": [
+  102094,
+  7490.5
+ ],
+ "naryn/kel-suu": [
+  142375.8,
+  26113.9
+ ],
+ "kel-suu/naryn": [
+  142387.2,
+  26158.6
+ ],
+ "bishkek/ak-sai-canyons": [
+  252393.7,
+  13589.6
+ ],
+ "ak-sai-canyons/bishkek": [
+  252393.7,
+  13589.6
+ ],
+ "ak-sai-canyons/skazka-canyon": [
+  47627,
+  3115.9
+ ],
+ "skazka-canyon/ak-sai-canyons": [
+  47627,
+  3115.9
+ ],
+ "ak-sai-canyons/seven-bulls": [
+  144305.8,
+  10011.9
+ ],
+ "seven-bulls/ak-sai-canyons": [
+  144305.8,
+  10011.9
+ ],
+ "tashrabat/kel-suu": [
+  221198.5,
+  30754.1
+ ],
+ "kel-suu/tashrabat": [
+  221198.5,
+  30754.1
+ ],
+ "kadji-sai/skazka-canyon": [
+  20491.9,
+  1637.8
+ ],
+ "skazka-canyon/kadji-sai": [
+  20491.9,
+  1637.8
+ ],
+ "bishkek/alaarcha": [
+  41512.5,
+  3722.8
+ ],
+ "alaarcha/bishkek": [
+  43809.1,
+  4353.9
+ ],
+ "bishkek/burana": [
+  80309.1,
+  4881.2
+ ],
+ "burana/chong-kemin": [
+  88794.7,
+  5329.8
+ ],
+ "chong-kemin/kochkor": [
+  90755.2,
+  4909.4
+ ],
+ "naryn/salkyn-tor": [
+  18884.9,
+  1214.1
+ ],
+ "salkyn-tor/naryn": [
+  17644.1,
+  1074.7
+ ],
+ "naryn/bokonbaevo": [
+  239604.9,
+  13270.5
+ ],
+ "bokonbaevo/kyzyl-tuu": [
+  30758.4,
+  1867.2
+ ],
+ "kyzyl-tuu/skazka-canyon": [
+  64054,
+  4073.6
+ ],
+ "jyrgalan/cholpon-ata": [
+  191842,
+  15792
+ ],
+ "naryn/at-bashy": [
+  44701.3,
+  2582.5
+ ],
+ "at-bashy/koshoy-korgon": [
+  20711.4,
+  1652.4
+ ],
+ "koshoy-korgon/naryn": [
+  61431.7,
+  3609.8
+ ],
+ "bokonbaevo/skazka-canyon": [
+  33718.1,
+  2263.3
+ ],
+ "karakol/cholpon-ata": [
+  141222.6,
+  8959.2
+ ],
+ "salkyn-tor/at-bashy": [
+  59516.9,
+  3466.6
+ ],
+ "koshoy-korgon/bokonbaevo": [
+  300765.9,
+  16763.6
+ ],
+ "burana/cholpon-ata": [
+  204181.6,
+  11949.5
+ ],
+ "cholpon-ata/karakol": [
+  141426.6,
+  9037.2
+ ],
+ "karakol/bokonbaevo": [
+  134439.9,
+  9116.1
+ ],
+ "bokonbaevo/kochkor": [
+  118850.2,
+  7054.8
+ ],
+ "cholpon-ata/cholpon-ata-petroglyphs": [
+  3020.2,
+  331.1
+ ],
+ "cholpon-ata-petroglyphs/karakol": [
+  142608.3,
+  9099.5
+ ],
+ "skazka-canyon/bokonbaevo": [
+  33718.7,
+  2292.9
+ ],
+ "bokonbaevo/bishkek": [
+  266982.2,
+  14528.1
+ ],
+ "bishkek/bokonbaevo": [
+  266820.8,
+  14482.9
+ ],
+ "chong-kemin/bishkek": [
+  142197.4,
+  7801.9
+ ],
+ "bishkek/ala-too": [
+  1.2,
+  0.1
+ ],
+ "ala-too/alaarcha": [
+  41837.2,
+  3755.2
+ ]
+}

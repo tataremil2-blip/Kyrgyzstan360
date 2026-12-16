@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { pointCoordinates, tourPoints, type RoadPoint, type TourRoadSegment } from "@/lib/trip-pdf/tour-routes";
 
 
-const empty: TourRoadSegment[] = [];
+type Leg=TourRoadSegment & {meters?:number;seconds?:number};
+const empty: Leg[] = [];
 function approaches(segments: TourRoadSegment[]) {
   const gaps = new Map<string, number>();
   function check(id: string, [x, y]: RoadPoint) {
@@ -20,7 +21,7 @@ function approaches(segments: TourRoadSegment[]) {
   return [...gaps];
 }
 
-type Result = { ids: string[]; segments: TourRoadSegment[]; error?: boolean };
+type Result = { ids: string[]; segments: Leg[]; error?: boolean };
 export function useTravelRoads(ids: string[], lang: "ru"|"en") {
   const [result, setResult] = useState<Result>();
   const [attempt, retry] = useState(0);
@@ -68,5 +69,18 @@ export function useTravelRoads(ids: string[], lang: "ru"|"en") {
         <button type="button" onClick={() => { setResult(undefined); retry(n => n + 1); }}>{t("Retry", "Повторить")}</button>
       </p>}
     </div>;
-  return {segments,status};
+  const complete = segments.length>0 && !missing.length;
+  const meters = segments.reduce((sum,leg)=>{
+    if(leg.meters)return sum+leg.meters;
+    const path=leg.road;
+    if(!path)return sum;
+    for(let i=1;i<path.length;i++){
+      const [x,y]=path[i], [a,b]=path[i-1];
+      sum+=Math.hypot((x-a)*111200*Math.cos(y*Math.PI/180),(y-b)*111200);
+    }
+    return sum;
+  },0);
+  const minutes=complete && segments.every(s=>s.seconds)
+    ? Math.round(segments.reduce((sum,s)=>sum+(s.seconds||0),0)/60) : 0;
+  return {segments,status,complete,minutes,distance:meters?format(meters):""};
 }

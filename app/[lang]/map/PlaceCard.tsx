@@ -1,0 +1,57 @@
+import {useState,type ReactNode} from "react";
+import {tourPoints} from "@/lib/trip-pdf/tour-routes";
+import factData from "@/lib/travel/place-facts.json";
+import metadata from "@/lib/travel/place-details.json";
+
+const source="https://kyrgyzcraft-journey.iphone11proemil.chatgpt.site/";
+const details:Record<string,(typeof metadata)["bishkek"]>=metadata;
+export function Thumbnail({id}:{id:string}){
+  return details[id]?.image?<img alt="" src={source+"previews/"+id+".webp"} loading="lazy"
+    referrerPolicy="no-referrer" onError={e=>e.currentTarget.hidden=true}/>:null;
+}
+
+type Props={id:string;lang:"ru"|"en";description:string;favourite:ReactNode;
+  count:number;last?:string;add:()=>void;openPlaces:()=>void;pick:(id:string)=>void};
+export default function PlaceCard({id,lang,description,favourite,count,last,add,openPlaces,pick}:Props){
+  const t=(en:string,ru:string)=>lang==="ru"?ru:en;
+  const [feedback,setFeedback]=useState("");
+  const [mode,transport]=useState(0);
+  const data=details[id],p=tourPoints[id];
+  const coords=p.lat+", "+p.lng;
+  const fact=factData[id as keyof typeof factData]?.[lang];
+  const scene=data.scene.startsWith("#")?source+"?lang="+lang+data.scene:source+data.scene+"?lang="+lang;
+  async function copy(){
+    try{await navigator.clipboard.writeText(coords);setFeedback(t("Coordinates copied","Координаты скопированы"))}
+    catch{setFeedback(coords)}
+  }
+  return <div className="km-place">
+    <Thumbnail id={id}/>
+    <small>{data.kind[lang]}</small>
+    <div className="km-name"><h3>{p[lang]}</h3>{favourite}</div>
+    <p>{description}</p>
+    {data.high[lang]&&<div className="km-high">{data.high[lang]}</div>}
+    {data.scene&&<a className="km-soft" href={scene} target="_blank" rel="noopener noreferrer">{t("What to see","Что здесь посмотреть")}</a>}
+    {fact&&<details className="km-more"><summary>{t("Place guide","Карточка места")}</summary><p>{fact}</p></details>}
+    <button className="km-primary" disabled={count>=24||last===id} onClick={add}>
+      {last===id?t("✓ In your trip","✓ В маршруте"):count>=24?t("24 stops added","Добавлено 24 остановки"):t("+ Add to trip","+ Добавить в маршрут")}
+    </button>
+    <div className="km-geo">
+      {t("Map pin","Точка")} · {data.pin[lang]||coords}
+      <div><a href={"https://www.google.com/maps/search/?api=1&query="+p.lat+","+p.lng} target="_blank" rel="noopener noreferrer">{t("Open in Google Maps","Открыть в Google Maps")}</a>
+        <button onClick={copy}>{t("Copy coordinates","Копировать координаты")}</button></div>
+      <span role="status">{feedback}</span>
+    </div>
+    <details>
+      <summary>{t("Getting there and other places","Как добраться и другие места")}</summary>
+      <select aria-label={t("Destination","Место назначения")} value={id} onChange={e=>pick(e.target.value)}>
+        {Object.entries(tourPoints).map(([key,value])=><option key={key} value={key}>{value[lang]}</option>)}
+      </select>
+      <div className="km-modes">{[t("Car","На авто"),t("Bus","Автобус"),t("Guide","С гидом")].map((name,i)=>
+        <button key={i} aria-pressed={mode===i} onClick={()=>transport(i)}>{name}</button>)}</div>
+      <p>{[t("Check mountain road conditions in advance.","Уточните состояние горных дорог заранее."),
+        data.transfer?t("Allow for a transfer and a local ride.","Предусмотрите пересадку и местный трансфер."):t("Check routes and timetables before departure.","Уточните маршрут и расписание перед выездом."),
+        t("Arrange transport and stops with your guide.","Согласуйте транспорт и остановки с гидом.")][mode]}</p>
+      <button className="km-soft" onClick={openPlaces}>{t("All places","Все места")}</button>
+    </details>
+  </div>
+}

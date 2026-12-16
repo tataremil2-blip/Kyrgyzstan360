@@ -12,73 +12,195 @@ body:has(.km) :is(.language-switcher,.mobile-site-header,.back-button,body>foote
 .km .km-canvas .leaflet-tile-container img.leaflet-tile{width:256px!important;height:256px!important;min-width:256px!important;max-width:none!important;max-height:none!important;object-fit:fill!important;border:0!important;border-radius:0!important;padding:0!important;margin:0!important}
 .km :is(.km-brand,.km-menu,.km-locate,.km-dock,.leaflet-bar,.km-hint){background:#ffffffef;border:1px solid #ffffffda;box-shadow:var(--lift);border-radius:18px;backdrop-filter:blur(14px)}
 .km .km-brand,.km .km-menu,.km .km-locate,.km .km-dock,.km-hint{position:absolute;z-index:2;display:flex;align-items:center}
-.km .km-brand,.km .km-menu{top:var(--edge);height:48px;padding:0 16px;gap:10px}
+.km .km-brand,.km .km-menu{top:var(--edge);height:48px;padding:0 16px;gap:14px}
 .km-brand{left:14px}
-.km .km-brand a{display:flex;align-items:center;color:var(--text);font-size:19px;letter-spacing:-.6px;font-weight:750}
+.km .km-brand a{display:flex;align-items:center;color:var(--text);font-size:19px;letter-spacing:-.055em;font-weight:750}
 .km-brand a span{color:#357969}
 .km-brand svg{width:32px;height:28px;margin-right:7px}
-.km-brand>a+span{color:var(--secondary);font-size:13px;border-left:1px solid var(--line);padding-left:10px}
+.km-brand>a+span{color:var(--secondary);font-size:13px;border-left:1px solid var(--line);padding-left:14px}
 .km .km-menu{right:14px;gap:8px;font-size:14px}
 .km-menu svg,.km-dock svg{width:22px;height:22px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none}
 .km .km-locate{top:calc(var(--edge) + 56px);left:14px;font-size:13px;min-height:34px;border-radius:14px}
 .km .km-dock{bottom:calc(25px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:6px;gap:4px;border-radius:24px;max-width:calc(100% - 20px)}
-.km .km-dock button{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--secondary);border-radius:18px;min-height:50px;padding:0 clamp(10px,1.3vw,18px);font-size:14px;white-space:nowrap;font-weight:600}
+.km .km-dock button{display:flex;align-items:center;justify-content:center;gap:9px;color:var(--secondary);border-radius:18px;min-height:50px;padding:0 18px;font-size:14px;white-space:nowrap;font-weight:600}
 .km .km-dock button:hover,.km .km-choice:hover,.km .km-row button:hover{background:var(--mist)}
 .km .km-dock .km-main,.km .km-dock .km-main:hover,.km button.km-primary,.km .mt a.mt-link{color:white;background:var(--pine)}
-.km-dock b{display:inline-grid;place-items:center;min-width:21px;height:21px;padding:0 5px;background:#ceead9;color:#114438;border-radius:20px;font-size:12px}
+.km-dock b,.km-mini-trip b{display:inline-grid;place-items:center;min-width:21px;height:21px;padding:0 5px;background:#ceead9;color:#114438;border-radius:20px;font-size:12px}
 .km .leaflet-top.leaflet-right{top:calc(var(--edge) + 48px);right:4px}
-.km .leaflet-bar{overflow:hidden;border:none;border-radius:16px}
-.km .leaflet-bar a{width:42px;height:42px;line-height:42px;background:white;color:var(--pine);border-color:var(--line)}
+.km .km-canvas .leaflet-bar{overflow:hidden;border:none;border-radius:16px}
+.km .km-canvas .leaflet-bar a{width:44px;height:44px;line-height:44px;background:white;color:var(--pine);border-color:var(--line)}
 .km .leaflet-control-attribution{background:#fffc;font-size:10px}
 .km .leaflet-control-scale-line{color:var(--secondary);border-color:#59716a;background:#ffffffb3}
 .km .km-tooltip{background:#fffffff5;border:none;border-radius:12px;color:var(--text);box-shadow:var(--lift);font:600 13px var(--k360-font);padding:8px 12px}
 .km .km-tooltip:before{display:none}
-.km .km-pin span{position:absolute;display:grid;place-items:center;top:50%;left:50%;transform:translate(-50%,-50%);width:15px;height:15px;background:#805331;border:2px solid white;border-radius:50%;box-shadow:0 2px 6px #1c342c45;color:white;font:bold 12px/1 sans-serif}
-.km .km-pin:not(.in-trip) span:before{content:"";width:4px;height:4px;background:#fff4db;border-radius:50%}
+.km .km-pin span{position:absolute;display:grid;place-items:center;top:50%;left:50%;transform:translate(-50%,-50%);width:23px;height:23px;background:#805331;border:2px solid white;border-radius:50%;box-shadow:0 2px 6px #1c342c45;color:white;font:bold 12px/1 sans-serif}
+.km .km-pin:not(.in-trip) span:before{content:"";width:6px;height:6px;background:#fff4db;border-radius:50%}
 .km .km-pin.in-trip span{width:26px;height:26px;background:var(--pine);box-shadow:0 0 0 3px #76be97,0 2px 5px #20473444}
 .km .km-pin.selected span,.km .km-pin:hover span{background:#d18833;box-shadow:0 0 0 4px #d18c3740,0 2px 5px #2c1d1a40}
 .km-hint{top:35%;left:50%;transform:translateX(-50%);padding:10px 18px}
-.km-sheet{display:flex;flex-direction:column;width:min(390px,43vw);background:var(--paper);box-shadow:0 12px 48px #12372d24;min-height:0;z-index:3}
-.km-head,.km-row,.km-buttons,.km-stop{display:flex;align-items:center;gap:8px}
-.km-head,.km-row,.km-stop{justify-content:space-between;border-bottom:1px solid var(--line)}
+.km-sheet{display:flex;flex-direction:column;width:min(390px,51vw);background:var(--paper);box-shadow:0 12px 48px #12372d24;min-height:0;z-index:3}
+.km-head,.km-row,.km-buttons{display:flex;align-items:center;gap:8px}
+.km-head,.km-row{justify-content:space-between;border-bottom:1px solid var(--line)}
 .km-head{padding:12px 18px}
 .km .km-sheet :is(h2,h3,p){letter-spacing:-.025em;line-height:1.25;text-transform:none;color:var(--text);margin:0}
 .km .km-sheet h2{font-size:21px;font-weight:730}
 .km .km-sheet h3{font-size:18px;font-weight:680;margin:16px 0 10px}
 .km .km-sheet p{font-size:15px;line-height:1.5;color:var(--secondary);margin:12px 0}
-.km .km-head button{background:var(--mist);border-radius:14px;width:44px;font-size:23px;line-height:1}
+.km .km-head button:not(.km-mini-trip){background:var(--mist);border-radius:14px;width:44px;font-size:23px;line-height:1}
 .km-body{overflow-y:auto;overscroll-behavior:contain;min-height:0;flex:1;padding:14px 20px calc(30px + env(safe-area-inset-bottom));font-size:15px}
 .km-body a{font-weight:680}
-.km .km-body button,.km .km-account{border-radius:13px}
-.km .km-body .km-choice,.km .km-account{display:block;text-align:left;width:100%;padding:14px 12px;margin-bottom:6px;background:white;border:1px solid var(--line)}
-.km .km-account,.km .km-body button.km-filter{background:var(--mist);margin-bottom:14px}
+.km .km-body button{border-radius:13px}
+.km .km-body .km-choice{display:block;text-align:left;width:100%;padding:14px 12px;margin-bottom:6px;background:white;border:1px solid var(--line)}
+.km .km-body button.km-filter{background:var(--mist);margin-bottom:14px}
 .km .km-choice small{display:block;font-weight:500;color:var(--secondary);margin-bottom:3px}
 .km .km-row button:first-child{text-align:left;flex:1}
 .km .km-body input{background:white;border-radius:14px;font:inherit;width:100%;padding:12px;border:1px solid var(--line);margin-bottom:12px;font-size:16px}
 .km .km-body .km-star{font-size:22px;color:#b56426}
 .km-buttons{flex-wrap:wrap}
 .km-buttons button:not(.km-primary){background:var(--mist)}
-.km .km-stop span{flex:1}
-.km .km-stop button{width:40px;font-size:19px}
-.km .km-body :is(details,.km-buttons,.km-stop,.km-primary){margin-bottom:10px}
+.km .km-body :is(details,.km-buttons,.km-primary){margin-bottom:10px}
 .km .km-body .km-buttons button{margin-bottom:0}
 .km summary{font-weight:650;cursor:pointer}
 .km .km-body .mt{width:100%;margin:0}
 .km-body .mt-cards{grid-template-columns:1fr}
 .km .tour-road-legend{display:flex;flex-wrap:wrap;gap:6px 12px;padding:8px 0;font-size:13px}
 .km .tour-road-key i{display:inline-block;vertical-align:middle;width:25px;border-top:4px solid #117567;margin-right:5px}
-@media(max-width:800px){
-  .km{flex-direction:column}
-  .km-sheet{width:100%;height:48dvh;border-radius:20px 20px 0 0;overflow:hidden}
-  .km-head{padding:6px 14px}
-  .km .km-dock{display:grid;grid-template-columns:repeat(4,1fr);width:min(500px,96%);gap:1px;padding:4px;bottom:calc(34px + env(safe-area-inset-bottom))}
-  .km .km-dock button{flex-direction:column;white-space:normal;font-size:11px;line-height:1.1;min-width:0;min-height:61px;gap:4px;padding:4px 1px;position:relative}
-  .km-dock b{position:absolute;top:3px;right:4px;min-width:16px;height:16px;font-size:10px;padding:0 3px}
-  .km .leaflet-control-attribution{font-size:8px;max-width:69vw}
-  .km .leaflet-bar a{width:36px;height:36px;line-height:36px}
-  .km .km-brand,.km .km-menu{padding:0 11px;height:44px}
-  .km .km-brand a{font-size:17px}
+
+.km-stage{container-type:inline-size}
+.km .km-brand .km-lang{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:48px;min-height:44px;padding:0 5px;color:#164f47;font:650 12px/1 var(--k360-font);border-radius:14px;letter-spacing:.02em}
+.km-lang svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.6;margin:0}
+.km .km-lang:hover,.km .km-menu:hover,.km .km-soft:hover{background:#daf0e5}
+.km .km-locate{font-size:12px;min-height:31px;gap:5px;padding:6px 11px}
+.km-locate span{color:var(--secondary);font-weight:400}
+.km-locate i{width:8px;height:8px;border-radius:50%;background:#158163;box-shadow:0 0 0 3px #e2f3ea;margin-right:3px}
+.km .km-dock{max-width:calc(100% - 16px);background:#fffffff7;bottom:calc(24px + env(safe-area-inset-bottom))}
+.km .km-dock .km-access{color:white;background:#a95323;gap:8px;padding-inline:13px}
+.km .km-dock .km-access:hover{background:#93451c}
+.km-access span{display:grid;text-align:left;line-height:1.18;gap:3px}
+.km-access small{color:#fff4e4;font-size:12px;font-weight:720}
+.km .km-soft,.km .km-clear{display:flex;align-items:center;justify-content:center;min-height:44px;background:var(--mist);border:none;color:var(--pine);border-radius:13px;font-size:14px;font-weight:620;padding:10px 12px}
+.km .km-primary{min-height:44px;padding:12px 16px;border-radius:13px}
+.km .km-pdf{display:block;width:100%;margin-top:12px;min-height:46px;line-height:1.35;font-size:15px;font-weight:650}
+.km .km-clear,.km .km-buttons .km-clear{background:#faeeea;color:#913f32}
+.km .km-head h2{font-size:20px;line-height:1.15;letter-spacing:-.03em;font-weight:710;color:var(--text);margin:0;text-transform:none}
+.km .km-head{padding:16px;gap:10px}
+.km .km-close,.km .km-book .km-head button{height:44px;flex:none;font-size:26px;padding:0}
+.km .km-body :is(button,a){line-height:1.35}
+.km .km-body .km-choice:hover{background:var(--mist)}
+.km .km-body p{letter-spacing:-.01em}
+.km .km-body .km-star{flex:none;font-size:23px;min-width:44px;padding:0}
+.km .km-body .km-primary{margin:0}
+.km .km-body .km-pdf{margin:12px 0 8px}
+
+/* Guest guidebook dialog */
+.km .km-book{position:fixed;inset:0;width:min(540px,92vw);max-width:92vw;max-height:90dvh;padding:0;overflow:auto;margin:auto;background:var(--paper);color:var(--text);border:none;border-radius:24px;box-shadow:0 12px 48px #12372d24;font:inherit;overscroll-behavior:contain}
+.km .km-book::backdrop{background:#142d274d;backdrop-filter:blur(3px)}
+.km-book .km-head{position:sticky;top:0;background:var(--paper);z-index:1}
+.km-pages{padding:16px 20px 20px;line-height:1.3}
+.km-pages label{display:block;margin-bottom:8px;font-weight:700}
+.km select{box-sizing:border-box;width:100%;min-height:48px;padding:10px 12px;border-radius:13px;background:white;border:1px solid var(--line);font:600 16px/1.35 var(--k360-font);color:var(--text);text-overflow:ellipsis;cursor:pointer}
+.km .km-pages p{font-size:15px;color:var(--secondary);margin:10px 0;line-height:1.45}
+.km-pages ol{list-style:decimal;padding-left:24px;margin:18px 0 0}
+.km-pages li{padding-left:4px;margin-bottom:8px;line-height:1.45}
+.km-pages .km-primary:not(.km-pdf){min-height:51px}
+
+/* Floating explorer */
+.km-shade{position:absolute;inset:0;background:#143b310a;z-index:2}
+.km .km-floating{align-self:flex-start;margin:var(--edge) 14px 14px 0;width:min(350px,47vw);height:auto;max-height:calc(100dvh - var(--edge) - 14px);background:#fcfdfb;box-shadow:0 8px 36px #14382e21;overflow:hidden;border:1px solid #ffffffce;border-radius:24px}
+.km-menu-open .km-floating{position:absolute;top:0;right:0}
+.km .km-floating .km-body{flex:0 1 auto;padding:10px 18px 16px}
+.km .km-floating .km-head{padding:10px 16px 0;border:none}
+.km .km-floating .km-head .km-close{border-radius:50%;background:#eff4f0}
+.km .km-mini-trip{padding:0;font-size:14px;display:flex;gap:8px;align-items:center}
+.km-actions{display:flex;gap:5px;margin-bottom:10px;flex-wrap:wrap}
+.km-actions .km-soft{flex:1 0 auto;padding:8px 6px;min-height:40px;font-size:12px}
+.km-place{display:flex;flex-direction:column;gap:8px}
+.km-place img{width:100%;height:clamp(88px,17vh,150px);object-fit:cover;object-position:center 38%;border-radius:16px;margin-bottom:5px}
+.km-place small,.km-stop small{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.08em;font-weight:650;color:var(--secondary)}
+.km-name{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:-6px 0}
+.km .km-name h3{margin:0;font-size:25px;letter-spacing:-.035em;font-weight:720}
+.km .km-place p{margin:0 0 6px}
+.km-high{font-size:13px;line-height:1.4;color:var(--secondary)}
+.km .km-place .km-primary{font-size:14px;padding:11px}
+.km .km-place .km-primary:disabled{opacity:1}
+.km .km-place details{margin:0}
+.km .km-place summary{display:flex;align-items:center;justify-content:space-between;font-size:14px;min-height:40px}
+.km-place summary:after{content:"+";font-size:19px}
+.km-place details[open] summary:after{content:"−"}
+.km-more summary{text-decoration:underline}
+.km-geo{border-block:1px solid var(--line);padding-top:10px;margin-top:4px;font-size:12px;color:var(--secondary)}
+.km-geo>div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.km .km-geo :is(a,button){display:flex;align-items:center;justify-content:center;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#91b5aa;padding:3px 0;font-size:12px;font-weight:550}
+.km-modes{display:flex;gap:4px;margin:10px 0}
+.km .km-modes button{flex:1;font-size:12px;padding:5px;background:var(--mist)}
+.km .km-modes button[aria-pressed=true]{color:white;background:var(--pine)}
+
+/* My trip */
+.km-trip-head{display:flex;align-items:center;justify-content:space-between;padding:12px 0;margin:0 16px;border-bottom:1px solid var(--line)}
+.km-trip-head a{display:flex;align-items:center;font-size:15px;letter-spacing:-.055em;font-weight:750}
+.km-trip-head svg{width:27px;margin-right:6px}
+.km-trip-open .km-body{padding:12px 16px 28px}
+.km-trip-open .km-body .km-next{width:100%;text-align:left;font-size:14px;min-height:50px;margin-bottom:22px}
+.km-trip-open .km-body h2{font-size:26px;letter-spacing:-.05em}
+.km-trip-open .km-body p{font-size:14px;margin:4px 0 8px}
+.km-distance{font-size:17px;font-weight:650}
+.km-time{font-size:14px;color:var(--pine);font-weight:600}
+.km-save-info{font-size:14px;color:var(--secondary);margin:9px 0}
+.km .km-buttons button{flex:auto;padding-inline:10px;font-size:14px}
+.km .km-stop{background:white;border:1px solid var(--line);padding:11px;border-radius:18px}
+.km-stop summary{display:flex;gap:12px;align-items:center;font-size:16px;letter-spacing:-.025em;line-height:1.23;min-height:44px}
+.km-stop img{width:56px;height:48px;border-radius:11px;object-fit:cover;flex:none}
+.km-stop small{margin-bottom:3px}
+.km-stop summary:after{content:"";width:8px;height:8px;border:solid var(--pine);border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 5px 4px auto;flex:none}
+.km-stop[open] summary:after{transform:rotate(225deg)}
+.km-stop-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.km-stop-actions button{font-size:13px}
+.km-trip-open .km-canvas .leaflet-top.leaflet-right{top:4px}
+.km .km-canvas .leaflet-control-attribution{max-width:75%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.km .km-canvas .leaflet-bottom.leaflet-right{max-width:70%}
+.km .km-canvas .leaflet-bottom .leaflet-control-attribution{max-width:100%}
+@container(max-width:510px){
   .km .km-brand>a+span{display:none}
-  .km .km-locate{top:calc(var(--edge) + 50px)}
+  .km .km-brand{gap:3px;padding-inline:8px}
+  .km .km-brand a{font-size:16px}
+  .km-brand svg{width:26px;margin-right:4px}
+  .km .km-lang svg{width:16px;margin:0}
+  .km .km-menu{padding-inline:10px}
 }
-@media(max-height:490px){.km{flex-direction:row}.km-sheet{width:46%;height:100%}.km .km-brand>a+span{display:none}.km .km-menu{font-size:0;gap:0}.km .km-locate{font-size:11px}}
+@container(max-width:370px){
+  .km .km-menu{font-size:0;gap:0;width:46px;justify-content:center}
+  .km .km-brand a{font-size:14px}
+  .km .km-brand .km-lang{min-width:38px}
+  .km .km-lang svg{display:none}
+}
+@media(max-width:760px){
+  .km{flex-direction:column}
+  .km-sheet{width:100%;height:48dvh;border-radius:24px 24px 0 0;overflow:hidden}
+  .km .km-floating{width:calc(100% - 16px);margin:auto 8px max(8px,env(safe-area-inset-bottom));max-height:60dvh}
+  .km-menu-open .km-floating{top:auto;bottom:0;max-height:67dvh}
+  .km .km-head{padding:12px 14px}
+  .km .km-head h2{font-size:18px}
+  .km .km-dock{display:grid;grid-template-columns:1fr .87fr 1fr 1.2fr;width:min(510px,calc(100% - 18px));gap:3px;padding:5px}
+  .km .km-dock button{flex-direction:column;white-space:normal;font-size:clamp(10px,2.8vw,12px);line-height:1.15;min-width:0;min-height:68px;gap:4px;padding:6px 3px;position:relative}
+  .km .km-dock .km-access{padding:5px 3px;gap:3px}
+  .km-access span{text-align:center;gap:2px}
+  .km-access small{font-size:10px}
+  .km .km-access svg{width:19px;height:19px}
+  .km-dock b{position:absolute;top:3px;left:calc(50% + 12px);min-width:18px;height:18px;font-size:11px;padding:0 3px}
+  .km .leaflet-control-attribution{font-size:8px}
+  .km .km-brand,.km .km-menu{height:46px}
+  .km .km-brand>a+span{display:none}
+  .km-place img{height:84px}
+  .km-high{display:none}
+  .km .km-place p{font-size:14px;line-height:1.4}
+  .km .km-trip-head{padding:8px 0}
+  .km .km-body .km-next{min-height:44px;margin-bottom:10px}
+}
+@media(max-height:500px) and (orientation:landscape){
+  .km{flex-direction:row}
+  .km-sheet,.km .ready-tours{width:46%;height:100%;border-radius:0}
+  .km .km-floating{width:46%;margin:8px;max-height:calc(100dvh - 16px)}
+  .km .km-dock button{min-height:48px}
+  .km-place img{display:none}
+}
+@media(max-width:355px){.km .km-head h2{font-size:16px}.km-pages{padding:12px}}
