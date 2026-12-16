@@ -93,7 +93,7 @@ test('winter weekend products have localized prices, published metadata and link
       const copy = winter.weekendCopy(slug, locale);
       const path = '/tours/' + slug;
       assert.equal(copy.days.length, 3);
-      assert.ok(copy.price.includes(slug.endsWith('bishkek') ? (locale === 'ru' ? '17 000' : '17,000') : (locale === 'ru' ? '140 000' : '140,000')));
+      assert.ok(copy.price.includes(slug.endsWith('bishkek') ? (locale === 'ru' ? '17 000' : '17,000') : '26 200 KGS (≈ $300)'));
       assert.ok(entries[path]);
       assert.ok(ideas[locale].some(item => item.href === path));
       assert.ok(seo.pageSchema(locale, path)['@graph'].some(x => x['@type'] === 'TouristTrip'));
@@ -107,7 +107,7 @@ test('Kel-Suu winter expedition has localized itinerary, per-expedition price an
   for (const locale of ['en', 'ru']) {
     const copy = kel.kelSuuWinterCopy(locale);
     assert.equal(copy.itinerary.length, 3);
-    assert.ok(copy.price.includes(locale === 'ru' ? '3 000' : '3,000'));
+    assert.ok(copy.price.includes('262 300 KGS (≈ $3,000)'));
     assert.ok(copy.leadTime.includes('14'));
     assert.ok(copy.priceLabel.includes(locale === 'ru' ? 'за экспедицию' : 'per expedition'));
     assert.ok(entries[path]);
@@ -121,7 +121,7 @@ test('Enilchek winter expedition has localized itinerary, starting price, hotel 
   for (const locale of ['en', 'ru']) {
     const copy = enil.enilchekWinterCopy(locale);
     assert.equal(copy.itinerary.length, 3);
-    assert.ok(copy.price.includes(locale === 'ru' ? '1 200' : '1,200'));
+    assert.ok(copy.price.includes('104 900 KGS (≈ $1,200)'));
     assert.ok(copy.leadTime.includes('14'));
     assert.equal(copy.includes.length, 3);
     assert.ok(entries[path]);
