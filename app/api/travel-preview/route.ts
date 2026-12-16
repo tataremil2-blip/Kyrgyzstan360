@@ -5,7 +5,7 @@ import emil from "@/lib/travel/emil.json";
 import {travelRoads} from "@/lib/travel/roads";
 import {renderTrip,resolveTrip} from "@/lib/trip-pdf/render";
 import {accountPath} from "@/lib/travel/map-intent";
-import {previewBook,bookSize,provisionEdition} from "@/lib/travel/book";
+import {previewBook,bookSize} from "@/lib/travel/book";
 
 export const runtime="nodejs";
 export const maxDuration=30;
@@ -21,11 +21,6 @@ export async function POST(req:NextRequest){
   if(req.headers.get("content-type")==="application/pdf"){
     if(size!==bookSize)return deny(413);
     try{
-      const proof=req.headers.get("x-book-import");
-      if(proof){
-        await provisionEdition(proof,new Uint8Array(await req.arrayBuffer()));
-        return ok();
-      }
       const user=await identify(key);
       if(!user)return deny(401);
       await previewBook(user,new Uint8Array(await req.arrayBuffer()));
