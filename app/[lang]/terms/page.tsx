@@ -2,6 +2,7 @@ import { getTranslator } from "@/lib/server-translations";
 import LegalLayout from "../legal/LegalLayout";
 
 const sections = [
+  ["Seller and acceptance","Individual entrepreneur Emil Zakirov, trading as Kyrgyzstan360, offers tours and a digital guide through kyrgyzstan360.com. This draft is for review only. Once published as an offer, payment of the agreed deposit or full price constitutes acceptance of the terms and order details in effect at payment. Please save a copy."],
   ["About Kyrgyzstan360", "Kyrgyzstan360 provides private and adventure travel experiences primarily in Kyrgyzstan. Depending on the chosen trip, these may include private road trips, 4×4 expeditions, trekking, horseback riding, skiing and freeriding, snowcat-assisted freeriding, winter expeditions, cultural experiences and remote mountain travel."],
   ["Booking and payment options","Send a request with your dates and group size. We confirm availability, the itinerary, inclusions and the total in Kyrgyz som (KGS) before payment. A request is free and does not reserve a place. Foreign currency amounts are approximate."],
   ["Booking confirmation","Pay a 20% deposit and the remaining 80% on arrival before the tour starts, or pay 100% when booking. Once we receive payment we send a receipt or payment confirmation and a tour agreement. Your place is reserved once we confirm your booking."],
@@ -21,13 +22,13 @@ const sections = [
   ["Photography and media", "Any photography or media arrangements are handled separately and do not grant unrestricted commercial image rights through booking alone."],
   ["Intellectual property", "Original Kyrgyzstan360 materials may not be reproduced commercially without permission. Third-party materials remain with their respective rights holders."],
   ["Website information", "Website information is provided for general guidance and may change. Confirmed booking information takes priority."],
-  ["Governing law", "Kyrgyzstan360 is based in Bishkek, Kyrgyz Republic. This page does not create additional court-jurisdiction terms beyond the terms confirmed for an individual booking."],
+  ["Claims and disputes","The law of the Kyrgyz Republic applies. Please email us a written claim with your order details. We will respond in writing within ten working days of receipt. If negotiations fail, disputes may be submitted to a competent court under applicable law."],
   ["Contact", "For questions about these terms, contact Emil Zakirov / Kyrgyzstan360 using the contact details below."],
 ] as const;
 
 export default async function TermsPage() {
   const translate = await getTranslator();
-  return <LegalLayout eyebrow={translate("KYRGYZSTAN360 · LEGAL")} title={translate("Terms &")} accent={translate("conditions")} intro={translate("Clear booking, payment and cancellation information for travelling with Kyrgyzstan360.")}>
+  return <LegalLayout eyebrow={translate("KYRGYZSTAN360 · LEGAL")} title={translate("Public offer")} accent={translate("Draft")} intro={translate("Clear booking, payment and cancellation information for travelling with Kyrgyzstan360.")}>
     <section id="payment" className="policy-summary" aria-labelledby="booking-summary-title">
       <div><p>{translate("BOOKING YOUR TRIP")}</p><h2 id="booking-summary-title">{translate("Simple payment")}<br /><em>{translate("options.")}</em></h2></div>
       <div className="policy-summary-items"><article><strong>20%</strong><span>{translate("Deposit at booking")}</span><small>{translate("80% payable upon arrival in Kyrgyzstan before the tour begins.")}</small></article><b>{translate("OR")}</b><article><strong>100%</strong><span>{translate("Pay the full tour price at booking")}</span><small>{translate("Choose full payment when booking your tour.")}</small></article></div>

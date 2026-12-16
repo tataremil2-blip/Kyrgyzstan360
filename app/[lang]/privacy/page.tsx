@@ -2,6 +2,7 @@ import { getTranslator } from "@/lib/server-translations";
 import LegalLayout from "../legal/LegalLayout";
 
 const sections = [
+  ["Scope and operator","Individual entrepreneur Emil Zakirov operates kyrgyzstan360.com. This policy covers trip enquiries, bookings and digital purchases. Send access, correction, deletion or consent withdrawal requests to tataremil2@gmail.com. We may need to verify your identity and retain records required for accounting and disputes."],
   ["Who we are", "Kyrgyzstan360 is operated by Emil Zakirov in Bishkek, Kyrgyz Republic. For privacy questions, contact tataremil2@gmail.com."],
   ["Information we collect", "Inquiry forms may collect your first name, last name, email address and WhatsApp or telephone number. Booking-related forms may also collect information you choose to provide for planning your request."],
   ["Why we collect information", "We use this information to respond to inquiries, provide requested tour information, communicate about potential bookings, prepare requested itineraries or proposals, manage confirmed bookings and provide customer support."],

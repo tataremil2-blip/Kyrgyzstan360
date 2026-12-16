@@ -33,7 +33,7 @@ export default function PublicFooter({ lang }: { lang: Locale }) {
           <a href="mailto:tataremil2@gmail.com">{isRussian ? "Контакты" : "Contacts"}</a>
           <LocalizedAnchor href="/privacy">{isRussian ? "Конфиденциальность" : "Privacy"}</LocalizedAnchor>
           <LocalizedAnchor href="/legal#operator">{isRussian ? "Реквизиты" : "Business details"}</LocalizedAnchor>
-          <LocalizedAnchor href="/terms">{isRussian ? "Условия бронирования" : "Booking terms"}</LocalizedAnchor>
+          <LocalizedAnchor href="/terms">{isRussian ? "Оферта и бронирование" : "Offer and booking terms"}</LocalizedAnchor>
           <LocalizedAnchor href="/terms#payment">{isRussian ? "Оплата" : "Payment"}</LocalizedAnchor>
           <LocalizedAnchor href="/terms#refunds">{isRussian ? "Возврат" : "Refunds"}</LocalizedAnchor>
         </div>
