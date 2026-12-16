@@ -1,0 +1,62 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { testMerchant as merchant } from "../lib/payments/freedompay.mjs";
+
+const config = { merchantId:"123", secret:"fixture", origin:"https://shop.example", checkoutOrigins:["https://pay.example"] };
+const api = merchant(config);
+const order = { id:"k360-"+"a".repeat(32), minor:1499, currency:"USD", product:"guide-2027", lang:"en",
+  paymentId:"111", merchantId:"123", mode:"test" };
+const signed = (values, name="result") => {
+  const fields = { pg_salt:"abc", ...values };
+  const body = Object.keys(fields).sort().map(k=>fields[k]).join(";");
+  const pg_sig = createHash("md5").update(name+";"+body+";fixture").digest("hex");
+  return Object.entries({...fields, pg_sig});
+};
+const event = {pg_order_id:order.id, pg_payment_id:"111", pg_currency:"USD", pg_amount:"14.99",
+  pg_result:"1", pg_captured:"1", pg_testing_mode:"1"};
+function fixture() {
+  const jobs = new Set();
+  return {jobs, lookup:async()=>order, recordCapturedOnce:async row=>jobs.add(row.id)};
+}
+test("fixed test checkout, fresh salt and stable retry key",()=>{
+  const first = api.prepare(order).fields;
+  const second = api.prepare(order).fields;
+  assert.equal(first.pg_testing_mode,"1");
+  assert.equal(first.pg_amount,"14.99");
+  assert.equal(first.pg_idempotency_key,second.pg_idempotency_key);
+  assert.notEqual(first.pg_salt,second.pg_salt);
+  const {pg_sig,...values}=first;
+  assert.equal(pg_sig,signed(values,"init_payment.php").at(-1)[1]);
+  assert.throws(()=>api.prepare({...order,minor:0}));
+  assert.throws(()=>merchant({...config,secret:""}));
+});
+test("accept only signed checkout redirects to the configured origin",()=>{
+  const init=url=>api.readInit(signed({pg_status:"ok",pg_payment_id:"111",pg_redirect_url:url},"init_payment.php"));
+  assert.equal(init("https://pay.example/checkout").paymentId,"111");
+  assert.throws(()=>init("https://pay.example.invalid/"));
+  assert.throws(()=>init("http://pay.example/"));
+});
+test("unsigned, duplicate and invalid fields cannot change an order",async()=>{
+  const store=fixture();
+  await assert.rejects(api.result(Object.entries(event),store));
+  await assert.rejects(api.result([...signed(event),["pg_result","1"]],store));
+  for(const change of [{pg_amount:"15"},{pg_amount:"1e2"},{pg_currency:"KGS"},{pg_payment_id:"222"},
+    {pg_order_id:"k360-"+"b".repeat(32)},{pg_merchant_id:"999"},{pg_testing_mode:"0"},
+    {pg_captured:"0"},{pg_captured:""},{pg_result:"3"},{pg_sig:"0".repeat(32)}]){
+    await assert.rejects(api.result(signed({...event,...change}),store));
+  }
+  assert.equal(store.jobs.size,0);
+});
+test("pending and failed callbacks never queue delivery",async()=>{
+  const store=fixture();
+  for(const pg_result of ["0","2"]) await api.result(signed({...event,pg_result}),store);
+  assert.equal(store.jobs.size,0);
+});
+test("retries use the same order key with an idempotent mock store",async()=>{
+  const store=fixture();
+  const replies=await Promise.all([1,2].map(()=>api.result(signed(event),store)));
+  assert.match(replies[0],/<pg_status>ok<\/pg_status>/);
+  assert.equal(store.jobs.size,1);
+  await assert.rejects(api.result(signed(event),{...store,recordCapturedOnce:async()=>{throw Error("offline")}}));
+});

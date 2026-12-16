@@ -245,7 +245,7 @@ export const journeys: Journey[] = [
           "Tell us when you'd like to travel and who you're traveling with, and we'll prepare a personalized proposal.",
         ],
         ctaLabel: "Choose This Route",
-        pricingSummary: "25 days / 4 countries / Tashkent to Almaty / Indicative price from €15,000 per private expedition for up to 4 travelers.",
+        pricingSummary: "25 days / 4 countries / Tashkent to Almaty / Indicative price from 1 408 900 KGS (≈ €15,000) per private expedition for up to 4 travelers.",
         itinerary: {
           heading: "Route outline",
           intro: "A compact overview of the expedition program, grouped by country.",
@@ -353,7 +353,7 @@ export const journeys: Journey[] = [
           "Расскажите нам, с кем и когда хотите отправиться в путь, — и мы подготовим индивидуальное предложение.",
         ],
         ctaLabel: "Выбрать этот маршрут",
-        pricingSummary: "25 дней / 4 страны / Ташкент — Алматы / предварительная стоимость от €15 000 за индивидуальную экспедицию для группы до 4 человек.",
+        pricingSummary: "25 дней / 4 страны / Ташкент — Алматы / предварительная стоимость от 1 408 900 KGS (≈ €15,000) за индивидуальную экспедицию для группы до 4 человек.",
         itinerary: {
           heading: "Обзор маршрута",
           intro: "Краткая схема экспедиционной программы по странам.",
@@ -456,12 +456,12 @@ export const journeys: Journey[] = [
           "12 days · Around 3,000 km · Private expedition",
           "Inspired by Daniel's adventure?",
           "We can organize a similar 12-day journey across Kyrgyzstan, customized to your interests, travel dates, and group size.",
-          "Indicative Trip Price — $3,500 USD. This is an estimated price for a private trip, not a per-person rate. The final quotation depends on the number of travelers, vehicle, accommodation, travel dates, and selected activities.",
+          "Indicative Trip Price — 306 100 KGS (≈ $3,500). This is an estimated price for a private trip, not a per-person rate. The final quotation depends on the number of travelers, vehicle, accommodation, travel dates, and selected activities.",
           "Tell us how many people will be traveling and what you'd love to experience. We'll create a personalized travel proposal for you.",
         ],
         ctaLabel: "Choose This Route",
         galleryAfterIntro: true,
-        pricingSummary: "12 days / Approx. 3,000 km / Indicative price $3,500 USD per private trip.",
+        pricingSummary: "12 days / Approx. 3,000 km / Indicative price 306 100 KGS (≈ $3,500) per private trip.",
         routeMap: {
           src: "/journeys/12-days/expedition-route-map.png",
           alt: {
@@ -536,12 +536,12 @@ export const journeys: Journey[] = [
         ctaParagraphs: [
           "12 дней · Около 3000 км · Индивидуальная экспедиция",
           "Хотите отправиться по похожему маршруту? Мы можем организовать для вас 12-дневное путешествие по Кыргызстану, адаптировав программу под ваши интересы, количество участников и желаемые даты.",
-          "Ориентировочная стоимость — $3,500 USD. Это предварительный ориентир за индивидуальную поездку, а не цена за человека. Итоговая стоимость зависит от количества путешественников, выбранного транспорта, проживания, дат и дополнительных активностей.",
+          "Ориентировочная стоимость — 306 100 KGS (≈ $3,500). Это предварительный ориентир за индивидуальную поездку, а не цена за человека. Итоговая стоимость зависит от количества путешественников, выбранного транспорта, проживания, дат и дополнительных активностей.",
           "Расскажите нам, сколько человек планирует путешествовать и какие места вы хотите посетить. Мы подготовим для вас индивидуальное предложение.",
         ],
         ctaLabel: "Выбрать этот маршрут",
         galleryAfterIntro: true,
-        pricingSummary: "12 дней / около 3000 км / ориентировочная стоимость $3,500 USD за индивидуальную поездку.",
+        pricingSummary: "12 дней / около 3000 км / ориентировочная стоимость 306 100 KGS (≈ $3,500) за индивидуальную поездку.",
         routeMap: {
           src: "/journeys/12-days/expedition-route-map.png",
           alt: {

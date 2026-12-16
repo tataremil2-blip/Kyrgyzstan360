@@ -19,7 +19,7 @@ export default async function GuideBookPage(){
   const faqs = [
     [copy("What do I get?", "Что я получу?"), copy("A 72-page PDF in English by Emil Zakirov. Save it on your phone for offline reading.", "PDF на английском языке, 72 страницы. Автор — Эмиль Закиров. Файл можно сохранить на телефон и читать без интернета.")],
     [copy("Is this a guided tour?", "Это тур с гидом?"), copy("This guide is for independent travel. Pick one of nine itineraries or combine stops to build your own.", "Это путеводитель для самостоятельного путешествия. Выберите один из девяти маршрутов или составьте свой из отдельных остановок.")],
-    [copy("How do I download it?", "Как скачать путеводитель?"), copy("Complete your purchase on EXNO to access the PDF.", "После оплаты на EXNO вы получите доступ к PDF.")],
+    [copy("How do I download it?", "Как скачать путеводитель?"), copy("After payment confirmation, we will email you download instructions.", "После подтверждения оплаты мы отправим инструкцию по скачиванию на вашу почту.")],
   ];
   const inside=[["01","PLACES","Major destinations plus lesser-known locations worth adding to your route."],["02","ROADS & ACCESS","How to get there, what to expect from the road and where additional preparation may be required."],["03",copy("ITINERARIES","МАРШРУТЫ"),copy("Adapt nine suggested itineraries to your schedule.","Подстройте девять предложенных маршрутов под свои даты.")],["04","WHERE TO STAY","Yurt camps, guesthouses, camping options and practical accommodation recommendations."],["05","LOCAL KNOWLEDGE","Practical information about permits, fuel, cash, connectivity and seasonal access."],["06","EMIL RECOMMENDS","Personal routes, viewpoints, stops and places I would recommend to friends."]];
   const practical=[["ROAD CONDITIONS","Practical notes about mountain roads and difficult sections."],["BORDER PERMITS","Information about destinations where border-zone permits may be required."],["WHERE TO STAY","Local accommodation, yurt camps and camping information."],["LOCAL TIPS","When to arrive, what not to miss and personal recommendations."],[copy("SEASONS","СЕЗОНЫ"),copy("When to visit and how weather affects your plans.","Когда ехать и как погода влияет на ваши планы.")],["TRAVEL PRACTICALITIES","Fuel, cash, weather, clothing and connectivity considerations."]];
@@ -44,7 +44,7 @@ export default async function GuideBookPage(){
     <strong>{product.name}</strong>
     <p>{copy("72 pages · PDF in English", "72 страницы · PDF на английском языке")}</p>
     <b>{product.price}</b>
-    <a href={product.checkoutUrl}>{copy("Buy on EXNO", "Купить на EXNO")} →</a>
+    <p>{copy("Online checkout is pending activation.", "Онлайн-оплата пока не подключена.")}</p><LocalizedAnchor href="/terms#payment">{copy("Payment and refunds", "Оплата и возврат")}</LocalizedAnchor>
     <small>{copy("Download after payment", "Скачать можно после оплаты")}</small>
     <em>{copy("Taxes may apply at checkout.", "При оплате может добавиться налог.")}</em>
   </div>

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { LocalizedAnchor } from "@/app/LocalizedLink";
 import type { Locale } from "@/lib/i18n";
 
@@ -31,7 +32,17 @@ export default function PublicFooter({ lang }: { lang: Locale }) {
           </LocalizedAnchor>
           <a href="mailto:tataremil2@gmail.com">{isRussian ? "Контакты" : "Contacts"}</a>
           <LocalizedAnchor href="/privacy">{isRussian ? "Конфиденциальность" : "Privacy"}</LocalizedAnchor>
+          <LocalizedAnchor href="/legal#operator">{isRussian ? "Реквизиты" : "Business details"}</LocalizedAnchor>
+          <LocalizedAnchor href="/terms">{isRussian ? "Условия бронирования" : "Booking terms"}</LocalizedAnchor>
+          <LocalizedAnchor href="/terms#payment">{isRussian ? "Оплата" : "Payment"}</LocalizedAnchor>
+          <LocalizedAnchor href="/terms#refunds">{isRussian ? "Возврат" : "Refunds"}</LocalizedAnchor>
         </div>
+      </div>
+      <div className="k360-container" style={{display:"flex",flexWrap:"wrap",alignItems:"center",gap:12,paddingBlock:16}}>
+        <small>{isRussian ? "Оплата картами готовится к запуску" : "Card payments coming soon"}</small>
+        <Image src="/payment/visa.svg" alt="Visa" width={50} height={32} unoptimized />
+        <Image src="/payment/mastercard.svg" alt="Mastercard" width={50} height={32} unoptimized />
+        <Image src="https://ipc.kg/wp-content/uploads/2023/10/elcard_logo_newrus2-300x269.png" alt="Элкарт" width={36} height={32} referrerPolicy="no-referrer" unoptimized />
       </div>
     </footer>
   );

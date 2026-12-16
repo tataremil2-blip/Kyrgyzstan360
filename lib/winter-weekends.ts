@@ -15,14 +15,14 @@ export function weekendCopy(slug: WeekendSlug, lang: Locale) {
   const bishkek = slug === "ski-weekend-bishkek";
   const city = bishkek ? (lang === "ru" ? "Бишкек" : "Bishkek") : (lang === "ru" ? "Алматы" : "Almaty");
   const from = bishkek ? "Бишкека" : "Алматы";
-  const price = bishkek ? (lang === "ru" ? "17 000 сом" : "KGS 17,000") : (lang === "ru" ? "от 140 000 ₸" : "from KZT 140,000");
+  const price = bishkek ? (lang === "ru" ? "17 000 сом" : "KGS 17,000") : (lang === "ru" ? "от 26 200 KGS (≈ $300)" : "from 26 200 KGS (≈ $300)");
   const image = weekendImages[slug];
   if (lang === "ru") return {
     city, image, price, title: `Ала-Тоо Резорт и Каракол — горнолыжный тур из ${from}`,
     subtitle: `Два дня катания на лыжах и сноуборде, горы и горячие источники. Выезд из ${from} в пятницу вечером, возвращение в воскресенье ночью.`,
     photoAlt: bishkek ? "Подъёмник среди снежного леса в Кыргызстане" : "Сноубордисты на заснеженном горном склоне",
     priceLabel: "за человека", duration: "3 дня / 2 ночи", group: "До 4 человек",
-    priceNote: bishkek ? "Цена на обычные выходные — 17 000 сом с человека. На праздничные и новогодние даты стоимость уточняйте." : "Цена от 140 000 тенге с человека. Итоговая стоимость зависит от дат и состава группы; на праздничные даты уточняйте.",
+    priceNote: bishkek ? "Цена на обычные выходные — 17 000 сом с человека. На праздничные и новогодние даты стоимость уточняйте." : "Цена от 26 200 KGS (≈ $300) с человека. Итоговая стоимость зависит от дат и состава группы; на праздничные даты уточняйте.",
     days: [
       ["Пятница — дорога в Каракол", `Вечером выезжаем из ${from}, приезжаем в Каракол и размещаемся в гостинице.`],
       ["Суббота — Ala-Too Resort", "Полноценный день катания на новом курорте в районе Жыргалана. Вечером по желанию отдыхаем в горячих источниках или бане."],
@@ -47,7 +47,7 @@ export function weekendCopy(slug: WeekendSlug, lang: Locale) {
     subtitle: `Two days of skiing or snowboarding, mountain scenery and optional hot springs. Leave ${city} on Friday evening and return late on Sunday.`,
     photoAlt: bishkek ? "Chairlift above a snow-covered forest in Kyrgyzstan" : "Snowboarders on a snowy mountain slope",
     priceLabel: "per person", duration: "3 days / 2 nights", group: "Up to 4 guests",
-    priceNote: bishkek ? "Regular weekends: KGS 17,000 per person. Please ask for a quote for public holidays and New Year dates." : "From KZT 140,000 per person. The final price depends on dates and group size; please ask for holiday rates.",
+    priceNote: bishkek ? "Regular weekends: KGS 17,000 per person. Please ask for a quote for public holidays and New Year dates." : "From 26 200 KGS (≈ $300) per person. The final price depends on dates and group size; please ask for holiday rates.",
     days: [
       ["Friday — travel to Karakol", `Leave ${city} in the evening, arrive in Karakol and check into your hotel.`],
       ["Saturday — Ala-Too Resort", "Spend a full day skiing or snowboarding at the resort near Jyrgalan. Relax at optional hot springs or a sauna in the evening."],
