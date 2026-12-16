@@ -15,6 +15,17 @@ const path="private-books/guide-2027-en-"+fingerprint.slice(0,12)+".pdf";
 const valid=(bytes:Uint8Array)=>bytes.length===bookSize&&createHash("sha256").update(bytes).digest("hex")===fingerprint;
 export async function previewBook(user:User,upload?:Uint8Array){
   if(!testReader(user))throw new Reject(403);
+  return storeEdition(upload);
+}
+// Temporary, write-only import for the one pinned edition on the private preview.
+// The import credential cannot authenticate a reader, choose a path, or overwrite.
+export async function provisionEdition(key:string,bytes:Uint8Array){
+  if(process.env.VERCEL_ENV!=="preview"||!process.env.TRAVEL_BOOK_TEST_UID||
+     Date.now()>=Date.parse("2026-12-16T20:25:00Z")||
+     createHash("sha256").update(key).digest("hex")!=="02d9f5f9cb20a9e55c7e70aba1666134fb425ca8becf69605001eb9e58b803b9")throw new Reject(403);
+  await storeEdition(bytes);
+}
+async function storeEdition(upload?:Uint8Array){
   const storeId=process.env.TRAVEL_STORE_ID;
   if(!storeId)throw new Reject(503);
   const options={access:"private" as const,storeId};
