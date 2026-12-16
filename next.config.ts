@@ -1,7 +1,11 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  outputFileTracingIncludes: { '/*': ['./.travel-preview.key'], '/api/travel-preview': ['./lib/trip-pdf/k360-inter.ttf', './.travel-preview.key'], '/api/route-pdf': ['./lib/trip-pdf/k360-inter.ttf'] },
+  outputFileTracingIncludes: {
+    '/*': ['./.travel-preview.key'],
+    '/api/travel-preview': ['./lib/trip-pdf/k360-inter.ttf', './.travel-preview.key','./public/journeys/12-days/son-kul-lake.jpeg','./public/winter/expedition/winter-lake-walk.jpg'],
+    '/api/route-pdf': ['./lib/trip-pdf/k360-inter.ttf','./public/journeys/12-days/son-kul-lake.jpeg','./public/winter/expedition/winter-lake-walk.jpg']
+  },
   async redirects() {
     return [
       { source: "/:lang(en|ru)/plan-my-trip", destination: "/:lang/plan-your-trip", permanent: true },

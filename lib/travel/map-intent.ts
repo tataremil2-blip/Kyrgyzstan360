@@ -9,8 +9,8 @@ export const guides = [...emil,...catalog.guides];
 // Keep a single validated map selection. Never carry a URL, login token, or
 // arbitrary query parameters into a sign-in email or a redirect.
 export function mapIntent(input: unknown): string {
-  if (typeof input !== "string" || input.length > 300) return "";
-  const match = /^(guide|tour|place|saved|view|stops)=([a-z0-9,-]+)$/.exec(input);
+  if (typeof input !== "string" || input.length > 1024) return "";
+  const match = /^(guide|tour|place|saved|view|stops|itinerary)=([a-z0-9,-]+)$/.exec(input);
   if (!match) return "";
   const [,key,value] = match;
   switch (key) {
@@ -19,6 +19,10 @@ export function mapIntent(input: unknown): string {
     case "place": return Object.hasOwn(catalog.points,value) ? input : "";
     case "view": return ["trip","places","sights","bars"].includes(value) ? input : "";
     case "saved": return /^(?:\d{1,6}|[a-f0-9]{32})$/.test(value) ? input : "";
+    case "itinerary": {
+      const ids=value.split(",");
+      return ids.length<=24&&ids.every((id,i)=>Object.hasOwn(catalog.points,id)&&id!==ids[i-1])?input:"";
+    }
     case "stops": {
       const ids = value.split(",");
       return ids.length <= 12 && ids.every((id,i) => Object.hasOwn(guestPoints,id) && id !== ids[i-1]) ? input : "";
@@ -28,7 +32,7 @@ export function mapIntent(input: unknown): string {
 }
 
 export function selection(query: Record<string,string | string[] | undefined>) {
-  for (const key of ["guide","tour","stops","saved","place","view"]) {
+  for (const key of ["guide","tour","itinerary","stops","saved","place","view"]) {
     const value = query[key];
     const intent = typeof value === "string" && mapIntent(key+"="+value);
     if (intent) return intent;
@@ -44,6 +48,7 @@ export function selectionTitle(intent:string,lang:"ru"|"en") {
     case "place": return catalog.points[value as keyof typeof catalog.points]?.[lang] ?? "";
     case "stops": return value.split(",").map(id => guestPoints[id][lang]).join(" → ");
     case "saved": return lang==="ru"?"Сохранённый маршрут":"Saved route";
+    case "itinerary": return lang==="ru"?"Маршрут из PDF":"Trip from your PDF";
     case "view": return lang==="ru"?"Моя карта":"My map";
     default: return "";
   }

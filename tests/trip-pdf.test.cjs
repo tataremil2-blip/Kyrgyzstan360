@@ -1,7 +1,8 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),ts=require('typescript'),path=require('node:path');
 const {createRequire}=require('node:module');
-const {PDFDocument,PDFName,PDFDict}=require('pdf-lib');
+const {PDFDocument,PDFName,PDFDict,decodePDFRawStream}=require('pdf-lib');
+const QR=require('qrcode');
 function load(file,stub={},globals={}){
  const filename=path.resolve(file),local=createRequire(filename);
  const code=ts.transpileModule(fs.readFileSync(filename,'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,esModuleInterop:true}}).outputText;
@@ -72,7 +73,51 @@ function checkStopLinks(pdf,ids){
   const {lat,lng}=catalog.points[id];
   return 'https://www.google.com/maps/search/?api=1&query='+lat+'%2C'+lng;
  }));
+ // Inspect the images in the saved PDF, including repeated stops. Match every
+ // module and the white quiet zone against the URL on that same GPS card.
+ const images=pdf.getPages().slice(1).flatMap(page=>
+  page.node.Resources().lookup(PDFName.of('XObject'),PDFDict).entries()
+   .map(([,ref])=>pdf.context.lookup(ref)));
+ assert.equal(images.length,uris.length);
+ for(const [i,image] of images.entries()){
+   const matrix=QR.create(uris[i],{errorCorrectionLevel:'M'}).modules;
+   const side=image.dict.lookup(PDFName.of('Width')).asNumber();
+   const scale=side/(matrix.size+8);
+   assert.ok(Number.isInteger(scale)&&scale>=3);
+   const pixels=decodePDFRawStream(image).decode();
+   assert.equal(pixels.length,side*side*3);
+   for(let y=-4;y<matrix.size+4;y++)for(let x=-4;x<matrix.size+4;x++){
+     const centre=v=>Math.floor((v+4.5)*scale);
+     const black=x>=0&&x<matrix.size&&y>=0&&y<matrix.size&&matrix.get(y,x);
+     assert.equal(pixels[(centre(y)*side+centre(x))*3],black?0:255);
+   }
+ }
 }
+function coverLinks(pdf){
+ return pdf.getPage(0).node.Annots().asArray().map(ref=>pdf.context.lookup(ref,PDFDict)
+  .lookup(PDFName.of('A'),PDFDict).get(PDFName.of('URI')).decodeText());
+}
+test('Offline itineraries embed the cover and restore the original selection with no session or user context',async()=>{
+ const origin='https://preview.example.org';
+ const all=Object.keys(catalog.points);
+ const samples=[{tour:'ski-weekend-almaty'},{guide:'capital-foothills'},{stops:['bishkek','sonkol','bishkek']}];
+ for(let i=0;i<all.length;i+=24)samples.push({stops:all.slice(i,i+24)});
+ for(const [i,selection] of samples.entries()){
+   const lang=i%2?'ru':'en';
+   const plan=render.resolveTrip({lang,...selection});
+   const file=await render.renderTrip(plan,[],origin);
+   const pdf=await PDFDocument.load(file);
+   const query=selection.tour?'tour='+selection.tour:selection.guide?'guide='+selection.guide:'itinerary='+plan.ids.join(',');
+   assert.deepEqual(coverLinks(pdf),['https://www.openstreetmap.org/copyright',origin+'/'+lang+'/map?'+query,'https://wa.me/996557444225']);
+   const photos=pdf.getPage(0).node.Resources().lookup(PDFName.of('XObject'),PDFDict).entries();
+   assert.equal(photos.length,1);
+   assert.equal(pdf.context.lookup(photos[0][1]).dict.get(PDFName.of('Filter')).toString(),'/DCTDecode');
+   checkStopLinks(pdf,plan.ids);
+ }
+ const plan=render.resolveTrip({lang:'ru',stops:['bishkek']});
+ const pdf=await PDFDocument.load(await render.renderTrip(plan,[],origin+'/?login=private'));
+ assert.ok(!coverLinks(pdf).some(link=>link.includes(origin)));
+});
 test('All guidebook stops and days export in order',async()=>{
  for(const guide of catalog.guides){
   const plan=render.resolveTrip({lang:'ru',guide:guide.id});
@@ -80,6 +125,17 @@ test('All guidebook stops and days export in order',async()=>{
   const pdf=await PDFDocument.load(await render.renderTrip(plan));
   assert.ok(pdf.getPageCount()>=2);
   checkStopLinks(pdf,plan.ids);
+ }
+});
+test('Author routes keep their own ID on the cover, including trips with repeated stops',async()=>{
+ const origin='https://preview.example.org';
+ for(const [i,guide] of require('../lib/travel/emil.json').entries()){
+   const lang=i%2?'ru':'en';
+   const ids=guide.days.flatMap(d=>d.ids).filter((id,j,all)=>id!==all[j-1]);
+   const plan={...render.resolveTrip({lang,stops:ids}),guide};
+   const pdf=await PDFDocument.load(await render.renderTrip(plan,tourGeometry.tourRoadSegments(ids),origin));
+   assert.ok(coverLinks(pdf).includes(origin+'/'+lang+'/map?guide='+guide.id));
+   checkStopLinks(pdf,ids);
  }
 });
 test('Ala-Archa PDF combines the day and all three GPS links, retaining the return stop',async()=>{
@@ -90,7 +146,8 @@ test('Ala-Archa PDF combines the day and all three GPS links, retaining the retu
  const legs=await travelRoads(ids);
  for(const lang of ['en','ru']){
   const plan={...render.resolveTrip({lang,stops:ids}),guide:author};
-  const pdf=await PDFDocument.load(await render.renderTrip(plan,legs));
+  const pdf=await PDFDocument.load(await render.renderTrip(plan,legs,'https://preview.example.org'));
+  assert.ok(coverLinks(pdf).includes('https://preview.example.org/'+lang+'/map?guide='+author.id));
   assert.equal(pdf.getPageCount(),2);
   checkStopLinks(pdf,ids);
  }
@@ -144,7 +201,9 @@ test('All seven commercial tours have verified catalogue stops and full bilingua
    assert.ok(plan.guide.days.every(d=>d[lang].includes(lang==='ru'?'Ночёвка:':'Overnight:')));
    for (const d of tour.days) assert.ok(d.title[lang]&&d.description[lang]&&d.overnight[lang]);
   }
-  const pdf=await PDFDocument.load(await render.renderTrip(render.resolveTrip({lang:'ru',tour:tour.id})));
+  const route=render.resolveTrip({lang:'ru',tour:tour.id});
+  const pdf=await PDFDocument.load(await render.renderTrip(route));
+  checkStopLinks(pdf,route.ids);
   assert.ok(pdf.getPageCount()>=3);
  }
  assert.equal(render.resolveTrip({lang:'ru',tour:'unknown'}),null);

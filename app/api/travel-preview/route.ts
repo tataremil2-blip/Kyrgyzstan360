@@ -5,6 +5,7 @@ import emil from "@/lib/travel/emil.json";
 import {travelRoads} from "@/lib/travel/roads";
 import {renderTrip,resolveTrip} from "@/lib/trip-pdf/render";
 import {accountPath} from "@/lib/travel/map-intent";
+import {previewBook,bookSize} from "@/lib/travel/book";
 
 export const runtime="nodejs";
 export const maxDuration=30;
@@ -16,8 +17,17 @@ export async function POST(req:NextRequest){
   const origin=req.nextUrl.origin;
   if(req.headers.get("origin")!==origin || req.headers.has("next-action"))return deny(403);
   const size=Number(req.headers.get("content-length"));
-  if(!size||size>10000)return deny(413);
   const key=req.cookies.get(sessionName)?.value;
+  if(req.headers.get("content-type")==="application/pdf"){
+    if(size!==bookSize)return deny(413);
+    try{
+      const user=await identify(key);
+      if(!user)return deny(401);
+      await previewBook(user,new Uint8Array(await req.arrayBuffer()));
+      return ok();
+    }catch(e){return deny(e instanceof Reject?e.status:503)}
+  }
+  if(!size||size>10000)return deny(413);
   const json=req.headers.get("content-type")==="application/json";
   if(!json&&!req.headers.get("content-type")?.startsWith("application/x-www-form-urlencoded"))return deny(415);
   try{
@@ -43,6 +53,11 @@ export async function POST(req:NextRequest){
     }
     const user=await identify(key);
     if(!user)return deny(401);
+    if(action==="book"&&json){
+      const bytes=await previewBook(user);
+      return new Response(bytes,{headers:{...headers,"Content-Type":"application/pdf","X-Content-Type-Options":"nosniff",
+        "Content-Disposition":'attachment; filename="Kyrgyzstan360-Guidebook-2027-EN.pdf"'}});
+    }
     if(action==="session"&&json)return body.owner===user.account.id&&canExplore(user.account)?ok():deny(403);
     if(action==="download"||action==="roads"){
       if(!canExplore(user.account))return deny(403);
@@ -55,7 +70,10 @@ export async function POST(req:NextRequest){
       if(!plan)return deny(400);
       const segments=await travelRoads(plan.ids);
       if(action==="roads")return NextResponse.json({segments},{headers});
-      const pdf=await renderTrip(plan,segments);
+      const mapOrigin=process.env.VERCEL_ENV==="preview"?
+        (process.env.VERCEL_BRANCH_URL?"https://"+process.env.VERCEL_BRANCH_URL:
+        req.nextUrl.host===process.env.VERCEL_URL?origin:undefined):origin;
+      const pdf=await renderTrip(plan,segments,mapOrigin);
       return new Response(new Uint8Array(pdf),{headers:{...headers,"Content-Type":"application/pdf",
         "Content-Disposition":'attachment; filename="KyrgyzMap.pdf"'}});
     }

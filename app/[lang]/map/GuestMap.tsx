@@ -58,7 +58,7 @@ export default function GuestMap({lang, price, destination, title, total, points
   const candidates = useMemo(() => search(query), [query, search]);
   const results = useMemo(() => filterPlaces(candidates, category), [candidates, category]);
   const requested = params.has("stops") ? "" : destination;
-  const keepRequest = params.has("guide") || params.has("tour") || params.has("saved");
+  const keepRequest = params.has("guide") || params.has("tour") || params.has("saved") || params.has("itinerary");
   const next = stops.length ? "stops=" + stops.join(",") : selected && !keepRequest ? "place=" + selected : requested;
   const reviewing = review && !selected && stops.length > 0;
   const filtered = !reviewing && !selected && (query.trim() || category !== "all") ? results : undefined;

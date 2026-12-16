@@ -10,12 +10,13 @@ import Image from "next/image";
 import {travelSession} from "@/lib/travel/session";
 import {guideBookProduct} from "../guide-book/product";
 import AccountTrips from "./AccountTrips";
+import BookDownload from "./BookDownload";
 import "./travel.css";
 
 export const metadata={title:"My KyrgyzMap · Kyrgyzstan360",robots:{index:false,follow:false}};
 export default async function MyTravel({params,searchParams}:PageProps<"/[lang]/my-travel">){
   const {lang}=await params;
-  const {enabled,account,active}=await travelSession();
+  const {enabled,account,active,bookAllowed}=await travelSession();
   if(!enabled || (lang!=="ru"&&lang!=="en"))notFound();
   const next=mapIntent((await searchParams).next);
   const mapPath="/"+lang+"/map"+(next?"?"+next:"");
@@ -78,7 +79,8 @@ export default async function MyTravel({params,searchParams}:PageProps<"/[lang]/
         <div><h2>{t("My purchase","Моя покупка")}</h2>
           <p>KyrgyzMap · {price} · {t("Test order","Тестовый заказ")} {account.sale?.id.slice(0,8)}</p>
           {terms}
-          <p>{t("This test order does not include a guidebook download or a purchase email.","Для тестового заказа скачивание самой книги и письмо о покупке отключены.")}</p>
+          {bookAllowed?<BookDownload ru={ru} setup={(await searchParams).setup==="book"}/>:
+            <p>{t("The full guidebook is restricted to the designated test account in this preview.","В предпросмотре полная книга доступна только на выделенном тестовом аккаунте.")}</p>}
           <a href={"/"+lang+"/guide-book"}>{t("See the guidebook","Посмотреть гайдбук")} →</a></div>
 
       </section>
