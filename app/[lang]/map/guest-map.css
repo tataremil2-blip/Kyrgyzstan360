@@ -44,7 +44,13 @@
 }
 .km-guest .guest-access a:hover { background: var(--k360-orange-hover); }
 .km-guest .guest-body .km-continue .km-next { width: 100%; }
-.km-guest .km-option span { color: var(--pine); font-size: 20px; margin-left: auto; line-height: 1; }
+.km-guest .guest-suggestion { display: flex; background: var(--k360-surface); border-radius: 13px; }
+.km-guest .guest-suggestion .km-option { flex: 1; min-width: 0; border-radius: 13px 0 0 13px; }
+.km-guest .guest-suggestion .guest-add {
+  color: var(--pine); font-size: 20px; line-height: 1; flex: 0 0 48px;
+  border: 1px solid var(--line); border-left: 0; border-radius: 0 13px 13px 0;
+}
+.km-guest .guest-suggestion .guest-add:hover { background: var(--mist); }
 .km-guest .guest-body .km-choice small { margin: 5px 0 0; font-size: 13px; }
 .km-guest .km-option { overflow-wrap: anywhere; }
 @media (max-width: 760px), (max-height: 500px) and (orientation: landscape) {

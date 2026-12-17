@@ -1,4 +1,4 @@
-import PlaceGallery from "./PlaceGallery";
+import PlacePreview,{type PreviewData} from "./PlaceGallery";
 import GuideAdvice from "./GuideAdvice";
 import {useState,type ReactNode} from "react";
 import {tourPoints} from "@/lib/trip-pdf/tour-routes";
@@ -20,9 +20,9 @@ const starts:Record<string,string>={
   "cholpon-ata":"с Чолпон-Аты",issyk:"с Иссык-Куля",sonkol:"с Сон-Куля",
   "ala-too":"с площади Ала-Тоо",alaarcha:"с Ала-Арчи",burana:"с башни Бурана",
 };
-type Props={id:string;lang:"ru"|"en";description:string;favourite:ReactNode;
+type Props={id:string;lang:"ru"|"en";description:string;preview:PreviewData;favourite:ReactNode;
   browse:(group:Collection)=>void;count:number;last?:string;add:()=>void;openPlaces:()=>void};
-export default function PlaceCard({id,lang,browse,description,favourite,count,last,add,openPlaces}:Props){
+export default function PlaceCard({id,lang,browse,description,preview,favourite,count,last,add,openPlaces}:Props){
   const t=(en:string,ru:string)=>lang==="ru"?ru:en;
   const [feedback,setFeedback]=useState("");
   const [mode,transport]=useState(0);
@@ -37,10 +37,13 @@ export default function PlaceCard({id,lang,browse,description,favourite,count,la
     catch{setFeedback(coords)}
   }
   return <div className="km-place">
-    <PlaceGallery id={id} name={p[lang]} lang={lang}/>
     <small>{data.kind[lang]}</small>
     <div className="km-name"><h3>{p[lang]}</h3>{favourite}</div>
-    <p>{description}</p>
+    <PlacePreview id={id} name={p[lang]} lang={lang} series={preview}/>
+    <button className="km-primary" disabled={count>=24||last===id} onClick={add}>
+      {count===0?startLabel:last===id?t("✓ In your trip","✓ В маршруте"):count>=24?t("24 stops added","Добавлено 24 остановки"):t("+ Add to trip","+ Добавить в маршрут")}
+    </button>
+    <GuideAdvice ids={[id]} lang={lang} place/>
     {data.high[lang]&&<div className="km-high">{data.high[lang]}</div>}
     {id==="bishkek"&&(["sights","bars"] as const).map(key=>
       <button key={key} className="km-soft km-city-entry" onClick={()=>browse(key)}>
@@ -49,11 +52,11 @@ export default function PlaceCard({id,lang,browse,description,favourite,count,la
       </button>)}
     {group&&<button className="km-soft" onClick={()=>browse(group)}>{collectionTitle[group][lang]}</button>}
     {data.scene&&<a className="km-soft" href={scene} target="_blank" rel="noopener noreferrer">{t("What to see","Что здесь посмотреть")}</a>}
-    {fact&&<details className="km-more"><summary>{t("Place guide","Карточка места")}</summary><p>{fact}</p></details>}
-    <button className="km-primary" disabled={count>=24||last===id} onClick={add}>
-      {count===0?startLabel:last===id?t("✓ In your trip","✓ В маршруте"):count>=24?t("24 stops added","Добавлено 24 остановки"):t("+ Add to trip","+ Добавить в маршрут")}
-    </button>
-    <GuideAdvice ids={[id]} lang={lang} place/>
+    <details className="km-more">
+      <summary>{t("More about this place","Подробнее о месте")}</summary>
+      <p>{description}</p>
+      {fact&&fact!==description&&<p>{fact}</p>}
+    </details>
     <div className="km-geo">
       {t("Map pin","Точка")} · {data.pin[lang]||coords}
       <div><a href={"https://www.google.com/maps/search/?api=1&query="+p.lat+","+p.lng} target="_blank" rel="noopener noreferrer">{t("Open in Google Maps","Открыть в Google Maps")}</a>

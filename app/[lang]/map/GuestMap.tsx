@@ -6,12 +6,14 @@ import {useTravelRoads} from "../my-travel/TravelMap";
 import MapCanvas from "./MapCanvas";
 import MapDock,{RouteStartHint,routesTitle} from "./MapDock";
 import MapSheet from "./MapSheet";
+import PlacePreview, {type PreviewData} from "./PlaceGallery";
 import GuideAdvice from "./GuideAdvice";
 import {moveStop} from "@/lib/travel/route-stops.mjs";
 import routes from "@/lib/travel/guest-routes.json";
 import "./guest-map.css";
 
 type Props = {
+  previews: Record<string, PreviewData>;
   points: Record<string, {ru: string; en: string; lat: number; lng: number}>;
   lang: "ru" | "en";
   price: string;
@@ -21,18 +23,6 @@ type Props = {
   signedIn: boolean;
 };
 
-const highlights: Record<string, {ru: string; en: string}> = {
-  bishkek: {ru: "Начните с площади Ала-Тоо и загляните на Ошский рынок.", en: "Start at Ala-Too Square and explore Osh Bazaar."},
-  issyk: {ru: "Встретьте рассвет у воды с видом на снежные вершины.", en: "Catch the sunrise over the lake and its snow-capped peaks."},
-  alaarcha: {ru: "Пройдите вдоль горной реки под тянь-шаньскими елями.", en: "Follow the mountain river beneath Tian Shan spruce trees."},
-  sonkol: {ru: "Летом у озера стоят юрты, а на пастбищах пасутся лошади.", en: "In summer, horses graze near the yurts on the lakeshore."},
-  karakol: {ru: "Посмотрите деревянные дома и попробуйте местный ашлян-фу.", en: "Explore the wooden houses and try the local ashlyan-fu."},
-  "kel-suu": {ru: "С тропы открывается вид на озеро среди отвесных скал.", en: "The trail overlooks a mountain lake framed by steep cliffs."},
-  osh: {ru: "Поднимитесь на Сулайман-Тоо и прогуляйтесь по базару.", en: "Climb Sulaiman-Too and wander through the bazaar."},
-  sarychelek: {ru: "Горное озеро среди лесистых склонов на западе Кыргызстана.", en: "A mountain lake tucked between forested slopes in western Kyrgyzstan."},
-  burana: {ru: "Минарет древнего Баласагуна в Чуйской долине.", en: "A minaret from the Silk Road city of Balasagun in the Chuy Valley."},
-  "sary-mogol": {ru: "Село в Алайской долине с видом на пик Ленина.", en: "A village in the Alai Valley with views of Lenin Peak."},
-};
 const empty: string[] = [];
 const stopLimit = 24;
 type Preset = (typeof routes)[number];
@@ -45,7 +35,7 @@ function withoutNeighbours(ids: string[]) {
   return ids.filter((id, i) => id !== ids[i - 1]);
 }
 
-export default function GuestMap({lang, price, destination, title, total, points, signedIn}: Props) {
+export default function GuestMap({lang, price, destination, title, total, points, signedIn, previews}: Props) {
   const ru = lang === "ru";
   const t = (en: string, russian: string) => ru ? russian : en;
   const name = (id:string) => points[id][lang];
@@ -150,7 +140,7 @@ export default function GuestMap({lang, price, destination, title, total, points
           <a href={accountUrl}>{signedIn ? t("Continue to checkout","Перейти к оформлению") : t("Sign in to continue","Войти для покупки")} →</a>
         </div>
       </div>
-    </MapSheet> : !isOverview && <MapSheet className={"km-sheet"+(browsing?" km-overview-sheet":"")+(reviewing&&!stops.length?" km-empty-trip":"")} lang={lang} label={heading} key={selected || panel+overview}>
+    </MapSheet> : !isOverview && <MapSheet className={"km-sheet"+(selected?" km-pin-sheet":"")+(browsing?" km-overview-sheet":"")+(reviewing&&!stops.length?" km-empty-trip":"")} lang={lang} label={heading} key={selected || panel+overview}>
       <div className="km-body guest-body">
         <div className="guest-heading">
           <h1>{heading}</h1>
@@ -158,6 +148,7 @@ export default function GuestMap({lang, price, destination, title, total, points
           {browsing && <a className="km-soft" href={accountUrl}>{signedIn ? t("My account","Личный кабинет") : t("Sign in","Войти")}</a>}
         </div>
         {selected ? <>
+          <PlacePreview id={selected} name={heading} lang={lang} series={previews[selected]}/>
           <div className="guest-actions">
             {stops.at(-1) !== selected && !full && <button className="km-primary"
               onClick={() => edit([...stops, selected])}>
@@ -168,7 +159,6 @@ export default function GuestMap({lang, price, destination, title, total, points
             </button>}
           </div>
           {full && <p>{t("Remove a stop to add another. Limit of 24.", "Чтобы добавить место, уберите одну из 24 остановок.")}</p>}
-          {highlights[selected] && <p>{highlights[selected][lang]}</p>}
           <GuideAdvice ids={[selected]} lang={lang} place/>
         </> : <>
           {!stops.length && requested && title && !Object.hasOwn(points, initial) && keepRequest &&
@@ -187,10 +177,13 @@ export default function GuestMap({lang, price, destination, title, total, points
               </button>
               {expanded && <div className="km-options">
                 <div className="km-origin">{t("Nearest on the map", "Ближайшие на карте")} · <strong>{name(stops.at(-1)!)}</strong></div>
-                {suggestions.map(id=><button className="km-option" key={id} onClick={()=>edit([...stops,id])}
-                  aria-label={t("Add to route","Добавить в маршрут")+" · "+name(id)}>
-                  <i aria-hidden="true"/>{name(id)}<span aria-hidden="true">+</span>
-                </button>)}
+                {suggestions.map(id=><div className="guest-suggestion" key={id}>
+                  <button className="km-option" onClick={()=>choosePlace(id)}>
+                    <i aria-hidden="true"/>{name(id)}
+                  </button>
+                  <button className="guest-add" aria-label={t("Add to route","Добавить в маршрут")+" · "+name(id)}
+                    onClick={()=>edit([...stops,id])}>+</button>
+                </div>)}
                 <button className="km-soft" onClick={()=>openPanel("places",true)}>{t("Choose another stop","Выбрать другую точку")}</button>
               </div>}
             </div>}

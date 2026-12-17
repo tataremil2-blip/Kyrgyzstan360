@@ -8,12 +8,27 @@ import {guideBookProduct} from "../guide-book/product";
 import GuestMap from "./GuestMap";
 import TravelMetrics from "../TravelMetrics";
 import summaries from "@/lib/travel/place-summaries.json";
+import intros from "@/lib/travel/map-intros.json";
+import photos from "@/lib/travel/place-photos.json";
+import type {PreviewData} from "./PlaceGallery";
 import Workspace from "../my-travel/Workspace";
 import Directory from "../my-travel/Directory";
 import "../my-travel/travel.css";
 import "./map.css";
 
 export const metadata={title:"KyrgyzMap · Kyrgyzstan360",robots:{index:false,follow:false}};
+
+// Only send the active catalogue and the requested language to the browser.
+function placePreviews(points:object,lang:"ru"|"en"):Record<string,PreviewData>{
+  const files:Record<number,string[]>=photos.files;
+  return Object.fromEntries(Object.keys(points).map(key=>{
+    const id=key as keyof typeof intros;
+    const series=photos.places[id];
+    return [id,{...series,intro:intros[id][lang],
+      files:Object.fromEntries(series.ids.map(pid=>[pid,files[pid]]))}];
+  }));
+}
+
 export default async function MapPage({params,searchParams}:PageProps<"/[lang]/map">){
   const {lang}=await params;
   if(lang!=="ru"&&lang!=="en")notFound();
@@ -22,6 +37,7 @@ export default async function MapPage({params,searchParams}:PageProps<"/[lang]/m
   const query=await searchParams;
   const destination=selection(query);
   if(!active||!account)return <>{!account&&<TravelMetrics lang={lang}/>}<GuestMap lang={lang} points={guestPoints} total={Object.keys(tourPoints).length}
+    previews={placePreviews(guestPoints,lang)}
     price={lang==="ru"?guideBookProduct.priceRu:guideBookProduct.price}
     title={selectionTitle(destination,lang)} destination={destination} signedIn={!!account}/></>;
   const index=typeof query.saved==="string"&&/^\d+$/.test(query.saved)?Number(query.saved):-1;
@@ -36,6 +52,7 @@ export default async function MapPage({params,searchParams}:PageProps<"/[lang]/m
     author||fromGuest||saved||query.view==="trip"?"trip":null;
   const descriptions=Object.fromEntries(Object.entries(summaries).map(([id,copy])=>[id,copy[lang]]));
   return <Workspace key={account.id} initialPlace={typeof query.place==="string"&&Object.hasOwn(summaries,query.place)?query.place:""} lang={lang} emil={emil} descriptions={descriptions} initialView={initialView} directory={<Directory lang={lang}/>}
+    previews={placePreviews(tourPoints,lang)}
     initialTour={tour?.id||""} initialData={{route,saved:account.saved,stars:account.stars,owner:account.id,
       revision:account.revision,until:Math.min(account.expires,accessUntil(account.sale))}}/>;
 }

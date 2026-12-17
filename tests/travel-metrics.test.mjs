@@ -129,6 +129,33 @@ test("Only a fresh server claim for a captured test order emits a distinct local
   assert.deepEqual(revoked.events,[]);
 });
 
+test("Guest cards only include photos and localized descriptions for public pins",async()=>{
+  const f=fixture();
+  const read=file=>JSON.parse(readFileSync(new URL("../../lib/"+file+".json",source),"utf8"));
+  const photos=read("travel/place-photos"),intros=read("travel/map-intros");
+  const points=read("trip-pdf/catalog").points;
+  const {guestOverview}=await import("../lib/travel/place-categories.mjs");
+  const guestPoints=Object.fromEntries(guestOverview.map(([id])=>[id,points[id]]));
+  Object.assign(f.dependencies,{
+    "@/lib/travel/session":{travelSession:async()=>({enabled:true,active:false,account:null})},
+    "@/lib/travel/map-intent":{guestPoints,selection:()=>"",selectionTitle:()=>""},
+    "@/lib/trip-pdf/tour-routes":{tourPoints:points},
+    "@/lib/travel/place-photos.json":photos,
+    "@/lib/travel/map-intros.json":intros,
+    "../guide-book/product":{guideBookProduct:{}}
+  });
+  const page=f.load("map/page.tsx").default;
+  for(const lang of ["ru","en"]){
+    const tree=await page({params:Promise.resolve({lang}),searchParams:Promise.resolve({})});
+    const previews=tree.props.children.find(child=>child?.props?.previews).props.previews;
+    assert.deepEqual(Object.keys(previews),Object.keys(guestPoints));
+    for(const [id,entry] of Object.entries(previews)){
+      assert.equal(entry.intro,intros[id][lang]);
+      assert.deepEqual(new Set(Object.keys(entry.files).map(Number)),new Set(photos.places[id].ids));
+    }
+  }
+});
+
 test("Existing sessions and demo accounts mount no purchase or guest-view listener on the map",async()=>{
   const f=fixture();
   let account=null;

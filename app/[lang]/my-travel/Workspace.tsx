@@ -8,6 +8,7 @@ import catalog from "@/lib/trip-pdf/catalog.json";
 import {useTravelRoads} from "./TravelMap";
 import Guidebook from "../map/Guidebook";
 import PlaceCard,{Thumbnail} from "../map/PlaceCard";
+import type {PreviewData} from "../map/PlaceGallery";
 import ReadyTours from "../map/ReadyTours";
 import BishkekList,{collectionOf,collectionTitle,type Collection} from "../map/BishkekList";
 import MapCanvas from "../map/MapCanvas";
@@ -21,13 +22,14 @@ type AuthorGuide=(typeof catalog.guides)[number]&{season:{ru:string;en:string}};
 type MapRoute=Route & {preset?:string};
 type Panel=Collection|"menu"|"trip"|"places"|"place"|"tours"|"contacts"|null;
 type Props={lang:"ru"|"en";initialTour:string;emil:AuthorGuide[];directory:ReactNode;descriptions:Record<string,string>;
+ previews:Record<string,PreviewData>;
  initialView:"trip"|"places"|Collection|null;initialPlace:string;initialData:Snapshot & {route:MapRoute}};
 const empty:string[]=[];
 const searchPlaces=createPlaceSearch(tourPoints);
 function Favourite({active,label,toggle}:{active:boolean;label:string;toggle:()=>void}){
   return <button className="km-star" aria-label={label} aria-pressed={active} onClick={toggle}>{active?"★":"☆"}</button>;
 }
-export default function Workspace({lang,initialData,emil,directory,initialView,initialPlace,initialTour,descriptions}:Props){
+export default function Workspace({lang,initialData,emil,directory,initialView,initialPlace,initialTour,descriptions,previews}:Props){
   const guides=[...emil,...catalog.guides];
   const [panel,show]=useState<Panel>(initialPlace?"place":initialTour?"tours":initialView);
   const [book,readBook]=useState(false);
@@ -240,7 +242,7 @@ export default function Workspace({lang,initialData,emil,directory,initialView,i
             <button className="km-soft" onClick={()=>open("places")}>{labels.places}</button>
             <button className="km-soft" onClick={()=>open("contacts")}>{labels.contacts}</button>
           </nav>}
-          <PlaceCard browse={open} key={current} id={current} lang={lang} description={descriptions[current]}
+          <PlaceCard browse={open} key={current} id={current} lang={lang} description={descriptions[current]} preview={previews[current]}
             favourite={<Favourite active={stars.includes(current)} label={starLabel(current)} toggle={()=>toggleFavourite(current)}/>}
             last={route.ids.at(-1)} count={route.ids.length} add={()=>edit([...route.ids,current])} openPlaces={()=>open("places")}/>
         </>}

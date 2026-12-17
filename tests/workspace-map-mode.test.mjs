@@ -45,7 +45,7 @@ function workspace(route,initialTour="",stars=[]){
   new Function("exports","require","window",code)(out,key=>modules[key]??key,{history:{replaceState(){}}});
   return ()=>{
     index=0;controls={rowCount:0};
-    out.default({lang:"ru",initialView:"trip",initialTour,initialPlace:"",initialData:{route},emil:[],descriptions:{}});
+    out.default({lang:"ru",initialView:"trip",initialTour,initialPlace:"",initialData:{route},emil:[],descriptions:{},previews:{}});
     return {map:controls["../map/MapCanvas"],tour:controls["../map/ReadyTours"],controls,
       dock:controls["../map/MapDock"],place:controls["../map/PlaceCard"]};
   };

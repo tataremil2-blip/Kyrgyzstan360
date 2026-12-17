@@ -290,13 +290,17 @@ test("Map remounts the workspace when ownership changes and uses the earlier of 
     "@/lib/travel/session":{travelSession:async()=>({enabled:true,active:true,account})},
     "@/lib/travel/access.mjs":{accessUntil:sale=>sale.until},
     "@/lib/travel/map-intent":{selection:()=>"",guides:[]},
-    "@/lib/trip-pdf/tour-routes":{getTourRoute:()=>null},
+    "@/lib/trip-pdf/tour-routes":{getTourRoute:()=>null,tourPoints:require("../lib/trip-pdf/catalog.json").points},
+    "@/lib/travel/map-intros.json":require("../lib/travel/map-intros.json"),
+    "@/lib/travel/place-photos.json":require("../lib/travel/place-photos.json"),
     "../my-travel/Workspace":()=>null,"../my-travel/Directory":()=>null
   };
   const out={};
   new Function("exports","require",code)(out,key=>modules[key]??{});
   const open=(query={})=>out.default({params:Promise.resolve({lang:"en"}),searchParams:Promise.resolve(query)});
   const first=await open();
+  assert.equal(Object.keys(first.props.previews).length,Object.keys(modules["@/lib/trip-pdf/tour-routes"].tourPoints).length);
+  assert.match(first.props.previews["charyn-canyon"].intro,/Valley of Castles/);
   // Returning from sign-in on the public map must not open the search panel.
   assert.equal((await open({view:"places"})).props.initialView,null);
   assert.equal((await open({view:"trip"})).props.initialView,"trip");

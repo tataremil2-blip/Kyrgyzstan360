@@ -85,6 +85,8 @@ async function check(lang,width,height){
     await buyButton.click();
     await item(".km-access .guest-heading button").click();
     assert.equal(await item(".guest-heading h1").innerText(),name);
+    assert.ok((await item(".km-preview p").innerText()).length>90);
+    assert.ok(await item(".km-preview").evaluate(preview=>preview.nextElementSibling.matches(".guest-actions")));
     await item(".guest-actions .km-primary").click();
     await options.first().waitFor();
     assert.ok((await item(".guest-stops li").last().locator("button").first().innerText()).endsWith(name));
@@ -159,6 +161,26 @@ async function check(lang,width,height){
     return item(".km-road-summary").innerText();
   }
   try{
+    await open("?place=charyn-canyon");
+    assert.match(await item(".km-preview p").innerText(),lang==="ru"?/Долиной замков/:/Valley of Castles/);
+    await page.waitForFunction(()=>document.querySelector(".kg-open img")?.naturalWidth>0);
+    await shot("charyn");
+    await item(".kg-open").click();
+    await page.waitForFunction(()=>document.querySelector(".kg-light[open] .kg-view img")?.naturalWidth>0);
+    const photos=item(".kg-strip button"),count=await photos.count();
+    assert.ok(count>=10);
+    await photos.last().click();
+    assert.equal(await item(".kg-top span").innerText(),count+" / "+count);
+    await page.keyboard.press("ArrowRight");
+    assert.equal(await item(".kg-top span").innerText(),"1 / "+count);
+    await item(".kg-view .kg-next").click();
+    await page.waitForFunction(()=>document.querySelector(".kg-view img")?.naturalWidth>0);
+    await shot("gallery");
+    await item(".kg-top button").click();
+    assert.equal(await item(".kg-count").innerText(),"2 / "+count);
+    await item(".guest-actions .km-primary").click();
+    await item(".guest-stops li").waitFor();
+    assert.equal(new URL(page.url()).searchParams.get("stops"),"charyn-canyon");
     await open();
     await waitForOverview();
     await checkRoutesEntry();
@@ -174,7 +196,18 @@ async function check(lang,width,height){
     await pickPin();
     assert.ok(!(await panelText()).includes(offer),"Hide the offer once the route has a starting point");
     assert.equal(await options.count(),3);
+    const before=page.url(),suggestion=await options.first().innerText();
     await options.first().click();
+    assert.equal(await item(".guest-heading h1").innerText(),suggestion);
+    assert.equal(page.url(),before,"Opening a recommendation must not add the stop");
+    await item(".kg-open").click();
+    await item(".kg-light[open]").waitFor();
+    // The remote full-size image is blocked in this test. Local JPEGs must
+    // still load, and browsing must not silently discard a stop or a slide.
+    await page.waitForFunction(()=>document.querySelector(".kg-view img:not(.kg-placeholder)")?.naturalWidth>0);
+    assert.ok(await item(".kg-strip button").count()>=10);
+    await page.keyboard.press("Escape");
+    await item(".guest-actions .km-primary").click();
     const firstStops=new URL(page.url()).searchParams.get("stops").split(",");
     assert.equal(firstStops.length,2);
     assert.ok(firstStops.every(id=>allowed.has(id)));
@@ -244,7 +277,7 @@ async function check(lang,width,height){
         await open("?preset="+preset.id);
         await verify(preset.ids,preset);
         await item(".km-next").click();
-        await options.first().click();
+        await item(".guest-suggestion .guest-add").first().click();
         const custom=new URL(page.url()).searchParams.get("stops").split(",");
         assert.deepEqual(custom.slice(0,-1),preset.ids);
         await verify(custom);
