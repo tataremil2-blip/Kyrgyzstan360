@@ -1,5 +1,5 @@
 type Tab = "places"|"tours"|"trip";
-export const routesTitle = {ru:"Продуманные маршруты",en:"Curated routes"};
+export const routesTitle = {ru:"Готовые маршруты",en:"Curated routes"};
 
 export default function MapDock({lang,active,open,count}:{
   lang:"ru"|"en";active:string|null;open:(tab:Tab)=>void;count:number;

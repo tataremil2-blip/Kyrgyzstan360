@@ -39,7 +39,7 @@ async function check(lang,width,height){
   });
   const item=s=>page.locator(s);
   const dock=item(".route-dock button");
-  const routesButton=page.getByRole("button",{name:lang==="ru"?"Продуманные маршруты":"Curated routes",exact:true});
+  const routesButton=page.getByRole("button",{name:lang==="ru"?"Готовые маршруты":"Curated routes",exact:true});
   const checkRoutesEntry=async()=>{
     assert.equal(await routesButton.count(),1);
     assert.equal(await item('.guest-tours,.guest-offers,a[href$="/tours/group"],a[href$="/winter-freeride"]').count(),0);
