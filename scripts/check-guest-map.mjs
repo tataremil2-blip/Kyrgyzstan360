@@ -89,6 +89,21 @@ async function check(lang,width,height){
     await page.waitForFunction(n=>document.querySelectorAll(".km-pin").length+
       [...document.querySelectorAll(".km-pin-group span")].reduce((sum,p)=>sum+Number(p.textContent),0)===n,allowed.size);
     assert.equal(await item(".km-categories,.guest-results button").count(),0);
+    assert.equal(await item(".km-guest .km-sheet").count(),0);
+    assert.ok(await item(".km-stage").evaluate(stage=>{
+      const map=stage.closest(".km").getBoundingClientRect(),box=stage.getBoundingClientRect();
+      return ["top","left","right"].every(edge=>Math.abs(box[edge]-map[edge])<=1);
+    }),"The map overview must fill the width and start at the top edge");
+    const account=item(".km-brand a.guest-account");
+    assert.equal(new URL(await account.getAttribute("href"),origin).pathname,"/"+lang+"/my-travel");
+    assert.ok(await account.evaluate(link=>{
+      const box=link.getBoundingClientRect();
+      return link.contains(document.elementFromPoint(box.left+box.width/2,box.top+box.height/2)) &&
+        [".km-lang",".leaflet-control-zoom"].every(selector=>{
+          const other=document.querySelector(selector).getBoundingClientRect();
+          return box.right<=other.left||box.left>=other.right||box.top>=other.bottom||box.bottom<=other.top;
+        });
+    }),"Sign-in must be tappable without overlapping the language or zoom controls");
   };
   const open=async(q="")=>{
     await page.goto(origin+"/"+lang+"/map"+q,{waitUntil:"domcontentloaded",timeout:60000});

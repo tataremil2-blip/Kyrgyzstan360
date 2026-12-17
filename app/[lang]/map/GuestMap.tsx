@@ -116,7 +116,7 @@ export default function GuestMap({lang, price, destination, title, total, points
   }
 
   const terms = price + t(" for one year, no auto-renewal", " на год без автопродления");
-  return <main className={"km km-guest"+(isOverview?" km-overview":"")}>
+  return <main className={"km km-guest"+(isOverview?" km-overview":"")} aria-label={labels.places}>
     <div className="km-stage">
       <MapCanvas guest routeOnly={!!preset && panel!=="places"} lang={lang} points={points} selected={selected} overview={overview} approach={approach}
         ids={stops} suggestions={suggestions} segments={segments} choosing={browsing} collection={null}
@@ -125,6 +125,9 @@ export default function GuestMap({lang, price, destination, title, total, points
         <a href={"/" + lang}>Kyrgyzstan<span>360</span></a><span>KyrgyzMap</span>
         <a className="km-lang" href={"/" + other + "/map" + (next ? "?" + next : "")}
           hrefLang={other} aria-label={t("Switch to Russian", "Переключить на английский")}>{other.toUpperCase()}</a>
+        {isOverview && <a className="guest-account" href={accountUrl}>
+          {signedIn ? t("Account","Кабинет") : t("Sign in","Войти")}
+        </a>}
       </div>
       <button className="km-locate" onClick={() => openPanel("places",true)}>{t("Map overview", "Вся карта")}</button>
     </div>
@@ -142,14 +145,13 @@ export default function GuestMap({lang, price, destination, title, total, points
           <a href={accountUrl}>{signedIn ? t("Continue to checkout","Перейти к оформлению") : t("Sign in to continue","Войти для покупки")} →</a>
         </div>
       </div>
-    </MapSheet> : <MapSheet className={"km-sheet"+(browsing?" km-overview-sheet":"")+(reviewing&&!stops.length?" km-empty-trip":"")} lang={lang} label={heading} key={selected || panel+overview}>
+    </MapSheet> : !isOverview && <MapSheet className={"km-sheet"+(browsing?" km-overview-sheet":"")+(reviewing&&!stops.length?" km-empty-trip":"")} lang={lang} label={heading} key={selected || panel+overview}>
       <div className="km-body guest-body">
         <div className="guest-heading">
           <h1>{heading}</h1>
           {selected && <button className="km-soft" onClick={()=>select("")}>{t("Back","Назад")}</button>}
           {browsing && <a className="km-soft" href={accountUrl}>{signedIn ? t("My account","Личный кабинет") : t("Sign in","Войти")}</a>}
         </div>
-        {isOverview && <div className="guest-terms">{t("Full access","Полная версия")} · {terms}</div>}
         {selected ? <>
           <div className="guest-actions">
             {stops.at(-1) !== selected && !full && <button className="km-primary"

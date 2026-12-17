@@ -295,8 +295,11 @@ test("Map remounts the workspace when ownership changes and uses the earlier of 
   };
   const out={};
   new Function("exports","require",code)(out,key=>modules[key]??{});
-  const open=()=>out.default({params:Promise.resolve({lang:"en"}),searchParams:Promise.resolve({})});
+  const open=(query={})=>out.default({params:Promise.resolve({lang:"en"}),searchParams:Promise.resolve(query)});
   const first=await open();
+  // Returning from sign-in on the public map must not open the search panel.
+  assert.equal((await open({view:"places"})).props.initialView,null);
+  assert.equal((await open({view:"trip"})).props.initialView,"trip");
   account.id="B";
   account.expires=4000;
   const second=await open();

@@ -2,6 +2,12 @@
 .km-guest .km-stage button.km-locate { min-height: 44px; padding-inline: 16px; font-size: 14px; }
 .km-guest .km-brand .km-lang { border-left: 1px solid var(--line); border-radius: 0; }
 .km.km-guest { --sidebar: min(408px, 46vw); }
+.km.km-guest.km-overview { --sidebar: 0px; }
+.km-guest .km-brand .guest-account {
+  min-height: 44px; padding: 0 10px; border-left: 1px solid var(--line);
+  font-size: 13px; font-weight: 650; letter-spacing: 0; color: var(--pine);
+}
+.km-guest .km-brand .guest-account:hover { background: var(--mist); }
 .km-guest .km-sheet { width: var(--sidebar); }
 .km-guest .guest-body { padding: 24px; }
 .km-guest .guest-heading,
@@ -24,7 +30,6 @@
   font-size: clamp(22px, 2.3vw, 29px); font-weight: 730; letter-spacing: -.042em;
   line-height: 1.12; color: var(--text); margin: 0; overflow-wrap: anywhere;
 }
-.km-guest .guest-terms { color: var(--secondary); font-size: 14px; }
 .km-guest .guest-access {
   display: grid; gap: 4px; color: var(--text); font-size: 14px; line-height: 1.4;
   padding-top: 16px; margin-top: 18px; border-top: 1px solid var(--line);
@@ -40,20 +45,11 @@
 .km-guest .km-option span { color: var(--pine); font-size: 20px; margin-left: auto; line-height: 1; }
 .km-guest .guest-body .km-choice small { margin: 5px 0 0; font-size: 13px; }
 .km-guest .km-option { overflow-wrap: anywhere; }
-@media (min-width:761px) and (min-height:501px) {
-  .km-overview .guest-body {
-    display: flex; align-items: center; gap: 20px; padding: 10px 24px;
-  }
-  .km-overview .guest-heading { display: contents; }
-  .km-overview .guest-heading h1 { font-size: 20px; margin-right: auto; }
-  .km-overview .guest-heading a { order: 1; }
-}
 @media (max-width: 760px), (max-height: 500px) and (orientation: landscape) {
   .km.km-guest .guest-body { padding: 0 16px 16px; }
   .km-guest .guest-body h1 { font-size: 20px; }
   .km-guest .guest-heading { margin: 0 0 8px; }
   .km-guest .guest-heading :is(button,a.km-soft) { font-size: 13px; padding: 4px 10px; }
-  .km-guest .guest-terms { font-size: 13px; }
   .km-guest .guest-access { font-size: 13px; gap: 2px; margin-top: 10px; padding-top: 10px; }
   .km-guest .km-access p { margin: 8px 0; font-size: 14px; line-height: 1.4; }
   .km.km-guest .km-continue .km-option { padding: 8px 12px; font-size: 14px; }

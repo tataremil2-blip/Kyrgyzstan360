@@ -84,13 +84,15 @@
   .km:is(.km-open,.km-guest) .km-canvas .leaflet-top.leaflet-right { top: 0; right: 0; }
   .km:is(.km-open,.km-guest) .km-brand { top: max(6px, env(safe-area-inset-top)); left: 8px; }
   .km:is(.km-open,.km-guest) .km-brand:has(+ .km-locate) { padding: 0; width: 50px; justify-content: center; }
-  .km:is(.km-open,.km-guest) .km-brand:has(+ .km-locate) > :not(.km-lang),
+  .km:is(.km-open,.km-guest) .km-brand:has(+ .km-locate) > :not(.km-lang,.guest-account),
   .km:is(.km-open,.km-guest) .km-locate > span { display: none; }
   .km:is(.km-open,.km-guest) .km-locate {
     left: 64px; top: max(6px, env(safe-area-inset-top)); min-height: 46px;
     max-width: calc(100% - 125px); max-height: 46px; overflow: hidden;
     line-height: 1.15; padding: 4px 8px;
   }
+  .km.km-overview .km-brand:has(+ .km-locate) { width: 134px; gap: 0; }
+  .km.km-overview .km-locate { left: 148px; max-width: calc(100% - 209px); }
 }
 body[data-km-keyboard]:has(.km) {
   position: fixed; inset: var(--km-visible-top) 0 auto; height: var(--km-visible-height); min-height: 0;
