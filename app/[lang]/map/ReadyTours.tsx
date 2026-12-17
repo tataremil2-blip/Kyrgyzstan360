@@ -5,8 +5,8 @@ import "./tours.css";
 import MapSheet from "./MapSheet";
 
 type Props={lang:"ru"|"en";tour?:TourRoute;day:number;selectDay:(n:number)=>void;
-  choose:(id:string)=>void;close:()=>void;custom:()=>void;pdf:ReactNode;status:ReactNode};
-export default function ReadyTours({lang,tour,day,selectDay,choose,close,custom,pdf,status}:Props){
+  choose:(id:string)=>void;close:()=>void;custom:()=>void;guidebook:()=>void;pdf:ReactNode;status:ReactNode};
+export default function ReadyTours({lang,tour,day,selectDay,choose,close,custom,guidebook,pdf,status}:Props){
   const t=(en:string,ru:string)=>lang==="ru"?ru:en;
   const season=(summer:boolean)=>summer?t("Summer tours","Летние туры"):t("Winter tours","Зимние туры");
   const summer=(r:TourRoute)=>["individual","group"].includes(r.id);
@@ -14,13 +14,14 @@ export default function ReadyTours({lang,tour,day,selectDay,choose,close,custom,
   const offer=tour?pricing[tour.id as keyof typeof pricing]?.[lang]:null;
   const book=new URLSearchParams({trip:tour?.title[lang]||"",duration:String(tour?.days.length||0)});
   if(offer&&"source" in offer&&typeof offer.source==="string")book.set("source",offer.source);
-  return <MapSheet className="ready-tours" lang={lang} label={tour?.title[lang]||t("Ready tours","Готовые туры")}>
+  const title=t("Ready-made routes","Готовые маршруты");
+  return <MapSheet className="ready-tours" lang={lang} label={tour?.title[lang]||title}>
     <div className="ready-tours-header">
-      <h2 id="km-tour-title">{t("Ready tours","Готовые туры")}</h2>
+      <h2 id="km-tour-title">{title}</h2>
       <button className="ready-tours-close" onClick={close} aria-label={t("Close tours","Закрыть туры")}>×</button>
     </div>
     <div className="ready-tours-body" key={tour?.id||"all"}>
-      {!tour?<><p className="ready-tours-intro">{t("Choose a trip to see its entire route on the map.","Выберите тур, чтобы увидеть весь маршрут на карте.")}</p>
+      {!tour?<><button className="ready-tours-own" aria-haspopup="dialog" onClick={guidebook}>{t("Guidebook routes","Маршруты из гайдбука")} →</button>
         {[false,true].map(s=><section className="ready-tours-group" key={String(s)}>
           <h3>{season(s)}</h3>
           {tourRoutes.filter(r=>summer(r)===s).map(r=><button className="ready-tour-row" key={r.id} onClick={()=>choose(r.id)}>

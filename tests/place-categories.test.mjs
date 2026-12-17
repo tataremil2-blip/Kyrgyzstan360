@@ -38,6 +38,15 @@ test("every catalogue point belongs to one bilingual group, including cards with
 });
 
 test("guest counts and membership use only the open locations and agree with the full catalogue", () => {
+  const summaries = require("../lib/travel/place-summaries.json");
+  for (const id of guest) {
+    assert.deepEqual(guestPoints[id], points[id]);
+    assert.ok(Number.isFinite(points[id].lat) && Number.isFinite(points[id].lng), id);
+    for (const lang of ["en", "ru"]) {
+      assert.ok(points[id][lang] && summaries[id][lang], id);
+    }
+  }
+  assert.deepEqual(filterPlaces(guest, "ski").sort(), ["ala-too-resort", "chunkurchak-ski-base", "kashka-suu-ski-base"]);
   const options = categoryOptions(guest, "all");
   assert.deepEqual(options, categoryOptions(guest, "all", details));
   assert.equal(options.reduce((n, option) => n + option.count, 0), guest.length);

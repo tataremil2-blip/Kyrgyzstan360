@@ -1,10 +1,20 @@
 import catalog from "../trip-pdf/catalog.json";
 import tours from "../trip-pdf/tour-routes.json";
 import emil from "./emil.json";
+import {guestOverview} from "./place-categories.mjs";
 
-const popular = ["bishkek","issyk","alaarcha","sonkol","karakol","kel-suu","osh","sarychelek","burana","sary-mogol"] as const;
-export const guestPoints = Object.fromEntries(popular.map(id => [id,catalog.points[id]]));
+export const guestPoints = Object.fromEntries(guestOverview.map(([id]) => [id,catalog.points[id]]));
 export const guides = [...emil,...catalog.guides];
+
+function validStops(stops: unknown, points: object, minimum: number): stops is string[] {
+  return Array.isArray(stops) && stops.length >= minimum && stops.length <= 24 &&
+    Array.from(stops).every((id,i) => typeof id === "string" && Object.hasOwn(points,id) && id !== stops[i-1]);
+}
+
+// A route request requires a leg. A URL may also represent just its starting pin.
+export function guestStops(stops: unknown): stops is string[] {
+  return validStops(stops, guestPoints, 2);
+}
 
 // Keep a single validated map selection. Never carry a URL, login token, or
 // arbitrary query parameters into a sign-in email or a redirect.
@@ -19,14 +29,8 @@ export function mapIntent(input: unknown): string {
     case "place": return Object.hasOwn(catalog.points,value) ? input : "";
     case "view": return ["trip","places","sights","bars"].includes(value) ? input : "";
     case "saved": return /^(?:\d{1,6}|[a-f0-9]{32})$/.test(value) ? input : "";
-    case "itinerary": {
-      const ids=value.split(",");
-      return ids.length<=24&&ids.every((id,i)=>Object.hasOwn(catalog.points,id)&&id!==ids[i-1])?input:"";
-    }
-    case "stops": {
-      const ids = value.split(",");
-      return ids.length <= 12 && ids.every((id,i) => Object.hasOwn(guestPoints,id) && id !== ids[i-1]) ? input : "";
-    }
+    case "itinerary": return validStops(value.split(","), catalog.points, 1) ? input : "";
+    case "stops": return validStops(value.split(","), guestPoints, 1) ? input : "";
     default: return "";
   }
 }

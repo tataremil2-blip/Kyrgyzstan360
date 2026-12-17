@@ -17,7 +17,14 @@ function load(file, fetch, stubs = {}) {
   return output;
 }
 const tours = load("lib/trip-pdf/tour-routes.ts");
-const router = fetch => load("lib/travel/roads.ts",fetch,{"../trip-pdf/tour-routes":tours}).travelRoads;
+const router = (fetch,uncached=[]) => {
+  // Simulate new catalogue points before their local access roads are published.
+  const metrics=Object.entries(require("../lib/travel/road-metrics.json"))
+    .filter(([key])=>!key.split("/").some(id=>uncached.includes(id)));
+  return load("lib/travel/roads.ts",fetch,{
+    "../trip-pdf/tour-routes":tours,"./road-metrics.json":Object.fromEntries(metrics),
+  }).travelRoads;
+};
 
 test("All guide itineraries and saved reverse legs use local roads",async()=>{
   let requests=0;
@@ -26,10 +33,15 @@ test("All guide itineraries and saved reverse legs use local roads",async()=>{
     const ids=guide.days.flatMap(d=>d.ids).filter((s,i,a)=>a[i-1]!==s);
     const result=await roads(ids);
     assert.equal(result.length,ids.length-1);
-    result.forEach(({from,to,road,gaps},i)=>{
+    result.forEach(({from,to,road,gaps,meters,seconds},i)=>{
       assert.deepEqual([from,to],[ids[i],ids[i+1]]);
       assert.ok(road.length>=2);
-      assert.deepEqual(gaps,[]);
+      assert.ok(meters>0 && seconds>0);
+      const a=tours.pointCoordinates(from), b=tours.pointCoordinates(to);
+      for(const gap of gaps){
+        if(gap[0][0]===a[0])assert.deepEqual(gap,[a,road[0]]);
+        else assert.deepEqual(gap,[road.at(-1),b]);
+      }
       if(i)assert.ok(Math.hypot(...road[0].map((x,j)=>x-result[i-1].road.at(-1)[j]))<0.00002);
     });
   }
@@ -37,26 +49,103 @@ test("All guide itineraries and saved reverse legs use local roads",async()=>{
   assert.equal(requests,0);
 });
 
-test("Lake parking is routed in order, reuses results and preserves return visits",async()=>{
+test("Bishkek to Issyk-Kul reaches the actual beach parking with matching road metrics offline",async()=>{
+  let requests=0;
+  const roads=router(async()=>{requests++;throw Error("Offline")});
+  const [lake]=await roads(["bishkek","issyk"]);
+  const metrics=require("../lib/travel/road-metrics.json");
+  assert.deepEqual(lake.road,[...stored["bishkek/cholpon-ata"],...stored["cholpon-ata/issyk"]]);
+  assert.equal(lake.meters,metrics["bishkek/cholpon-ata"][0]+metrics["cholpon-ata/issyk"][0]);
+  assert.equal(lake.seconds,metrics["bishkek/cholpon-ata"][1]+metrics["cholpon-ata/issyk"][1]);
+  assert.deepEqual(lake.gaps,[]);
+  const trip=await roads(["bishkek","burana","issyk","karakol","issyk"]);
+  assert.deepEqual(trip[1].road.at(-1),lake.road.at(-1));
+  assert.deepEqual(trip[2].road[0],lake.road.at(-1));
+  assert.deepEqual(trip[3].road.at(-1),lake.road.at(-1));
+  assert.equal(requests,0);
+});
+
+test("Only the approach to a remote pin is dashed, in both directions and outside driving totals",async()=>{
+  const roads=router(async()=>{throw Error("Offline")});
+  const [out,back]=await roads(["naryn","kel-suu","naryn"]);
+  const at=tours.pointCoordinates("kel-suu");
+  assert.deepEqual(out.gaps,[[out.road.at(-1),at]]);
+  assert.deepEqual(back.gaps,[[at,back.road[0]]]);
+  assert.deepEqual([out.meters,out.seconds],require("../lib/travel/road-metrics.json")["naryn/kel-suu"]);
+});
+
+test("All ordered guest pairs have local roads and matching driving measurements",async()=>{
+  const {guestOverview}=await import("../lib/travel/place-categories.mjs");
+  let requests=0;
+  const roads=router(async()=>{requests++;throw Error("Offline")});
+  for(const [a] of guestOverview)for(const [b] of guestOverview){
+    if(a===b)continue;
+    const [leg]=await roads([a,b]);
+    assert.ok(leg.road?.length>2 && leg.meters>0 && leg.seconds>0,a+" → "+b);
+    const first=leg.road[0],last=leg.road.at(-1);
+    const near=(p,id)=>Math.hypot(...tours.pointCoordinates(id).map((x,i)=>x-p[i]))<0.001;
+    assert.ok(near(first,a)||leg.gaps[0]?.[1]===first,a);
+    assert.ok(near(last,b)||leg.gaps.at(-1)?.[0]===last,b);
+  }
+  assert.equal(requests,0);
+  // A shorter international route over two borders is unsuitable here.
+  const [south]=await roads(["tashrabat","sary-tash"]);
+  assert.ok(south.road.some(([lng,lat])=>Math.abs(lng-72.805)<0.01&&Math.abs(lat-40.517)<0.01));
+});
+
+test("Full catalogue suggestions follow measured roads, including shared parking and genuine crossings",async()=>{
+  let requests=0;
+  const roads=router(async()=>{requests++;throw Error("Offline")});
+  for(const from of Object.keys(catalog.points)){
+    for(const to of nextStops([from])){
+      const [leg]=await roads([from,to]);
+      assert.ok(leg.road?.length>=2 && leg.meters>=0 && leg.seconds>=0,from+" → "+to);
+    }
+  }
+  const [same]=await roads(["altyn-arashan","altyn-arashan-hot-springs"]);
+  assert.deepEqual(same.road[0],same.road.at(-1));
+  assert.deepEqual([same.meters,same.seconds,same.gaps.length],[0,0,2]);
+  const [glacier]=await roads(["suek-pass","kyzyl-asker-glacier"]);
+  assert.ok(glacier.road.some(([x,y])=>Math.abs(x-76.424)<0.01&&Math.abs(y-41.496)<0.01));
+  for(const to of ["lower-kolsai","kaindy"]){
+    const [road]=await roads(["karakol",to]);
+    assert.ok(road.road.some(([x,y])=>Math.abs(x-79.18176)<0.001&&Math.abs(y-42.80144)<0.001));
+  }
+  assert.equal(requests,0);
+});
+
+test("A long 24-stop itinerary stays below four megabytes",async()=>{
+  const roads=router(async()=>{throw Error("Offline")});
+  const ids=Array.from({length:24},(_,i)=>i%2?"lower-kolsai":"lenin-peak-panorama");
+  const segments=await roads(ids);
+  assert.ok(segments.every(leg=>leg.road?.length>100));
+  assert.ok(Buffer.byteLength(JSON.stringify({segments}))<4000000);
+});
+
+test("Live custom legs preserve order, cache results and do not absorb the offset to a distant pin",async()=>{
   let requests=0;
   const roads=router(async url=>{
     requests++;
     const stops=url.split("driving/")[1].split("?")[0].split(";").map(s=>s.split(",").map(Number));
-    const legs=stops.slice(1).map((p,i)=>({steps:[{geometry:{type:"LineString",coordinates:[stops[i],p]}}]}));
+    stops[1][1]+=0.002;
+    const legs=stops.slice(1).map((p,i)=>({distance:37000,duration:4500,steps:[{geometry:{type:"LineString",coordinates:[stops[i],p]}}]}));
     return Response.json({code:"Ok",routes:[{legs}]});
-  });
-  const ids=["bishkek","burana","issyk","karakol","issyk"];
+  },["kegeti-gorge"]);
+  const ids=["bishkek","burana","kegeti-gorge","burana"];
   const trip=await roads(ids);
   assert.deepEqual(trip.map(s=>s.to),ids.slice(1));
-  assert.deepEqual(trip[1].road.at(-1),tours.pointCoordinates("issyk"));
+  assert.deepEqual(trip[1].gaps.at(-1),[trip[1].road.at(-1),tours.pointCoordinates("kegeti-gorge")]);
+  assert.deepEqual(trip[2].gaps[0],trip[1].gaps.at(-1).slice().reverse());
+  assert.equal(trip[1].meters,37000);
+  assert.equal(trip[1].seconds,4500);
   assert.deepEqual(trip[1].road[0],trip[0].road.at(-1));
   assert.deepEqual(await roads(ids),trip);
   assert.equal(requests,1);
 });
 
 test("Offline initial route follows the north shore. Unknown legs never get a straight line",async()=>{
-  const roads=router(async()=>{throw Error("Offline")});
-  const trip=await roads(["bishkek","burana","issyk","karakol","osh"]);
+  const roads=router(async()=>{throw Error("Offline")},["daroot-korgon"]);
+  const trip=await roads(["bishkek","burana","issyk","karakol","daroot-korgon"]);
   assert.ok(trip.slice(0,3).every(s=>s.road.length>100));
   assert.deepEqual(trip[1].road.at(-1),trip[2].road[0]);
   assert.equal(trip[3].road,undefined);
@@ -66,21 +155,31 @@ test("Offline initial route follows the north shore. Unknown legs never get a st
 });
 
 test("Guest itinerary metrics accompany the same road geometry",async()=>{
-  const roads=router(async()=>{throw Error("Offline")});
-  const [first,missing]=await roads(["bishkek","burana","osh"]);
+  const roads=router(async()=>{throw Error("Offline")},["daroot-korgon"]);
+  const [first,missing]=await roads(["bishkek","burana","daroot-korgon"]);
   const [distance,time]=require("../lib/travel/road-metrics.json")["bishkek/burana"];
   assert.equal(first.meters,distance);
   assert.equal(first.seconds,time);
   assert.equal(missing.seconds,undefined);
 });
 
-const {nextStops}=load("lib/travel/next-stops.ts");
+test("A malformed routing response never turns into a straight line or travel time",async()=>{
+  const roads=router(async()=>Response.json({code:"Ok",routes:[{legs:[{
+    distance:1900,duration:120,steps:[{geometry:{type:"LineString",coordinates:[[0,0],[0,1]]}}],
+  }]}]}),["eki-naryn"]);
+  const [leg]=await roads(["naryn","eki-naryn"]);
+  assert.deepEqual(leg,{from:"naryn",to:"eki-naryn",gaps:[]});
+});
+
+const {nextStops:nearest}=load("lib/travel/next-stops.ts");
+const nextStops=ids=>nearest(ids,catalog.points);
 test("Start, continue from the latest stop and reset without suggesting repeats",()=>{
   assert.deepEqual(nextStops([]),[]);
-  assert.deepEqual(nextStops(["almaty"]),["korday-border","charyn-canyon","lower-kolsai"]);
-  assert.deepEqual(nextStops(["almaty","charyn-canyon"]),["lower-kolsai","kaindy","kegen-border"]);
-  assert.equal(nextStops(["almaty","korday-border"])[0],"bishkek");
-  assert.equal(nextStops(["almaty","charyn-canyon","lower-kolsai","kaindy","kegen-border"])[0],"karakol");
+  const places={a:{lat:42,lng:74},b:{lat:42.1,lng:74},c:{lat:42,lng:74.1},
+    d:{lat:42.3,lng:74},e:{lat:42,lng:74.2},f:{lat:42.4,lng:74}};
+  assert.deepEqual(nearest(["a"],places),["c","b","e"]);
+  assert.deepEqual(nearest(["a","d"],places),["f","b","c"]);
+  assert.deepEqual(nearest(["a","d","a"],places),["c","b","e"]);
   assert.deepEqual(nextStops(Array(24).fill("almaty")),[]);
   for(const last of Object.keys(catalog.points)){
     const trip=["bishkek","chong-kemin","burana","charyn-canyon",last];

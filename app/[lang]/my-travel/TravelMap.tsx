@@ -1,20 +1,18 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { pointCoordinates, tourPoints, type RoadPoint, type TourRoadSegment } from "@/lib/trip-pdf/tour-routes";
-import commercialRoads from "@/lib/trip-pdf/commercial-roads.json";
+import type { RoadPoint, TourRoadSegment, tourPoints } from "@/lib/trip-pdf/tour-routes";
 import { drivingPlan } from "@/lib/travel/directions.mjs";
 import "./directions.css";
 
 type Leg=TourRoadSegment & {meters?:number;seconds?:number};
 const empty: Leg[] = [];
-const corridors: Record<string,{via:string[]}> = commercialRoads.legs;
-function approaches(segments: TourRoadSegment[]) {
-  const gaps = new Map<string, number>();
+function approaches(segments: TourRoadSegment[], points:typeof tourPoints) {
+  const gaps = new Map<string, {metres:number;path:RoadPoint[]}>();
   function check(id: string, [x, y]: RoadPoint) {
-    const [lon, lat] = pointCoordinates(id);
-    const metres = Math.hypot((x - lon) * 111200 * Math.cos(lat * Math.PI / 180), (y - lat) * 111200);
-    if (metres >= 100) gaps.set(id, Math.max(gaps.get(id) ?? 0, metres));
+    const {lng:lon, lat} = points[id];
+    const metres = Math.hypot((x - lon) * Math.cos((lat+y) * Math.PI / 360), y - lat) * 111200;
+    if (metres >= 50 && metres > (gaps.get(id)?.metres??0)) gaps.set(id, {metres,path:[[x,y],[lon,lat]]});
   }
   for (const { road, from, to } of segments) {
     if (!road) continue;
@@ -25,9 +23,11 @@ function approaches(segments: TourRoadSegment[]) {
 }
 
 type Result = { ids: string[]; segments: Leg[]; error?: boolean };
-export function useTravelRoads(ids: string[], lang: "ru"|"en") {
+export function useTravelRoads(ids: string[], lang: "ru"|"en", points:typeof tourPoints,
+  mode:"guest"|"account", transit:string[]=ids) {
   const [result, setResult] = useState<Result>();
   const [attempt, retry] = useState(0);
+  const [focus, setFocus] = useState<{ids:string[];id:string}>();
   const ru = lang === "ru";
   const t = (en: string, russian: string) => ru ? russian : en;
   useEffect(() => {
@@ -37,7 +37,7 @@ export function useTravelRoads(ids: string[], lang: "ru"|"en") {
       try {
         const response = await fetch("/api/travel-preview", {
           method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action: "roads", lang, stops: ids }),
+          body: JSON.stringify({ action: mode==="guest" ? "guest-roads" : "roads", lang, stops: ids }),
           signal: controller.signal,
         });
         if (!response.ok) throw Error();
@@ -49,7 +49,7 @@ export function useTravelRoads(ids: string[], lang: "ru"|"en") {
       }
     }, 250);
     return () => { clearTimeout(timer); controller.abort(); };
-  }, [ids, lang, attempt]);
+  }, [ids, lang, attempt, mode]);
 
   const active = result?.ids === ids ? result : undefined;
   // Only draw and hand off legs belonging to this exact ordered selection.
@@ -58,17 +58,16 @@ export function useTravelRoads(ids: string[], lang: "ru"|"en") {
     const plan = drivingPlan(active.ids, active.segments);
     return {plan, segments:plan.legs.map(leg => active.segments[leg.start])};
   }, [active]);
-  const gaps = approaches(segments);
-  const name = (id: string) => tourPoints[id][lang];
-  const via = new Set(segments.flatMap(({from,to}) =>
-    (corridors[from+"/"+to] ?? corridors[to+"/"+from])?.via ?? []));
-  const crossings = ["kegen-border","korday-border","tosor-pass"].filter(id=>via.has(id)||ids.includes(id));
+  const gaps = useMemo(()=>approaches(segments,points),[segments,points]);
+  const activeGap=focus?.ids===ids?gaps.find(([id])=>id===focus.id):undefined;
+  const name = (id: string) => points[id][lang];
+  const crossings = ["kegen-border","korday-border","tosor-pass"].filter(id=>transit.includes(id)&&Object.hasOwn(points,id));
   const format = (m: number) => m < 1000
     ? Math.round(m / 10) * 10 + t(" m", " м")
     : (m / 1000).toLocaleString(ru ? "ru-RU" : "en-US", {maximumFractionDigits: 1}) + t(" km", " км");
+  const sharedParking=plan?.complete && !plan.meters && segments.every(s=>s.meters===0 && s.seconds===0);
   const status=<div role="status">
-      {ids.length > 1 && !active && <p>{t("Finding roads…", "Прокладываем маршрут по дорогам…")}</p>}
-      {segments.some(s => s.road) && <div className="tour-road-legend">
+      {!sharedParking && segments.some(s => s.road) && <div className="tour-road-legend">
         <span className="tour-road-key"><i />{t("Driving route", "Маршрут по дорогам")}</span>
         <small>OSRM · <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener noreferrer">{t("Fix the map", "Исправить карту")}</a></small>
       </div>}
@@ -93,8 +92,14 @@ export function useTravelRoads(ids: string[], lang: "ru"|"en") {
         {t("Retry routing", "Рассчитать заново")}
       </button>
     </div>}
-    {gaps.length > 0 && <p>{t("Straight-line distance from road to pin", "От дороги до метки по прямой")} — {gaps.map(([id, m]) => name(id) + " ≈ " + format(m)).join(", ")}.</p>}
-    {!!plan?.parts.length && <nav aria-label={t("Driving directions", "Навигация по маршруту")}>
+    {gaps.length > 0 && <div className="km-gap-list">
+      <p className="km-approach">{t("Dashes show the straight-line gap from the road to the pin. It is excluded from driving time and distance.", "Пунктир показывает расстояние по прямой от дороги до метки. Оно не входит в километраж и время в пути.")}</p>
+      {gaps.map(([id,{metres}])=><button className="km-soft" key={id} aria-pressed={activeGap?.[0]===id}
+        onClick={()=>setFocus(activeGap?.[0]===id?undefined:{ids,id})}>
+        {name(id)} ≈ {format(metres)} · {activeGap?.[0]===id?t("Full route","Весь маршрут"):t("Zoom in","Приблизить")}
+      </button>)}
+    </div>}
+    {!sharedParking && !!plan?.parts.length && <nav aria-label={t("Driving directions", "Навигация по маршруту")}>
       {plan.complete && plan.parts.length === 1 ?
         <a className="km-google" href={plan.parts[0].href} target="_blank" rel="noopener noreferrer">
           {t("Open in Google Maps", "Открыть в Google Maps")} <span aria-hidden="true">↗</span>
@@ -116,5 +121,22 @@ export function useTravelRoads(ids: string[], lang: "ru"|"en") {
       </details>}
     </nav>}
   </div> : null;
-  return {segments,status,directions,complete:plan?.complete ?? false,minutes:plan?.minutes ?? 0,distance:plan?.meters?format(plan.meters):""};
+  const minutes=plan?.minutes ?? 0;
+  const distance=plan?.meters?format(plan.meters):"";
+  const summary=ids.length>1&&<div className="km-road-summary" role="status">
+    {sharedParking ? t("Shared parking · no driving between stops","Общая парковка · переезд не нужен") : distance ? <>
+      {!plan?.complete && <span>{t("Calculated sections", "Рассчитанные участки")} · </span>}
+      <strong className="km-distance">{distance}</strong>
+      {minutes>0 ? <span className="km-time"> · ≈ {minutes>=60?Math.floor(minutes/60)+t(" hr "," ч "):""}{minutes%60?minutes%60+t(" min"," мин"):""} {t("without stops","без остановок")}</span>
+        : <span> · {t("Time unavailable","Время пока неизвестно")}</span>}
+    </> : active ? t("Route unavailable", "Путь не найден") : t("Finding roads…","Ищем дорогу…")}
+  </div>;
+  const last=activeGap??gaps.at(-1);
+  const approachButton=last&&<button className="km-gap-zoom" aria-pressed={!!activeGap}
+    onClick={()=>setFocus(activeGap?undefined:{ids,id:last[0]})}>
+    {activeGap?t("Show full route","Показать весь маршрут")
+      :t("From road to pin","От дороги до метки")+" ≈ "+format(last[1].metres)+" · "+t("Zoom in","Приблизить")}
+  </button>;
+  return {segments,status:active?status:null,directions,summary,complete:plan?.complete ?? false,minutes,distance,
+    approach:activeGap?.[1].path,approachButton,resetApproach:()=>setFocus(undefined)};
 }

@@ -66,6 +66,18 @@ test("Mobile links retain stop order and share an endpoint for lengths 2–24",(
   }
 });
 
+test("A shared car park adds no driving time and does not erase the rest of a trip",()=>{
+  const ids=["a","b","c"];
+  const trip=legs(ids,a=>a==="a"?[[74,42],[75,42]]:[[75,42],[75,42]]);
+  Object.assign(trip[1],{meters:0,seconds:0});
+  const plan=drivingPlan(ids,trip);
+  assert.equal(plan.complete,true);
+  assert.equal(plan.minutes,2);
+  assert.equal(plan.meters,1000);
+  trip[1].road[1]=[76,42];
+  assert.equal(drivingPlan(ids,trip).minutes,0);
+});
+
 test("Missing legs never receive links, join two parts, or contribute time and distance",()=>{
   const ids = ["a","b","c","d","e","f","g","h"];
   const coord = id => [74+ids.indexOf(id),42];
@@ -137,7 +149,7 @@ function render(ids,segments,lang) {
     "./directions.css":{}
   };
   new Function("exports","require",code)(out,k=>modules[k]??load(k));
-  const result=out.useTravelRoads(ids,lang);
+  const result=out.useTravelRoads(ids,lang,points,"account");
   return {...result,html:renderToStaticMarkup(result.directions)};
 }
 

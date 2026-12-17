@@ -7,10 +7,12 @@
  * @param {number} width
  * @param {number} zoom
  * @param {number} count
+ * @param {boolean} [guest]
  * @returns {string[][]}
  */
-export function groupPins(ids, project, width, zoom, count) {
-  if (count <= 10 || width > 760 || zoom >= 16) return ids.map(id => [id]);
+export function groupPins(ids, project, width, zoom, count, guest = false) {
+  // In Kyrgyzstan Leaflet's 100px metric scale reaches 50 km around zoom 7.
+  if (count <= 10 || width > 760 || zoom >= 16 || (guest && zoom >= 6.75)) return ids.map(id => [id]);
   const groups = ids.map(id => {
     const {x,y} = project(id);
     return {ids:[id], x, y, left:x, right:x, top:y, bottom:y};
@@ -40,4 +42,35 @@ export function groupPins(ids, project, width, zoom, count) {
     groups.splice(b, 1);
   }
   return groups.map(group => group.ids);
+}
+
+/**
+ * Some free pins (Osh and Sulaiman-Too, for example) nearly coincide.
+ * Separate their tap targets in world pixels, leaving anchor coordinates
+ * untouched for the marker leaders and driving route.
+ * @param {string[]} ids
+ * @param {(id:string)=>{x:number,y:number}} project
+ * @param {{x:number,y:number,width:number,height:number}[]} reserved
+ */
+export function separatePins(ids, project, reserved) {
+  const occupied = [...reserved];
+  return ids.map(id => {
+    const {x,y} = project(id);
+    const fits = (/** @type {number} */ dx, /** @type {number} */ dy) => occupied.every(p =>
+      Math.abs(x+dx-p.x) >= p.width/2+14 || Math.abs(y+dy-p.y) >= p.height/2+14);
+    let dx = 0, dy = 0;
+    if (!fits(0,0)) {
+      let best = Infinity;
+      for (const p of occupied) {
+        for (const sign of [-1,1]) {
+          const a = Math.round(p.x-x) + sign*Math.ceil(p.width/2+15);
+          const b = Math.round(p.y-y) + sign*Math.ceil(p.height/2+15);
+          if (Math.abs(a) < best && fits(a,0)) { dx=a; dy=0; best=Math.abs(a); }
+          if (Math.abs(b) < best && fits(0,b)) { dx=0; dy=b; best=Math.abs(b); }
+        }
+      }
+    }
+    occupied.push({x:x+dx,y:y+dy,width:26,height:26});
+    return {id,dx,dy};
+  });
 }

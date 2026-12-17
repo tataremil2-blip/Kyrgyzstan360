@@ -72,7 +72,12 @@ export function drivingSummary(lang:Lang,ids:string[],legs?:TravelLeg[]){
   let meters=0,seconds=0,hasDuration=true;
   for(const [i,leg] of legs.entries()){
     if(leg.from!==ids[i]||leg.to!==ids[i+1]||!leg.road||leg.road.length<2||
-      !leg.meters||!Number.isFinite(leg.meters)||leg.meters<0)return '';
+      leg.meters===undefined||!Number.isFinite(leg.meters)||leg.meters<0)return '';
+    if(leg.meters===0){
+      const [lng,lat]=leg.road[0];
+      if(leg.seconds!==0 || leg.road.some(p=>p[0]!==lng||p[1]!==lat))return '';
+      continue;
+    }
     meters+=leg.meters;
     if(leg.seconds && leg.seconds>0 && Number.isFinite(leg.seconds))seconds+=leg.seconds;
     else hasDuration=false;

@@ -1,0 +1,146 @@
+// Start a local Next preview with K360_LOCAL_DEMO=1. Uses an isolated Playwright
+// context, no credentials, no external services and no writes to an account.
+import {createRequire} from "node:module";
+import assert from "node:assert/strict";
+import {mkdirSync} from "node:fs";
+import {guestOverview} from "../lib/travel/place-categories.mjs";
+
+const {chromium}=createRequire(import.meta.url)("playwright");
+const port=Number(process.env.K360_QA_PORT??3176);
+assert.ok(Number.isInteger(port)&&port>=1024&&port<=65535);
+// Match the same-origin check after Next normalizes the loopback hostname.
+const origin="http://localhost:"+port;
+const browser=await chromium.launch({channel:process.env.K360_QA_BROWSER??"msedge"});
+mkdirSync("coverage/guest-map",{recursive:true});
+const allowed=new Set(guestOverview.map(([id])=>id));
+
+async function check(lang,width,height){
+  const label=lang+"-"+width;
+  const context=await browser.newContext({viewport:{width,height},isMobile:width<800,hasTouch:width<800,
+    serviceWorkers:"block",reducedMotion:"reduce",storageState:{cookies:[],origins:[
+      {origin,localStorage:[{name:"kyrgyzstan360-cookie-consent-v3",value:"rejected"}]}]}});
+  const page=await context.newPage();
+  page.on("response",r=>{if(r.url()===origin+"/api/travel-preview"&&!r.ok())errors.push("Roads "+r.status())});
+  page.setDefaultTimeout(15000);
+  const errors=[];
+  page.on("pageerror",e=>errors.push(e.message));
+  await context.route("**/*",async route=>{
+    const request=route.request(),url=new URL(request.url());
+    if(url.hostname==="tile.openstreetmap.org")return route.fulfill({contentType:"image/svg+xml",body:'<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"/>'});
+    if(url.origin!==origin||url.pathname.startsWith("/_vercel/"))return route.abort();
+    if(request.method()==="POST"&&url.pathname==="/api/travel-preview"){
+      const data=request.postDataJSON();
+      if(data.action==="guest-roads"&&data.stops.every(id=>allowed.has(id)))return route.continue();
+      errors.push("Unexpected preview action");
+    }
+    if(request.method()!=="GET"||url.pathname.startsWith("/api/"))return route.abort();
+    return route.continue();
+  });
+  const item=s=>page.locator(s);
+  const dock=item(".route-dock button");
+  const options=item(".km-options .km-option");
+  const open=async(q="")=>{
+    await page.goto(origin+"/"+lang+"/map"+q,{waitUntil:"domcontentloaded",timeout:60000});
+    await item(".km-canvas.leaflet-container").waitFor();
+    // Only the Next dev badge covers the bottom left button on small screens.
+    await page.addStyleTag({content:"nextjs-portal{display:none!important}"});
+  };
+  const shot=async name=>page.screenshot({path:"coverage/guest-map/"+label+"-"+name+".png"});
+  async function verify(stops){
+    await page.waitForFunction(n=>document.querySelectorAll(".tour-road-line").length===n-1
+      &&document.querySelector(".km-road-summary .km-time")?.textContent.includes("≈"),stops.length);
+    assert.equal(new URL(page.url()).searchParams.get("stops"),stops.join());
+    assert.equal(await options.count(),3);
+    assert.equal(await item(".km-suggested").count(),3);
+    assert.equal(await item(".guest-stops li").count(),stops.length);
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+    assert.ok(await item(".tour-road-line").first().getAttribute("d")!=="M0 0");
+    const box=await item(".route-dock").boundingBox();
+    assert.ok(box.y>height*.78&&box.y+box.height<=height+1);
+    return item(".km-road-summary").innerText();
+  }
+  try{
+    await open();
+    assert.equal(await item(".guest-results button").count(),allowed.size);
+    assert.equal(await dock.count(),3);
+    await shot("places");
+    await item(".guest-results button").first().click();
+    await item(".guest-actions .km-primary").click();
+    await options.first().waitFor();
+    assert.equal(await options.count(),3);
+    await options.first().click();
+    const firstStops=new URL(page.url()).searchParams.get("stops").split(",");
+    assert.equal(firstStops[0],"bishkek");
+    await verify(firstStops);
+    await open("?stops=bishkek,issyk");
+    const lake=await verify(["bishkek","issyk"]);
+    await shot("lake");
+    await dock.first().click();
+    await item("input[type=search]").fill("karakol");
+    await item(".km-pin").first().waitFor();
+    assert.equal(await item(".tour-road-line").count(),1);
+    await item(".km-pin").first().click();
+    await item(".guest-actions .km-primary").click();
+    const longer=await verify(["bishkek","issyk","karakol"]);
+    assert.notEqual(longer,lake);
+    await item(".km-guest-adjust").last().locator("button").first().click();
+    await verify(["bishkek","karakol","issyk"]);
+    await item(".km-guest-adjust").nth(1).locator(".km-clear").click();
+    assert.equal(await verify(["bishkek","issyk"]),lake);
+    await item(".km-lang").click();
+    await page.waitForURL("**/"+(lang==="ru"?"en":"ru")+"/map?stops=bishkek,issyk");
+    await verify(["bishkek","issyk"]);
+    await open("?stops=naryn,kel-suu");
+    await verify(["naryn","kel-suu"]);
+    await item(".tour-road-gap").first().waitFor({state:"attached"});
+    assert.ok(await item(".tour-road-gap").first().getAttribute("stroke-dasharray"));
+    assert.ok((await item(".km-gap-zoom").textContent()).includes("≈"));
+    await item(".km-gap-zoom").click();
+    await page.waitForFunction(()=>document.querySelector(".tour-road-gap")?.getTotalLength()>45);
+    await shot("gap");
+    await item(".km-gap-zoom").click();
+    await verify(["naryn","kel-suu"]);
+    await dock.nth(1).click();
+    await shot("routes");
+    assert.equal(await item(".km-choice").count(),4);
+    page.once("dialog",dialog=>dialog.dismiss());
+    await item(".km-choice").first().click();
+    assert.equal(new URL(page.url()).searchParams.get("stops"),"naryn,kel-suu");
+    for(let i=0;i<4;i++){
+      await dock.nth(1).click();
+      page.once("dialog",dialog=>dialog.accept());
+      await item(".km-choice").nth(i).click();
+      await verify(new URL(page.url()).searchParams.get("stops").split(","));
+    }
+    await item(".guest-body > button.km-clear").click();
+    await item(".guest-body [role=alert] .km-clear").click();
+    await item("input[type=search]").waitFor();
+    assert.equal(await item(".tour-road-line").count(),0);
+    assert.equal(await item(".km-road-summary").count(),0);
+    assert.deepEqual(errors,[]);
+    console.log(label,"OK",lake,longer);
+  }catch(e){
+    await shot("failed");
+    console.error(label,errors,e);
+    process.exitCode=1;
+  }finally{await context.close()}
+}
+
+try{
+  const request=(body,source=origin)=>fetch(origin+"/api/travel-preview",{method:"POST",redirect:"error",
+    headers:{"Content-Type":"application/json",Origin:source},body:JSON.stringify(body)});
+  const plan={action:"guest-roads",lang:"ru",stops:["bishkek","issyk"]};
+  for(const [body,status] of [
+    [plan,200],[{...plan,stops:["bishkek","manas"]},400],[{...plan,stops:["issyk","issyk"]},400],
+    [{...plan,stops:Array(13).fill(plan.stops).flat()},400],[{...plan,guide:"test"},400],
+    [{...plan,action:"roads"},401],[{...plan,action:"download"},401],
+  ]){
+    const response=await request(body);
+    assert.equal(response.status,status);
+    await response.body?.cancel();
+  }
+  assert.equal((await request(plan,"https://example.invalid")).status,403);
+  console.log("Local guest road access checks OK");
+  for(const [lang,w,h] of [["ru",390,844],["en",1360,860],["ru",1360,860],["en",320,640]])
+    await check(lang,w,h);
+}finally{await browser.close()}

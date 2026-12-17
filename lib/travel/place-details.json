@@ -424,6 +424,23 @@
   "scene": "",
   "transfer": false
  },
+ "ala-too-resort": {
+  "kind": {
+   "ru": "ГОРНОЛЫЖНЫЙ КУРОРТ",
+   "en": "Ski resort"
+  },
+  "high": {
+   "ru": "Жыргалан · Лыжи · Сноуборд",
+   "en": "Jyrgalan · Skiing · Snowboarding"
+  },
+  "pin": {
+   "ru": "Ала-Тоо Резорт",
+   "en": "Ala-Too Resort"
+  },
+  "image": false,
+  "scene": "",
+  "transfer": false
+ },
  "jyrgalan": {
   "kind": {
    "ru": "ГОРНОЕ СЕЛО",

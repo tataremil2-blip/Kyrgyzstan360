@@ -80,7 +80,7 @@ export default async function MyTravel({params,searchParams}:PageProps<"/[lang]/
         <div>
           <p className="mt-kicker">KyrgyzMap · Full Access</p>
           <h2>{t("Your travel map","Ваша карта путешествий")}</h2>
-          <p>{t("Explore "+placeCount+" places, plan a road trip or download an itinerary as a PDF.","На карте "+placeCount+" места. Соберите маршрут по дорогам и скачайте его в PDF.")}</p>
+          <p>{t("Explore "+placeCount+" places, plan a road trip or download an itinerary as a PDF.","Мест на карте — "+placeCount+". Соберите маршрут по дорогам и скачайте его в PDF.")}</p>
           <div className="mt-actions">
             {checkout==="confirmed"?<><PaidMapLink lang={lang} owner={account.id}/><PaymentReceipt lang={lang}/></>:
               <a className="mt-link" href={"/"+lang+"/map"}>{t("Open the map","Открыть карту")} →</a>}

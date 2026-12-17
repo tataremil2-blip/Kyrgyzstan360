@@ -11,6 +11,7 @@ import PlaceCard,{Thumbnail} from "../map/PlaceCard";
 import ReadyTours from "../map/ReadyTours";
 import BishkekList,{collectionOf,collectionTitle,type Collection} from "../map/BishkekList";
 import MapCanvas from "../map/MapCanvas";
+import MapDock from "../map/MapDock";
 import MapSheet from "../map/MapSheet";
 import PlaceFilters from "../map/PlaceFilters";
 import details from "@/lib/travel/place-details.json";
@@ -42,7 +43,7 @@ export default function Workspace({lang,initialData,emil,directory,initialView,i
   const ru=lang==="ru";
   const t=(en:string,russian:string)=>ru?russian:en;
   const [route,setRoute]=useState<Route>(initialData.route);
-  const [expanded,expand]=useState(initialData.route.ids.length===1);
+  const [expanded,expand]=useState(!initialData.route.guide);
   const [choosing,chooseOnMap]=useState(false);
   const [backStack,setBackStack]=useState<{panel:Panel;place:string;selected:string;scroll:number}[]>([]);
   const body=useRef<HTMLDivElement>(null);
@@ -63,9 +64,9 @@ export default function Workspace({lang,initialData,emil,directory,initialView,i
   const ids=useMemo(()=>tour?(tour.days[day]?.ids??tourStopIds(tour)):route.ids,[day,tour,route.ids]);
   const collection=panel==="sights"||panel==="bars"?panel:null;
   const visible=draw&&!collection?ids:empty;
-  const suggestions=useMemo(()=>panel==="trip"&&expanded?nextStops(route.ids):empty,[panel,expanded,route.ids]);
+  const suggestions=useMemo(()=>((panel==="trip"&&expanded)||choosing)&&!tour?nextStops(route.ids,tourPoints):empty,[panel,expanded,choosing,tour,route.ids]);
   const guide=!tour?guides.find(g=>g.id===route.guide):undefined;
-  const {segments,status:roads,directions,distance,complete,minutes}=useTravelRoads(visible,lang);
+  const {segments,status:roads,directions,summary,approach,approachButton,resetApproach}=useTravelRoads(visible,lang,tourPoints,"account",withTransit(visible));
   // A day with an unpinned overnight camp can still cross a pass.
   const adviceIds=[...withTransit(ids),...(tour?.days[day]?.guidanceVia??[])];
   const advice=<GuideAdvice ids={adviceIds} lang={lang}/>;
@@ -90,10 +91,11 @@ export default function Workspace({lang,initialData,emil,directory,initialView,i
     if(previous.scroll)requestAnimationFrame(()=>body.current?.scrollTo(0,previous.scroll));
   }
   function open(next:Panel){
+    resetApproach();
     setBackStack([]);chooseOnMap(false);
     pick("");show(next);notify("");confirmClear(false);setTour("");selectDay(-1);
     if(next==="sights"||next==="bars")setCurrent("bishkek");
-    if(next==="trip"){drawTrip(true);expand(route.ids.length===1);reset(n=>n+1)}
+    if(next==="trip"){drawTrip(true);expand(!route.guide);reset(n=>n+1)}
     else if(next==="tours"||tour)drawTrip(false);
   }
   function browseMap(){
@@ -111,13 +113,13 @@ export default function Workspace({lang,initialData,emil,directory,initialView,i
   },[book]);
   function edit(next:string[]){
     const added=next.length>route.ids.length;
-    set({ids:next});open("trip");expand(added||next.length===1);
+    set({ids:next});open("trip");expand(true);
     if(added)setCurrent(next[next.length-1]);
   }
   function selectRoute(next:Route){
     const index=saved.indexOf(next);
     if(index>=0)window.history.replaceState(null,"","/"+lang+"/map?saved="+(next.key??index));
-    setRoute(next);open("trip");expand(next.ids.length===1);
+    setRoute(next);open("trip");expand(!next.guide);
   }
   function choose(g:(typeof catalog.guides)[number]){
     const next={guide:g.id,ids:g.days.flatMap(d=>d.ids).filter((id,i,a)=>id!==a[i-1])};
@@ -156,7 +158,7 @@ export default function Workspace({lang,initialData,emil,directory,initialView,i
     finally{loading(false);}
   }
 
-  const labels={sights:collectionTitle.sights[lang],bars:collectionTitle.bars[lang],menu:t("Menu","Меню"),trip:t("My route","Мой маршрут"),places:t("All places","Все места"),place:t("Selected place","Выбранное место"),book:t("Guidebook","Гайдбук"),tours:t("Ready tours","Готовые туры"),contacts:t("Contacts","Контакты")};
+  const labels={sights:collectionTitle.sights[lang],bars:collectionTitle.bars[lang],menu:t("Menu","Меню"),trip:t("My route","Мой маршрут"),places:t("All places","Все места"),place:t("Selected place","Выбранное место"),tours:t("Ready-made routes","Готовые маршруты"),contacts:t("Contacts","Контакты")};
   const toggleFavourite=(id:string)=>change({action:"star",id,selected:!stars.includes(id)});
   const starLabel=(id:string)=>t("Favourite ","В избранное ")+name(id);
   const pdf=(guideId?:string)=><button className="km-primary km-pdf" disabled={busy||(!guideId&&!tour&&!ids.length)} onClick={()=>download(guideId)}>{busy?t("Preparing…","Готовим…"):t("Download PDF","Скачать PDF")}</button>;
@@ -202,7 +204,7 @@ export default function Workspace({lang,initialData,emil,directory,initialView,i
     </div>}
     <div className="km-sync-content" inert={blocked}>
     <div className="km-stage">
-      <MapCanvas points={tourPoints} matches={filtered} suggestions={suggestions} choosing={choosing} collection={collection} lang={lang} ids={visible} segments={segments} selected={selected} onPlace={onPlace} overview={focus}/>
+      <MapCanvas points={tourPoints} matches={filtered} suggestions={suggestions} choosing={choosing} collection={collection} lang={lang} ids={visible} segments={segments} selected={selected} onPlace={onPlace} overview={focus} approach={panel==="trip"||panel==="tours"?approach:undefined}/>
       <div className="km-brand">
         <a href={"/"+lang}>{brand}Kyrgyzstan<span>360</span></a><span>KyrgyzMap</span>
         <button className="km-lang" title={ru?"English":"Русский"} aria-label={t("Switch to Russian","Переключить на английский")} onClick={switchLanguage}>
@@ -214,17 +216,12 @@ export default function Workspace({lang,initialData,emil,directory,initialView,i
         <button className="km-back" onClick={()=>open("trip")}>{t("Back","Назад")}</button>
         <span>{route.ids.length?t("Choose the next stop","Выберите следующую точку"):t("Choose a starting point","Выберите точку старта")}</span>
       </div>:panel!=="trip"&&<button className="km-locate" onClick={overview} title={t("Map overview","Вся карта")} aria-label={t("Map overview","Вся карта")}><i/><span>{t("Now","Сейчас")}</span> {name(collectionOf(current)?"bishkek":current)}</button>}
-      {((!panel&&!choosing)||panel==="menu")&&<nav inert={panel==="menu"} className="km-dock" aria-label={t("Plan your trip","Планирование поездки")}>
-        <button onClick={()=>open("tours")}><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m16 8-2.4 5.6L8 16l2.4-5.6z"/></svg>{labels.tours}</button>
-        <button aria-haspopup="dialog" aria-label={t("Guidebook routes","Маршруты из гайдбука")} onClick={()=>{open(null);readBook(true)}}><svg viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg>{labels.book}</button>
-        <button className="km-main" onClick={()=>{setTour("");open("trip")}}><svg viewBox="0 0 24 24"><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="6" r="2.5"/><path d="M16.5 6H7a3 3 0 0 0 0 6h10a3 3 0 0 1 0 6H8"/></svg>{labels.trip} <b>{route.ids.length}</b></button>
-      </nav>}
     </div>
 
     {book&&<Guidebook lang={lang} emil={emil} current={route.guide} onClose={()=>readBook(false)} select={choose} pdf={pdf} message={message}/>}
     {panel==="tours"&&<ReadyTours lang={lang} tour={tour} day={day} selectDay={selectDay}
       choose={id=>{setTour(id);selectDay(-1);drawTrip(!!id);notify("")}} close={overview} custom={()=>open("trip")}
-      pdf={pdf()} status={<>{tour&&advice}{directions}{roads}{message&&<p role="alert">{message}</p>}</>}/>}
+      guidebook={()=>readBook(true)} pdf={pdf()} status={<>{summary}{tour&&advice}{directions}{roads}{message&&<p role="alert">{message}</p>}</>}/>}
     {panel==="menu"&&<div className="km-shade" onClick={()=>open(null)}/>}
     {panel&&panel!=="tours"&&<MapSheet lang={lang} movable={panel!=="menu"} className={"km-sheet"+(floating?" km-floating":"")}
       key={panel+selected+(panel==="trip"&&!ids.length?"-start":"")} label={panel==="place"?name(current):labels[panel]}>
@@ -263,6 +260,7 @@ export default function Workspace({lang,initialData,emil,directory,initialView,i
             </button>
             <button className="km-start-map" onClick={browseMap}>{t("Choose on the map","Выбрать на карте")}</button>
           </div>:<>
+            {summary}{approachButton}
             <div className="km-continue">
               <button className="km-primary km-next" disabled={ids.length>=24} aria-expanded={expanded&&ids.length<24}
                 onClick={()=>expand(value=>!value)}>
@@ -283,8 +281,6 @@ export default function Workspace({lang,initialData,emil,directory,initialView,i
             <h2>{route.name||labels.trip}</h2>
             {guide&&<h3>{guide[lang]}</h3>}
             <p><b>{ids.length}</b> {stops} {t("in your trip","в маршруте")}</p>
-            {distance&&<strong className="km-distance">{complete?t("Trip distance","Длина маршрута"):t("Calculated sections","Рассчитанные участки")} · {distance}</strong>}
-            {minutes>0&&<div className="km-time">≈ {minutes>=60?Math.floor(minutes/60)+t(" hr "," ч "):""}{minutes%60?minutes%60+t(" min"," мин"):""} {t("without stops","без остановок")}</div>}
             <div className="km-save-info">{sync||t("You can save this trip in your account.","Маршрут можно сохранить в личном кабинете.")}</div>
             {pdf()}
             {advice}
@@ -321,6 +317,7 @@ export default function Workspace({lang,initialData,emil,directory,initialView,i
         {sync&&(!ids.length||panel!=="trip")&&<p role="status">{sync}</p>}
       </div>
     </MapSheet>}
+    {panel!=="menu" && !choosing && <MapDock lang={lang} active={panel} open={open} count={route.ids.length}/>}
     </div>
   </main>;
 }

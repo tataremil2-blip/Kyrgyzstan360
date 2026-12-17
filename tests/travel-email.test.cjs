@@ -104,9 +104,34 @@ test("email proof, two devices, isolated accounts, concurrent writes, logout and
  await assert.rejects(()=>update({...other,account:{...other.account,expires:0}},{action:"save",route}),{status:401});
  await assert.rejects(()=>update(other,{action:"draft",route:{ids:["fake"]}}),{status:400});
 });
+test("the 50 km overview stays free and route requests accept only 2–24 open stops",()=>{
+ const {guestPoints,guestStops,mapIntent}=intent;
+ const open=Object.keys(guestPoints);
+ assert.equal(open.length,37);
+ for(const id of ["bishkek","issyk","alaarcha","sonkol","karakol","kel-suu","osh","sarychelek","burana","sary-mogol",
+   "ala-too-resort","jyrgalan","kegen-border","almaty","charyn-canyon","tosor-pass"]){
+  assert.ok(Object.hasOwn(guestPoints,id),id);
+ }
+ for(const id of open){
+  assert.equal(mapIntent("stops="+id),"stops="+id);
+  assert.equal(guestStops([id]),false);
+  const next=id==="bishkek"?"issyk":"bishkek";
+  assert.equal(guestStops([id,next,id]),true);
+ }
+ const full=open.slice(0,24);
+ assert.equal(guestStops(full),true);
+ assert.equal(mapIntent("stops="+full.join(",")),"stops="+full.join(","));
+ for(const invalid of [null,"osh,issyk",[],{},["osh","osh"],["osh","issyk","issyk"],["osh",["issyk"]],
+   ["osh","issyk,bishkek"],["osh","constructor"],["osh",null],["osh",42],Array(3),open.slice(0,25)]){
+  assert.equal(guestStops(invalid),false);
+ }
+ assert.equal(mapIntent("stops="+open.slice(0,25).join(",")),"");
+ assert.equal(mapIntent("stops=osh,enilchek"),"");
+ assert.equal(guestStops(["osh","enilchek"]),false);
+});
+
 test("return paths keep a known selection only, in either language",()=>{
- const {selection,mapIntent,accountPath,selectionTitle,guestPoints,guides}=intent;
- assert.equal(Object.keys(guestPoints).length,10);
+ const {selection,mapIntent,accountPath,selectionTitle,guides}=intent;
  assert.equal(guides.length,19);
  for(const lang of ["en","ru"]){
   for(const item of [...guides.map(g=>"guide="+g.id), ...require("../lib/trip-pdf/tour-routes.json").map(t=>"tour="+t.id),

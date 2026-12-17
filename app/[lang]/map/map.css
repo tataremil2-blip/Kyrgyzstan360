@@ -188,9 +188,6 @@ body:has(.km) :is(.language-switcher,.mobile-site-header,.back-button,body>foote
   .km-menu-open .km-floating{top:auto;bottom:0;max-height:67dvh}
   .km .km-head{padding:12px 14px}
   .km .km-head h2{font-size:18px}
-  .km .km-dock{display:grid;grid-template-columns:1fr .87fr 1.2fr;width:min(420px,calc(100% - 18px));gap:3px;padding:5px}
-  .km .km-dock button{flex-direction:column;white-space:normal;font-size:clamp(10px,2.8vw,12px);line-height:1.15;min-width:0;min-height:68px;gap:4px;padding:6px 3px;position:relative}
-  .km-dock b{position:absolute;top:3px;left:calc(50% + 12px);min-width:18px;height:18px;font-size:11px;padding:0 3px}
   .km .leaflet-control-attribution{font-size:8px}
   .km .km-brand,.km .km-menu{height:46px}
   .km .km-brand>a+span{display:none}
@@ -204,7 +201,6 @@ body:has(.km) :is(.language-switcher,.mobile-site-header,.back-button,body>foote
   .km{flex-direction:row}
   .km-sheet,.km .ready-tours{width:46%;height:100%;border-radius:0}
   .km .km-floating{width:46%;margin:8px;max-height:calc(100dvh - 16px)}
-  .km .km-dock button{min-height:48px}
   .km-place img{display:none}
 }
 @media(max-width:355px){.km .km-head h2{font-size:16px}.km-pages{padding:12px}}
@@ -309,3 +305,42 @@ body:has(.km) :is(.language-switcher,.mobile-site-header,.back-button,body>foote
 .km .kg-view .kg-placeholder{position:absolute;inset:0;pointer-events:none}
 .km .kg-view img[data-loaded]+.kg-placeholder{display:none}
 .km .kg-gallery .kg-cover img{object-position:50% 41%}
+
+/* The map and the signed-in workspace use the same planner navigation.
+   On a phone it gets a dedicated row below the movable panel. */
+.km { --sidebar: 0px; }
+.km.km-open { --sidebar: min(390px,51vw); }
+.km.km-tours-open { --sidebar: min(445px,43vw); }
+.km.km-place-open { --sidebar: calc(min(350px,47vw) + 14px); }
+.km .km-dock.route-dock {
+  left: calc((100% - var(--sidebar)) / 2);
+  display: grid; grid-template-columns: .72fr 1.4fr 1.23fr; gap: 4px;
+  width: min(500px, calc(100% - var(--sidebar) - 24px)); padding: 5px;
+}
+.km .km-dock.route-dock button {
+  flex-direction: row; min-width: 0; min-height: 46px; padding: 4px 6px;
+  font-size: 14px; line-height: 1.15; white-space: normal; gap: 5px;
+}
+.km .km-dock.route-dock b { position: static; flex-shrink: 0; }
+@media (max-width: 760px), (max-height: 500px) and (orientation: landscape) {
+  .km .km-dock.route-dock {
+    position: static; transform: none; width: 100%; max-width: none; flex: none;
+    padding: 5px 8px calc(5px + env(safe-area-inset-bottom)); border-radius: 0;
+    border: none; border-top: 1px solid var(--line); box-shadow: none;
+    background: var(--paper); backdrop-filter: none;
+  }
+  .km .km-dock.route-dock button { font-size: clamp(12px,3.5vw,14px); padding: 3px; }
+  .km .km-dock.route-dock b { min-width: 17px; height: 18px; padding: 0 4px; font-size: 11px; }
+}
+@media (max-width: 760px) and (orientation: portrait), (max-width: 760px) and (min-height: 501px) {
+  .km:is(.km-guest,.km-open) aside[data-sheet=mid] { height: 49%; }
+  .km:is(.km-guest,.km-open) aside[data-sheet=min] { height: 44px; padding-bottom: 0; }
+  .km:is(.km-guest,.km-open) aside[data-sheet=max] { height: min(76%, calc(100% - 194px)); }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .km:has(.route-dock) { padding-bottom: calc(57px + env(safe-area-inset-bottom)); }
+  .km .km-dock.route-dock { position: absolute; inset: auto 0 0; padding-inline: max(8px,12vw); }
+}
+body[data-km-keyboard] .km .km-dock.route-dock { display: none; }
+body[data-km-keyboard] .km:is(.km-guest,.km-open) aside[data-sheet] { height: 100%; }
+body[data-km-keyboard] .km:has(.route-dock) { padding-bottom: 0; }

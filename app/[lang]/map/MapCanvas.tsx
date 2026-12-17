@@ -1,12 +1,12 @@
 "use client";
 import {useCallback,useEffect,useRef,useState} from "react";
-import type {Map as LeafletMap,LatLngTuple,Marker} from "leaflet";
+import type {Map as LeafletMap,LatLngTuple} from "leaflet";
 import type {TourRoadSegment} from "@/lib/trip-pdf/tour-routes";
 import city from "@/lib/travel/bishkek.json";
 import type {Collection} from "./BishkekList";
 import extent from "@/lib/travel/kyrgyzmap-area.json";
 import "leaflet/dist/leaflet.css";
-import {groupPins} from "./pin-groups.mjs";
+import {groupPins,separatePins} from "./pin-groups.mjs";
 import {numberedStops,arrangeStops} from "@/lib/travel/route-stops.mjs";
 import {useMapViewport} from "./MapSheet";
 import "./pin-groups.css";
@@ -15,11 +15,13 @@ const bounds=extent.bounds as [LatLngTuple,LatLngTuple];
 const inCity=(id:string)=>city.sights.includes(id)||city.bars.includes(id);
 type Leaflet=typeof import("leaflet");
 type MapState={map:LeafletMap;L:Leaflet};
-type Props={suggestions:string[];choosing:boolean;collection:Collection|null;lang:"ru"|"en";ids:string[];segments:TourRoadSegment[];selected:string;onPlace:(id:string)=>void;overview:number};
-export default function MapCanvas({points,matches,suggestions,choosing,collection,lang,ids,segments,selected,onPlace,overview}:Props & {matches?:string[];points:Record<string,{lat:number;lng:number;ru:string;en:string}>}){
+type Props={approach?:[number,number][];guest?:boolean;showOverview?:boolean;suggestions:string[];choosing:boolean;collection:Collection|null;lang:"ru"|"en";ids:string[];segments:TourRoadSegment[];selected:string;onPlace:(id:string)=>void;overview:number};
+const leader=(dx:number,dy:number)=>dx||dy?'<i style="width:'+Math.hypot(dx,dy)+'px;transform:rotate('+Math.atan2(-dy,-dx)+'rad)"></i>':"";
+const latLng=([lng,lat]:[number,number]):LatLngTuple=>[lat,lng];
+export default function MapCanvas({approach,guest=false,showOverview=false,points,matches,suggestions,choosing,collection,lang,ids,segments,selected,onPlace,overview}:Props & {matches?:string[];points:Record<string,{lat:number;lng:number;ru:string;en:string}>}){
   useMapViewport();
   const point=useCallback((id:string):LatLngTuple=>[points[id].lat,points[id].lng],[points]);
-  const manualView=useRef<{center:LatLngTuple;zoom:number}|null>(null);
+  const manualView=useRef<{ids:string[];overview:number;center:LatLngTuple;zoom:number}|null>(null);
   const node=useRef<HTMLDivElement>(null);
   const [instance,ready]=useState<MapState>();
   const [layout,setLayout]=useState(0);
@@ -88,12 +90,29 @@ export default function MapCanvas({points,matches,suggestions,choosing,collectio
     if(!instance)return;
     const {L,map}=instance;
     const layer=L.featureGroup().addTo(map);
-    for(const {road} of matches?[]:segments){
-      if(!road)continue;
-      const track=road.map(([lng,lat]):LatLngTuple=>[lat,lng]);
+    const approaches=new Map<string,LatLngTuple[]>();
+    // Search filters affect the pins, never the route. useTravelRoads only
+    // returns validated legs for the current ordered list of stops.
+    for(const {road,gaps} of segments){
+      if(!road||road.length<2)continue;
+      const track=road.map(latLng);
       L.polyline(track,{color:"#fff",weight:8,opacity:.94,interactive:false}).addTo(layer);
       L.polyline(track,{color:"#117567",weight:4.5,interactive:false,className:"tour-road-line"}).addTo(layer);
+      for(const gap of gaps??[]){
+        // The next leg may use this same access point in reverse. Two
+        // overlapping dash patterns can otherwise look like a solid road.
+        if(gap.length===2)approaches.set(gap.map(p=>p.join(",")).sort().join("/"),gap.map(latLng));
+      }
     }
+    for(const path of approaches.values()){
+      L.polyline(path,{color:"#fff",weight:6,opacity:.85,interactive:false}).addTo(layer);
+      L.polyline(path,{color:"#b65c20",weight:3.5,dashArray:"4 5",lineCap:"butt",interactive:false,className:"tour-road-gap"}).addTo(layer);
+    }
+    return ()=>{layer.remove()};
+  },[instance,segments]);
+  useEffect(()=>{
+    if(!instance)return;
+    const {L,map}=instance;
     const places=collection?city[collection]:matches??Object.keys(points);
     const numbered=numberedStops(collection?places:ids);
     const stops=new Set(numbered.map(s=>s.id));
@@ -106,26 +125,28 @@ export default function MapCanvas({points,matches,suggestions,choosing,collectio
     function choose(id:string){
       if(choosing&&!selected){
         const {lat,lng}=map.getCenter();
-        manualView.current={center:[lat,lng],zoom:map.getZoom()};
+        manualView.current={ids,overview,center:[lat,lng],zoom:map.getZoom()};
       }
       onPlace(id);
     }
-    const candidates=new Map<string,Marker>();
+    const candidates:string[]=[], priority:string[]=[];
     const ordinary=L.layerGroup().addTo(map);
-    for(const id of places){
-      if(stops.has(id))continue;
+    function pin(id:string,dx=0,dy=0){
       const name=points[id][lang], active=selected===id, suggested=options.has(id);
       const marker=L.marker(point(id),{
         title:name,alt:name,zIndexOffset:active?2000:suggested?800:0,
         icon:L.divIcon({className:"km-pin"+(active?" selected":"")+(suggested?" km-suggested":""),
-          iconSize:[26,26],iconAnchor:[13,13],html:"<span></span>"})
+          iconSize:[26,26],iconAnchor:[13-dx,13-dy],html:leader(dx,dy)+"<span></span>"})
       });
-      if(active||suggested)marker.addTo(layer);
-      else if(!matches&&inCity(id))marker.addTo(cityOnly);
-      else candidates.set(id,marker);
       const tip=document.createElement("span");tip.textContent=name;
-      marker.bindTooltip(tip,{permanent:active,direction:"top",offset:[0,-12],className:"km-tooltip"});
-      marker.on("click",()=>choose(id));
+      marker.bindTooltip(tip,{permanent:active,direction:"top",offset:[dx,dy-12],className:"km-tooltip"});
+      return marker.on("click",()=>choose(id));
+    }
+    for(const id of places){
+      if(stops.has(id))continue;
+      if(id===selected||options.has(id))priority.push(id);
+      else if(!guest&&!matches&&inCity(id))pin(id).addTo(cityOnly);
+      else candidates.push(id);
     }
     // Project against the world, not the viewport. Panning moves Leaflet's
     // layers together without changing membership or replacing focused pins.
@@ -133,8 +154,8 @@ export default function MapCanvas({points,matches,suggestions,choosing,collectio
       updateCity();
       ordinary.clearLayers();
       const zoom=map.getZoom();
-      const visits=matches?numbered.filter(stop=>matches.includes(stop.id)):numbered;
-      const badges=arrangeStops(visits,id=>map.project(point(id)));
+      const project=(id:string)=>map.project(point(id));
+      const badges=arrangeStops(numbered,project);
       for(const badge of badges){
         const {id,label,width,dx,dy,numbers}=badge;
         const active=id===selected;
@@ -142,7 +163,7 @@ export default function MapCanvas({points,matches,suggestions,choosing,collectio
         const icon=L.divIcon({
           className:"km-visit"+(collection==="bars"?" km-bar":"")+(active?" selected":""),
           iconSize:[width+8,38],iconAnchor:[width/2+4-dx,19-dy],
-          html:(dx||dy?'<i style="width:'+Math.hypot(dx,dy)+'px;transform:rotate('+Math.atan2(-dy,-dx)+'rad)"></i>':"")+"<span>"+label+"</span>"
+          html:leader(dx,dy)+"<span>"+label+"</span>"
         });
         const marker=L.marker(point(id),{title:text,alt:text,icon,zIndexOffset:active?2200:1300})
           .addTo(ordinary).on("click",()=>choose(id));
@@ -150,22 +171,24 @@ export default function MapCanvas({points,matches,suggestions,choosing,collectio
         marker.bindTooltip(tip,{permanent:active,direction:"top",offset:[dx,dy-14],className:"km-tooltip"});
         marker.getElement()?.setAttribute("aria-label",text);
       }
-      const groups=groupPins([...candidates.keys()],id=>map.project(point(id)),map.getSize().x,zoom,Object.keys(points).length);
+      const groups=groupPins(candidates,project,map.getSize().x,zoom,Object.keys(points).length,guest);
       // Leave the numbered stops tappable. Nearby unrelated markers return
       // when zooming in or searching for the next place.
-      const reserved=choosing||matches||selected||zoom>=16?[]:badges.map(b=>{
-        const p=map.project(point(b.id));
-        return {x:p.x+b.dx,y:p.y+b.dy,width:b.width};
+      const reserved=badges.map(b=>{
+        const p=project(b.id);
+        return {x:p.x+b.dx,y:p.y+b.dy,width:b.width+8,height:38};
       });
+      const singles:string[]=[];
       for(const group of groups){
         const area=L.latLngBounds(group.map(point));
         const pos=map.project(area.getCenter());
         const radius=group.length>1?21:13;
-        if(reserved.some(b=>Math.abs(b.x-pos.x)<b.width/2+radius&&Math.abs(b.y-pos.y)<17+radius))continue;
+        if(!guest&&!choosing&&!matches&&!selected&&zoom<16&&reserved.some(b=>Math.abs(b.x-pos.x)<b.width/2+radius&&Math.abs(b.y-pos.y)<17+radius))continue;
         if(group.length===1){
-          candidates.get(group[0])?.addTo(ordinary);
+          singles.push(group[0]);
           continue;
         }
+        if(guest)reserved.push({x:pos.x,y:pos.y,width:44,height:44});
         const label=lang==="ru"?"Приблизить группу мест ("+group.length+")":"Zoom in on "+group.length+" places";
         const marker=L.marker(area.getCenter(),{
           title:label,keyboard:true,
@@ -184,11 +207,14 @@ export default function MapCanvas({points,matches,suggestions,choosing,collectio
           map.getContainer().focus({preventScroll:true});
         });
       }
+      const targets=guest?[...priority,...singles]:priority;
+      for(const {id,dx,dy} of separatePins(targets,project,reserved))pin(id,dx,dy).addTo(ordinary);
+      if(!guest)for(const id of singles)pin(id).addTo(ordinary);
     };
     drawPins();
     map.on("zoomend resize",drawPins);
-    return ()=>{map.off("zoomend resize",drawPins);ordinary.remove();cityOnly.remove();layer.remove()};
-  },[instance,ids,lang,selected,segments,onPlace,collection,suggestions,choosing,point,points,matches]);
+    return ()=>{map.off("zoomend resize",drawPins);ordinary.remove();cityOnly.remove()};
+  },[instance,ids,lang,selected,onPlace,collection,suggestions,choosing,point,points,matches,guest,overview]);
   // Resize only automatically fitted views. Keep manual zoom on the free map and selected place.
   const tripLayout=!selected&&(ids.length||collection||matches?.length)?layout:0;
   useEffect(()=>{
@@ -197,17 +223,25 @@ export default function MapCanvas({points,matches,suggestions,choosing,collectio
     if(!map.getContainer().clientHeight||!map.getContainer().clientWidth)return;
     map.invalidateSize({pan:true,animate:false});
     autoZoom.current=undefined;
+    const canvas=map.getContainer();
+    const {x:width,y:height}=map.getSize();
+    const frame=canvas.getBoundingClientRect();
+    const dock=canvas.closest(".km")?.querySelector(".km-dock")?.getBoundingClientRect();
+    // A dock outside the canvas already reserves space in the page layout.
+    const overlap=dock&&dock.height&&dock.right>frame.left&&dock.left<frame.right
+      ?Math.max(0,frame.bottom-dock.top):0;
+    const bottom=Math.min(height*.4,Math.max(Math.min(48,height*.22),overlap+24));
     if(matches?.length){
       const h=map.getSize().y;
       map.fitBounds(matches.map(point),{paddingTopLeft:[32,h<=270?Math.min(76,h*.43):112],
-        paddingBottomRight:[76,Math.min(45,h*.2)],maxZoom:matches.every(inCity)?17:11,animate:false});
+        paddingBottomRight:[76,bottom],maxZoom:matches.every(inCity)?17:11,animate:false});
       autoZoom.current=map.getZoom();
       return;
     }
     if(collection){
       const h=map.getSize().y;
       map.fitBounds(city[collection].map(point),{paddingTopLeft:[40,h<=270?Math.min(76,h*.43):118],
-        paddingBottomRight:[80,Math.min(68,h*.2)],animate:false,maxZoom:16});
+        paddingBottomRight:[80,Math.max(bottom,Math.min(68,h*.2))],animate:false,maxZoom:16});
       autoZoom.current=map.getZoom();
       return;
     }
@@ -216,24 +250,37 @@ export default function MapCanvas({points,matches,suggestions,choosing,collectio
       map.setView(point(selected),zoom,{animate:false});
       return;
     }
-    const verticalPadding=Math.min(53,map.getSize().y*.23);
-    if(choosing){
-      const previous=manualView.current;
-      if(previous)map.setView(previous.center,previous.zoom,{animate:false});
-      else map.fitBounds(bounds,{padding:[15,verticalPadding],animate:false});
+    // Restore a manual pan only on closing a place without adding it.
+    // A changed route (including a direct stops URL) must fit its new legs.
+    const previous=manualView.current;
+    if(choosing&&previous?.ids===ids&&previous.overview===overview){
+      map.setView(previous.center,previous.zoom,{animate:false});
       return;
     }
     manualView.current=null;
-    if(!ids.length){map.fitBounds(bounds,{padding:[15,verticalPadding],animate:false});return}
+    if(showOverview||!ids.length||(choosing&&ids.length===1&&!suggestions.length)){
+      const verticalPadding=Math.min(53,height*.23);
+      map.setMaxBounds(L.latLngBounds(bounds).pad(.065));
+      map.fitBounds(bounds,{paddingTopLeft:[15,verticalPadding],paddingBottomRight:[15,Math.max(bottom,verticalPadding)],animate:false});
+      return;
+    }
     const trip=L.latLngBounds(ids.map(point));
-    for(const id of suggestions)trip.extend(point(id));
     for(const segment of segments)if(segment.road)for(const [x,y] of segment.road)trip.extend([y,x]);
-    const {x:width,y:height}=map.getSize();
     const right=width<520?80:46;
-    const top=height<=270?Math.min(78,height*.43):map.getContainer().closest(".km-trip-open")?85:122;
-    map.fitBounds(trip,{paddingTopLeft:[36,top],paddingBottomRight:[right,Math.min(48,height*.22)],animate:false,maxZoom:12});
+    const top=height<=270?Math.min(78,height*.43):canvas.closest(".km-trip-open")?85:136;
+    const options=L.latLngBounds([...suggestions.map(point),trip.getNorthEast(),trip.getSouthWest()]);
+    const padding=L.point(36+right,top+bottom);
+    // A distant suggestion must not shrink a short drive into a pair of
+    // overlapping pins. All three alternatives remain available in the sheet.
+    const showOptions=ids.length===1||height>=210&&map.getBoundsZoom(options,false,padding)>=map.getBoundsZoom(trip,false,padding)-1;
+    // Leaflet clamps fitBounds near the country border even when this puts a
+    // northern stop under the toolbar. Allow just the fitted frame as well.
+    map.setMaxBounds(L.latLngBounds([]));
+    const frameBounds=approach?L.latLngBounds(approach.map(latLng)):showOptions?options:trip;
+    map.fitBounds(frameBounds,{paddingTopLeft:[36,top],paddingBottomRight:[right,bottom],animate:false,maxZoom:approach?18:12});
+    map.setMaxBounds(L.latLngBounds(bounds).pad(.065).extend(map.getBounds()));
     autoZoom.current=map.getZoom();
-  },[instance,ids,segments,selected,overview,tripLayout,collection,suggestions,choosing,point,matches]);
+  },[instance,ids,segments,selected,overview,showOverview,tripLayout,collection,suggestions,choosing,point,matches,approach]);
   return <>
     <div className="km-canvas" ref={node} aria-label={ru?"Карта Кыргызстана и юго-востока Казахстана":"Kyrgyzstan and south-eastern Kazakhstan"}/>
     {(!instance||error)&&<div className="km-hint" role="status">{error?(ru?"Не удалось загрузить часть карты. Обновите страницу.":"Some map data could not load. Reload the page."):(ru?"Загружаем карту…":"Loading map…")}</div>}

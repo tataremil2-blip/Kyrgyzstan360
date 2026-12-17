@@ -18,3 +18,24 @@
 }
 .km .km-pin-group:focus-visible { outline: 3px solid var(--pine); }
 .km .km-pin-group:is(:hover,:focus-visible) span { background: var(--pine); }
+.km .km-pin i {
+  position: absolute;
+  top: calc(50% - 1px);
+  left: 50%;
+  height: 2px;
+  background: #805331;
+  transform-origin: left;
+  pointer-events: none;
+  box-shadow: 0 0 0 1px #fff8;
+}
+.km .km-pin i::after {
+  content: "";
+  position: absolute;
+  top: -2px;
+  right: -3px;
+  width: 6px;
+  height: 6px;
+  background: inherit;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px white;
+}
