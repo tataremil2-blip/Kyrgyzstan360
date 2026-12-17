@@ -1,0 +1,83 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {createRequire} from "node:module";
+import ts from "typescript";
+import {moveStop} from "../lib/travel/route-stops.mjs";
+
+const load=createRequire(import.meta.url);
+const catalog=load("../lib/trip-pdf/catalog.json");
+const tourRoutes=load("../lib/trip-pdf/tour-routes.json");
+const preset=load("../lib/travel/guest-routes.json")[0];
+const idsOf=route=>route.days.flatMap(day=>day.ids).filter((id,i,ids)=>id!==ids[i-1]);
+const code=ts.transpileModule(readFileSync("app/[lang]/my-travel/Workspace.tsx","utf8"),{
+  fileName:"Workspace.tsx",compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true}
+}).outputText;
+
+// Capture the props passed to the map and controls, without a session or network.
+function workspace(route,initialTour=""){
+  const cells=[],out={};
+  let index,controls;
+  const jsx=(type,props)=>{controls[type]=props};
+  const modules={
+    "react/jsx-runtime":{jsx,jsxs:jsx},
+    react:{useEffect(){},useMemo:f=>f(),useCallback:f=>f,useRef:current=>({current}),
+      useState(initial){
+        const i=index++;
+        if(!(i in cells))cells[i]=initial;
+        return [cells[i],v=>{cells[i]=typeof v==="function"?v(cells[i]):v}];
+      }},
+    "@/lib/trip-pdf/tour-routes":{tourPoints:catalog.points,tourRoutes,tourStopIds:idsOf,withTransit:ids=>ids},
+    "@/lib/trip-pdf/catalog.json":catalog,
+    "@/lib/travel/route-stops.mjs":{moveStop},
+    "@/lib/travel/next-stops":{nextStops:()=>["osh"]},
+    "@/lib/travel/place-search.mjs":{createPlaceSearch:()=>()=>[]},
+    "@/lib/travel/place-categories.mjs":{filterPlaces:()=>[]},
+    "../map/BishkekList":{collectionTitle:{sights:{},bars:{}},collectionOf:()=>null},
+    "./TravelMap":{useTravelRoads:()=>({resetApproach(){}})},
+    "./useTripSync":{useTripSync:()=>({saved:[],stars:[],change(){}})}
+  };
+  new Function("exports","require","window",code)(out,key=>modules[key]??key,{history:{replaceState(){}}});
+  return ()=>{
+    index=0;controls={};
+    out.default({lang:"ru",initialView:"trip",initialTour,initialPlace:"",initialData:{route},emil:[],descriptions:{}});
+    return {map:controls["../map/MapCanvas"],tour:controls["../map/ReadyTours"],
+      dock:controls["../map/MapDock"],place:controls["../map/PlaceCard"]};
+  };
+}
+
+test("Tour views restrict pins to the tour or selected day, including a single stop",()=>{
+  for(const tour of tourRoutes){
+    const render=workspace({ids:[]},tour.id);
+    assert.equal(render().map.routeOnly,true);
+    assert.deepEqual(render().map.ids,idsOf(tour));
+    tour.days.forEach((day,i)=>{
+      render().tour.selectDay(i);
+      const {map}=render();
+      assert.equal(map.routeOnly,true);
+      assert.deepEqual(map.ids,day.ids);
+    });
+    render().tour.close();
+    assert.equal(render().map.routeOnly,false);
+  }
+});
+
+test("Guides and presets hide other pins until exploring or editing, custom trips never hide them",()=>{
+  const guide=catalog.guides[0];
+  for(const route of [{guide:guide.id,ids:idsOf(guide)},{preset:preset.id,ids:preset.ids}]){
+    const render=workspace(route);
+    assert.equal(workspace({ids:route.ids})().map.routeOnly,false);
+    assert.equal(render().map.routeOnly,true);
+    render().map.onPlace(route.ids[0]);
+    assert.equal(render().map.routeOnly,true);
+    render().dock.open("places");
+    assert.equal(render().map.routeOnly,false);
+    render().dock.open("trip");
+    assert.equal(render().map.routeOnly,true);
+    render().dock.open("places");
+    render().map.onPlace("osh");
+    render().place.add();
+    assert.deepEqual(render().map.ids,[...route.ids,"osh"]);
+    assert.equal(render().map.routeOnly,false);
+  }
+});

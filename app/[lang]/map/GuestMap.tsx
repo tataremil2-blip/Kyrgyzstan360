@@ -11,6 +11,7 @@ import GuideAdvice from "./GuideAdvice";
 import PlaceFilters from "./PlaceFilters";
 import {filterPlaces} from "@/lib/travel/place-categories.mjs";
 import {moveStop} from "@/lib/travel/route-stops.mjs";
+import routes from "@/lib/travel/guest-routes.json";
 import "./guest-map.css";
 
 type Props = {
@@ -36,12 +37,10 @@ const highlights: Record<string, {ru: string; en: string}> = {
 };
 const empty: string[] = [];
 const stopLimit = 24;
-const routes = [
-  {ru:"Северный берег Иссык-Куля", en:"Issyk-Kul’s north shore", ids:["bishkek","burana","issyk","karakol"]},
-  {ru:"Каракол и окрестности", en:"Around Karakol", ids:["karakol","seven-bulls","karakol","jyrgalan"]},
-  {ru:"По пути в Таш-Рабат", en:"The road to Tash Rabat", ids:["bishkek","kochkor","naryn","tashrabat"]},
-  {ru:"Из Оша в Алайскую долину", en:"Osh to the Alay Valley", ids:["osh","taldyk-pass","sary-tash","sary-mogol"]},
-];
+type Preset = (typeof routes)[number];
+function routeQuery(ids:string[], preset?:Preset) {
+  return preset ? "preset=" + preset.id : "stops=" + ids.join(",");
+}
 type Panel="places"|"trip"|"tours"|"access";
 
 function withoutNeighbours(ids: string[]) {
@@ -55,9 +54,11 @@ export default function GuestMap({lang, price, destination, title, total, points
   const other = ru ? "en" : "ru";
   const params = new URLSearchParams(destination);
   const initial = params.get("place") ?? "";
-  const [stops, setStops] = useState(() => {
+  const [{ids:stops, preset}, setTrip] = useState<{ids:string[];preset?:Preset}>(() => {
+    const preset = routes.find(route => route.id === params.get("preset"));
+    if (preset) return {ids:preset.ids, preset};
     const ids = params.get("stops")?.split(",") ?? [];
-    return ids.length <= stopLimit && ids.every(id => Object.hasOwn(points, id)) ? withoutNeighbours(ids) : [];
+    return {ids:ids.length <= stopLimit && ids.every(id => Object.hasOwn(points, id)) ? withoutNeighbours(ids) : []};
   });
   const [panel, setPanel] = useState<Panel>(stops.length || params.get("view")==="trip" ? "trip" : "places");
   const [confirmClear, setConfirmClear] = useState(false);
@@ -65,14 +66,14 @@ export default function GuestMap({lang, price, destination, title, total, points
   const [query, setQuery] = useState("");
   const [overview, reset] = useState(0);
   const [wide, setWide] = useState(false);
-  const [expanded, expand] = useState(true);
+  const [expanded, expand] = useState(!preset);
   const search = useMemo(() => createPlaceSearch(points), [points]);
   const [category, setCategory] = useState("all");
   const candidates = useMemo(() => search(query), [query, search]);
   const results = useMemo(() => filterPlaces(candidates, category), [candidates, category]);
-  const requested = params.has("stops") ? "" : destination;
+  const requested = params.has("stops") || params.has("preset") ? "" : destination;
   const keepRequest = params.has("guide") || params.has("tour") || params.has("saved") || params.has("itinerary");
-  const next = stops.length ? "stops=" + stops.join(",") : selected && !keepRequest ? "place=" + selected : requested;
+  const next = stops.length ? routeQuery(stops,preset) : selected && !keepRequest ? "place=" + selected : requested;
   const reviewing = panel==="trip" && !selected;
   const browsing = panel==="places" && !selected;
   const filtered = browsing && (query.trim() || category !== "all") ? results : undefined;
@@ -84,7 +85,7 @@ export default function GuestMap({lang, price, destination, title, total, points
     trip:t("My route","Мой маршрут"), places:t("Places","Места"),
     tours:t("Ready-made routes","Готовые маршруты"), access:t("Full access","Полный доступ"),
   };
-  const heading = selected ? name(selected) : browsing ? (!stops.length && requested && title || t("Explore Kyrgyzstan","Карта Кыргызстана")) : labels[panel];
+  const heading = selected ? name(selected) : reviewing && preset ? preset[lang] : browsing ? (!stops.length && requested && title || t("Explore Kyrgyzstan","Карта Кыргызстана")) : labels[panel];
 
   function openPanel(target:Panel, overviewMap=false) {
     resetApproach();
@@ -95,14 +96,14 @@ export default function GuestMap({lang, price, destination, title, total, points
     reset(n => n + 1);
   }
 
-  function edit(ids: string[]) {
+  function edit(ids: string[], source?:Preset) {
     const updated = withoutNeighbours(ids);
-    setStops(updated);
-    const query = updated.length ? "stops=" + updated.join(",") : requested;
+    setTrip({ids:updated,preset:source});
+    const query = updated.length ? routeQuery(updated,source) : requested;
     window.history.replaceState(null, "", "/" + lang + "/map" + (query ? "?" + query : ""));
     setQuery("");
     setCategory("all");
-    expand(true);
+    expand(!source);
     openPanel(updated.length ? "trip" : "places");
   }
 
@@ -110,10 +111,10 @@ export default function GuestMap({lang, price, destination, title, total, points
     edit(stops.filter((_, i) => index !== i));
   }
 
-  function applyRoute(ids:string[]) {
-    if(stops.length && stops.join()!==ids.join() && !window.confirm(t(
+  function applyRoute(route:Preset) {
+    if(stops.length && stops.join()!==route.ids.join() && !window.confirm(t(
       "Replace your current stops with this route?","Заменить текущие остановки выбранным маршрутом?")))return;
-    edit(ids);
+    edit(route.ids,route);
   }
 
   const access=<div className="guest-access">
@@ -125,7 +126,7 @@ export default function GuestMap({lang, price, destination, title, total, points
   </div>;
   return <main className="km km-guest">
     <div className="km-stage">
-      <MapCanvas guest lang={lang} points={points} matches={filtered} selected={selected} overview={overview} approach={approach}
+      <MapCanvas guest routeOnly={!!preset && panel!=="places"} lang={lang} points={points} matches={filtered} selected={selected} overview={overview} approach={approach}
         ids={stops} suggestions={suggestions} segments={segments} choosing={browsing} collection={null}
         showOverview={wide && browsing && !filtered} onPlace={select}/>
       <div className="km-brand">
@@ -217,7 +218,7 @@ export default function GuestMap({lang, price, destination, title, total, points
           </>}
           {panel==="tours" && <>
             <p>{t("Open a route on the map, then add or rearrange the stops.","Откройте маршрут на карте. Остановки можно менять и добавлять.")}</p>
-            {routes.map(route=><button key={route.en} className="km-choice" onClick={()=>applyRoute(route.ids)}>
+            {routes.map(route=><button key={route.id} className="km-choice" onClick={()=>applyRoute(route)}>
               {route[lang]}<small>{route.ids.map(name).join(" → ")}</small>
             </button>)}
             <div className="guest-offers">

@@ -4,6 +4,7 @@ import {createRequire} from "node:module";
 import assert from "node:assert/strict";
 import {mkdirSync} from "node:fs";
 import {guestOverview} from "../lib/travel/place-categories.mjs";
+import presets from "../lib/travel/guest-routes.json" with {type:"json"};
 
 const {chromium}=createRequire(import.meta.url)("playwright");
 const port=Number(process.env.K360_QA_PORT??3176);
@@ -46,12 +47,17 @@ async function check(lang,width,height){
     await page.addStyleTag({content:"nextjs-portal{display:none!important}"});
   };
   const shot=async name=>page.screenshot({path:"coverage/guest-map/"+label+"-"+name+".png"});
-  async function verify(stops){
+  async function verify(stops,preset){
     await page.waitForFunction(n=>document.querySelectorAll(".tour-road-line").length===n-1
       &&document.querySelector(".km-road-summary .km-time")?.textContent.includes("≈"),stops.length);
-    assert.equal(new URL(page.url()).searchParams.get("stops"),stops.join());
-    assert.equal(await options.count(),3);
-    assert.equal(await item(".km-suggested").count(),3);
+    const params=new URL(page.url()).searchParams;
+    assert.equal(params.get("preset"),preset?.id??null);
+    assert.equal(params.get("stops"),preset?null:stops.join());
+    assert.equal(await options.count(),preset?0:3);
+    assert.equal(await item(".km-suggested").count(),preset?0:3);
+    assert.equal(await item(".km-visit").count(),new Set(stops).size);
+    if(preset)assert.equal(await item(".km-pin,.km-pin-group").count(),0);
+    else assert.ok(await item(".km-pin:not(.km-suggested),.km-pin-group").count()>0);
     assert.equal(await item(".guest-stops li").count(),stops.length);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
     assert.ok(await item(".tour-road-line").first().getAttribute("d")!=="M0 0");
@@ -106,11 +112,38 @@ async function check(lang,width,height){
     page.once("dialog",dialog=>dialog.dismiss());
     await item(".km-choice").first().click();
     assert.equal(new URL(page.url()).searchParams.get("stops"),"naryn,kel-suu");
-    for(let i=0;i<4;i++){
+    for(const [i,preset] of presets.entries()){
       await dock.nth(1).click();
       page.once("dialog",dialog=>dialog.accept());
       await item(".km-choice").nth(i).click();
-      await verify(new URL(page.url()).searchParams.get("stops").split(","));
+      await verify(preset.ids,preset);
+      if(i===1){
+        await shot("preset");
+        await item(".guest-stops li button").first().click();
+        await item(".guest-heading .km-soft").waitFor();
+        assert.equal(await item(".km-pin,.km-pin-group").count(),0);
+        await item(".guest-heading .km-soft").click();
+        await verify(preset.ids,preset);
+        await item(".km-next").click();
+        await options.first().waitFor();
+        assert.equal(await item(".km-pin,.km-pin-group").count(),0);
+        await item(".km-options .km-soft").click();
+        await item(".km-pin,.km-pin-group").first().waitFor({state:"attached"});
+        await dock.last().click();
+        await item(".km-lang").click();
+        await page.waitForURL("**/"+(lang==="ru"?"en":"ru")+"/map?preset="+preset.id);
+        await verify(preset.ids,preset);
+        await open("?preset="+preset.id);
+        await verify(preset.ids,preset);
+        await item(".km-next").click();
+        await options.first().click();
+        const custom=new URL(page.url()).searchParams.get("stops").split(",");
+        assert.deepEqual(custom.slice(0,-1),preset.ids);
+        await verify(custom);
+        await item(".km-guest-adjust").last().locator(".km-clear").click();
+        // Same stops, now manually edited. The surrounding places must stay visible.
+        await verify(preset.ids);
+      }
     }
     await item(".guest-body > button.km-clear").click();
     await item(".guest-body [role=alert] .km-clear").click();

@@ -132,10 +132,17 @@ test("the 50 km overview stays free and route requests accept only 2–24 open s
 
 test("return paths keep a known selection only, in either language",()=>{
  const {selection,mapIntent,accountPath,selectionTitle,guides}=intent;
+  const presets=require("../lib/travel/guest-routes.json");
+  assert.equal(new Set(presets.map(r=>r.id)).size,4);
+  for(const route of presets){
+   assert.ok(intent.guestStops(route.ids));
+   assert.equal(selection({preset:route.id,stops:"osh,issyk"}),"preset="+route.id);
+   assert.equal(selection({stops:route.ids.join(",")}),"stops="+route.ids.join(","));
+  }
  assert.equal(guides.length,19);
  for(const lang of ["en","ru"]){
   for(const item of [...guides.map(g=>"guide="+g.id), ...require("../lib/trip-pdf/tour-routes.json").map(t=>"tour="+t.id),
-    "place=sonkol","view=trip","saved=1","saved="+"a".repeat(32),"stops=osh,issyk,osh","itinerary="+Array(12).fill("osh,enilchek").join(",")]){
+    ...presets.map(r=>"preset="+r.id),"place=sonkol","view=trip","saved=1","saved="+"a".repeat(32),"stops=osh,issyk,osh","itinerary="+Array(12).fill("osh,enilchek").join(",")]){
    const next=selection(Object.fromEntries(new URLSearchParams(item)));
    assert.equal(next,item);
    assert.ok(selectionTitle(next,lang));
@@ -143,7 +150,7 @@ test("return paths keep a known selection only, in either language",()=>{
   }
  }
  for(const invalid of [null,[],["view=trip"],"//other","guide=fake","guide=emil-ala-archa&pay=yes","place=constructor","itinerary=constructor","itinerary="+Array(13).fill("osh,enilchek").join(","),
-   "view=trip#login=secret","tour=foo","saved=-1","stops=osh,osh","stops=invalid","stops=osh,burana,".repeat(8)+"osh"]){
+   "view=trip#login=secret","tour=foo","preset=unknown","preset=alay&stops=osh","saved=-1","stops=osh,osh","stops=invalid","stops=osh,burana,".repeat(8)+"osh"]){
   assert.equal(mapIntent(invalid),"");
   assert.equal(accountPath("ru",invalid),"/ru/my-travel");
  }

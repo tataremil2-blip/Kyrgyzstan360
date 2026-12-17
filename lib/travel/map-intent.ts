@@ -1,9 +1,11 @@
 import catalog from "../trip-pdf/catalog.json";
 import tours from "../trip-pdf/tour-routes.json";
 import emil from "./emil.json";
+import presets from "./guest-routes.json";
 import {guestOverview} from "./place-categories.mjs";
 
 export const guestPoints = Object.fromEntries(guestOverview.map(([id]) => [id,catalog.points[id]]));
+export const guestPreset = (id:unknown) => presets.find(route => route.id===id && guestStops(route.ids));
 export const guides = [...emil,...catalog.guides];
 
 function validStops(stops: unknown, points: object, minimum: number): stops is string[] {
@@ -20,12 +22,13 @@ export function guestStops(stops: unknown): stops is string[] {
 // arbitrary query parameters into a sign-in email or a redirect.
 export function mapIntent(input: unknown): string {
   if (typeof input !== "string" || input.length > 1024) return "";
-  const match = /^(guide|tour|place|saved|view|stops|itinerary)=([a-z0-9,-]+)$/.exec(input);
+  const match = /^(guide|tour|preset|place|saved|view|stops|itinerary)=([a-z0-9,-]+)$/.exec(input);
   if (!match) return "";
   const [,key,value] = match;
   switch (key) {
     case "guide": return guides.some(g => g.id === value) ? input : "";
     case "tour": return tours.some(t => t.id === value) ? input : "";
+    case "preset": return guestPreset(value) ? input : "";
     case "place": return Object.hasOwn(catalog.points,value) ? input : "";
     case "view": return ["trip","places","sights","bars"].includes(value) ? input : "";
     case "saved": return /^(?:\d{1,6}|[a-f0-9]{32})$/.test(value) ? input : "";
@@ -36,7 +39,7 @@ export function mapIntent(input: unknown): string {
 }
 
 export function selection(query: Record<string,string | string[] | undefined>) {
-  for (const key of ["guide","tour","itinerary","stops","saved","place","view"]) {
+  for (const key of ["guide","tour","preset","itinerary","stops","saved","place","view"]) {
     const value = query[key];
     const intent = typeof value === "string" && mapIntent(key+"="+value);
     if (intent) return intent;
@@ -49,6 +52,7 @@ export function selectionTitle(intent:string,lang:"ru"|"en") {
   switch (key) {
     case "guide": return guides.find(g => g.id===value)?.[lang] ?? "";
     case "tour": return tours.find(t => t.id===value)?.title[lang] ?? "";
+    case "preset": return guestPreset(value)?.[lang] ?? "";
     case "place": return catalog.points[value as keyof typeof catalog.points]?.[lang] ?? "";
     case "stops": return value.split(",").map(id => guestPoints[id][lang]).join(" → ");
     case "saved": return lang==="ru"?"Сохранённый маршрут":"Saved route";

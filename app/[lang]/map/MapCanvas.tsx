@@ -12,14 +12,17 @@ import {useMapViewport} from "./MapSheet";
 import "./pin-groups.css";
 
 const bounds=extent.bounds as [LatLngTuple,LatLngTuple];
+const noSuggestions:string[]=[];
 const inCity=(id:string)=>city.sights.includes(id)||city.bars.includes(id);
 type Leaflet=typeof import("leaflet");
 type MapState={map:LeafletMap;L:Leaflet};
-type Props={approach?:[number,number][];guest?:boolean;showOverview?:boolean;suggestions:string[];choosing:boolean;collection:Collection|null;lang:"ru"|"en";ids:string[];segments:TourRoadSegment[];selected:string;onPlace:(id:string)=>void;overview:number};
+type Props={approach?:[number,number][];guest?:boolean;routeOnly:boolean;showOverview?:boolean;suggestions:string[];choosing:boolean;collection:Collection|null;lang:"ru"|"en";ids:string[];segments:TourRoadSegment[];selected:string;onPlace:(id:string)=>void;overview:number};
 const leader=(dx:number,dy:number)=>dx||dy?'<i style="width:'+Math.hypot(dx,dy)+'px;transform:rotate('+Math.atan2(-dy,-dx)+'rad)"></i>':"";
 const latLng=([lng,lat]:[number,number]):LatLngTuple=>[lat,lng];
-export default function MapCanvas({approach,guest=false,showOverview=false,points,matches,suggestions,choosing,collection,lang,ids,segments,selected,onPlace,overview}:Props & {matches?:string[];points:Record<string,{lat:number;lng:number;ru:string;en:string}>}){
+export default function MapCanvas({approach,guest=false,routeOnly,showOverview=false,points,matches,suggestions:nearby,choosing,collection,lang,ids,segments,selected,onPlace,overview}:Props & {matches?:string[];points:Record<string,{lat:number;lng:number;ru:string;en:string}>}){
   useMapViewport();
+  // Suggestions in the editing panel should not pull a ready-made trip out of frame.
+  const suggestions=routeOnly?noSuggestions:nearby;
   const point=useCallback((id:string):LatLngTuple=>[points[id].lat,points[id].lng],[points]);
   const manualView=useRef<{ids:string[];overview:number;center:LatLngTuple;zoom:number}|null>(null);
   const node=useRef<HTMLDivElement>(null);
@@ -113,7 +116,7 @@ export default function MapCanvas({approach,guest=false,showOverview=false,point
   useEffect(()=>{
     if(!instance)return;
     const {L,map}=instance;
-    const places=collection?city[collection]:matches??Object.keys(points);
+    const places=collection?city[collection]:routeOnly?[]:matches??Object.keys(points);
     const numbered=numberedStops(collection?places:ids);
     const stops=new Set(numbered.map(s=>s.id));
     const options=new Set(suggestions);
@@ -214,7 +217,7 @@ export default function MapCanvas({approach,guest=false,showOverview=false,point
     drawPins();
     map.on("zoomend resize",drawPins);
     return ()=>{map.off("zoomend resize",drawPins);ordinary.remove();cityOnly.remove()};
-  },[instance,ids,lang,selected,onPlace,collection,suggestions,choosing,point,points,matches,guest,overview]);
+  },[instance,ids,lang,selected,onPlace,collection,suggestions,choosing,point,points,matches,guest,routeOnly,overview]);
   // Resize only automatically fitted views. Keep manual zoom on the free map and selected place.
   const tripLayout=!selected&&(ids.length||collection||matches?.length)?layout:0;
   useEffect(()=>{

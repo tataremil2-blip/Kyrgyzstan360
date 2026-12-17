@@ -2,7 +2,7 @@ import {notFound, redirect} from "next/navigation";
 import {travelSession} from "@/lib/travel/session";
 import {accessUntil} from "@/lib/travel/access.mjs";
 import emil from "@/lib/travel/emil.json";
-import {guestPoints,guides,mapIntent,selection,selectionTitle} from "@/lib/travel/map-intent";
+import {guestPoints,guestPreset,guides,mapIntent,selection,selectionTitle} from "@/lib/travel/map-intent";
 import {tourPoints,getTourRoute} from "@/lib/trip-pdf/tour-routes";
 import {guideBookProduct} from "../guide-book/product";
 import GuestMap from "./GuestMap";
@@ -28,7 +28,8 @@ export default async function MapPage({params,searchParams}:PageProps<"/[lang]/m
   const saved=index>=0?account.saved[index]:account.saved.find(r=>r.key===query.saved);
   const author=guides.find(g=>g.id===query.guide);
   const tour=getTourRoute(query.tour);
-  const fromGuest=destination.startsWith("itinerary=")?{ids:destination.slice(10).split(",")}:
+  const preset=destination.startsWith("preset=")?guestPreset(query.preset):undefined;
+  const fromGuest=preset?{ids:preset.ids,preset:preset.id}:destination.startsWith("itinerary=")?{ids:destination.slice(10).split(",")}:
     typeof query.stops==="string"&&mapIntent("stops="+query.stops)?{ids:query.stops.split(",")}:null;
   const route=author?{guide:author.id,ids:author.days.flatMap(d=>d.ids).filter((id,i,a)=>a[i-1]!==id)}:fromGuest??saved??account.route;
   const initialView=query.view==="sights"||query.view==="bars"?query.view:

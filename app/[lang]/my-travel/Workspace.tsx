@@ -21,9 +21,10 @@ import {useTripSync,type Route,type Snapshot} from "./useTripSync";
 import "./trip-sync.css";
 
 type AuthorGuide=(typeof catalog.guides)[number]&{season:{ru:string;en:string}};
+type MapRoute=Route & {preset?:string};
 type Panel=Collection|"menu"|"trip"|"places"|"place"|"tours"|"contacts"|null;
 type Props={lang:"ru"|"en";initialTour:string;emil:AuthorGuide[];directory:ReactNode;descriptions:Record<string,string>;
- initialView:"trip"|"places"|Collection|null;initialPlace:string;initialData:Snapshot};
+ initialView:"trip"|"places"|Collection|null;initialPlace:string;initialData:Snapshot & {route:MapRoute}};
 const empty:string[]=[];
 const searchPlaces=createPlaceSearch(tourPoints);
 function Favourite({active,label,toggle}:{active:boolean;label:string;toggle:()=>void}){
@@ -42,8 +43,8 @@ export default function Workspace({lang,initialData,emil,directory,initialView,i
   const [draw,drawTrip]=useState(initialView==="trip"||!!initialTour);
   const ru=lang==="ru";
   const t=(en:string,russian:string)=>ru?russian:en;
-  const [route,setRoute]=useState<Route>(initialData.route);
-  const [expanded,expand]=useState(!initialData.route.guide);
+  const [route,setRoute]=useState<MapRoute>(initialData.route);
+  const [expanded,expand]=useState(!route.guide&&!route.preset);
   const [choosing,chooseOnMap]=useState(false);
   const [backStack,setBackStack]=useState<{panel:Panel;place:string;selected:string;scroll:number}[]>([]);
   const body=useRef<HTMLDivElement>(null);
@@ -64,6 +65,8 @@ export default function Workspace({lang,initialData,emil,directory,initialView,i
   const ids=useMemo(()=>tour?(tour.days[day]?.ids??tourStopIds(tour)):route.ids,[day,tour,route.ids]);
   const collection=panel==="sights"||panel==="bars"?panel:null;
   const visible=draw&&!collection?ids:empty;
+  const exploring=choosing||panel==="places"||backStack.some(entry=>entry.panel==="places")||!!selected&&!ids.includes(selected);
+  const routeOnly=!!tour||!!(visible.length&&(route.guide||route.preset)&&!exploring);
   const suggestions=useMemo(()=>((panel==="trip"&&expanded)||choosing)&&!tour?nextStops(route.ids,tourPoints):empty,[panel,expanded,choosing,tour,route.ids]);
   const guide=!tour?guides.find(g=>g.id===route.guide):undefined;
   const {segments,status:roads,directions,summary,approach,approachButton,resetApproach}=useTravelRoads(visible,lang,tourPoints,"account",withTransit(visible));
@@ -95,7 +98,7 @@ export default function Workspace({lang,initialData,emil,directory,initialView,i
     setBackStack([]);chooseOnMap(false);
     pick("");show(next);notify("");confirmClear(false);setTour("");selectDay(-1);
     if(next==="sights"||next==="bars")setCurrent("bishkek");
-    if(next==="trip"){drawTrip(true);expand(!route.guide);reset(n=>n+1)}
+    if(next==="trip"){drawTrip(true);expand(!route.guide&&!route.preset);reset(n=>n+1)}
     else if(next==="tours"||tour)drawTrip(false);
   }
   function browseMap(){
@@ -204,7 +207,7 @@ export default function Workspace({lang,initialData,emil,directory,initialView,i
     </div>}
     <div className="km-sync-content" inert={blocked}>
     <div className="km-stage">
-      <MapCanvas points={tourPoints} matches={filtered} suggestions={suggestions} choosing={choosing} collection={collection} lang={lang} ids={visible} segments={segments} selected={selected} onPlace={onPlace} overview={focus} approach={panel==="trip"||panel==="tours"?approach:undefined}/>
+      <MapCanvas routeOnly={routeOnly} points={tourPoints} matches={filtered} suggestions={suggestions} choosing={choosing} collection={collection} lang={lang} ids={visible} segments={segments} selected={selected} onPlace={onPlace} overview={focus} approach={panel==="trip"||panel==="tours"?approach:undefined}/>
       <div className="km-brand">
         <a href={"/"+lang}>{brand}Kyrgyzstan<span>360</span></a><span>KyrgyzMap</span>
         <button className="km-lang" title={ru?"English":"Русский"} aria-label={t("Switch to Russian","Переключить на английский")} onClick={switchLanguage}>
