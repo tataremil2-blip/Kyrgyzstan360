@@ -1,12 +1,13 @@
 "use client";
 
 import {useCallback, useMemo, useState} from "react";
-import {nextStops} from "@/lib/travel/next-stops";
+import {nextStops,type RoadOptions} from "@/lib/travel/next-stops";
 import {useTravelRoads} from "../my-travel/TravelMap";
 import MapCanvas from "./MapCanvas";
 import MapDock,{RouteStartHint,routesTitle} from "./MapDock";
 import MapSheet from "./MapSheet";
 import PlacePreview, {type PreviewData} from "./PlaceGallery";
+import {GuestBenefits, GuestUpgrade} from "./GuestBenefits";
 import GuideAdvice from "./GuideAdvice";
 import {MapBrand,MapLocation,PanelHeader,TripHeader} from "./MapControls";
 import {NextChoices,TripStop} from "./TripControls";
@@ -15,6 +16,7 @@ import routes from "@/lib/travel/guest-routes.json";
 import "./guest-map.css";
 
 type Props = {
+  options: RoadOptions;
   previews: Record<string, PreviewData>;
   points: Record<string, {ru: string; en: string; lat: number; lng: number}>;
   lang: "ru" | "en";
@@ -37,7 +39,7 @@ function withoutNeighbours(ids: string[]) {
   return ids.filter((id, i) => id !== ids[i - 1]);
 }
 
-export default function GuestMap({lang, price, destination, title, total, points, signedIn, previews}: Props) {
+export default function GuestMap({lang, options, price, destination, title, total, points, signedIn, previews}: Props) {
   const ru = lang === "ru";
   const t = (en: string, russian: string) => ru ? russian : en;
   const name = (id:string) => points[id][lang];
@@ -65,7 +67,7 @@ export default function GuestMap({lang, price, destination, title, total, points
   const isOverview = browsing && (!keepRequest || wide || stops.length>0) && !accessOpen;
   const lastVisit = stops.lastIndexOf(selected);
   const full = stops.length >= stopLimit;
-  const suggestions = useMemo(()=>reviewing && expanded ? nextStops(stops,points) : empty,[reviewing, expanded, stops, points]);
+  const suggestions = useMemo(()=>reviewing && expanded ? nextStops(stops,options) : empty,[reviewing, expanded, stops, options]);
   const {segments,summary,status,directions,approach,approachButton,resetApproach} = useTravelRoads(stops,lang,points,"guest");
   const labels = {
     trip:t("My route","Мой маршрут"), places:t("Explore Kyrgyzstan","Карта Кыргызстана"),
@@ -129,11 +131,10 @@ export default function GuestMap({lang, price, destination, title, total, points
       {view!=="trip"&&<MapLocation lang={lang} current={selected?name(selected):undefined} overview={overviewMap}/>}
     </div>
     {accessOpen ? <MapSheet className="km-sheet km-access" lang={lang} label={labels.access} key="access">
-      <PanelHeader lang={lang} title={labels.access} close={()=>setAccessOpen(false)}/>
+      <PanelHeader lang={lang} title={labels.access} back={selected?()=>setAccessOpen(false):undefined}
+        close={()=>setAccessOpen(false)}/>
       <div className="km-body guest-body">
-        {offer}
-        <p>{t(`Explore ${total} places, save routes across devices and download them as PDFs.`,
-          `На карте — ${total} мест. Сохраняй маршруты в кабинете и скачивай их в PDF.`)}</p>
+        <GuestBenefits lang={lang} total={total}>{offer}</GuestBenefits>
         <div className="guest-access">
           <strong>{t("One year of access, no auto-renewal.","Доступ на год без автопродления.")}</strong>
           <span>{t("Demo only. No charge.","Демо без списаний.")}</span>
@@ -155,6 +156,7 @@ export default function GuestMap({lang, price, destination, title, total, points
           </div>
           {full&&<p>{t("Remove a stop to add another. Limit of 24.","Чтобы добавить место, уберите одну из 24 остановок.")}</p>}
           <GuideAdvice ids={[selected]} lang={lang} place/>
+          <GuestUpgrade id={selected} lang={lang} open={()=>setAccessOpen(true)}/>
         </div>
       </div>
     </MapSheet> : panel==="tours" ? <MapSheet className="ready-tours" lang={lang} label={labels.tours} key="tours">
@@ -181,7 +183,7 @@ export default function GuestMap({lang, price, destination, title, total, points
           <div className="guest-access">{offer}</div>
         </div> : <>
           {summary}{approachButton}
-          <NextChoices lang={lang} ids={stops} expanded={expanded} toggle={()=>expand(value=>!value)}
+          <NextChoices lang={lang} options={options} ids={stops} expanded={expanded} toggle={()=>expand(value=>!value)}
             suggestions={suggestions} name={name} choose={choosePlace} quickAdd={id=>edit([...stops,id])}>
             <button className="km-soft" onClick={overviewMap}>{t("Choose on the map","Выбрать на карте")}</button>
           </NextChoices>

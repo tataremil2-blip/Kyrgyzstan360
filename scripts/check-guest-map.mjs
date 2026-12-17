@@ -41,7 +41,9 @@ async function check(lang,width,height){
   const dock=item(".route-dock button");
   const routesButton=page.getByRole("button",{name:lang==="ru"?"Готовые маршруты":"Curated routes",exact:true});
   const tripButton=item(".route-dock").getByRole("button",{name:lang==="ru"?/^Мой маршрут/:/^My route/});
-  const buyButton=item(".route-dock").getByRole("button",{name:lang==="ru"?"Купить полную версию":"Buy full access",exact:true});
+  const buyName={name:lang==="ru"?"Купить полную версию":"Buy full access",exact:true};
+  const buyButton=item(".route-dock").getByRole("button",buyName);
+  const cardBuy=item(".km-floating .guest-upgrade").getByRole("button",buyName);
   const startHint=lang==="ru"?"Укажи точку на карте, с которой ты хочешь начать свой маршрут.":"Choose where you want to start your route on the map.";
   const offer=lang==="ru"
     ?"Получи полный доступ ко всем уникальным местам, маршрутам и гайдбуку всего за 1 300 сом (14,99 USD)."
@@ -82,6 +84,7 @@ async function check(lang,width,height){
     const pin=pins.nth(index),name=await pin.getAttribute("title");
     await pin.click();
     await item(".guest-actions .km-primary").waitFor();
+    assert.equal(await cardBuy.count(),1);
     await buyButton.click();
     await item(".km-access .km-close").click();
     assert.equal(await item(".km-floating .km-name h3").innerText(),name);
@@ -119,10 +122,8 @@ async function check(lang,width,height){
     await page.addStyleTag({content:"nextjs-portal{display:none!important}"});
   };
   const shot=async name=>page.screenshot({path:"coverage/guest-map/"+label+"-"+name+".png"});
-  async function checkAccess(next){
-    const url=page.url();
-    await buyButton.click();
-    const link=item(".guest-access a");
+  async function verifyAccess(next,url){
+    const link=item(".km-access .guest-access a");
     await link.waitFor();
     assert.ok(await link.evaluate(a=>{
       const box=a.getBoundingClientRect(),panel=a.closest(".guest-body").getBoundingClientRect();
@@ -130,6 +131,11 @@ async function check(lang,width,height){
     }),"The sign-in link must be fully visible on opening the panel");
     assert.equal(await buyButton.getAttribute("aria-pressed"),"true");
     assert.ok((await panelText()).includes(offer),"Full access must show the offer in KGS and USD");
+    const benefits=await item(".km-access .guest-benefits").innerText();
+    for(const section of lang==="ru"?[/105 мест/i,/Эмиля/i,/контакты/i,/обновлений/i]:[/105 places/i,/Emil/i,/contacts/i,/updates/i]){
+      assert.match(benefits,section);
+    }
+    assert.equal(await item(".km-access .guest-upcoming").count(),1);
     assert.match(await item(".guest-access").innerText(),lang==="ru"?/без списаний/i:/no charge/i);
     const login=new URL(await link.getAttribute("href"),origin);
     assert.equal(login.origin,origin);
@@ -137,10 +143,26 @@ async function check(lang,width,height){
     assert.equal(login.searchParams.get("next"),next);
     assert.equal(page.url(),url);
     await checkRoutesEntry();
+  }
+  async function checkAccess(next){
+    const url=page.url();
+    await buyButton.click();
+    await verifyAccess(next,url);
     if(next==="view=places")await shot("access");
     await tripButton.click();
     assert.equal(await tripButton.getAttribute("aria-pressed"),"true");
     assert.equal(page.url(),url);
+  }
+  async function checkCardAccess(name,benefit,stops,back){
+    const url=page.url(), heading=item(".km-floating .km-name h3");
+    assert.equal(await heading.innerText(),name);
+    assert.match(await item(".km-floating .guest-upgrade").innerText(),benefit);
+    await cardBuy.click();
+    await verifyAccess("stops="+stops.join(","),url);
+    await item(".km-access "+back).click();
+    assert.equal(await heading.innerText(),name);
+    assert.equal(page.url(),url);
+    assert.equal(await buyButton.getAttribute("aria-pressed"),"false");
   }
   async function stopAction(index,button){
     const stop=item(".km-stop").nth(index);
@@ -169,16 +191,34 @@ async function check(lang,width,height){
     await open("?stops=almaty");
     assert.equal(await item(".km-trip-head a svg").count(),1);
     assert.equal(await item(".km-brand a:first-child svg").count(),1);
-    assert.deepEqual(await options.allTextContents(),lang==="ru"
-      ?["Чарынский каньон","Озеро Каинды","КПП Кордай — Ак-Жол"]
-      :["Charyn Canyon","Lake Kaindy","Korday–Ak-Jol border"]);
+    const names=lang==="ru"
+      ?["Чарынский каньон","КПП Кордай — Ак-Жол","Бишкек"]
+      :["Charyn Canyon","Korday–Ak-Jol border","Bishkek"];
+    assert.deepEqual(await options.locator("span").allTextContents(),names);
+    const distances=await options.locator("small").allTextContents();
+    assert.equal(distances.length,3);
+    const km=distances.map(distance=>{
+      assert.match(distance,lang==="ru"?/км/i:/km/i);
+      return Number(distance.match(/\d+(?:[.,]\d+)?/)[0].replace(",","."));
+    });
+    assert.ok(km[0]>210 && km[0]<km[1] && km[1]<km[2] && km[2]<245,"Driving distances from Almaty must increase");
     await shot("almaty");
-    await options.nth(1).click();
+    await options.nth(2).click();
     await item(".km-place .guest-actions .km-primary").click();
-    await verify(["almaty","kaindy"]);
+    await verify(["almaty","bishkek"]);
+    await stopAction(-1,0);
+    await checkCardAccess(names[2],lang==="ru"?/бар/i:/bar/i,["almaty","bishkek"],".km-back");
+    await item(".km-floating .km-back").click();
+    await verify(["almaty","bishkek"]);
     await stopAction(-1,1);
-    await item(".guest-add").nth(2).click();
+    await item(".guest-add").nth(1).click();
     await verify(["almaty","korday-border"]);
+    await open("?stops=bishkek");
+    const gorge=lang==="ru"?"Ала-Арча":"Ala-Archa";
+    await options.filter({hasText:gorge}).click();
+    await checkCardAccess(gorge,lang==="ru"?/пеш/i:/hik|trail/i,["bishkek"],".km-close");
+    await item(".guest-actions .km-primary").click();
+    await verify(["bishkek","alaarcha"]);
     await open("?place=charyn-canyon");
     assert.match(await item(".km-preview p").innerText(),lang==="ru"?/Долиной замков/:/Valley of Castles/);
     await page.waitForFunction(()=>document.querySelector(".kg-open img")?.naturalWidth>0);
@@ -214,7 +254,7 @@ async function check(lang,width,height){
     await pickPin();
     assert.ok(!(await panelText()).includes(offer),"Hide the offer once the route has a starting point");
     assert.equal(await options.count(),3);
-    const before=page.url(),suggestion=await options.first().innerText();
+    const before=page.url(),suggestion=await options.first().locator("span").innerText();
     await options.first().click();
     assert.equal(await item(".km-floating .km-name h3").innerText(),suggestion);
     assert.equal(page.url(),before,"Opening a recommendation must not add the stop");

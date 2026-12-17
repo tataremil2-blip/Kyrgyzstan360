@@ -287,6 +287,7 @@ test("Map remounts the workspace when ownership changes and uses the earlier of 
   const account={id:"A",stars:[],saved:[],route:route("bishkek"),revision:1,expires:5000,sale:{until:4500}};
   const modules={
     "react/jsx-runtime":module.require("react/jsx-runtime"),
+    "@/lib/travel/roads":{roadOptions:()=>({})},
     "@/lib/travel/session":{travelSession:async()=>({enabled:true,active:true,account})},
     "@/lib/travel/access.mjs":{accessUntil:sale=>sale.until},
     "@/lib/travel/map-intent":{selection:()=>"",guides:[]},

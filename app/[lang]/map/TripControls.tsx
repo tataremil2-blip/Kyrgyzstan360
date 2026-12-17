@@ -1,3 +1,4 @@
+import type {RoadOptions} from "@/lib/travel/next-stops";
 import type {ReactNode} from "react";
 import {moveStop} from "@/lib/travel/route-stops.mjs";
 import type {PreviewData} from "./PlaceGallery";
@@ -6,6 +7,7 @@ type NextChoicesProps = {
   lang: "ru"|"en";
   ids: string[];
   suggestions: string[];
+  options: RoadOptions;
   expanded: boolean;
   toggle: () => void;
   name: (id:string) => string;
@@ -14,21 +16,25 @@ type NextChoicesProps = {
   children: ReactNode;
 };
 
-export function NextChoices({lang,ids,suggestions,expanded,toggle,name,choose,quickAdd,children}:NextChoicesProps){
+export function NextChoices({lang,ids,options,suggestions,expanded,toggle,name,choose,quickAdd,children}:NextChoicesProps){
   const t=(en:string,ru:string)=>lang==="ru"?ru:en;
   const full=ids.length>=24;
   const last=ids.at(-1);
   if(!last)return null;
+  const distance=(m:number)=>m===0?t("Same parking","Одна парковка"):
+    m<1000?Math.max(1,Math.round(m))+t(" m"," м"):
+    (m/1000).toLocaleString(lang==="ru"?"ru-RU":"en-US",{maximumFractionDigits:1})+t(" km"," км");
   return <div className="km-continue">
     <button className="km-primary km-next" disabled={full} aria-expanded={expanded&&!full} onClick={toggle}>
       {full?t("24 stops added","Добавлено 24 остановки"):t("Where next?","Куда дальше?")}
       {!full&&<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>}
     </button>
     {expanded&&!full&&<div className="km-options">
-      <div className="km-origin">{t("Current stop","Текущая точка")} · <strong>{name(last)}</strong></div>
+      <div className="km-origin">{t("By road from","По дороге от точки")} · <strong>{name(last)}</strong></div>
       {suggestions.map(id=>{
         const option=<button key={id} className="km-option" onClick={()=>choose(id)}>
-          <i aria-hidden="true"/>{name(id)}
+          <i aria-hidden="true"/><span>{name(id)}</span>
+          <small>{distance(options[last][id])}</small>
         </button>;
         return quickAdd?<div className="guest-suggestion" key={id}>
           {option}

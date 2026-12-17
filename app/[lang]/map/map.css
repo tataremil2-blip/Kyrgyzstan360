@@ -255,6 +255,9 @@ body:has(.km) :is(.language-switcher,.mobile-site-header,.back-button,body>foote
 .km-origin{font-size:13px;color:var(--secondary);margin:5px 0 2px}
 .km .km-continue .km-option{overflow-wrap:anywhere;display:flex;align-items:center;text-align:left;background:white;gap:12px;
   color:var(--text);border:1px solid var(--line);font-size:15px;padding:9px 14px}
+.km .km-continue .km-option span{min-width:0}
+.km .km-continue .km-option small{margin-left:auto;white-space:nowrap;font-size:12px;font-weight:550;font-variant-numeric:tabular-nums;color:var(--secondary)}
+@media(max-width:390px){.km .km-continue .km-option{gap:7px;padding-inline:9px;font-size:14px}}
 .km .km-option:hover,.km .km-option:focus-visible{background:var(--mist);border-color:#31776b}
 .km .km-pin.km-suggested span,.km .km-option i{background:#be622d;box-shadow:0 0 0 3px #f8dac2,0 2px 5px #41250b38}
 .km .km-pin.km-suggested span{width:21px;height:21px;border:2px solid white}

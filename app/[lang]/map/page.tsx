@@ -1,4 +1,5 @@
 import {notFound, redirect} from "next/navigation";
+import {roadOptions} from "@/lib/travel/roads";
 import {travelSession} from "@/lib/travel/session";
 import {accessUntil} from "@/lib/travel/access.mjs";
 import emil from "@/lib/travel/emil.json";
@@ -38,7 +39,7 @@ export default async function MapPage({params,searchParams}:PageProps<"/[lang]/m
   const query=await searchParams;
   const destination=selection(query);
   if(!active||!account)return <>{!account&&<TravelMetrics lang={lang}/>}<GuestMap lang={lang} points={guestPoints} total={Object.keys(tourPoints).length}
-    previews={placePreviews(guestPoints,lang)}
+    options={roadOptions(guestPoints)} previews={placePreviews(guestPoints,lang)}
     price={lang==="ru"?guideBookProduct.priceRu:guideBookProduct.price}
     title={selectionTitle(destination,lang)} destination={destination} signedIn={!!account}/></>;
   const index=typeof query.saved==="string"&&/^\d+$/.test(query.saved)?Number(query.saved):-1;
@@ -53,7 +54,7 @@ export default async function MapPage({params,searchParams}:PageProps<"/[lang]/m
     author||fromGuest||saved||query.view==="trip"?"trip":null;
   const descriptions=Object.fromEntries(Object.entries(summaries).map(([id,copy])=>[id,copy[lang]]));
   return <Workspace key={account.id} initialPlace={typeof query.place==="string"&&Object.hasOwn(summaries,query.place)?query.place:""} lang={lang} emil={emil} descriptions={descriptions} initialView={initialView} directory={<Directory lang={lang}/>}
-    previews={placePreviews(tourPoints,lang)}
+    options={roadOptions(tourPoints)} previews={placePreviews(tourPoints,lang)}
     initialTour={tour?.id||""} initialData={{route,saved:account.saved,stars:account.stars,owner:account.id,
       revision:account.revision,until:Math.min(account.expires,accessUntil(account.sale))}}/>;
 }

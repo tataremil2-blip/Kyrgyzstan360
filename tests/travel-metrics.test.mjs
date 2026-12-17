@@ -137,6 +137,7 @@ test("Guest cards only include photos and localized descriptions for public pins
   const {guestOverview}=await import("../lib/travel/place-categories.mjs");
   const guestPoints=Object.fromEntries(guestOverview.map(([id])=>[id,points[id]]));
   Object.assign(f.dependencies,{
+    "@/lib/travel/roads":{roadOptions:()=>({})},
     "@/lib/travel/session":{travelSession:async()=>({enabled:true,active:false,account:null})},
     "@/lib/travel/map-intent":{guestPoints,selection:()=>"",selectionTitle:()=>""},
     "@/lib/trip-pdf/tour-routes":{tourPoints:points},
@@ -163,6 +164,7 @@ test("Existing sessions and demo accounts mount no purchase or guest-view listen
   let account=null;
   Object.assign(f.dependencies,{
     "../TravelMetrics":f.TravelMetrics,
+    "@/lib/travel/roads":{roadOptions:()=>({})},
     "@/lib/travel/session":{travelSession:async()=>({enabled:true,active:account?.active,account})},
     "@/lib/travel/access.mjs":{accessUntil:()=>10000},
     "@/lib/travel/map-intent":{guestPoints:{},selection:()=>"",selectionTitle:()=>"",guides:[]},

@@ -1,3 +1,4 @@
+import type { RoadOptions } from "./next-stops";
 import measurements from "./road-metrics.json";
 import stored from "./roads.json";
 import { pointCoordinates, tourRoad, type RoadPoint, type TourRoadSegment } from "../trip-pdf/tour-routes";
@@ -37,26 +38,22 @@ for (const key of Object.keys(metrics)) {
 // stop order, even when the trip returns to an earlier stop. Never add an
 // intermediate Kazakhstan crossing to connect two domestic stops.
 const acrossBorder = new Set(["almaty","charyn-canyon","lower-kolsai","kaindy","korday-border","kegen-border"]);
-function saved(from:string,to:string): Drive | undefined {
-  const direct = network.get(from)?.get(to);
-  if (direct || from === to || !network.has(from) || !network.has(to)) return direct;
-  const domestic = !acrossBorder.has(from) && !acrossBorder.has(to);
+type Path = {meters:number;seconds:number;steps:Drive[]};
+// One bounded search per origin and border policy. Hold references to existing
+// legs, never thousands of materialised polylines or any user itinerary.
+const paths = new Map<string, Map<string, Path>>();
+function pathsFrom(from:string,domestic:boolean) {
+  const key = from + (domestic ? "/domestic" : "/all");
+  const cached = paths.get(key);
+  if (cached) return cached;
+  const result = new Map<string, Path>();
   const queue = new Map([[from,{meters:0,seconds:0,steps:[] as Drive[]}]]);
   const visited = new Set<string>();
   while (queue.size) {
     const [id,path] = [...queue].reduce((a,b)=>a[1].meters<=b[1].meters?a:b);
     queue.delete(id);
     visited.add(id);
-    if (id === to) {
-      // Reject implausible detours between neighbours when the network is sparse.
-      // Longer corridors may have to go around a mountain range or border. Allow
-      // a short final spur off a measured road such as the lake parking access.
-      const longest = Math.max(...path.steps.map(step=>step.meters));
-      const separation = distance(entrance(from),entrance(to));
-      const maxFactor = separation < 50000 ? 4 : 6;
-      if (path.meters > separation * maxFactor && path.meters - longest > 10000) return;
-      return {road:path.steps.flatMap(step=>step.road),meters:path.meters,seconds:path.seconds};
-    }
+    result.set(id,path);
     for (const [next,step] of network.get(id)!) {
       if (visited.has(next) || (domestic && acrossBorder.has(next))) continue;
       const meters = path.meters + step.meters;
@@ -67,6 +64,54 @@ function saved(from:string,to:string): Drive | undefined {
       queue.set(next,{meters,seconds:path.seconds + step.seconds,steps:[...path.steps,step]});
     }
   }
+  paths.set(key,result);
+  return result;
+}
+
+function measuredPath(from:string,to:string): Path | undefined {
+  if (from === to || !network.has(from) || !network.has(to)) return;
+  const direct = network.get(from)?.get(to);
+  if (direct) return {steps:[direct],meters:direct.meters,seconds:direct.seconds};
+  const domestic = !acrossBorder.has(from) && !acrossBorder.has(to);
+  const path = pathsFrom(from,domestic).get(to);
+  if (!path) return;
+  // Existing plausibility guard for joined roads only. Pin proximity never
+  // supplies a driving measurement or determines a recommendation's rank.
+  const longest = Math.max(...path.steps.map(step=>step.meters));
+  const separation = distance(entrance(from),entrance(to));
+  const maxFactor = separation < 50000 ? 4 : 6;
+  if (path.meters > separation * maxFactor && path.meters - longest > 10000) return;
+  return path;
+}
+
+function saved(from:string,to:string):Drive | undefined {
+  const path = measuredPath(from,to);
+  if (!path) return;
+  if (path.steps.length === 1) return path.steps[0];
+  return {road:path.steps.flatMap(step=>step.road),meters:path.meters,seconds:path.seconds};
+}
+
+// Keys are the existing immutable public or full catalogue objects. Pass only
+// permitted endpoints and metres to the browser. It never needs the road graph.
+const choices = new WeakMap<object,RoadOptions>();
+export function roadOptions(points:object):RoadOptions {
+  const cached = choices.get(points);
+  if (cached) return cached;
+  const ids = Object.keys(points);
+  const result:RoadOptions = {};
+  for (const from of ids) {
+    const row:[string,number][] = [];
+    for (const to of ids) {
+      const path = measuredPath(from,to);
+      if (path) row.push([to,Math.round(path.meters * 10) / 10]);
+    }
+    row.sort(([a,x],[b,y])=>x-y || a.localeCompare(b));
+    // With 23 stops including the origin, at most 22 candidates can be
+    // unavailable. At 24 stops the route is already full.
+    result[from] = Object.fromEntries(row.slice(0,25));
+  }
+  choices.set(points,result);
+  return result;
 }
 
 type Step = {geometry: {type: string; coordinates: RoadPoint[]}};

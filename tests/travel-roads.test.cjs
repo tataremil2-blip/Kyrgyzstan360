@@ -93,15 +93,42 @@ test("All ordered guest pairs have local roads and matching driving measurements
   assert.ok(south.road.some(([lng,lat])=>Math.abs(lng-72.805)<0.01&&Math.abs(lat-40.517)<0.01));
 });
 
-test("Full catalogue suggestions follow measured roads, including shared parking and genuine crossings",async()=>{
+test("All guest and full-map suggestions match driving metres from the last stop, even after visits",async()=>{
+  const {guestPoints}=load("lib/travel/map-intent.ts");
   let requests=0;
   const roads=router(async()=>{requests++;throw Error("Offline")});
   for(const from of Object.keys(catalog.points)){
-    for(const to of nextStops([from])){
+    // Use the route planner as an independent oracle, including indirect drives
+    // and different places using the same parking area. Never count dashed gaps.
+    const ranked=[];
+    for(const to of Object.keys(catalog.points)){
+      if(from===to)continue;
       const [leg]=await roads([from,to]);
-      assert.ok(leg.road?.length>=2 && leg.meters>=0 && leg.seconds>=0,from+" → "+to);
+      assert.ok(leg.road?.length>=2 && Number.isFinite(leg.meters) && leg.meters>=0 && leg.seconds>=0,from+" → "+to);
+      ranked.push({id:to,metres:Math.round(leg.meters*10)/10});
+    }
+    ranked.sort((a,b)=>a.metres-b.metres || a.id.localeCompare(b.id));
+    for(const [mode,places] of [["full",catalog.points],["guest",guestPoints]]){
+      if(!Object.hasOwn(places,from))continue;
+      const allowed=ranked.map(stop=>stop.id).filter(id=>Object.hasOwn(places,id));
+      for(const visited of [0,1,3,22]){
+        const route=[...allowed.slice(0,visited),from];
+        const expected=allowed.slice(visited,visited+3);
+        const row=roadOptions(places)[from];
+        assert.ok(Object.keys(row).every(k=>Object.hasOwn(places,k)));
+        for(const id of expected)assert.equal(row[id],ranked.find(p=>p.id===id).metres);
+        assert.equal(expected.length,3);
+        assert.deepEqual(nearest(route,places),expected,mode+" from "+from+" after "+visited+" stops");
+      }
+      assert.deepEqual(nearest([...allowed.slice(0,23),from],places),[]);
     }
   }
+  assert.equal(requests,0);
+});
+
+test("Measured roads support shared parking and genuine crossings",async()=>{
+  let requests=0;
+  const roads=router(async()=>{requests++;throw Error("Offline")});
   const [same]=await roads(["altyn-arashan","altyn-arashan-hot-springs"]);
   assert.deepEqual(same.road[0],same.road.at(-1));
   assert.deepEqual([same.meters,same.seconds,same.gaps.length],[0,0,2]);
@@ -171,25 +198,24 @@ test("A malformed routing response never turns into a straight line or travel ti
   assert.deepEqual(leg,{from:"naryn",to:"eki-naryn",gaps:[]});
 });
 
-const {nextStops:nearest}=load("lib/travel/next-stops.ts");
+const {nextStops:recommend}=load("lib/travel/next-stops.ts");
+const {roadOptions}=load("lib/travel/roads.ts",undefined,{"../trip-pdf/tour-routes":tours});
+const nearest=(ids,places)=>recommend(ids,roadOptions(places));
 const nextStops=ids=>nearest(ids,catalog.points);
 
-test("Almaty offers the guide's choices in order on both guest and full maps",()=>{
+test("Almaty ranks the actual road distances and open stops remain shareable",()=>{
   const {guestPoints,guestStops,mapIntent}=load("lib/travel/map-intent.ts");
-  const expected=["charyn-canyon","kaindy","korday-border"];
-  for(const places of [guestPoints,catalog.points]){
-    assert.deepEqual(nearest(["almaty"],places),expected);
-    assert.deepEqual(nearest(["bishkek","almaty"],places),expected);
-    assert.deepEqual(nearest(["kaindy","almaty"],places),["charyn-canyon","korday-border","kegen-border"]);
-    assert.deepEqual(nearest(["almaty","charyn-canyon","almaty"],places),["kaindy","korday-border","kegen-border"]);
-  }
-  for(const id of expected){
+  assert.deepEqual(nearest(["almaty"],guestPoints),["charyn-canyon","korday-border","bishkek"]);
+  assert.deepEqual(nearest(["almaty"],catalog.points),["charyn-canyon","korday-border","frunze-museum"]);
+  assert.deepEqual(nearest(["charyn-canyon"],guestPoints),["kaindy","kegen-border","ala-too-resort"]);
+  assert.deepEqual(nearest(["tashrabat"],catalog.points),["mels-pass","koshoy-korgon","at-bashy"]);
+  assert.deepEqual(nearest(["cholpon-ata"],guestPoints),["issyk","kochkor","karakol"]);
+  assert.deepEqual(nearest(["almaty","charyn-canyon","almaty"],guestPoints),["korday-border","bishkek","kaindy"]);
+  for(const id of ["charyn-canyon","korday-border","bishkek","kaindy"]){
     assert.ok(guestStops(["almaty",id]));
     const intent="stops=almaty,"+id;
     assert.equal(mapIntent(intent),intent);
   }
-  const {almaty,kaindy,bishkek}=guestPoints;
-  assert.deepEqual(nearest(["almaty"],{almaty,bishkek,kaindy}),["kaindy","bishkek"]);
 });
 
 test("Almaty to Kaindy uses the direct access road and marks the final gap both ways",async()=>{
@@ -206,19 +232,13 @@ test("Almaty to Kaindy uses the direct access road and marks the final gap both 
   assert.deepEqual(back.gaps,[[tours.pointCoordinates("kaindy"),back.road[0]]]);
 });
 
-test("Start, continue from the latest stop and reset without suggesting repeats",()=>{
+test("An unknown connection is never filled by a nearby pin or a hidden point",()=>{
   assert.deepEqual(nextStops([]),[]);
-  const places={a:{lat:42,lng:74},b:{lat:42.1,lng:74},c:{lat:42,lng:74.1},
-    d:{lat:42.3,lng:74},e:{lat:42,lng:74.2},f:{lat:42.4,lng:74}};
-  assert.deepEqual(nearest(["a"],places),["c","b","e"]);
-  assert.deepEqual(nearest(["a","d"],places),["f","b","c"]);
-  assert.deepEqual(nearest(["a","d","a"],places),["c","b","e"]);
-  assert.deepEqual(nextStops(Array(24).fill("almaty")),[]);
-  for(const last of Object.keys(catalog.points)){
-    const trip=["bishkek","chong-kemin","burana","charyn-canyon",last];
-    const options=nextStops(trip);
-    assert.equal(options.length,3,last);
-    assert.equal(new Set(options).size,3);
-    assert.ok(options.every(id=>Object.hasOwn(catalog.points,id)&&!trip.includes(id)));
-  }
+  assert.deepEqual(nextStops(["unknown"]),[]);
+  const {almaty,kaindy,bishkek}=catalog.points;
+  const subset={almaty,kaindy,bishkek,unknown:{...almaty}};
+  assert.deepEqual(nearest(["unknown"],subset),[]);
+  assert.deepEqual(nearest(["almaty"],subset),["bishkek","kaindy"]);
+  assert.deepEqual(nearest(["bishkek","kaindy","almaty"],subset),[]);
+  assert.deepEqual(nearest(["almaty"],{kaindy,bishkek}),[]);
 });

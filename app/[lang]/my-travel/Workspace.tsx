@@ -2,7 +2,7 @@
 import {useCallback,useEffect,useMemo,useRef,useState,type ReactNode} from "react";
 import {tourPoints,tourRoutes,tourStopIds,withTransit} from "@/lib/trip-pdf/tour-routes";
 import GuideAdvice from "../map/GuideAdvice";
-import {nextStops} from "@/lib/travel/next-stops";
+import {nextStops,type RoadOptions} from "@/lib/travel/next-stops";
 import {createPlaceSearch} from "@/lib/travel/place-search.mjs";
 import catalog from "@/lib/trip-pdf/catalog.json";
 import {useTravelRoads} from "./TravelMap";
@@ -23,14 +23,14 @@ type AuthorGuide=(typeof catalog.guides)[number]&{season:{ru:string;en:string}};
 type MapRoute=Route & {preset?:string};
 type Panel=Collection|"menu"|"trip"|"places"|"place"|"tours"|"contacts"|null;
 type Props={lang:"ru"|"en";initialTour:string;emil:AuthorGuide[];directory:ReactNode;descriptions:Record<string,string>;
- previews:Record<string,PreviewData>;
+ previews:Record<string,PreviewData>;options:RoadOptions;
  initialView:"trip"|"places"|Collection|null;initialPlace:string;initialData:Snapshot & {route:MapRoute}};
 const empty:string[]=[];
 const searchPlaces=createPlaceSearch(tourPoints);
 function Favourite({active,label,toggle}:{active:boolean;label:string;toggle:()=>void}){
   return <button className="km-star" aria-label={label} aria-pressed={active} onClick={toggle}>{active?"★":"☆"}</button>;
 }
-export default function Workspace({lang,initialData,emil,directory,initialView,initialPlace,initialTour,descriptions,previews}:Props){
+export default function Workspace({lang,options,initialData,emil,directory,initialView,initialPlace,initialTour,descriptions,previews}:Props){
   const guides=[...emil,...catalog.guides];
   const [panel,show]=useState<Panel>(initialPlace?"place":initialTour?"tours":initialView);
   const [book,readBook]=useState(false);
@@ -66,7 +66,7 @@ export default function Workspace({lang,initialData,emil,directory,initialView,i
   const visible=draw&&!collection?ids:empty;
   const exploring=choosing||panel==="places"||backStack.some(entry=>entry.panel==="places")||!!selected&&!ids.includes(selected);
   const routeOnly=!!tour||!!(visible.length&&(route.guide||route.preset)&&!exploring);
-  const suggestions=useMemo(()=>((panel==="trip"&&expanded)||choosing)&&!tour?nextStops(route.ids,tourPoints):empty,[panel,expanded,choosing,tour,route.ids]);
+  const suggestions=useMemo(()=>((panel==="trip"&&expanded)||choosing)&&!tour?nextStops(route.ids,options):empty,[panel,expanded,choosing,tour,route.ids,options]);
   const guide=!tour?guides.find(g=>g.id===route.guide):undefined;
   const {segments,status:roads,directions,summary,approach,approachButton,resetApproach}=useTravelRoads(visible,lang,tourPoints,"account",withTransit(visible));
   // A day with an unpinned overnight camp can still cross a pass.
@@ -240,7 +240,7 @@ export default function Workspace({lang,initialData,emil,directory,initialView,i
             <button className="km-soft" onClick={browsePlaces}>{labels.places}</button>
           </div>:<>
             {summary}{approachButton}
-            <NextChoices lang={lang} ids={ids} expanded={expanded} toggle={()=>expand(value=>!value)}
+            <NextChoices lang={lang} options={options} ids={ids} expanded={expanded} toggle={()=>expand(value=>!value)}
               suggestions={suggestions} name={name} choose={onPlace}>
               <div className="km-other">
                 <button className="km-soft" onClick={browseMap}>{t("Choose on the map","Выбрать на карте")}</button>
