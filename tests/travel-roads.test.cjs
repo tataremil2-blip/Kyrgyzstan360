@@ -173,6 +173,39 @@ test("A malformed routing response never turns into a straight line or travel ti
 
 const {nextStops:nearest}=load("lib/travel/next-stops.ts");
 const nextStops=ids=>nearest(ids,catalog.points);
+
+test("Almaty offers the guide's choices in order on both guest and full maps",()=>{
+  const {guestPoints,guestStops,mapIntent}=load("lib/travel/map-intent.ts");
+  const expected=["charyn-canyon","kaindy","korday-border"];
+  for(const places of [guestPoints,catalog.points]){
+    assert.deepEqual(nearest(["almaty"],places),expected);
+    assert.deepEqual(nearest(["bishkek","almaty"],places),expected);
+    assert.deepEqual(nearest(["kaindy","almaty"],places),["charyn-canyon","korday-border","kegen-border"]);
+    assert.deepEqual(nearest(["almaty","charyn-canyon","almaty"],places),["kaindy","korday-border","kegen-border"]);
+  }
+  for(const id of expected){
+    assert.ok(guestStops(["almaty",id]));
+    const intent="stops=almaty,"+id;
+    assert.equal(mapIntent(intent),intent);
+  }
+  const {almaty,kaindy,bishkek}=guestPoints;
+  assert.deepEqual(nearest(["almaty"],{almaty,bishkek,kaindy}),["kaindy","bishkek"]);
+});
+
+test("Almaty to Kaindy uses the direct access road and marks the final gap both ways",async()=>{
+  let calls=0;
+  const roads=router(()=>{calls++;throw Error("Offline")});
+  const [out,back]=await roads(["almaty","kaindy","almaty"]);
+  assert.equal(calls,0);
+  assert.deepEqual(out.road,stored["almaty/kaindy"]);
+  assert.deepEqual(back.road,out.road.slice().reverse());
+  assert.deepEqual([out.meters,out.seconds],[271552.1,17301.7]);
+  assert.deepEqual(out.road[0],stored["almaty/charyn-canyon"][0]);
+  assert.deepEqual(out.road.at(-1),stored["kaindy/kegen-border"][0]);
+  assert.deepEqual(out.gaps,[[out.road.at(-1),tours.pointCoordinates("kaindy")]]);
+  assert.deepEqual(back.gaps,[[tours.pointCoordinates("kaindy"),back.road[0]]]);
+});
+
 test("Start, continue from the latest stop and reset without suggesting repeats",()=>{
   assert.deepEqual(nextStops([]),[]);
   const places={a:{lat:42,lng:74},b:{lat:42.1,lng:74},c:{lat:42,lng:74.1},

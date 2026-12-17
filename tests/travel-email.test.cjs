@@ -107,9 +107,9 @@ test("email proof, two devices, isolated accounts, concurrent writes, logout and
 test("the 50 km overview stays free and route requests accept only 2–24 open stops",()=>{
  const {guestPoints,guestStops,mapIntent}=intent;
  const open=Object.keys(guestPoints);
- assert.equal(open.length,37);
+ assert.equal(open.length,39);
  for(const id of ["bishkek","issyk","alaarcha","sonkol","karakol","kel-suu","osh","sarychelek","burana","sary-mogol",
-   "ala-too-resort","jyrgalan","kegen-border","almaty","charyn-canyon","tosor-pass"]){
+   "ala-too-resort","jyrgalan","kegen-border","almaty","charyn-canyon","kaindy","korday-border","tosor-pass"]){
   assert.ok(Object.hasOwn(guestPoints,id),id);
  }
  for(const id of open){

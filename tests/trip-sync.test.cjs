@@ -292,6 +292,7 @@ test("Map remounts the workspace when ownership changes and uses the earlier of 
     "@/lib/travel/map-intent":{selection:()=>"",guides:[]},
     "@/lib/trip-pdf/tour-routes":{getTourRoute:()=>null,tourPoints:require("../lib/trip-pdf/catalog.json").points},
     "@/lib/travel/map-intros.json":require("../lib/travel/map-intros.json"),
+    "@/lib/travel/place-details.json":require("../lib/travel/place-details.json"),
     "@/lib/travel/place-photos.json":require("../lib/travel/place-photos.json"),
     "../my-travel/Workspace":()=>null,"../my-travel/Directory":()=>null
   };

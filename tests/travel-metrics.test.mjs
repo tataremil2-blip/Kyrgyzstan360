@@ -132,7 +132,7 @@ test("Only a fresh server claim for a captured test order emits a distinct local
 test("Guest cards only include photos and localized descriptions for public pins",async()=>{
   const f=fixture();
   const read=file=>JSON.parse(readFileSync(new URL("../../lib/"+file+".json",source),"utf8"));
-  const photos=read("travel/place-photos"),intros=read("travel/map-intros");
+  const photos=read("travel/place-photos"),intros=read("travel/map-intros"),details=read("travel/place-details");
   const points=read("trip-pdf/catalog").points;
   const {guestOverview}=await import("../lib/travel/place-categories.mjs");
   const guestPoints=Object.fromEntries(guestOverview.map(([id])=>[id,points[id]]));
@@ -142,6 +142,7 @@ test("Guest cards only include photos and localized descriptions for public pins
     "@/lib/trip-pdf/tour-routes":{tourPoints:points},
     "@/lib/travel/place-photos.json":photos,
     "@/lib/travel/map-intros.json":intros,
+    "@/lib/travel/place-details.json":details,
     "../guide-book/product":{guideBookProduct:{}}
   });
   const page=f.load("map/page.tsx").default;
@@ -151,6 +152,7 @@ test("Guest cards only include photos and localized descriptions for public pins
     assert.deepEqual(Object.keys(previews),Object.keys(guestPoints));
     for(const [id,entry] of Object.entries(previews)){
       assert.equal(entry.intro,intros[id][lang]);
+      assert.equal(entry.kind,details[id].kind[lang]);
       assert.deepEqual(new Set(Object.keys(entry.files).map(Number)),new Set(photos.places[id].ids));
     }
   }

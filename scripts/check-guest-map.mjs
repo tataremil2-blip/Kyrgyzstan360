@@ -83,13 +83,13 @@ async function check(lang,width,height){
     await pin.click();
     await item(".guest-actions .km-primary").waitFor();
     await buyButton.click();
-    await item(".km-access .guest-heading button").click();
-    assert.equal(await item(".guest-heading h1").innerText(),name);
+    await item(".km-access .km-close").click();
+    assert.equal(await item(".km-floating .km-name h3").innerText(),name);
     assert.ok((await item(".km-preview p").innerText()).length>90);
     assert.ok(await item(".km-preview").evaluate(preview=>preview.nextElementSibling.matches(".guest-actions")));
     await item(".guest-actions .km-primary").click();
     await options.first().waitFor();
-    assert.ok((await item(".guest-stops li").last().locator("button").first().innerText()).endsWith(name));
+    assert.ok((await item(".km-stop summary").last().innerText()).endsWith(name));
   };
   const waitForOverview=async()=>{
     // The full guest catalogue is on the map, including places inside clusters.
@@ -101,12 +101,12 @@ async function check(lang,width,height){
       const map=stage.closest(".km").getBoundingClientRect(),box=stage.getBoundingClientRect();
       return ["top","left","right"].every(edge=>Math.abs(box[edge]-map[edge])<=1);
     }),"The map overview must fill the width and start at the top edge");
-    const account=item(".km-brand a.guest-account");
+    const account=item("a.guest-account");
     assert.equal(new URL(await account.getAttribute("href"),origin).pathname,"/"+lang+"/my-travel");
     assert.ok(await account.evaluate(link=>{
       const box=link.getBoundingClientRect();
       return link.contains(document.elementFromPoint(box.left+box.width/2,box.top+box.height/2)) &&
-        [".km-lang",".leaflet-control-zoom"].every(selector=>{
+        [".km-brand",".leaflet-control-zoom"].every(selector=>{
           const other=document.querySelector(selector).getBoundingClientRect();
           return box.right<=other.left||box.left>=other.right||box.top>=other.bottom||box.bottom<=other.top;
         });
@@ -142,6 +142,11 @@ async function check(lang,width,height){
     assert.equal(await tripButton.getAttribute("aria-pressed"),"true");
     assert.equal(page.url(),url);
   }
+  async function stopAction(index,button){
+    const stop=item(".km-stop").nth(index);
+    if(await stop.getAttribute("open")===null)await stop.locator("summary").click();
+    await stop.locator(".km-stop-actions button").nth(button).click();
+  }
   async function verify(stops,preset){
     await page.waitForFunction(n=>document.querySelectorAll(".tour-road-line").length===n-1
       &&document.querySelector(".km-road-summary .km-time")?.textContent.includes("≈"),stops.length);
@@ -153,7 +158,7 @@ async function check(lang,width,height){
     assert.equal(await item(".km-visit").count(),new Set(stops).size);
     if(preset)assert.equal(await item(".km-pin,.km-pin-group").count(),0);
     else assert.ok(await item(".km-pin:not(.km-suggested),.km-pin-group").count()>0);
-    assert.equal(await item(".guest-stops li").count(),stops.length);
+    assert.equal(await item(".km-stop").count(),stops.length);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
     assert.ok(await item(".tour-road-line").first().getAttribute("d")!=="M0 0");
     const box=await item(".route-dock").boundingBox();
@@ -161,6 +166,19 @@ async function check(lang,width,height){
     return item(".km-road-summary").innerText();
   }
   try{
+    await open("?stops=almaty");
+    assert.equal(await item(".km-trip-head a svg").count(),1);
+    assert.equal(await item(".km-brand a:first-child svg").count(),1);
+    assert.deepEqual(await options.allTextContents(),lang==="ru"
+      ?["Чарынский каньон","Озеро Каинды","КПП Кордай — Ак-Жол"]
+      :["Charyn Canyon","Lake Kaindy","Korday–Ak-Jol border"]);
+    await shot("almaty");
+    await options.nth(1).click();
+    await item(".km-place .guest-actions .km-primary").click();
+    await verify(["almaty","kaindy"]);
+    await stopAction(-1,1);
+    await item(".guest-add").nth(2).click();
+    await verify(["almaty","korday-border"]);
     await open("?place=charyn-canyon");
     assert.match(await item(".km-preview p").innerText(),lang==="ru"?/Долиной замков/:/Valley of Castles/);
     await page.waitForFunction(()=>document.querySelector(".kg-open img")?.naturalWidth>0);
@@ -179,7 +197,7 @@ async function check(lang,width,height){
     await item(".kg-top button").click();
     assert.equal(await item(".kg-count").innerText(),"2 / "+count);
     await item(".guest-actions .km-primary").click();
-    await item(".guest-stops li").waitFor();
+    await item(".km-stop").waitFor();
     assert.equal(new URL(page.url()).searchParams.get("stops"),"charyn-canyon");
     await open();
     await waitForOverview();
@@ -191,14 +209,14 @@ async function check(lang,width,height){
     assert.ok(empty.includes(startHint)&&empty.includes(offer),"An empty route must explain how to start and show the offer");
     await shot("empty");
     assert.equal(await item(".km-start-places,.guest-results button").count(),0);
-    await item(".km-locate").click();
+    await item(".km-trip-head .km-soft").click();
     await waitForOverview();
     await pickPin();
     assert.ok(!(await panelText()).includes(offer),"Hide the offer once the route has a starting point");
     assert.equal(await options.count(),3);
     const before=page.url(),suggestion=await options.first().innerText();
     await options.first().click();
-    assert.equal(await item(".guest-heading h1").innerText(),suggestion);
+    assert.equal(await item(".km-floating .km-name h3").innerText(),suggestion);
     assert.equal(page.url(),before,"Opening a recommendation must not add the stop");
     await item(".kg-open").click();
     await item(".kg-light[open]").waitFor();
@@ -225,9 +243,9 @@ async function check(lang,width,height){
     assert.ok(allowed.has(third));
     const longer=await verify(["bishkek","issyk",third]);
     assert.notEqual(longer,lake);
-    await item(".km-guest-adjust").last().locator("button").first().click();
+    await stopAction(-1,2);
     await verify(["bishkek",third,"issyk"]);
-    await item(".km-guest-adjust").nth(1).locator(".km-clear").click();
+    await stopAction(1,1);
     assert.equal(await verify(["bishkek","issyk"]),lake);
     await item(".km-lang").click();
     await page.waitForURL("**/"+(lang==="ru"?"en":"ru")+"/map?stops=bishkek,issyk");
@@ -260,10 +278,10 @@ async function check(lang,width,height){
         await shot("preset");
         await checkAccess("preset="+preset.id);
         await verify(preset.ids,preset);
-        await item(".guest-stops li button").first().click();
-        await item(".guest-heading .km-soft").waitFor();
+        await stopAction(0,0);
+        await item(".km-floating .km-back").waitFor();
         assert.equal(await item(".km-pin,.km-pin-group").count(),0);
-        await item(".guest-heading .km-soft").click();
+        await item(".km-floating .km-back").click();
         await verify(preset.ids,preset);
         await item(".km-next").click();
         await options.first().waitFor();
@@ -281,12 +299,12 @@ async function check(lang,width,height){
         const custom=new URL(page.url()).searchParams.get("stops").split(",");
         assert.deepEqual(custom.slice(0,-1),preset.ids);
         await verify(custom);
-        await item(".km-guest-adjust").last().locator(".km-clear").click();
+        await stopAction(-1,1);
         // Same stops, now manually edited. The surrounding places must stay visible.
         await verify(preset.ids);
       }
     }
-    await item(".guest-body > button.km-clear").click();
+    await item(".guest-body > .km-buttons > button.km-clear").click();
     await item(".guest-body [role=alert] .km-clear").click();
     await waitForOverview();
     assert.equal(await item(".tour-road-line").count(),0);
@@ -323,6 +341,6 @@ try{
   }
   assert.equal((await request(plan,"https://example.invalid")).status,403);
   console.log("Local guest road access checks OK");
-  for(const [lang,w,h] of [["ru",677,784],["ru",320,640],["ru",390,844],["en",1360,860],["ru",1360,860],["en",320,640],["ru",1617,784]])
+  for(const [lang,w,h] of [["ru",897,784],["ru",677,784],["ru",320,640],["ru",390,844],["en",1360,860],["ru",1360,860],["en",320,640],["ru",1617,784]])
     await check(lang,w,h);
 }finally{await browser.close()}

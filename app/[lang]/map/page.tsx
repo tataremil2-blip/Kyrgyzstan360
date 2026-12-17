@@ -8,6 +8,7 @@ import {guideBookProduct} from "../guide-book/product";
 import GuestMap from "./GuestMap";
 import TravelMetrics from "../TravelMetrics";
 import summaries from "@/lib/travel/place-summaries.json";
+import placeDetails from "@/lib/travel/place-details.json";
 import intros from "@/lib/travel/map-intros.json";
 import photos from "@/lib/travel/place-photos.json";
 import type {PreviewData} from "./PlaceGallery";
@@ -24,7 +25,7 @@ function placePreviews(points:object,lang:"ru"|"en"):Record<string,PreviewData>{
   return Object.fromEntries(Object.keys(points).map(key=>{
     const id=key as keyof typeof intros;
     const series=photos.places[id];
-    return [id,{...series,intro:intros[id][lang],
+    return [id,{...series,intro:intros[id][lang],kind:placeDetails[id].kind[lang],
       files:Object.fromEntries(series.ids.map(pid=>[pid,files[pid]]))}];
   }));
 }

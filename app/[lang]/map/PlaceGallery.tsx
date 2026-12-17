@@ -1,9 +1,9 @@
 "use client";
 
-import {useEffect,useRef,useState} from "react";
+import {useEffect,useRef,useState,type ReactNode} from "react";
 
 export type PreviewData = {
-  intro:string; ids:number[]; files:Record<number,string[]>; direct:number;
+  kind:string; intro:string; ids:number[]; files:Record<number,string[]>; direct:number;
   area?:string[]; more?:string; local?:boolean;
 };
 type Props = {id:string; name:string; lang:"en"|"ru"; series:PreviewData};
@@ -27,11 +27,15 @@ function photo(series:PreviewData,id:number){
     source:"https://commons.wikimedia.org/wiki/File:"+file};
 }
 
-export default function PlacePreview(props:Props){
-  return <div className="km-preview">
-    <PlaceGallery key={props.id} {...props}/>
-    <p>{props.series.intro}</p>
-  </div>;
+export default function PlacePreview({favourite,...props}:Props & {favourite?:ReactNode}){
+  return <>
+    {props.series.kind&&<small>{props.series.kind}</small>}
+    <div className="km-name"><h3>{props.name}</h3>{favourite}</div>
+    <div className="km-preview">
+      <PlaceGallery key={props.id} {...props}/>
+      <p>{props.series.intro}</p>
+    </div>
+  </>;
 }
 
 function PlaceGallery({id,name,lang,series}:Props){

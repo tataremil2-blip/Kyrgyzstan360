@@ -129,6 +129,7 @@ body:has(.km) :is(.language-switcher,.mobile-site-header,.back-button,body>foote
 .km .km-place p{margin:0 0 6px}
 .km-high{font-size:13px;line-height:1.4;color:var(--secondary)}
 .km .km-place .km-primary{font-size:14px;padding:11px}
+.km .km-place .km-name{min-height:44px}
 .km .km-place .km-primary:disabled{opacity:1}
 .km .km-place details{margin:0}
 .km .km-place summary{display:flex;align-items:center;justify-content:space-between;font-size:14px;min-height:40px}
@@ -252,7 +253,7 @@ body:has(.km) :is(.language-switcher,.mobile-site-header,.back-button,body>foote
 .km-continue [aria-expanded=true] svg{transform:rotate(180deg)}
 .km-options{display:grid;gap:6px}
 .km-origin{font-size:13px;color:var(--secondary);margin:5px 0 2px}
-.km .km-continue .km-option{display:flex;align-items:center;text-align:left;background:white;gap:12px;
+.km .km-continue .km-option{overflow-wrap:anywhere;display:flex;align-items:center;text-align:left;background:white;gap:12px;
   color:var(--text);border:1px solid var(--line);font-size:15px;padding:9px 14px}
 .km .km-option:hover,.km .km-option:focus-visible{background:var(--mist);border-color:#31776b}
 .km .km-pin.km-suggested span,.km .km-option i{background:#be622d;box-shadow:0 0 0 3px #f8dac2,0 2px 5px #41250b38}
@@ -265,7 +266,6 @@ body:has(.km) :is(.language-switcher,.mobile-site-header,.back-button,body>foote
 /* Place photography. Keep the lightbox in the top layer above Leaflet. */
 .km-preview{min-width:0}
 .km .km-body .km-preview p{margin:12px 0 6px;font-size:15px;line-height:1.48;color:var(--k360-forest)}
-.km .guest-body .km-preview{margin-bottom:16px}
 .kg-gallery{min-width:0}
 .kg-cover,.kg-view{position:relative;touch-action:pan-y pinch-zoom}
 .kg-cover{border-radius:16px;background:var(--k360-mist);overflow:hidden;height:clamp(148px,24dvh,212px)}
@@ -349,10 +349,7 @@ body:has(.km) :is(.language-switcher,.mobile-site-header,.back-button,body>foote
 @media (max-width: 760px) and (orientation: portrait), (max-width: 760px) and (min-height: 501px) {
   .km:is(.km-guest,.km-open) aside[data-sheet=mid] { height: 49%; }
   .km.km-open aside.km-floating:has(.km-preview)[data-sheet=mid] { height: min(61%, 500px); }
-  .km.km-guest aside.km-pin-sheet[data-sheet=mid] { height: auto; max-height: min(64%, 500px); }
-  .km.km-guest aside.km-pin-sheet[data-sheet=mid] .km-body { flex: 0 1 auto; }
   .km .km-body .km-preview p { font-size: 14px; line-height: 1.4; margin: 9px 0 4px; }
-  .km .guest-body .km-preview { margin-bottom: 12px; }
   .km .kg-cover { height: clamp(118px, 20dvh, 188px); }
   .km .kg-gallery .kg-cover img { object-position: center; }
   .km:is(.km-guest,.km-open) aside:is(.km-overview-sheet,.km-lookup,.km-empty-trip)[data-sheet=mid] {

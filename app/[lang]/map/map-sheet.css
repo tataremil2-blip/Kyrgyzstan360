@@ -9,9 +9,6 @@
 .km .km-search-row .km-filter[aria-pressed="true"] span { color: white; }
 .km .km-body .km-row + .km-row { margin-top: 0; }
 .km .km-visit-note { font-size: 13px; color: var(--secondary); line-height: 1.45; }
-.km .km-guest-adjust { display: flex; gap: 2px; }
-.km .km-guest-adjust button { min-width: 44px; font-size: 18px; padding: 6px; }
-.km .guest-stops li > button:first-child { min-width: 0; overflow-wrap: anywhere; padding: 6px; }
 
 @media (max-width:760px), (max-height:500px) and (orientation:landscape) {
   .km .km-grip {
@@ -37,7 +34,6 @@
   .km [data-sheet=min] .km-grip svg:first-child { transform: rotate(180deg); }
   .km [data-sheet=min] > :not(.km-grip) { visibility: hidden; pointer-events: none; }
   .km [data-sheet] :is(.km-head,.km-trip-head,.ready-tours-header) { padding-block: 0 7px; }
-  .km [data-sheet] .guest-body { padding-top: 0; }
   .km .km-sheet[data-sheet] .km-body { flex: 1; }
   .km [data-sheet] .km-body input[type=search] { font-size: 16px; }
   .km .km-body .km-stop-actions button { min-height: 44px; }
@@ -81,18 +77,16 @@
 }
 /* With a short strip of map, keep all controls in the first row above the route. */
 @container (max-height: 270px) {
-  .km:is(.km-open,.km-guest) .km-canvas .leaflet-top.leaflet-right { top: 0; right: 0; }
-  .km:is(.km-open,.km-guest) .km-brand { top: max(6px, env(safe-area-inset-top)); left: 8px; }
-  .km:is(.km-open,.km-guest) .km-brand:has(+ .km-locate) { padding: 0; width: 50px; justify-content: center; }
-  .km:is(.km-open,.km-guest) .km-brand:has(+ .km-locate) > :not(.km-lang,.guest-account),
-  .km:is(.km-open,.km-guest) .km-locate > span { display: none; }
-  .km:is(.km-open,.km-guest) .km-locate {
+  .km.km-open .km-canvas .leaflet-top.leaflet-right { top: 0; right: 0; }
+  .km.km-open .km-brand { top: max(6px, env(safe-area-inset-top)); left: 8px; }
+  .km.km-open .km-brand:has(+ .km-locate) { padding: 0; width: 50px; justify-content: center; }
+  .km.km-open .km-brand:has(+ .km-locate) > :not(.km-lang),
+  .km.km-open .km-locate > span { display: none; }
+  .km.km-open .km-locate {
     left: 64px; top: max(6px, env(safe-area-inset-top)); min-height: 46px;
     max-width: calc(100% - 125px); max-height: 46px; overflow: hidden;
     line-height: 1.15; padding: 4px 8px;
   }
-  .km.km-overview .km-brand:has(+ .km-locate) { width: 134px; gap: 0; }
-  .km.km-overview .km-locate { left: 148px; max-width: calc(100% - 209px); }
 }
 body[data-km-keyboard]:has(.km) {
   position: fixed; inset: var(--km-visible-top) 0 auto; height: var(--km-visible-height); min-height: 0;
@@ -103,6 +97,4 @@ body[data-km-keyboard] .km aside[data-sheet] { height: 100%; max-height: 100%; w
 body[data-km-keyboard] .km .km-stage { visibility: hidden; flex: 0 0 0; }
 body[data-km-keyboard] .km .guest-access, body[data-km-keyboard] .km .km-grip { display: none; }
 body[data-km-keyboard] .km .km-head { padding: 4px 12px; }
-body[data-km-keyboard] .km .guest-heading { margin-bottom: 6px; }
-body[data-km-keyboard] .km .guest-body { padding-top: 8px; }
 body[data-km-keyboard] .cookie-consent { max-height: 32%; }

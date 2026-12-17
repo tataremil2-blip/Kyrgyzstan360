@@ -8,10 +8,6 @@ import metadata from "@/lib/travel/place-details.json";
 
 const source="https://kyrgyzcraft-journey.iphone11proemil.chatgpt.site/";
 const details:Record<string,(typeof metadata)["bishkek"]>=metadata;
-export function Thumbnail({id}:{id:string}){
-  return details[id]?.image?<img alt="" src={source+"previews/"+id+".webp"} loading="lazy"
-    referrerPolicy="no-referrer" onError={e=>e.currentTarget.hidden=true}/>:null;
-}
 
 // Russian starting points take the genitive. Use a neutral label for other landmarks.
 const starts:Record<string,string>={
@@ -37,9 +33,7 @@ export default function PlaceCard({id,lang,browse,description,preview,favourite,
     catch{setFeedback(coords)}
   }
   return <div className="km-place">
-    <small>{data.kind[lang]}</small>
-    <div className="km-name"><h3>{p[lang]}</h3>{favourite}</div>
-    <PlacePreview id={id} name={p[lang]} lang={lang} series={preview}/>
+    <PlacePreview id={id} name={p[lang]} lang={lang} series={preview} favourite={favourite}/>
     <button className="km-primary" disabled={count>=24||last===id} onClick={add}>
       {count===0?startLabel:last===id?t("✓ In your trip","✓ В маршруте"):count>=24?t("24 stops added","Добавлено 24 остановки"):t("+ Add to trip","+ Добавить в маршрут")}
     </button>
