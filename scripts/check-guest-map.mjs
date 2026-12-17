@@ -39,6 +39,17 @@ async function check(lang,width,height){
   });
   const item=s=>page.locator(s);
   const dock=item(".route-dock button");
+  const routesButton=page.getByRole("button",{name:lang==="ru"?"Продуманные маршруты":"Curated routes",exact:true});
+  const checkRoutesEntry=async()=>{
+    assert.equal(await routesButton.count(),1);
+    assert.equal(await item('.guest-tours,.guest-offers,a[href$="/tours/group"],a[href$="/winter-freeride"]').count(),0);
+    assert.ok(await dock.evaluateAll(buttons=>buttons.length===3&&buttons.every((button,i)=>{
+      const rect=button.getBoundingClientRect();
+      return rect.left>=0&&rect.right<=innerWidth+1&&rect.height>=44&&
+        (!i||buttons[i-1].getBoundingClientRect().right<=rect.left)&&
+        button.scrollWidth<=button.clientWidth+1&&button.scrollHeight<=button.clientHeight+1;
+    })), "The three dock buttons and their labels must fit without overlap");
+  };
   const options=item(".km-options .km-option");
   const search=item("input[type=search]");
   const results=item(".guest-results button");
@@ -77,7 +88,8 @@ async function check(lang,width,height){
     await open();
     await search.waitFor();
     await waitForOverview();
-    assert.equal(await dock.count(),3);
+    await checkRoutesEntry();
+    assert.equal(await item(".km-choice").count(),0);
     await shot("places");
     await dock.last().click();
     assert.equal(await item(".km-start-places,.guest-results button").count(),0);
@@ -129,9 +141,12 @@ async function check(lang,width,height){
     await shot("gap");
     await item(".km-gap-zoom").click();
     await verify(["naryn","kel-suu"]);
-    await dock.nth(1).click();
+    await routesButton.click();
+    await item(".km-choice").first().waitFor();
+    await checkRoutesEntry();
+    assert.equal(await routesButton.getAttribute("aria-pressed"),"true");
     await shot("routes");
-    assert.equal(await item(".km-choice").count(),4);
+    assert.equal(await item(".km-choice").count(),presets.length);
     page.once("dialog",dialog=>dialog.dismiss());
     await item(".km-choice").first().click();
     assert.equal(new URL(page.url()).searchParams.get("stops"),"naryn,kel-suu");
@@ -198,6 +213,6 @@ try{
   }
   assert.equal((await request(plan,"https://example.invalid")).status,403);
   console.log("Local guest road access checks OK");
-  for(const [lang,w,h] of [["ru",677,784],["ru",390,844],["en",1360,860],["ru",1360,860],["en",320,640]])
+  for(const [lang,w,h] of [["ru",677,784],["ru",320,640],["ru",390,844],["en",1360,860],["ru",1360,860],["en",320,640]])
     await check(lang,w,h);
 }finally{await browser.close()}

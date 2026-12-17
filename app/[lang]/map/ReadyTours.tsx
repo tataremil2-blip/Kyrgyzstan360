@@ -3,6 +3,7 @@ import {dayHeading,tourRoutes,type TourRoute} from "@/lib/trip-pdf/tour-routes";
 import pricing from "@/lib/travel/tour-offers.json";
 import "./tours.css";
 import MapSheet from "./MapSheet";
+import {routesTitle} from "./MapDock";
 
 type Props={lang:"ru"|"en";tour?:TourRoute;day:number;selectDay:(n:number)=>void;
   choose:(id:string)=>void;close:()=>void;custom:()=>void;guidebook:()=>void;pdf:ReactNode;status:ReactNode};
@@ -14,11 +15,11 @@ export default function ReadyTours({lang,tour,day,selectDay,choose,close,custom,
   const offer=tour?pricing[tour.id as keyof typeof pricing]?.[lang]:null;
   const book=new URLSearchParams({trip:tour?.title[lang]||"",duration:String(tour?.days.length||0)});
   if(offer&&"source" in offer&&typeof offer.source==="string")book.set("source",offer.source);
-  const title=t("Ready-made routes","Готовые маршруты");
+  const title=routesTitle[lang];
   return <MapSheet className="ready-tours" lang={lang} label={tour?.title[lang]||title}>
     <div className="ready-tours-header">
       <h2 id="km-tour-title">{title}</h2>
-      <button className="ready-tours-close" onClick={close} aria-label={t("Close tours","Закрыть туры")}>×</button>
+      <button className="ready-tours-close" onClick={close} aria-label={t("Close routes","Закрыть маршруты")}>×</button>
     </div>
     <div className="ready-tours-body" key={tour?.id||"all"}>
       {!tour?<><button className="ready-tours-own" aria-haspopup="dialog" onClick={guidebook}>{t("Guidebook routes","Маршруты из гайдбука")} →</button>
@@ -31,7 +32,7 @@ export default function ReadyTours({lang,tour,day,selectDay,choose,close,custom,
         </section>)}
         <button className="ready-tours-own" onClick={custom}>{t("Build my own route","Составить свой маршрут")}</button>
       </>:<>
-        <button className="ready-tours-back" onClick={()=>choose("")}>{t("All tours","Все туры")}</button>
+        <button className="ready-tours-back" onClick={()=>choose("")}>{t("All routes","Все маршруты")}</button>
         <h3 className="ready-tour-title">{tour.title[lang]}</h3>
         <p className="ready-tour-meta">{season(summer(tour))} · {days(tour.days.length)}</p>
         <div className="ready-tour-actions">

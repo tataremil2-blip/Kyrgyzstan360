@@ -5,7 +5,7 @@ import {createPlaceSearch} from "@/lib/travel/place-search.mjs";
 import {nextStops} from "@/lib/travel/next-stops";
 import {useTravelRoads} from "../my-travel/TravelMap";
 import MapCanvas from "./MapCanvas";
-import MapDock from "./MapDock";
+import MapDock,{routesTitle} from "./MapDock";
 import MapSheet from "./MapSheet";
 import GuideAdvice from "./GuideAdvice";
 import {moveStop} from "@/lib/travel/route-stops.mjs";
@@ -79,7 +79,7 @@ export default function GuestMap({lang, price, destination, title, total, points
   const {segments,summary,status,directions,approach,approachButton,resetApproach} = useTravelRoads(stops,lang,points,"guest");
   const labels = {
     trip:t("My route","Мой маршрут"), places:t("Search","Поиск"),
-    tours:t("Ready-made routes","Готовые маршруты"), access:t("Full access","Полный доступ"),
+    tours:routesTitle[lang], access:t("Full access","Полный доступ"),
   };
   const heading = selected ? name(selected) : reviewing && preset ? preset[lang] : browsing ? (!stops.length && requested && title || t("Explore Kyrgyzstan","Карта Кыргызстана")) : labels[panel];
 
@@ -213,10 +213,6 @@ export default function GuestMap({lang, price, destination, title, total, points
             {routes.map(route=><button key={route.id} className="km-choice" onClick={()=>applyRoute(route)}>
               {route[lang]}<small>{route.ids.map(name).join(" → ")}</small>
             </button>)}
-            <div className="guest-offers">
-              <a href={"/" + lang + "/tours/group"}>{t("Group tour", "Групповой тур")} →</a>
-              <a href={"/" + lang + "/winter-freeride"}>{t("Winter ski expedition", "Горнолыжная экспедиция")} →</a>
-            </div>
           </>}
           {panel==="access" && <p>{t("Save your routes across devices and download them as PDFs.","Сохраняйте маршруты в личном кабинете, открывайте их на других устройствах и скачивайте в PDF.")}</p>}
         </>}

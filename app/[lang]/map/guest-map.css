@@ -23,9 +23,6 @@
 .km-guest .km-lookup input[type=search] { margin-bottom: 0; }
 .km-guest .km-lookup .guest-access { margin-top: 12px; padding-top: 12px; }
 .km-guest .guest-results { margin-top: 6px; }
-.km-guest .guest-offers { display: grid; margin-top: 12px; }
-.km-guest .guest-offers a { display: flex; align-items: center; min-height: 44px; font-size: 14px; }
-.km-guest .guest-offers a:hover { text-decoration: underline; }
 .km-guest .guest-access {
   display: grid; gap: 4px; color: var(--text); font-size: 14px; line-height: 1.4;
   padding-top: 16px; margin-top: 18px; border-top: 1px solid var(--line);

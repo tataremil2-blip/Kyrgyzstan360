@@ -159,7 +159,7 @@ export default function Workspace({lang,initialData,emil,directory,initialView,i
     finally{loading(false);}
   }
 
-  const labels={sights:collectionTitle.sights[lang],bars:collectionTitle.bars[lang],menu:t("Menu","Меню"),trip:t("My route","Мой маршрут"),places:t("Search places","Поиск мест"),place:t("Selected place","Выбранное место"),tours:t("Ready-made routes","Готовые маршруты"),contacts:t("Contacts","Контакты")};
+  const labels={sights:collectionTitle.sights[lang],bars:collectionTitle.bars[lang],menu:t("Menu","Меню"),trip:t("My route","Мой маршрут"),places:t("Search places","Поиск мест"),place:t("Selected place","Выбранное место"),contacts:t("Contacts","Контакты")};
   const toggleFavourite=(id:string)=>change({action:"star",id,selected:!stars.includes(id)});
   const starLabel=(id:string)=>t("Favourite ","В избранное ")+name(id);
   const pdf=(guideId?:string)=><button className="km-primary km-pdf" disabled={busy||(!guideId&&!tour&&!ids.length)} onClick={()=>download(guideId)}>{busy?t("Preparing…","Готовим…"):t("Download PDF","Скачать PDF")}</button>;
