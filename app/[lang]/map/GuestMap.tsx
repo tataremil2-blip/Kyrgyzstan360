@@ -8,8 +8,6 @@ import MapCanvas from "./MapCanvas";
 import MapDock from "./MapDock";
 import MapSheet from "./MapSheet";
 import GuideAdvice from "./GuideAdvice";
-import PlaceFilters from "./PlaceFilters";
-import {filterPlaces} from "@/lib/travel/place-categories.mjs";
 import {moveStop} from "@/lib/travel/route-stops.mjs";
 import routes from "@/lib/travel/guest-routes.json";
 import "./guest-map.css";
@@ -68,21 +66,19 @@ export default function GuestMap({lang, price, destination, title, total, points
   const [wide, setWide] = useState(false);
   const [expanded, expand] = useState(!preset);
   const search = useMemo(() => createPlaceSearch(points), [points]);
-  const [category, setCategory] = useState("all");
-  const candidates = useMemo(() => search(query), [query, search]);
-  const results = useMemo(() => filterPlaces(candidates, category), [candidates, category]);
   const requested = params.has("stops") || params.has("preset") ? "" : destination;
   const keepRequest = params.has("guide") || params.has("tour") || params.has("saved") || params.has("itinerary");
   const next = stops.length ? routeQuery(stops,preset) : selected && !keepRequest ? "place=" + selected : requested;
   const reviewing = panel==="trip" && !selected;
   const browsing = panel==="places" && !selected;
-  const filtered = browsing && (query.trim() || category !== "all") ? results : undefined;
+  const overviewSearch = browsing && !stops.length && !keepRequest;
+  const filtered = useMemo(() => browsing && query.trim() ? search(query) : undefined, [browsing, query, search]);
   const lastVisit = stops.lastIndexOf(selected);
   const full = stops.length >= stopLimit;
   const suggestions = useMemo(()=>reviewing && expanded ? nextStops(stops,points) : empty,[reviewing, expanded, stops, points]);
   const {segments,summary,status,directions,approach,approachButton,resetApproach} = useTravelRoads(stops,lang,points,"guest");
   const labels = {
-    trip:t("My route","Мой маршрут"), places:t("Places","Места"),
+    trip:t("My route","Мой маршрут"), places:t("Search","Поиск"),
     tours:t("Ready-made routes","Готовые маршруты"), access:t("Full access","Полный доступ"),
   };
   const heading = selected ? name(selected) : reviewing && preset ? preset[lang] : browsing ? (!stops.length && requested && title || t("Explore Kyrgyzstan","Карта Кыргызстана")) : labels[panel];
@@ -102,7 +98,6 @@ export default function GuestMap({lang, price, destination, title, total, points
     const query = updated.length ? routeQuery(updated,source) : requested;
     window.history.replaceState(null, "", "/" + lang + "/map" + (query ? "?" + query : ""));
     setQuery("");
-    setCategory("all");
     expand(!source);
     openPanel(updated.length ? "trip" : "places");
   }
@@ -124,7 +119,7 @@ export default function GuestMap({lang, price, destination, title, total, points
       {t("Sign in · Demo, no charge", "Войти · Демо без списаний")} →
     </a>
   </div>;
-  return <main className="km km-guest">
+  return <main className={"km km-guest"+(overviewSearch?" km-search-overview":"")}>
     <div className="km-stage">
       <MapCanvas guest routeOnly={!!preset && panel!=="places"} lang={lang} points={points} matches={filtered} selected={selected} overview={overview} approach={approach}
         ids={stops} suggestions={suggestions} segments={segments} choosing={browsing} collection={null}
@@ -134,14 +129,14 @@ export default function GuestMap({lang, price, destination, title, total, points
         <a className="km-lang" href={"/" + other + "/map" + (next ? "?" + next : "")}
           hrefLang={other} aria-label={t("Switch to Russian", "Переключить на английский")}>{other.toUpperCase()}</a>
       </div>
-      <button className="km-locate" onClick={() => {setCategory("all"); setQuery(""); openPanel("places",true)}}>{t("Map overview", "Вся карта")}</button>
+      <button className="km-locate" onClick={() => {setQuery(""); openPanel("places",true)}}>{t("Map overview", "Вся карта")}</button>
     </div>
-    <MapSheet className="km-sheet" lang={lang} label={heading} key={selected || panel+overview}>
+    <MapSheet className={"km-sheet"+(browsing?" km-lookup":"")+(reviewing&&!stops.length?" km-empty-trip":"")} lang={lang} label={heading} key={selected || panel+overview}>
       <div className="km-body guest-body">
         <div className="guest-heading">
           <h1>{heading}</h1>
           {selected && <button className="km-soft" onClick={()=>select("")}>{t("Back","Назад")}</button>}
-          {browsing && <button className="km-soft" onClick={()=>openPanel("access")}>{t("Sign in","Войти")}</button>}
+          {browsing && <button className="km-soft" onClick={()=>openPanel("access")}>{t("What's included?","Что входит?")}</button>}
         </div>
         {selected ? <>
           <div className="guest-actions">
@@ -162,9 +157,8 @@ export default function GuestMap({lang, price, destination, title, total, points
           {(reviewing || browsing) && summary}
           {reviewing && approachButton}
           {reviewing && (!stops.length ? <>
-            <p>{t("Choose a starting point on the map or pick a place below.","Выберите точку старта на карте или в списке.")}</p>
-            <div className="guest-results">{["bishkek","osh","almaty","karakol"].map(id =>
-              <button key={id} className="km-soft" onClick={()=>edit([id])}>{name(id)}</button>)}</div>
+            <p>{t("Tap a pin on the map or search for your starting point.","Нажмите на метку на карте или найдите точку старта по названию.")}</p>
+            <button className="km-soft" onClick={()=>{setQuery("");openPanel("places",true)}}>{t("Search places","Найти место")}</button>
           </> : <>
             {!full && <div className="km-continue">
               <button className="km-primary km-next" aria-expanded={expanded} onClick={()=>expand(value=>!value)}>
@@ -205,17 +199,15 @@ export default function GuestMap({lang, price, destination, title, total, points
               </div>
             </div> : <button className="km-clear" onClick={() => setConfirmClear(true)}>{t("Clear route", "Очистить маршрут")}</button>}
           </>)}
-          {browsing && <>
+          {browsing && <div className="guest-lookup">
             <input type="search" value={query} onChange={event => setQuery(event.target.value)}
-              aria-label={t("Search popular places", "Поиск популярных мест")}
-              placeholder={t("Search in English or Russian", "Поиск по-русски или по-английски")}/>
-            <PlaceFilters lang={lang} ids={candidates} category={category} onChange={setCategory}/>
-            <div className="guest-results">
-              {results.map(id => <button key={id} className="km-soft" onClick={() => select(id)}>{name(id)}</button>)}
-            </div>
-            {!results.length && <><p role="status">{t("No matches among popular places.", "Среди популярных мест совпадений нет.")}</p>
-              <button className="km-soft" onClick={()=>{setQuery(""); setCategory("all")}}>{t("Reset filters","Сбросить фильтры")}</button></>}
-          </>}
+              aria-label={t("Search places", "Поиск мест")}
+              placeholder={t("Search by place name", "Поиск по названию")}/>
+            {filtered && (filtered.length ? <div className="guest-results">
+              {filtered.map(id => <div key={id} className="km-row"><button onClick={() => select(id)}>{name(id)}</button></div>)}
+            </div> : <><p role="status">{t("No places found.", "Ничего не найдено.")}</p>
+              <button className="km-soft" onClick={()=>setQuery("")}>{t("Clear search","Очистить поиск")}</button></>)}
+          </div>}
           {panel==="tours" && <>
             <p>{t("Open a route on the map, then add or rearrange the stops.","Откройте маршрут на карте. Остановки можно менять и добавлять.")}</p>
             {routes.map(route=><button key={route.id} className="km-choice" onClick={()=>applyRoute(route)}>

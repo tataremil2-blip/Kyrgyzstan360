@@ -4,6 +4,7 @@ import {readFileSync} from "node:fs";
 import {createRequire} from "node:module";
 import ts from "typescript";
 import {moveStop} from "../lib/travel/route-stops.mjs";
+import {createPlaceSearch} from "../lib/travel/place-search.mjs";
 
 const load=createRequire(import.meta.url);
 const catalog=load("../lib/trip-pdf/catalog.json");
@@ -15,10 +16,14 @@ const code=ts.transpileModule(readFileSync("app/[lang]/my-travel/Workspace.tsx",
 }).outputText;
 
 // Capture the props passed to the map and controls, without a session or network.
-function workspace(route,initialTour=""){
+function workspace(route,initialTour="",stars=[]){
   const cells=[],out={};
   let index,controls;
-  const jsx=(type,props)=>{controls[type]=props};
+  const jsx=(type,props)=>{
+    controls[type]=props;
+    if(props.className==="km-row")controls.rowCount++;
+    if(props.className==="km-filter")controls.favourites=props;
+  };
   const modules={
     "react/jsx-runtime":{jsx,jsxs:jsx},
     react:{useEffect(){},useMemo:f=>f(),useCallback:f=>f,useRef:current=>({current}),
@@ -31,20 +36,44 @@ function workspace(route,initialTour=""){
     "@/lib/trip-pdf/catalog.json":catalog,
     "@/lib/travel/route-stops.mjs":{moveStop},
     "@/lib/travel/next-stops":{nextStops:()=>["osh"]},
-    "@/lib/travel/place-search.mjs":{createPlaceSearch:()=>()=>[]},
-    "@/lib/travel/place-categories.mjs":{filterPlaces:()=>[]},
+    "@/lib/travel/place-search.mjs":{createPlaceSearch},
     "../map/BishkekList":{collectionTitle:{sights:{},bars:{}},collectionOf:()=>null},
     "./TravelMap":{useTravelRoads:()=>({resetApproach(){}})},
-    "./useTripSync":{useTripSync:()=>({saved:[],stars:[],change(){}})}
+    "./useTripSync":{useTripSync:()=>({saved:[],stars,change(){}})}
   };
   new Function("exports","require","window",code)(out,key=>modules[key]??key,{history:{replaceState(){}}});
   return ()=>{
-    index=0;controls={};
+    index=0;controls={rowCount:0};
     out.default({lang:"ru",initialView:"trip",initialTour,initialPlace:"",initialData:{route},emil:[],descriptions:{}});
-    return {map:controls["../map/MapCanvas"],tour:controls["../map/ReadyTours"],
+    return {map:controls["../map/MapCanvas"],tour:controls["../map/ReadyTours"],controls,
       dock:controls["../map/MapDock"],place:controls["../map/PlaceCard"]};
   };
 }
+
+test("Member search leaves all pins visible without a catalogue until typing or choosing favourites",()=>{
+  const render=workspace({ids:[]},"",["bishkek"]);
+  render().dock.open("places");
+  const enter=value=>render().controls.input.onChange({target:{value}});
+  const check=expected=>{
+    const {controls,map}=render();
+    assert.equal(controls.rowCount,expected?.length??0);
+    assert.deepEqual(map.matches,expected);
+    assert.equal(map.routeOnly,false);
+  };
+  check(undefined);
+  enter("Бишкек");
+  check(["bishkek"]);
+  enter("  ");
+  check(undefined);
+  render().controls.favourites.onClick();
+  check(["bishkek"]);
+  enter("Karakol");
+  check([]);
+  render().controls.favourites.onClick();
+  check(["karakol","karakol-ski-base"]);
+  enter("");
+  check(undefined);
+});
 
 test("Tour views restrict pins to the tour or selected day, including a single stop",()=>{
   for(const tour of tourRoutes){

@@ -21,8 +21,8 @@ const starts:Record<string,string>={
   "ala-too":"с площади Ала-Тоо",alaarcha:"с Ала-Арчи",burana:"с башни Бурана",
 };
 type Props={id:string;lang:"ru"|"en";description:string;favourite:ReactNode;
-  browse:(group:Collection)=>void;count:number;last?:string;add:()=>void;openPlaces:()=>void;pick:(id:string)=>void};
-export default function PlaceCard({id,lang,browse,description,favourite,count,last,add,openPlaces,pick}:Props){
+  browse:(group:Collection)=>void;count:number;last?:string;add:()=>void;openPlaces:()=>void};
+export default function PlaceCard({id,lang,browse,description,favourite,count,last,add,openPlaces}:Props){
   const t=(en:string,ru:string)=>lang==="ru"?ru:en;
   const [feedback,setFeedback]=useState("");
   const [mode,transport]=useState(0);
@@ -62,16 +62,13 @@ export default function PlaceCard({id,lang,browse,description,favourite,count,la
       <span role="status">{feedback}</span>
     </div>
     <details>
-      <summary>{t("Getting there and other places","Как добраться и другие места")}</summary>
-      <select aria-label={t("Destination","Место назначения")} value={id} onChange={e=>pick(e.target.value)}>
-        {Object.entries(tourPoints).map(([key,value])=><option key={key} value={key}>{value[lang]}</option>)}
-      </select>
+      <summary>{t("Getting there","Как добраться")}</summary>
       <div className="km-modes">{[t("Car","На авто"),t("Bus","Автобус"),t("Guide","С гидом")].map((name,i)=>
         <button key={i} aria-pressed={mode===i} onClick={()=>transport(i)}>{name}</button>)}</div>
       <p>{[t("Check mountain road conditions in advance.","Уточните состояние горных дорог заранее."),
         data.transfer?t("Allow for a transfer and a local ride.","Предусмотрите пересадку и местный трансфер."):t("Check routes and timetables before departure.","Уточните маршрут и расписание перед выездом."),
         t("Arrange transport and stops with your guide.","Согласуйте транспорт и остановки с гидом.")][mode]}</p>
-      <button className="km-soft" onClick={openPlaces}>{t("All places","Все места")}</button>
+      <button className="km-soft" onClick={openPlaces}>{t("Find another place","Найти другое место")}</button>
     </details>
   </div>
 }

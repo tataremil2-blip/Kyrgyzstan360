@@ -20,8 +20,9 @@
   font-size: clamp(22px, 2.3vw, 29px); font-weight: 730; letter-spacing: -.042em;
   line-height: 1.12; color: var(--text); margin: 0; overflow-wrap: anywhere;
 }
-.km-guest .guest-results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
-.km-guest .guest-results button { padding: 8px 5px; font-size: 14px; }
+.km-guest .km-lookup input[type=search] { margin-bottom: 0; }
+.km-guest .km-lookup .guest-access { margin-top: 12px; padding-top: 12px; }
+.km-guest .guest-results { margin-top: 6px; }
 .km-guest .guest-offers { display: grid; margin-top: 12px; }
 .km-guest .guest-offers a { display: flex; align-items: center; min-height: 44px; font-size: 14px; }
 .km-guest .guest-offers a:hover { text-decoration: underline; }
@@ -40,6 +41,31 @@
 .km-guest .km-option span { color: var(--pine); font-size: 20px; margin-left: auto; line-height: 1; }
 .km-guest .guest-body .km-choice small { margin: 5px 0 0; font-size: 13px; }
 .km-guest .guest-results button, .km-guest .km-option { overflow-wrap: anywhere; }
+@media (min-width:761px) and (min-height:501px) {
+  .km-search-overview .guest-body {
+    display: grid; grid-template-columns: minmax(260px,1fr) minmax(300px,1.5fr);
+    align-items: start; gap: 12px 24px; padding: 14px 24px;
+  }
+  .km-search-overview .guest-heading { grid-column: 1; grid-row: 1; margin: 0; }
+  .km-search-overview .guest-heading h1 { font-size: 20px; }
+  .km-search-overview .guest-lookup { grid-column: 1; grid-row: 2; }
+  .km-search-overview .guest-results { max-height: min(180px, 20dvh); overflow-y: auto; }
+  .km-search-overview .km-lookup .guest-access {
+    grid-column: 2; grid-row: 1 / span 2; padding: 0; margin: 0; border: 0;
+  }
+}
+@media (min-width:1100px) and (min-height:501px) {
+  .km-search-overview .guest-body {
+    grid-template-columns: auto 1fr auto; align-items: start; gap: 20px;
+  }
+  .km-search-overview .guest-heading { padding-top: 3px; }
+  .km-search-overview .guest-lookup { grid-column: 2; grid-row: 1; }
+  .km-search-overview .km-lookup .guest-access {
+    grid-column: 3; grid-row: 1; grid-template-columns: auto auto; column-gap: 18px;
+    align-items: center; font-size: 13px;
+  }
+  .km-search-overview .guest-access a { grid-column: 2; grid-row: 1 / span 2; margin: 0; min-height: 48px; }
+}
 @media (max-width: 760px), (max-height: 500px) and (orientation: landscape) {
   .km.km-guest .guest-body { padding: 0 16px 16px; }
   .km-guest .guest-body h1 { font-size: 20px; }

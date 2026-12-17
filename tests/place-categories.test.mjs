@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {createRequire} from "node:module";
 import test from "node:test";
-import {renderToStaticMarkup} from "react-dom/server";
 import ts from "typescript";
 import * as filters from "../lib/travel/place-categories.mjs";
 import {createPlaceSearch} from "../lib/travel/place-search.mjs";
@@ -68,19 +67,10 @@ test("search, favourites and zero matches keep their order, counts and clear act
   assert.deepEqual(options.map(item => [item.id, item.count]), [["lakes", 0], ["mountains", 1]]);
 });
 
-test("the filter row labels the active group and the reset button in both languages", () => {
-  const {default: PlaceFilters} = load("app/[lang]/map/PlaceFilters.tsx", {
-    "@/lib/travel/place-categories.mjs": filters, "./place-filters.css": {},
-  });
-  for (const lang of ["ru", "en"]) {
-    const html = renderToStaticMarkup(PlaceFiltersElement(lang));
-    assert.ok(html.includes(lang === "ru" ? "Категории мест" : "Place categories"));
-    assert.ok(html.includes(lang === "ru" ? "Все " : "All "));
-    assert.equal(html.match(/aria-pressed="true"/g)?.length, 1);
-    assert.match(html, /aria-pressed="true">(?:Озёра|Lakes) <span>4<\/span>/);
-    assert.doesNotMatch(html, /Bars|Бары/);
+test("all open markers can be found by name in either language without categories", () => {
+  const search = createPlaceSearch(guestPoints);
+  for (const id of guest) for (const lang of ["ru", "en"]) {
+    assert.ok(search(guestPoints[id][lang]).includes(id), id);
   }
-  function PlaceFiltersElement(lang) {
-    return require("react").createElement(PlaceFilters, {ids: guest, lang, category:"lakes", onChange() {}});
-  }
+  assert.deepEqual(search("no-name-bar"), []);
 });

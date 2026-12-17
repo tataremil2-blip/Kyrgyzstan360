@@ -40,6 +40,14 @@ async function check(lang,width,height){
   const item=s=>page.locator(s);
   const dock=item(".route-dock button");
   const options=item(".km-options .km-option");
+  const search=item("input[type=search]");
+  const results=item(".guest-results button");
+  const waitForOverview=async()=>{
+    // The full guest catalogue is on the map, including places inside clusters.
+    await page.waitForFunction(n=>document.querySelectorAll(".km-pin").length+
+      [...document.querySelectorAll(".km-pin-group span")].reduce((sum,p)=>sum+Number(p.textContent),0)===n,allowed.size);
+    assert.equal(await item(".km-categories,.guest-results button").count(),0);
+  };
   const open=async(q="")=>{
     await page.goto(origin+"/"+lang+"/map"+q,{waitUntil:"domcontentloaded",timeout:60000});
     await item(".km-canvas.leaflet-container").waitFor();
@@ -67,10 +75,25 @@ async function check(lang,width,height){
   }
   try{
     await open();
-    assert.equal(await item(".guest-results button").count(),allowed.size);
+    await search.waitFor();
+    await waitForOverview();
     assert.equal(await dock.count(),3);
     await shot("places");
-    await item(".guest-results button").first().click();
+    await dock.last().click();
+    assert.equal(await item(".km-start-places,.guest-results button").count(),0);
+    await dock.first().click();
+    await search.fill("zzzz-no-such-place");
+    await item(".guest-body [role=status]").first().waitFor();
+    assert.equal(await results.count(),0);
+    await search.fill("");
+    await waitForOverview();
+    const city=lang==="ru"?"Бишкек":"Bishkek";
+    await search.fill(city);
+    await results.first().waitFor();
+    assert.equal(await results.count(),1);
+    assert.equal(await item(".km-categories").count(),0);
+    assert.equal(await results.first().innerText(),city);
+    await results.first().click();
     await item(".guest-actions .km-primary").click();
     await options.first().waitFor();
     assert.equal(await options.count(),3);
@@ -82,7 +105,7 @@ async function check(lang,width,height){
     const lake=await verify(["bishkek","issyk"]);
     await shot("lake");
     await dock.first().click();
-    await item("input[type=search]").fill("karakol");
+    await search.fill("karakol");
     await item(".km-pin").first().waitFor();
     assert.equal(await item(".tour-road-line").count(),1);
     await item(".km-pin").first().click();
@@ -147,7 +170,8 @@ async function check(lang,width,height){
     }
     await item(".guest-body > button.km-clear").click();
     await item(".guest-body [role=alert] .km-clear").click();
-    await item("input[type=search]").waitFor();
+    await search.waitFor();
+    await waitForOverview();
     assert.equal(await item(".tour-road-line").count(),0);
     assert.equal(await item(".km-road-summary").count(),0);
     assert.deepEqual(errors,[]);
@@ -174,6 +198,6 @@ try{
   }
   assert.equal((await request(plan,"https://example.invalid")).status,403);
   console.log("Local guest road access checks OK");
-  for(const [lang,w,h] of [["ru",390,844],["en",1360,860],["ru",1360,860],["en",320,640]])
+  for(const [lang,w,h] of [["ru",677,784],["ru",390,844],["en",1360,860],["ru",1360,860],["en",320,640]])
     await check(lang,w,h);
 }finally{await browser.close()}

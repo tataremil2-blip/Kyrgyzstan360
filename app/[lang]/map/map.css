@@ -99,7 +99,6 @@ body:has(.km) :is(.language-switcher,.mobile-site-header,.back-button,body>foote
 .km-book .km-head{position:sticky;top:0;background:var(--paper);z-index:1}
 .km-pages{padding:16px 20px 20px;line-height:1.3}
 .km-pages label{display:block;margin-bottom:8px;font-weight:700}
-.km select{box-sizing:border-box;width:100%;min-height:48px;padding:10px 12px;border-radius:13px;background:white;border:1px solid var(--line);font:600 16px/1.35 var(--k360-font);color:var(--text);text-overflow:ellipsis;cursor:pointer}
 .km .km-pages p{font-size:15px;color:var(--secondary);margin:10px 0;line-height:1.45}
 .km-pages ol{list-style:decimal;padding-left:24px;margin:18px 0 0}
 .km-pages li{padding-left:4px;margin-bottom:8px;line-height:1.45}
@@ -236,9 +235,6 @@ body:has(.km) :is(.language-switcher,.mobile-site-header,.back-button,body>foote
 /* First stop */
 .km .km-start{display:grid;gap:12px;padding-top:4px}
 .km .km-start p{margin:0;font-size:16px;line-height:1.4}
-.km-start-places{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.km .km-start-places button{min-height:46px;padding:8px}
-.km .km-start-map{font-size:14px;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:760px){.km .km-start{gap:8px}.km .km-start p{font-size:15px}}
 
 /* The next stops are suggestions only. The road line and numbers remain reserved for the trip. */
@@ -312,6 +308,18 @@ body:has(.km) :is(.language-switcher,.mobile-site-header,.back-button,body>foote
 .km.km-open { --sidebar: min(390px,51vw); }
 .km.km-tours-open { --sidebar: min(445px,43vw); }
 .km.km-place-open { --sidebar: calc(min(350px,47vw) + 14px); }
+@media (min-width:761px) and (min-height:501px) {
+  /* Free the side of the map when the only panel is a place search. */
+  .km:is(.km-search-overview,.km-places-open) { --sidebar: 0px; flex-direction: column; }
+  .km:is(.km-search-overview,.km-places-open) .km-sheet.km-lookup {
+    order: -1; width: 100%; max-height: 40%; flex: none;
+  }
+  .km:is(.km-search-overview,.km-places-open) .km-sheet.km-lookup .km-body { flex: 0 1 auto; }
+  .km.km-places-open .km-sheet.km-lookup { flex-direction: row; align-items: flex-start; }
+  .km.km-places-open .km-lookup .km-head { border: 0; margin-left: auto; padding-right: 0; }
+  .km.km-places-open .km-lookup .km-body { width: min(510px,60vw); max-height: 35dvh; padding: 14px 20px; margin-right: auto; }
+  .km.km-places-open .km-search-row { margin-bottom: 0; }
+}
 .km .km-dock.route-dock {
   left: calc((100% - var(--sidebar)) / 2);
   display: grid; grid-template-columns: .72fr 1.4fr 1.23fr; gap: 4px;
@@ -334,6 +342,11 @@ body:has(.km) :is(.language-switcher,.mobile-site-header,.back-button,body>foote
 }
 @media (max-width: 760px) and (orientation: portrait), (max-width: 760px) and (min-height: 501px) {
   .km:is(.km-guest,.km-open) aside[data-sheet=mid] { height: 49%; }
+  .km:is(.km-guest,.km-open) aside:is(.km-lookup,.km-empty-trip)[data-sheet=mid] {
+    height: auto; max-height: 49%;
+  }
+  .km aside:is(.km-lookup,.km-empty-trip)[data-sheet=mid] .km-body { flex: 0 1 auto; }
+  .km .km-lookup .km-body .km-search-row:only-child { margin-bottom: 0; }
   .km:is(.km-guest,.km-open) aside[data-sheet=min] { height: 44px; padding-bottom: 0; }
   .km:is(.km-guest,.km-open) aside[data-sheet=max] { height: min(76%, calc(100% - 194px)); }
 }
@@ -342,5 +355,5 @@ body:has(.km) :is(.language-switcher,.mobile-site-header,.back-button,body>foote
   .km .km-dock.route-dock { position: absolute; inset: auto 0 0; padding-inline: max(8px,12vw); }
 }
 body[data-km-keyboard] .km .km-dock.route-dock { display: none; }
-body[data-km-keyboard] .km:is(.km-guest,.km-open) aside[data-sheet] { height: 100%; }
+body[data-km-keyboard] .km:is(.km-guest,.km-open) aside[data-sheet] { height: 100%; max-height: 100%; }
 body[data-km-keyboard] .km:has(.route-dock) { padding-bottom: 0; }
