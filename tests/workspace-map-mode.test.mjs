@@ -23,6 +23,7 @@ function workspace(route,initialTour="",stars=[]){
     controls[type]=props;
     if(props.className==="km-row")controls.rowCount++;
     if(props.className==="km-filter")controls.favourites=props;
+    if(type==="button"&&props.children==="Поиск мест")controls.placeSearch=props;
   };
   const modules={
     "react/jsx-runtime":{jsx,jsxs:jsx},
@@ -50,9 +51,16 @@ function workspace(route,initialTour="",stars=[]){
   };
 }
 
+test("Full access does not offer a second purchase on the map",()=>{
+  const render=workspace({ids:[]});
+  assert.equal(render().dock.onPurchase,undefined);
+  render().dock.open("tours");
+  assert.equal(render().dock.onPurchase,undefined);
+});
+
 test("Member search leaves all pins visible without a catalogue until typing or choosing favourites",()=>{
   const render=workspace({ids:[]},"",["bishkek"]);
-  render().dock.open("places");
+  render().controls.placeSearch.onClick();
   const enter=value=>render().controls.input.onChange({target:{value}});
   const check=expected=>{
     const {controls,map}=render();
@@ -99,11 +107,12 @@ test("Guides and presets hide other pins until exploring or editing, custom trip
     assert.equal(render().map.routeOnly,true);
     render().map.onPlace(route.ids[0]);
     assert.equal(render().map.routeOnly,true);
-    render().dock.open("places");
+    render().place.openPlaces();
     assert.equal(render().map.routeOnly,false);
     render().dock.open("trip");
     assert.equal(render().map.routeOnly,true);
-    render().dock.open("places");
+    render().map.onPlace(route.ids[0]);
+    render().place.openPlaces();
     render().map.onPlace("osh");
     render().place.add();
     assert.deepEqual(render().map.ids,[...route.ids,"osh"]);

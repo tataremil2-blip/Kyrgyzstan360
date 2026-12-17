@@ -23,7 +23,7 @@ export default async function MapPage({params,searchParams}:PageProps<"/[lang]/m
   const destination=selection(query);
   if(!active||!account)return <>{!account&&<TravelMetrics lang={lang}/>}<GuestMap lang={lang} points={guestPoints} total={Object.keys(tourPoints).length}
     price={lang==="ru"?guideBookProduct.priceRu:guideBookProduct.price}
-    title={selectionTitle(destination,lang)} destination={destination}/></>;
+    title={selectionTitle(destination,lang)} destination={destination} signedIn={!!account}/></>;
   const index=typeof query.saved==="string"&&/^\d+$/.test(query.saved)?Number(query.saved):-1;
   const saved=index>=0?account.saved[index]:account.saved.find(r=>r.key===query.saved);
   const author=guides.find(g=>g.id===query.guide);

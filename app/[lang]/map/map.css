@@ -309,12 +309,12 @@ body:has(.km) :is(.language-switcher,.mobile-site-header,.back-button,body>foote
 .km.km-tours-open { --sidebar: min(445px,43vw); }
 .km.km-place-open { --sidebar: calc(min(350px,47vw) + 14px); }
 @media (min-width:761px) and (min-height:501px) {
-  /* Free the side of the map when the only panel is a place search. */
-  .km:is(.km-search-overview,.km-places-open) { --sidebar: 0px; flex-direction: column; }
-  .km:is(.km-search-overview,.km-places-open) .km-sheet.km-lookup {
+  /* Keep the overview and the member lookup above the map. */
+  .km:is(.km-overview,.km-places-open) { --sidebar: 0px; flex-direction: column; }
+  .km:is(.km-overview,.km-places-open) .km-sheet {
     order: -1; width: 100%; max-height: 40%; flex: none;
   }
-  .km:is(.km-search-overview,.km-places-open) .km-sheet.km-lookup .km-body { flex: 0 1 auto; }
+  .km:is(.km-overview,.km-places-open) .km-sheet .km-body { flex: 0 1 auto; }
   .km.km-places-open .km-sheet.km-lookup { flex-direction: row; align-items: flex-start; }
   .km.km-places-open .km-lookup .km-head { border: 0; margin-left: auto; padding-right: 0; }
   .km.km-places-open .km-lookup .km-body { width: min(510px,60vw); max-height: 35dvh; padding: 14px 20px; margin-right: auto; }
@@ -322,14 +322,19 @@ body:has(.km) :is(.language-switcher,.mobile-site-header,.back-button,body>foote
 }
 .km .km-dock.route-dock {
   left: calc((100% - var(--sidebar)) / 2);
-  display: grid; grid-template-columns: .72fr 1.4fr 1.23fr; gap: 4px;
-  width: min(500px, calc(100% - var(--sidebar) - 24px)); padding: 5px;
+  display: grid; grid-template-columns: 1.2fr 1fr; gap: 4px;
+  width: min(380px, calc(100% - var(--sidebar) - 24px)); padding: 5px;
+}
+.km-guest .km-dock.route-dock {
+  grid-template-columns: 1.16fr 1fr 1.36fr;
+  width: min(540px, calc(100% - var(--sidebar) - 24px));
 }
 .km .km-dock.route-dock button {
   flex-direction: row; min-width: 0; min-height: 46px; padding: 4px 6px;
   font-size: 14px; line-height: 1.15; white-space: normal; gap: 5px;
 }
 .km .km-dock.route-dock b { position: static; flex-shrink: 0; }
+.km .km-dock.route-dock .km-primary[aria-pressed=true] { background: var(--k360-orange-hover); }
 @media (max-width: 760px), (max-height: 500px) and (orientation: landscape) {
   .km .km-dock.route-dock {
     position: static; transform: none; width: 100%; max-width: none; flex: none;
@@ -342,10 +347,11 @@ body:has(.km) :is(.language-switcher,.mobile-site-header,.back-button,body>foote
 }
 @media (max-width: 760px) and (orientation: portrait), (max-width: 760px) and (min-height: 501px) {
   .km:is(.km-guest,.km-open) aside[data-sheet=mid] { height: 49%; }
-  .km:is(.km-guest,.km-open) aside:is(.km-lookup,.km-empty-trip)[data-sheet=mid] {
+  .km:is(.km-guest,.km-open) aside:is(.km-overview-sheet,.km-lookup,.km-empty-trip)[data-sheet=mid] {
     height: auto; max-height: 49%;
   }
-  .km aside:is(.km-lookup,.km-empty-trip)[data-sheet=mid] .km-body { flex: 0 1 auto; }
+  .km.km-guest aside.km-access[data-sheet=mid] { height: auto; max-height: 64%; }
+  .km aside:is(.km-overview-sheet,.km-lookup,.km-empty-trip,.km-access)[data-sheet=mid] .km-body { flex: 0 1 auto; }
   .km .km-lookup .km-body .km-search-row:only-child { margin-bottom: 0; }
   .km:is(.km-guest,.km-open) aside[data-sheet=min] { height: 44px; padding-bottom: 0; }
   .km:is(.km-guest,.km-open) aside[data-sheet=max] { height: min(76%, calc(100% - 194px)); }

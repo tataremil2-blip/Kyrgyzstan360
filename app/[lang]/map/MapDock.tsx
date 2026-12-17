@@ -1,15 +1,18 @@
-type Tab = "places"|"tours"|"trip";
+type Tab = "tours"|"trip";
 export const routesTitle = {ru:"Готовые маршруты",en:"Curated routes"};
 
-export default function MapDock({lang,active,open,count}:{
-  lang:"ru"|"en";active:string|null;open:(tab:Tab)=>void;count:number;
+export default function MapDock({lang,active,open,count,onPurchase}:{
+  lang:"ru"|"en";active:string|null;open:(tab:Tab)=>void;count:number;onPurchase?:()=>void;
 }) {
   const ru=lang==="ru";
-  const names={places:ru?"Поиск":"Search",tours:routesTitle[lang],trip:ru?"Мой маршрут":"My route"};
+  const names={tours:routesTitle[lang],trip:ru?"Мой маршрут":"My route"};
   return <nav className="km-dock route-dock" aria-label={ru?"Планирование поездки":"Plan your trip"}>
-    {(["places","tours","trip"] as const).map(target=><button key={target}
+    {(["tours","trip"] as const).map(target=><button key={target}
       className={active===target?"km-main":""} aria-pressed={active===target} onClick={()=>open(target)}>
       {names[target]}{target==="trip" && count>0 && <b>{count}</b>}
     </button>)}
+    {onPurchase && <button className="km-primary" aria-pressed={active==="access"} onClick={onPurchase}>
+      {ru?"Купить полную версию":"Buy full access"}
+    </button>}
   </nav>;
 }

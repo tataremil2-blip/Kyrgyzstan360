@@ -59,7 +59,6 @@
   .km.km-places-open .km-body { padding: 10px 14px 24px; }
 }
 @media (max-width:760px) and (max-height:740px) {
-  body:has(.cookie-consent) .km.km-guest .guest-access strong { display: none; }
   body:has(.cookie-consent) .km.km-guest .guest-access { padding-block: 4px max(4px,env(safe-area-inset-bottom)); }
   body:has(.cookie-consent) .km.km-guest .guest-access a { margin: 0; }
 }
@@ -75,7 +74,7 @@
   .km [data-sheet=min] .km-grip button:first-child svg { transform: rotate(90deg); }
   .km [data-sheet=min] .km-grip span, .km [data-sheet=min] .km-grip button:last-child { display: none; }
   .km.km-guest aside[data-sheet] .guest-body { flex: 1; overflow-y: auto; }
-  .km .guest-access strong, .km .ready-tour-booking-note { display: none; }
+  .km .ready-tour-booking-note { display: none; }
   .km.km-guest .guest-access { padding-block: 4px; }
   .km.km-guest .guest-access a { margin: 0; }
   .km .km-body .km-head { padding-inline: 10px; }

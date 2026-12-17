@@ -40,8 +40,14 @@ async function check(lang,width,height){
   const item=s=>page.locator(s);
   const dock=item(".route-dock button");
   const routesButton=page.getByRole("button",{name:lang==="ru"?"Готовые маршруты":"Curated routes",exact:true});
+  const tripButton=item(".route-dock").getByRole("button",{name:lang==="ru"?/^Мой маршрут/:/^My route/});
+  const buyButton=item(".route-dock").getByRole("button",{name:lang==="ru"?"Купить полную версию":"Buy full access",exact:true});
   const checkRoutesEntry=async()=>{
     assert.equal(await routesButton.count(),1);
+    assert.equal(await tripButton.count(),1);
+    assert.equal(await buyButton.count(),1);
+    assert.equal(await item(".km-guest input[type=search]").count(),0);
+    assert.equal(await page.getByRole("button",{name:/^(Поиск|Search)$/}).count(),0);
     assert.equal(await item('.guest-tours,.guest-offers,a[href$="/tours/group"],a[href$="/winter-freeride"]').count(),0);
     assert.ok(await dock.evaluateAll(buttons=>buttons.length===3&&buttons.every((button,i)=>{
       const rect=button.getBoundingClientRect();
@@ -51,8 +57,33 @@ async function check(lang,width,height){
     })), "The three dock buttons and their labels must fit without overlap");
   };
   const options=item(".km-options .km-option");
-  const search=item("input[type=search]");
-  const results=item(".guest-results button");
+  // Narrow screens merge nearby places. Pick a tappable pin, expanding a
+  // cluster if necessary, and check its name against the real place card.
+  const pickPin=async()=>{
+    const exposed=nodes=>nodes.findIndex(pin=>{
+      const r=pin.getBoundingClientRect();
+      return pin.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+    });
+    const pins=item(".km-pin");
+    let index=await pins.evaluateAll(exposed);
+    if(index<0){
+      const clusters=item(".km-pin-group");
+      const group=await clusters.evaluateAll(exposed);
+      assert.ok(group>=0,"There must be an accessible pin or cluster on the overview");
+      await clusters.nth(group).click();
+      index=await pins.evaluateAll(exposed);
+    }
+    assert.ok(index>=0,"A place pin must be tappable");
+    const pin=pins.nth(index),name=await pin.getAttribute("title");
+    await pin.click();
+    await item(".guest-actions .km-primary").waitFor();
+    await buyButton.click();
+    await item(".km-access .guest-heading button").click();
+    assert.equal(await item(".guest-heading h1").innerText(),name);
+    await item(".guest-actions .km-primary").click();
+    await options.first().waitFor();
+    assert.ok((await item(".guest-stops li").last().locator("button").first().innerText()).endsWith(name));
+  };
   const waitForOverview=async()=>{
     // The full guest catalogue is on the map, including places inside clusters.
     await page.waitForFunction(n=>document.querySelectorAll(".km-pin").length+
@@ -66,6 +97,28 @@ async function check(lang,width,height){
     await page.addStyleTag({content:"nextjs-portal{display:none!important}"});
   };
   const shot=async name=>page.screenshot({path:"coverage/guest-map/"+label+"-"+name+".png"});
+  async function checkAccess(next){
+    const url=page.url();
+    await buyButton.click();
+    const link=item(".guest-access a");
+    await link.waitFor();
+    assert.ok(await link.evaluate(a=>{
+      const box=a.getBoundingClientRect(),panel=a.closest(".guest-body").getBoundingClientRect();
+      return box.top>=panel.top && box.bottom<=panel.bottom+1;
+    }),"The sign-in link must be fully visible on opening the panel");
+    assert.equal(await buyButton.getAttribute("aria-pressed"),"true");
+    assert.match(await item(".guest-access").innerText(),lang==="ru"?/без списаний/i:/no charge/i);
+    const login=new URL(await link.getAttribute("href"),origin);
+    assert.equal(login.origin,origin);
+    assert.equal(login.pathname,"/"+lang+"/my-travel");
+    assert.equal(login.searchParams.get("next"),next);
+    assert.equal(page.url(),url);
+    await checkRoutesEntry();
+    if(next==="view=places")await shot("access");
+    await tripButton.click();
+    assert.equal(await tripButton.getAttribute("aria-pressed"),"true");
+    assert.equal(page.url(),url);
+  }
   async function verify(stops,preset){
     await page.waitForFunction(n=>document.querySelectorAll(".tour-road-line").length===n-1
       &&document.querySelector(".km-road-summary .km-time")?.textContent.includes("≈"),stops.length);
@@ -86,46 +139,36 @@ async function check(lang,width,height){
   }
   try{
     await open();
-    await search.waitFor();
     await waitForOverview();
     await checkRoutesEntry();
     assert.equal(await item(".km-choice").count(),0);
     await shot("places");
-    await dock.last().click();
+    await checkAccess("view=places");
     assert.equal(await item(".km-start-places,.guest-results button").count(),0);
-    await dock.first().click();
-    await search.fill("zzzz-no-such-place");
-    await item(".guest-body [role=status]").first().waitFor();
-    assert.equal(await results.count(),0);
-    await search.fill("");
+    await item(".km-locate").click();
     await waitForOverview();
-    const city=lang==="ru"?"Бишкек":"Bishkek";
-    await search.fill(city);
-    await results.first().waitFor();
-    assert.equal(await results.count(),1);
-    assert.equal(await item(".km-categories").count(),0);
-    assert.equal(await results.first().innerText(),city);
-    await results.first().click();
-    await item(".guest-actions .km-primary").click();
-    await options.first().waitFor();
+    await pickPin();
     assert.equal(await options.count(),3);
     await options.first().click();
     const firstStops=new URL(page.url()).searchParams.get("stops").split(",");
-    assert.equal(firstStops[0],"bishkek");
+    assert.equal(firstStops.length,2);
+    assert.ok(firstStops.every(id=>allowed.has(id)));
     await verify(firstStops);
     await open("?stops=bishkek,issyk");
     const lake=await verify(["bishkek","issyk"]);
     await shot("lake");
-    await dock.first().click();
-    await search.fill("karakol");
-    await item(".km-pin").first().waitFor();
+    await checkAccess("stops=bishkek,issyk");
+    assert.equal(await verify(["bishkek","issyk"]),lake);
+    await item(".km-options .km-soft").click();
+    await item(".km-pin,.km-pin-group").first().waitFor({state:"attached"});
     assert.equal(await item(".tour-road-line").count(),1);
-    await item(".km-pin").first().click();
-    await item(".guest-actions .km-primary").click();
-    const longer=await verify(["bishkek","issyk","karakol"]);
+    await pickPin();
+    const third=new URL(page.url()).searchParams.get("stops").split(",")[2];
+    assert.ok(allowed.has(third));
+    const longer=await verify(["bishkek","issyk",third]);
     assert.notEqual(longer,lake);
     await item(".km-guest-adjust").last().locator("button").first().click();
-    await verify(["bishkek","karakol","issyk"]);
+    await verify(["bishkek",third,"issyk"]);
     await item(".km-guest-adjust").nth(1).locator(".km-clear").click();
     assert.equal(await verify(["bishkek","issyk"]),lake);
     await item(".km-lang").click();
@@ -151,12 +194,14 @@ async function check(lang,width,height){
     await item(".km-choice").first().click();
     assert.equal(new URL(page.url()).searchParams.get("stops"),"naryn,kel-suu");
     for(const [i,preset] of presets.entries()){
-      await dock.nth(1).click();
+      await routesButton.click();
       page.once("dialog",dialog=>dialog.accept());
       await item(".km-choice").nth(i).click();
       await verify(preset.ids,preset);
       if(i===1){
         await shot("preset");
+        await checkAccess("preset="+preset.id);
+        await verify(preset.ids,preset);
         await item(".guest-stops li button").first().click();
         await item(".guest-heading .km-soft").waitFor();
         assert.equal(await item(".km-pin,.km-pin-group").count(),0);
@@ -167,7 +212,7 @@ async function check(lang,width,height){
         assert.equal(await item(".km-pin,.km-pin-group").count(),0);
         await item(".km-options .km-soft").click();
         await item(".km-pin,.km-pin-group").first().waitFor({state:"attached"});
-        await dock.last().click();
+        await tripButton.click();
         await item(".km-lang").click();
         await page.waitForURL("**/"+(lang==="ru"?"en":"ru")+"/map?preset="+preset.id);
         await verify(preset.ids,preset);
@@ -185,10 +230,17 @@ async function check(lang,width,height){
     }
     await item(".guest-body > button.km-clear").click();
     await item(".guest-body [role=alert] .km-clear").click();
-    await search.waitFor();
     await waitForOverview();
     assert.equal(await item(".tour-road-line").count(),0);
     assert.equal(await item(".km-road-summary").count(),0);
+    // Follow the purchase link to email sign-in, without submitting anything.
+    await open("?stops=bishkek,issyk");
+    await buyButton.click();
+    await item(".guest-access a").click();
+    await item('.mt-login input[type=email]').waitFor();
+    assert.equal(new URL(page.url()).searchParams.get("next"),"stops=bishkek,issyk");
+    await item('.mt-login a[href*="/map?stops="]').click();
+    await verify(["bishkek","issyk"]);
     assert.deepEqual(errors,[]);
     console.log(label,"OK",lake,longer);
   }catch(e){
@@ -213,6 +265,6 @@ try{
   }
   assert.equal((await request(plan,"https://example.invalid")).status,403);
   console.log("Local guest road access checks OK");
-  for(const [lang,w,h] of [["ru",677,784],["ru",320,640],["ru",390,844],["en",1360,860],["ru",1360,860],["en",320,640]])
+  for(const [lang,w,h] of [["ru",677,784],["ru",320,640],["ru",390,844],["en",1360,860],["ru",1360,860],["en",320,640],["ru",1617,784]])
     await check(lang,w,h);
 }finally{await browser.close()}

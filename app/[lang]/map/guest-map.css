@@ -8,7 +8,11 @@
 .km-guest .guest-stops li,
 .km-guest .guest-actions { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
 .km-guest .guest-heading { margin-bottom: 12px; }
-.km-guest .guest-heading button { flex-shrink: 0; }
+.km-guest .guest-heading .km-soft { flex-shrink: 0; }
+.km-guest .guest-heading a.km-soft {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 4px 14px;
+  border-radius: 13px; font-size: 14px;
+}
 .km-guest .guest-actions { flex-wrap: wrap; }
 .km-guest .guest-actions button { flex: 1 1 auto; }
 .km-guest .guest-stops { margin: 12px 0; padding: 0; list-style: none; }
@@ -20,14 +24,12 @@
   font-size: clamp(22px, 2.3vw, 29px); font-weight: 730; letter-spacing: -.042em;
   line-height: 1.12; color: var(--text); margin: 0; overflow-wrap: anywhere;
 }
-.km-guest .km-lookup input[type=search] { margin-bottom: 0; }
-.km-guest .km-lookup .guest-access { margin-top: 12px; padding-top: 12px; }
-.km-guest .guest-results { margin-top: 6px; }
+.km-guest .guest-terms { color: var(--secondary); font-size: 14px; }
 .km-guest .guest-access {
   display: grid; gap: 4px; color: var(--text); font-size: 14px; line-height: 1.4;
   padding-top: 16px; margin-top: 18px; border-top: 1px solid var(--line);
 }
-.km-guest .guest-access span { color: var(--secondary); }
+.km-guest .guest-access > span { color: var(--secondary); }
 .km-guest .guest-access a {
   display: flex; align-items: center; justify-content: center; min-height: 46px;
   background: var(--k360-orange); color: white; font-size: 15px; font-weight: 680;
@@ -37,38 +39,23 @@
 .km-guest .guest-body .km-continue .km-next { width: 100%; }
 .km-guest .km-option span { color: var(--pine); font-size: 20px; margin-left: auto; line-height: 1; }
 .km-guest .guest-body .km-choice small { margin: 5px 0 0; font-size: 13px; }
-.km-guest .guest-results button, .km-guest .km-option { overflow-wrap: anywhere; }
+.km-guest .km-option { overflow-wrap: anywhere; }
 @media (min-width:761px) and (min-height:501px) {
-  .km-search-overview .guest-body {
-    display: grid; grid-template-columns: minmax(260px,1fr) minmax(300px,1.5fr);
-    align-items: start; gap: 12px 24px; padding: 14px 24px;
+  .km-overview .guest-body {
+    display: flex; align-items: center; gap: 20px; padding: 10px 24px;
   }
-  .km-search-overview .guest-heading { grid-column: 1; grid-row: 1; margin: 0; }
-  .km-search-overview .guest-heading h1 { font-size: 20px; }
-  .km-search-overview .guest-lookup { grid-column: 1; grid-row: 2; }
-  .km-search-overview .guest-results { max-height: min(180px, 20dvh); overflow-y: auto; }
-  .km-search-overview .km-lookup .guest-access {
-    grid-column: 2; grid-row: 1 / span 2; padding: 0; margin: 0; border: 0;
-  }
-}
-@media (min-width:1100px) and (min-height:501px) {
-  .km-search-overview .guest-body {
-    grid-template-columns: auto 1fr auto; align-items: start; gap: 20px;
-  }
-  .km-search-overview .guest-heading { padding-top: 3px; }
-  .km-search-overview .guest-lookup { grid-column: 2; grid-row: 1; }
-  .km-search-overview .km-lookup .guest-access {
-    grid-column: 3; grid-row: 1; grid-template-columns: auto auto; column-gap: 18px;
-    align-items: center; font-size: 13px;
-  }
-  .km-search-overview .guest-access a { grid-column: 2; grid-row: 1 / span 2; margin: 0; min-height: 48px; }
+  .km-overview .guest-heading { display: contents; }
+  .km-overview .guest-heading h1 { font-size: 20px; margin-right: auto; }
+  .km-overview .guest-heading a { order: 1; }
 }
 @media (max-width: 760px), (max-height: 500px) and (orientation: landscape) {
   .km.km-guest .guest-body { padding: 0 16px 16px; }
   .km-guest .guest-body h1 { font-size: 20px; }
   .km-guest .guest-heading { margin: 0 0 8px; }
-  .km-guest .guest-heading button { font-size: 13px; padding: 4px 10px; }
-  .km-guest .guest-access { font-size: 13px; gap: 2px; }
+  .km-guest .guest-heading :is(button,a.km-soft) { font-size: 13px; padding: 4px 10px; }
+  .km-guest .guest-terms { font-size: 13px; }
+  .km-guest .guest-access { font-size: 13px; gap: 2px; margin-top: 10px; padding-top: 10px; }
+  .km-guest .km-access p { margin: 8px 0; font-size: 14px; line-height: 1.4; }
   .km.km-guest .km-continue .km-option { padding: 8px 12px; font-size: 14px; }
   .km-guest .km-road-summary { padding: 8px 10px; }
   .km-guest .km-road-summary .km-time { font-size: 13px; }
