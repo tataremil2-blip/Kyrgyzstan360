@@ -34,6 +34,8 @@
   display: grid; gap: 4px; color: var(--text); font-size: 14px; line-height: 1.4;
   padding-top: 16px; margin-top: 18px; border-top: 1px solid var(--line);
 }
+.km-guest .guest-offer { display: block; font-size: 15px; line-height: 1.45; font-weight: 600; }
+.km-guest .guest-offer span { white-space: nowrap; color: var(--pine); font-weight: 750; }
 .km-guest .guest-access > span { color: var(--secondary); }
 .km-guest .guest-access a {
   display: flex; align-items: center; justify-content: center; min-height: 46px;
@@ -51,7 +53,8 @@
   .km-guest .guest-heading { margin: 0 0 8px; }
   .km-guest .guest-heading :is(button,a.km-soft) { font-size: 13px; padding: 4px 10px; }
   .km-guest .guest-access { font-size: 13px; gap: 2px; margin-top: 10px; padding-top: 10px; }
-  .km-guest .km-access p { margin: 8px 0; font-size: 14px; line-height: 1.4; }
+  .km-guest .guest-offer, .km-guest :is(.km-access,.km-empty-trip) p { font-size: 14px; line-height: 1.4; }
+  .km-guest :is(.km-access,.km-empty-trip) p { margin: 8px 0; }
   .km.km-guest .km-continue .km-option { padding: 8px 12px; font-size: 14px; }
   .km-guest .km-road-summary { padding: 8px 10px; }
   .km-guest .km-road-summary .km-time { font-size: 13px; }

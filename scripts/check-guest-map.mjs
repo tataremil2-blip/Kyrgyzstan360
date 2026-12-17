@@ -42,6 +42,11 @@ async function check(lang,width,height){
   const routesButton=page.getByRole("button",{name:lang==="ru"?"Готовые маршруты":"Curated routes",exact:true});
   const tripButton=item(".route-dock").getByRole("button",{name:lang==="ru"?/^Мой маршрут/:/^My route/});
   const buyButton=item(".route-dock").getByRole("button",{name:lang==="ru"?"Купить полную версию":"Buy full access",exact:true});
+  const startHint=lang==="ru"?"Укажи точку на карте, с которой ты хочешь начать свой маршрут.":"Choose where you want to start your route on the map.";
+  const offer=lang==="ru"
+    ?"Получи полный доступ ко всем уникальным местам, маршрутам и гайдбуку всего за 1 300 сом (14,99 USD)."
+    :"Get full access to all our unique places, routes and the guidebook for just 1 300 KGS (14.99 USD).";
+  const panelText=async()=> (await item(".guest-body").innerText()).replace(/\s+/g," ");
   const checkRoutesEntry=async()=>{
     assert.equal(await routesButton.count(),1);
     assert.equal(await tripButton.count(),1);
@@ -122,6 +127,7 @@ async function check(lang,width,height){
       return box.top>=panel.top && box.bottom<=panel.bottom+1;
     }),"The sign-in link must be fully visible on opening the panel");
     assert.equal(await buyButton.getAttribute("aria-pressed"),"true");
+    assert.ok((await panelText()).includes(offer),"Full access must show the offer in KGS and USD");
     assert.match(await item(".guest-access").innerText(),lang==="ru"?/без списаний/i:/no charge/i);
     const login=new URL(await link.getAttribute("href"),origin);
     assert.equal(login.origin,origin);
@@ -159,10 +165,14 @@ async function check(lang,width,height){
     assert.equal(await item(".km-choice").count(),0);
     await shot("places");
     await checkAccess("view=places");
+    const empty=await panelText();
+    assert.ok(empty.includes(startHint)&&empty.includes(offer),"An empty route must explain how to start and show the offer");
+    await shot("empty");
     assert.equal(await item(".km-start-places,.guest-results button").count(),0);
     await item(".km-locate").click();
     await waitForOverview();
     await pickPin();
+    assert.ok(!(await panelText()).includes(offer),"Hide the offer once the route has a starting point");
     assert.equal(await options.count(),3);
     await options.first().click();
     const firstStops=new URL(page.url()).searchParams.get("stops").split(",");

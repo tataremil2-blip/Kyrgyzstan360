@@ -4,7 +4,7 @@ import {useCallback, useMemo, useState} from "react";
 import {nextStops} from "@/lib/travel/next-stops";
 import {useTravelRoads} from "../my-travel/TravelMap";
 import MapCanvas from "./MapCanvas";
-import MapDock,{routesTitle} from "./MapDock";
+import MapDock,{RouteStartHint,routesTitle} from "./MapDock";
 import MapSheet from "./MapSheet";
 import GuideAdvice from "./GuideAdvice";
 import {moveStop} from "@/lib/travel/route-stops.mjs";
@@ -115,7 +115,11 @@ export default function GuestMap({lang, price, destination, title, total, points
     edit(route.ids,route);
   }
 
-  const terms = price + t(" for one year, no auto-renewal", " на год без автопродления");
+  const offer = <strong className="guest-offer">
+    {t("Get full access to all our unique places, routes and the guidebook for just",
+      "Получи полный доступ ко всем уникальным местам, маршрутам и гайдбуку всего за")}{" "}
+    <span>{price} ({t("14.99","14,99")} USD).</span>
+  </strong>;
   return <main className={"km km-guest"+(isOverview?" km-overview":"")} aria-label={labels.places}>
     <div className="km-stage">
       <MapCanvas guest routeOnly={!!preset && panel!=="places"} lang={lang} points={points} selected={selected} overview={overview} approach={approach}
@@ -137,10 +141,11 @@ export default function GuestMap({lang, price, destination, title, total, points
           <h1>{labels.access}</h1>
           <button className="km-soft" onClick={()=>setAccessOpen(false)}>{t("Back","Назад")}</button>
         </div>
-        <p>{t(`Explore all ${total} places and get the guidebook. Save routes across devices and download them as PDFs.`,
-          `Откройте все ${total} мест и получите гайдбук. Сохраняйте маршруты в кабинете и скачивайте их в PDF.`)}</p>
+        {offer}
+        <p>{t(`Explore ${total} places, save routes across devices and download them as PDFs.`,
+          `На карте — ${total} мест. Сохраняй маршруты в кабинете и скачивай их в PDF.`)}</p>
         <div className="guest-access">
-          <strong>{terms}</strong>
+          <strong>{t("One year of access, no auto-renewal.","Доступ на год без автопродления.")}</strong>
           <span>{t("Demo only. No charge.","Демо без списаний.")}</span>
           <a href={accountUrl}>{signedIn ? t("Continue to checkout","Перейти к оформлению") : t("Sign in to continue","Войти для покупки")} →</a>
         </div>
@@ -171,8 +176,9 @@ export default function GuestMap({lang, price, destination, title, total, points
           {(reviewing || browsing) && summary}
           {reviewing && approachButton}
           {reviewing && (!stops.length ? <>
-            <p>{t("Tap a pin to choose your starting point.","Нажмите на метку на карте, чтобы выбрать точку старта.")}</p>
+            <RouteStartHint lang={lang}/>
             <button className="km-soft" onClick={()=>openPanel("places",true)}>{t("Choose on map","Выбрать на карте")}</button>
+            <div className="guest-access">{offer}</div>
           </> : <>
             {!full && <div className="km-continue">
               <button className="km-primary km-next" aria-expanded={expanded} onClick={()=>expand(value=>!value)}>

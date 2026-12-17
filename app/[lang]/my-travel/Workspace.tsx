@@ -11,7 +11,7 @@ import PlaceCard,{Thumbnail} from "../map/PlaceCard";
 import ReadyTours from "../map/ReadyTours";
 import BishkekList,{collectionOf,collectionTitle,type Collection} from "../map/BishkekList";
 import MapCanvas from "../map/MapCanvas";
-import MapDock from "../map/MapDock";
+import MapDock,{RouteStartHint} from "../map/MapDock";
 import MapSheet from "../map/MapSheet";
 import {moveStop} from "@/lib/travel/route-stops.mjs";
 import {useTripSync,type Route,type Snapshot} from "./useTripSync";
@@ -250,7 +250,7 @@ export default function Workspace({lang,initialData,emil,directory,initialView,i
         {panel==="trip"&&<>
           {!ids.length?<div className="km-start">
             <h2>{labels.trip}</h2>
-            <p>{t("Choose where you’d like to start your trip.","Выберите место, откуда хотите начать маршрут.")}</p>
+            <RouteStartHint lang={lang}/>
             <button className="km-primary" onClick={browseMap}>{t("Choose on the map","Выбрать на карте")}</button>
             <button className="km-soft" onClick={browsePlaces}>{labels.places}</button>
           </div>:<>

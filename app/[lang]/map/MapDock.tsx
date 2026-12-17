@@ -1,6 +1,12 @@
 type Tab = "tours"|"trip";
 export const routesTitle = {ru:"Готовые маршруты",en:"Curated routes"};
 
+export function RouteStartHint({lang}:{lang:"ru"|"en"}) {
+  return <p>{lang==="ru"
+    ? "Укажи точку на карте, с которой ты хочешь начать свой маршрут."
+    : "Choose where you want to start your route on the map."}</p>;
+}
+
 export default function MapDock({lang,active,open,count,onPurchase}:{
   lang:"ru"|"en";active:string|null;open:(tab:Tab)=>void;count:number;onPurchase?:()=>void;
 }) {
