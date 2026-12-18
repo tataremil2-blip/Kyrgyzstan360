@@ -89,6 +89,8 @@ export async function POST(request: Request) {
       data.dateMode === "approximate" ? data.preferredPeriod : data.dateMode === "flexible" ? "Flexible" : "";
     const dates = data.travelDates || legacyDates || "Not specified";
     const legacyBudget = data.budget === null ? [] : ["Legacy budget per person (USD): " + data.budget];
+    const fromMap = data.campaign.includes("utm_source=kyrgyzcraft") &&
+      data.campaign.includes("utm_campaign=ready_tours") && data.campaign.includes("utm_medium=referral");
     const email = {
       from: sender, to: [recipient], reply_to: data.email || undefined,
       subject: (env.VERCEL_ENV === "preview" ? "[PREVIEW TEST] " : "") + (data.kind === "mini-guide" ? "Kyrgyzstan360 mini-guide delivery " : data.kind === "waitlist" ? "Kyrgyzstan360 guide waitlist " : "Kyrgyzstan360 travel request ") + reference,
@@ -102,9 +104,10 @@ export async function POST(request: Request) {
         "Kyrgyzstan360 — new travel enquiry", "Reference: " + reference,
         "Name: " + data.name, "Email: " + (data.email || "Not specified"), "WhatsApp / Telegram: " + (data.phone || "Not specified"),
         "When they would like to travel: " + dates, "Trip duration (days): " + (data.durationDays ?? "Not specified"), "Travelers: " + (data.adults ?? "Not specified"),
-        ...(data.source ? ["Story source: " + data.source] : []),
+        ...(data.source ? ["Trip ID: " + data.source] : []),
         ...(data.trip ? ["Selected trip: " + data.trip] : []),
-        ...(data.page ? ["Source page: " + origin.origin + data.page] : []),
+        ...(fromMap ? ["Referral: KyrgyzMap / Ready tours"] : []),
+        ...(data.page ? [(fromMap ? "Related page: " : "Source page: ") + origin.origin + data.page] : []),
         ...data.campaign,
         ...legacyBudget, "Language: " + data.locale,
         "", "Travel wishes:", data.preferences || "Not specified",

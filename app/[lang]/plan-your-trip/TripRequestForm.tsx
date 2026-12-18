@@ -153,7 +153,11 @@ export default function TripRequestForm({ locale, waitlist: launch = false, mini
         {!waitlist && context && <div className="trip-choice">
           <strong>{ru ? "Выбранная поездка" : "Your trip"}</strong>
           <p>{context}</p>
-          {initialTravelDates && <p>{initialTravelDates}</p>}
+          {(initialDuration || initialTravelers || initialTravelDates) && <p>{[
+            initialDuration && (ru ? "Дней — " : "Days — ") + initialDuration,
+            initialTravelers && (ru ? "Гостей — " : "Guests — ") + initialTravelers,
+            initialTravelDates,
+          ].filter(Boolean).join(" · ")}</p>}
           <a href={`/${locale}/trips`}>{ru ? "Выбрать другой тур" : "Choose another trip"} →</a>
         </div>}
         {!waitlist && <label className="trip-field">{ru ? "Имя" : "Name"}

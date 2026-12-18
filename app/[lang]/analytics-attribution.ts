@@ -1,12 +1,13 @@
 const publicSections = new Set([
   "about-emil", "cookies", "guide-book", "journeys", "legal", "plan-your-trip",
-  "privacy", "rent", "terms", "winter-freeride",
+  "privacy", "rent", "trips", "terms", "winter-freeride",
 ]);
 const utmKeys = ["utm_source", "utm_medium", "utm_campaign", "utm_id", "utm_content", "utm_term", "utm_source_platform"] as const;
 type UtmKey = (typeof utmKeys)[number];
 type UtmAllowlist = Partial<Record<UtmKey, readonly string[]>>;
 const standardValues: UtmAllowlist = {
-  utm_source: ["google", "bing", "yandex", "facebook", "instagram", "youtube", "telegram", "newsletter"],
+  utm_source: ["google", "bing", "yandex", "facebook", "instagram", "youtube", "telegram", "newsletter", "kyrgyzcraft"],
+  utm_campaign: ["ready_tours"],
   utm_medium: ["cpc", "ppc", "paid_search", "paid_social", "organic", "social", "email", "referral", "display"],
   utm_source_platform: ["google_ads", "meta", "microsoft_ads"],
 };
@@ -25,7 +26,7 @@ export function publicAnalyticsPath(pathname: string) {
   if (!section) return `/${language}`;
   if (!slug && publicSections.has(section)) return `/${language}/${section}`;
   // Group dynamic pages by route. Arbitrary or mistyped slugs can contain private information.
-  if ((section === "journeys" || section === "tours") && slug) return `/${language}/${section}/detail`;
+  if ((section === "journeys" || section === "tours" || section === "experiences") && slug) return `/${language}/${section}/detail`;
 }
 
 export function parseUtmAllowlist(config: string | undefined): UtmAllowlist {

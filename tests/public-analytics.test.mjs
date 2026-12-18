@@ -476,3 +476,16 @@ test("dynamic URLs and later referrers cannot disclose arbitrary path segments",
   a.syncPublicAnalytics();
   assert.equal(a.events("page_view").length, 2);
 });
+
+test("KyrgyzMap referrals carry only approved labels into opted-in inquiries",()=>{
+  const visit = setup({search:"?utm_source=kyrgyzcraft&utm_medium=referral&utm_campaign=ready_tours&trip=private&utm_term=personal"});
+  visit.consent("rejected");
+  visit.syncPublicAnalytics();
+  assert.deepEqual(Object.keys(visit.inquiryCampaign()),[]);
+  visit.consent("accepted-attribution");
+  visit.syncPublicAnalytics();
+  assert.deepEqual({...visit.inquiryCampaign()},{utm_source:"kyrgyzcraft",utm_medium:"referral",utm_campaign:"ready_tours"});
+  visit.navigate("/en/experiences/private-example");
+  visit.syncPublicAnalytics();
+  assert.equal(visit.events("page_view").at(-1).page_location.split("?")[0], origin+"/en/experiences/detail");
+});

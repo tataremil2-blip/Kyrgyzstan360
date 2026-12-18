@@ -1,3 +1,4 @@
+import routes from "@/lib/trip-pdf/tour-routes.json";
 import MiniGuide from "../MiniGuide";
 import HomeNavLinks from "../HomeNavLinks";
 import Messengers from "../Messengers";
@@ -38,9 +39,18 @@ export default async function PlanYourTrip({ params, searchParams }: PageProps<"
   const text = copy[lang];
   const query = await searchParams;
   const context = typeof query.trip === "string" ? query.trip.slice(0, 1500) : "";
-  const journeySources = { "journey-12-days-kyrgyzstan": "12", "journey-25-days-central-asia": "25", "journey-colors-and-traditions": "", "winter-freeride-8-days": "8", "ski-weekend-bishkek": "3", "ski-weekend-almaty": "3", "kel-suu-winter-expedition": "3", "enilchek-winter-expedition": "3" } as const;
-  const source = typeof query.source === "string" && Object.hasOwn(journeySources, query.source) ? query.source as keyof typeof journeySources : "";
-  const initialDuration = source && journeySources[source] && query.duration === journeySources[source] ? journeySources[source] : "";
+  const journeySources = { individual: "6", group: "8", "journey-12-days-kyrgyzstan": "12", "journey-25-days-central-asia": "25", "journey-colors-and-traditions": "", "winter-freeride-8-days": "8", "ski-weekend-bishkek": "3", "ski-weekend-almaty": "3", "kel-suu-winter-expedition": "3", "enilchek-winter-expedition": "3" } as const;
+  // Existing map links for group and individual trips carry only the localized title.
+  const mapTrip = query.utm_source === "kyrgyzcraft" && query.utm_campaign === "ready_tours" &&
+    query.utm_medium === "referral" && !query.source
+    ? routes.find(route => (route.id === "individual" || route.id === "group") &&
+        (["en","ru"] as const).some(language => context.includes(route.title[language])))
+    : undefined;
+  const routeId = mapTrip?.id ?? query.source;
+  const source = typeof routeId === "string" && Object.hasOwn(journeySources, routeId)
+    ? routeId as keyof typeof journeySources : "";
+  const duration = mapTrip ? String(mapTrip.days.length) : query.duration;
+  const initialDuration = source && journeySources[source] && duration === journeySources[source] ? journeySources[source] : "";
   const initialTravelers = typeof query.travelers === "string" && /^(1|2|3)$/.test(query.travelers) ? query.travelers : "";
   const initialTravelDates = typeof query.dates === "string" ? query.dates.slice(0, 180) : "";
   const from = typeof query.from === "string" && /^\/(ru|en)\/(tours|experiences|journeys)\/[a-z0-9-]+$/.test(query.from) ? query.from : "";

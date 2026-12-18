@@ -68,7 +68,7 @@ test("duration is optional, validated server-side, and included in the operator 
   }
 });
 test("approved story sources are retained and unknown sources are discarded",()=>{
-  for (const source of ["journey-12-days-kyrgyzstan", "journey-25-days-central-asia", "journey-colors-and-traditions", "winter-freeride-8-days", "ski-weekend-bishkek", "ski-weekend-almaty", "kel-suu-winter-expedition", "enilchek-winter-expedition"]) {
+  for (const source of ["individual", "group", "journey-12-days-kyrgyzstan", "journey-25-days-central-asia", "journey-colors-and-traditions", "winter-freeride-8-days", "ski-weekend-bishkek", "ski-weekend-almaty", "kel-suu-winter-expedition", "enilchek-winter-expedition"]) {
     assert.equal(validation.validateLead(input({source})).data.source, source);
   }
   assert.equal(validation.validateLead(input({source:"untrusted-source"})).data.source, "");
@@ -174,4 +174,15 @@ test("mini-guide request is separate from the sales waitlist and has no marketin
   assert.match(mail.subject,/mini-guide delivery/);
   assert.match(mail.text,/No marketing consent/);
   assert.match(mail.text,/guest@example.com/);
+});
+
+test("map referral identifies the route separately from its related site page",async()=>{
+  const {post,calls}=load();
+  const utm={utm_source:"kyrgyzcraft",utm_campaign:"ready_tours",utm_medium:"referral"};
+  const source="ski-weekend-bishkek";
+  assert.equal((await post(req(input({source,utm,page:"/en/tours/"+source})))).status,201);
+  const mail=JSON.parse(calls.fetch.at(-1).init.body);
+  assert.ok(mail.text.includes("Trip ID: "+source));
+  assert.ok(mail.text.includes("Referral: KyrgyzMap / Ready tours"));
+  assert.ok(!mail.text.includes("Source page:"));
 });
