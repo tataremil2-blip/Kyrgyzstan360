@@ -1,3 +1,4 @@
+import TripCallout from "@/app/[lang]/TripCallout";
 import TourPaymentNote from "../TourPaymentNote";
 import SiteMark from "@/app/[lang]/SiteMark";
 import TourRouteMap from "../TourRouteMap";
@@ -54,6 +55,8 @@ export default function KelSuuWinter({ lang }: { lang: Locale }) {
     </section>
     {kelSuuWinterVideos.length > 0 && <section className="winter-shell kel-suu-gallery"><h2>{ru ? "Видео экспедиции" : "Expedition videos"}</h2><div className="kel-suu-card-grid">{kelSuuWinterVideos.map(video => <figure key={video.id}><iframe src={`https://www.youtube-nocookie.com/embed/${video.id}`} title={video.title[lang]} loading="lazy" allowFullScreen /></figure>)}</div></section>}
     <article className="winter-content"><section><h2>{ru ? "Частые вопросы" : "Frequently asked questions"}</h2><div className="ski-weekend-faq">{t.faq.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div></section><section><h2>{ru ? "Другие зимние путешествия" : "Other winter adventures"}</h2><ul className="ski-weekend-links"><li><Link href="/tours/enilchek-winter-expedition">{ru ? "Зимняя экспедиция в Энильчек" : "Enilchek ghost town winter expedition"}</Link></li><li><Link href="/winter-freeride">{ru ? "Фрирайд в Джыргалане и Караколе" : "Jyrgalan & Karakol freeride"}</Link></li><li><Link href="/tours/ski-weekend-bishkek">{ru ? "Горнолыжные выходные из Бишкека" : "Ski weekend from Bishkek"}</Link></li></ul></section></article>
-    <section className="k360-final-cta"><div className="k360-container"><h2>{t.price} · {t.priceLabel}</h2><p>{t.leadTime}<TourPaymentNote lang={lang}/></p><Link className="k360-primary-button" href={plan}>{cta}</Link></div></section>
+    <TripCallout heading={`${t.price} · ${t.priceLabel}`} links={[{label: cta, href: plan}]}>
+      <p>{t.leadTime}<TourPaymentNote lang={lang}/></p>
+    </TripCallout>
   </main>;
 }

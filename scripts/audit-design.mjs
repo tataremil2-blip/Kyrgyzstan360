@@ -75,8 +75,9 @@ function measure() {
   }
   const text=all("main h1,main h2,main h3,main p,main a,main li,main button,main input,main select,main textarea,header a,footer a");
   const headings=all("main h1");
-  const primary=all(".k360-primary-button,.home-guide-action,.k360-header-cta,.experience-cta,.trip-submit,.guide-button,.tour-detail-cta,.gb-action,.winter-offer-button,.journey-article-cta-button:not(.journey-article-cta-button--secondary),.about-emil-final a,.journey-final-cta a,.recommended-route-cta,.tour-detail .button,.rent-page .button,.mt button.mt-primary,.mt a.mt-link,.route-pdf > button,.route-pdf-upgrade,.km-guest .guest-access a").filter(e=>!e.matches(":disabled"));
-  const controls=[...new Set([...primary,...all('main button, main a[class*="button"], main a[class*="cta"], main a[class*="action"]')])];
+  const primary=all(".k360-primary-button,.home-guide-action,.k360-header-cta,.experience-cta,.trip-submit,.guide-button,.tour-detail-cta,.gb-action,.winter-offer-button,.recommended-route-cta,.tour-detail .button,.rent-page .button,.mt button.mt-primary,.mt a.mt-link,.route-pdf > button,.route-pdf-upgrade,.km-guest .guest-access a").filter(e=>!e.matches(":disabled"));
+  const secondary=all(".trip-callout-secondary");
+  const controls=[...new Set([...primary,...secondary,...all('main button, main a[class*="button"], main a[class*="cta"], main a[class*="action"]')])];
   const offscreen=text.filter(e=>{
     const b=e.getBoundingClientRect();
     if(b.left >= -1 && b.right<=innerWidth+1) return false;
@@ -96,8 +97,14 @@ function measure() {
   const gutter=Math.max(token("gutter"),(innerWidth-token("content"))/2);
   const clipped=unique([...headings,...controls].filter(e=>e.clientWidth&&e.scrollWidth>e.clientWidth+2));
   const smallActions=unique(controls.filter(e=>e.matches('a, .trip-submit, .mt-primary, .tour-detail-cta, .recommended-route-cta')&&e.getBoundingClientRect().height<43));
-  const actionColor=document.querySelector("main.k360-landing")?"rgb(20, 89, 78)":"rgb(182, 92, 32)";
-  const inconsistentActions=primary.map(box).filter(b=>b.bg!==actionColor||b.color!=="rgb(255, 255, 255)"||b.round!=="14px"||b.height<52);
+  const pine="rgb(20, 89, 78)";
+  const inconsistentActions=[...primary,...secondary].filter(e=>{
+    const b=box(e);
+    const green=e.closest(".k360-landing,.trip-callout,.experience-copy");
+    const soft=secondary.includes(e);
+    const background=soft?"rgb(229, 238, 233)":green?pine:"rgb(182, 92, 32)";
+    return b.bg!==background||b.color!==(soft?pine:"rgb(255, 255, 255)")||b.round!=="14px"||b.height<52;
+  }).map(box);
   const overflow=Math.max(0,root.scrollWidth-innerWidth,document.body.scrollWidth-innerWidth);
   const flags=[];
   if(!document.querySelector("main"))flags.push("missing-main");
@@ -109,6 +116,12 @@ function measure() {
   if(clipped.length)flags.push("clipped");
   if(smallActions.length)flags.push("small-action");
   if(inconsistentActions.length)flags.push("action-style");
+  for (const section of all(".trip-callout")) {
+    const block=box(section);
+    const actions=all(".trip-callout-actions a").map(box);
+    if(block.bg!=="rgb(250, 251, 248)" || Math.abs(block.left-gutter)>1 || Math.abs(block.right-gutter)>1 ||
+       !actions.length || actions.some(a=>a.size!=="15px"||a.weight!=="700"||a.left<block.left-1||a.right<block.right-1))flags.push("trip-callout");
+  }
   if(badFamily.length||font(document.body)!=="K360 Inter")flags.push("font-family");
   if(![...document.fonts].some(face=>face.family.replaceAll('"',"")==="K360 Inter"&&face.status==="loaded"))flags.push("font-load");
   if(style(document.body).backgroundColor!=="rgb(250, 251, 248)")flags.push("body-bg");

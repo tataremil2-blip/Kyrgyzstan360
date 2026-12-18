@@ -1,3 +1,4 @@
+import TripCallout from "@/app/[lang]/TripCallout";
 import TourPaymentNote from "../TourPaymentNote";
 import SiteMark from "@/app/[lang]/SiteMark";
 import TourRouteMap from "../TourRouteMap";
@@ -175,6 +176,9 @@ export default async function WinterFreeride({ params }: PageProps<"/[lang]/wint
     <section className="winter-pricing"><div className="winter-shell"><h2>{t.prices}</h2><div className="winter-price-grid"><article><p>{lang === "ru" ? "8 дней · частная экспедиция" : "8 days · private expedition"}</p><strong>196 300 KGS (≈ €2,090)</strong><span>{t.price}</span><Link className="k360-primary-button" href={plan()}>{t.book}</Link></article></div><p className="winter-price-note">{t.priceNote}<TourPaymentNote lang={lang}/></p></div></section>
     <section className="winter-custom"><div className="winter-shell"><h2>{t.customize}</h2><p>{t.customizeText}</p><p><strong>{t.customizeStrong}</strong></p><Link className="k360-secondary-button" href={plan(undefined, true)}>{t.customButton}</Link></div></section>
     <section className="winter-custom"><div className="winter-shell"><h2>{lang === "ru" ? "Горнолыжные выходные" : "Ski weekends"}</h2><p><Link className="k360-secondary-button" href="/tours/ski-weekend-bishkek">{lang === "ru" ? "Тур из Бишкека" : "Tour from Bishkek"}</Link></p><p><Link className="k360-secondary-button" href="/tours/ski-weekend-almaty">{lang === "ru" ? "Тур из Алматы" : "Tour from Almaty"}</Link></p></div></section>
-    <section className="k360-final-cta"><div className="k360-container"><h2>{t.final}</h2><div className="winter-final-actions"><Link className="k360-primary-button" href={plan()}>{t.book}</Link><Link className="winter-final-secondary" href={plan(undefined, true)}>{t.customButton}</Link></div></div></section>
+    <TripCallout heading={t.final} links={[
+      { label: t.book, href: plan() },
+      { label: t.customButton, href: plan(undefined, true), variant: "secondary" },
+    ]} />
   </main>;
 }

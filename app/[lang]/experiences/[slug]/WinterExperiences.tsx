@@ -1,3 +1,4 @@
+import TripCallout from "@/app/[lang]/TripCallout";
 import Image from "next/image";
 import Link from "@/app/LocalizedLink";
 import {winterOffers,type WinterOffer} from "@/lib/winter-offers";
@@ -19,7 +20,12 @@ export default function WinterExperiences({lang}:{lang:Locale}){
     <div className="winter-experience-catalog">
       <section id="ski"><h2>{ru?"Горнолыжные туры и фрирайд":"Ski tours & freeride"}</h2><div className="winter-offer-grid">{offers.filter(o=>o.category==="ski").map(o=><WinterCard key={o.href} offer={o} lang={lang}/>)}</div></section>
       <section id="expeditions"><h2>{ru?"Зимние джип-экспедиции":"Winter 4×4 expeditions"}</h2><div className="winter-offer-grid">{offers.filter(o=>o.category==="expedition").map(o=><WinterCard key={o.href} offer={o} lang={lang}/>)}</div><p className="winter-expedition-note">{ru?"Для Кель-Суу и Энильчека требуется пограничный пропуск. Бронируйте минимум за две недели; маршрут зависит от погоды и дорожных условий.":"Kel-Suu and Enilchek require border permits. Book at least two weeks ahead; travel depends on weather and road conditions."}</p></section>
-      <section className="winter-experience-custom"><div><h2>{ru?"Хотите выехать в другие даты?":"Travelling on different dates?"}</h2><p>{ru?"Организуем индивидуальные зимние туры из Бишкека и Алматы по запросу. Согласуем маршрут, даты и состав группы.":"Private winter departures from Bishkek and Almaty are available on request. We’ll agree the route, dates and group size."}</p></div><Link className="winter-offer-button" href="/plan-your-trip">{ru?"Спланировать свой тур":"Plan my winter trip"}</Link></section>
     </div>
+    <TripCallout
+      heading={ru?"Хотите выехать в другие даты?":"Travelling on different dates?"}
+      links={[{ label: ru?"Спланировать свой тур":"Plan my winter trip", href: "/plan-your-trip" }]}
+    >
+      <p>{ru?"Организуем индивидуальные зимние туры из Бишкека и Алматы по запросу. Согласуем маршрут, даты и состав группы.":"Private winter departures from Bishkek and Almaty are available on request. We’ll agree the route, dates and group size."}</p>
+    </TripCallout>
   </main>;
 }

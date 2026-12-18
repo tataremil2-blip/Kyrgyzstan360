@@ -1,6 +1,6 @@
+import TripCallout from "@/app/[lang]/TripCallout";
 import { getTranslator } from "@/lib/server-translations";
 import Image from "next/image";
-import Link from "@/app/LocalizedLink";
 import "./about-emil.css";
 
 const moments = ["/founder-kyrgyzstan.jpg", "/journeys/12-days/mountain-trail.jpeg", "/hero-kyrgyzstan.jpg", "/journeys/12-days/camp-by-lake.jpeg", "/winter/horses.jpg", "/winter/expedition/group-ski-tour.jpg"];
@@ -16,6 +16,10 @@ export default async function AboutEmilPage() {
     <section className="about-emil-way"><p className="about-kicker">{t("HOW I LIKE TO TRAVEL")}</p><h2>{t("Mountain roads. Local people. Room for the unexpected.")}</h2><div className="about-emil-way-grid">{["4×4 roads", "Yurts and horses", "Remote places", "Spontaneous stops"].map((item) => <span key={item}>{t(item)}</span>)}</div></section>
     <section className="about-emil-share"><p className="about-kicker">{t("WHAT I WANT TO SHARE")}</p><h2>{t("Come for the landscapes. Leave with a story that is yours.")}</h2></section>
     <section className="about-emil-gallery"><p className="about-kicker">{t("PHOTO STORY")}</p><div>{moments.map((src, i) => <Image key={src} src={src} alt="" width={900} height={700} className={`about-moment about-moment-${i + 1}`} />)}</div></section>
-    <section className="about-emil-final"><p className="about-kicker">{t("COME SEE CENTRAL ASIA WITH ME")}</p><h2>{t("Let's build an adventure you'll actually remember.")}</h2><Link href="/plan-your-trip">{t("Build Your Adventure")} →</Link></section>
+    <TripCallout
+      eyebrow={t("COME SEE CENTRAL ASIA WITH ME")}
+      heading={t("Let's build an adventure you'll actually remember.")}
+      links={[{ label: t("Build Your Adventure"), href: "/plan-your-trip" }]}
+    />
   </main>;
 }

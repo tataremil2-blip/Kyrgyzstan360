@@ -30,7 +30,7 @@ body main .tour-payment-note a {
   font: inherit; font-weight: 700; text-transform: none; letter-spacing: normal;
   text-decoration: underline; text-underline-offset: 3px;
 }
-body main .group-booking .tour-payment-note { color: var(--k360-forest); }
+body main .trip-callout .tour-payment-note { color: var(--k360-forest); }
 
 /* These pages already link home in the desktop header. Keep the mobile shortcut at the top, clear of payment and address details. */
 body:has(main:is(.legal-page,.tour-detail)) > .back-button { position: absolute; }

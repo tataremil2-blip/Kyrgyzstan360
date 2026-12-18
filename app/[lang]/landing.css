@@ -1,8 +1,3 @@
-/* Keep the home and directory actions in the same green as KyrgyzMap. */
-.k360-landing {
-  --landing-action: var(--k360-pine);
-  --landing-action-hover: var(--k360-forest);
-}
 html body main.k360-landing :is(.k360-header-cta, .k360-mobile-menu-cta, .k360-primary-button, .home-guide-action) {
   gap: 12px;
   background: var(--landing-action);

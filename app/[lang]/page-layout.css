@@ -14,7 +14,7 @@ body main :is(.trip-form-shell,.trip-request-hero,.trip-supporting-links) {
 }
 body main .tour-detail-copy { left: var(--page-edge); right: var(--k360-gutter); }
 body main :is(.about-emil-hero > div,.about-emil-split,.about-emil-way,.about-emil-share,
-  .about-emil-final,.legal-intro,.rent-request,.journeys-section) {
+  .legal-intro,.journeys-section) {
   padding-inline: var(--page-edge);
 }
 body main :is(.experience-copy,.experience-hero > div) {
@@ -23,8 +23,8 @@ body main :is(.experience-copy,.experience-hero > div) {
   grid-template-columns: minmax(0, 760px);
 }
 body main :is(.k360-section,.about-emil-intro,.about-emil-philosophy,.about-emil-way,.about-emil-gallery,
-  .about-emil-share,.about-emil-split,.about-emil-final,.journey-detail-story,.journey-route,
-  .journey-gallery,.journey-review,.journey-instagram,.journey-final-cta,.rent-intro,.rent-request,
+  .about-emil-share,.about-emil-split,.journey-detail-story,.journey-route,
+  .journey-gallery,.journey-review,.journey-instagram,.rent-intro,
   .experience-copy,.legal-content) {
   padding-block: var(--section-space);
 }
@@ -49,24 +49,23 @@ body main .policy-summary-items article {
   border-radius: var(--k360-radius);
   min-width: 0;
 }
-body main :is(.about-emil-way,.rent-request,.journey-route,.journey-review,.journey-instagram) {
+body main :is(.about-emil-way,.journey-route,.journey-review,.journey-instagram) {
   background: var(--k360-mist);
   color: var(--k360-forest);
 }
-body main :is(.about-emil-dark,.about-emil-final,.journey-gallery,.journey-final-cta,.legal-intro) {
+body main :is(.about-emil-dark,.journey-gallery,.legal-intro) {
   background: var(--k360-forest);
   color: var(--k360-surface);
 }
 body main .about-emil-share { background: var(--k360-pine); }
 html body main .about-emil-split.about-emil-dark > p:last-child { color: var(--k360-mist); }
-body main .rent-request p { color: var(--k360-pine); }
 
 /* Shared primary action. Secondary controls and selected filters retain pine. */
 html body :is(.k360-primary-button,.k360-header-cta,.k360-mobile-menu .k360-mobile-menu-cta,
   .experience-cta,.trip-submit,.guide-button,.tour-detail-cta,.gb-action,.winter-offer-button,
-  .journey-article-cta-button:not(.journey-article-cta-button--secondary),.about-emil-final a,
-  .journey-final-cta a,.recommended-route-cta,.tour-detail .button,.rent-page .button,.mt button.mt-primary,
-  .mt a.mt-link,.route-pdf > button,.route-pdf-upgrade,.km-guest .guest-access a) {
+  .recommended-route-cta,.tour-detail .button,.rent-page .button,.mt button.mt-primary,
+  .mt a.mt-link,.route-pdf > button,.route-pdf-upgrade,.km-guest .guest-access a,
+  .trip-callout-secondary) {
   display: inline-flex;
   justify-content: center;
   align-items: center;
@@ -89,12 +88,90 @@ html body :is(.k360-primary-button,.k360-header-cta,.k360-mobile-menu .k360-mobi
 html body .km button.km-primary:not(:disabled) { background-color: var(--k360-orange); color: white; }
 html body :is(.k360-primary-button,.k360-header-cta,.k360-mobile-menu .k360-mobile-menu-cta,
   .experience-cta,.trip-submit,.guide-button,.tour-detail-cta,.gb-action,.winter-offer-button,
-  .journey-article-cta-button:not(.journey-article-cta-button--secondary),.about-emil-final a,
-  .journey-final-cta a,.recommended-route-cta,.tour-detail .button,.rent-page .button,.mt button.mt-primary,
+  .recommended-route-cta,.tour-detail .button,.rent-page .button,.mt button.mt-primary,
   .mt a.mt-link,.route-pdf > button,.route-pdf-upgrade,.km-guest .guest-access a,.km button.km-primary):not(:disabled):hover {
   background-color: var(--landing-action-hover, var(--k360-orange-hover));
   color: white;
 }
+/* Match the landing page for trip invitations, including the short inquiry links. */
+.k360-landing, .trip-callout, .experience-copy {
+  --landing-action: var(--k360-pine);
+  --landing-action-hover: var(--k360-forest);
+}
+body main .trip-callout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 30%);
+  align-items: center;
+  gap: clamp(24px, 4vw, 56px);
+  background: var(--k360-paper);
+  color: var(--k360-forest);
+  border-bottom: 1px solid var(--k360-line);
+  text-align: left;
+  scroll-margin-top: 80px;
+}
+.trip-callout .trip-callout-copy { max-width: 760px; min-width: 0; }
+.trip-callout h2 { margin: 0; color: var(--k360-forest); }
+.trip-callout .trip-callout-copy > p {
+  margin: var(--k360-space-2) 0 0;
+  color: var(--k360-muted);
+  font-size: clamp(16px, 1.35vw, 18px);
+  font-weight: 400;
+  line-height: 1.55;
+  letter-spacing: normal;
+}
+.trip-callout .trip-callout-copy > .k360-kicker {
+  margin: 0 0 var(--k360-space-1);
+  color: var(--k360-pine);
+  font-size: 12px;
+  font-weight: 750;
+  line-height: 1.4;
+  letter-spacing: .075em;
+  text-transform: uppercase;
+}
+.trip-callout .trip-callout-copy > .trip-callout-price {
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.5;
+  color: var(--k360-pine);
+  font-variant-numeric: tabular-nums;
+}
+.trip-callout-actions, .trip-callout-actions .inquiry-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--k360-space-2);
+  margin: 0;
+  min-width: 0;
+}
+.trip-callout-actions .inquiry-form p {
+  margin: 0;
+  color: var(--k360-muted);
+  font-size: 15px;
+  line-height: 1.55;
+}
+.trip-callout .trip-callout-actions :is(a, .button) {
+  width: 100%;
+  margin: 0;
+  transition: background-color .2s ease;
+}
+html body main .trip-callout-actions a.trip-callout-secondary {
+  background-color: var(--k360-mist);
+  color: var(--k360-pine);
+}
+html body main .trip-callout-actions a.trip-callout-secondary:hover {
+  background-color: var(--k360-line);
+  color: var(--k360-forest);
+}
+.trip-callout .trip-callout-actions a:focus-visible {
+  outline: 2px solid var(--k360-forest);
+  outline-offset: 3px;
+}
+@media (max-width: 850px) {
+  body main .trip-callout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--k360-space-3);
+  }
+}
+
 @media (max-width: 850px) {
   body main .legal-intro { padding-top: 80px; }
   body main :is(.about-emil-hero,.journey-detail-hero,.experience-hero) { min-width: 0; }

@@ -40,11 +40,11 @@ html body main:not(.km):not(.route-pdf) h1 {
   line-height: var(--heading-line-height);
   text-transform: none;
 }
-html body main :is(.k360-section, .k360-atlas, .k360-team, .k360-final-cta, .journeys-intro,
-  .journey-article-heading, .journey-article-content, .journey-article-cta, .tour-detail-info,
-  .group-booking, .group-route, .group-inclusions, .group-why, .group-departures-heading,
+html body main :is(.k360-section, .k360-atlas, .k360-team, .journeys-intro,
+  .journey-article-heading, .journey-article-content, .tour-detail-info,
+  .group-route, .group-inclusions, .group-why, .group-departures-heading,
   .group-highlights-heading, .group-vehicles-heading, .individual-options, .recommended-route,
-  .rent-intro, .rent-request, .policy-summary, .winter-content, .tour-map-section) h2,
+  .rent-intro, .policy-summary, .winter-content, .tour-map-section) h2,
 html body main:is(.about-emil-page, .journey-detail:not(.journey-detail--article), .guide-page, .experience-page) h2 {
   font-size: var(--heading-section-size);
   font-weight: 750;
@@ -76,6 +76,6 @@ body main :is(.rent-intro > p,.journeys-kicker,.about-kicker,.legal-content dt,.
   color: var(--k360-pine);
 }
 body main :is(.rent-hero-copy,.tour-detail-copy,.legal-intro,.about-emil-dark,.about-emil-share,
-  .about-emil-final,.journey-gallery,.journey-final-cta,.journey-detail-hero) :is(.about-kicker,.journeys-kicker,p:first-child) {
+  .journey-gallery,.journey-detail-hero) :is(.about-kicker,.journeys-kicker,p:first-child) {
   color: var(--k360-mist);
 }

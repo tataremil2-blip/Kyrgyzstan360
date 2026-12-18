@@ -1,3 +1,4 @@
+import TripCallout from "@/app/[lang]/TripCallout";
 import SiteMark from "@/app/[lang]/SiteMark";
 import { getTranslator } from "@/lib/server-translations";
 import { LocalizedAnchor } from "@/app/LocalizedLink";
@@ -20,6 +21,13 @@ export default async function RentPage() {
     <SectionPageNav label={translate("Rent service sections")} items={[{ href: "#overview", label: "Overview" }, { href: "#vehicles", label: "Vehicles" }, { href: "#motorcycles", label: "Motorcycles" }, { href: "#gear", label: "Hiking gear" }, { href: "#request", label: "Request" }]} />
     <section className="rent-intro"><p>{translate("WHAT WE RENT")}</p><h2>{translate("Everything for")}<br /><em>{translate("the road ahead.")}</em></h2><span>{translate("Whether you are planning a self-drive expedition, a motorcycle escape or a trek into the high country, we can help you start properly equipped.")}</span></section>
     <section className="rent-categories">{translate(categories.map((category) => <article id={category.title === "4×4 vehicles" ? "vehicles" : category.title === "Motorcycles" ? "motorcycles" : "gear"} key={category.title}><img src={category.image} alt={translate(category.alt)} loading="lazy" /><div><b>{translate(category.number)}</b><h3>{translate(category.title)}</h3><p>{translate(category.copy)}</p></div></article>))}</section>
-    <section className="rent-request" id="request"><div><p>{translate("RENTAL REQUEST")}</p><h2>{translate("Tell us what")}<br /><em>{translate("you need.")}</em></h2><span>{translate("Share your dates and the equipment you are looking for. We will send availability and a tailored rental offer.")} {translate("Price on request")} (KGS).</span></div><InquiryForm compact tour={translate("Rent service request")} /></section>
+    <TripCallout
+      id="request"
+      eyebrow={translate("RENTAL REQUEST")}
+      heading={[translate("Tell us what"), translate("you need.")].join(" ")}
+      inquiry={<InquiryForm compact tour={translate("Rent service request")} />}
+    >
+      <p>{translate("Share your dates and the equipment you are looking for. We will send availability and a tailored rental offer.")} {translate("Price on request")} (KGS).</p>
+    </TripCallout>
   </main>;
 }

@@ -1,3 +1,4 @@
+import TripCallout from "@/app/[lang]/TripCallout";
 import TourPaymentNote from "../TourPaymentNote";
 import SiteMark from "@/app/[lang]/SiteMark";
 import TourRouteMap from "../TourRouteMap";
@@ -39,6 +40,8 @@ export default function SkiWeekend({ lang, slug }: { lang: Locale; slug: Weekend
       <section><h2>{ru ? "Частые вопросы" : "Frequently asked questions"}</h2><div className="ski-weekend-faq">{t.faq.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div></section>
       <section><h2>{ru ? "Другие зимние туры" : "Other winter tours"}</h2><ul className="ski-weekend-links"><li><Link href={"/tours/" + other}>{weekendCopy(other, lang).title}</Link></li><li><Link href="/winter-freeride">{ru ? "Фрирайд в Джыргалане и Караколе — 8 дней" : "Jyrgalan & Karakol freeride — 8 days"}</Link></li></ul></section>
     </article>
-    <section className="k360-final-cta"><div className="k360-container"><h2>{ru ? "Поехали в горы?" : "Ready for a ski weekend?"}</h2><p>{t.priceNote}<TourPaymentNote lang={lang}/></p><Link className="k360-primary-button" href={plan()}>{cta}</Link></div></section>
+    <TripCallout heading={ru ? "Поехали в горы?" : "Ready for a ski weekend?"} links={[{label: cta, href: plan()}]}>
+      <p>{t.priceNote}<TourPaymentNote lang={lang}/></p>
+    </TripCallout>
   </main>;
 }

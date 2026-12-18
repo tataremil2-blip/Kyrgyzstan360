@@ -1,3 +1,4 @@
+import TripCallout from "@/app/[lang]/TripCallout";
 import TourPaymentNote from "../TourPaymentNote";
 import SiteMark from "@/app/[lang]/SiteMark";
 import TourRouteMap from "../TourRouteMap";
@@ -36,6 +37,8 @@ export default function EnilchekWinter({ lang }: { lang: Locale }) {
     </article>
     <section className="winter-inclusions"><div className="winter-shell winter-inclusion-grid"><div><h2>{ru ? "В стоимость входит" : "What's included"}</h2><ul>{t.includes.map(item => <li key={item}>{item}</li>)}</ul></div><div><h2>{ru ? "Пограничный пропуск и бронирование" : "Border permit and booking"}</h2><p>{t.permit}</p><p>{t.clarify}</p></div></div></section>
     <article className="winter-content"><section><h2>{ru ? "Частые вопросы" : "Frequently asked questions"}</h2><div className="ski-weekend-faq">{t.faq.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div></section><section><h2>{ru ? "Другие зимние путешествия" : "Other winter adventures"}</h2><ul className="ski-weekend-links"><li><Link href="/tours/kel-suu-winter-expedition">{ru ? "Зимняя экспедиция на Кель-Суу" : "Frozen Kel-Suu winter expedition"}</Link></li><li><Link href="/winter-freeride">{ru ? "Фрирайд в Джыргалане и Караколе" : "Jyrgalan & Karakol freeride"}</Link></li><li><Link href="/tours/ski-weekend-bishkek">{ru ? "Горнолыжные выходные из Бишкека" : "Ski weekend from Bishkek"}</Link></li></ul></section></article>
-    <section className="k360-final-cta"><div className="k360-container"><h2>{t.price} · {t.priceLabel}</h2><p>{t.priceNote} {t.leadTime}<TourPaymentNote lang={lang}/></p><Link className="k360-primary-button" href={plan}>{cta}</Link></div></section>
+    <TripCallout heading={`${t.price} · ${t.priceLabel}`} links={[{label: cta, href: plan}]}>
+      <p>{t.priceNote} {t.leadTime}<TourPaymentNote lang={lang}/></p>
+    </TripCallout>
   </main>;
 }

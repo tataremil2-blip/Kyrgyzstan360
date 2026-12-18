@@ -10,7 +10,7 @@
       "file": "app/[lang]/tours/[slug]/page.tsx",
       "locator": "recommendedRoute and recommended-route price",
       "capturedAt": "2026-12-18",
-      "sha256": "9d762272716154dba860295694ce43ee2af77c92aaf4e2d4d99d85f867c54e10",
+      "sha256": "dbb44644cae2c56ba31602d749f244e1e3a0d1b302c936a2401da3f7870ccba8",
       "kind": "repository-content"
     },
     {
@@ -18,7 +18,7 @@
       "file": "app/[lang]/tours/[slug]/page.tsx",
       "locator": "groupTourRoute, groupIncluded, groupNotIncluded, group-pricing",
       "capturedAt": "2026-12-18",
-      "sha256": "9d762272716154dba860295694ce43ee2af77c92aaf4e2d4d99d85f867c54e10",
+      "sha256": "dbb44644cae2c56ba31602d749f244e1e3a0d1b302c936a2401da3f7870ccba8",
       "kind": "repository-content"
     },
     {
@@ -26,7 +26,7 @@
       "file": "app/[lang]/winter-freeride/page.tsx",
       "locator": "itinerary, expeditionDates, copy.includes, copy.excludes, winter-pricing",
       "capturedAt": "2026-12-18",
-      "sha256": "9a8bb2eb37a04214b2596d3fc84feb3434e2d0bc65bc105de60e6eab20bc1548",
+      "sha256": "44abf8280fbeacabe70e2b4b606b0d248846f3788ff65a87c0f6da612e0d9ad3",
       "kind": "repository-content"
     },
     {

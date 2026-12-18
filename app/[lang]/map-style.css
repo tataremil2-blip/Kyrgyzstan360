@@ -60,8 +60,6 @@ body .k360-photo-card .k360-text-link { margin: 0 18px 8px; }
 body .k360-text-link { color: var(--k360-pine)!important; min-height: 44px; }
 body .k360-secondary-button { border-radius: 14px; background: var(--k360-mist); color: var(--k360-pine); border: none; }
 body .k360-team > img, body .trip-form-shell { border-radius: var(--k360-radius); }
-body .k360-final-cta { background: var(--k360-mist); color: var(--k360-forest); }
-body .k360-final-cta h2 { color: inherit; }
 body .trip-request :is(input:not([type=checkbox],[type=radio]),textarea,select) { border-radius: 12px; }
 body .trip-request .trip-submit { min-height: 52px; }
 body .section-page-nav a { color: var(--k360-pine); text-transform: none; letter-spacing: 0; font-size: 14px; }
@@ -137,12 +135,12 @@ body .k360-trips-intro .k360-text-link { opacity: 1; }
   .ideas-grid .k360-photo-card h2 span { display: none; }
 }
 body .group-page-nav { background: #fafbf8f5; border-color: var(--k360-line); }
-body :is(.group-booking,.group-departures-heading) h2 {
+body .group-departures-heading h2 {
   font-size: clamp(28px, 6vw, 66px); line-height: 1.12; letter-spacing: -.04em;
   overflow-wrap: anywhere; text-transform: none;
 }
 @media(max-width:700px) {
   body .k360-trips-page .k360-trips-intro { padding-top: 64px; }
-  body .group-booking h2, body .group-departures-heading h2 { font-size: clamp(24px, 7vw, 34px); }
+  body .group-departures-heading h2 { font-size: clamp(24px, 7vw, 34px); }
   body .atlas-credit { padding-right: 6px; }
 }
