@@ -12,11 +12,6 @@ type JourneyArticleFact = {
   value: string;
 };
 
-type JourneyItineraryGroup = {
-  country: string;
-  places: string;
-};
-
 type JourneyArticleCopy = {
   title: string;
   subtitle: string;
@@ -35,12 +30,6 @@ type JourneyArticleCopy = {
   routeMap?: JourneyRouteMap;
   photoAlbum?: JourneyPhotoAlbum;
   facts?: JourneyArticleFact[];
-  itinerary?: {
-    heading: string;
-    intro: string;
-    groups: JourneyItineraryGroup[];
-    note: string;
-  };
 };
 
 export type JourneyReel = {
@@ -245,23 +234,6 @@ export const journeys: Journey[] = [
         ],
         ctaLabel: "Choose This Route",
         pricingSummary: "25 days / 4 countries / Tashkent to Almaty / Indicative price from 1 408 900 KGS (≈ €15,000) per private expedition for up to 4 travelers.",
-        itinerary: {
-          heading: "Route outline",
-          intro: "A compact overview of the expedition program, grouped by country.",
-          groups: [
-            { country: "Uzbekistan", places: "Tashkent, Samarkand, Bukhara, Khiva, Karakalpakstan, Nukus and Muynak" },
-            { country: "Tajikistan", places: "Khujand, the Fann Mountains and the Seven Lakes" },
-            { country: "Kyrgyzstan", places: "Osh, Arslanbob, Suusamyr, Kyzyl-Oi, Naryn, Song-Kul, Kel-Suu, Issyk-Kul and Karakol" },
-            { country: "Kazakhstan", places: "Kolsai Lakes, Saty, Charyn Canyon and Almaty" },
-          ],
-          note: "Some mountain locations are weather- and access-dependent; the final route remains flexible.",
-        },
-        routeMap: {
-          src: "/journeys/25-days/central-asia-route-map.png",
-          alt: { en: "Owner-provided map overview of the Central Asia expedition from Tashkent to Almaty", ru: "Предоставленная владельцем карта маршрута экспедиции по Центральной Азии от Ташкента до Алматы" },
-          heading: { en: "Expedition route", ru: "Маршрут экспедиции" },
-          caption: { en: "A visual route overview from Tashkent to Almaty, provided by the expedition owner.", ru: "Визуальная схема пути от Ташкента до Алматы, предоставленная владельцем экспедиции." },
-        },
         photoAlbum: { heading: "Photos from the expedition", images: centralAsiaExpeditionImages },
         ctaLinks: [
           { label: "Choose This Route", href: "/plan-your-trip?trip=I%20would%20like%20the%2025-day%20Central%20Asia%20expedition%20from%20Tashkent%20to%20Almaty.&duration=25&source=journey-25-days-central-asia" },
@@ -353,23 +325,6 @@ export const journeys: Journey[] = [
         ],
         ctaLabel: "Выбрать этот маршрут",
         pricingSummary: "25 дней / 4 страны / Ташкент — Алматы / предварительная стоимость от 1 408 900 KGS (≈ €15,000) за индивидуальную экспедицию для группы до 4 человек.",
-        itinerary: {
-          heading: "Обзор маршрута",
-          intro: "Краткая схема экспедиционной программы по странам.",
-          groups: [
-            { country: "Узбекистан", places: "Ташкент, Самарканд, Бухара, Хива, Каракалпакстан, Нукус и Муйнак" },
-            { country: "Таджикистан", places: "Худжанд, Фанские горы и Семь озёр" },
-            { country: "Кыргызстан", places: "Ош, Арсланбоб, Суусамыр, Кызыл-Ой, Нарын, Сон-Куль, Кель-Суу, Иссык-Куль и Каракол" },
-            { country: "Казахстан", places: "Кольсайские озёра, Саты, Чарынский каньон и Алматы" },
-          ],
-          note: "Часть горных направлений зависит от погоды и доступности; окончательный маршрут остаётся гибким.",
-        },
-        routeMap: {
-          src: "/journeys/25-days/central-asia-route-map.png",
-          alt: { en: "Owner-provided map overview of the Central Asia expedition from Tashkent to Almaty", ru: "Предоставленная владельцем карта маршрута экспедиции по Центральной Азии от Ташкента до Алматы" },
-          heading: { en: "Expedition route", ru: "Маршрут экспедиции" },
-          caption: { en: "A visual route overview from Tashkent to Almaty, provided by the expedition owner.", ru: "Визуальная схема пути от Ташкента до Алматы, предоставленная владельцем экспедиции." },
-        },
         photoAlbum: { heading: "Фотографии экспедиции", images: centralAsiaExpeditionImages },
         ctaLinks: [
           { label: "Выбрать этот маршрут", href: "/plan-your-trip?trip=%D0%AF%20%D1%85%D0%BE%D1%87%D1%83%2025-%D0%B4%D0%BD%D0%B5%D0%B2%D0%BD%D1%83%D1%8E%20%D1%8D%D0%BA%D1%81%D0%BF%D0%B5%D0%B4%D0%B8%D1%86%D0%B8%D1%8E%20%D0%BF%D0%BE%20%D0%A6%D0%B5%D0%BD%D1%82%D1%80%D0%B0%D0%BB%D1%8C%D0%BD%D0%BE%D0%B9%20%D0%90%D0%B7%D0%B8%D0%B8%20%D0%B8%D0%B7%20%D0%A2%D0%B0%D1%88%D0%BA%D0%B5%D0%BD%D1%82%D0%B0%20%D0%B2%20%D0%90%D0%BB%D0%BC%D0%B0%D1%82%D1%8B.&duration=25&source=journey-25-days-central-asia" },

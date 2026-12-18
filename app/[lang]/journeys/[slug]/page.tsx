@@ -10,6 +10,8 @@ import type { Metadata } from "next";
 import LanguageSwitcher from "@/app/LanguageSwitcher";
 import MobileNav from "@/app/[lang]/MobileNav";
 import HomeNavLinks from "@/app/[lang]/HomeNavLinks";
+import ExpeditionProgram from "./ExpeditionProgram";
+import { expeditionDays } from "@/lib/central-asia-days";
 import JourneyMedia from "./JourneyMedia";
 import JourneyPhotoAlbum from "./JourneyPhotoAlbum";
 import "../journeys.css";
@@ -35,6 +37,7 @@ export default async function JourneyDetail({ params }: { params: Promise<{ lang
   const article = journey.article?.[lang];
 
   if (article) {
+    const expedition = slug === "25-days-central-asia";
     const labels = lang === "ru"
       ? { home: "Главная", journeys: "Истории путешествий", gallery: article.galleryHeading, plan: "Спланировать поездку" }
       : { home: "Home", journeys: "Travel stories", gallery: article.galleryHeading, plan: "Plan your trip" };
@@ -63,11 +66,13 @@ export default async function JourneyDetail({ params }: { params: Promise<{ lang
           <h1>{article.title}</h1>
           <p>{article.subtitle}</p>
           {article.facts && <dl className="journey-article-facts">{article.facts.map((fact) => <div key={fact.label}><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}</dl>}
+          {expedition && <a className="expedition-jump" href="#program">{lang === "ru" ? "Программа по дням и карта" : "Day-by-day itinerary and map"} <span aria-hidden="true">↓</span></a>}
         </header>
         {journey.coverImage && <div className="journey-article-hero-media">
           <Image src={journey.coverImage} alt={article.heroAlt} fill priority sizes="(max-width: 800px) calc(100vw - 34px), 1160px" />
         </div>}
       </div>
+      {expedition && <ExpeditionProgram lang={lang} days={expeditionDays.map(({ day, km, ...text }) => ({ day, km, ...text[lang] }))} />}
       <article className="journey-article-content">
         {sections(introSections)}
       </article>
@@ -76,7 +81,6 @@ export default async function JourneyDetail({ params }: { params: Promise<{ lang
       {!article.galleryAfterIntro && gallery}
       <JourneyMedia media={article.media} lang={lang} />
       {article.photoAlbum && <JourneyPhotoAlbum heading={article.photoAlbum.heading} images={article.photoAlbum.images} locale={lang} />}
-      {article.itinerary && <section className="journey-article-itinerary" aria-labelledby="journey-itinerary-heading"><div className="journey-article-shell"><h2 id="journey-itinerary-heading">{article.itinerary.heading}</h2><p>{article.itinerary.intro}</p><ol>{article.itinerary.groups.map((group) => <li key={group.country}><strong>{group.country}</strong><span>{group.places}</span></li>)}</ol><p className="journey-article-itinerary-note">{article.itinerary.note}</p></div></section>}
       {article.routeMap && <section className="journey-article-route-map" aria-labelledby="journey-route-map-heading"><div className="journey-article-shell"><h2 id="journey-route-map-heading">{article.routeMap.heading[lang]}</h2><figure><Image src={article.routeMap.src} alt={article.routeMap.alt[lang]} width={1920} height={1080} sizes="(max-width: 800px) calc(100vw - 34px), 980px" /><figcaption>{article.routeMap.caption[lang]}</figcaption></figure></div></section>}
       <section className="journey-article-cta"><div className="journey-article-shell"><h2>{article.ctaHeading}</h2>{article.pricingSummary && <p className="journey-article-pricing">{article.pricingSummary}</p>}{article.ctaParagraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}<div className="journey-article-cta-actions">{(article.ctaLinks ?? [{ label: article.ctaLabel, href: "/plan-your-trip" }]).map((cta) => <Link key={cta.label} className={`journey-article-cta-button${cta.variant === "secondary" ? " journey-article-cta-button--secondary" : ""}`} href={cta.href}>{cta.label}</Link>)}</div></div></section>
     </main>;

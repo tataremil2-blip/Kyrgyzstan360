@@ -13,7 +13,9 @@ export default function TourRouteContent({route,lang}:{route:TourRoute;lang:Loca
   const ids=day===null?full:route.days[day].ids;
   const unique=[...new Set(ids)];
   const fitIds=zoom?ids:full;
-  const allPoints=[...fitIds.map(pointCoordinates),...tourRoadSegments(fitIds).flatMap(s=>s.road??[])];
+  const roads=useMemo(()=>tourRoadSegments(ids),[ids]);
+  const fitRoads=useMemo(()=>tourRoadSegments(fitIds),[fitIds]);
+  const allPoints=[...fitIds.map(pointCoordinates),...fitRoads.flatMap(s=>s.road??[])];
   const lngs=allPoints.map(p=>p[0]),lats=allPoints.map(p=>p[1]);
   const centerX=(Math.min(...lngs)+Math.max(...lngs))/2,centerY=(Math.min(...lats)+Math.max(...lats))/2;
   const aspect=Math.cos(centerY*Math.PI/180);
@@ -23,10 +25,10 @@ export default function TourRouteContent({route,lang}:{route:TourRoute;lang:Loca
   return <>
     <div className="tour-map-days" aria-label={ru?'Выбрать день':'Select day'}><button aria-pressed={day===null} onClick={()=>{setDay(null);setZoom(false)}}>{ru?'Весь маршрут':'Full route'}</button>{route.days.map((d,i)=><button key={i} aria-pressed={day===i} onClick={()=>{setDay(i);setZoom(true)}}>{ru?'День':'Day'} {i+1}</button>)}</div>
     <div className="tour-map-grid"><div className="tour-map-canvas">
-      <TourStreetMap ids={ids} fitIds={fitIds} lang={lang} fallback={<svg className="tour-route-fallback" viewBox="0 0 720 400" role="img" aria-label={ru?'Карта маршрута по дорогам':'Map of the road route'}>
+      <TourStreetMap points={tourPoints} roads={roads} fitRoads={fitRoads} ids={ids} fitIds={fitIds} lang={lang} fallback={<svg className="tour-route-fallback" viewBox="0 0 720 400" role="img" aria-label={ru?'Карта маршрута по дорогам':'Map of the road route'}>
         <rect width="720" height="400" fill="#e8f1ee"/>
         {routeRegions.map((ring,i)=><path key={i} d={path(ring)+' Z'} fill="#fbfcf8" stroke="#b4c7bb" strokeWidth="1"/>)}
-        {tourRoadSegments(ids).map((segment,i)=><g key={i}>{segment.road&&<path d={path(segment.road)} fill="none" stroke="#126c5b" strokeWidth="3.5" strokeLinejoin="round" strokeLinecap="round"/>}{segment.gaps.map((g,j)=><path key={j} d={path(g)} fill="none" stroke="#b65c20" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" strokeDasharray="7 5"/>)}</g>)}
+        {roads.map((segment,i)=><g key={i}>{segment.road&&<path d={path(segment.road)} fill="none" stroke="#126c5b" strokeWidth="3.5" strokeLinejoin="round" strokeLinecap="round"/>}{segment.gaps.map((g,j)=><path key={j} d={path(g)} fill="none" stroke="#b65c20" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" strokeDasharray="7 5"/>)}</g>)}
         {unique.map((id)=>{const p=tourPoints[id],[x,y]=xy(p.lng,p.lat);return <g key={id} transform={`translate(${x} ${y})`}><title>{p[lang]}</title><circle r="10" fill="#14594e" stroke="white" strokeWidth="2"/><text y="4" textAnchor="middle" fill="white" fontSize="11" fontWeight="700">{ids.indexOf(id)+1}</text></g>})}
       </svg>}/>
       <div className="tour-map-caption"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a>{day!==null&&<button aria-pressed={zoom} onClick={()=>setZoom(!zoom)}>{zoom?(ru?'Общий масштаб':'Full extent'):(ru?'Приблизить день':'Zoom to day')}</button>}</div>
