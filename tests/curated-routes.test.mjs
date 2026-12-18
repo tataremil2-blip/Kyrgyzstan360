@@ -25,12 +25,12 @@ const out = {};
 new Function("exports", "require", code)(out, key => modules[key] ?? load(key.replace(/^@\//, "../")));
 const ReadyTours = out.default;
 
-function buttons(tree) {
+function elements(tree, type) {
   const result = [];
   Children.forEach(tree, child => {
     if (!isValidElement(child)) return;
-    if (child.type === "button") result.push(child);
-    else result.push(...buttons(child.props.children));
+    if (child.type === type) result.push(child);
+    else result.push(...elements(child.props.children, type));
   });
   return result;
 }
@@ -40,10 +40,35 @@ for (const lang of ["ru", "en"]) for (const member of [false, true]) {
   const props = {lang, day: -1, name: id => points[id][lang]};
   if (member) Object.assign(props, {guidebook: () => {}, pdf: createElement("button", null, "Export PDF")});
 
+  test(label + " starts with closed summer, winter and self-drive groups in that order", () => {
+    const selected = [];
+    const menu = ReadyTours({...props, choose: id => selected.push(id), applyPreset: p => selected.push(p.id)});
+    const groups = elements(menu, "details");
+    const headings = lang === "ru"
+      ? ["Летние туры", "Зимние туры", "Рекомендуем для самостоятельной поездки"]
+      : ["Summer tours", "Winter tours", "Our self-drive picks"];
+    assert.equal(groups.length, headings.length);
+    const routes = groups.map((group, i) => {
+      assert.ok(group.props.className.split(" ").includes("ready-tours-group"));
+      assert.ok(!group.props.open);
+      const [summary] = Children.toArray(group.props.children);
+      assert.equal(summary.type, "summary");
+      assert.equal(renderToStaticMarkup(summary.props.children), "<h3>" + headings[i] + "</h3>");
+      for (const button of elements(group, "button")) button.props.onClick();
+      return selected.splice(0);
+    });
+    assert.deepEqual(routes[0], ["individual", "group"]);
+    assert.deepEqual(routes[1], [
+      "ski-weekend-bishkek", "ski-weekend-almaty", "kel-suu-winter-expedition",
+      "enilchek-winter-expedition", "winter-freeride",
+    ]);
+    assert.deepEqual(routes[2], ["issyk-north", "alay"]);
+  });
+
   test(label + " shows every tour before the two editable recommendations", () => {
     const selected = [];
     const menu = ReadyTours({...props, choose: id => selected.push(id), applyPreset: p => selected.push(p.id)});
-    const controls = buttons(menu);
+    const controls = elements(menu, "button");
     const rows = controls.filter(b => b.props.className?.split(" ").includes("ready-tour-row"));
     assert.equal(rows.length, tours.length + 2);
     assert.equal(new Set(rows.map(b => renderToStaticMarkup(b.props.children))).size, rows.length);

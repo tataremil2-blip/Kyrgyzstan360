@@ -305,10 +305,33 @@ async function check(lang,width,height){
     await item(".km-gap-zoom").click();
     await verify(["naryn","kel-suu"]);
     await routesButton.click();
-    await item(".km-choice").first().waitFor();
+    const groups=item(".ready-tours-group");
+    const headings=groups.locator("summary");
+    const expandGroup=async i=>{
+      if(await groups.nth(i).getAttribute("open")!==null)return;
+      await headings.nth(i).click();
+      await page.waitForFunction(index=>{
+        const group=document.querySelectorAll(".ready-tours-group")[index];
+        const first=group.querySelector("button").getBoundingClientRect();
+        const body=group.closest(".ready-tours-body").getBoundingClientRect();
+        return group.open&&first.top>=body.top-1&&first.bottom<=body.bottom+1;
+      },i);
+      if(i===2)await shot("routes-recommended");
+    };
+    await headings.first().waitFor();
+    assert.deepEqual(await headings.allTextContents(),lang==="ru"
+      ?["Летние туры","Зимние туры","Рекомендуем для самостоятельной поездки"]
+      :["Summer tours","Winter tours","Our self-drive picks"]);
+    assert.equal(await item(".ready-tour-row:visible").count(),0);
+    assert.ok(await headings.evaluateAll(nodes=>nodes.every(n=>n.clientHeight>=44&&n.scrollWidth<=n.clientWidth+1)));
     await checkRoutesEntry();
     assert.equal(await routesButton.getAttribute("aria-pressed"),"true");
     await shot("routes");
+    await headings.first().press("Enter");
+    assert.equal(await item(".ready-commercial:visible").count(),2);
+    await shot("routes-summer");
+    await headings.first().press("Space");
+    assert.equal(await item(".ready-tour-row:visible").count(),0);
     assert.equal(await item(".km-choice").count(),2);
     const commercial=item(".ready-commercial");
     assert.equal(await commercial.count(),tours.length);
@@ -319,6 +342,7 @@ async function check(lang,width,height){
       assert.ok(await item(".ready-tours-body").evaluate(el=>el.clientWidth+1>=el.scrollWidth));
     };
     for(const i of width===1360||width===390?tours.keys():[0]){
+      await expandGroup(i<2?0:1);
       await commercial.nth(i).click();
       await item(".ready-tour-title").waitFor();
       const id=new URL(page.url()).searchParams.get("tour");
@@ -335,11 +359,13 @@ async function check(lang,width,height){
       await item(".ready-tours-back").click();
       assert.equal(new URL(page.url()).searchParams.get("stops"),"naryn,kel-suu");
     }
+    await expandGroup(2);
     page.once("dialog",dialog=>dialog.dismiss());
     await item(".km-choice").first().click();
     assert.equal(new URL(page.url()).searchParams.get("stops"),"naryn,kel-suu");
     for(const [i,preset] of presets.entries()){
       await routesButton.click();
+      await expandGroup(2);
       page.once("dialog",dialog=>dialog.accept());
       await item(".km-choice").nth(i).click();
       await verify(preset.ids,preset);

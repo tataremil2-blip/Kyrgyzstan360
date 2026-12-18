@@ -1,4 +1,4 @@
-import type {ReactNode} from "react";
+import type {ReactNode, SyntheticEvent} from "react";
 import type {TourRoute} from "@/lib/trip-pdf/tour-routes";
 import {dayHeading} from "@/lib/trip-pdf/tour-program.mjs";
 import tourRoutes from "@/lib/trip-pdf/tour-routes.json";
@@ -17,6 +17,11 @@ const labels:Record<string,{ru:string;en:string}>={
   individual:{ru:"Горы и озёра · индивидуальный тур",en:"Mountains and lakes · private tour"},
   group:{ru:"Групповая экспедиция 4×4",en:"Group 4×4 expedition"}
 };
+// On short screens the last heading can sit at the very bottom of the sheet.
+function revealPrograms({currentTarget}:SyntheticEvent<HTMLDetailsElement>){
+  if(currentTarget.open)currentTarget.scrollIntoView({block:"nearest",inline:"nearest"});
+}
+
 type Props={lang:"ru"|"en";tour?:TourRoute;day:number;selectDay:(n:number)=>void;
   choose:(id:string)=>void;close:()=>void;custom:()=>void;guidebook?:()=>void;pdf?:ReactNode;status:ReactNode;navigation?:ReactNode;
   applyPreset:(route:(typeof presets)[number])=>void;name:(id:string)=>string};
@@ -38,21 +43,21 @@ export default function ReadyTours({lang,tour,day,selectDay,choose,close,custom,
     </div>
     <div className="ready-tours-body" key={tour?.id||"all"}>
       {!tour?<>
-        {[false,true].map(s=><section className="ready-tours-group" key={String(s)}>
-          <h3>{season(s)}</h3>
+        {[true,false].map(s=><details className="ready-tours-group" onToggle={revealPrograms} key={String(s)}>
+          <summary><h3>{season(s)}</h3></summary>
           {tourRoutes.filter(r=>summer(r)===s).map(r=><button className="ready-tour-row ready-commercial" key={r.id} onClick={()=>choose(r.id)}>
             <span className="ready-tour-row-name">{labels[r.id]?.[lang]??r.title[lang]}</span>
             <span className="ready-tour-row-duration">{days(r.days.length)}</span><span className="ready-tour-chevron" aria-hidden="true">›</span>
           </button>)}
-        </section>)}
-        <section className="ready-tours-group">
-          <h3>{t("Our self-drive picks","Рекомендуем для самостоятельной поездки")}</h3>
+        </details>)}
+        <details className="ready-tours-group" onToggle={revealPrograms}>
+          <summary><h3>{t("Our self-drive picks","Рекомендуем для самостоятельной поездки")}</h3></summary>
           {presets.filter(route=>route.recommended).map(route=><button key={route.id} className="ready-tour-row km-choice" onClick={()=>applyPreset(route)}>
             <span className="ready-tour-row-name">{route[lang]}</span>
             <span className="ready-tour-row-duration">{route.ids.map(name).join(" → ")}</span>
             <span className="ready-tour-chevron" aria-hidden="true">›</span>
           </button>)}
-        </section>
+        </details>
         {guidebook&&<button className="ready-tours-own" aria-haspopup="dialog" onClick={guidebook}>{t("Guidebook routes","Маршруты из гайдбука")} →</button>}
         <button className="ready-tours-own" onClick={custom}>{t("Build my own route","Составить свой маршрут")}</button>
       </>:<>
