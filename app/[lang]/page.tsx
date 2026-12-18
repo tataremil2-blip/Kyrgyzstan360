@@ -81,7 +81,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           <small>{lang === "ru" ? "PDF на английском · 72 страницы · Узнать о старте продаж" : "English PDF · 72 pages · Get notified at launch"}<GuideEstimate /></small>
         </div>
         <span className="home-guide-action">
-          {lang === "ru" ? "Смотреть гайдбук" : "View guidebook"} · {lang === "ru" ? guideBookProduct.priceRu : guideBookProduct.price}
+          {lang === "ru" ? "Смотреть гайдбук" : "View guidebook"} · {lang === "ru" ? guideBookProduct.priceRu : guideBookProduct.price}<GuideEstimate usdOnly />
           <span aria-hidden="true">→</span>
         </span>
       </LocalizedAnchor>
