@@ -1,4 +1,5 @@
 "use client";
+import { kyrgyzMapUrl } from "@/lib/kyrgyz-map";
 import {useMemo,useState} from 'react';
 import type {Locale} from '@/lib/i18n';
 import {tourPoints,routeRegions,tourRoadSegments,tourStopIds,pointCoordinates,roadPlanningNote,almatyCorridorNote,type TourRoute} from '@/lib/trip-pdf/tour-routes';
@@ -19,10 +20,10 @@ export default function TourRouteMap({route,lang}:{route:TourRoute;lang:Locale})
   const aspect=Math.cos(centerY*Math.PI/180);
   const scale=Math.min(640/Math.max((Math.max(...lngs)-Math.min(...lngs))*aspect,.32),330/Math.max(Math.max(...lats)-Math.min(...lats),.25));
   const xy=(lon:number,lat:number)=>[360+(lon-centerX)*aspect*scale,200-(lat-centerY)*scale];
-  const path=(points:number[][])=>points.map(([lon,lat],i)=>xy(lon,lat).map(v=>v.toFixed(2)).join(',')).map((p,i)=>(i?'L':'M')+p).join(' ');
-  const premiumUrl='https://kyrgyzcraft-journey.iphone11proemil.chatgpt.site/premium?'+new URLSearchParams({lang,feature:'pdf',tour:route.id});
+  const path=(points:number[][])=>points.map(([lon,lat])=>xy(lon,lat).map(v=>v.toFixed(2)).join(',')).map((p,i)=>(i?'L':'M')+p).join(' ');
+  const premiumUrl=kyrgyzMapUrl(lang,route.id,true);
   return <section className="tour-map-section" id="tour-map">
-    <header className="tour-map-heading"><div><h2>{ru?'Маршрут на карте':'Tour route on the map'}</h2><p>{ru?'Весь маршрут, остановки и ночёвки по дням.':'The full itinerary, stops and overnight stays, day by day.'}</p></div><a className="tour-map-open" href={"https://kyrgyzcraft-journey.iphone11proemil.chatgpt.site/?lang="+lang+"&tour="+encodeURIComponent(route.id)} target="_blank" rel="noreferrer">{ru?"Открыть в KyrgyzMap":"Open in KyrgyzMap"}</a><a className="tour-pdf-download" href={premiumUrl} aria-label={ru?'Скачать маршрут PDF — полный доступ за 1 300 KGS (≈ $14.99)':'Download itinerary PDF — Full Access 1 300 KGS (≈ $14.99)'}><span className="tour-pdf-lock" aria-hidden="true">🔒</span><span>{ru?'Скачать маршрут PDF':'Download itinerary PDF'}</span></a></header>
+    <header className="tour-map-heading"><div><h2>{ru?'Маршрут на карте':'Tour route on the map'}</h2><p>{ru?'Весь маршрут, остановки и ночёвки по дням.':'The full itinerary, stops and overnight stays, day by day.'}</p></div><a className="tour-map-open" href={kyrgyzMapUrl(lang,route.id)} target="_blank" rel="noreferrer">{ru?"Открыть в KyrgyzMap":"Open in KyrgyzMap"}</a><a className="tour-pdf-download" href={premiumUrl} aria-label={ru?'Скачать маршрут PDF — полный доступ за 1 300 KGS (≈ $14.99)':'Download itinerary PDF — Full Access 1 300 KGS (≈ $14.99)'}><span className="tour-pdf-lock" aria-hidden="true">🔒</span><span>{ru?'Скачать маршрут PDF':'Download itinerary PDF'}</span></a></header>
     <div className="tour-map-days" aria-label={ru?'Выбрать день':'Select day'}><button aria-pressed={day===null} onClick={()=>{setDay(null);setZoom(false)}}>{ru?'Весь маршрут':'Full route'}</button>{route.days.map((d,i)=><button key={i} aria-pressed={day===i} onClick={()=>{setDay(i);setZoom(true)}}>{ru?'День':'Day'} {i+1}</button>)}</div>
     <div className="tour-map-grid"><div className="tour-map-canvas">
       <TourStreetMap ids={ids} fitIds={fitIds} lang={lang} fallback={<svg className="tour-route-fallback" viewBox="0 0 720 400" role="img" aria-label={ru?'Карта маршрута по дорогам':'Map of the road route'}>

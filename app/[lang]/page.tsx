@@ -1,3 +1,4 @@
+import { kyrgyzMapUrl } from "@/lib/kyrgyz-map";
 import MiniGuide from "./MiniGuide";
 import GuideEstimate from "./GuideEstimate";
 import { metadataFor } from "@/lib/seo";
@@ -51,7 +52,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
   if (!isLocale(lang)) notFound();
   const text = copy[lang];
   const guideLabel = lang === "ru" ? "Гайдбук" : "Guidebook";
-  const mapUrl = process.env.NODE_ENV === "development" ? `http://127.0.0.1:3884/?lang=${lang}` : `https://kyrgyzcraft-journey.iphone11proemil.chatgpt.site/?lang=${lang}`;
+  const mapUrl = kyrgyzMapUrl(lang);
   return <main className="k360-home">
     <header className="k360-header" id="top"><LocalizedAnchor className="k360-brand" href="/"><svg viewBox="0 0 40 32" aria-hidden="true"><circle cx="30" cy="8" r="6" fill="#df914f"/><path fill="#31776b" d="M0 28 15 3l14 25z"/><path fill="#9ccab2" d="m15 28 12-17 13 17Z"/><path fill="white" d="m9 13 6-10 6 11-6-4z"/></svg>Kyrgyzstan<span>360</span></LocalizedAnchor><nav className="k360-desktop-nav" aria-label="Primary navigation"><a href="#styles">{text.nav.experiences}</a><a href="#trips">{text.nav.ideas}</a><a href="#map">{lang === "ru" ? "Карта" : "Map"}</a><LocalizedAnchor href="/guide-book">{guideLabel}</LocalizedAnchor><a href="#how-it-works">{text.nav.stories}</a><a href="#why-travel-with-us">{text.nav.team}</a><Messengers compact /><LanguageSwitcher inline /><LocalizedAnchor className="k360-header-cta" href="/plan-your-trip">{text.plan}</LocalizedAnchor></nav><div className="k360-mobile-actions"><LanguageSwitcher inline /><MobileNav className="k360-mobile-menu"><nav aria-label="Mobile navigation"><a href="#styles">{text.nav.experiences}</a><a href="#trips">{text.nav.ideas}</a><a href="#map">{lang === "ru" ? "Карта" : "Map"}</a><LocalizedAnchor href="/guide-book">{guideLabel}</LocalizedAnchor><a href="#how-it-works">{text.nav.stories}</a><a href="#why-travel-with-us">{text.nav.team}</a><LocalizedAnchor className="k360-mobile-menu-cta" href="/plan-your-trip">{text.plan}</LocalizedAnchor><Messengers /></nav></MobileNav></div></header>
     <section className="k360-container k360-atlas" id="map" aria-labelledby="atlas-title">
