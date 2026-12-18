@@ -25,13 +25,16 @@ export default async function MyTravel({params,searchParams}:PageProps<"/[lang]/
   if(!enabled || (lang!=="ru"&&lang!=="en"))notFound();
   const checkout=checkoutState(session);
   const next=accountIntent((await searchParams).next);
-  const expedition=next==="expedition=pdf"||next==="expedition=guide";
-  const program="/"+lang+"/journeys/25-days-central-asia#expedition-download";
-  if(expedition && account && (active||next==="expedition=pdf"))redirect(program);
+  const [destination,request]=next.split("=");
+  const kyrgyzstan=destination==="kg12";
+  const expedition=kyrgyzstan||destination==="expedition";
+  const program="/"+lang+"/journeys/"+(kyrgyzstan?"12-days-kyrgyzstan":"25-days-central-asia")+"#expedition-download";
+  if(expedition && account && (active||request==="pdf"))redirect(program);
   const mapPath="/"+lang+"/map"+(next&&!expedition?"?"+next:"");
   if(active&&next)redirect(mapPath);
   const ru=lang==="ru";
   const t=(en:string,russian:string)=>ru?russian:en;
+  const expeditionTitle=kyrgyzstan?t("12 days in Kyrgyzstan","12 дней по Кыргызстану"):t("25 days in Central Asia","25 дней по Центральной Азии");
   const placeCount=Object.keys(catalog.points).length;
   const price=ru?guideBookProduct.priceRu:guideBookProduct.price;
   const action=(id:"pay"|"fail",label:string,primary=false)=><form action="/api/travel-preview" method="post">
@@ -60,8 +63,12 @@ export default async function MyTravel({params,searchParams}:PageProps<"/[lang]/
       <Image src="/journeys/12-days/son-kul-lake.jpeg" width={540} height={420} alt={t("Song-Köl","Сон-Куль")}/>
       <div>
         {account&&<p className="mt-kicker">{t("Signed in · Basic access","Вы вошли · Базовый доступ")}</p>}
-        <h2>{expedition?t("25 days in Central Asia","25 дней по Центральной Азии"):next?selectionTitle(next,lang):account?"KyrgyzMap Full Access":t("Sign in by email","Вход по почте")}</h2>
-        {expedition&&<p>{next==="expedition=pdf"
+        <h2>{expedition?expeditionTitle:next?selectionTitle(next,lang):account?"KyrgyzMap Full Access":t("Sign in by email","Вход по почте")}</h2>
+        {kyrgyzstan&&<>
+          {!account&&<p>{t("Sign in to see Emil’s tips for each day and download the itinerary as a free PDF.","Войдите, чтобы открыть советы Эмиля на каждый день и бесплатно скачать маршрут в PDF.")}</p>}
+          {request==="guide"&&<p>{t("The guidebook adds Emil’s recommendations for overnight stays along the route.","С гайдбуком вы также узнаете, где Эмиль рекомендует остановиться на ночь по пути.")}</p>}
+        </>}
+        {destination==="expedition"&&<p>{request==="pdf"
           ? t("Sign in to download the 25-day itinerary for free. You’ll return to the trip after signing in.","Войдите, чтобы бесплатно скачать программу на 25 дней. После входа вы вернётесь к маршруту.")
           : t("The guidebook adds places to stop and notes on border crossings to the itinerary and PDF.","С гайдбуком в программе и PDF появятся интересные места по пути и советы по прохождению границ.")}</p>}
         {!account&&<div className="mt-actions"><EmailLogin ru={ru} next={next}/></div>}

@@ -70,16 +70,19 @@ export async function POST(req:NextRequest){
     }
     const user=await identify(key);
     if(action==="expedition" || action==="expedition-pdf"){
+      const journey=body.journey===undefined?"25-days-central-asia":body.journey;
       if(!json || (body.lang!=="ru" && body.lang!=="en") ||
-         Object.keys(body).some(k=>k!=="action" && k!=="lang"))return deny(400);
-      const materials=expeditionMaterials(user,lang);
+         (journey!=="12-days-kyrgyzstan" && journey!=="25-days-central-asia") ||
+         Object.keys(body).some(k=>k!=="action" && k!=="lang" && k!=="journey"))return deny(400);
+      const materials=expeditionMaterials(user,lang,journey);
       if(action==="expedition")return NextResponse.json(materials,{headers});
       const {tier,notes}=materials;
       if(tier==="guest")return deny(401);
-      const file=await renderExpedition(lang,notes);
+      const file=await renderExpedition(lang,notes,journey);
+      const filename=journey==="12-days-kyrgyzstan"?"Kyrgyzstan-12":"Central-Asia-25";
       return new Response(new Uint8Array(file),{headers:{...headers,"Content-Type":"application/pdf",
         "X-Content-Type-Options":"nosniff","X-Expedition-Tier":tier,
-        "Content-Disposition":'attachment; filename="Kyrgyzstan360-Central-Asia-25-'+lang+'.pdf"'}});
+        "Content-Disposition":'attachment; filename="Kyrgyzstan360-'+filename+'-'+lang+'.pdf"'}});
     }
     if(!user)return deny(401);
     if(action==="book"&&json){

@@ -69,12 +69,25 @@ function fixture(status,settings={}){
 }
 
 test("Free itinerary sign-in returns to the expedition without checkout, guide upgrade waits for purchase",async()=>{
-  for(const lang of ["en","ru"]){
-    const destination=new RegExp("redirect /"+lang+"/journeys/25-days-central-asia#expedition-download");
-    await assert.rejects(fixture(undefined,{lang,next:"expedition=pdf"}).account(),destination);
-    await assert.rejects(fixture("captured",{lang,next:"expedition=guide"}).account(),destination);
-    assert.match(await fixture(undefined,{lang,next:"expedition=guide"}).account(),/freedompay\/init/);
-    assert.match(await fixture(undefined,{lang,guest:true,next:"expedition=pdf"}).account(),/25 days|25 дней/);
+  for(const lang of ["en","ru"])for(const [key,slug] of [["expedition","25-days-central-asia"],["kg12","12-days-kyrgyzstan"]]){
+    const program="/"+lang+"/journeys/"+slug+"#expedition-download";
+    const destination={message:"redirect "+program};
+    const pdf=key+"=pdf",guide=key+"=guide";
+    await assert.rejects(fixture(undefined,{lang,next:pdf}).account(),destination);
+    await assert.rejects(fixture("captured",{lang,next:pdf}).account(),destination);
+    await assert.rejects(fixture("captured",{lang,next:guide}).account(),destination);
+    const upgrade=await fixture(undefined,{lang,next:guide}).account();
+    assert.match(upgrade,/freedompay\/init/);
+    assert.ok(upgrade.includes('href="'+program+'"'));
+    const guest=await fixture(undefined,{lang,guest:true,next:pdf}).account();
+    assert.ok(guest.includes('href="'+program+'"'));
+    assert.doesNotMatch(guest,/freedompay\/init/);
+    if(key==="kg12"){
+      assert.match(guest,lang==="ru"?/12 дней по Кыргызстану/:/12 days in Kyrgyzstan/);
+      assert.match(guest,lang==="ru"?/советы Эмиля на каждый день.+PDF/:/tips for each day.+PDF/);
+      assert.match(upgrade,lang==="ru"?/остановиться на ночь/:/overnight stays/);
+      assert.doesNotMatch(guest+upgrade,/25-days-central-asia/);
+    }else assert.match(guest,/25 days|25 дней/);
   }
 });
 
@@ -173,18 +186,19 @@ test("Only a consented fresh capture produces a local metric. No IDs, query or p
   assert.deepEqual(f.metrics,[{event:"map_purchase_confirmed",language:"en"}]);
 });
 
-test("Tab-local map choice resumes via server validation once, never across users or after sign-out",()=>{
-  for(const scenario of ["normal","preset","expedition","other","logout","unsafe","expired","no-storage"]){
+test("Tab-local map and itinerary choices resume via server validation once, never across users or after sign-out",()=>{
+  for(const scenario of ["normal","preset","expedition","kg12","other","logout","unsafe","expired","no-storage"]){
     const {ui,storage,effects,anchor,sessionStorage}=fixture("captured");
     effects();
-    const next=scenario==="unsafe"?"https://example.invalid":scenario==="preset"?"preset=issyk-north":scenario==="expedition"?"expedition=guide":"place=burana";
+    const expedition=scenario==="expedition"||scenario==="kg12";
+    const next=scenario==="unsafe"?"https://example.invalid":scenario==="preset"?"preset=issyk-north":expedition?scenario+"=guide":"place=burana";
     if(scenario==="no-storage")sessionStorage.setItem=()=>{throw Error("denied")};
     ui.CheckoutForm({lang:"en",owner,next,price:"1300 KGS"}).props.onSubmit();
     if(scenario==="logout")ui.SignOut({lang:"en"}).props.onSubmit();
     if(scenario==="expired")storage.set([...storage.keys()][0],JSON.stringify({owner,next,until:1}));
     ui.PaidMapLink({lang:"en",owner:scenario==="other"?"different":owner});
-    const restored=scenario==="normal"||scenario==="preset"||scenario==="expedition";
-    if(scenario==="expedition")assert.match(anchor.textContent,/Back to the expedition/);
+    const restored=scenario==="normal"||scenario==="preset"||expedition;
+    if(expedition)assert.match(anchor.textContent,/Back to the expedition/);
     assert.equal(anchor.href,restored?"/en/my-travel?next="+encodeURIComponent(next):"/en/map");
     assert.equal(storage.size,0);
   }

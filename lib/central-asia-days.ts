@@ -1,5 +1,6 @@
 type DayCopy = {
   date: string;
+  distance?: string;
   route: string;
   overnight: string;
   description: string;

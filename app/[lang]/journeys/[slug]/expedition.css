@@ -65,10 +65,16 @@
 .exp-coords { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-top: 10px; font-size: 13px; }
 .exp-coords span { font-variant-numeric: tabular-nums; color: var(--k360-muted); user-select: all; }
 .exp-coords a { display: inline-flex; align-items: center; min-height: 40px; }
+.exp-place-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.exp-insight .exp-place-links a {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 42px; padding: 8px 12px;
+  background: var(--k360-surface); border-radius: 10px; font-size: 13px; text-decoration: none;
+}
+.exp-insight .exp-place-links a:hover { background: var(--k360-pine); color: white; }
 .exp-insight.exp-border, .exp-insight.exp-tip { background: color-mix(in srgb, var(--k360-orange) 7%, var(--k360-paper)); }
 .exp-border header, .exp-tip header, .exp-border-label { color: var(--k360-orange-hover); }
 .exp-spot-label { color: var(--k360-pine); }
-.exp-stages { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.exp-stages { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
 .exp-stages button {
   display: flex; flex-direction: column; align-items: flex-start; gap: 5px;
   color: var(--k360-forest); text-align: left; background: var(--k360-surface);
@@ -141,6 +147,8 @@
 .exp-stops li { font-size: 13px; line-height: 1.5; counter-increment: exp; display: flex; align-items: center; gap: 6px; }
 .exp-stops li::before { display: grid; place-items: center; width: 19px; height: 19px; border-radius: 50%; background: var(--k360-pine); font-size: 11px; font-weight: 700; color: white; content: counter(exp); }
 .exp-program .tour-road-legend { font-size: 13px; padding-block: 10px 6px; }
+.exp-program .tour-road-key i.is-walk { border-top: 4px dotted var(--k360-forest); }
+.exp-program .tour-road-key i.is-track { border-top: 4px dashed #8d542f; }
 .exp-prep { margin: 22px 0 0; display: grid; grid-template-columns: 1fr 3.6fr; gap: 20px; background: var(--k360-mist); padding: 20px 22px; border-radius: var(--k360-radius); }
 .exp-prep h3, .exp-days > h3 { margin: 0; font-size: 18px; line-height: 1.3; font-weight: 750; letter-spacing: -.025em; }
 .exp-prep p { margin: 0; font-size: 15px; line-height: 1.55; }

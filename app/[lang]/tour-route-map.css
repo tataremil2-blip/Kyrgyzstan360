@@ -5,7 +5,7 @@
 .tour-map-open{color:var(--k360-pine);font-weight:700;text-decoration:underline}
 
 .tour-map-frame{position:relative;min-height:300px;height:clamp(340px,45vw,460px);background:#e8f1ee;border-radius:12px;border:1px solid var(--k360-line);overflow:hidden;isolation:isolate}
-.tour-map-leaflet{position:absolute;inset:0;z-index:1;opacity:0;pointer-events:none}.tour-map-leaflet.is-ready{opacity:1;pointer-events:auto}
+.tour-map-leaflet{position:absolute;inset:0;z-index:1;opacity:0;pointer-events:none}.tour-map-leaflet[data-ready="true"]{opacity:1;pointer-events:auto}
 .tour-map-frame .tour-route-fallback{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0}
 .tour-road-pin{display:grid;place-items:center}.tour-road-pin span{display:grid;place-items:center;background:#14594e;border:2px solid white;color:white;box-shadow:0 2px 7px #19383255;width:27px;height:27px;border-radius:50%;font:700 12px/1 sans-serif}
 .tour-road-legend{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;padding:8px 0;font-size:13px;color:var(--k360-forest)}

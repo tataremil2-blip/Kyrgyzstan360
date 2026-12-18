@@ -104,6 +104,17 @@ test("email proof, two devices, isolated accounts, concurrent writes, logout and
  await assert.rejects(()=>update({...other,account:{...other.account,expires:0}},{action:"save",route}),{status:401});
  await assert.rejects(()=>update(other,{action:"draft",route:{ids:["fake"]}}),{status:400});
 });
+test("12-day itinerary links keep their exact return action through the sign-in email",async()=>{
+ const {requestLink}=await load();
+ for(const lang of ["en","ru"])for(const action of ["pdf","guide"]){
+   const next="kg12="+action;
+   await requestLink("kg12-"+lang+"-"+action+"@example.com","local-kg12","https://test.example",lang==="ru",next);
+   const link=links.at(-1);
+   assert.equal(link.pathname,"/"+lang+"/my-travel");
+   assert.deepEqual([...link.searchParams],[["next",next]]);
+   assert.match(link.hash,/^#login=.+/);
+ }
+});
 test("the 50 km overview stays free and route requests accept only 2–24 open stops",()=>{
  const {guestPoints,guestStops,mapIntent}=intent;
  const open=Object.keys(guestPoints);
@@ -147,10 +158,10 @@ test("Public tours can only render their published stops and days without changi
 
 test("return paths keep a known selection only, in either language",()=>{
  const {selection,mapIntent,accountPath,selectionTitle,guides}=intent;
- for(const next of ["expedition=pdf","expedition=guide"]){
-   assert.equal(accountPath("ru",next),"/ru/my-travel?next="+encodeURIComponent(next));
+ for(const lang of ["en","ru"])for(const next of ["expedition=pdf","expedition=guide","kg12=pdf","kg12=guide"]){
+   assert.equal(accountPath(lang,next),"/"+lang+"/my-travel?next="+encodeURIComponent(next));
    assert.equal(mapIntent(next),"");
-   assert.equal(accountPath("ru",next+"&url=elsewhere"),"/ru/my-travel");
+   assert.equal(accountPath(lang,next+"&url=elsewhere"),"/"+lang+"/my-travel");
  }
   const presets=require("../lib/travel/guest-routes.json");
   assert.equal(new Set(presets.map(r=>r.id)).size,4);
@@ -169,7 +180,7 @@ test("return paths keep a known selection only, in either language",()=>{
    assert.equal(accountPath(lang,next),"/"+lang+"/my-travel?next="+encodeURIComponent(item));
   }
  }
- for(const invalid of [null,[],["view=trip"],"//other","guide=fake","guide=emil-ala-archa&pay=yes","place=constructor","itinerary=constructor","itinerary="+Array(13).fill("osh,enilchek").join(","),
+ for(const invalid of [null,[],["view=trip"],["kg12=pdf"],"kg12=other","kg12=guide#login=secret","kg12=pdf/../","//other","guide=fake","guide=emil-ala-archa&pay=yes","place=constructor","itinerary=constructor","itinerary="+Array(13).fill("osh,enilchek").join(","),
    "view=trip#login=secret","tour=foo","preset=unknown","preset=alay&stops=osh","saved=-1","stops=osh,osh","stops=invalid","stops=osh,burana,".repeat(8)+"osh"]){
   assert.equal(mapIntent(invalid),"");
   assert.equal(accountPath("ru",invalid),"/ru/my-travel");

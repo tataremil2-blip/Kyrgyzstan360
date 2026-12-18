@@ -11,7 +11,8 @@ import LanguageSwitcher from "@/app/LanguageSwitcher";
 import MobileNav from "@/app/[lang]/MobileNav";
 import HomeNavLinks from "@/app/[lang]/HomeNavLinks";
 import ExpeditionProgram from "./ExpeditionProgram";
-import { expeditionDays } from "@/lib/central-asia-days";
+import { expeditionDays, expeditionStages } from "@/lib/central-asia-days";
+import { kyrgyzstanDays, kyrgyzstanStages } from "@/lib/kyrgyzstan-12-days";
 import { previewEnabled } from "@/lib/travel/demo.mjs";
 import JourneyMedia from "./JourneyMedia";
 import JourneyPhotoAlbum from "./JourneyPhotoAlbum";
@@ -38,7 +39,8 @@ export default async function JourneyDetail({ params }: { params: Promise<{ lang
   const article = journey.article?.[lang];
 
   if (article) {
-    const expedition = slug === "25-days-central-asia";
+    const kg = slug === "12-days-kyrgyzstan";
+    const expedition = slug === "25-days-central-asia" || kg;
     const labels = lang === "ru"
       ? { home: "Главная", journeys: "Истории путешествий", gallery: article.galleryHeading, plan: "Спланировать поездку" }
       : { home: "Home", journeys: "Travel stories", gallery: article.galleryHeading, plan: "Plan your trip" };
@@ -73,7 +75,9 @@ export default async function JourneyDetail({ params }: { params: Promise<{ lang
           <Image src={journey.coverImage} alt={article.heroAlt} fill priority sizes="(max-width: 800px) calc(100vw - 34px), 1160px" />
         </div>}
       </div>
-      {expedition && <ExpeditionProgram key={lang} lang={lang} downloads={previewEnabled()} days={expeditionDays.map(({ day, km, ...text }) => ({ day, km, ...text[lang] }))} />}
+      {expedition && <ExpeditionProgram key={slug + lang} journey={slug} lang={lang} downloads={previewEnabled()}
+        stages={kg ? kyrgyzstanStages : expeditionStages}
+        days={(kg ? kyrgyzstanDays : expeditionDays).map(({ day, km, ...text }) => ({ day, km, ...text[lang] }))} />}
       <article className="journey-article-content">
         {sections(introSections)}
       </article>

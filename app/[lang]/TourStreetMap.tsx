@@ -14,7 +14,7 @@ type MapProps = {
   fitIds: string[];
   lang: Locale;
   fallback: ReactNode;
-  roads: TourRoadSegment[];
+  roads: (TourRoadSegment & {surface?:"walk"|"track"})[];
   fitRoads?: TourRoadSegment[];
   explore?: {selected:string; pick:(id:string)=>void};
   overviewLabels?: Record<string, string>;
@@ -98,7 +98,11 @@ export default function TourStreetMap({ids,fitIds,lang,fallback,roads,fitRoads=r
         L.polyline(line,{color:'#fff',weight:8,opacity:.92,interactive:false,className:'tour-road-casing'}).addTo(layers);
         L.polyline(line,{color:'#126c5b',weight:4.5,opacity:1,interactive:false,className:'tour-road-line'}).addTo(layers);
       }
-      for(const gap of segment.gaps)L.polyline(gap.map(latLng),{color:'#b65c20',weight:4,dashArray:'6 6',interactive:false,className:'tour-road-gap'}).addTo(layers);
+      const walk=segment.surface==="walk",track=segment.surface==="track";
+      for(const gap of segment.gaps)L.polyline(gap.map(latLng),{
+        color:walk?'#193832':track?'#8d542f':'#b65c20',weight:4,dashArray:walk?'1 7':track?'10 6':'6 6',
+        interactive:false,className:'tour-road-gap'
+      }).addTo(layers);
     }
     const bounds=fitIds.map(id=>position(id));
     // Optional side trips do not change stop numbers or the scheduled road line.
@@ -116,6 +120,7 @@ export default function TourStreetMap({ids,fitIds,lang,fallback,roads,fitRoads=r
     }
     for(const segment of fitRoads){
       if(segment.road)for(const point of segment.road)bounds.push(latLng(point));
+      for(const gap of segment.gaps)for(const point of gap)bounds.push(latLng(point));
     }
     if(!bounds.length)return;
     const frame=()=>{
@@ -151,7 +156,8 @@ export default function TourStreetMap({ids,fitIds,lang,fallback,roads,fitRoads=r
     return ()=>{map.off("resize",frame);map.off("zoomend",drawPins)};
   },[ready,ids,fitIds,lang,roads,fitRoads,explore,points,overviewLabels,spreadPins,detour]);
   return <div className="tour-map-frame">
-    <div className={'tour-map-leaflet'+(ready?' is-ready':'')} ref={host} aria-label={explore?(ru?'Карта всех мест':'Map of places'):ru?'Интерактивная карта маршрута по дорогам':'Interactive map of the road route'} />
+    {/* Keep className stable so React preserves Leaflet's container and touch classes. */}
+    <div className="tour-map-leaflet" data-ready={ready} ref={host} aria-label={explore?(ru?'Карта всех мест':'Map of places'):ru?'Интерактивная карта маршрута по дорогам':'Interactive map of the road route'} />
     {!ready&&fallback}
     {ready&&tileError&&<p className="tour-map-tile-status" role="status">{ru?'Часть подложки не загрузилась. Маршрут остаётся на карте.':'Some map tiles did not load. The route is still visible.'}</p>}
   </div>;

@@ -21,7 +21,7 @@ export function CheckoutForm({lang,owner,next,price,resume=false}:{lang:Language
   function rememberSelection(){
     if(!next)return;
     clearSelection();
-    // Keep the validated map choice in this tab only. It never goes to checkout.
+    // Keep the validated selection in this tab only. It never goes to checkout.
     try{sessionStorage.setItem(intentKey,JSON.stringify({next,owner,until:Date.now()+3600000}))}catch{/* Optional. */}
   }
   return <form action="/api/freedompay/init" method="post" onSubmit={rememberSelection}>
@@ -32,7 +32,7 @@ export function CheckoutForm({lang,owner,next,price,resume=false}:{lang:Language
 }
 
 // Mounted only for a server-verified, active test purchase. The account route
-// validates the selection again before redirecting to a specific map view.
+// validates the selection again before returning to the map or itinerary.
 export function PaidMapLink({lang,owner}:{lang:Language;owner:string}){
   const link=useRef<HTMLAnchorElement>(null);
   useEffect(()=>{
@@ -41,10 +41,11 @@ export function PaidMapLink({lang,owner}:{lang:Language;owner:string}){
       if(!stored)return;
       clearSelection();
       const {next,owner:buyer,until}=JSON.parse(stored);
+      const expedition=next==="expedition=guide"||next==="kg12=guide";
       if(link.current&&buyer===owner&&Number.isSafeInteger(until)&&until>Date.now()&&
-          typeof next==="string"&&next.length<=1024&&(next==="expedition=guide"||/^(guide|tour|preset|place|saved|view|stops|itinerary)=[a-z0-9,-]+$/.test(next))){
+          typeof next==="string"&&next.length<=1024&&(expedition||/^(guide|tour|preset|place|saved|view|stops|itinerary)=[a-z0-9,-]+$/.test(next))){
         link.current.href="/"+lang+"/my-travel?next="+encodeURIComponent(next);
-        if(next==="expedition=guide")link.current.textContent=lang==="ru"?"К программе экспедиции →":"Back to the expedition →";
+        if(expedition)link.current.textContent=lang==="ru"?"К программе экспедиции →":"Back to the expedition →";
       }
     }catch{/* Keep the direct map link. */}
   },[lang,owner]);

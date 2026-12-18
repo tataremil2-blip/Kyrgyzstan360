@@ -77,9 +77,10 @@ export function selectionTitle(intent:string,lang:"ru"|"en") {
   }
 }
 
-// Only these two fixed return destinations are accepted outside the map.
+// Only fixed expedition actions can return outside the map.
 export function accountIntent(next:unknown): string {
-  return next === "expedition=pdf" || next === "expedition=guide" ? next : mapIntent(next);
+  if (typeof next === "string" && /^(expedition|kg12)=(pdf|guide)$/.test(next)) return next;
+  return mapIntent(next);
 }
 
 export function accountPath(lang:"ru"|"en",next:unknown) {
