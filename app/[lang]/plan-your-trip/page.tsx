@@ -1,3 +1,10 @@
+import MiniGuide from "../MiniGuide";
+import HomeNavLinks from "../HomeNavLinks";
+import Messengers from "../Messengers";
+import MobileNav from "../MobileNav";
+import LanguageSwitcher from "@/app/LanguageSwitcher";
+import { LocalizedAnchor } from "@/app/LocalizedLink";
+import "../phase4-home.css";
 import { metadataFor } from "@/lib/seo";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -36,12 +43,20 @@ export default async function PlanYourTrip({ params, searchParams }: PageProps<"
   const initialDuration = source && journeySources[source] && query.duration === journeySources[source] ? journeySources[source] : "";
   const initialTravelers = typeof query.travelers === "string" && /^(1|2|3)$/.test(query.travelers) ? query.travelers : "";
   const initialTravelDates = typeof query.dates === "string" ? query.dates.slice(0, 180) : "";
-  return <main className="trip-request">
-    <header className="trip-request-hero"><a href={`/${lang}`} className="trip-request-brand">KYRGYZSTAN360</a><h1 id="trip-form-heading">{text.title}</h1><p>{text.description}</p></header>
-    <TripRequestForm locale={lang} context={context} initialDuration={initialDuration} initialTravelers={initialTravelers} initialTravelDates={initialTravelDates} source={source} />
+  const from = typeof query.from === "string" && /^\/(ru|en)\/(tours|experiences|journeys)\/[a-z0-9-]+$/.test(query.from) ? query.from : "";
+  return <>
+    <header className="k360-header trip-header">
+      <LocalizedAnchor className="k360-brand" href="/">Kyrgyzstan<span>360</span></LocalizedAnchor>
+      <nav className="k360-desktop-nav"><HomeNavLinks /><Messengers compact /><LanguageSwitcher inline /></nav>
+      <div className="k360-mobile-actions"><LanguageSwitcher inline /><MobileNav className="k360-mobile-menu"><nav><HomeNavLinks /><Messengers /></nav></MobileNav></div>
+    </header>
+    <main className="trip-request">
+    <header className="trip-request-hero"><h1 id="trip-form-heading">{text.title}</h1><p>{text.description}</p></header>
+    <TripRequestForm key={JSON.stringify(query)} page={from || (source === "winter-freeride-8-days" ? "/" + lang + "/winter-freeride" : source.startsWith("journey-") ? "/" + lang + "/journeys/" + source.slice(8) : source ? "/" + lang + "/tours/" + source : "")} locale={lang} context={context} initialDuration={initialDuration} initialTravelers={initialTravelers} initialTravelDates={initialTravelDates} source={source} />
+    <div className="after-request"><MiniGuide /></div>
     <section className="trip-supporting-links" aria-label={lang === "ru" ? "Полезные ссылки" : "Helpful links"}>
       <article><h2>{text.storiesTitle}</h2><p>{text.storiesText}</p><a href={`/${lang}/journeys`}>{text.storiesLink} <span>→</span></a></article>
       <article><h2>{text.whyTitle}</h2><p>{text.whyText}</p><a href={`/${lang}/#why-travel-with-us`}>{text.whyLink} <span>→</span></a></article>
     </section>
-  </main>;
+  </main></>;
 }

@@ -67,7 +67,7 @@ export async function POST(request: Request) {
     // Vercel counters are shared across instances; never substitute an in-memory fallback.
     // Only the minimum headers reach the Firewall SDK, with a trusted configured host.
     const headers = new Headers({ host: origin.host, "x-real-ip": ip, "x-forwarded-for": ip });
-    const limits = await Promise.all([ "ip:" + ip, "email:" + data.email.toLowerCase() ].map((value) =>
+    const limits = await Promise.all([ "ip:" + ip, data.email ? "email:" + data.email.toLowerCase() : "contact:" + data.phone.toLowerCase().replace(/[ ().+-]/g, "") ].map((value) =>
       checkRateLimit("k360-email-leads", { headers, rateLimitKey: digest(env.VERCEL_ENV + ":" + value), timeout: 2500 })));
     if (limits.some((limit) => limit.error === "not-found")) return failure("unavailable");
     if (limits.some((limit) => limit.rateLimited || limit.error === "blocked")) return failure("rate", 429);
@@ -90,14 +90,22 @@ export async function POST(request: Request) {
     const dates = data.travelDates || legacyDates || "Not specified";
     const legacyBudget = data.budget === null ? [] : ["Legacy budget per person (USD): " + data.budget];
     const email = {
-      from: sender, to: [recipient], reply_to: data.email,
-      subject: (env.VERCEL_ENV === "preview" ? "[PREVIEW TEST] " : "") + "Kyrgyzstan360 travel request " + reference,
+      from: sender, to: [recipient], reply_to: data.email || undefined,
+      subject: (env.VERCEL_ENV === "preview" ? "[PREVIEW TEST] " : "") + (data.kind === "mini-guide" ? "Kyrgyzstan360 mini-guide delivery " : data.kind === "waitlist" ? "Kyrgyzstan360 guide waitlist " : "Kyrgyzstan360 travel request ") + reference,
       // Plain text only. User input cannot create HTML, headers or additional recipients.
-      text: [
+      text: data.kind === "mini-guide" ? [
+        "Send Kyrgyzstan360-Mini-Guide-EN.pdf once. No marketing consent.",
+        "Email: " + data.email, data.locale, data.page, reference,
+      ].join("\n") : data.kind === "waitlist" ? [
+        "Guidebook 2027 — one launch notification requested", data.email, data.locale, reference,
+      ].join("\n") : [
         "Kyrgyzstan360 — new travel enquiry", "Reference: " + reference,
-        "Name: " + data.name, "Email: " + data.email, "WhatsApp / Telegram: " + (data.phone || "Not specified"),
+        "Name: " + data.name, "Email: " + (data.email || "Not specified"), "WhatsApp / Telegram: " + (data.phone || "Not specified"),
         "When they would like to travel: " + dates, "Trip duration (days): " + (data.durationDays ?? "Not specified"), "Travelers: " + (data.adults ?? "Not specified"),
         ...(data.source ? ["Story source: " + data.source] : []),
+        ...(data.trip ? ["Selected trip: " + data.trip] : []),
+        ...(data.page ? ["Source page: " + origin.origin + data.page] : []),
+        ...data.campaign,
         ...legacyBudget, "Language: " + data.locale,
         "", "Travel wishes:", data.preferences || "Not specified",
         "", "This enquiry was delivered by email. It is not stored in CRM.",

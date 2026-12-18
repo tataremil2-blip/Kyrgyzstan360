@@ -146,3 +146,32 @@ test("release proxy blocks APIs, all legacy server actions, account and CRM with
  for(const path of ["/en","/en/plan-your-trip","/en/about-emil","/en/tours/arbitrary.jpg"]){assert.equal(exports.proxy(request(path,"POST")).status,405);assert.equal(exports.proxy(request(path)).status,200);}
  assert.equal(exports.proxy(request("/api/email-leads","POST")).status,200);
 });
+
+test("messenger-only trip retains context without an invalid Reply-To", async () => {
+  for (const phone of ["+996 555 123 456", "@traveler"]) {
+    const {post,calls}=load();
+    const res=await post(req(input({email:"",phone,trip:"Karakol",page:"/en/tours/ski-weekend-bishkek",utm:{utm_medium:"social",utm_term:"bad@example.org"}})));
+    assert.equal(res.status,201);
+    const mail=JSON.parse(calls.fetch.at(-1).init.body);
+    assert.equal(mail.reply_to,undefined);
+    for (const detail of [phone,"Karakol","/en/tours/ski-weekend-bishkek","utm_medium=social"]) assert.ok(mail.text.includes(detail));
+    assert.ok(!mail.text.includes("bad@example.org"));
+  }
+  for (const phone of ["",".......","@bad","invalid"]) assert.ok(validation.validateLead(input({email:"",phone})).errors.length);
+});
+
+test("guide launch notification requires email and is separate from travel requests",async()=>{
+  const {post,calls}=load();
+  assert.equal((await post(req(input({kind:"waitlist",name:""})))).status,201);
+  assert.match(JSON.parse(calls.fetch.at(-1).init.body).subject,/guide waitlist/);
+  assert.equal((await post(req(input({kind:"waitlist",email:"",phone:"@traveler"})))).status,400);
+});
+
+test("mini-guide request is separate from the sales waitlist and has no marketing consent",async()=>{
+  const {post,calls}=load();
+  assert.equal((await post(req(input({kind:"mini-guide",name:"",page:"/en/guide-book"})))).status,201);
+  const mail=JSON.parse(calls.fetch.at(-1).init.body);
+  assert.match(mail.subject,/mini-guide delivery/);
+  assert.match(mail.text,/No marketing consent/);
+  assert.match(mail.text,/guest@example.com/);
+});

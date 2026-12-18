@@ -1,8 +1,11 @@
+import MiniGuide from "./MiniGuide";
+import GuideEstimate from "./GuideEstimate";
 import { metadataFor } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { isLocale } from "@/lib/i18n";
 import { LocalizedAnchor } from "@/app/LocalizedLink";
 import LanguageSwitcher from "@/app/LanguageSwitcher";
+import Messengers from "./Messengers";
 import MobileNav from "./MobileNav";
 import Image from "next/image";
 import PhotoCards, { type PhotoCard } from "./PhotoCards";
@@ -50,7 +53,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
   const guideLabel = lang === "ru" ? "Гайдбук" : "Guidebook";
   const mapUrl = process.env.NODE_ENV === "development" ? `http://127.0.0.1:3884/?lang=${lang}` : `https://kyrgyzcraft-journey.iphone11proemil.chatgpt.site/?lang=${lang}`;
   return <main className="k360-home">
-    <header className="k360-header" id="top"><LocalizedAnchor className="k360-brand" href="/"><svg viewBox="0 0 40 32" aria-hidden="true"><circle cx="30" cy="8" r="6" fill="#df914f"/><path fill="#31776b" d="M0 28 15 3l14 25z"/><path fill="#9ccab2" d="m15 28 12-17 13 17Z"/><path fill="white" d="m9 13 6-10 6 11-6-4z"/></svg>Kyrgyzstan<span>360</span></LocalizedAnchor><nav className="k360-desktop-nav" aria-label="Primary navigation"><a href="#styles">{text.nav.experiences}</a><a href="#trips">{text.nav.ideas}</a><a href="#map">{lang === "ru" ? "Карта" : "Map"}</a><LocalizedAnchor href="/guide-book">{guideLabel}</LocalizedAnchor><a href="#how-it-works">{text.nav.stories}</a><a href="#why-travel-with-us">{text.nav.team}</a><LanguageSwitcher inline /><LocalizedAnchor className="k360-header-cta" href="/plan-your-trip">{text.plan}</LocalizedAnchor></nav><div className="k360-mobile-actions"><LanguageSwitcher inline /><MobileNav className="k360-mobile-menu"><nav aria-label="Mobile navigation"><a href="#styles">{text.nav.experiences}</a><a href="#trips">{text.nav.ideas}</a><a href="#map">{lang === "ru" ? "Карта" : "Map"}</a><LocalizedAnchor href="/guide-book">{guideLabel}</LocalizedAnchor><a href="#how-it-works">{text.nav.stories}</a><a href="#why-travel-with-us">{text.nav.team}</a><LocalizedAnchor className="k360-mobile-menu-cta" href="/plan-your-trip">{text.plan}</LocalizedAnchor></nav></MobileNav></div></header>
+    <header className="k360-header" id="top"><LocalizedAnchor className="k360-brand" href="/"><svg viewBox="0 0 40 32" aria-hidden="true"><circle cx="30" cy="8" r="6" fill="#df914f"/><path fill="#31776b" d="M0 28 15 3l14 25z"/><path fill="#9ccab2" d="m15 28 12-17 13 17Z"/><path fill="white" d="m9 13 6-10 6 11-6-4z"/></svg>Kyrgyzstan<span>360</span></LocalizedAnchor><nav className="k360-desktop-nav" aria-label="Primary navigation"><a href="#styles">{text.nav.experiences}</a><a href="#trips">{text.nav.ideas}</a><a href="#map">{lang === "ru" ? "Карта" : "Map"}</a><LocalizedAnchor href="/guide-book">{guideLabel}</LocalizedAnchor><a href="#how-it-works">{text.nav.stories}</a><a href="#why-travel-with-us">{text.nav.team}</a><Messengers compact /><LanguageSwitcher inline /><LocalizedAnchor className="k360-header-cta" href="/plan-your-trip">{text.plan}</LocalizedAnchor></nav><div className="k360-mobile-actions"><LanguageSwitcher inline /><MobileNav className="k360-mobile-menu"><nav aria-label="Mobile navigation"><a href="#styles">{text.nav.experiences}</a><a href="#trips">{text.nav.ideas}</a><a href="#map">{lang === "ru" ? "Карта" : "Map"}</a><LocalizedAnchor href="/guide-book">{guideLabel}</LocalizedAnchor><a href="#how-it-works">{text.nav.stories}</a><a href="#why-travel-with-us">{text.nav.team}</a><LocalizedAnchor className="k360-mobile-menu-cta" href="/plan-your-trip">{text.plan}</LocalizedAnchor><Messengers /></nav></MobileNav></div></header>
     <section className="k360-container k360-atlas" id="map" aria-labelledby="atlas-title">
       <div className="atlas-copy">
         <h2 id="atlas-title">{lang === "ru" ? "Собери свой маршрут по Кыргызстану" : "Map your own trip through Kyrgyzstan"}</h2>
@@ -74,7 +77,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           <p>{lang === "ru"
             ? "9 маршрутов от местного гида Эмиля. Где ночевать, как добраться и когда ехать."
             : "9 itineraries by Emil, a local guide. Where to stay, how to get there and when to go."}</p>
-          <small>{lang === "ru" ? "PDF на английском · 72 страницы · Продажи на паузе" : "English PDF · 72 pages · Sales paused"}</small>
+          <small>{lang === "ru" ? "PDF на английском · 72 страницы · Узнать о старте продаж" : "English PDF · 72 pages · Get notified at launch"}<GuideEstimate /></small>
         </div>
         <span className="home-guide-action">
           {lang === "ru" ? "Смотреть гайдбук" : "View guidebook"} · {lang === "ru" ? guideBookProduct.priceRu : guideBookProduct.price}
@@ -89,6 +92,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
 
     <section className="k360-section k360-container" id="how-it-works"><h2>{text.stories}</h2><p className="k360-section-lead">{text.storySubtitle}</p><PhotoCards cards={text.storyCards} action={text.readStory} showAll={{ href: "/journeys", label: text.showAll }} /></section>
     <section className="k360-section k360-container k360-team" id="why-travel-with-us"><h2>{text.team}</h2><Image src="/rent-service-camp.jpg" width={1160} height={520} sizes="(max-width: 700px) calc(100vw - 34px), 1160px" alt="A local team on a Central Asia road trip" /><p>{text.teamText}</p><LocalizedAnchor className="k360-text-link" href="/about-emil">{text.teamLink} <span>→</span></LocalizedAnchor></section>
+    <MiniGuide />
     <section className="k360-final-cta"><div className="k360-container"><h2>{text.finalTitle}</h2><p>{text.finalText}</p><LocalizedAnchor className="k360-primary-button" href="/plan-your-trip">{text.plan}</LocalizedAnchor></div></section>
   </main>;
 }

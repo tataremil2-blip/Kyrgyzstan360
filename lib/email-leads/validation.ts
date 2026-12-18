@@ -1,4 +1,8 @@
 export type Lead = {
+  kind: "trip" | "waitlist" | "mini-guide";
+  page: string;
+  campaign: string[];
+  trip: string;
   name: string; email: string; phone: string; travelDates: string; dateMode: "" | "exact" | "approximate" | "flexible";
   startDate: string; endDate: string; preferredPeriod: string; durationDays: number | null; adults: number | null;
   budget: number | null; preferences: string; locale: "en" | "ru";
@@ -7,6 +11,10 @@ export type Lead = {
 const controls = /[\u0000-\u001f\u007f]/;
 export function validEmail(value: string) {
   return value.length <= 254 && /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+$/.test(value);
+}
+export function validMessenger(value: string) {
+  return /^@[a-zA-Z][a-zA-Z0-9_]{4,31}$/.test(value) ||
+    (/^\+?[\d ().-]{7,40}$/.test(value) && /^\d{7,15}$/.test(value.replace(/\D/g, "")));
 }
 export function validateLead(input: Record<string, unknown>) {
   const errors = new Set<string>();
@@ -20,11 +28,20 @@ export function validateLead(input: Record<string, unknown>) {
   };
   const name = read("name", 120);
   const email = read("email", 254);
-  if (!name) errors.add("name");
-  if (!validEmail(email)) errors.add("email");
+  const kind = input.kind === "waitlist" || input.kind === "mini-guide" ? input.kind : "trip";
   const phone = read("phone", 40, "contact");
-  // One field accepts either a conventional international phone format or a Telegram username.
-  if (phone && !(/^\+?[\d ().-]{7,40}$/.test(phone) || /^@?[a-zA-Z][a-zA-Z0-9_]{4,31}$/.test(phone))) errors.add("contact");
+  if (kind === "trip" && !name) errors.add("name");
+  if ((email || kind !== "trip" || !phone) && !validEmail(email)) errors.add("email");
+  if (phone && !validMessenger(phone) && !(email && /^[a-zA-Z][a-zA-Z0-9_]{4,31}$/.test(phone))) errors.add("contact");
+  const trip = read("trip", 1500, "preferences", true);
+  const page = typeof input.page === "string" && /^\/(en|ru)(?:\/[a-z0-9-]+){0,3}$/.test(input.page) && input.page.length <= 180 ? input.page : "";
+  const campaign: string[] = [];
+  if (input.utm && typeof input.utm === "object") {
+    for (const key of ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"]) {
+      const value = (input.utm as Record<string, unknown>)[key];
+      if (typeof value === "string" && /^[a-zA-Z0-9_-]{1,64}$/.test(value)) campaign.push(key + "=" + value);
+    }
+  }
   const mode = input.dateMode ?? "";
   if (!["", "exact", "approximate", "flexible"].includes(String(mode))) errors.add("dates");
   const startDate = read("startDate", 10, "dates");
@@ -54,7 +71,7 @@ export function validateLead(input: Record<string, unknown>) {
   const budget = optionalNumber("budget", "budget", 99999999.99);
   const preferences = read("preferences", 3000, "preferences", true);
   const source = input.source === "journey-12-days-kyrgyzstan" || input.source === "journey-25-days-central-asia" || input.source === "journey-colors-and-traditions" || input.source === "winter-freeride-8-days" || input.source === "ski-weekend-bishkek" || input.source === "ski-weekend-almaty" || input.source === "kel-suu-winter-expedition" || input.source === "enilchek-winter-expedition" ? input.source : "";
-  const data: Lead = { name, email, phone, travelDates, dateMode: mode as Lead["dateMode"], startDate, endDate, preferredPeriod, durationDays,
+  const data: Lead = { kind, page, campaign, trip, name, email, phone, travelDates, dateMode: mode as Lead["dateMode"], startDate, endDate, preferredPeriod, durationDays,
     adults, budget, preferences, locale: input.locale === "ru" ? "ru" : "en", source };
   return { data, errors: [...errors] };
 }

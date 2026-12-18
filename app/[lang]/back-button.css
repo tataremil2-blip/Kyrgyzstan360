@@ -39,3 +39,6 @@
     font-size: 8px;
   }
 }
+
+.winter-breadcrumbs:has(.trip-back) { flex-wrap:wrap; }
+.trip-back { font-weight:600; }

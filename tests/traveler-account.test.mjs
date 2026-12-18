@@ -32,18 +32,15 @@ test("only a confirmed Auth email can claim requests, and account details are ow
 
 test("email-first form uses one protected sequential submission path", () => {
   assert.match(requestForm, /fetch\("\/api\/email-leads"/);
-  assert.match(requestForm, /if \(reference\) return <TripRequestSuccess locale=\{locale\} \/>/);
-  assert.match(requestForm, /What kind of trip do you have in mind\?/);
-  assert.match(requestForm, /Какое путешествие вы представляете\?/);
-  assert.match(requestForm, /WhatsApp or Telegram/);
-  assert.match(requestForm, /WhatsApp или Telegram/);
+  assert.ok(requestForm.includes("if (reference) return <TripRequestSuccess locale={locale} context={context}"));
+  assert.match(requestForm, /Email, phone or Telegram/);
+  assert.match(requestForm, /Email, телефон или Telegram/);
   assert.match(requestForm, /travelDates/);
   assert.match(requestForm, /durationDays/);
-  assert.ok(requestForm.indexOf("text.wishes") < requestForm.indexOf("text.travelers"));
-  assert.ok(requestForm.indexOf("text.travelers") < requestForm.indexOf("text.dates"));
-  assert.ok(requestForm.indexOf("text.dates") < requestForm.indexOf("text.contactHeading"));
+  assert.equal((requestForm.match(/<input /g) ?? []).length, 2);
+  assert.equal((requestForm.match(/<textarea /g) ?? []).length, 1);
   assert.doesNotMatch(requestForm, /trip-date-modes|trip-submit-secondary/);
-  assert.match(requestForm, /trip-\$\{code\}-error/);
+  assert.match(requestForm, /\$\{idPrefix\}-\$\{code\}-error/);
   assert.equal((requestForm.match(/type="submit"/g) ?? []).length, 1);
   assert.equal((requestForm.match(/fetch\("\/api\/email-leads"/g) ?? []).length, 1);
   assert.match(requestForm, /if \(pending\.current\) return/);

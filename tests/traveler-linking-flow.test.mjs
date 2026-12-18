@@ -36,12 +36,12 @@ function Link({ prefetch, ...props }) {
 }
 
 test("email-first receipt hides unavailable account links and has no resubmission", () => {
-  const Receipt = load("app/[lang]/plan-your-trip/TripRequestSuccess.tsx", { "next/link": Link }).default;
+  const Receipt = load("app/[lang]/plan-your-trip/TripRequestSuccess.tsx", { "next/link": Link, "../Messengers": () => null }).default;
   for (const locale of ["en", "ru"]) {
     const html = renderToStaticMarkup(createElement(Receipt, { locale }));
     assert.doesNotMatch(html, /href="\/account/);
 
-    assert.ok(html.includes(`href="/${locale}"`));
+    assert.ok(html.includes(`href="/${locale}/trips"`));
     assert.match(html, locale === "en" ? /Thank you — we’ve received your request!/ : /Спасибо, заявка принята!/);
     assert.doesNotMatch(html, /K360-TEST/);
     assert.doesNotMatch(html, /<form|type="submit"|href="[^"]*\?/);

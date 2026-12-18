@@ -4,3 +4,15 @@
   body:has(.trip-request) .mobile-menu summary { background: transparent; border-radius: 0; }
   body:has(.trip-request) .mobile-menu[open] summary { color: #f6f3ec; }
 }
+
+body:has(.trip-header) > :is(.mobile-site-header,.language-switcher) { display:none; }
+body:has(.trip-request) .back-button { position:absolute; top:86px; }
+.trip-header + .trip-request { padding-top:58px; }
+.trip-request .trip-choice { padding:16px 20px; border-left:3px solid var(--k360-orange); background:var(--k360-mist); overflow-wrap:anywhere; }
+.trip-choice p { margin:8px 0; white-space:pre-line; }
+.trip-choice a { font-size:.88rem; text-decoration:underline; }
+.trip-request:has(.trip-success) .trip-request-hero { display:none; }
+.trip-success p { overflow-wrap:anywhere; }
+
+.trip-request:not(:has(.trip-success)) .after-request { display:none; }
+.after-request .mini-offer { max-width:680px; }

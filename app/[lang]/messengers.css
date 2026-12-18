@@ -1,0 +1,10 @@
+.k360-chat { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin:16px auto; }
+body .k360-chat a { display:inline-flex; align-items:center; justify-content:center; gap:7px; color:var(--k360-forest); background:var(--k360-mist); border-radius:30px; padding:11px 15px; font:600 14px/1 var(--k360-font); text-decoration:none; }
+body .k360-chat a:hover { background:var(--k360-forest); color:white; }
+.k360-chat svg { width:18px; height:18px; flex:none; }
+.k360-chat.is-compact { flex-wrap:nowrap; gap:4px; margin:0; }
+body .k360-chat.is-compact a { padding:8px; }
+@media (max-width:1180px) {
+  body .k360-header:has(.is-compact) .k360-desktop-nav { display:none; }
+  body .k360-header:has(.is-compact) .k360-mobile-actions { display:flex; align-items:center; gap:8px; }
+}

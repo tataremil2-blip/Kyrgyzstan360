@@ -156,7 +156,7 @@ function emit(browser: AnalyticsWindow, name: string, params: Record<string, str
   } catch { return false; }
 }
 
-type PublicEvent = "build_your_adventure_click" | "trip_request_viewed" | "trip_request_started" |
+type PublicEvent = "mini_guide_request" | "join_waitlist" | "whatsapp_click" | "telegram_click" | "build_your_adventure_click" | "trip_request_viewed" | "trip_request_started" |
   "trip_request_submit_attempted" | "trip_request_validation_failed" | "trip_request_failed" |
   "trip_request_verification_failed";
 
@@ -190,4 +190,9 @@ export function trackAcceptedTripRequest(status: number, result: { reference: st
     send_to: id, language, page_location: context.location, page_referrer: context.referrer,
     landing_path: context.visit.landingPath,
   });
+}
+
+export function inquiryCampaign() {
+  if (consentChoice() !== "accepted-attribution" || !activeVisit) return {};
+  return Object.fromEntries(Object.entries(activeVisit.campaign).filter(([key]) => key.startsWith("utm_")));
 }

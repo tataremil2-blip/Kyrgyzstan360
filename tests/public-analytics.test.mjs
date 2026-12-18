@@ -5,6 +5,10 @@ import vm from "node:vm";
 import ts from "typescript";
 
 const directory = new URL("../app/[lang]/", import.meta.url);
+const validation = {};
+vm.runInNewContext(ts.transpileModule(readFileSync(new URL("../../lib/email-leads/validation.ts",directory),"utf8"), {
+  compilerOptions: {module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022}
+}).outputText, {exports: validation});
 const files = ["browser-preferences", "analytics-attribution", "analytics"];
 const modules = Object.fromEntries(files.map((name) => [
   name,
@@ -122,7 +126,7 @@ function setupForm({ locale = "en", consent, visible = true, abortSignal = Abort
   const imports = {
     react: React,
     "react/jsx-runtime": { jsx: element, jsxs: element },
-    "@/lib/travel-requests/validation": { utmKeys: ["utm_source"] },
+    "@/lib/email-leads/validation": validation,
     "./Turnstile": { default: "Turnstile" },
     "./TripRequestSuccess": { default: "TripRequestSuccess" },
     "../analytics": analytics,
@@ -137,7 +141,7 @@ function setupForm({ locale = "en", consent, visible = true, abortSignal = Abort
   }
   analytics.window.IntersectionObserver = IntersectionObserver;
   vm.runInNewContext(compiledForm, {
-    exports, window: analytics.window, URLSearchParams, AbortSignal: abortSignal, IntersectionObserver,
+    exports, location: {origin:"https://www.kyrgyzstan360.com"}, document: {referrer:""}, window: analytics.window, URL, URLSearchParams, AbortSignal: abortSignal, IntersectionObserver,
     crypto: { randomUUID: () => "00000000-0000-4000-8000-000000000001" },
     require(name) {
       assert.ok(Object.hasOwn(imports, name), `Unexpected import ${name}`);
@@ -189,7 +193,7 @@ function setupForm({ locale = "en", consent, visible = true, abortSignal = Abort
 
 function fillRequired(form) {
   form.change("input", (node) => node.props.autoComplete === "name", "Synthetic Traveler");
-  form.change("input", (node) => node.props.type === "email", "synthetic@example.invalid");
+  form.change("input", (node) => node.props.type === "text", "synthetic@example.invalid");
 }
 
 test("a form view requires both visibility and consent and is only counted once per mount", () => {
@@ -238,7 +242,7 @@ test("English and Russian travel inquiries accept just name and email, with anal
   for (const locale of ["en", "ru"]) {
     const form = setupForm({ locale, consent: locale === "en" ? "accepted" : "rejected" });
     const required = form.elements("input").filter((node) => node.props.required).map((node) => node.props.autoComplete);
-    assert.deepEqual(required, ["name", "email"]);
+    assert.deepEqual(required, ["name", "off"]);
     fillRequired(form);
     form.token();
     await form.submit();
@@ -262,7 +266,7 @@ test("a second submit while the POST is pending cannot emit another attempt or c
   const response = new Promise((resolve) => { complete = resolve; });
   const form = setupForm({ consent: "accepted", respond: () => response });
   fillRequired(form);
-  form.change("input", (node) => node.props.autoComplete === "tel", "+1 (800) 555-0100");
+  form.change("input", (node) => node.props.type === "text", "+1 (800) 555-0100");
   form.change("textarea", () => true, "Private travel wishes");
   form.token();
   const first = form.submit();
