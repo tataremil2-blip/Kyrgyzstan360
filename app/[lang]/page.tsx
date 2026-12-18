@@ -73,12 +73,12 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           sizes="(max-width: 600px) 26vw, 128px" />
         <div className="home-guide-copy">
           <h2 id="home-guide-title">
-            {lang === "ru" ? "Гайдбук по Кыргызстану" : "Kyrgyzstan Guidebook"} {guideBookProduct.updateYear}
+            {lang === "ru" ? "KyrgyzMap и гайдбук" : "KyrgyzMap and guidebook"} {guideBookProduct.updateYear}
           </h2>
           <p>{lang === "ru"
             ? "9 маршрутов от местного гида Эмиля. Где ночевать, как добраться и когда ехать."
             : "9 itineraries by Emil, a local guide. Where to stay, how to get there and when to go."}</p>
-          <small>{session.active ? "KyrgyzMap · Full Access" : lang === "ru" ? "PDF на английском · 72 страницы · Продажи на паузе" : "English PDF · 72 pages · Sales paused"}</small>
+          <small>{session.active ? "KyrgyzMap · Full Access" : lang === "ru" ? "Год доступа к карте · PDF на английском · Продажи на паузе" : "One year of map access · English PDF · Sales paused"}</small>
         </div>
         <span className="home-guide-action">
           {lang === "ru" ? "Смотреть гайдбук" : "View guidebook"}{!session.active && " · "+(lang === "ru" ? guideBookProduct.priceRu : guideBookProduct.price)}

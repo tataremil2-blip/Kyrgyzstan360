@@ -1,3 +1,4 @@
+import {digitalTerms} from "@/lib/payments/policy.mjs";
 import SiteMark from "@/app/[lang]/SiteMark";
 import {accessUntil} from "@/lib/travel/access.mjs";
 import catalog from "@/lib/trip-pdf/catalog.json";
@@ -38,7 +39,10 @@ export default async function MyTravel({params,searchParams}:PageProps<"/[lang]/
   const state=account?.sale?.status;
   const until=accessUntil(account?.sale);
   const expires=until?new Intl.DateTimeFormat(ru?"ru-RU":"en-GB",{dateStyle:"long",timeStyle:"short",timeZone:"Asia/Bishkek"}).format(until):"";
-  const terms=<p>{t("One payment gives you one year of access to the guide and KyrgyzMap, including updates. No automatic renewal. Once activated, purchases cannot be cancelled or refunded in your account. Statutory rights remain unaffected.", "Один платёж открывает гайдбук, KyrgyzMap и обновления на год. Автопродления нет. После активации отменить покупку или оформить возврат в кабинете нельзя. Права, предусмотренные законом, сохраняются.")} <a href={"/"+lang+"/terms#guidebook"}>{t("Terms","Условия")}</a></p>;
+  const terms=<p>{digitalTerms[lang]}{" "}
+    <a href={"/"+lang+"/terms#guidebook"}>{t("Terms and refunds","Условия и возврат")}</a> · {" "}
+    <a href={"/"+lang+"/privacy"}>{t("Privacy","Конфиденциальность")}</a>
+  </p>;
   return <main className="mt">
     <header><a href={"/"+lang}><SiteMark/></a>
       <a href={accountPath(ru?"en":"ru",next)}>{ru?"EN":"RU"}</a>
@@ -92,7 +96,7 @@ export default async function MyTravel({params,searchParams}:PageProps<"/[lang]/
       <section className="mt-order" id="order">
         <Image src="/guide-2027.webp" width={105} height={105} alt="Kyrgyzstan 2027"/>
         <div><h2>{t("My purchase","Моя покупка")}</h2>
-          <p>KyrgyzMap · {price} · {t("Test order","Тестовый заказ")} {account.sale?.id.slice(0,8)}</p>
+          <p>KyrgyzMap · {price} · {t("Test order","Тестовый заказ")} <span className="mt-order-id">{checkout==="confirmed"?account.sale?.id:account.sale?.id.slice(0,8)}</span></p>
           {checkout==="confirmed"&&<p>{t("Freedom Pay · Paid in test mode","Freedom Pay · Оплачено в тестовом режиме")}</p>}
           {terms}
           {bookAllowed?<BookDownload ru={ru} setup={(await searchParams).setup==="book"}/>:

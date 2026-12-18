@@ -16,7 +16,10 @@ export type TestOrder={
   status:"pending"|"captured"|"failed"|"refunded",capturedAt?:number,
   receiptSent?:boolean,metricClaimed?:boolean
 };
-export type Profile={id:string, mode:"demo",sale?:{id:string,owner:string,status:string},testOrder?:TestOrder,route:Trip,revision?:number,saved:Trip[],trash?:Trip[],stars:string[]};
+export type TestReplay=Pick<TestOrder,"id"|"owner"|"merchantId"|"mode"|"product"|"minor"|"currency">&{
+  paymentId:string,status:"failed"|"refunded",until:number
+};
+export type Profile={id:string, mode:"demo",sale?:{id:string,owner:string,status:string},testOrder?:TestOrder,testReplays?:TestReplay[],route:Trip,revision?:number,saved:Trip[],trash?:Trip[],stars:string[]};
 export const sandboxEnabled=()=>process.env.VERCEL_ENV==="preview"&&process.env.FREEDOM_TEST_ENABLED==="1";
 export const testUID=()=>digest("k360-preview:"+(process.env.FREEDOM_TEST_EMAIL??"").trim().toLowerCase());
 export function isTestBuyer(uid:string){
@@ -26,7 +29,8 @@ export function isTestBuyer(uid:string){
 // A demo grant and a bank test order are independent. Never expose merchant,
 // payment or delivery metadata to the map or overwrite an existing demo sale.
 function sessionProfile(profile:Profile,uid:string,expires:number){
-  const {testOrder,...base}=profile;
+  const {testOrder,id,mode,sale:demoSale,route,revision,saved,trash,stars}=profile;
+  const base={id,mode,sale:demoSale,route,revision,saved,trash,stars};
   if(!sandboxEnabled())return {...base,expires};
   const order=isTestBuyer(uid)&&testOrder?.merchantId===process.env.FREEDOM_TEST_MERCHANT_ID&&
     testOrder?.owner===base.id&&testOrder.mode==="test"?testOrder:undefined;

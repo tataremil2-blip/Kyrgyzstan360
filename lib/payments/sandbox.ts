@@ -3,7 +3,7 @@
 import {randomBytes} from "node:crypto";
 import {Resend} from "resend";
 import {change,read,limit,Reject,profilePath,isTestBuyer,testUID,
-  type identify,type Profile,type TestOrder} from "../travel/cloud";
+  type identify,type Profile,type TestOrder,type TestReplay} from "../travel/cloud";
 import {guideOffer} from "./guide.mjs";
 import {testMerchant} from "./freedompay.mjs";
 import {initTestPayment} from "./init-test.mjs";
@@ -20,8 +20,16 @@ function settings(user?:User){
   return {merchantId,merchant,origin,path:profilePath(uid)};
 }
 
-function matches(profile:Profile|undefined,id:string,merchantId:string){
-  const order=profile?.testOrder;
+// Freedom Pay retries results for two hours. Include both partial rate-limit buckets.
+const checkoutWindow=600000,checkoutLimit=8,retryWindow=2*3600000;
+const replayLimit=checkoutLimit*(retryWindow/checkoutWindow+1);
+
+function matches(profile:Profile|undefined,id:string,merchantId:string,allowReplay=false){
+  const current=profile?.testOrder;
+  const order=allowReplay&&current?.id!==id
+    ?profile?.testReplays?.find(row=>row.id===id&&row.until>=Date.now()&&
+      (row.status==="failed"||row.status==="refunded"))
+    :current;
   if(!profile||!order||order.id!==id||order.owner!==profile.id||order.merchantId!==merchantId||
      order.product!==guideOffer.id||order.minor!==guideOffer.minor||order.currency!==guideOffer.currency||
      order.mode!=="test")throw new Reject(409);
@@ -30,21 +38,26 @@ function matches(profile:Profile|undefined,id:string,merchantId:string){
 
 export async function checkout(user:User,lang:"ru"|"en"){
   const {merchant,merchantId,path}=settings(user);
-  await limit("checkout:"+user.uid,600000,8);
+  await limit("checkout:"+user.uid,checkoutWindow,checkoutLimit);
   const quote:TestOrder={mode:"test",id:"k360-"+randomBytes(16).toString("hex"),merchantId,
     product:guideOffer.id,minor:guideOffer.minor,currency:guideOffer.currency,owner:user.account.id,
     status:"pending",createdAt:Date.now(),lang};
   const {testOrder:order}=await change<Profile>(path,profile=>{
     if(!profile||profile.id!==user.account.id)throw new Reject(403);
     const current=profile.testOrder;
+    if(!current)return {...profile,testOrder:quote};
+    matches(profile,current.id,merchantId);
     // An interrupted init may be retried with the same provider idempotency key.
     // Never discard an unresolved order on a browser redirect or timeout.
-    if(current?.status==="pending"){
-      matches(profile,current.id,merchantId);
-      return profile;
-    }
-    if(current?.status==="captured")throw new Reject(409);
-    return {...profile,testOrder:quote};
+    if(current.status==="pending")return profile;
+    const {id,owner,mode,product,minor,currency,paymentId,status}=current;
+    if((status!=="failed"&&status!=="refunded")||!paymentId)throw new Reject(409);
+    // Retire the old attempt atomically with replacement. Keep only the signed
+    // result binding, never a callback body, receipt or entitlement.
+    const now=Date.now();
+    const retired:TestReplay={id,owner,merchantId,mode,product,minor,currency,paymentId,status,until:now+retryWindow};
+    const recent=(profile.testReplays??[]).filter(row=>row.until>=now);
+    return {...profile,testOrder:quote,testReplays:[retired,...recent].slice(0,replayLimit)};
   });
   if(!order)throw new Reject(409);
   const {paymentId,redirect}=await initTestPayment(merchant,order);
@@ -78,19 +91,28 @@ async function sendConfirmation(order:TestOrder){
 
 export async function acceptResult(entries:Iterable<[string,FormDataEntryValue]>){
   const {merchant,merchantId,path}=settings();
-  async function transition(saved:TestOrder,status:"failed"|"captured"){
+  type ResultOrder=TestOrder|TestReplay;
+  function pending(order:ResultOrder,status:"failed"|"captured"):order is TestOrder&{status:"pending"}{
+    if(order.status==="pending")return true;
+    if(order.status===status||(order.status==="refunded"&&status==="captured"))return false;
+    throw new Reject(409);
+  }
+  async function transition(saved:ResultOrder,status:"failed"|"captured"){
+    // An original capture can be acknowledged after refund, never delivered again.
+    if(!pending(saved,status)&&saved.status!=="captured")return;
     const {testOrder}=await change<Profile>(path,profile=>{
-      const current=matches(profile,saved.id,merchantId);
+      const current=matches(profile,saved.id,merchantId,true);
       if(!profile||current.paymentId!==saved.paymentId||current.owner!==saved.owner)throw new Reject(409);
-      if(current.status!=="pending")return profile;
+      // Recheck after any concurrent result, refund or checkout replacement.
+      if(!pending(current,status))return profile;
       return {...profile,testOrder:{...current,status,...(status==="captured"?{capturedAt:Date.now()}:{})}};
     });
-    if(status==="captured"&&testOrder)await sendConfirmation(testOrder);
+    if(status==="captured"&&testOrder?.id===saved.id)await sendConfirmation(testOrder);
   }
   return merchant.result(entries,{
-    lookup:async(id:string)=>matches((await read<Profile>(path))?.value,id,merchantId),
-    recordCapturedOnce:(order:TestOrder)=>transition(order,"captured"),
-    recordFailed:(order:TestOrder)=>transition(order,"failed"),
+    lookup:async(id:string)=>matches((await read<Profile>(path))?.value,id,merchantId,true),
+    recordCapturedOnce:(order:ResultOrder)=>transition(order,"captured"),
+    recordFailed:(order:ResultOrder)=>transition(order,"failed"),
   });
 }
 

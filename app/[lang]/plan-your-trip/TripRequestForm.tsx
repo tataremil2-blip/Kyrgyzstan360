@@ -169,7 +169,8 @@ export default function TripRequestForm({ locale, context = "", initialDuration 
             <label className="trip-field">{text.contact}<input autoComplete="tel" maxLength={40} value={form.phone} onChange={(event) => update("phone", event.target.value)} aria-invalid={Boolean(errorFor("contact"))} aria-describedby={describedBy("contact")} />{error("contact")}</label>
           </div>
         </section>
-        <div className="trip-verification"><p className="trip-privacy">{text.privacy} <a href={`/${locale}/privacy`} target="_blank" rel="noopener">{text.policy}</a>.</p><Turnstile locale={locale} reset={reset} onToken={setToken} /></div>
+        <div className="trip-verification"><p className="trip-privacy">{text.privacy} <a href={`/${locale}/privacy`} target="_blank" rel="noopener">{text.policy}</a>.{" "}
+          <a href={`/${locale}/terms#payment`} target="_blank" rel="noopener">{locale === "ru" ? "Туры — 20% при бронировании, 80% в день начала. Условия и возврат" : "Tours — 20% at booking, 80% on the first day. Terms and refunds"}</a></p><Turnstile locale={locale} reset={reset} onToken={setToken} /></div>
         {generalErrors.length > 0 && <ul id="trip-errors" className="trip-errors" role="alert">{generalErrors.map((code) => <li key={code}>{text.errors[code as keyof typeof text.errors] ?? text.errors.unavailable}</li>)}</ul>}
         <button className="trip-submit" type="submit" disabled={sending}>{sending ? text.sending : text.send}</button>
       </fieldset>

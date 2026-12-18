@@ -36,6 +36,7 @@ export default function PublicFooter({ lang }: { lang: Locale }) {
           <LocalizedAnchor href="/legal#operator">{isRussian ? "Реквизиты" : "Business details"}</LocalizedAnchor>
           <LocalizedAnchor href="/terms">{isRussian ? "Оферта и бронирование" : "Offer and booking terms"}</LocalizedAnchor>
           <LocalizedAnchor href="/terms#payment">{isRussian ? "Оплата" : "Payment"}</LocalizedAnchor>
+          <LocalizedAnchor href="/terms#delivery">{isRussian ? "Получение заказа" : "Order delivery"}</LocalizedAnchor>
           <LocalizedAnchor href="/terms#refunds">{isRussian ? "Возврат" : "Refunds"}</LocalizedAnchor>
         </div>
       </div>

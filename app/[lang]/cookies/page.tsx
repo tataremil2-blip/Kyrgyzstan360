@@ -20,8 +20,11 @@ export default async function CookiePolicyPage({ params }: PageProps<"/[lang]/co
   const translate = await getTranslator();
   return <LegalLayout eyebrow={translate("KYRGYZSTAN360 · LEGAL")} title={translate("Cookie")} accent={translate("policy")} intro={translate("A clear explanation of the cookies and local browser storage currently used by this website.")}>
     <section className="legal-content legal-document">
-      {translate(sections.map(([title, content], index) => <article key={title}><span>0{translate(index + 1)}</span><div><h2>{translate(title)}</h2><p>{translate(content)}</p></div></article>))}
-      <article><div><h2>{ru ? "Аналитика" : "Analytics"}</h2><p>{optional}</p></div></article>
+      {translate(sections.map(([title, content], index) => <article key={title}><span>{String(index + 1).padStart(2,"0")}</span><div><h2>{translate(title)}</h2><p>{translate(content)}</p></div></article>))}
+      <article><span>07</span><div><h2>{ru ? "Кабинет и оформление заказа" : "Account and checkout"}</h2>
+        <p>{ru ? "При входе в KyrgyzMap необходимый cookie поддерживает сеанс до 30 дней или до выхода. При переходе к оплате браузер может на час сохранить в этой вкладке выбранный маршрут и идентификатор кабинета, чтобы вернуть вас к маршруту после подтверждения оплаты. Платёжных данных в этой записи нет." : "When you sign in to KyrgyzMap, an essential cookie keeps your session active for up to 30 days or until you sign out. At checkout, this tab can store your map selection and account identifier for up to an hour so you can return to your route. This entry contains no payment details."}</p>
+      </div></article>
+      <article><span>08</span><div><h2>{ru ? "Аналитика" : "Analytics"}</h2><p>{optional}</p></div></article>
       <CookieSettings />
     </section>
   </LegalLayout>;

@@ -1,3 +1,4 @@
+import { digitalTerms } from "@/lib/payments/policy.mjs";
 import SiteMark from "@/app/[lang]/SiteMark";
 import MapUpdates from "../MapUpdates";
 import {travelSession} from "@/lib/travel/session";
@@ -14,8 +15,11 @@ export default async function GuideBookPage() {
   const session = await travelSession();
   const format = t("72 pages · PDF in English", "72 страницы · PDF на английском");
   const price = ru ? product.priceRu : product.price;
-  const status = t("Sales are paused while we connect Freedom Pay. Full map access and personal PDF delivery are still in development.",
-    "Продажи на паузе. Подключаем Freedom Pay и готовим полный доступ к карте и отправку персональных маршрутов.");
+  const locale = ru ? "ru" : "en";
+  const packagePrice = price + t(" (about USD 14.99)", " (около 14,99 USD)");
+  const status = t("Sales are paused while we connect Freedom Pay. No payments are being taken.",
+    "Подключаем Freedom Pay. До открытия продаж оплату за пакет не принимаем.");
+  const availability = session.active ? t("Demo access active", "Демодоступ открыт") : status;
   const routes = [
     ["2", t("Bishkek and the foothills", "Бишкек и предгорья")],
     ["3", t("Silk Roads and a night in the valley", "Шёлковый путь и ночь в долине")],
@@ -28,11 +32,12 @@ export default async function GuideBookPage() {
     ["21", t("All four areas with an optional remote detour", "Все четыре направления с выездом в отдалённые места по желанию")],
   ];
   const questions = [
-    [t("How long does access last?", "Как долго действует доступ?"), t("One payment gives you one year of access to the guide and KyrgyzMap, including updates. No automatic renewal. Once activated, purchases cannot be cancelled or refunded in your account. Statutory rights remain unaffected.", "Один платёж открывает гайдбук, KyrgyzMap и обновления на год. Автопродления нет. После активации отменить покупку или оформить возврат в кабинете нельзя. Права, предусмотренные законом, сохраняются.")],
+    [t("How do I get my map and guidebook?", "Как я получу карту и гайдбук?"), t("When sales open, sign in with your email before paying. Once payment is confirmed, open My account with that same email on any device to use the full map and download the English PDF.", "После открытия продаж войдите по электронной почте перед покупкой. После подтверждения оплаты войдите в личный кабинет с той же почтой на любом устройстве. Там можно будет открыть полную карту и скачать гайдбук на английском в PDF.")],
+    [t("How long does access last? Can I get a refund?", "Сколько действует доступ и можно ли вернуть деньги?"), digitalTerms[locale]],
     [t("Can I read it in Russian?", "Есть ли версия на русском?"), t("The 2027 PDF is in English only. Changing the language of this page does not change the book.", "Издание 2027 года доступно только на английском. Язык сайта не меняет язык книги.")],
     [t("Can I use it offline?", "Можно читать без интернета?"), t("Yes. Download the PDF to your phone before you leave. Save maps separately for offline navigation. Links to external sites need a connection.", "Да. Заранее скачайте PDF на телефон. Для навигации сохраните карты отдельно. Чтобы открыть внешние ссылки, понадобится интернет.")],
-    [t("Does the price include a tour?", "В стоимость входит тур?"), t("The planned bundle is for independent travel. You arrange transport, stays and permits yourself. Check seasonal access before departure.", "Пакет рассчитан на самостоятельную поездку. Транспорт, ночлег и пропуска нужно организовать самостоятельно. Перед выездом уточните, открыты ли дороги.")],
-    [t("Can I unlock the map today?", "Можно открыть все места уже сейчас?"), t("You can explore the public map today. Paid access and personal PDF export are not yet available. The nine suggested itineraries are part of the book.", "Сейчас можно изучить открытую карту. Платный доступ и выгрузка персонального PDF пока недоступны. Девять готовых маршрутов уже есть в книге.")],
+    [t("Does the price include a tour?", "В стоимость входит тур?"), t("The bundle is for independent travel. You arrange transport, stays and permits yourself. Check seasonal access before departure.", "Пакет рассчитан на самостоятельную поездку. Транспорт, ночлег и пропуска нужно организовать самостоятельно. Перед выездом уточните, открыты ли дороги.")],
+    [t("Can I unlock the map today?", "Можно открыть все места уже сейчас?"), t("You can explore the public map today. Paid access is not yet available. The nine suggested itineraries are part of the book.", "Сейчас можно изучить открытую карту. Покупка полного доступа пока недоступна. Девять готовых маршрутов уже есть в книге.")],
   ];
   return <main className="guide-page">
     <header className="gb-header k360-header">
@@ -54,14 +59,14 @@ export default async function GuideBookPage() {
           <p className="gb-lead">{t("Choose from 70 places and nine itineraries. Plan a weekend in Bishkek or take three weeks to explore Chuy, Naryn and Issyk-Kul.", "70 мест и 9 маршрутов для самостоятельной поездки. Проведите выходные в Бишкеке или выделите три недели на Чуйскую область, Нарын и Иссык-Куль.")}</p>
           <p className="gb-format">{format}<br /><a href="#updates">{t("One year of map updates included", "Обновления карты на год без доплаты")} ↓</a></p>
           <div className="gb-buy">{session.enabled ? <a className="gb-action" href={ru?"/ru/my-travel":"/en/my-travel"}>{session.active?t("My travels","Мои путешествия"):t("My account","Личный кабинет")} →</a> : <a className="gb-action" href="#access">{t("Explore the bundle","Что войдёт в пакет")} ↓</a>}<a href="#why">{t("Read a sample", "Посмотреть пример")} ↓</a></div>
-          <small>{session.active?t("Demo access active","Демодоступ открыт"):t("Planned price", "Стоимость пакета")+" · "+price+". "+status}</small>
+          <small>{packagePrice+" · "+availability}</small>
         </div>
         <Image src="/guide-2027.webp" alt={product.name} width={1024} height={1024} priority sizes="(max-width: 760px) 70vw, 480px"/>
       </section>
       <section className="gb-sample" id="access">
         <div>
           <p className="gb-label">{t("Coming soon · KyrgyzMap + guidebook", "Скоро · KyrgyzMap и путеводитель")}</p>
-          <h2>{t("Your picks on the map, a personal itinerary in your inbox", "Вы выбираете места на карте, мы отправляем маршрут на почту")}</h2>
+          <h2>{t("From map pins to a PDF itinerary", "От точек на карте до маршрута в PDF")}</h2>
           <p>{t("Start with a route from the book or build your own around the places you want to see. Here’s what we’re preparing for full access.", "За основу можно будет взять маршрут из книги или начать с мест, о которых давно мечтали. Вот что мы готовим для полного доступа.")}</p>
           <div className="gb-buy"><LocalizedAnchor className="gb-action" href={session.enabled?"/map":"/#map"}>{session.active?t("Open KyrgyzMap","Открыть KyrgyzMap"):t("Explore the public map", "Посмотреть открытую карту")} →</LocalizedAnchor></div>
         </div>
@@ -69,9 +74,9 @@ export default async function GuideBookPage() {
           <h3>{t("01 · Unlock all locations", "01 · Откройте все точки")}</h3>
           <p>{t("Explore the full collection, from popular lakes to lesser-known valleys and viewpoints.", "Вам будет доступна вся подборка KyrgyzMap, от известных озёр до малоизвестных ущелий и смотровых площадок.")}</p>
           <h3>{t("02 · Plan your own route", "02 · Составьте свой маршрут")}</h3>
-          <p>{t("Pick your stops and KyrgyzMap will put them in order. Try a shorter loop or add a detour to the mountains.", "Отметьте интересные места, и карта соберёт их в маршрут. Например, к поездке вокруг Иссык-Куля можно будет добавить выезд на Сон-Куль.")}</p>
+          <p>{t("Pick your stops and arrange them in the order you want. Check driving distances and travel times as you go.", "Выберите места и расставьте их в удобном порядке. Карта покажет расстояние по дорогам и время в пути.")}</p>
           <h3>{t("03 · Receive your PDF", "03 · Получите маршрут в PDF")}</h3>
-          <p>{t("We’ll email your personal itinerary as a separate PDF. Save it to your phone or share it with your travel companions.", "Ваш маршрут придёт на почту отдельным PDF-файлом. Его можно будет сохранить на телефон и переслать попутчикам.")}</p>
+          <p>{t("Download a PDF of your itinerary from the full map. Save it to your phone before you lose reception.", "В полной версии карты можно скачать свой маршрут в PDF. Сохраните его на телефон перед выездом в горы.")}</p>
         </article>
       </section>
       <MapUpdates ru={ru} />
@@ -112,7 +117,8 @@ export default async function GuideBookPage() {
       <section id="purchase" className="gb-purchase">
         <div><h2>{t("KyrgyzMap and the 2027 guide", "KyrgyzMap и путеводитель 2027")}</h2>
           <p>{format} · {t("9 book itineraries + 10 routes by Emil online · 1 year · No automatic renewal", "9 маршрутов в книге и 10 от Эмиля в кабинете · 1 год без автопродления")}</p>
-          <small>{session.active?t("Demo access active","Демодоступ открыт"):t("Planned price", "Стоимость пакета")+" · "+price+". "+status}</small>
+          <small>{packagePrice+" · "+availability}</small>
+          <p>{digitalTerms[locale]}</p>
         </div>
         <div><LocalizedAnchor className="gb-action" href={session.enabled?"/map":"/#map"}>{t("Open the map","Открыть карту")} →</LocalizedAnchor><LocalizedAnchor href="/terms#guidebook">{t("Payment and refunds","Оплата и возврат")}</LocalizedAnchor></div>
       </section>

@@ -48,6 +48,7 @@ body:has(.mt) :is(.back-button,.mobile-site-header,.language-switcher){display:n
 .mt-saved{grid-column:1/-1}
 .mt-order{margin-top:18px}
 .mt-order>div{flex:1}
+.mt-order-id{overflow-wrap:anywhere;user-select:all}
 .mt-order h2{font-size:21px}
 .mt-order img{width:100px;height:100px}
 @media(max-width:800px){.mt-grid,.mt-welcome{grid-template-columns:1fr;gap:16px}.mt-welcome img{height:170px}.mt-order{flex-wrap:wrap}.mt-order>div{min-width:60%}.mt-order img{width:72px;height:72px}.mt-places{max-height:250px}.mt header a:first-child{font-size:18px}.mt .tour-map-frame{height:280px}.mt header button{padding:8px 10px}}

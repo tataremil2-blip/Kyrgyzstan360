@@ -1,3 +1,4 @@
+import {digitalTerms} from "../lib/payments/policy.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
@@ -13,10 +14,11 @@ const code=Object.fromEntries(files.map(file=>[file,ts.transpileModule(readFileS
 }).outputText]));
 const claim={ok:true,status:"captured",mode:"test",replayed:false};
 const owner="private-owner";
+const orderId="k360-"+"0123456789abcdef".repeat(2);
 function fixture(status,settings={}){
   const {lang="en",sandbox=true,enabled=true,testBuyer=true,mode="test",active=status==="captured",guest=false}=settings;
   const account=guest?null:{id:owner,mode,route:{ids:[]},stars:[],saved:[],trash:[],
-    sale:status?{id:"order-10",status,owner:settings.other?"someone-else":owner}:undefined};
+    sale:status?{id:orderId,status,owner:settings.other?"someone-else":owner}:undefined};
   const session={account,enabled,active,testBuyer};
   const metrics=[],requests=[],storage=new Map();
   const sessionStorage={setItem:(k,v)=>storage.set(k,v),getItem:k=>storage.get(k),removeItem:k=>storage.delete(k)};
@@ -28,6 +30,7 @@ function fixture(status,settings={}){
   const fetch=async(path,options)=>{requests.push({path,options});return settings.reply??Response.json(claim)};
   const anchor={href:"/en/map"};
   const dependencies={
+    "@/lib/payments/policy.mjs":{digitalTerms},
     react:{useEffect:()=>{},useRef:()=>({current:null})},"react/jsx-runtime":jsx,
     "next/navigation":{notFound(){throw Error("404")}},
     "@/lib/travel/cloud":{sandboxEnabled:()=>sandbox},
@@ -82,6 +85,8 @@ test("Only eligible signed-in test buyers can initiate checkout, with language a
   for(const lang of ["en","ru"]){
     for(const status of [undefined,"failed","refunded"]){
       const page=await fixture(status,{lang}).account();
+      assert.ok(page.includes(digitalTerms[lang]));
+      assert.ok(page.includes("/"+lang+"/terms#guidebook") && page.includes("/"+lang+"/privacy"));
       assert.match(page,new RegExp('action="/api/freedompay/init" method="post"><input type="hidden" name="lang" value="'+lang+'"/><button'));
       assert.doesNotMatch(page,/private-owner|fake-id|value="(pay|fail)"|receipt-mounted/);
     }
@@ -118,6 +123,17 @@ test("Server order wins over return paths and query. Pending, refunded, expired 
   }
 });
 
+test("Only the confirmed buyer sees the full merchant order reference in their account",async()=>{
+  for(const lang of ["en","ru"]){
+    const paid=fixture("captured",{lang});
+    assert.ok((await paid.account()).includes(orderId));
+    assert.ok(!(await paid.result("pending")).includes(orderId));
+    for(const options of [{other:true,active:false},{testBuyer:false},{sandbox:false,mode:"demo"},{active:false}]){
+      assert.ok(!(await fixture("captured",{lang,...options}).account()).includes(orderId));
+    }
+  }
+});
+
 test("Only a consented fresh capture produces a local metric. No IDs, query or provider fields leave the client",async()=>{
   for(const options of [{consent:"rejected"},{navigation:"reload"},{navigation:"back_forward"}]){
     const f=fixture("captured",options);
@@ -148,16 +164,17 @@ test("Only a consented fresh capture produces a local metric. No IDs, query or p
 });
 
 test("Tab-local map choice resumes via server validation once, never across users or after sign-out",()=>{
-  for(const scenario of ["normal","other","logout","unsafe","expired","no-storage"]){
+  for(const scenario of ["normal","preset","other","logout","unsafe","expired","no-storage"]){
     const {ui,storage,effects,anchor,sessionStorage}=fixture("captured");
     effects();
-    const next=scenario==="unsafe"?"https://example.invalid":"place=burana";
+    const next=scenario==="unsafe"?"https://example.invalid":scenario==="preset"?"preset=issyk-north":"place=burana";
     if(scenario==="no-storage")sessionStorage.setItem=()=>{throw Error("denied")};
     ui.CheckoutForm({lang:"en",owner,next,price:"1300 KGS"}).props.onSubmit();
     if(scenario==="logout")ui.SignOut({lang:"en"}).props.onSubmit();
     if(scenario==="expired")storage.set([...storage.keys()][0],JSON.stringify({owner,next,until:1}));
     ui.PaidMapLink({lang:"en",owner:scenario==="other"?"different":owner});
-    assert.equal(anchor.href,scenario==="normal"?"/en/my-travel?next=place%3Dburana":"/en/map");
+    const restored=scenario==="normal"||scenario==="preset";
+    assert.equal(anchor.href,restored?"/en/my-travel?next="+encodeURIComponent(next):"/en/map");
     assert.equal(storage.size,0);
   }
 });

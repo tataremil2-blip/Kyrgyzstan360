@@ -20,3 +20,20 @@
   --accent-font: var(--k360-font);
   --k360-radius: 20px;
 --k360-content:1160px;--k360-gutter:24px;--k360-gutter-mobile:17px;--k360-space-1:8px;--k360-space-2:12px;--k360-space-3:16px;--k360-space-4:24px;--k360-space-5:32px;--k360-space-6:48px;--k360-space-7:64px}html,body{background:var(--k360-paper);color:var(--k360-forest)}body,body :is(button,input,textarea,select){font-family:var(--k360-font)!important}button,input,textarea,select{font:inherit}body :is(h1,h2,h3,h4,p){font-family:var(--k360-font)}body :is(h1,h2,h3,h4){text-transform:none}body :is(a,button,input,textarea,select):focus-visible{outline:2px solid var(--k360-orange);outline-offset:3px}.k360-footer{padding:24px 0;background:var(--k360-paper);color:var(--k360-forest)}.k360-footer .k360-container{width:min(var(--k360-content),calc(100% - 48px));margin-inline:auto}.k360-footer>div{display:flex;align-items:center;justify-content:space-between;gap:22px}.k360-footer .k360-brand{color:var(--k360-forest);font-size:18px;font-weight:800;letter-spacing:.035em;white-space:nowrap}.k360-footer-links{display:flex;align-items:center;flex-wrap:wrap;gap:18px}.k360-footer-links a{display:inline-flex;align-items:center;gap:6px;color:var(--k360-forest);font-size:14px;font-weight:650;text-decoration:none;transition:color .18s ease,text-decoration-color .18s ease}.k360-footer-links a:hover{color:var(--k360-orange);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}.k360-footer-links a:focus-visible{outline:2px solid var(--k360-orange);outline-offset:4px}.k360-footer-links svg{width:21px;height:21px;flex:0 0 auto}@media(max-width:850px){:root{--k360-gutter:var(--k360-gutter-mobile)}.k360-footer{padding:19px 0}.k360-footer .k360-container{width:calc(100% - 34px)}.k360-footer>div{display:grid;gap:15px}.k360-footer .k360-brand{font-size:15px;letter-spacing:.04em}.k360-footer-links{gap:11px 16px}.k360-footer-links a{font-size:14px}}
+
+body main .tour-payment-note {
+  display: block; margin-top: 12px; font: 500 14px/1.5 var(--k360-font);
+  color: inherit; text-transform: none; letter-spacing: normal; overflow-wrap: anywhere;
+}
+body main .tour-payment-note a {
+  display: inline; margin: 0; padding: 0; background: transparent; border: 0; color: inherit;
+  font: inherit; font-weight: 700; text-transform: none; letter-spacing: normal;
+  text-decoration: underline; text-underline-offset: 3px;
+}
+body main .group-booking .tour-payment-note { color: var(--k360-forest); }
+
+/* These pages already link home in the desktop header. Keep the mobile shortcut at the top, clear of payment and address details. */
+body:has(main:is(.legal-page,.tour-detail)) > .back-button { position: absolute; }
+@media (min-width: 701px) {
+  body:has(main:is(.legal-page,.tour-detail)) > .back-button { display: none; }
+}

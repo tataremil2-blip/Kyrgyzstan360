@@ -220,6 +220,7 @@ export function GuestBenefits({lang, total, children}: {lang: Lang; total: numbe
           "Эмиль пополняет карту своими секретными местами. Весь год тебе доступны новые точки, дороги и маршруты по мере публикации.")}</dd>
       </div>
     </dl>
+    <p><a href={"/"+lang+"/terms#guidebook"} target="_blank" rel="noopener" style={{textDecoration:"underline",textUnderlineOffset:3}}>{t("Digital access, payment and refund policy","Получение доступа, оплата и условия возврата")}</a></p>
     <div className="guest-upcoming">
       <strong>{t("In the works", "Готовим для карты")}</strong>
       <p>{t("More hiking routes, mountain hotels with a view, affordable Kyrgyz restaurants and local operators offering budget trips into the mountains from Bishkek.",

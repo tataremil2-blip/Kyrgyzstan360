@@ -6,7 +6,7 @@ import { testMerchant as merchant } from "../lib/payments/freedompay.mjs";
 const config = { merchantId:"123", secret:"fixture", origin:"https://shop.example", checkoutOrigins:["https://pay.example"] };
 const api = merchant(config);
 const order = { id:"k360-"+"a".repeat(32), minor:130000, currency:"KGS", product:"guide-2027", lang:"en",
-  paymentId:"111", merchantId:"123", mode:"test" };
+  paymentId:"111", merchantId:"123", mode:"test", status:"pending" };
 const signed = (values, name="result") => {
   const fields = { pg_salt:"abc", ...values };
   const body = Object.keys(fields).sort().map(k=>fields[k]).join(";");
@@ -23,6 +23,8 @@ test("fixed test checkout, fresh salt and stable retry key",()=>{
   const first = api.prepare(order).fields;
   const second = api.prepare(order).fields;
   assert.equal(first.pg_testing_mode,"1");
+  assert.equal(first.pg_payment_method,"bankcard");
+  assert.equal(first.pg_auto_clearing,"1");
   assert.equal(first.pg_amount,"1300.00");
   assert.equal(first.pg_idempotency_key,second.pg_idempotency_key);
   assert.notEqual(first.pg_salt,second.pg_salt);
@@ -30,6 +32,14 @@ test("fixed test checkout, fresh salt and stable retry key",()=>{
   assert.equal(pg_sig,signed(values,"init_payment.php").at(-1)[1]);
   assert.throws(()=>api.prepare({...order,minor:0}));
   assert.throws(()=>merchant({...config,secret:""}));
+});
+test("tour checkout only accepts staged KGS payments",()=>{
+  for(const product of ["tour-deposit","tour-balance"]){
+    const quote={...order,product};
+    assert.equal(api.prepare(quote).fields.pg_currency,"KGS");
+    assert.throws(()=>api.prepare({...quote,currency:"USD"}));
+  }
+  assert.throws(()=>api.prepare({...order,product:"tour-full"}));
 });
 test("accept only signed checkout redirects to the configured origin",()=>{
   const init=url=>api.readInit(signed({pg_status:"ok",pg_payment_id:"111",pg_redirect_url:url},"init_payment.php"));
@@ -43,19 +53,20 @@ test("unsigned, duplicate and invalid fields cannot change an order",async()=>{
   await assert.rejects(api.result([...signed(event),["pg_result","1"]],store));
   for(const change of [{pg_amount:"15"},{pg_amount:"1e2"},{pg_currency:"EUR"},{pg_payment_id:"222"},
     {pg_order_id:"k360-"+"b".repeat(32)},{pg_merchant_id:"999"},{pg_testing_mode:"0"},
-    {pg_captured:"0"},{pg_captured:""},{pg_result:"3"},{pg_sig:"0".repeat(32)}]){
+    {pg_captured:"0"},{pg_captured:""},{pg_payment_method:"mobile_commerce"},{pg_result:"3"},{pg_sig:"0".repeat(32)}]){
     await assert.rejects(api.result(signed({...event,...change}),store));
   }
   assert.equal(store.jobs.size,0);
 });
 test("pending and failed callbacks never queue delivery",async()=>{
   const store=fixture();
-  for(const pg_result of ["0","2"]) await api.result(signed({...event,pg_result}),store);
+  for(const pg_result of ["0","2"]) await api.result(signed({...event,pg_result,pg_captured:"0"}),store);
   assert.equal(store.jobs.size,0);
 });
 test("retries use the same order key with an idempotent mock store",async()=>{
   const store=fixture();
-  const replies=await Promise.all([1,2].map(()=>api.result(signed(event),store)));
+  const card=signed({...event,pg_payment_method:"bankcard"});
+  const replies=await Promise.all([1,2].map(()=>api.result(card,store)));
   assert.match(replies[0],/<pg_status>ok<\/pg_status>/);
   assert.equal(store.jobs.size,1);
   await assert.rejects(api.result(signed(event),{...store,recordCapturedOnce:async()=>{throw Error("offline")}}));
@@ -85,7 +96,7 @@ test("only verified owner can access a captured guide order and refund survives 
   const adapter=paymentStore(store);
   const access=()=>loadMapAccess(user,store,"test");
   assert.equal(await access(),false);
-  await api.result(signed({...event,pg_result:"0"}),adapter);
+  await api.result(signed({...event,pg_result:"0",pg_captured:"0"}),adapter);
   assert.equal(await access(),false);
   await Promise.all([api.result(signed(event),adapter),api.result(signed(event),adapter)]);
   assert.equal(count,1);

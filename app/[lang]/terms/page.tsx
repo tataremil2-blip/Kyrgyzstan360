@@ -2,13 +2,12 @@ import { lang } from "next/root-params";
 import { getTranslator } from "@/lib/server-translations";
 import LegalLayout from "../legal/LegalLayout";
 
+import { LocalizedAnchor } from "@/app/LocalizedLink";
+import { digitalTerms, tourPayment } from "@/lib/payments/policy.mjs";
+import { guideBookProduct } from "../guide-book/product";
+import SellerDetails from "../legal/SellerDetails";
+
 const sections = [
-  ["Seller and acceptance","Individual entrepreneur Emil Zakirov (Kyrgyzstan360) offers travel services in the Kyrgyz Republic. Your booking confirmation specifies dates, itinerary, included services and total price. By paying the agreed deposit or full price you accept this offer and the order details presented before payment. Please keep a copy. Existing bookings retain their agreed terms."],
-  ["About Kyrgyzstan360", "Kyrgyzstan360 provides private and adventure travel experiences primarily in Kyrgyzstan. Depending on the chosen trip, these may include private road trips, 4×4 expeditions, trekking, horseback riding, skiing and freeriding, snowcat-assisted freeriding, winter expeditions, cultural experiences and remote mountain travel."],
-  ["Booking and payment options","Send a request with your dates and group size. We confirm availability, the itinerary, inclusions and the total in Kyrgyz som (KGS) before payment. A request is free and does not reserve a place. Foreign currency amounts are approximate."],
-  ["Booking confirmation","Pay a 20% deposit and the remaining 80% on arrival before the tour starts, or pay 100% when booking. Once we receive payment we send a receipt or payment confirmation and a tour agreement. Your place is reserved once we confirm your booking."],
-  ["Guidebook","Sales of the 72-page English PDF are paused while we prepare Freedom Pay. We are not taking new guidebook payments. Previous orders remain subject to the terms agreed at purchase. Contact us with your order reference for help."],
-  ["Card payments","Card payments for tours via Freedom Pay are awaiting activation. Once enabled, check the order total in KGS and read the offer and privacy policy. Enter your card details only on the payment page and confirm with your bank if prompted. If charged without confirmation, contact us before paying again. Never send us card security codes or one-time passwords."],
   ["Cancellations and refunds","For voluntary cancellation of a tour paid directly to Kyrgyzstan360, we refund 100% of the amount paid before the service is provided, 50% within 30 calendar days of provision and 0% after that period. This schedule applies only to tours. Mandatory consumer rights remain unaffected."],
   ["Cancellation by Kyrgyzstan360","If we cancel your tour or fail to deliver on time through our fault, we refund the full amount paid."],
   ["Refund processing","For a tour refund, email a written request with the order reference to tataremil2@gmail.com and mail the original to the address below. We may request a specific form. We return funds to the original account within 30 calendar days of receiving the request. Bank posting times may vary. If the account has changed, contact us to arrange a secure update."],
@@ -24,20 +23,85 @@ const sections = [
   ["Intellectual property", "Original Kyrgyzstan360 materials may not be reproduced commercially without permission. Third-party materials remain with their respective rights holders."],
   ["Website information", "Website information is provided for general guidance and may change. Confirmed booking information takes priority."],
   ["Claims and disputes","The law of the Kyrgyz Republic applies. Please email us a written claim with your order details. We will respond in writing within ten working days of receipt. If negotiations fail, disputes may be submitted to a competent court under applicable law."],
-  ["Contact", "For questions about these terms, contact Emil Zakirov / Kyrgyzstan360 using the contact details below."],
 ] as const;
 
 export default async function TermsPage() {
   const translate = await getTranslator();
-  const guideTerms=(await lang())==="ru"?"Один платёж открывает гайдбук, KyrgyzMap и обновления на год. Автопродления нет. После активации отменить покупку или оформить возврат в кабинете нельзя. Права, предусмотренные законом, сохраняются. Срок считается с момента подтверждения оплаты. По вопросам доступа и платежей напишите на tataremil2@gmail.com, указав номер заказа.":"One payment gives you one year of access to the guide and KyrgyzMap, including updates. No automatic renewal. Once activated, purchases cannot be cancelled or refunded in your account. Statutory rights remain unaffected. The year starts when payment is confirmed. For help with access or payments, email tataremil2@gmail.com with your order reference.";
-  return <LegalLayout eyebrow={translate("KYRGYZSTAN360 · LEGAL")} title={translate("Public offer")} accent={translate("Travel services")} intro={translate("Clear booking, payment and cancellation information for travelling with Kyrgyzstan360.")}>
+  const locale = (await lang()) === "ru" ? "ru" : "en";
+  const t = (en: string, ru: string) => locale === "ru" ? ru : en;
+  const price = locale === "ru" ? guideBookProduct.priceRu : guideBookProduct.price;
+  const orderSections = [
+    {
+      id: "offer",
+      title: t("Seller and acceptance", "Исполнитель и принятие условий"),
+      text: t("Individual entrepreneur Emil Zakirov operates Kyrgyzstan360. This offer covers tours and the KyrgyzMap digital package with the 2027 guidebook. Payment confirms acceptance of the offer and the order details shown before payment. Earlier orders keep their original terms.",
+        "ИП Закиров Эмиль Маратович работает под брендом Kyrgyzstan360. Оферта распространяется на туры и цифровой пакет KyrgyzMap с путеводителем 2027 года. Оплачивая заказ, вы принимаете оферту и согласованные до оплаты условия заказа. Для прежних заказов сохраняются условия на дату покупки."),
+    },
+    {
+      id: "booking",
+      title: t("Booking a tour", "Бронирование тура"),
+      text: t("A request is free and does not reserve a place. Before you pay, we confirm the dates, itinerary, inclusions, total in Kyrgyz som (KGS) and deposit amount in writing. ",
+        "Заявка бесплатна и сама по себе не бронирует место. До оплаты мы письменно согласуем даты, программу, состав услуг, итоговую стоимость в сомах и размер предоплаты. ") + tourPayment[locale],
+    },
+    {
+      id: "delivery",
+      title: t("How you receive your tour", "Как получить услуги по туру"),
+      text: t("Once the deposit is confirmed, we email your booking confirmation, payment confirmation and tour agreement to the address in your request. The agreement specifies the meeting point, time and services for your dates. Meet your guide there on the first day. If the email does not arrive, check spam and contact us before paying again.",
+        "После подтверждения предоплаты мы отправляем на почту из заявки подтверждение бронирования и оплаты, а также договор на тур. В договоре указываем время и место встречи с гидом, даты и состав услуг. В первый день тура приезжайте к месту встречи. Если письмо не пришло, проверьте папку «Спам» и свяжитесь с нами до повторной оплаты."),
+    },
+    {
+      id: "guidebook",
+      title: t("KyrgyzMap and guidebook", "KyrgyzMap и гайдбук"),
+      text: t("The package costs ", "Стоимость пакета — ") + price + t(" (about USD 14.99). Sales are paused until card payments are enabled. ", " (около 14,99 USD). Продажи приостановлены до подключения оплаты. ") + digitalTerms[locale],
+      more: t("Once sales open, sign in with your email before paying. After payment is confirmed, sign in with that same email on any device. In My account you can open the full map and download the English guidebook (72-page PDF). Save your own routes and export them as PDFs. There is no physical shipment. Tours are sold separately.",
+        "После открытия продаж войдите по электронной почте перед покупкой. Когда оплата будет подтверждена, войдите с той же почтой на любом устройстве. В личном кабинете можно будет открыть полную карту и скачать гайдбук на английском языке (PDF, 72 страницы). Свои маршруты можно сохранять и скачивать в PDF. Физической доставки нет. Туры оплачиваются отдельно."),
+    },
+    {
+      id: "methods",
+      title: t("How to pay", "Как оплатить заказ"),
+      text: t("Card payments via Freedom Pay are not active yet. Once enabled, check the order and total in KGS, read this offer and the privacy policy, then enter your card details only on the Freedom Pay payment page. Confirm with your bank if asked. Other currencies are shown for reference only. Wait for payment confirmation before trying again.",
+        "Оплата картой через Freedom Pay пока не подключена. После подключения проверьте заказ и сумму в сомах, прочитайте оферту и политику конфиденциальности. Введите данные карты только на платёжной странице Freedom Pay и при необходимости подтвердите операцию в банке. Суммы в других валютах указаны для ориентира. Дождитесь подтверждения платежа, прежде чем повторять попытку."),
+      more: t("If you cannot pay by card, contact us to arrange a transfer to our business account at Optima Bank. We provide transfer details and the amount for your confirmed order individually. Do not transfer money for products that are not yet on sale. Never send card security codes or bank passwords. If you have been charged twice or have not received access, email us with the order reference so we can check the payment.",
+        "Если оплатить картой не получается, свяжитесь с нами и согласуйте перевод на счёт ИП в Оптима Банке. Реквизиты и сумму для подтверждённого заказа сообщим лично. Не переводите деньги за товары, продажи которых ещё не открыты. Никому не сообщайте коды безопасности карты и пароли банка. Если деньги списали дважды или доступ не открылся, напишите нам номер заказа для проверки платежа."),
+    },
+  ];
+  return <LegalLayout eyebrow={translate("KYRGYZSTAN360 · LEGAL")} title={translate("Public offer")}
+    accent={t("Tours and KyrgyzMap", "Туры и KyrgyzMap")} showContact={false}
+    intro={t("Booking, payment, delivery and refunds for tours and the KyrgyzMap package.", "Как забронировать тур, оплатить заказ и получить доступ к KyrgyzMap.")}>
+    <nav className="offer-nav" aria-label={t("Offer sections", "Разделы оферты")}>
+      <a href="#payment">{t("Tour payments", "Оплата тура")}</a>
+      <a href="#delivery">{t("Receiving your order", "Получение заказа")}</a>
+      <a href="#guidebook">KyrgyzMap + PDF</a>
+      <a href="#methods">{t("Payment methods", "Способы оплаты")}</a>
+      <a href="#refunds">{t("Refunds", "Возвраты")}</a>
+      <a href="#operator">{t("Seller", "Реквизиты ИП")}</a>
+    </nav>
     <section id="payment" className="policy-summary" aria-labelledby="booking-summary-title">
-      <div><p>{translate("BOOKING YOUR TRIP")}</p><h2 id="booking-summary-title">{translate("Simple payment")}<br /><em>{translate("options.")}</em></h2></div>
-      <div className="policy-summary-items"><article><strong>20%</strong><span>{translate("Deposit at booking")}</span><small>{translate("80% payable upon arrival in Kyrgyzstan before the tour begins.")}</small></article><b>{translate("OR")}</b><article><strong>100%</strong><span>{translate("Pay the full tour price at booking")}</span><small>{translate("Choose full payment when booking your tour.")}</small></article></div>
+      <div><p>{translate("BOOKING YOUR TRIP")}</p><h2 id="booking-summary-title">{t("Tour payments", "Оплата тура")}</h2></div>
+      <div className="policy-summary-items">
+        <article><strong>20%</strong><span>{t("At booking", "При бронировании")}</span><small>{t("After we confirm your dates and price.", "После согласования дат и цены.")}</small></article>
+        <article><strong>80%</strong><span>{t("On the first day", "В день начала тура")}</span><small>{t("When you meet your guide, before departure.", "При встрече с гидом, до выезда.")}</small></article>
+      </div>
     </section>
     <section className="legal-content legal-document">
-      {translate(sections.map(([title, body], index) => <article id={title==="Guidebook"?"guidebook":title === "Cancellations and refunds" ? "refunds" : undefined} style={{scrollMarginTop: "6rem"}} key={title}><span>{translate(String(index + 1).padStart(2, "0"))}</span><div><h2>{translate(title)}</h2><p>{translate(body)}</p>{title==="Guidebook"&&<p>{guideTerms}</p>}</div></article>))}
+      {orderSections.map(({id,title,text,more},index) => <article key={id} id={id}>
+        <span>{String(index + 1).padStart(2, "0")}</span>
+        <div>
+          <h2>{title}</h2><p>{text}</p>{more && <p>{more}</p>}
+          {id === "delivery" && <p><a href="#guidebook">{t("How to get KyrgyzMap and the PDF", "Как получить KyrgyzMap и PDF")}</a></p>}
+          {id === "methods" && <p><LocalizedAnchor href="/privacy">{translate("Privacy Policy")}</LocalizedAnchor> · <a href="#operator">{t("Contact the seller", "Связаться с исполнителем")}</a></p>}
+          {id === "guidebook" && <p><LocalizedAnchor href="/guide-book#purchase">{t("See the package", "Состав пакета")}</LocalizedAnchor> · <a href="#operator">{t("Support", "Поддержка")}</a></p>}
+        </div>
+      </article>)}
+      {sections.map(([title,body],index) => <article key={title} id={title === "Cancellations and refunds" ? "refunds" : undefined}>
+        <span>{String(orderSections.length + index + 1).padStart(2, "0")}</span>
+        <div><h2>{translate(title)}</h2><p>{translate(body)}</p>
+          {title === "Cancellations and refunds" && <p><a href="#guidebook">{t("Separate policy for KyrgyzMap and the guide", "Отдельные условия для KyrgyzMap и гайдбука")}</a></p>}
+        </div>
+      </article>)}
+      <article id="operator"><span>{orderSections.length + sections.length + 1}</span>
+        <div><h2>{t("Seller details and support", "Реквизиты исполнителя и поддержка")}</h2><SellerDetails /></div>
+      </article>
     </section>
-
   </LegalLayout>;
 }
