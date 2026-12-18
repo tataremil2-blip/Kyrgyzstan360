@@ -14,20 +14,19 @@ function build(domain, mode = "production") {
   vm.runInNewContext(source, {exports, URL, process:{env:{NODE_ENV:mode,NEXT_PUBLIC_K360_MAP_DOMAIN:domain}}});
   return exports.kyrgyzMapUrl;
 }
-const original = "https://kyrgyzcraft-journey.iphone11proemil.chatgpt.site";
 const target = "map.kyrgyzstan360.com";
 for (const lang of ["en","ru"]) {
-  test("Map and PDF preserve routes before and after migration, " + lang, () => {
+  test("Map and PDF preserve routes on the branded domain, " + lang, () => {
     for (const domain of [undefined,target,"other.invalid"]) {
       const url = build(domain);
-      const base = domain === target ? "https://" + target : original;
+      const base = "https://" + target;
       for (const id of [undefined,...routes.map(r=>r.id)]) {
         const suffix = id ? "&tour=" + id : "";
         assert.equal(url(lang,id),base + "/?lang=" + lang + suffix);
         assert.equal(url(lang,id,true),base + "/premium?lang=" + lang + "&feature=pdf" + suffix);
       }
     }
-    assert.equal(build(undefined,"development")(lang),"http://127.0.0.1:3884/?lang=" + lang);
+    assert.equal(build(undefined,"development")(lang),"https://map.kyrgyzstan360.com/?lang=" + lang);
   });
 }
 test("All three entry points use one map origin and encode tour IDs",()=>{
