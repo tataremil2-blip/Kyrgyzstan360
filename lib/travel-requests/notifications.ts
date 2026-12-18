@@ -133,7 +133,7 @@ export async function deliverTripNotifications(reference?: string) {
           ["Travelers", travelers], ["Budget", budget], ["Interests", interests || "—"],
         ].map(([label, value]) => `<tr><td style="padding:9px 0;border-bottom:1px solid #eee;color:#64748b;width:38%">${escapeHtml(label)}</td><td style="padding:9px 0;border-bottom:1px solid #eee">${escapeHtml(value)}</td></tr>`).join("")}</table><h2 style="font-size:16px;margin:24px 0 8px">Special requests</h2><p style="white-space:pre-wrap;margin:0 0 26px">${escapeHtml(details.preferences)}</p><a href="${escapeHtml(card)}" style="display:inline-block;background:#d97706;color:#fff;text-decoration:none;padding:12px 18px;border-radius:8px;font-weight:700">Open in CRM</a>`)
         : emailShell("Your Kyrgyzstan360 adventure starts here", `<p style="font-size:16px;line-height:1.6;margin-top:0">Thanks, ${escapeHtml(trip.customer_name)}. We&rsquo;ve received your request and will get back to you by email.</p><p style="margin:28px 0 0"><strong>Kyrgyzstan360</strong><br><span style="color:#64748b">Adventure starts where the road ends.</span></p>`);
-      const telegramToken = telegram ? required(process.env.TELEGRAM_BOT_TOKEN) : null;
+      const telegramToken = telegram ? required(process.env.TELEGRAM_BOT_TOKEN?.trim()) : null;
       if (telegram && shouldVerifyPreviewTelegramIdentity()) {
         errorCode = await verifyPreviewTelegramIdentity(telegramToken!);
       }
@@ -148,7 +148,7 @@ export async function deliverTripNotifications(reference?: string) {
             "Idempotency-Key": "trip-notification/" + job.id,
           },
           body: JSON.stringify(telegram ? {
-            chat_id: required(process.env.TELEGRAM_CHAT_ID), text: `Заявка ${trip.reference_number}\n${card}`, link_preview_options: { is_disabled: true },
+            chat_id: required(process.env.TELEGRAM_CHAT_ID?.trim()), text: `Заявка ${trip.reference_number}\n${card}`, link_preview_options: { is_disabled: true },
           } : {
             from: required(process.env.RESEND_FROM_EMAIL),
             to: [operator ? required(process.env.TRIP_REQUEST_OPERATOR_EMAIL) : trip.customer_email],

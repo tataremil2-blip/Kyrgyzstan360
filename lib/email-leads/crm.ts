@@ -26,7 +26,7 @@ export async function recordTrip(data: Lead, receiptId: string, fingerprint: str
     ? await db.from("travel_requests").select("id,reference_number").eq("request_key", receiptId).eq("fingerprint", fingerprint).single()
     : inserted;
   if (saved.error || !saved.data) {
-    console.error("K360 CRM write failed", saved.error?.code || "no_row");
+    console.error("K360 CRM write failed", saved.status, saved.error?.code || "no_row");
     return;
   }
   console.info("K360 CRM stored");
