@@ -59,7 +59,7 @@ export default async function Dashboard({ searchParams }: PageProps<"/admin">) {
       <Link className={overdue ? "crm-warn" : ""} href="/admin?due=overdue">Overdue · {overdue}</Link></div>
     <nav className="crm-pipeline" aria-label="Pipeline stages">{stageLinks(stages)}</nav>
     <nav className="crm-outcomes" aria-label="Other statuses">{stageLinks(outcomes)}</nav>
-    <form className="crm-filters">
+    <form key={href(1)} className="crm-filters">
       <label>Search<input name="q" defaultValue={search} placeholder="ID, name, email or contact" maxLength={80} /></label>
       <label>Status<select name="status" defaultValue={status}>
         <option value="">All statuses</option>{statuses.map((item) => <option key={item} value={item}>{statusLabel(item)}</option>)}

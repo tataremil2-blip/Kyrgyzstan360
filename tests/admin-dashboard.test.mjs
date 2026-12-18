@@ -101,3 +101,14 @@ test("overdue follow-ups are filtered by the local calendar date", async()=>{
  await page({searchParams:Promise.resolve({due:"overdue"})});
  assert.ok(operations[0].filters.some(([op,key,date])=>op==="lt"&&key==="next_contact"&&/^\d{4}-\d{2}-\d{2}$/.test(date)));
 });
+
+test("clicking a pipeline or due link resets uncontrolled filter inputs", async()=>{
+ const key=async params=>{
+   const {page}=loadDashboard();
+   const tree=await page({searchParams:Promise.resolve(params)});
+   return tree.props.children.find(item=>item.type==="form").key;
+ };
+ const all=await key({});
+ assert.notEqual(await key({status:"planning"}),all);
+ assert.notEqual(await key({due:"overdue"}),all);
+});
