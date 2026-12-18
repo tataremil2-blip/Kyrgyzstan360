@@ -8,7 +8,16 @@ const ts=require("typescript");
 const demo=require("../lib/travel/demo.mjs");
 const access=require("../lib/travel/access.mjs");
 
-// Only synthetic guide copy is used in the public repository.
+// Only synthetic content is used in the public repository.
+const shared=[
+  {day:2,kind:"tip",ru:{title:"Совет",text:"Тест"},en:{title:"Tip",text:"Test"}},
+  {day:3,kind:"spot",ru:{title:"Место",text:"Тест"},en:{title:"Spot",text:"Test"},
+    coords:{lat:1.12345678,lng:2.12345678},url:"https://maps.app.goo.gl/Fake123"}
+];
+const pin="https://www.google.com/maps/search/?api=1&query=1.12345678,2.12345678";
+const publicFields=(entries,lang)=>entries.map(({ru,en,...note})=>({
+  ...note,...(lang==="ru"?ru:en),...(note.kind==="spot"?{mapUrl:pin}:{})
+}));
 const edition=[
   {day:2,kind:"place",ru:{title:"Место",text:"Вид"},en:{title:"Stop",text:"View"},url:"https://example.org/visit"},
   {day:2,kind:"border",ru:{title:"Переход",text:"Документы"},en:{title:"Border",text:"Documents"},url:"https://example.org/entry"}
@@ -30,6 +39,7 @@ function load(file, dependencies) {
 function setup(){
   process.env.VERCEL_ENV="preview";
   process.env.TRAVEL_BOOK_TEST_UID="designated";
+  process.env.K360_EXPEDITION_MEMBER_BR_V1=brotliCompressSync(JSON.stringify(shared)).toString("base64");
   process.env.K360_EXPEDITION_NOTES_BR_V1=brotliCompressSync(JSON.stringify(edition)).toString("base64");
   const account=demo.simulate(null,"login");
   const paid=demo.simulate(account,"pay");
@@ -71,8 +81,10 @@ test("Expedition access is decided server-side on each request and never trusts 
     assert.deepEqual(await (await send(key)).json(),{tier:"guest",notes:[]});
     assert.equal((await send(key,{action:"expedition-pdf"})).status,401);
   }
-  for(const key of ["member","pending","refunded","failed","mismatch","old","wrong","amount","demo"]){
-    assert.deepEqual(await (await send(key)).json(),{tier:key==="demo"?"demo":"member",notes:[]});
+  for(const key of ["member","pending","refunded","failed","mismatch","old","wrong","amount","demo"])for(const lang of ["ru","en"]){
+    const {validForMs,...data}=await (await send(key,{lang})).json();
+    assert.ok(validForMs>0 && validForMs<=7200000);
+    assert.deepEqual(data,{tier:key==="demo"?"demo":"member",notes:publicFields(shared,lang)});
   }
   for(const fields of [{tier:"guide"},{owner:"designated"},{lang:"xx"},{action:"expedition-pdf",paid:true}]){
     assert.equal((await send("member",fields)).status,400);
@@ -81,13 +93,24 @@ test("Expedition access is decided server-side on each request and never trusts 
   for(const key of ["reader","bank"])for(const lang of ["ru","en"]){
     const {validForMs,...data}=await (await send(key,{lang})).json();
     assert.ok(validForMs>0 && validForMs<=7200000);
-    assert.deepEqual(data,{tier:"guide",notes:edition.map(({day,kind,url,...copy})=>({day,kind,url,...copy[lang]}))});
+    assert.deepEqual(data,{tier:"guide",notes:publicFields([...shared,...edition],lang)});
   }
   process.env.VERCEL_ENV="production";
   assert.equal((await send("reader")).status,404);
 });
 
-test("Member PDF contains no protected links, buyer PDF includes the guide in both languages",async()=>{
+test("Shared edition rejects paid content and invalid pins without revealing private data",async()=>{
+  const send=setup();
+  for(const entry of [edition[0],{...shared[1],coords:{lat:91,lng:1}},{...shared[1],url:"https://example.org/bad"}]){
+    process.env.K360_EXPEDITION_MEMBER_BR_V1=brotliCompressSync(JSON.stringify([entry])).toString("base64");
+    assert.equal((await send("member")).status,503);
+    assert.deepEqual(await (await send("guest")).json(),{tier:"guest",notes:[]});
+  }
+  delete process.env.K360_EXPEDITION_MEMBER_BR_V1;
+  assert.deepEqual((await (await send("member")).json()).notes,[]);
+});
+
+test("Signed-in PDFs include both pin links, only a buyer gets extra guide sources in either language",async()=>{
   const send=setup();
   for(const lang of ["ru","en"])for(const key of ["member","reader"]){
     const res=await send(key,{action:"expedition-pdf",lang});
@@ -98,7 +121,9 @@ test("Member PDF contains no protected links, buyer PDF includes the guide in bo
     const doc=await PDFDocument.load(await res.arrayBuffer());
     assert.ok(doc.getPageCount()>=6);
     assert.match(doc.getTitle(),lang==="ru"?/Центральной Азии/:/Central Asia/);
-    const links=doc.context.enumerateIndirectObjects().map(([,entry])=>String(entry)).filter(text=>text.includes("https://example.org/"));
-    assert.equal(links.length,key==="reader"?2:0);
+    const links=doc.context.enumerateIndirectObjects().map(([,entry])=>String(entry)).filter(text=>text.includes("/URI"));
+    assert.equal(links.filter(text=>text.includes("https://example.org/")).length,key==="reader"?2:0);
+    assert.equal(links.filter(text=>text.includes(pin)).length,1);
+    assert.equal(links.filter(text=>text.includes(shared[1].url)).length,1);
   }
 });

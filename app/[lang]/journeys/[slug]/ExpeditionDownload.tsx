@@ -41,11 +41,11 @@ export function useExpeditionAccess(lang: Locale, enabled: boolean) {
         const {tier, notes, validForMs} = await response.json();
         if (!["guest", "member", "demo", "guide"].includes(tier) || !Array.isArray(notes)) throw Error();
         if (signal.aborted) return;
-        if (tier === "guide") {
+        if (tier !== "guest") {
           if (!Number.isSafeInteger(validForMs) || validForMs <= 0) throw Error();
           expiry = window.setTimeout(refresh, Math.min(validForMs, 2147483000));
         }
-        setMaterials({tier, notes: tier === "guide" ? notes : []});
+        setMaterials({tier, notes: tier === "guest" ? [] : notes});
       } catch {
         if (!signal.aborted) setMaterials({tier: "error", notes: []});
       }
@@ -69,10 +69,13 @@ export function useExpeditionAccess(lang: Locale, enabled: boolean) {
   return {...materials, recheck: () => setRevision(n => n + 1)};
 }
 
-export function ExpeditionDownload({lang, access}: {lang: Locale; access: ReturnType<typeof useExpeditionAccess>}) {
+export function ExpeditionDownload({lang, access, openDay}: {
+  lang: Locale; access: ReturnType<typeof useExpeditionAccess>; openDay: (day: number) => void;
+}) {
   const ru = lang === "ru";
   const t = (russian: string, english: string) => ru ? russian : english;
-  const {tier, recheck} = access;
+  const {tier, recheck, notes} = access;
+  const days = [...new Set(notes.filter(n => n.kind === "spot" || n.kind === "tip").map(n => n.day))];
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const account = "/" + lang + "/my-travel?next=expedition%3D";
@@ -107,15 +110,19 @@ export function ExpeditionDownload({lang, access}: {lang: Locale; access: Return
       <h3>{tier === "guide"
         ? t("Маршрут с рекомендациями", "Itinerary with travel tips")
         : t("Возьмите маршрут с собой", "Take the itinerary with you")}</h3>
-      {tier === "guide" ? <p>{t(
-        "Откройте нужный день, чтобы посмотреть места по пути и советы по границам. Всё это есть и в PDF.",
-        "Open a day to see places to stop and border tips. Your PDF includes these notes too."
-      )}</p> : tier === "demo" ? <p>{t(
-        "В демоверсии можно скачать программу на 25 дней с картой и ночёвками. Дополнительные заметки доступны на тестовом аккаунте гайдбука.",
-        "The demo includes the 25-day PDF with a map and overnight stays. Extra notes are available to the designated guidebook tester."
-      )}</p> : <p>{t("Бесплатный PDF на 25 дней со схемой маршрута и ночёвками. ", "Get the free 25-day PDF with a route overview and overnight stays. ")}
+      {days.length > 0 ? <>
+        <p>{t("Откройте день, чтобы увидеть секретные места и советы Эмиля по границам. Все заметки есть и в PDF.",
+          "Choose a day for Emil’s hidden spots and border tips. The PDF includes all your notes.")}</p>
+        <div className="exp-shortcuts">{days.map(day =>
+          <button type="button" key={day} onClick={() => openDay(day)}>{t("День ", "Day ")}{day}</button>
+        )}</div>
+      </> : <p>{t(
+        "Войдите по почте, чтобы открыть секретные места Эмиля, советы по границам и скачать бесплатный маршрут на 25 дней.",
+        "Sign in by email to see Emil’s hidden spots and border tips and download the free 25-day itinerary."
+      )}</p>}
+      {(tier === "guest" || tier === "member") && <p>
         <a href={account + "guide"}>{t("С гайдбуком", "With the guidebook")}</a>
-        {t(" добавятся интересные места и советы по прохождению границ.", " you also get places to visit and border crossing tips.")}</p>}
+        {t(" вы получите больше идей для остановок и памятки по документам.", " you also get more stops and guidance on travel documents.")}</p>}
       {message && <p role="status">{message}</p>}
     </div>
     {tier === "loading" ? <span role="status">{t("Проверяем доступ…", "Checking access…")}</span>
@@ -129,12 +136,23 @@ export function ExpeditionDownload({lang, access}: {lang: Locale; access: Return
 
 export function DayNotes({lang, notes}: {lang: Locale; notes: ExpeditionNote[]}) {
   const ru = lang === "ru";
-  return notes.map(({kind, title, text, url}) => <aside key={kind + title} className={"exp-insight exp-" + kind}>
+  const labels = ru
+    ? {spot: "Секретное место Эмиля", tip: "Совет Эмиля", border: "Границы и пропуска", place: "По пути"}
+    : {spot: "Emil’s hidden spot", tip: "Emil’s tip", border: "Borders & permits", place: "Along the way"};
+  return notes.map(({kind, title, text, url, coords, mapUrl}) => <aside key={kind + title} className={"exp-insight exp-" + kind}>
     <header>
-      <span>{kind === "border" ? (ru ? "Границы и пропуска" : "Borders & permits") : (ru ? "По пути" : "Along the way")}</span>
-      {url && <a href={url} target="_blank" rel="noopener noreferrer">{ru ? "Источник" : "Source"} ↗</a>}
+      <span>{labels[kind]}</span>
+      {url && <a href={url} target="_blank" rel="noopener noreferrer">
+        {kind === "spot" ? (ru ? "О месте" : "Listing") : (ru ? "Источник" : "Source")} ↗
+      </a>}
     </header>
     <h5>{title}</h5>
     <p>{text}</p>
+    {coords && mapUrl && <div className="exp-coords">
+      <span>{coords.lat.toFixed(6)}, {coords.lng.toFixed(6)}</span>
+      <a href={mapUrl} target="_blank" rel="noopener noreferrer">
+        {ru ? "Точка Эмиля в Google Картах" : "Emil’s pin on Google Maps"} ↗
+      </a>
+    </div>}
   </aside>);
 }

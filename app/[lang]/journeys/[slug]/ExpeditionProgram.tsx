@@ -30,7 +30,8 @@ export default function ExpeditionProgram({ lang, days, downloads }: { lang: Loc
   const dayLabel = ru ? "День" : "Day";
   const range = (a: number, b: number) => (ru ? "Дни " : "Days ") + a + "–" + b;
   const status = selected ? dayLabel + " " + selected.day : stage === null ? all : range(start, end);
-  const dayMap = <ExpeditionMap key={reset} lang={lang} start={start} end={end} />;
+  const spot = access.notes.find(n => n.day === chosen && n.kind === "spot");
+  const dayMap = <ExpeditionMap key={reset} lang={lang} start={start} end={end} spot={spot} />;
 
   function chooseDay(day: number | null) {
     if (day === null && stage === null) setReset(n => n + 1);
@@ -41,6 +42,15 @@ export default function ExpeditionProgram({ lang, days, downloads }: { lang: Loc
   function enlarge() {
     setExpanded(true);
     dialog.current?.showModal();
+  }
+
+  function openDay(day: number) {
+    chooseDay(day);
+    requestAnimationFrame(() => {
+      const button = document.getElementById("exp-day-" + day);
+      button?.focus({preventScroll: true});
+      button?.scrollIntoView({block: "start"});
+    });
   }
 
   return <section className="exp-program journey-article-shell" id="program" aria-labelledby="exp-heading">
@@ -54,7 +64,7 @@ export default function ExpeditionProgram({ lang, days, downloads }: { lang: Loc
     <p className="exp-intro">{ru
       ? "Выберите этап и откройте день, чтобы увидеть путь на карте, остановки и место ночёвки."
       : "Choose a stage and open a day to see the route, stops and overnight stay on the map."}</p>
-    {downloads && <ExpeditionDownload lang={lang} access={access} />}
+    {downloads && <ExpeditionDownload lang={lang} access={access} openDay={openDay} />}
     <div className="exp-stages" role="group" aria-label={ru ? "Этапы экспедиции" : "Expedition stages"}>
       {stages.map((s, i) => <button type="button" key={s.start} aria-pressed={s === group}
         onClick={() => { setStage(i); setChosen(null); }}>
@@ -91,7 +101,8 @@ export default function ExpeditionProgram({ lang, days, downloads }: { lang: Loc
                 <span className="exp-meta">
                   <b>{dayLabel} {day}</b><span>{date}</span>
                   {km !== null && <span>≈ {km} {ru ? "км" : "km"}</span>}
-                  {notes.some(n => n.kind === "border") && <span className="exp-border-label">{ru ? "Границы и пропуска" : "Borders & permits"}</span>}
+                  {notes.some(n => n.kind === "spot") && <span className="exp-spot-label">{ru ? "Секретное место" : "Hidden spot"}</span>}
+                  {notes.some(n => n.kind === "border" || n.kind === "tip") && <span className="exp-border-label">{ru ? "Границы и пропуска" : "Borders & permits"}</span>}
                 </span>
                 <span className="exp-route">{route}</span><i aria-hidden="true" />
               </button>

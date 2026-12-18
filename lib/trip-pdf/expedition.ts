@@ -83,7 +83,8 @@ export async function renderExpedition(lang: "ru" | "en", notes: readonly Expedi
   // Vector overview from the same roads as KyrgyzMap. The road data is much
   // denser than the printed overview, so discard sub-point movements.
   text("Kyrgyzstan360", 40, 790, 17, pine);
-  right(notes.length ? (ru ? "ГАЙДБУК  /  МАРШРУТ" : "GUIDEBOOK  /  ITINERARY") :
+  const hasGuide = notes.some(n => n.kind === "place" || n.kind === "border");
+  right(hasGuide ? (ru ? "ГАЙДБУК  /  МАРШРУТ" : "GUIDEBOOK  /  ITINERARY") :
     (ru ? "МАРШРУТ ЭКСПЕДИЦИИ" : "EXPEDITION ITINERARY"), 792, 10, orange);
   text(title, 40, 733, 32);
   text(ru ? "Узбекистан   ·   Таджикистан   ·   Кыргызстан   ·   Казахстан" :
@@ -119,6 +120,13 @@ export async function renderExpedition(lang: "ru" | "en", notes: readonly Expedi
   text(ru ? "Этапы экспедиции" : "Expedition stages", 40, 405, 20);
   right(dates, 406, 11, pine);
 
+  const categories = {
+    spot: ru ? "СЕКРЕТНОЕ МЕСТО ЭМИЛЯ" : "EMIL’S PICK",
+    tip: ru ? "СОВЕТ ЭМИЛЯ" : "EMIL’S TIP",
+    border: ru ? "ГРАНИЦЫ И ПРОПУСКА" : "BORDERS & PERMITS",
+    place: ru ? "ПО ПУТИ" : "ALONG THE WAY",
+  };
+
   // Measure once with the actual embedded font, then lay out complete days.
   const days = expeditionDays.map(({ day, km, [lang]: copy }) => {
     const heading = wrap(copy.route, 15, 398);
@@ -127,7 +135,10 @@ export async function renderExpedition(lang: "ru" | "en", notes: readonly Expedi
     const extra = notes.filter(n => n.day === day).map(n => {
       const heading = wrap(n.title, 11.5, 375);
       const body = wrap(n.text, 10.5, 375);
-      return { ...n, heading, body, height: 42 + heading.length * 16 + body.length * 14 };
+      const pin = n.kind === "spot" && n.coords
+        ? (ru ? "Точка Эмиля" : "Emil’s pin") + "  ·  " + n.coords.lat.toFixed(6) + ", " + n.coords.lng.toFixed(6)
+        : "";
+      return { ...n, heading, body, pin, height: 42 + heading.length * 16 + body.length * 14 + (pin ? 20 : 0) };
     });
     const height = 54 + heading.length * 20 + body.length * 16 + warning.length * 15 +
       extra.reduce((h, note) => h + note.height, 0);
@@ -160,19 +171,27 @@ export async function renderExpedition(lang: "ru" | "en", notes: readonly Expedi
         text(overnight + "  ·  " + d.copy.overnight, 157, y-3, 10.5, pine);
         y -= 15;
         for (const n of d.extra) {
-          const border = n.kind === "border";
+          const border = n.kind === "border" || n.kind === "tip";
           page.drawRectangle({ x: 157, y: y - n.height + 7, width: 398, height: n.height - 7,
             color: border ? rgb(.98,.94,.9) : mist });
-          const category = border ? (ru ? "ГРАНИЦЫ И ПРОПУСКА" : "BORDERS & PERMITS") :
-            (ru ? "ПО ПУТИ" : "ALONG THE WAY");
-          text(category, 168, y-15, 9, border ? orange : pine);
+          text(categories[n.kind], 168, y-15, 9, border ? orange : pine);
           if (n.url?.startsWith("https://")) {
-            text(ru ? "Источник ↗" : "Source ↗", 487, y-15, 9, pine);
-            link(n.url, 480, y-20, 70, 18);
+            const label = n.kind === "spot" ? (ru ? "О месте ↗" : "Place details ↗") : (ru ? "Источник ↗" : "Source ↗");
+            const w = width(label, 9);
+            text(label, 544-w, y-15, 9, pine);
+            link(n.url, 540-w, y-20, w+8, 18);
           }
           let baseline = y - 33;
           for (const s of n.heading) { text(s, 168, baseline, 11.5, pine); baseline -= 16; }
           for (const s of n.body) { text(s, 168, baseline, 10.5); baseline -= 14; }
+          if (n.pin) {
+            text(n.pin, 168, baseline-5, 10, pine);
+            if (n.mapUrl?.startsWith("https://")) {
+              const label = "Google Maps ↗";
+              text(label, 544-width(label, 10), baseline-5, 10, pine);
+              link(n.mapUrl, 164, baseline-10, 384, 17);
+            }
+          }
           y -= n.height;
         }
         top -= d.height + space;

@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import type { Locale } from "@/lib/i18n";
+import type { ExpeditionNote } from "@/lib/travel/expedition-materials";
 import type { RoadPoint, TourRoadSegment } from "@/lib/trip-pdf/tour-routes";
 import route from "@/lib/central-asia-route.json";
 import TourStreetMap from "../../TourStreetMap";
@@ -37,8 +38,10 @@ function section(ids: string[]) {
   return { ids: [...new Set(ids)], segments };
 }
 
-type Props = { lang: Locale; start: number; end: number };
-export default function ExpeditionMap({ lang, start, end }: Props) {
+type Props = { lang: Locale; start: number; end: number; spot?: ExpeditionNote };
+export default function ExpeditionMap({ lang, start, end, spot }: Props) {
+  const detour = useMemo(() => spot?.coords && spot.mapUrl
+    ? {...spot.coords, title: spot.title, href: spot.mapUrl} : undefined, [spot]);
   const { ids, segments } = useMemo(() => section(route.days.slice(start - 1, end).flat()), [start, end]);
   const overview = useMemo((): Record<string, string> | undefined => {
     if (start === end) return undefined;
@@ -49,13 +52,16 @@ export default function ExpeditionMap({ lang, start, end }: Props) {
   }, [lang, start, end]);
   const ru = lang === "ru";
   return <>
-    <TourStreetMap lang={lang} points={points} ids={ids} fitIds={ids} roads={segments}
+    <TourStreetMap lang={lang} points={points} ids={ids} fitIds={ids} roads={segments} detour={detour}
       spreadPins={start === end} overviewLabels={overview} fallback={<div className="exp-loading">{ru ? "Загружаем карту…" : "Loading map…"}</div>} />
     {start === end && <ol className="exp-stops">
       {ids.map(id => <li key={id}>{points[id][lang]}</li>)}
     </ol>}
     {segments.length > 0 && <div className="tour-road-legend">
       <span className="tour-road-key"><i />{ru ? "На машине" : "By road"}</span>
+      {detour && <span className="tour-road-key"><i className="is-detour" />
+        {detour.title} · {ru ? "отдельный заезд" : "optional detour"}
+      </span>}
       {segments.some(s => s.gaps.length) && <span className="tour-road-key"><i className="is-gap" />
         {start === 15 && end === 15
           ? (ru ? "Пешком · 5 км в одну сторону" : "On foot · 5 km each way")

@@ -19,9 +19,10 @@ type MapProps = {
   explore?: {selected:string; pick:(id:string)=>void};
   overviewLabels?: Record<string, string>;
   spreadPins?: boolean;
+  detour?: {lat:number; lng:number; title:string; href:string};
 };
 
-export default function TourStreetMap({ids,fitIds,lang,fallback,roads,fitRoads=roads,explore,points,overviewLabels,spreadPins}:MapProps){
+export default function TourStreetMap({ids,fitIds,lang,fallback,roads,fitRoads=roads,explore,points,overviewLabels,spreadPins,detour}:MapProps){
   const host=useRef<HTMLDivElement>(null);
   const mapRef=useRef<LeafletMap|null>(null);
   const layersRef=useRef<FeatureGroup|null>(null);
@@ -100,6 +101,19 @@ export default function TourStreetMap({ids,fitIds,lang,fallback,roads,fitRoads=r
       for(const gap of segment.gaps)L.polyline(gap.map(latLng),{color:'#b65c20',weight:4,dashArray:'6 6',interactive:false,className:'tour-road-gap'}).addTo(layers);
     }
     const bounds=fitIds.map(id=>position(id));
+    // Optional side trips do not change stop numbers or the scheduled road line.
+    if(detour){
+      const pos:LatLngTuple=[detour.lat,detour.lng];
+      bounds.push(pos);
+      const icon=L.divIcon({className:'exp-detour-pin',iconSize:[22,22],iconAnchor:[11,11]});
+      const marker=L.marker(pos,{icon,title:detour.title,alt:detour.title}).addTo(layers);
+      const link=document.createElement('a');
+      link.href=detour.href;
+      link.target='_blank';
+      link.rel='noopener noreferrer';
+      link.textContent=detour.title+' ↗';
+      marker.bindPopup(link);
+    }
     for(const segment of fitRoads){
       if(segment.road)for(const point of segment.road)bounds.push(latLng(point));
     }
@@ -135,7 +149,7 @@ export default function TourStreetMap({ids,fitIds,lang,fallback,roads,fitRoads=r
     if(spreadPins)map.on("zoomend",drawPins);
     map.on("resize",frame);
     return ()=>{map.off("resize",frame);map.off("zoomend",drawPins)};
-  },[ready,ids,fitIds,lang,roads,fitRoads,explore,points,overviewLabels,spreadPins]);
+  },[ready,ids,fitIds,lang,roads,fitRoads,explore,points,overviewLabels,spreadPins,detour]);
   return <div className="tour-map-frame">
     <div className={'tour-map-leaflet'+(ready?' is-ready':'')} ref={host} aria-label={explore?(ru?'Карта всех мест':'Map of places'):ru?'Интерактивная карта маршрута по дорогам':'Interactive map of the road route'} />
     {!ready&&fallback}

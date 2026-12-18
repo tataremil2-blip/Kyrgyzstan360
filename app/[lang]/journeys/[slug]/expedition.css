@@ -39,6 +39,11 @@
 }
 .exp-download p { margin: 4px 0 0; max-width: 78ch; }
 .exp-download p[role="status"] { font-weight: 600; color: var(--k360-pine); }
+.exp-shortcuts { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.exp-program .exp-shortcuts button {
+  padding: 8px 12px; min-height: 40px; background: var(--k360-paper); border-radius: 10px; font-size: 13px;
+}
+.exp-program .exp-shortcuts button:hover { background: var(--k360-pine); color: white; }
 .exp-download p a, .exp-insight a { color: var(--k360-pine); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .exp-download > span, .exp-download .exp-save { flex-shrink: 0; }
 .exp-program .exp-save {
@@ -56,8 +61,13 @@
 .exp-insight header span { text-transform: uppercase; letter-spacing: .045em; font-size: 11px; }
 .exp-insight h5 { font-size: 16px; margin-bottom: 5px; }
 .exp-info .exp-insight p { font-size: 14px; }
-.exp-insight.exp-border { background: color-mix(in srgb, var(--k360-orange) 7%, var(--k360-paper)); }
-.exp-border header, .exp-border-label { color: var(--k360-orange-hover); }
+.exp-insight header a { white-space: nowrap; padding-block: 6px; }
+.exp-coords { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-top: 10px; font-size: 13px; }
+.exp-coords span { font-variant-numeric: tabular-nums; color: var(--k360-muted); user-select: all; }
+.exp-coords a { display: inline-flex; align-items: center; min-height: 40px; }
+.exp-insight.exp-border, .exp-insight.exp-tip { background: color-mix(in srgb, var(--k360-orange) 7%, var(--k360-paper)); }
+.exp-border header, .exp-tip header, .exp-border-label { color: var(--k360-orange-hover); }
+.exp-spot-label { color: var(--k360-pine); }
 .exp-stages { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
 .exp-stages button {
   display: flex; flex-direction: column; align-items: flex-start; gap: 5px;
@@ -120,6 +130,11 @@
 .exp-program .leaflet-tooltip { font: 700 12px/1.3 var(--k360-font); color: var(--k360-forest); border: 0; border-radius: 8px; }
 .exp-program .exp-pin { border: 2px solid white; background: var(--k360-pine); border-radius: 50%; box-shadow: 0 1px 5px #19383266; }
 .exp-program .exp-pin-label { background: var(--k360-orange); }
+.exp-program .exp-detour-pin, .exp-program .tour-road-key i.is-detour {
+  border: 3px solid white; border-radius: 50%; background: var(--k360-orange); box-shadow: 0 1px 5px #19383266;
+}
+.exp-program .tour-road-key i.is-detour { width: 14px; height: 14px; border-width: 2px; }
+.exp-program .leaflet-popup-content a { font: 700 14px/1.4 var(--k360-font); color: var(--k360-pine); }
 .exp-loading, .exp-map-placeholder { display: grid; place-items: center; font-size: 14px; color: var(--k360-muted); }
 .exp-loading { height: 100%; }
 .exp-stops { display: flex; flex-wrap: wrap; gap: 6px 13px; margin: 12px 0 6px; padding: 0; list-style: none; counter-reset: exp; }
@@ -154,6 +169,8 @@ body:has(.exp-dialog[open]) { overflow: hidden; }
 @media (max-width: 600px) {
   .exp-download { padding: 14px; flex-direction: column; align-items: stretch; font-size: 13px; gap: 10px; border-radius: 15px; }
   .exp-download > span { display: grid; min-height: 46px; place-items: center; }
+  .exp-shortcuts { display: grid; grid-template-columns: repeat(2, 1fr); }
+  .exp-program .exp-shortcuts button { min-height: 44px; }
   .exp-insight { padding: 12px; }
   .exp-program { padding-top: 26px; }
   .exp-heading { gap: 8px; }
