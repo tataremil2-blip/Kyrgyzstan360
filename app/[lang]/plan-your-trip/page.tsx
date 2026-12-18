@@ -53,7 +53,7 @@ export default async function PlanYourTrip({ params, searchParams }: PageProps<"
   const initialDuration = source && journeySources[source] && duration === journeySources[source] ? journeySources[source] : "";
   const initialTravelers = typeof query.travelers === "string" && /^(1|2|3)$/.test(query.travelers) ? query.travelers : "";
   const initialTravelDates = typeof query.dates === "string" ? query.dates.slice(0, 180) : "";
-  const from = typeof query.from === "string" && /^\/(ru|en)\/(tours|experiences|journeys)\/[a-z0-9-]+$/.test(query.from) ? query.from : "";
+  const from = typeof query.from === "string" && /^\/(ru|en)(?:\/(?:rent|winter-freeride|about-emil|journeys|(?:tours|experiences|journeys)\/[a-z0-9-]+))?$/.test(query.from) ? query.from : "";
   return <>
     <header className="k360-header trip-header">
       <LocalizedAnchor className="k360-brand" href="/">Kyrgyzstan<span>360</span></LocalizedAnchor>

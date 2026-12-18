@@ -175,8 +175,9 @@ function setupForm({ locale = "en", consent, visible = true, abortSignal = Abort
   };
   render();
   intersect(visible);
+  const focused = [];
   return {
-    ...analytics, chooseConsent, calls, elements, intersect, render,
+    focused, ...analytics, chooseConsent, calls, elements, intersect, render,
     change(type, predicate, value) {
       elements(type).find(predicate).props.onChange({ target: { value } });
       const form = elements("form")[0].props;
@@ -187,7 +188,7 @@ function setupForm({ locale = "en", consent, visible = true, abortSignal = Abort
       elements("Turnstile")[0].props.onToken("fake-turnstile-token");
       render();
     },
-    submit() { return elements("form")[0].props.onSubmit({ preventDefault() {} }); },
+    submit() { return elements("form")[0].props.onSubmit({ preventDefault() {}, currentTarget: { querySelector: selector => ({focus: () => focused.push(selector)}) } }); },
   };
 }
 
@@ -226,9 +227,11 @@ test("an empty form and missing Turnstile token report distinct client failures 
   assert.equal(form.events("trip_request_validation_failed")[0].reason, "validation");
   assert.equal(form.events("trip_request_validation_failed")[0].stage, "client");
   assert.equal(form.elements("input").filter((node) => node.props["aria-invalid"]).length, 2);
+  assert.deepEqual(form.focused, ["input[autocomplete=name]"]);
   assert.equal(form.events("trip_request_failed").length, 0);
 
   fillRequired(form);
+  assert.equal(form.elements("input").filter(node => node.props["aria-invalid"]).length, 0);
   await form.submit();
   assert.equal(form.calls.length, 0);
   assert.equal(form.events("trip_request_started").length, 1);

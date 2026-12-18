@@ -65,7 +65,10 @@ export default function TripRequestForm({ locale, waitlist: launch = false, mini
     };
   }, [viewedOnce]);
 
-  function update<K extends keyof typeof initial>(key: K, value: (typeof initial)[K]) { setForm((current) => ({ ...current, [key]: value })); }
+  function update<K extends keyof typeof initial>(key: K, value: (typeof initial)[K]) {
+    setForm((current) => ({ ...current, [key]: value }));
+    setErrors(current => current.filter(code => code !== key && !(key === "email" && code === "contact")));
+  }
   function startedOnce() {
     viewedOnce();
     if (!waitlist && !started.current) started.current = trackPublicEvent("trip_request_started", locale);
@@ -89,6 +92,7 @@ export default function TripRequestForm({ locale, waitlist: launch = false, mini
     if (form.preferences.length > 3000) invalid.push("preferences");
     if (invalid.length) {
       setErrors(invalid);
+      event.currentTarget.querySelector<HTMLElement>(invalid[0] === "name" ? "input[autocomplete=name]" : invalid[0] === "preferences" ? "textarea" : "input[placeholder]")?.focus();
       if (!waitlist) trackPublicEvent("trip_request_validation_failed", locale, "validation", "client");
       return;
     }
@@ -150,9 +154,9 @@ export default function TripRequestForm({ locale, waitlist: launch = false, mini
       <fieldset disabled={sending} className="trip-fields">
         {mini && <p id="mini-title">{ru ? "Команда пришлёт PDF на английском одним письмом. Без подписки на рассылку." : "Our team will email you the English PDF once. No newsletter signup."}</p>}
         {launch && <p id="waitlist-title">{ru ? "Пришлём одно письмо о начале продаж. Без подписки на рассылку." : "Get one email when sales open. No newsletter signup."}</p>}
-        {!waitlist && context && <div className="trip-choice">
+        {!waitlist && (context || initialTravelDates || initialDuration || initialTravelers) && <div className="trip-choice">
           <strong>{ru ? "Выбранная поездка" : "Your trip"}</strong>
-          <p>{context}</p>
+          {context && <p>{context}</p>}
           {(initialDuration || initialTravelers || initialTravelDates) && <p>{[
             initialDuration && (ru ? "Дней — " : "Days — ") + initialDuration,
             initialTravelers && (ru ? "Гостей — " : "Guests — ") + initialTravelers,

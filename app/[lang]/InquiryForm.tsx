@@ -1,14 +1,29 @@
 "use client";
 import { useLocale } from "@/app/LocaleProvider";
+import { usePathname } from "next/navigation";
 import Link from "@/app/LocalizedLink";
 import "./inquiry-form.css";
 
 type Props = { compact?: boolean; winter?: boolean; preferredDates?: string; tour?: string; groupBooking?: boolean; submitLabel?: string; message?: string; showDescription?: boolean; successMessage?: string };
 export default function InquiryForm({ tour, preferredDates, message, winter }: Props) {
   const { locale } = useLocale();
-  const context = [tour || (winter ? "Winter Freeride" : ""), preferredDates, message, winter].filter(Boolean).join("\n").slice(0, 1500);
+  const from = usePathname();
+  const ru = locale === "ru";
+  const labels: Record<string, string> = {
+    "Group expedition": "Групповая экспедиция", "Group tour": "Групповой тур",
+    "Individual tour": "Индивидуальный тур", "Rent service request": "Аренда снаряжения",
+    "Extreme add-on request": "Дополнительный день активного отдыха",
+    "Winter Freeride": "Зимний фрирайд", "Custom trip planner": "Индивидуальный маршрут",
+  };
+  const title = tour || (winter ? "Winter Freeride" : "");
+  const context = [ru ? labels[title] ?? title : title, message].filter(Boolean).join("\n").slice(0, 1500);
+  const query = new URLSearchParams({ from });
+  if (context) query.set("trip", context);
+  if (preferredDates) query.set("dates", preferredDates);
+  if (winter) query.set("source", "winter-freeride-8-days");
+  else if (/\/tours\/(group|individual)$/.test(from)) query.set("source", from.split("/").pop()!);
   return <div className="inquiry-form">
     <p>{locale === "ru" ? "Расскажите о поездке в короткой форме — Эмиль свяжется с вами." : "Tell us about your trip in our short form. Emil will get in touch."}</p>
-    <Link className="button" data-build-adventure href={"/plan-your-trip" + (context ? "?trip=" + encodeURIComponent(context) : "")}>{locale === "ru" ? "СОЗДАТЬ ПУТЕШЕСТВИЕ" : "BUILD YOUR ADVENTURE"} →</Link>
+    <Link className="button" data-build-adventure href={"/plan-your-trip" + "?" + query.toString()}>{locale === "ru" ? "СОЗДАТЬ ПУТЕШЕСТВИЕ" : "BUILD YOUR ADVENTURE"} →</Link>
   </div>;
 }
