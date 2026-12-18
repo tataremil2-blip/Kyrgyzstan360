@@ -166,3 +166,27 @@ test('Winter experience lists all five bookable tours with consistent localized 
     assert.equal(seo.pageSchema(locale,winterExperiencePath)['@graph'].find(x=>x['@type']==='ItemList').itemListElement.length,5);
   }
 });
+
+test('travel idea photos exist, use photographic sources and preserve Kel-Suu credits', () => {
+  const {travelIdeas} = load('lib/travel-ideas.ts');
+  const {winterOffers} = load('lib/winter-offers.ts');
+  const {kelSuuWinterSlug, kelSuuWinterImages, kelSuuPhotoCredit} = load('lib/kel-suu-winter.ts');
+  const path = '/tours/' + kelSuuWinterSlug;
+  for (const locale of ['en', 'ru']) {
+    const ideas = travelIdeas[locale];
+    const offer = winterOffers(locale).find(item => item.href === path);
+    for (const item of [...ideas, offer]) {
+      assert.doesNotMatch(item.image, /-concept\.|winter-freeride-snowcat/);
+      assert.ok(existsSync('public' + item.image));
+      assert.doesNotMatch(item.alt + ' ' + (item.imageNote ?? ''), /AI illustration|ИИ-иллюстрация/i);
+    }
+    for (const card of [ideas.find(item => item.href === path), offer]) {
+      assert.equal(card.image, kelSuuWinterImages.lake);
+      assert.equal(card.imageCredit.source, kelSuuPhotoCredit.source);
+      assert.equal(card.imageCredit.license, 'CC BY 3.0');
+      assert.match(card.imageNote, /2013/);
+    }
+    assert.equal(entries[path].image, kelSuuWinterImages.lake);
+  }
+  for (const image of Object.values(kelSuuWinterImages)) assert.ok(existsSync('public' + image));
+});

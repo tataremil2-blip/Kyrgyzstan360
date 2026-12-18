@@ -94,7 +94,6 @@ export type Journey = {
   articleImages?: JourneyArticleImage[];
 };
 
-const imageSet = ["/individual-tour.jpg", "/hero-kyrgyzstan.jpg", "/rent-service-camp.jpg", "/guide-book-hiker-map.png"];
 
 const birthdayArticleImages: JourneyArticleImage[] = [
   { src: "/journeys/birthday-45/arrival-transport.jpeg", alt: { en: "Transport welcoming the group in Kyrgyzstan", ru: "Транспорт для встречи группы в Кыргызстане" } },
@@ -854,12 +853,12 @@ export const journeys: Journey[] = [
       },
     },
   },
-  { slug: "private-adventure-with-friends", title: "A PRIVATE ADVENTURE WITH FRIENDS", season: "summer", coverImage: "/group-tour.jpg", galleryImages: ["/group-tour.jpg", "/hero-kyrgyzstan.jpg"], countries: ["Kyrgyzstan"], featured: true },
-  { slug: "4x4-adventure-with-friends", title: "4×4 ADVENTURE WITH FRIENDS", season: "summer", coverImage: "/rent-service-camp.jpg", galleryImages: ["/rent-service-camp.jpg", "/individual-tour.jpg"], countries: ["Kyrgyzstan"], featured: true },
-  { slug: "summer-festival-adventure", title: "SUMMER FESTIVAL ADVENTURE", season: "summer", coverImage: "/winter-promo-freeride.png", galleryImages: ["/winter-promo-freeride.png", "/hero-kyrgyzstan.jpg"], countries: ["Kyrgyzstan"] },
-  { slug: "freeride-in-jyrgalan", title: "FREERIDE IN JYRGALAN", season: "winter", coverImage: "/winter-freeride-snowcat.png", galleryImages: ["/winter-freeride-snowcat.png", "/winter-promo-freeride.png"], countries: ["Kyrgyzstan"], locations: ["Jyrgalan"], featured: true },
-  { slug: "winter-adventures-kyrgyzstan", title: "WINTER ADVENTURES IN KYRGYZSTAN", season: "winter", coverImage: "/winter-promo-freeride.png", galleryImages: ["/winter-promo-freeride.png", "/winter-freeride-snowcat.png"], countries: ["Kyrgyzstan"], featured: true },
-  { slug: "fwtq-kyrgyzstan", title: "FWTQ KYRGYZSTAN", season: "winter", coverImage: "/winter-freeride-snowcat.png", galleryImages: ["/winter-freeride-snowcat.png", "/winter-promo-freeride.png"], countries: ["Kyrgyzstan"], featured: true },
+  { slug: "private-adventure-with-friends", title: "A PRIVATE ADVENTURE WITH FRIENDS", season: "summer", coverImage: "/journeys/25-days/central-asia-highland-road.jpg", galleryImages: ["/journeys/25-days/central-asia-highland-road.jpg", "/hero-kyrgyzstan.jpg"], countries: ["Kyrgyzstan"], featured: true },
+  { slug: "4x4-adventure-with-friends", title: "4×4 ADVENTURE WITH FRIENDS", season: "summer", coverImage: "/journeys/25-days/central-asia-river-crossing.jpg", galleryImages: ["/journeys/25-days/central-asia-river-crossing.jpg", "/journeys/12-days/winding-mountain-road.jpeg"], countries: ["Kyrgyzstan"], featured: true },
+  { slug: "summer-festival-adventure", title: "SUMMER FESTIVAL ADVENTURE", season: "summer", coverImage: "/journeys/12-days/highland-sky.jpeg", galleryImages: ["/journeys/12-days/highland-sky.jpeg", "/hero-kyrgyzstan.jpg"], countries: ["Kyrgyzstan"] },
+  { slug: "freeride-in-jyrgalan", title: "FREERIDE IN JYRGALAN", season: "winter", coverImage: "/winter/expedition/group-ski-tour.jpg", galleryImages: ["/winter/expedition/group-ski-tour.jpg", "/winter/expedition/powder-rider.jpg"], countries: ["Kyrgyzstan"], locations: ["Jyrgalan"], featured: true },
+  { slug: "winter-adventures-kyrgyzstan", title: "WINTER ADVENTURES IN KYRGYZSTAN", season: "winter", coverImage: "/winter/expedition/winter-panorama.jpg", galleryImages: ["/winter/expedition/winter-panorama.jpg", "/winter/expedition/horseback-trail.jpg"], countries: ["Kyrgyzstan"], featured: true },
+  { slug: "fwtq-kyrgyzstan", title: "FWTQ KYRGYZSTAN", season: "winter", coverImage: "/winter/expedition/ski-descent.jpg", galleryImages: ["/winter/expedition/ski-descent.jpg", "/winter/expedition/powder-rider.jpg"], countries: ["Kyrgyzstan"], featured: true },
 ];
 
 export function getJourney(slug: string) { return journeys.find((journey) => journey.slug === slug); }

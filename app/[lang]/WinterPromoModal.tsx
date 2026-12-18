@@ -75,7 +75,7 @@ export default function WinterPromoModal() {
   return <div className="winter-promo-backdrop" role="presentation">
     <section className="winter-promo-modal" role="dialog" aria-modal="true" aria-labelledby="winter-promo-title" aria-describedby="winter-promo-description">
       <button className="winter-promo-close" type="button" onClick={dismiss} aria-label={translate("Close winter offer")} ref={closeButtonRef}>×</button>
-      <div className="winter-promo-image"><Image src="/winter-promo-freeride.png" alt={translate("Freeride skiers near a snowcat in the Kyrgyz mountains")} fill sizes="(max-width: 700px) calc(100vw - 28px), 43vw" priority /></div>
+      <div className="winter-promo-image"><Image src="/winter/expedition/ski-descent.jpg" alt={translate("Skier descending a mountain slope through fresh snow")} fill sizes="(max-width: 700px) calc(100vw - 28px), 43vw" priority /></div>
       <div className="winter-promo-content">
         <p>{translate("WINTER 2026/27 · LIMITED OFFER")}</p>
         <h2 id="winter-promo-title">{translate("Discover Kyrgyzstan")}<br />{translate("This Winter")}</h2>

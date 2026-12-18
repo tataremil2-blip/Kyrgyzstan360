@@ -24,14 +24,14 @@ function summerPrograms(lang: Locale): Program[] {
   const ru = lang === "ru";
   return [
     {
-      href: "/tours/individual", image: "/individual-tour.jpg", alt: ru ? "Горная дорога в Кыргызстане" : "A mountain road in Kyrgyzstan",
+      href: "/tours/individual", image: "/journeys/12-days/winding-mountain-road.jpeg", alt: ru ? "Горная дорога в Кыргызстане" : "A mountain road in Kyrgyzstan",
       title: ru ? "Горы и озёра Кыргызстана" : "Mountains and lakes of Kyrgyzstan",
       duration: ru ? "6 дней" : "6 days", format: ru ? "Индивидуальный тур" : "Private tour",
       description: ru ? "Ночь в юрте у Сон-Куля, прогулка к Кель-Суу и водопады Барскоона. Меняем остановки и темп поездки под вас." :
         "Sleep in a yurt by Song-Kul, walk to Kel-Suu and visit the Barskoon waterfalls. We can adapt the stops and pace to suit you.",
     },
     {
-      href: "/tours/group", image: "/group-tour.jpg", alt: ru ? "Внедорожники в горах Кыргызстана" : "Off-road vehicles in the mountains of Kyrgyzstan",
+      href: "/tours/group", image: "/journeys/25-days/central-asia-river-crossing.jpg", alt: ru ? "Внедорожник пересекает горную реку" : "A 4×4 crossing a mountain river",
       title: ru ? "Экспедиция на внедорожниках" : "Kyrgyzstan by 4×4",
       duration: ru ? "8 дней" : "8 days", format: ru ? "Групповой тур" : "Group tour",
       description: ru ? "От Бишкека к Сон-Кулю и караван-сараю Таш-Рабат. Дальше едем к Кель-Суу и через перевал выходим на южный берег Иссык-Куля." :
@@ -57,7 +57,7 @@ function ProgramCard({ program, lang }: { program: Program; lang: Locale }) {
   const credit = program.imageCredit;
   return <article className="catalog-card">
     <div className="catalog-image">
-      <Image src={program.image} alt={program.alt} fill sizes="(max-width: 700px) 100vw, (max-width: 1160px) 50vw, 570px" />
+      <Image src={program.image} alt={program.alt} style={{ objectPosition: program.imagePosition }} fill sizes="(max-width: 700px) 100vw, (max-width: 1160px) 50vw, 570px" />
       {program.imageNote && <small>{program.imageNote}</small>}
     </div>
     <div className="catalog-copy">

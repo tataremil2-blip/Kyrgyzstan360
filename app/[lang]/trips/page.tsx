@@ -24,7 +24,7 @@ export default async function TripsPage({ params }: PageProps<"/[lang]/trips">) 
           <article className="k360-photo-card" key={card.href}>
             <LocalizedAnchor href={card.href} aria-label={`${text.action} · ${card.title}`}>
               <span className="idea-cover">
-                <Image src={card.image} width={720} height={430} alt={card.alt}
+                <Image src={card.image} width={720} height={430} alt={card.alt} style={{ objectPosition: card.imagePosition }}
                   sizes="(max-width: 639px) 50vw, (max-width: 999px) 33vw, (max-width: 1208px) 25vw, 280px" />
                 {card.imageNote && <small>{card.imageNote}</small>}
               </span>

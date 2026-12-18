@@ -2,8 +2,26 @@ import type { Locale } from "./i18n";
 
 export const kelSuuWinterSlug = "kel-suu-winter-expedition";
 export const kelSuuWinterImages = {
-  lake: "/winter/kel-suu/lake-concept.webp",
-  convoy: "/winter/kel-suu/convoy-concept.webp",
+  lake: "/winter/kel-suu/kel-suu-september.jpg",
+  naryn: "/winter/kel-suu/naryn-february.jpg",
+  boat: "/journeys/25-days/central-asia-turquoise-lake-boat.jpg",
+} as const;
+export const kelSuuPhotoCredit = {
+  author: "Калачев Сергей",
+  source: "https://commons.wikimedia.org/wiki/File:Кель-Суу_-_panoramio_(3).jpg",
+  license: "CC BY 3.0",
+  licenseUrl: "https://creativecommons.org/licenses/by/3.0/",
+} as const;
+export const narynPhotoCredit = {
+  author: "Artelow",
+  source: "https://commons.wikimedia.org/wiki/File:Нарын_районундагы_кыш.jpg",
+  license: "CC0",
+  licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
+} as const;
+
+export const kelSuuPhotoText = {
+  ru: { lakeAlt: "Озеро Кель-Суу между скалами с заснеженными вершинами", imageNote: "Сентябрь 2013 (осень)" },
+  en: { lakeAlt: "Kel-Suu Lake framed by cliffs and snow-dusted peaks", imageNote: "September 2013 (autumn)" },
 } as const;
 // Add user-owned YouTube videos here when their IDs are supplied.
 export const kelSuuWinterVideos: { id: string; title: { en: string; ru: string } }[] = [];
@@ -31,9 +49,7 @@ export function kelSuuWinterCopy(lang: Locale) {
       ["Гарантирован ли выезд к озеру?", "Нет. Это экстремальная поездка в удалённые горы; маршрут зависит от фактических условий и решений команды по безопасности."],
     ],
     context: "Хочу забронировать зимнюю 3-дневную экспедицию Бишкек — Нарын — Кель-Суу. Уточните даты, состав группы, стоимость и пограничный пропуск.",
-    lakeAlt: "Иллюстрация замёрзшего высокогорного озера среди отвесных скал",
-    convoyAlt: "Иллюстрация двух внедорожников на заснеженной дороге в горах",
-    imageNote: "Иллюстрации созданы ИИ для представления маршрута; это не документальные фотографии экспедиции.",
+    ...kelSuuPhotoText.ru,
   };
   return {
     title: "Frozen Kel-Suu Lake Winter 4×4 Expedition",
@@ -57,8 +73,6 @@ export function kelSuuWinterCopy(lang: Locale) {
       ["Is reaching the lake guaranteed?", "No. It is a remote, extreme winter expedition; access depends on actual conditions and the team's safety decisions."],
     ],
     context: "I would like to book the 3-day Bishkek–Naryn–Kel-Suu winter expedition. Please confirm dates, group size, final price and border permit arrangements.",
-    lakeAlt: "Illustration of a frozen high-altitude lake framed by steep cliffs",
-    convoyAlt: "Illustration of two off-road vehicles on a snowy mountain road",
-    imageNote: "AI-generated route illustrations; not documentary photographs of the expedition.",
+    ...kelSuuPhotoText.en,
   };
 }

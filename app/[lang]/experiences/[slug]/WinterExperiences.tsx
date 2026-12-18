@@ -7,7 +7,7 @@ import "./winter-experiences.css";
 function WinterCard({offer,lang}:{offer:WinterOffer;lang:Locale}){
   const ru=lang==="ru";
   return <article className="winter-offer-card">
-    <Link href={offer.href} className="winter-offer-photo" aria-label={offer.title}><Image src={offer.image} alt={offer.alt} fill sizes="(max-width: 660px) calc(100vw - 34px), (max-width: 980px) 50vw, 375px" /></Link>
+    <Link href={offer.href} className="winter-offer-photo" aria-label={offer.title}><Image src={offer.image} alt={offer.alt} style={{ objectPosition: offer.imagePosition }} fill sizes="(max-width: 660px) calc(100vw - 34px), (max-width: 980px) 50vw, 375px" /></Link>
     {(offer.imageNote||offer.imageCredit)&&<div className="winter-offer-credit">{offer.imageNote}{offer.imageCredit&&<> · <a href={offer.imageCredit.source} target="_blank" rel="noreferrer">{offer.imageCredit.author}</a> · <a href={offer.imageCredit.licenseUrl} target="_blank" rel="noreferrer">{offer.imageCredit.license}</a></>}</div>}
     <div className="winter-offer-copy"><span className="winter-offer-duration">{offer.duration}</span><h3><Link href={offer.href}>{offer.title}</Link></h3><p>{offer.description}</p><div className="winter-offer-price"><strong>{offer.price}</strong><span>{offer.priceLabel}</span></div>{offer.note&&<p className="winter-offer-note">{offer.note}</p>}<Link className="winter-offer-button" href={offer.href}>{ru?"Изучить тур":"Explore tour"}</Link><Link className="winter-offer-route" href={offer.href+"#tour-map"}>{ru?"Маршрут на карте":"Route on the map"}</Link></div>
   </article>;

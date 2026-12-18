@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "@/app/LocalizedLink";
 import "./about-emil.css";
 
-const moments = ["/founder-kyrgyzstan.jpg", "/individual-tour.jpg", "/hero-kyrgyzstan.jpg", "/rent-service-camp.jpg", "/winter/horses.jpg", "/winter/snowcat-slope.webp"];
+const moments = ["/founder-kyrgyzstan.jpg", "/journeys/12-days/mountain-trail.jpeg", "/hero-kyrgyzstan.jpg", "/journeys/12-days/camp-by-lake.jpeg", "/winter/horses.jpg", "/winter/expedition/group-ski-tour.jpg"];
 
 export default async function AboutEmilPage() {
   const t = await getTranslator();
