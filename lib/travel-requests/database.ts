@@ -91,12 +91,7 @@ export async function databaseFetch(input: RequestInfo | URL, init?: RequestInit
 
 export function database() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.SUPABASE_SECRET_KEY?.trim()
-    .replace(/^SUPABASE_SECRET_KEY\s*=\s*/, "")
-    .replace(/^(?:Bearer\s+|apikey:\s*)/i, "")
-    .replace(/(?:\\[rn])+$/g, "")
-    .replace(/^["'`“”‘’]|["'`“”‘’]$/gu, "")
-    .replace(/[\s\u200B-\u200D\uFEFF]/gu, "");
+  const key = process.env.SUPABASE_SECRET_KEY?.trim();
   if (!url || !key) throw new Error("Trip request storage is unavailable");
   return createClient(url, key, {
     auth: { persistSession: false, autoRefreshToken: false },

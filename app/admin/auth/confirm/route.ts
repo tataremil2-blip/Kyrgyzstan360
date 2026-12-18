@@ -18,21 +18,22 @@ function loginError(request: NextRequest) {
   return response;
 }
 
-function recoveryConfirmationPage() {
+function confirmationPage(type: "invite" | "recovery") {
+  const title = type === "invite" ? "Activate your Kyrgyzstan360 CRM account" : "Confirm password reset";
   const html = `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <title>Confirm password reset | Kyrgyzstan360 CRM</title>
+  <title>${title} | Kyrgyzstan360 CRM</title>
 </head>
 <body>
   <main>
-    <h1>Confirm password reset</h1>
-    <p id="status" role="status">Preparing your secure recovery link…</p>
+    <h1>${title}</h1>
+    <p id="status" role="status">Preparing your secure link…</p>
     <form method="post" action="/admin/auth/confirm">
-      <input type="hidden" name="type" value="recovery">
+      <input type="hidden" name="type" value="${type}">
       <input type="hidden" name="token_hash" id="token-hash">
       <button type="submit" id="continue" disabled>Continue to set password</button>
     </form>
@@ -51,7 +52,7 @@ function recoveryConfirmationPage() {
         button.disabled = false;
         status.textContent = "Your link is ready. Continue to verify it and set a new password.";
       } else {
-        status.textContent = "This recovery link is invalid or expired. Request a new recovery email.";
+        status.textContent = "This link is invalid or expired. Request a new recovery email.";
       }
     })();
   </script>
@@ -73,7 +74,7 @@ export async function GET(request: NextRequest) {
 
   // The recovery token is kept in the URL fragment, so link scanners can fetch this
   // page without sending or consuming the one-time credential.
-  if (type === "recovery") return recoveryConfirmationPage();
+  if (type === "recovery" || (type === "invite" && !request.nextUrl.searchParams.has("code"))) return confirmationPage(type);
 
   // Preserve the existing code callback for invite and other non-recovery links.
   const code = request.nextUrl.searchParams.get("code");
@@ -103,7 +104,7 @@ export async function POST(request: NextRequest) {
 
   const type = form.get("type");
   const tokenHash = form.get("token_hash");
-  if (type !== "recovery" || typeof tokenHash !== "string" || tokenHash.length === 0 ||
+  if ((type !== "recovery" && type !== "invite") || typeof tokenHash !== "string" || tokenHash.length === 0 ||
       tokenHash.length > 2048 || !/^[A-Za-z0-9_-]+$/.test(tokenHash)) {
     return loginError(request);
   }
@@ -133,7 +134,7 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    const { data, error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: "recovery" });
+    const { data, error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type });
     if (error || !data?.user || !data?.session || !sessionCookieWritten) return loginError(request);
   } catch {
     return loginError(request);

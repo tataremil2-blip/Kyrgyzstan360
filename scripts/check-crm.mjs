@@ -4,12 +4,7 @@ import {createClient} from "@supabase/supabase-js";
 const env = process.env;
 async function checkStorage() {
   const url = env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = env.SUPABASE_SECRET_KEY?.trim()
-    .replace(/^SUPABASE_SECRET_KEY\s*=\s*/, "")
-    .replace(/^(?:Bearer\s+|apikey:\s*)/i, "")
-    .replace(/(?:\\[rn])+$/g, "")
-    .replace(/^["'`“”‘’]|["'`“”‘’]$/gu, "")
-    .replace(/[\s\u200B-\u200D\uFEFF]/gu, "");
+  const key = env.SUPABASE_SECRET_KEY?.trim();
   if (url !== "https://hrbibxosracivpvgzkyo.supabase.co" || !key) return "configuration";
   if (!/^sb_secret_[A-Za-z0-9_-]+$/.test(key) && !/^eyJ[\w.-]+$/.test(key)) return key.startsWith("sb_secret_") ? "invalid_characters" : "missing_secret_prefix";
   const db = createClient(url, key, {auth:{persistSession:false,autoRefreshToken:false}});

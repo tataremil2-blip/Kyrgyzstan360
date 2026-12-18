@@ -209,3 +209,13 @@ test("legacy code links remain available for non-recovery Auth flows", async () 
   assert.equal(target.searchParams.get("type"), "invite");
   assert.equal(response.headers.get("referrer-policy"), "no-referrer");
 });
+
+test("staff invitation is only consumed after explicit confirmation",async()=>{
+ const {route,verified}=loadRoute();
+ const page=await route.GET(makeRequest("https://preview.example/admin/auth/confirm?type=invite#token_hash=test-invite"));
+ assert.match(await page.text(),/value="invite"/);
+ assert.equal(verified.length,0);
+ const res=await route.POST(makeRequest("https://preview.example/admin/auth/confirm",{method:"POST",origin:"https://preview.example",body:new URLSearchParams({type:"invite",token_hash:"test-invite"})}));
+ assert.equal(verified[0].type,"invite");
+ assert.equal(res.headers.get("location"),"https://preview.example/admin/auth/complete");
+});
