@@ -28,6 +28,7 @@ export default function TripRequestForm({ locale, waitlist: launch = false, mini
   const ru = locale === "ru";
   const [form, setForm] = useState({ ...initial,  durationDays: initialDuration, travelers: initialTravelers, travelDates: initialTravelDates });
   const [errors, setErrors] = useState<string[]>([]);
+  const [marketing, setMarketing] = useState(false);
   const [reference, setReference] = useState("");
   const [token, setToken] = useState("");
   const [reset, setReset] = useState(0);
@@ -110,6 +111,7 @@ export default function TripRequestForm({ locale, waitlist: launch = false, mini
         adults: form.travelers === "" ? null : Number(form.travelers), preferences: form.preferences,
         // Legacy date and budget fields remain explicit empty/null values for API compatibility.
         dateMode: "", startDate: "", endDate: "", preferredPeriod: "", budget: null, locale,
+        ...(mini ? { marketing } : {}),
         source, trip: context, kind: mini ? "mini-guide" : waitlist ? "waitlist" : "trip",
         page: page || (referrer?.origin === location.origin ? referrer.pathname : ""),
         utm: inquiryCampaign(),
@@ -146,13 +148,13 @@ export default function TripRequestForm({ locale, waitlist: launch = false, mini
   const generalErrors = errors.filter((code) => !["name", "email", "contact", "duration", "travelers", "preferences"].includes(code));
   const describedBy = (code: FieldError) => errorFor(code) ? `${idPrefix}-${code}-error` : undefined;
 
-  if (reference && mini) return <p role="status">{ru ? "Запрос принят. Команда пришлёт мини-гид на вашу почту." : "Request received. Our team will send the mini-guide to your inbox."}</p>;
+  if (reference && mini) return <p role="status">{ru ? "Проверьте почту и папку «Спам». Если вы выбрали рассылку, подтвердите подписку по ссылке в письме в течение 48 часов." : "Check your inbox and spam folder. If you opted in, confirm your subscription using the email link within 48 hours."}</p>;
   if (reference && waitlist) return <p role="status">{ru ? "Спасибо! Сообщим по почте, когда гайдбук поступит в продажу." : "Thank you! We’ll email you when the guidebook goes on sale."}</p>;
   if (reference) return <TripRequestSuccess locale={locale} context={context} />;
   return <section ref={formShell} className="trip-form-shell" id={mini ? "mini-form" : "trip-form"} aria-labelledby={mini ? "mini-title" : waitlist ? "waitlist-title" : "trip-form-heading"}>
     <form onSubmit={submit} onChange={startedOnce} noValidate aria-describedby={generalErrors.length ? idPrefix + "-errors" : undefined}>
       <fieldset disabled={sending} className="trip-fields">
-        {mini && <p id="mini-title">{ru ? "Команда пришлёт PDF на английском одним письмом. Без подписки на рассылку." : "Our team will email you the English PDF once. No newsletter signup."}</p>}
+        {mini && <p id="mini-title">{ru ? "Пришлём PDF на русском. Подписываться на рассылку необязательно." : "We’ll email you the English PDF. The newsletter is optional."}</p>}
         {launch && <p id="waitlist-title">{ru ? "Пришлём одно письмо о начале продаж. Без подписки на рассылку." : "Get one email when sales open. No newsletter signup."}</p>}
         {!waitlist && (context || initialTravelDates || initialDuration || initialTravelers) && <div className="trip-choice">
           <strong>{ru ? "Выбранная поездка" : "Your trip"}</strong>
@@ -172,6 +174,10 @@ export default function TripRequestForm({ locale, waitlist: launch = false, mini
         </label>
         {!waitlist && <label className="trip-field">{ru ? "Пожелания (необязательно)" : "Travel wishes (optional)"}
           <textarea rows={3} maxLength={3000} placeholder={ru ? "Даты, число гостей или вопросы о маршруте" : "Dates, group size or questions about the route"} value={form.preferences} onChange={event => update("preferences", event.target.value)} aria-invalid={Boolean(errorFor("preferences"))} aria-describedby={describedBy("preferences")} />{error("preferences")}
+        </label>}
+        {mini && <label className="mini-consent">
+          <input type="checkbox" checked={marketing} onChange={event => setMarketing(event.target.checked)} />
+          <span>{ru ? "Согласен получать от Kyrgyzstan360 мини-гид и ещё три письма с историей поездки, предложением гайдбука и тура. Подтвержу подписку по email. В каждом письме есть ссылка для отписки." : "I agree to receive the mini-guide and three more emails from Kyrgyzstan360 with a travel story, guidebook and tour offers. I’ll confirm by email. I can unsubscribe in every email."}</span>
         </label>}
         <div className="trip-verification"><p className="trip-privacy">{text.privacy} <a href={`/${locale}/privacy`} target="_blank" rel="noopener">{text.policy}</a>.</p><Turnstile locale={locale} reset={reset} onToken={setToken} /></div>
         {generalErrors.length > 0 && <ul id={idPrefix + "-errors"} className="trip-errors" role="alert">{generalErrors.map((code) => <li key={code}>{text.errors[code as keyof typeof text.errors] ?? text.errors.unavailable}</li>)}</ul>}

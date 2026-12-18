@@ -25,8 +25,8 @@ const analyticsPolicy = {
 } as const;
 
 const requestPolicy = {
-  en: ["Travel requests", "Travel requests are sent to our operator by email using Resend. We store your request in our staff CRM using Supabase. Telegram receives only a request number and a link to the protected record. Cloudflare Turnstile helps protect the form from automated abuse."],
-  ru: ["Заявки на путешествия", "Мы отправляем заявки оператору по электронной почте через Resend. Заявка хранится в закрытой CRM команды на Supabase. В Telegram передаём только номер заявки и ссылку на закрытую карточку. Cloudflare Turnstile защищает форму от автоматических отправок."],
+  en: ["Travel requests", "Travel requests are sent to our operator by email using Resend. We store your request in our staff CRM using Supabase. Telegram receives only a request number and a link to the protected record. For mini-guide requests we store the email, language, source, consent and sending history separately in Supabase. Resend sends the PDF. The optional four-email series starts only after email confirmation. Each message includes an unsubscribe link. Cloudflare Turnstile helps protect the form from automated abuse."],
+  ru: ["Заявки на путешествия", "Мы отправляем заявки оператору по электронной почте через Resend. Заявка хранится в закрытой CRM команды на Supabase. В Telegram передаём только номер заявки и ссылку на закрытую карточку. Для мини-гида отдельно храним в Supabase адрес, язык, источник, согласие и историю отправки. PDF отправляем через Resend. Серия из четырёх писем начинается только после подтверждения подписки по email. В каждом письме есть ссылка для отписки. Cloudflare Turnstile защищает форму от автоматических отправок."],
 } as const;
 
 export default async function PrivacyPage({ params }: PageProps<"/[lang]/privacy">) {

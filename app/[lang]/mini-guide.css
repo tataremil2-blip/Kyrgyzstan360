@@ -10,3 +10,14 @@
 .mini-offer > button:hover { background:var(--k360-pine); }
 .mini-offer .trip-form-shell { flex-basis:100%; min-width:0; width:100%; }
 .mini-offer > p { width:100%; }
+
+.mini-offer dialog { position:fixed; inset:0; margin:auto; padding:clamp(16px,4vw,30px); border:none; border-radius:var(--k360-radius); background:var(--k360-paper); color:var(--k360-forest); width:min(540px,calc(100% - 24px)); max-height:90dvh; overflow:auto; box-sizing:border-box; overscroll-behavior:contain; font:400 16px/1.5 var(--k360-font); }
+.mini-offer dialog::backdrop { background:#19383299; }
+.mini-offer dialog .trip-form-shell { padding:0; box-shadow:none; border:none; background:transparent; }
+.mini-top,.mini-consent { display:flex; gap:12px; align-items:flex-start; }
+.mini-top { align-items:center;justify-content:space-between; }
+.mini-top h2 { margin:0; font:700 24px/1.2 var(--k360-font);letter-spacing:-.03em;color:var(--k360-forest); }
+.mini-top button { cursor:pointer; border:none; color:inherit; background:var(--k360-mist); border-radius:50%; height:40px; min-width:40px; font:400 24px/1 var(--k360-font); }
+.mini-consent { font:400 14px/1.5 var(--k360-font); cursor:pointer; }
+.mini-consent input { flex:none; width:18px; height:18px; margin:2px 0 0; accent-color:var(--k360-pine); }
+.mini-offer dialog #mini-title { margin:12px 0 0; font:400 16px/1.5 var(--k360-font); }

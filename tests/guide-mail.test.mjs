@@ -1,0 +1,63 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {createRequire} from "node:module";
+import vm from "node:vm";
+import ts from "typescript";
+const require=createRequire(import.meta.url);
+const src=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
+const run=(p,ctx)=>{
+  const out={};
+  vm.runInNewContext(ts.transpileModule(src(p),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,{exports:out,Request,Response,URL,AbortSignal,console,process:{cwd:process.cwd,env:{VERCEL_ENV:"production",RESEND_API_KEY:"mock",RESEND_FROM_EMAIL:"Kyrgyzstan360 <travel@kyrgyzstan360.com>"}},...ctx});
+  return out;
+};
+const reader={status:"active",email:"reader@example.invalid",stop_key:"unsubscribe-id"};
+const job={id:"mock",locale:"en",step:1};
+const mod=run("lib/email-leads/guide.ts",{require:n=>n.startsWith("node:")?require(n):{}});
+test("series requires confirmation, expiry and revocation prevent sending",()=>{
+  for(const step of [1,2,3,4]){
+    for(const status of ["guide_only","unsubscribed","pending","active"])
+      assert.equal(mod.canSend({...job,step},{...reader,status}),status==="active");
+  }
+  const pending={status:"pending",confirmation:job.id,requested_at:new Date().toISOString()};
+  assert.equal(mod.canSend({...job,step:0},pending),true);
+  assert.equal(mod.canSend({...job,step:0},{...pending,requested_at:"2020-01-01"}),false);
+  assert.equal(mod.canSend({...job,step:0},{...pending,confirmation:"other"}),false);
+});
+test("both languages have one-click unsubscribe, only confirmation contains activation, no offers in standalone PDF",()=>{
+ for(const locale of ["ru","en"]) for(const step of [-1,0,1,2,3,4]){
+   const m=mod.message({...job,step,locale},reader);
+   assert.ok(m.headers["List-Unsubscribe"].includes("stop=unsubscribe-id"));
+   assert.match(m.text,/stop=unsubscribe-id/);
+   assert.match(m.html,/stop=unsubscribe-id/);
+   assert.equal(m.text.includes("confirm=mock"),step===0);
+   assert.equal(m.text.includes("/journeys/"),step===2);
+   assert.equal(m.text.includes("/guide-book"),step===3);
+   assert.equal(m.text.includes("/plan-your-trip"),step===4);
+ }
+});
+test("mail worker packages real PDF only for guide jobs and records accepted receipt",async()=>{
+ const messages=[],records=[];
+ const db={rpc(name,params){if(name==="claim_guide")return {data:[{...job,step:params.job,locale:params.job===1?"ru":"en"}]};records.push([name,params]);return {};},
+ from(){return this;},select(){return this;},eq(){return this;},is(){return this;},maybeSingle(){return {data:{guide_subscribers:reader}};}};
+ const worker=run("lib/email-leads/guide.ts",{require:n=>n.startsWith("node:")?require(n):{database:()=>db},
+ fetch:async(url,opts)=>{assert.equal(url,"https://api.resend.com/emails");messages.push(JSON.parse(opts.body));return Response.json({id:"mock-receipt"});}});
+ for(const n of [-1,1,2,3,4])await worker.deliverGuide(n);
+ for(const [i,m] of messages.entries()){
+   if(i<2)assert.equal(Buffer.from(m.attachments[0].content,"base64").subarray(0,5).toString(),"%PDF-");
+   else assert.equal(m.attachments,undefined);
+ }
+ assert.match(messages[1].attachments[0].filename,/RU.pdf$/);
+ assert.equal(records.length,5);
+});
+test("mail scanners cannot confirm via GET, cross-origin confirmation rejected, unsubscribe accepts one-click POST",async()=>{
+ const calls=[];
+ const api=run("app/api/guide/route.ts",{require:()=>({database:()=>({rpc:(name,args)=>{calls.push(args);return {data:"ok"};}}),after:()=>{}})});
+ const base="https://www.kyrgyzstan360.com", url=base+"/api/guide?confirm=12345678-1234-1234-1234-123456789abc";
+ assert.equal((await api.GET(new Request(url))).status,200);
+ assert.equal((await api.POST(new Request(url,{method:"POST"}))).status,400);
+ assert.equal(calls.length,0);
+ assert.equal((await api.POST(new Request(url,{method:"POST",headers:{origin:base}}))).status,200);
+ assert.equal((await api.POST(new Request(url.replace("confirm","stop"),{method:"POST"}))).status,200);
+ assert.deepEqual(calls.map(c=>c.stop_mail),[false,true]);
+});

@@ -1,3 +1,4 @@
+import { enqueueGuide, dispatchGuide } from "@/lib/email-leads/guide";
 import { after } from "next/server";
 import { recordTrip } from "@/lib/email-leads/crm";
 import { createHmac } from "node:crypto";
@@ -86,6 +87,11 @@ export async function POST(request: Request) {
     // Resend guarantees idempotency for 24 hours; changing payload creates a new request.
     const fingerprint = digest("email-lead-v1:" + env.VERCEL_ENV + ":" + JSON.stringify(data));
     const reference = "WEB-" + fingerprint.slice(0, 16).toUpperCase();
+    if (data.kind === "mini-guide" && env.VERCEL_ENV === "production") {
+      const job = await enqueueGuide(data, input.marketing === true);
+      if (job) after(() => dispatchGuide(job));
+      return result({ reference, replayed: !job }, 201);
+    }
     const legacyDates = data.dateMode === "exact" ? data.startDate + " – " + data.endDate :
       data.dateMode === "approximate" ? data.preferredPeriod : data.dateMode === "flexible" ? "Flexible" : "";
     const dates = data.travelDates || legacyDates || "Not specified";
@@ -97,7 +103,7 @@ export async function POST(request: Request) {
       subject: (env.VERCEL_ENV === "preview" ? "[PREVIEW TEST] " : "") + (data.kind === "mini-guide" ? "Kyrgyzstan360 mini-guide delivery " : data.kind === "waitlist" ? "Kyrgyzstan360 guide waitlist " : "Kyrgyzstan360 travel request ") + reference,
       // Plain text only. User input cannot create HTML, headers or additional recipients.
       text: data.kind === "mini-guide" ? [
-        "Send Kyrgyzstan360-Mini-Guide-EN.pdf once. No marketing consent.",
+        "Preview only. Do not deliver. No marketing consent.",
         "Email: " + data.email, data.locale, data.page, reference,
       ].join("\n") : data.kind === "waitlist" ? [
         "Guidebook 2027 — one launch notification requested", data.email, data.locale, reference,

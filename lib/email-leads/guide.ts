@@ -1,0 +1,93 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { database } from "../travel-requests/database";
+import type { Lead } from "./validation";
+
+const base = "https://www.kyrgyzstan360.com";
+const sender = "Kyrgyzstan360 <travel@kyrgyzstan360.com>";
+type Job = { id:string; subscriber:string; step:number; locale:string; attempts:number };
+type Reader = { email:string; status:string; stop_key:string; confirmation:string|null; requested_at:string|null };
+
+export async function enqueueGuide(data: Lead, optIn: boolean) {
+  const {data:id,error} = await database().rpc("request_guide", {
+    addr:data.email.toLowerCase(), lang:data.locale, page_path:data.page,
+    tags:Object.fromEntries(data.campaign.map(pair=>pair.split("="))), opt_in:optIn
+  });
+  if (error) throw Error("Guide queue unavailable");
+  return id as string|null;
+}
+
+export function canSend(job:Job, reader:Reader) {
+  if (job.step===-1) return true;
+  if (job.step===0) return reader.status==="pending" && reader.confirmation===job.id &&
+    Date.parse(reader.requested_at || "") > Date.now()-48*3600000;
+  return job.step>=1 && job.step<=4 && reader.status==="active";
+}
+
+export function message(job:Job, reader:Reader) {
+  const ru = job.locale==="ru";
+  const url = base+"/"+job.locale;
+  const manage = base+"/api/guide?lang="+job.locale;
+  const stop = manage+"&stop="+reader.stop_key;
+  const guide = job.step===-1 || job.step===1;
+  const [subject,body,cta,link] = (ru ? [
+    ["Подтвердите подписку на Kyrgyzstan360", "Вы запросили мини-гид и три письма о путешествиях с предложениями Kyrgyzstan360. Подтвердите выбор в течение 48 часов. Если это были не вы, просто проигнорируйте письмо.", "Подтвердить подписку", manage+"&confirm="+job.id],
+    ["Два дня в Бишкеке и Ала-Арче", "Ваш мини-гид на русском во вложении. Сохраните PDF на телефоне. На первый день оставьте площадь Ала-Тоо и Дубовый парк, на второй — поездку в Ала-Арчу. Заранее договоритесь с водителем о месте и времени обратной встречи.", "", ""],
+    ["Из Оша к горным озёрам за 12 дней", "Даниэль из Швейцарии хотел засыпать на природе и проехать по горным перевалам. Мы встретились в Оше, загрузили снаряжение и отправились в путь. За 12 дней проехали около 3 000 км. В путевых заметках — фотографии стоянок и дорога к Сары-Челеку.", "Прочитать историю", url+"/journeys/12-days-kyrgyzstan"],
+    ["Как выбрать маршрут по Кыргызстану", "Сколько дней хочется провести у озера, а сколько в дороге? Начните с этого вопроса. В полном гайдбуке Эмиля Закирова собраны девять маршрутов на 72 страницах. Посмотрите примеры страниц на английском и выберите свой темп.", "Посмотреть гайдбук", url+"/guide-book"],
+    ["Обсудим вашу поездку?", "Если уже знаете примерные даты, расскажите, сколько вас будет и какое место вы особенно хотите увидеть. Команда Kyrgyzstan360 поможет оценить время на переезды и предложит маршрут. Заявка не обязывает бронировать тур. Это последнее письмо серии.", "Обсудить маршрут", url+"/plan-your-trip"]
+  ] : [
+    ["Confirm your Kyrgyzstan360 subscription", "You requested a mini-guide and three more emails with a travel story and offers from Kyrgyzstan360. Please confirm within 48 hours. If you didn’t request this, ignore this email.", "Confirm subscription", manage+"&confirm="+job.id],
+    ["Your two days in Bishkek and Ala-Archa", "Your nine-page PDF is attached. Save it to your phone before you leave. Spend day one walking from Ala-Too Square to Oak Park. For day two in Ala-Archa, agree on a return time and meeting point with your driver before you set out.", "", ""],
+    ["From Osh to the mountain lakes in 12 days", "Daniel came from Switzerland looking for mountain passes and nights under the stars. We met in Osh, loaded our gear and drove nearly 3,000 km in 12 days. Our journal follows the road to Sary-Chelek, with photos from camp along the way.", "Read the story", url+"/journeys/12-days-kyrgyzstan"],
+    ["How much time do you want by the lake?", "Before plotting stops, decide how many days you want by the water and how many on the road. Emil Zakirov’s 72-page guidebook includes nine itineraries. Preview a few pages to find a pace that suits you.", "Preview the guidebook", url+"/guide-book"],
+    ["Shall we plan your trip together?", "Tell us when you might visit, how many people are coming and one place you’d love to see. Our local team will help you estimate driving time and suggest a route. There’s no obligation to book. This is the last email in the series.", "Discuss a trip", url+"/plan-your-trip"]
+  ])[guide ? 1 : job.step];
+  const leave=ru?"Отписаться":"Unsubscribe";
+  const button=(href:string,label:string)=>'<a style="color:white;background:#b65c20;padding:12px 18px;display:inline-block;border-radius:12px;text-decoration:none" href="'+href.replaceAll("&","&amp;")+'">'+label+'</a>';
+  return {from:sender,to:[reader.email],subject,
+    text:[subject,body,link && cta+" — "+link,"Kyrgyzstan360",leave+" — "+stop].filter(Boolean).join("\n\n"),
+    html:'<div style="background:#fafbf8;color:#193832;font:16px/1.6 Arial,sans-serif;max-width:540px;margin:auto;padding:32px"><b style="letter-spacing:2px">KYRGYZSTAN360</b><h1 style="font-size:26px;line-height:1.2">'+subject+'</h1><p>'+body+'</p>'+(link?button(link,cta):'')+'<p style="margin-top:30px"><a style="color:#496660;font-size:14px" href="'+stop.replaceAll("&","&amp;")+'">'+leave+'</a></p></div>',
+    headers:{"List-Unsubscribe":"<"+stop+">","List-Unsubscribe-Post":"List-Unsubscribe=One-Click"}
+  };
+}
+
+async function send(job:Job) {
+  const db=database();
+  const guide=job.step===-1 || job.step===1;
+  const filename=job.locale==="ru" ? "Kyrgyzstan360-Mini-Guide-RU.pdf" : "Kyrgyzstan360-Mini-Guide-EN.pdf";
+  const attachments=guide ? [{filename,content:(await readFile(join(process.cwd(),"lib/email-leads",filename))).toString("base64")}] : undefined;
+  const live=await db.from("guide_mail").select("guide_subscribers!inner(email,status,stop_key,confirmation,requested_at)")
+    .eq("id",job.id).eq("cancelled",false).is("sent_at",null).maybeSingle();
+  if (live.error) throw Error("Queue read");
+  if (!live.data) return;
+  const reader=live.data.guide_subscribers as unknown as Reader;
+  if (!canSend(job,reader)) {
+    await db.from("guide_mail").update({cancelled:true,due:null}).eq("id",job.id);
+    return;
+  }
+  const res=await fetch("https://api.resend.com/emails",{
+    method:"POST",redirect:"error",cache:"no-store",signal:AbortSignal.timeout(10000),
+    headers:{"Content-Type":"application/json",Authorization:"Bearer "+process.env.RESEND_API_KEY,"Idempotency-Key":"guide/"+job.id},
+    body:JSON.stringify({...message(job,reader),attachments})
+  });
+  if (!res.ok) throw Error("Mail rejected");
+  const {id}=await res.json();
+  if (!id || (await db.rpc("finish_guide",{job:job.id,receipt:id})).error) throw Error("Mail receipt");
+}
+
+export async function deliverGuide(job:string|null) {
+  if (process.env.VERCEL_ENV!=="production" || !process.env.RESEND_API_KEY || process.env.RESEND_FROM_EMAIL!==sender)
+    throw Error("Guide mail unavailable");
+  const {data,error}=await database().rpc("claim_guide",{job});
+  if (error) throw Error("Queue unavailable");
+  for (const item of data as Job[]) {
+    try { await send(item); }
+    catch { console.error("K360 guide attempt failed",item.step,item.attempts); }
+    if (data.length>1) await new Promise(resolve=>setTimeout(resolve,600));
+  }
+  return data.length;
+}
+export async function dispatchGuide(id:string) {
+  try { await deliverGuide(id); } catch { console.error("K360 guide queued"); }
+}

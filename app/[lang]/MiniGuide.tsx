@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useLocale } from "@/app/LocaleProvider";
 import TripRequestForm from "./plan-your-trip/TripRequestForm";
@@ -7,6 +7,7 @@ import "./plan-your-trip/trip-request.css";
 import "./mini-guide.css";
 
 export default function MiniGuide() {
+  const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const {locale} = useLocale();
   const page = usePathname();
@@ -14,11 +15,17 @@ export default function MiniGuide() {
   return <aside className="mini-offer">
     <div>
       <strong>{ru ? "Два дня в Бишкеке и Ала-Арче" : "Two days in Bishkek & Ala-Archa"}</strong>
-      <p>{ru ? "Бесплатный мини-гид на английском · 9 страниц" : "Free mini-guide in English · 9 pages"}</p>
+      <p>{ru ? "Бесплатный мини-гид на русском · 9 страниц" : "Free mini-guide in English · 9 pages"}</p>
     </div>
-    <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
+    <button type="button" aria-haspopup="dialog" onClick={() => {setOpen(true); dialog.current?.showModal();}}>
       {open ? (ru ? "Свернуть" : "Close") : (ru ? "Получить по email" : "Send me the guide")}
     </button>
-    {open && <TripRequestForm locale={locale} mini page={page} />}
+    <dialog ref={dialog} aria-labelledby="mini-heading" onClose={()=>setOpen(false)}>
+      <div className="mini-top">
+        <h2 id="mini-heading">{ru ? "Бишкек и Ала-Арча" : "Bishkek & Ala-Archa"}</h2>
+        <button type="button" aria-label={ru ? "Закрыть" : "Close"} onClick={()=>dialog.current?.close()}>×</button>
+      </div>
+      {open && <TripRequestForm locale={locale} mini page={page} />}
+    </dialog>
   </aside>;
 }

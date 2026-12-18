@@ -11,6 +11,8 @@ export function proxy(request: NextRequest) {
     return response;
   }
   if (path === "/api/internal/trip-request-notifications" && request.method === "GET") return NextResponse.next();
+  if (path === "/api/internal/guide-mail" && request.method === "GET") return NextResponse.next();
+  if (path === "/api/guide" && ["GET","POST"].includes(request.method)) return NextResponse.next();
   if (path === "/api/email-leads" || path === "/api/route-pdf") return NextResponse.next();
   if (withoutLocale === "/api" || withoutLocale.startsWith("/api/") ||
       /^\/(admin(?:-v2)?|account)(?:\/|$)/.test(withoutLocale)) {

@@ -37,7 +37,8 @@ test("email-first form uses one protected sequential submission path", () => {
   assert.match(requestForm, /Email, телефон или Telegram/);
   assert.match(requestForm, /travelDates/);
   assert.match(requestForm, /durationDays/);
-  assert.equal((requestForm.match(/<input /g) ?? []).length, 2);
+  assert.equal((requestForm.match(/<input (?!type="checkbox")/g) ?? []).length, 2);
+  assert.match(requestForm, /mini && <label className="mini-consent">\s*<input type="checkbox" checked=\{marketing\}/);
   assert.equal((requestForm.match(/<textarea /g) ?? []).length, 1);
   assert.doesNotMatch(requestForm, /trip-date-modes|trip-submit-secondary/);
   assert.match(requestForm, /\$\{idPrefix\}-\$\{code\}-error/);

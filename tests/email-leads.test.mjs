@@ -18,6 +18,7 @@ function load(options = {}) {
     exports, process:{env}, URL, URLSearchParams, Headers, Response, Request, AbortSignal, TextDecoder, Uint8Array,
     require(name) {
       if(name === "next/server") return {after:callback=>options.tasks.push(callback)};
+      if(name === "@/lib/email-leads/guide") return {enqueueGuide:async(data,optIn)=>{calls.guide={data,optIn};return "mock-job";},dispatchGuide:async id=>{calls.dispatched=id;}};
       if(name === "@/lib/email-leads/crm") return {recordTrip:options.recordTrip};
       if(name.startsWith("node:")) return require(name);
       if(name === "@/lib/email-leads/validation") return validation;
@@ -195,11 +196,17 @@ test("map referral identifies the route separately from its related site page",a
 test("production schedules only accepted travel requests for CRM",async()=>{
   const origin="https://www.kyrgyzstan360.com";
   const tasks=[], rows=[];
-  const {post}=load({env:{VERCEL_ENV:"production", APP_BASE_URL:origin},challenge:{hostname:"www.kyrgyzstan360.com"},tasks,recordTrip:(...args)=>rows.push(args)});
+  const {post,calls}=load({env:{VERCEL_ENV:"production", APP_BASE_URL:origin},challenge:{hostname:"www.kyrgyzstan360.com"},tasks,recordTrip:(...args)=>rows.push(args)});
   for (const kind of ["mini-guide","waitlist","trip"]) {
     const request=req(input({kind,trip:"Bishkek"}),{origin});
     const response=await post(new Request(origin+"/api/email-leads",{method:"POST",headers:request.headers,body:await request.text()}));
     assert.equal(response.status,201);
+    if(kind==="mini-guide"){
+      assert.equal(calls.guide.optIn,false);
+      assert.equal(calls.fetch.length,1);
+      await tasks.shift()();
+      assert.equal(calls.dispatched,"mock-job");
+    }
     assert.equal(tasks.length,kind==="trip"?1:0);
   }
   await tasks[0]();
