@@ -129,7 +129,7 @@ export async function deliverTripNotifications(reference?: string) {
       const html = operator
         ? emailShell("New Travel Request", `<p style="margin:0 0 20px">A new website request is ready for review.</p><table style="width:100%;border-collapse:collapse;font-size:14px">${[
           ["Request", trip.reference_number], ["Name", trip.customer_name], ["Email", trip.customer_email],
-          ["Phone / WhatsApp", text(details.phone)], ["Countries", formatCountries(trip.countries)], ["Dates", dates],
+          ["Phone / WhatsApp", text(details.phone)], ["Countries", formatCountries(trip.countries ?? [])], ["Dates", dates],
           ["Travelers", travelers], ["Budget", budget], ["Interests", interests || "—"],
         ].map(([label, value]) => `<tr><td style="padding:9px 0;border-bottom:1px solid #eee;color:#64748b;width:38%">${escapeHtml(label)}</td><td style="padding:9px 0;border-bottom:1px solid #eee">${escapeHtml(value)}</td></tr>`).join("")}</table><h2 style="font-size:16px;margin:24px 0 8px">Special requests</h2><p style="white-space:pre-wrap;margin:0 0 26px">${escapeHtml(details.preferences)}</p><a href="${escapeHtml(card)}" style="display:inline-block;background:#d97706;color:#fff;text-decoration:none;padding:12px 18px;border-radius:8px;font-weight:700">Open in CRM</a>`)
         : emailShell("Your Kyrgyzstan360 adventure starts here", `<p style="font-size:16px;line-height:1.6;margin-top:0">Thanks, ${escapeHtml(trip.customer_name)}. We&rsquo;ve received your request and will get back to you by email.</p><p style="margin:28px 0 0"><strong>Kyrgyzstan360</strong><br><span style="color:#64748b">Adventure starts where the road ends.</span></p>`);
@@ -148,7 +148,7 @@ export async function deliverTripNotifications(reference?: string) {
             "Idempotency-Key": "trip-notification/" + job.id,
           },
           body: JSON.stringify(telegram ? {
-            chat_id: required(process.env.TELEGRAM_CHAT_ID), text: operatorText, link_preview_options: { is_disabled: true },
+            chat_id: required(process.env.TELEGRAM_CHAT_ID), text: `Заявка ${trip.reference_number}\n${card}`, link_preview_options: { is_disabled: true },
           } : {
             from: required(process.env.RESEND_FROM_EMAIL),
             to: [operator ? required(process.env.TRIP_REQUEST_OPERATOR_EMAIL) : trip.customer_email],
@@ -159,7 +159,7 @@ export async function deliverTripNotifications(reference?: string) {
           errorCode = "provider_http_" + response.status;
         } else {
           const result = await response.json();
-          if (telegram && !result.ok) errorCode = "provider_rejected";
+          if (telegram && (!result.ok || !Number.isInteger(result.result?.message_id))) errorCode = "provider_rejected";
           else providerId = String(telegram ? result.result.message_id : result.id);
         }
       }
@@ -171,6 +171,7 @@ export async function deliverTripNotifications(reference?: string) {
       state, error_code: errorCode, provider_id: providerId,
       available_at: new Date(Date.now() + 60_000 * 2 ** job.attempts).toISOString(),
     }).eq("id", job.id).eq("state", "sending").eq("attempts", job.attempts);
+    if (!error && !errorCode && job.kind === "telegram") console.info("K360 Telegram accepted");
     if (error || errorCode) console.error("Trip notification status", job.id, error ? "storage_error" : errorCode);
   }));
 }

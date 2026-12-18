@@ -1,3 +1,5 @@
+> Historical release. Production now mirrors accepted trip inquiries into the staff CRM and queues a minimal Telegram alert. Guide and waitlist requests remain email-only. See lib/email-leads/crm.ts.
+
 # Email-first release — 2026-11-28
 
 ## Scope

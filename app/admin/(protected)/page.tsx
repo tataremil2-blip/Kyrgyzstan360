@@ -21,10 +21,10 @@ export default async function Dashboard({ searchParams }: PageProps<"/admin">) {
   const sort = value(params.sort);
   const page = Math.min(10000, Math.max(1, parseInt(value(params.page), 10) || 1));
   let query = db.from("travel_requests")
-    .select("id,reference_number,customer_name,countries,start_date,end_date,preferred_period,adults,children,budget,status,created_at,manager_id", { count: "exact" });
+    .select("id,reference_number,customer_name,details,countries,start_date,end_date,preferred_period,adults,children,budget,status,created_at,manager_id", { count: "exact" });
   if (search) {
     const escaped = search.replace(/[\\%_"]/g, (char) => "\\" + char);
-    query = query.or(["reference_number", "customer_name", "customer_email"]
+    query = query.or(["reference_number", "customer_name", "customer_email", "details->>reference", "details->>phone", "details->>telegram"]
       .map((field) => field + '.ilike."%' + escaped + '%"').join(","));
   }
   if (statuses.some((item) => item === status)) query = query.eq("status", status);
@@ -45,7 +45,7 @@ export default async function Dashboard({ searchParams }: PageProps<"/admin">) {
     <h1>Travel requests</h1>
     <div className="crm-metrics">{metrics.map(([label], index) => <div key={label}><span>{label}</span><strong>{counts[index].count}</strong></div>)}</div>
     <form className="crm-filters">
-      <label>Search<input name="q" defaultValue={search} placeholder="ID, name or email" maxLength={80} /></label>
+      <label>Search<input name="q" defaultValue={search} placeholder="ID, name, email or contact" maxLength={80} /></label>
       <label>Status<select name="status" defaultValue={status}>
         <option value="">All statuses</option>{statuses.map((item) => <option key={item} value={item}>{statusLabel(item)}</option>)}
       </select></label>
@@ -54,10 +54,10 @@ export default async function Dashboard({ searchParams }: PageProps<"/admin">) {
       </select></label><button>Apply</button>
     </form>
     <div className="crm-table" tabIndex={0} role="region" aria-label="Travel requests table"><table>
-      <thead><tr>{["Request ID","Client","Countries","Dates","Travelers","Budget","Status","Created At","Assigned Manager"].map((label) => <th scope="col" key={label}>{label}</th>)}</tr></thead>
+      <thead><tr>{["Request ID","Client","Trip / countries","Dates","Travelers","Budget","Status","Created At","Assigned Manager"].map((label) => <th scope="col" key={label}>{label}</th>)}</tr></thead>
       <tbody>{requests.data.map((trip) => <tr key={trip.id}>
         <td><Link href={"/admin/requests/" + trip.id}>{trip.reference_number}</Link></td>
-        <td>{trip.customer_name}</td><td>{formatCountries(trip.countries ?? [])}</td>
+        <td>{trip.customer_name}</td><td>{trip.details?.trip || formatCountries(trip.countries ?? [])}</td>
         <td>{trip.start_date ? trip.start_date + " – " + trip.end_date : trip.preferred_period || "Not specified"}</td>
         <td>{trip.adults ?? "Not specified"}</td><td>{trip.budget === null ? "Not specified" : "$" + trip.budget}</td><td className="crm-status">{statusLabel(trip.status)}</td>
         <td>{new Date(trip.created_at).toISOString().slice(0, 10)}</td><td>{names.get(trip.manager_id) ?? "Unassigned"}</td>

@@ -17,6 +17,8 @@ function load(options = {}) {
   vm.runInNewContext(compile(source("app/api/email-leads/route.ts")), {
     exports, process:{env}, URL, URLSearchParams, Headers, Response, Request, AbortSignal, TextDecoder, Uint8Array,
     require(name) {
+      if(name === "next/server") return {after:callback=>options.tasks.push(callback)};
+      if(name === "@/lib/email-leads/crm") return {recordTrip:options.recordTrip};
       if(name.startsWith("node:")) return require(name);
       if(name === "@/lib/email-leads/validation") return validation;
       if(name === "@vercel/firewall") return {checkRateLimit:async(id,args)=>{calls.rate.push({id,args});if(options.rateThrow)throw Error("private");return options.rate ?? {rateLimited:false};}};
@@ -138,12 +140,13 @@ test("user content is plain text, never additional email headers or HTML",async(
  assert.equal(email.html,undefined);assert.equal(email.bcc,undefined);assert.equal(email.cc,undefined);
  assert.match(email.text,/Legacy budget per person \(USD\): 1250.5/);
 });
-test("release proxy blocks APIs, all legacy server actions, account and CRM without importing auth",()=>{
+test("proxy permits staff routes while keeping legacy public actions and account pages closed",()=>{
  const exports={};const next={NextResponse:class extends Response{static next(){return new Response(null,{status:200});}static redirect(url,status){return new Response(null,{status,headers:{Location:String(url)}});}}};
  vm.runInNewContext(compile(source("proxy.ts")),{exports,require(name){if(name==="next/server")return next;if(name==="./lib/i18n")return {isLocale:s=>["en","ru"].includes(s)};throw Error("Unexpected import");}});
  const request=(path,method="GET")=>({method,nextUrl:{pathname:path,clone:()=>new URL("https://test.vercel.app"+path)},cookies:{get:()=>undefined}});
- for(const path of ["/api/trip-requests","/api/inquiries","/api/internal/trip-request-notifications","/account","/admin","/en/account/login","/ru/admin"]){assert.equal(exports.proxy(request(path)).status,404);}
+ for(const path of ["/api/trip-requests","/api/inquiries","/api/internal/trip-request-notifications","/account","/en/account/login","/ru/admin"]){assert.equal(exports.proxy(request(path)).status,404);}
  for(const path of ["/en","/en/plan-your-trip","/en/about-emil","/en/tours/arbitrary.jpg"]){assert.equal(exports.proxy(request(path,"POST")).status,405);assert.equal(exports.proxy(request(path)).status,200);}
+ for(const path of ["/admin","/admin/login","/admin/requests/test"]) assert.equal(exports.proxy(request(path)).status,200);
  assert.equal(exports.proxy(request("/api/email-leads","POST")).status,200);
 });
 
@@ -185,4 +188,20 @@ test("map referral identifies the route separately from its related site page",a
   assert.ok(mail.text.includes("Trip ID: "+source));
   assert.ok(mail.text.includes("Referral: KyrgyzMap / Ready tours"));
   assert.ok(!mail.text.includes("Source page:"));
+});
+
+test("production schedules only accepted travel requests for CRM",async()=>{
+  const origin="https://www.kyrgyzstan360.com";
+  const tasks=[], rows=[];
+  const {post}=load({env:{VERCEL_ENV:"production", APP_BASE_URL:origin},challenge:{hostname:"www.kyrgyzstan360.com"},tasks,recordTrip:(...args)=>rows.push(args)});
+  for (const kind of ["mini-guide","waitlist","trip"]) {
+    const request=req(input({kind,trip:"Bishkek"}),{origin});
+    const response=await post(new Request(origin+"/api/email-leads",{method:"POST",headers:request.headers,body:await request.text()}));
+    assert.equal(response.status,201);
+    assert.equal(tasks.length,kind==="trip"?1:0);
+  }
+  await tasks[0]();
+  assert.equal(rows[0][0].trip,"Bishkek");
+  assert.equal(rows[0][1],"00000000-0000-4000-8000-000000000001");
+  assert.match(rows[0][3],/^WEB-[A-F0-9]{16}$/);
 });

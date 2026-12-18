@@ -4,7 +4,12 @@ import { isLocale } from "./lib/i18n";
 export function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
   const withoutLocale = path.replace(/^\/(en|ru)(?=\/|$)/, "");
-  // Email-first release: prevent legacy API calls AND Next Server Action POST forwarding.
+  // Staff pages and mutations independently verify active membership.
+  if (path === "/admin" || path.startsWith("/admin/")) {
+    const response = NextResponse.next();
+    response.headers.set("Cache-Control", "private, no-store");
+    return response;
+  }
   if (path === "/api/email-leads" || path === "/api/route-pdf") return NextResponse.next();
   if (withoutLocale === "/api" || withoutLocale.startsWith("/api/") ||
       /^\/(admin(?:-v2)?|account)(?:\/|$)/.test(withoutLocale)) {

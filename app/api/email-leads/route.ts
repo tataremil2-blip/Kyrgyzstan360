@@ -1,10 +1,12 @@
+import { after } from "next/server";
+import { recordTrip } from "@/lib/email-leads/crm";
 import { createHmac } from "node:crypto";
 import { isIP } from "node:net";
 import { checkRateLimit } from "@vercel/firewall";
 import { validateLead } from "@/lib/email-leads/validation";
 
 export const runtime = "nodejs";
-export const maxDuration = 30;
+export const maxDuration = 60;
 const recipient = "tataremil2@gmail.com";
 const sender = "Kyrgyzstan360 <travel@kyrgyzstan360.com>";
 const maxBytes = 16000;
@@ -39,7 +41,6 @@ async function readBody(request: Request, signal: AbortSignal): Promise<Record<s
 export async function POST(request: Request) {
   const deadline = AbortSignal.timeout(22_000);
   try {
-    // This path never constructs a Supabase client, even when its environment variables exist.
     const env = process.env;
     if (env.VERCEL !== "1" || env.NODE_ENV !== "production" ||
         !["preview", "production"].includes(env.VERCEL_ENV ?? "")) return failure("unavailable");
@@ -111,7 +112,7 @@ export async function POST(request: Request) {
         ...data.campaign,
         ...legacyBudget, "Language: " + data.locale,
         "", "Travel wishes:", data.preferences || "Not specified",
-        "", "This enquiry was delivered by email. It is not stored in CRM.",
+        "", "CRM: https://www.kyrgyzstan360.com/admin · Match by the WEB reference in the request details.",
       ].join("\n"),
     };
     const sent = await fetch("https://api.resend.com/emails", {
@@ -122,6 +123,12 @@ export async function POST(request: Request) {
     if (!sent.ok) return failure("unavailable");
     const receipt = await sent.json();
     if (typeof receipt.id !== "string" || !/^[a-f0-9-]{36}$/i.test(receipt.id)) return failure("unavailable");
+    if (data.kind === "trip" && env.VERCEL_ENV === "production") {
+      after(async () => {
+        try { await recordTrip(data, receipt.id, fingerprint, reference); }
+        catch { console.error("K360 CRM unavailable"); }
+      });
+    }
     return result({ reference, replayed: sent.headers.get("idempotent-replayed") === "true" }, 201);
   } catch {
     // Provider errors may contain personal data or credentials; never log their bodies/messages.
