@@ -32,11 +32,11 @@ function fixture(status,settings={}){
   const dependencies={
     "@/lib/payments/policy.mjs":{digitalTerms},
     react:{useEffect:()=>{},useRef:()=>({current:null})},"react/jsx-runtime":jsx,
-    "next/navigation":{notFound(){throw Error("404")}},
+    "next/navigation":{notFound(){throw Error("404")},redirect(path){throw Error("redirect "+path)}},
     "@/lib/travel/cloud":{sandboxEnabled:()=>sandbox},
     "@/lib/travel/session":{travelSession:async()=>session},
     "@/lib/travel/access.mjs":{accessUntil:()=>0},
-    "@/lib/travel/map-intent":{accountPath:()=>"/ru/my-travel",mapIntent:()=>"",selectionTitle:()=>""},
+    "@/lib/travel/map-intent":{accountPath:()=>"/ru/my-travel",accountIntent:next=>next??"",selectionTitle:()=>""},
     "@/lib/trip-pdf/catalog.json":{points:{}},
     "../guide-book/product":{guideBookProduct:{price:"1300 KGS",priceRu:"1300 сом"}},
     "./browser-preferences":{cookieConsentKey:"consent"}
@@ -55,7 +55,7 @@ function fixture(status,settings={}){
   // when pages would mount the client receipt, without running effects.
   dependencies["../Checkout"]=dependencies["../payment/Checkout"]={...ui,PaymentReceipt:()=>"receipt-mounted"};
   const render=async(file,result)=>renderToStaticMarkup(await load(file).default({
-    params:Promise.resolve({lang,result}),searchParams:Promise.resolve({status:"captured",id:"fake-id"})
+    params:Promise.resolve({lang,result}),searchParams:Promise.resolve({status:"captured",id:"fake-id",next:settings.next})
   }));
   function effects(){
     dependencies.react.useRef=value=>({current:value===null?anchor:value});
@@ -67,6 +67,16 @@ function fixture(status,settings={}){
     receipt:async()=>{effects();ui.PaymentReceipt({lang});await new Promise(resolve=>setImmediate(resolve))}
   };
 }
+
+test("Free itinerary sign-in returns to the expedition without checkout, guide upgrade waits for purchase",async()=>{
+  for(const lang of ["en","ru"]){
+    const destination=new RegExp("redirect /"+lang+"/journeys/25-days-central-asia#expedition-download");
+    await assert.rejects(fixture(undefined,{lang,next:"expedition=pdf"}).account(),destination);
+    await assert.rejects(fixture("captured",{lang,next:"expedition=guide"}).account(),destination);
+    assert.match(await fixture(undefined,{lang,next:"expedition=guide"}).account(),/freedompay\/init/);
+    assert.match(await fixture(undefined,{lang,guest:true,next:"expedition=pdf"}).account(),/25 days|25 дней/);
+  }
+});
 
 test("Demo retains simulations, production has no return pages and unknown paths are closed",async()=>{
   const demo=fixture(undefined,{sandbox:false,mode:"demo"});
@@ -164,16 +174,17 @@ test("Only a consented fresh capture produces a local metric. No IDs, query or p
 });
 
 test("Tab-local map choice resumes via server validation once, never across users or after sign-out",()=>{
-  for(const scenario of ["normal","preset","other","logout","unsafe","expired","no-storage"]){
+  for(const scenario of ["normal","preset","expedition","other","logout","unsafe","expired","no-storage"]){
     const {ui,storage,effects,anchor,sessionStorage}=fixture("captured");
     effects();
-    const next=scenario==="unsafe"?"https://example.invalid":scenario==="preset"?"preset=issyk-north":"place=burana";
+    const next=scenario==="unsafe"?"https://example.invalid":scenario==="preset"?"preset=issyk-north":scenario==="expedition"?"expedition=guide":"place=burana";
     if(scenario==="no-storage")sessionStorage.setItem=()=>{throw Error("denied")};
     ui.CheckoutForm({lang:"en",owner,next,price:"1300 KGS"}).props.onSubmit();
     if(scenario==="logout")ui.SignOut({lang:"en"}).props.onSubmit();
     if(scenario==="expired")storage.set([...storage.keys()][0],JSON.stringify({owner,next,until:1}));
     ui.PaidMapLink({lang:"en",owner:scenario==="other"?"different":owner});
-    const restored=scenario==="normal"||scenario==="preset";
+    const restored=scenario==="normal"||scenario==="preset"||scenario==="expedition";
+    if(scenario==="expedition")assert.match(anchor.textContent,/Back to the expedition/);
     assert.equal(anchor.href,restored?"/en/my-travel?next="+encodeURIComponent(next):"/en/map");
     assert.equal(storage.size,0);
   }

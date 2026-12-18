@@ -6,6 +6,8 @@ import {travelRoads} from "@/lib/travel/roads";
 import {renderTrip,resolveTrip} from "@/lib/trip-pdf/render";
 import {accountPath,guestStops,publicTourStops} from "@/lib/travel/map-intent";
 import {previewBook,bookSize} from "@/lib/travel/book";
+import {expeditionMaterials} from "@/lib/travel/expedition-materials";
+import {renderExpedition} from "@/lib/trip-pdf/expedition";
 
 export const runtime="nodejs";
 export const maxDuration=30;
@@ -67,6 +69,18 @@ export async function POST(req:NextRequest){
       return NextResponse.json({segments},{headers});
     }
     const user=await identify(key);
+    if(action==="expedition" || action==="expedition-pdf"){
+      if(!json || (body.lang!=="ru" && body.lang!=="en") ||
+         Object.keys(body).some(k=>k!=="action" && k!=="lang"))return deny(400);
+      const materials=expeditionMaterials(user,lang);
+      if(action==="expedition")return NextResponse.json(materials,{headers});
+      const {tier,notes}=materials;
+      if(tier==="guest")return deny(401);
+      const file=await renderExpedition(lang,notes);
+      return new Response(new Uint8Array(file),{headers:{...headers,"Content-Type":"application/pdf",
+        "X-Content-Type-Options":"nosniff","X-Expedition-Tier":tier,
+        "Content-Disposition":'attachment; filename="Kyrgyzstan360-Central-Asia-25-'+lang+'.pdf"'}});
+    }
     if(!user)return deny(401);
     if(action==="book"&&json){
       const bytes=await previewBook(user);

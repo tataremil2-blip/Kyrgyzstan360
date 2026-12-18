@@ -1,0 +1,104 @@
+const {test}=require("node:test");
+const assert=require("node:assert/strict");
+const {readFileSync}=require("node:fs");
+const {brotliCompressSync}=require("node:zlib");
+const {NextRequest}=require("next/server");
+const {PDFDocument}=require("pdf-lib");
+const ts=require("typescript");
+const demo=require("../lib/travel/demo.mjs");
+const access=require("../lib/travel/access.mjs");
+
+// Only synthetic guide copy is used in the public repository.
+const edition=[
+  {day:2,kind:"place",ru:{title:"Место",text:"Вид"},en:{title:"Stop",text:"View"},url:"https://example.org/visit"},
+  {day:2,kind:"border",ru:{title:"Переход",text:"Документы"},en:{title:"Border",text:"Documents"},url:"https://example.org/entry"}
+];
+function load(file, dependencies) {
+  const source=readFileSync(file,"utf8");
+  const {outputText}=ts.transpileModule(source,{compilerOptions:{
+    module:ts.ModuleKind.CommonJS,esModuleInterop:true,target:ts.ScriptTarget.ES2022
+  }});
+  const out={};
+  new Function("exports","require",outputText)(out,name=>{
+    if(Object.hasOwn(dependencies,name))return dependencies[name];
+    if(name.startsWith("node:")||["next/server","pdf-lib","@pdf-lib/fontkit"].includes(name))return require(name);
+    throw Error("Unexpected dependency "+name);
+  });
+  return out;
+}
+
+function setup(){
+  process.env.VERCEL_ENV="preview";
+  process.env.TRAVEL_BOOK_TEST_UID="designated";
+  process.env.K360_EXPEDITION_NOTES_BR_V1=brotliCompressSync(JSON.stringify(edition)).toString("base64");
+  const account=demo.simulate(null,"login");
+  const paid=demo.simulate(account,"pay");
+  const users={
+    member:{uid:"designated",account},
+    reader:{uid:"designated",account:paid},
+    demo:{uid:"other",account:paid},
+    expired:{uid:"designated",account:{...paid,expires:1}},
+    bank:{uid:"tester",account:{...paid,mode:"test",sale:{...paid.sale,mode:"test"}}},
+  };
+  for(const [key,change] of Object.entries({
+    refunded:{status:"refunded"},failed:{status:"failed"},pending:{status:"pending"},
+    mismatch:{owner:"other"},old:{capturedAt:1},wrong:{product:"other"},amount:{minor:1}
+  }))users[key]={uid:"designated",account:{...paid,sale:{...paid.sale,...change}}};
+  const cloud={sessionName:"test",identify:async key=>users[key]??null,Reject:class extends Error{}};
+  const book=load("lib/travel/book.ts",{"./demo.mjs":demo,"./cloud":cloud,"@vercel/blob":{}});
+  const materials=load("lib/travel/expedition-materials.ts",{"server-only":{},"./book":book,"./access.mjs":access});
+  const pdf=load("lib/trip-pdf/expedition.ts",{
+    "../central-asia-days":load("lib/central-asia-days.ts",{}),
+    "../central-asia-route.json":require("../lib/central-asia-route.json"),
+  });
+  const {POST}=load("app/api/travel-preview/route.ts",{
+    "@/lib/travel/demo.mjs":demo,"@/lib/travel/cloud":cloud,"@/lib/travel/book":book,
+    "@/lib/travel/expedition-materials":materials,"@/lib/trip-pdf/expedition":pdf,
+    "@/lib/travel/roads":{},"@/lib/travel/emil.json":[],"@/lib/trip-pdf/render":{},"@/lib/travel/map-intent":{}
+  });
+  return async(key,fields={},origin="https://example.org")=>{
+    const body=JSON.stringify({action:"expedition",lang:"ru",...fields});
+    const res=await POST(new NextRequest("https://example.org/api/travel-preview",{method:"POST",body,
+      headers:{"Content-Type":"application/json","Content-Length":String(Buffer.byteLength(body)),cookie:"test="+key,origin}}));
+    assert.equal(res.headers.get("cache-control"),"private, no-store");
+    return res;
+  };
+}
+
+test("Expedition access is decided server-side on each request and never trusts tier or payment flags",async()=>{
+  const send=setup();
+  for(const key of ["guest","expired"]){
+    assert.deepEqual(await (await send(key)).json(),{tier:"guest",notes:[]});
+    assert.equal((await send(key,{action:"expedition-pdf"})).status,401);
+  }
+  for(const key of ["member","pending","refunded","failed","mismatch","old","wrong","amount","demo"]){
+    assert.deepEqual(await (await send(key)).json(),{tier:key==="demo"?"demo":"member",notes:[]});
+  }
+  for(const fields of [{tier:"guide"},{owner:"designated"},{lang:"xx"},{action:"expedition-pdf",paid:true}]){
+    assert.equal((await send("member",fields)).status,400);
+  }
+  assert.equal((await send("reader",{},"https://elsewhere.example")).status,403);
+  for(const key of ["reader","bank"])for(const lang of ["ru","en"]){
+    const {validForMs,...data}=await (await send(key,{lang})).json();
+    assert.ok(validForMs>0 && validForMs<=7200000);
+    assert.deepEqual(data,{tier:"guide",notes:edition.map(({day,kind,url,...copy})=>({day,kind,url,...copy[lang]}))});
+  }
+  process.env.VERCEL_ENV="production";
+  assert.equal((await send("reader")).status,404);
+});
+
+test("Member PDF contains no protected links, buyer PDF includes the guide in both languages",async()=>{
+  const send=setup();
+  for(const lang of ["ru","en"])for(const key of ["member","reader"]){
+    const res=await send(key,{action:"expedition-pdf",lang});
+    assert.equal(res.status,200);
+    assert.equal(res.headers.get("content-type"),"application/pdf");
+    assert.equal(res.headers.get("x-expedition-tier"),key==="reader"?"guide":"member");
+    assert.ok(res.headers.get("content-disposition").endsWith(lang+'.pdf"'));
+    const doc=await PDFDocument.load(await res.arrayBuffer());
+    assert.ok(doc.getPageCount()>=6);
+    assert.match(doc.getTitle(),lang==="ru"?/Центральной Азии/:/Central Asia/);
+    const links=doc.context.enumerateIndirectObjects().map(([,entry])=>String(entry)).filter(text=>text.includes("https://example.org/"));
+    assert.equal(links.length,key==="reader"?2:0);
+  }
+});

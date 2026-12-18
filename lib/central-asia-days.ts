@@ -424,3 +424,11 @@ export const expeditionDays: ExpeditionDay[] = [
     },
   },
 ];
+
+export const expeditionStages = [
+  { start: 1, end: 4, ru: "Ташкент и Фанские горы", en: "Tashkent & the Fann Mountains" },
+  { start: 5, end: 10, ru: "От Самарканда до Арала", en: "Samarkand to the Aral Sea" },
+  { start: 11, end: 15, ru: "Ош и горные озёра", en: "Osh & the high lakes" },
+  { start: 16, end: 21, ru: "Иссык-Куль и Каракол", en: "Issyk-Kul & Karakol" },
+  { start: 22, end: 25, ru: "Кольсай и Алматы", en: "Kolsai & Almaty" },
+];

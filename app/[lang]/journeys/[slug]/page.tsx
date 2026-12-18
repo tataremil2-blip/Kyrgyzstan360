@@ -12,6 +12,7 @@ import MobileNav from "@/app/[lang]/MobileNav";
 import HomeNavLinks from "@/app/[lang]/HomeNavLinks";
 import ExpeditionProgram from "./ExpeditionProgram";
 import { expeditionDays } from "@/lib/central-asia-days";
+import { previewEnabled } from "@/lib/travel/demo.mjs";
 import JourneyMedia from "./JourneyMedia";
 import JourneyPhotoAlbum from "./JourneyPhotoAlbum";
 import "../journeys.css";
@@ -72,7 +73,7 @@ export default async function JourneyDetail({ params }: { params: Promise<{ lang
           <Image src={journey.coverImage} alt={article.heroAlt} fill priority sizes="(max-width: 800px) calc(100vw - 34px), 1160px" />
         </div>}
       </div>
-      {expedition && <ExpeditionProgram lang={lang} days={expeditionDays.map(({ day, km, ...text }) => ({ day, km, ...text[lang] }))} />}
+      {expedition && <ExpeditionProgram key={lang} lang={lang} downloads={previewEnabled()} days={expeditionDays.map(({ day, km, ...text }) => ({ day, km, ...text[lang] }))} />}
       <article className="journey-article-content">
         {sections(introSections)}
       </article>

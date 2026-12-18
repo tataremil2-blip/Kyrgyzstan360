@@ -42,8 +42,9 @@ export function PaidMapLink({lang,owner}:{lang:Language;owner:string}){
       clearSelection();
       const {next,owner:buyer,until}=JSON.parse(stored);
       if(link.current&&buyer===owner&&Number.isSafeInteger(until)&&until>Date.now()&&
-          typeof next==="string"&&next.length<=1024&&/^(guide|tour|preset|place|saved|view|stops|itinerary)=[a-z0-9,-]+$/.test(next)){
+          typeof next==="string"&&next.length<=1024&&(next==="expedition=guide"||/^(guide|tour|preset|place|saved|view|stops|itinerary)=[a-z0-9,-]+$/.test(next))){
         link.current.href="/"+lang+"/my-travel?next="+encodeURIComponent(next);
+        if(next==="expedition=guide")link.current.textContent=lang==="ru"?"К программе экспедиции →":"Back to the expedition →";
       }
     }catch{/* Keep the direct map link. */}
   },[lang,owner]);

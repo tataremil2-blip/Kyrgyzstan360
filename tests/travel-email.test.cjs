@@ -147,6 +147,11 @@ test("Public tours can only render their published stops and days without changi
 
 test("return paths keep a known selection only, in either language",()=>{
  const {selection,mapIntent,accountPath,selectionTitle,guides}=intent;
+ for(const next of ["expedition=pdf","expedition=guide"]){
+   assert.equal(accountPath("ru",next),"/ru/my-travel?next="+encodeURIComponent(next));
+   assert.equal(mapIntent(next),"");
+   assert.equal(accountPath("ru",next+"&url=elsewhere"),"/ru/my-travel");
+ }
   const presets=require("../lib/travel/guest-routes.json");
   assert.equal(new Set(presets.map(r=>r.id)).size,4);
   for(const route of presets){

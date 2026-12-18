@@ -77,7 +77,12 @@ export function selectionTitle(intent:string,lang:"ru"|"en") {
   }
 }
 
+// Only these two fixed return destinations are accepted outside the map.
+export function accountIntent(next:unknown): string {
+  return next === "expedition=pdf" || next === "expedition=guide" ? next : mapIntent(next);
+}
+
 export function accountPath(lang:"ru"|"en",next:unknown) {
-  const intent = mapIntent(next);
+  const intent = accountIntent(next);
   return "/"+lang+"/my-travel"+(intent?"?next="+encodeURIComponent(intent):"");
 }

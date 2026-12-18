@@ -7,7 +7,7 @@ import Directory from "./Directory";
 import EmailLogin from "./EmailLogin";
 import MapUpdates from "../MapUpdates";
 import {notFound,redirect} from "next/navigation";
-import {accountPath,mapIntent,selectionTitle} from "@/lib/travel/map-intent";
+import {accountPath,accountIntent,selectionTitle} from "@/lib/travel/map-intent";
 import Image from "next/image";
 import {travelSession} from "@/lib/travel/session";
 import {guideBookProduct} from "../guide-book/product";
@@ -24,8 +24,11 @@ export default async function MyTravel({params,searchParams}:PageProps<"/[lang]/
   const {enabled,account,active,bookAllowed}=session;
   if(!enabled || (lang!=="ru"&&lang!=="en"))notFound();
   const checkout=checkoutState(session);
-  const next=mapIntent((await searchParams).next);
-  const mapPath="/"+lang+"/map"+(next?"?"+next:"");
+  const next=accountIntent((await searchParams).next);
+  const expedition=next==="expedition=pdf"||next==="expedition=guide";
+  const program="/"+lang+"/journeys/25-days-central-asia#expedition-download";
+  if(expedition && account && (active||next==="expedition=pdf"))redirect(program);
+  const mapPath="/"+lang+"/map"+(next&&!expedition?"?"+next:"");
   if(active&&next)redirect(mapPath);
   const ru=lang==="ru";
   const t=(en:string,russian:string)=>ru?russian:en;
@@ -57,7 +60,10 @@ export default async function MyTravel({params,searchParams}:PageProps<"/[lang]/
       <Image src="/journeys/12-days/son-kul-lake.jpeg" width={540} height={420} alt={t("Song-Köl","Сон-Куль")}/>
       <div>
         {account&&<p className="mt-kicker">{t("Signed in · Basic access","Вы вошли · Базовый доступ")}</p>}
-        <h2>{next?selectionTitle(next,lang):account?"KyrgyzMap Full Access":t("Sign in by email","Вход по почте")}</h2>
+        <h2>{expedition?t("25 days in Central Asia","25 дней по Центральной Азии"):next?selectionTitle(next,lang):account?"KyrgyzMap Full Access":t("Sign in by email","Вход по почте")}</h2>
+        {expedition&&<p>{next==="expedition=pdf"
+          ? t("Sign in to download the 25-day itinerary for free. You’ll return to the trip after signing in.","Войдите, чтобы бесплатно скачать программу на 25 дней. После входа вы вернётесь к маршруту.")
+          : t("The guidebook adds places to stop and notes on border crossings to the itinerary and PDF.","С гайдбуком в программе и PDF появятся интересные места по пути и советы по прохождению границ.")}</p>}
         {!account&&<div className="mt-actions"><EmailLogin ru={ru} next={next}/></div>}
         {account&&<p>{t("Full access includes 10 trips by Emil, 9 guidebook routes, local contacts and PDF export.","С полным доступом вы получите 10 маршрутов Эмиля, 9 маршрутов из книги, местные контакты и выгрузку в PDF.")}</p>}
         {state==="failed"&&<p role="status">{t("Payment failed. Access remains closed.","Платёж не прошёл. Полный доступ закрыт.")}</p>}
@@ -65,7 +71,7 @@ export default async function MyTravel({params,searchParams}:PageProps<"/[lang]/
         {checkout==="refunded"&&<p role="status">{t("This test payment was refunded. Full access has ended.","Тестовый платёж возвращён. Полный доступ закрыт.")}</p>}
         {checkout==="unavailable"&&<p role="status">{t("Freedom Pay test checkout is unavailable for this account.","Тестовая оплата через Freedom Pay недоступна для этого аккаунта.")}</p>}
         {checkout==="pending"&&<p role="status">{t("Waiting for confirmation. If you’ve paid, check the status without paying again. If checkout was interrupted, resume the same order.","Ждём подтверждения. Если уже оплатили, просто проверьте статус. Если оплата прервалась, можно продолжить с тем же заказом.")}</p>}
-        {next&&<p>{t("Once you have full access, your selection will open on the map.","Когда полный доступ будет активен, выбранное откроется на карте.")}</p>}
+        {next&&!expedition&&<p>{t("Once you have full access, your selection will open on the map.","Когда полный доступ будет активен, выбранное откроется на карте.")}</p>}
         {terms}
         {account && <a href="#updates">{t("Map updates for one year", "Обновления карты в течение года")} ↓</a>}
         {account&&checkout==="off"&&<div className="mt-actions">{action("pay",t("Simulate purchase","Тестовая покупка")+" · "+price,true)}{action("fail",t("Simulate decline","Проверить отказ"))}</div>}
@@ -75,7 +81,8 @@ export default async function MyTravel({params,searchParams}:PageProps<"/[lang]/
           <a className="mt-link" href={"/"+lang+"/payment/pending"}>{t("Check payment status","Проверить статус платежа")}</a>
           <CheckoutForm lang={lang} owner={account.id} next={next} price={price} resume/>
         </div>}
-        <a href={mapPath}>{t("Explore the public map","Посмотреть открытую карту")} →</a>
+        {expedition?<a href={program}>{t("Back to the itinerary","Вернуться к программе")} →</a>:
+          <a href={mapPath}>{t("Explore the public map","Посмотреть открытую карту")} →</a>}
       </div>
     </section> : <>
       <div className="mt-status"><strong>KyrgyzMap Full Access · {t("Access until ","Доступ до ")+expires+t(" (Bishkek)"," (Бишкек)")}</strong><a href="#order">{t("View test order","Тестовый заказ")} ↓</a></div>
