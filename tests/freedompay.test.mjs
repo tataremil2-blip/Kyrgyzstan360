@@ -71,3 +71,29 @@ test("guide checkout accepts only the listed KGS price, including on callback", 
     assert.equal(store.jobs.size,0);
   }
 });
+
+import {initFields} from "../lib/payments/xml.mjs";
+import {merchant as gateway} from "../lib/payments/freedompay.mjs";
+test("parse signed Freedom Pay XML with redirect escaping and reject ambiguous XML",()=>{
+  const url="https://pay.example/pay?a=1&b=2";
+  const reply=signed({pg_payment_id:"90",pg_status:"ok",pg_redirect_url:url},"init_payment.php");
+  const xml='<?xml version="1.0" encoding="utf-8"?><response>'+reply.map(([k,v])=>"<"+k+">"+v.replaceAll("&","&amp;")+"</"+k+">").join("\n")+"</response>";
+  assert.equal(api.readInit(initFields(xml)).redirect,url);
+  for(const invalid of [xml.replace("90","99"), xml.replace("</response>","<pg_amount>2</pg_amount></response>"),"<!DOCTYPE x>"+xml,xml+"trailing",xml.replace("ok","<x>ok</x>"),xml.replace("</response>","<pg_salt>a</pg_salt></response>")]){
+    assert.throws(()=>api.readInit(initFields(invalid)));
+  }
+});
+test("test callbacks never settle live orders, failed and pending are separate",async()=>{
+  const live=gateway(config,"live");
+  const store={...fixture(),lookup:async()=>({...order,mode:"live"}),recordFailure:()=>{store.failed=true;}};
+  assert.equal(live.prepare(order).fields.pg_testing_mode,"0");
+  await assert.rejects(live.result(signed(event),store));
+  await assert.rejects(api.result(signed(event),store));
+  await live.result(signed({...event,pg_testing_mode:"0",pg_result:"2"}),store);
+  assert.equal(store.failed,undefined);
+  await live.result(signed({...event,pg_testing_mode:"0",pg_result:"0"}),store);
+  assert.equal(store.failed,true);
+  assert.equal(store.jobs.size,0);
+  await live.result(signed({...event,pg_testing_mode:"0"}),store);
+  assert.equal(store.jobs.size,1);
+});

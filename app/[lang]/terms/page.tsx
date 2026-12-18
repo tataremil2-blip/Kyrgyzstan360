@@ -1,3 +1,5 @@
+import {available} from "@/lib/payments/book";
+import {lang} from "next/root-params";
 import { getTranslator } from "@/lib/server-translations";
 import LegalLayout from "../legal/LegalLayout";
 
@@ -6,7 +8,6 @@ const sections = [
   ["About Kyrgyzstan360", "Kyrgyzstan360 provides private and adventure travel experiences primarily in Kyrgyzstan. Depending on the chosen trip, these may include private road trips, 4×4 expeditions, trekking, horseback riding, skiing and freeriding, snowcat-assisted freeriding, winter expeditions, cultural experiences and remote mountain travel."],
   ["Booking and payment options","Send a request with your dates and group size. We confirm availability, the itinerary, inclusions and the total in Kyrgyz som (KGS) before payment. A request is free and does not reserve a place. Foreign currency amounts are approximate."],
   ["Booking confirmation","Pay a 20% deposit and the remaining 80% on arrival before the tour starts, or pay 100% when booking. Once we receive payment we send a receipt or payment confirmation and a tour agreement. Your place is reserved once we confirm your booking."],
-  ["Guidebook","Sales of the 72-page English PDF are paused while we prepare Freedom Pay. We are not taking new guidebook payments. Previous orders remain subject to the terms agreed at purchase. Contact us with your order reference for help."],
   ["Card payments","Card payments for tours via Freedom Pay are awaiting activation. Once enabled, check the order total in KGS and read the offer and privacy policy. Enter your card details only on the payment page and confirm with your bank if prompted. If charged without confirmation, contact us before paying again. Never send us card security codes or one-time passwords."],
   ["Cancellations and refunds","For voluntary cancellation of a tour paid directly to Kyrgyzstan360, we refund 100% of the amount paid before the service is provided, 50% within 30 calendar days of provision and 0% after that period. This schedule applies only to tours. Mandatory consumer rights remain unaffected."],
   ["Cancellation by Kyrgyzstan360","If we cancel your tour or fail to deliver on time through our fault, we refund the full amount paid."],
@@ -28,12 +29,19 @@ const sections = [
 
 export default async function TermsPage() {
   const translate = await getTranslator();
+  const live=await available(),ru=(await lang())==="ru";
   return <LegalLayout eyebrow={translate("KYRGYZSTAN360 · LEGAL")} title={translate("Public offer")} accent={translate("Travel services")} intro={translate("Clear booking, payment and cancellation information for travelling with Kyrgyzstan360.")}>
     <section id="payment" className="policy-summary" aria-labelledby="booking-summary-title">
       <div><p>{translate("BOOKING YOUR TRIP")}</p><h2 id="booking-summary-title">{translate("Simple payment")}<br /><em>{translate("options.")}</em></h2></div>
       <div className="policy-summary-items"><article><strong>20%</strong><span>{translate("Deposit at booking")}</span><small>{translate("80% payable upon arrival in Kyrgyzstan before the tour begins.")}</small></article><b>{translate("OR")}</b><article><strong>100%</strong><span>{translate("Pay the full tour price at booking")}</span><small>{translate("Choose full payment when booking your tour.")}</small></article></div>
     </section>
     <section className="legal-content legal-document">
+      <article id="guide" style={{scrollMarginTop:"6rem"}}><span>PDF</span><div>
+        <h2>{ru?"Гайдбук 2027":"Guidebook 2027"}</h2>
+        {!live&&<p>{ru?"Продажи пока закрыты. Оставить email можно бесплатно.":"Sales are not open yet. The notification list is free."}</p>}
+        <p>{ru?"1 300 сом за PDF на английском языке, 72 страницы, для личного использования. Оплата на странице Freedom Pay. После подтверждения платежа личная ссылка придёт на указанный email. Скачайте файл в течение 7 дней.":"1,300 KGS for a 72-page English PDF for personal use. Pay on Freedom Pay. After confirmation we email a private link to the address you provide. Download within 7 days."}</p>
+        <p>{ru?"Для повторной выдачи, вопросов о списании или возврате сообщите номер заказа. Условия отмены туров к книге не применяются. Не присылайте данные карты.":"For a replacement link, billing question or refund request, provide your order number. Tour cancellation terms do not apply to the book. Never send card details."} <a href="mailto:travel@kyrgyzstan360.com">travel@kyrgyzstan360.com</a></p>
+      </div></article>
       {translate(sections.map(([title, body], index) => <article id={title === "Cancellations and refunds" ? "refunds" : undefined} style={{scrollMarginTop: "6rem"}} key={title}><span>{translate(String(index + 1).padStart(2, "0"))}</span><div><h2>{translate(title)}</h2><p>{translate(body)}</p></div></article>))}
     </section>
 

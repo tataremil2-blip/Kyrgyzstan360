@@ -25,6 +25,7 @@ export function publicAnalyticsPath(pathname: string) {
   const [, language, section, slug, ...extra] = pathname.replace(/\/$/, "").split("/");
   if ((language !== "en" && language !== "ru") || extra.length) return;
   if (!section) return `/${language}`;
+  if (section==="payment" && (slug==="pending" || slug==="failed")) return `/${language}/payment/${slug}`;
   if (!slug && publicSections.has(section)) return `/${language}/${section}`;
   // Group dynamic pages by route. Arbitrary or mistyped slugs can contain private information.
   if ((section === "journeys" || section === "tours" || section === "experiences") && slug) return `/${language}/${section}/detail`;

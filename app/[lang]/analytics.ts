@@ -185,7 +185,7 @@ function knownTour(path:string) {
   return ["ski-weekend-bishkek","ski-weekend-almaty","kel-suu-winter-expedition","enilchek-winter-expedition","winter-freeride-8-days","group","individual","journey-12-days-kyrgyzstan","journey-25-days-central-asia","journey-colors-and-traditions"].includes(slug) ? slug : undefined;
 }
 
-type PublicEvent = "map_open" | "map_pdf_click" | "route_pdf_download" | "route_pdf_email" | "mini_guide_open" | "newsletter_requested" | "mini_guide_request" | "join_waitlist" | "whatsapp_click" | "telegram_click" | "build_your_adventure_click" | "trip_request_viewed" | "trip_request_started" |
+type PublicEvent = "begin_checkout" | "map_open" | "map_pdf_click" | "route_pdf_download" | "route_pdf_email" | "mini_guide_open" | "newsletter_requested" | "mini_guide_request" | "join_waitlist" | "whatsapp_click" | "telegram_click" | "build_your_adventure_click" | "trip_request_viewed" | "trip_request_started" |
   "trip_request_submit_attempted" | "trip_request_validation_failed" | "trip_request_failed" |
   "trip_request_verification_failed";
 
@@ -249,4 +249,18 @@ export function inquiryCampaign() {
     return {...latest,first_source:first.utm_source,first_medium:first.utm_medium||"unknown",first_campaign:first.utm_campaign||"unknown"};
   }
   return latest;
+}
+
+export function trackBookPurchase(transaction:string,language:"en"|"ru"){
+  if(!/^k360-[a-f0-9]{32}$/.test(transaction) || countedReferences.has(transaction))return;
+  const context=syncPublicAnalytics();
+  if(!context?.browser.gtag)return;
+  const key="k360-paid:"+transaction;
+  try{if(sessionStorage.getItem(key))return;}catch{}
+  try{
+    context.browser.gtag("event","purchase",{send_to:id,language,transaction_id:transaction,currency:"KGS",value:1300,
+      page_location:context.location,page_referrer:context.referrer,items:[{item_id:"guide-2027",item_name:"Kyrgyzstan360 Travel Guide 2027",price:1300,quantity:1}]});
+    countedReferences.add(transaction);
+    sessionStorage.setItem(key,"1");
+  }catch{ /* Analytics must never block order status. */ }
 }

@@ -67,10 +67,22 @@ async function send(job:Job) {
     await db.from("guide_mail").update({cancelled:true,due:null}).eq("id",job.id);
     return;
   }
+  let mail=message(job,reader);
+  if(job.step===3){
+    const purchase=await db.from("book_orders").select("id").eq("email",reader.email).eq("mode","live").eq("state","paid").limit(1).maybeSingle();
+    if(purchase.error)throw Error("Purchase lookup");
+    if(purchase.data){
+      const ru=job.locale==="ru";
+      const subject=ru?"Как пользоваться гайдбуком в дороге":"Using your guidebook offline";
+      const tip=ru?"Сохраните PDF в файлах телефона. Перед выездом откройте его без интернета и сделайте снимки экрана нужных участков карты.":"Save the PDF to your phone. Before leaving, open it offline and take screenshots of the map sections you need.";
+      mail={...mail,subject,text:subject+"\n\n"+tip+"\n\n"+mail.text.split("\n\n").slice(-2).join("\n\n"),
+        html:mail.html.replace(/<h1[\s\S]*?<p style="margin-top:/,"<h1>"+subject+"</h1><p>"+tip+'</p><p style="margin-top:')};
+    }
+  }
   const res=await fetch("https://api.resend.com/emails",{
     method:"POST",redirect:"error",cache:"no-store",signal:AbortSignal.timeout(10000),
     headers:{"Content-Type":"application/json",Authorization:"Bearer "+process.env.RESEND_API_KEY,"Idempotency-Key":"guide/"+job.id},
-    body:JSON.stringify({...message(job,reader),attachments})
+    body:JSON.stringify({...mail,attachments})
   });
   if (!res.ok) throw Error("Mail rejected");
   const {id}=await res.json();

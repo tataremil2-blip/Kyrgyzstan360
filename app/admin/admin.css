@@ -46,3 +46,10 @@
 .crm-filters label,.crm-panel label { min-width:0; }
 @media(max-width:940px){.crm-pipeline{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:540px){.crm-pipeline{grid-template-columns:repeat(2,minmax(0,1fr))}.crm-filters label{width:100%}.crm-overview h2{width:100%;margin-bottom:0}}
+
+.crm .book-preview {--k360-forest:#193832;--k360-orange:#b65c20;--k360-orange-hover:#984916;--k360-surface:white;--k360-line:#d8e5de;--k360-radius:20px;--k360-font:system-ui,sans-serif;}
+.crm .book-preview .trip-form-shell {margin-inline:0;box-sizing:border-box;}
+.crm .book-preview .trip-submit {background:var(--k360-orange);cursor:pointer;}
+.crm .book-preview .trip-submit:disabled {cursor:not-allowed;}
+.crm .book-preview .trip-privacy {display:block;}
+.crm input[type=checkbox] {width:auto;accent-color:#14594e;}

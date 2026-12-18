@@ -61,7 +61,7 @@ const copy = {
 type Failure = "unavailable" | "expired";
 
 export default function Turnstile({ locale, reset, onToken, action = "trip_request" }: {
-  action?: "trip_request" | "trip_pdf"; locale: "en" | "ru"; reset: number; onToken: (token: string) => void;
+  action?: "trip_request" | "trip_pdf" | "book_checkout"; locale: "en" | "ru"; reset: number; onToken: (token: string) => void;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const reportedFailure = useRef<Failure | null>(null);
@@ -70,7 +70,7 @@ export default function Turnstile({ locale, reset, onToken, action = "trip_reque
   useEffect(() => {
     const node = host.current;
     function trackFailure(reason: Failure) {
-      if (action === "trip_pdf" || reportedFailure.current === reason) return;
+      if (action !== "trip_request" || reportedFailure.current === reason) return;
       if (trackPublicEvent("trip_request_verification_failed", locale, reason, "client")) {
         reportedFailure.current = reason;
       }

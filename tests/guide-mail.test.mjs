@@ -41,7 +41,7 @@ test("both languages have one-click unsubscribe, only confirmation contains acti
 test("mail worker packages real PDF only for guide jobs and records accepted receipt",async()=>{
  const messages=[],records=[];
  const db={rpc(name,params){if(name==="claim_guide")return {data:[{...job,step:params.job,locale:params.job===1?"ru":"en"}]};records.push([name,params]);return {};},
- from(){return this;},select(){return this;},eq(){return this;},is(){return this;},maybeSingle(){return {data:{guide_subscribers:reader}};}};
+ from(table){this.table=table;return this;},limit(){return this;},select(){return this;},eq(){return this;},is(){return this;},maybeSingle(){return this.table==="book_orders"?{data:null}:{data:{guide_subscribers:reader}};}};
  const worker=run("lib/email-leads/guide.ts",{require:n=>n.startsWith("node:")?require(n):{database:()=>db},
  fetch:async(url,opts)=>{assert.equal(url,"https://api.resend.com/emails");messages.push(JSON.parse(opts.body));return Response.json({id:"mock-receipt"});}});
  for(const n of [-1,1,2,3,4])await worker.deliverGuide(n);
@@ -84,4 +84,14 @@ test("newsletter confirmation never includes the ticket and honours browser cons
    assert.equal(scripts.length,choice==="accepted"?1:0);
    assert.equal((window.dataLayer||[]).filter(e=>e[1]==="newsletter_confirmed").length,scripts.length);
  }
+});
+
+test("paid guide buyers get an offline tip without another purchase link",async()=>{
+ let message;
+ const db={rpc(name){return name==="claim_guide"?{data:[{...job,step:3}]}:{};},from(table){this.table=table;return this;},limit(){return this;},select(){return this;},eq(){return this;},is(){return this;},maybeSingle(){return this.table==="book_orders"?{data:{id:"paid"}}:{data:{guide_subscribers:reader}};}};
+ const worker=run("lib/email-leads/guide.ts",{require:n=>n.startsWith("node:")?require(n):{database:()=>db},fetch:async(url,opts)=>{message=JSON.parse(opts.body);return Response.json({id:"mock"});}});
+ await worker.deliverGuide("job");
+ assert.match(message.text,/offline/);
+ assert.doesNotMatch(message.text+message.html,/guide-book|utm_content=guidebook/);
+ assert.match(message.html,/stop=unsubscribe-id/);
 });

@@ -525,3 +525,14 @@ test("ad click contributes a channel with opt-in but the raw click never enters 
   a.trackAcceptedTripRequest(201,{reference,replayed:false},"en","ski-weekend-almaty");
   assert.equal(a.events("trip_request_conversion")[0].tour_id,"ski-weekend-almaty");
 });
+
+test("book receipt reports one purchase for a confirmed transaction with consent",()=>{
+ const a=setup();a.navigate("/ru/payment/pending?pg_sig=never-send");
+ const id="k360-"+"a".repeat(32);
+ a.trackBookPurchase(id,"ru");assert.equal(a.events().length,0);
+ a.consent("accepted");a.trackBookPurchase("bad","ru");a.trackBookPurchase(id,"ru");a.trackBookPurchase(id,"ru");
+ assert.equal(a.events("purchase").length,1);
+ const e=a.events("purchase")[0];
+ assert.equal(e.value,1300);assert.equal(e.currency,"KGS");assert.equal(e.transaction_id,id);
+ assert.doesNotMatch(JSON.stringify(a.window.dataLayer),/never-send/);
+});
