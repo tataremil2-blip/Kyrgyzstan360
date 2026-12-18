@@ -13,7 +13,11 @@ async function alertByReference(reference: string) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ chat_id: chat, text: "Заявка " + reference + " · Проверьте почту. CRM недоступна." }),
     });
-    if (response.ok && (await response.json()).ok) return;
+    const receipt = response.ok ? await response.json() : null;
+    if (receipt?.ok && Number.isInteger(receipt.result?.message_id)) {
+      console.info("K360 Telegram fallback accepted");
+      return;
+    }
   } catch { /* Never log provider URLs or response bodies. */ }
   console.error("K360 fallback alert failed");
 }
