@@ -2,7 +2,7 @@ import { cache } from "react";
 import { guideOffer } from "@/lib/payments/guide.mjs";
 
 // Parse just the two numeric fields in each NBKR daily currency record.
-function rate(xml: string, currency: "USD" | "EUR") {
+function rate(xml: string, currency: "EUR") {
   const record = xml.split('<Currency ISOCode="' + currency + '">')[1]?.split("</Currency>")[0];
   const nominal = Number(record?.match(/<Nominal>([0-9]+)<\/Nominal>/)?.[1]);
   const value = Number(record?.match(/<Value>([0-9.,]+)<\/Value>/)?.[1].replace(",", "."));
@@ -21,14 +21,8 @@ const dailyRates = cache(async () => {
   }
 });
 
-export default async function GuideEstimate({ usdOnly = false }: { usdOnly?: boolean }) {
+export default async function GuideEstimate() {
   const xml = await dailyRates();
-  if (!xml) return null;
-  const usd = rate(xml, "USD");
-  if (!Number.isFinite(usd)) return null;
-  const price = guideOffer.minor / 100;
-  const dollars = "$" + Math.round(price / usd);
-  const eur = rate(xml, "EUR");
-  if (usdOnly || !Number.isFinite(eur)) return " (≈ " + dollars + ")";
-  return " (≈ " + dollars + " / €" + Math.round(price / eur) + ")";
+  const eur = xml ? rate(xml, "EUR") : NaN;
+  return Number.isFinite(eur) ? " (≈ €" + Math.round(guideOffer.minor / 100 / eur) + ")" : null;
 }

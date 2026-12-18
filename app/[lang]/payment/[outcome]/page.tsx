@@ -1,3 +1,4 @@
+import { guidePrice } from "@/lib/payments/guide.mjs";
 import {cookies} from "next/headers";
 import {notFound} from "next/navigation";
 import Link from "next/link";
@@ -19,7 +20,7 @@ export default async function Payment({params}:{params:Promise<{lang:string;outc
     state==="failed"?(ru?["Платёж не прошёл","Если списания не было, можно повторить оплату."]:["Payment failed","If you were not charged, you can try again."]):
     (ru?["Проверяем оплату","Пока нет подтверждения. Не платите повторно. Если письмо не пришло, свяжитесь с нами."]:["Checking payment","We’re waiting for confirmation. Please don’t pay twice. Contact us if your email doesn’t arrive."]);
   return <main className="trip-request"><section className="trip-form-shell" style={{marginTop:80,overflowWrap:"anywhere"}}>
-    <strong>KYRGYZSTAN360 · {row?.mode==="test"?"TEST · ":""}1 300 KGS</strong>
+    <strong>KYRGYZSTAN360 · {row?.mode==="test"?"TEST · ":""}{guidePrice(ru)}</strong>
     <h1>{title}</h1><p>{body}</p>{row&&<p>{ru?"Заказ":"Order"} {row.id}</p>}
     <PaymentStatus state={state} transaction={row?.mode==="live"&&state==="paid"?row.id:null} lang={ru?"ru":"en"}/>
     <p><a href="mailto:travel@kyrgyzstan360.com">travel@kyrgyzstan360.com</a></p>

@@ -1,3 +1,4 @@
+import { guidePrice } from "@/lib/payments/guide.mjs";
 import { createHash } from "node:crypto";
 import { database } from "@/lib/travel-requests/database";
 import { merchant } from "./freedompay.mjs";
@@ -64,7 +65,7 @@ export async function deliverBooks(oid:string|null){
       const ru=r.lang==="ru";
       const prefix=r.mode==="test"?"[TEST · NO CHARGE] ":"";
       const subject=prefix+(ru?"Ваш путеводитель Kyrgyzstan360":"Your Kyrgyzstan360 guidebook");
-      const text=prefix+(ru?"Заказ ":"Order ")+r.id+" · 1 300 KGS\n\n"+
+      const text=prefix+(ru?"Заказ ":"Order ")+r.id+" · "+guidePrice(ru)+"\n\n"+
         (ru?"Скачать PDF на английском языке. Ссылка действует 7 дней с момента выдачи.":"Download the English PDF. This private link expires 7 days after issue.")+
         "\n"+link+"\n\n"+(ru?"Для повторной выдачи напишите нам, указав номер заказа.":"For a replacement link, contact us with your order number.")+"\ntravel@kyrgyzstan360.com";
       const res=await fetch("https://api.resend.com/emails",{method:"POST",redirect:"error",cache:"no-store",signal:AbortSignal.timeout(9000),

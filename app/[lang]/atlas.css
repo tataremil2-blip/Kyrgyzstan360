@@ -56,6 +56,8 @@
 .home-guide-copy small { display: block; font-size: 13px; line-height: 1.4; font-weight: 600; }
 .home-guide-action {
   display: flex;
+  text-align: center;
+  text-wrap: balance;
   gap: 12px;
   align-items: center;
   justify-content: center;

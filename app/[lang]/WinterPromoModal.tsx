@@ -81,7 +81,7 @@ export default function WinterPromoModal() {
         <h2 id="winter-promo-title">{translate("Discover Kyrgyzstan")}<br />{translate("This Winter")}</h2>
         <span className="winter-promo-offer">{translate("FIRST 20 SPOTS · SAVE 5%")}</span>
         <span id="winter-promo-description" className="winter-promo-description">{translate("Private freeride adventures in the Tien Shan with local guides and snowcat access.")}</span>
-        <div className="winter-promo-pricing" aria-label={translate("Winter tour price")}><del>{translate("178 500 KGS (≈ €1,900)")}</del><strong>{translate("169 500 KGS (≈ €1,805)")}</strong></div>
+        <div className="winter-promo-pricing" aria-label={translate("Winter tour price")}><del>{translate("178 500 KGS (≈ $2,041 / €1,900)")}</del><strong>{translate("169 500 KGS (≈ $1,938 / €1,805)")}</strong></div>
         <small>{translate("Limited to the first 20 bookings for Winter 2026/27.")}</small>
         <div className="winter-promo-actions"><Link href="/winter-freeride" onClick={exploreWinter}>{translate("EXPLORE WINTER TOURS ")}<b aria-hidden="true">↗</b></Link><button type="button" onClick={dismiss}>{translate("Maybe later")}</button></div>
       </div>

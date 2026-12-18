@@ -10,3 +10,5 @@
 .guide-product .book-estimate:not(:empty) { margin:-12px 0 18px; font:600 18px/1.4 var(--k360-font); }
 
 .book-excerpt { scroll-margin-top:130px; }
+
+.guide-product > b .book-usd { display:inline-block; white-space:nowrap; font-size:.56em; letter-spacing:-.025em; }

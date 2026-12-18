@@ -1,4 +1,5 @@
 "use client";
+import { guidePrice } from "@/lib/payments/guide.mjs";
 import {useRef,useState} from "react";
 import {inquiryCampaign,trackPublicEvent} from "../analytics";
 import Turnstile from "../plan-your-trip/Turnstile";
@@ -29,7 +30,7 @@ export default function Checkout({lang,testEmail,preview=false}:{lang:"ru"|"en";
       <p className="trip-privacy">{ru?"После подтверждения оплаты пришлём личную ссылку на PDF. Она действует 7 дней. Сохраните книгу на устройстве.":"Once payment is confirmed we’ll email a private PDF link valid for 7 days. Save the book on your device."}</p>
       <label className="trip-privacy"><input type="checkbox" name="accept" required/> {ru?"Принимаю":"I accept the"} <a target="_blank" rel="noreferrer" href={"/"+lang+"/terms#guide"}>{ru?"условия покупки":"purchase terms"}</a> {ru?"и":"and"} <a target="_blank" rel="noreferrer" href={"/"+lang+"/privacy"}>{ru?"политику конфиденциальности":"privacy policy"}</a>.</label>
       {!preview&&!testEmail&&<Turnstile locale={lang} action="book_checkout" reset={reset} onToken={setToken}/>}
-      <button className="trip-submit" disabled={preview||busy||(!testEmail&&!token)}>{testEmail?"TEST · ":""}{ru?"Оплатить 1 300 сом":"Pay 1,300 KGS"} · Freedom Pay</button>
+      <button className="trip-submit" disabled={preview||busy||(!testEmail&&!token)}>{testEmail?"TEST · ":""}{ru?"Оплатить":"Pay"} {guidePrice(ru)} · Freedom Pay</button>
       {failed&&<p role="alert">{ru?"Не удалось открыть оплату. Если деньги списаны, не платите повторно.":"Unable to open payment. If charged, do not pay again."} travel@kyrgyzstan360.com</p>}
     </fieldset>
   </form>;

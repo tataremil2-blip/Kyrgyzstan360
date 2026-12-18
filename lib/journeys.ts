@@ -245,7 +245,7 @@ export const journeys: Journey[] = [
           "Tell us when you'd like to travel and who you're traveling with, and we'll prepare a personalized proposal.",
         ],
         ctaLabel: "Choose This Route",
-        pricingSummary: "25 days / 4 countries / Tashkent to Almaty / Indicative price from 1 408 900 KGS (≈ €15,000) per private expedition for up to 4 travelers.",
+        pricingSummary: "25 days / 4 countries / Tashkent to Almaty / Indicative price from 1 408 900 KGS (≈ $16,111 / €15,000) per private expedition for up to 4 travelers.",
         itinerary: {
           heading: "Route outline",
           intro: "A compact overview of the expedition program, grouped by country.",
@@ -353,7 +353,7 @@ export const journeys: Journey[] = [
           "Расскажите нам, с кем и когда хотите отправиться в путь, — и мы подготовим индивидуальное предложение.",
         ],
         ctaLabel: "Выбрать этот маршрут",
-        pricingSummary: "25 дней / 4 страны / Ташкент — Алматы / предварительная стоимость от 1 408 900 KGS (≈ €15,000) за индивидуальную экспедицию для группы до 4 человек.",
+        pricingSummary: "25 дней / 4 страны / Ташкент — Алматы / предварительная стоимость от 1 408 900 KGS (≈ $16,111 / €15,000) за индивидуальную экспедицию для группы до 4 человек.",
         itinerary: {
           heading: "Обзор маршрута",
           intro: "Краткая схема экспедиционной программы по странам.",

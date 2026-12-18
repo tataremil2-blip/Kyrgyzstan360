@@ -1,3 +1,4 @@
+import { guidePrice } from "@/lib/payments/guide.mjs";
 import {requireStaff} from "@/lib/admin/auth";
 import {database} from "@/lib/travel-requests/database";
 import {available,bookFile,config,deliverBooks,digest,validBook} from "@/lib/payments/book";
@@ -42,13 +43,13 @@ export default async function Orders({searchParams}:{searchParams:Promise<{notic
   return <main>
     <Link href="/admin">← CRM</Link><h1>Guidebook orders</h1>
     <div className="crm-metrics">
-      <div>Guide 2027 · EN<br/><strong>1,300 KGS</strong></div>
+      <div>Guide 2027 · EN<br/><strong>{guidePrice()}</strong></div>
       <div>Private PDF<br/><strong>{file?"Verified · 72 pages":"Not verified"}</strong></div>
       <div>Freedom Pay<br/><strong>{enabled?"Live":test?"Staff test only":"Sales off"}</strong></div>
     </div>
     {notice&&<p role="alert">{notice==="file"?"File does not match the approved edition.":"Action failed. Check the order before retrying."}</p>}
     {!file&&<section className="crm-panel"><h2>Prepare private PDF</h2>
-      <form action={upload}><label>Verified English edition · 1,300 KGS<input type="file" name="book" accept="application/pdf" required/></label>
+      <form action={upload}><label>Verified English edition · {guidePrice()}<input type="file" name="book" accept="application/pdf" required/></label>
       <button>Store private PDF</button></form></section>}
     <h2>Orders · {count??"—"}</h2>
     {error?<p role="alert">Orders unavailable.</p>:!data.length?<p>No orders yet.</p>:data.map(r=>{

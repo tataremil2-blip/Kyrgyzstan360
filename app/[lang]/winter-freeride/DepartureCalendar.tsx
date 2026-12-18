@@ -78,7 +78,7 @@ export default function DepartureCalendar() {
       <p className="winter-kicker">{translate("WINTER FREERIDE CAMP")}</p>
       <h2 id="departure-booking-title">{translate("Book your ")}<em>{translate("week.")}</em></h2>
       <p id="departure-booking-dates" className="winter-selected-dates">{translate(selected?.label)}</p>
-      {translate(selected?.start !== "2027-01-11" && <p className="winter-dialog-price">{translate("7 days · 178 500 KGS (≈ €1,900) per person")}</p>)}
+      {translate(selected?.start !== "2027-01-11" && <p className="winter-dialog-price">{translate("7 days · 178 500 KGS (≈ $2,041 / €1,900) per person")}</p>)}
       {translate(selected && <InquiryForm key={selected.start} winter preferredDates={selected.label} />)}
     </dialog>
   </>;

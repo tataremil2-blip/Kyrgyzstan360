@@ -97,3 +97,11 @@ test("test callbacks never settle live orders, failed and pending are separate",
   await live.result(signed({...event,pg_testing_mode:"0"}),store);
   assert.equal(store.jobs.size,1);
 });
+
+test("guide displays the fixed USD reference without changing settlement", async () => {
+  const { guideOffer, guidePrice } = await import("../lib/payments/guide.mjs");
+  assert.equal(guidePrice().replaceAll("\u00a0"," "), "1 300 KGS (14.99 USD)");
+  assert.equal(guidePrice(true).replaceAll("\u00a0"," "), "1 300 сом (14.99 USD)");
+  assert.equal(guideOffer.currency, "KGS");
+  assert.equal(guideOffer.minor, 130000);
+});
