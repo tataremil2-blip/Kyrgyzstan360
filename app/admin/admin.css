@@ -25,3 +25,6 @@
 .crm-panel dt { font-weight:700; }
 .crm-panel li + li { margin-top:9px; }
 .crm :focus-visible { outline:3px solid #a85c14; outline-offset:3px; }
+
+.crm-login .crm-google { margin: 18px 0; }
+.crm-login .crm-google button { justify-self:stretch; padding:13px; }

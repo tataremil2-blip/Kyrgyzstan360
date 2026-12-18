@@ -1,4 +1,4 @@
-import { login } from "../actions";
+import { googleLogin, login } from "../actions";
 import Link from "next/link";
 
 export default async function Login({ searchParams }: PageProps<"/admin/login">) {
@@ -6,7 +6,9 @@ export default async function Login({ searchParams }: PageProps<"/admin/login">)
   return <section className="crm-login">
     <h1>Staff sign in</h1>
     {error && <p role="alert">Unable to sign in. Check your credentials and staff access.</p>}
-    {authError && <p role="alert">This access link is invalid or has expired. Request a new one to continue.</p>}
+    {authError && <p role="alert">{authError === "unauthorized" ? "Выберите Google-аккаунт с доступом к CRM." : "Не удалось войти. Повторите вход или запросите новую ссылку."}</p>}
+    {process.env.APP_BASE_URL === "https://www.kyrgyzstan360.com" &&
+      <form action={googleLogin} className="crm-google"><button>Войти через Google</button></form>}
     <Link href="/admin/auth/recovery">Forgot password?</Link>
     <form action={login}>
       <label>Email<input type="email" name="email" autoComplete="username" required /></label>

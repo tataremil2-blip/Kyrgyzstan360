@@ -16,6 +16,23 @@ function safeErrorCode(code: string | undefined) {
   return code && /^[A-Z0-9_]{1,24}$/.test(code) ? code : "unknown";
 }
 
+export async function googleLogin() {
+  const origin = process.env.APP_BASE_URL;
+  if (!origin || origin !== "https://www.kyrgyzstan360.com") redirect("/admin/login?authError=unavailable");
+  const client = await authClient();
+  const { data, error } = await client.auth.signInWithOAuth({
+    provider: "google",
+    options: {
+      redirectTo: origin + "/admin/auth/callback",
+      queryParams: { prompt: "select_account" },
+    },
+  });
+  if (error || !data.url || new URL(data.url).origin !== process.env.NEXT_PUBLIC_SUPABASE_URL) {
+    redirect("/admin/login?authError=unavailable");
+  }
+  redirect(data.url);
+}
+
 export async function login(form: FormData) {
   const email = String(form.get("email") ?? "").trim();
   const password = String(form.get("password") ?? "");

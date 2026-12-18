@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { database } from "@/lib/travel-requests/database";
 import { safeAdminPath } from "@/lib/admin/auth";
 
 function callbackError(request: NextRequest, message: string) {
@@ -39,8 +40,11 @@ export async function GET(request: NextRequest) {
         },
       },
     });
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
-    if (error) return callbackError(request, "invalid_link");
+    const { data, error } = await supabase.auth.exchangeCodeForSession(code);
+    if (error || !data.user) return callbackError(request, "invalid_link");
+    const staff = await database().from("staff_members").select("user_id")
+      .eq("user_id", data.user.id).eq("active", true).maybeSingle();
+    if (staff.error || !staff.data) return callbackError(request, "unauthorized");
     response.headers.set("Cache-Control", "no-store");
     response.headers.set("Referrer-Policy", "no-referrer");
     return response;
