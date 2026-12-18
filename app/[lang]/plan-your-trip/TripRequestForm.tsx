@@ -145,7 +145,8 @@ export default function TripRequestForm({ locale, waitlist: launch = false, mini
     finally { pending.current = false; setSending(false); setToken(""); setReset((value) => value + 1); }
   }
 
-  const generalErrors = errors.filter((code) => !["name", "email", "contact", "duration", "travelers", "preferences"].includes(code));
+  const visibleErrors = token ? errors.filter(code => code !== "challenge") : errors;
+  const generalErrors = visibleErrors.filter((code) => !["name", "email", "contact", "duration", "travelers", "preferences"].includes(code));
   const describedBy = (code: FieldError) => errorFor(code) ? `${idPrefix}-${code}-error` : undefined;
 
   if (reference && mini) return <p role="status">{ru ? "Проверьте почту и папку «Спам». Если вы выбрали рассылку, подтвердите подписку по ссылке в письме в течение 48 часов." : "Check your inbox and spam folder. If you opted in, confirm your subscription using the email link within 48 hours."}</p>;
@@ -183,7 +184,7 @@ export default function TripRequestForm({ locale, waitlist: launch = false, mini
         {generalErrors.length > 0 && <ul id={idPrefix + "-errors"} className="trip-errors" role="alert">{generalErrors.map((code) => <li key={code}>{text.errors[code as keyof typeof text.errors] ?? text.errors.unavailable}</li>)}</ul>}
         <button className="trip-submit" type="submit" disabled={sending}>{sending ? text.sending : mini ? (ru ? "Получить мини-гид" : "Get the mini-guide") : waitlist ? (ru ? "Сообщить о старте продаж" : "Notify me when sales open") : text.send}</button>
       </fieldset>
-      {errors.length > 0 && <p className="trip-privacy">{locale === "ru" ? "Нужна помощь? Напишите нам: " : "Need help? Contact us: "}<a href="mailto:travel@kyrgyzstan360.com">travel@kyrgyzstan360.com</a> · <a href="https://wa.me/996557444225" target="_blank" rel="noopener noreferrer">WhatsApp</a>.</p>}
+      {visibleErrors.length > 0 && <p className="trip-privacy">{locale === "ru" ? "Нужна помощь? Напишите нам: " : "Need help? Contact us: "}<a href="mailto:travel@kyrgyzstan360.com">travel@kyrgyzstan360.com</a> · <a href="https://wa.me/996557444225" target="_blank" rel="noopener noreferrer">WhatsApp</a>.</p>}
     </form>
   </section>;
 }
