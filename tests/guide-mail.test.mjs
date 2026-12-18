@@ -34,6 +34,8 @@ test("both languages have one-click unsubscribe, only confirmation contains acti
    assert.equal(m.text.includes("/journeys/"),step===2);
    assert.equal(m.text.includes("/guide-book"),step===3);
    assert.equal(m.text.includes("/plan-your-trip"),step===4);
+   assert.equal(m.text.includes("utm_campaign=mini_guide"),step>=2);
+   assert.doesNotMatch(m.text,/confirm=[^ ]*utm_|stop=[^ ]*utm_/);
  }
 });
 test("mail worker packages real PDF only for guide jobs and records accepted receipt",async()=>{
@@ -60,4 +62,26 @@ test("mail scanners cannot confirm via GET, cross-origin confirmation rejected, 
  assert.equal((await api.POST(new Request(url,{method:"POST",headers:{origin:base}}))).status,200);
  assert.equal((await api.POST(new Request(url.replace("confirm","stop"),{method:"POST"}))).status,200);
  assert.deepEqual(calls.map(c=>c.stop_mail),[false,true]);
+});
+
+test("newsletter confirmation never includes the ticket and honours browser consent",async()=>{
+ const origin="https://www.kyrgyzstan360.com";
+ const secret="12345678-1234-1234-1234-123456789abc";
+ const url=origin+"/api/guide?lang=ru&confirm="+secret;
+ let used=false;
+ const api=run("app/api/guide/route.ts",{crypto:{randomUUID:()=>"nonce-test"},process:{env:{VERCEL_ENV:"production",NEXT_PUBLIC_GA_MEASUREMENT_ID:"G-TEST"}},
+   require:()=>({database:()=>({rpc:()=>{if(used)return {data:null};used=true;return {data:"ok"};}}),after:()=>{}})});
+ const post=()=>api.POST(new Request(url,{method:"POST",headers:{origin}}));
+ assert.doesNotMatch(await (await api.GET(new Request(url))).text(),/newsletter_confirmed/);
+ const html=await (await post()).text();
+ assert.ok(!html.includes(secret));
+ assert.doesNotMatch(await (await post()).text(),/newsletter_confirmed/);
+ const script=html.split('<script nonce="nonce-test">')[1].split("</script>")[0];
+ for(const choice of ["accepted","rejected",null]){
+   const window={}, scripts=[];
+   const location={origin};
+   vm.runInNewContext(script,{window,location,history:{replaceState:()=>{}},localStorage:{getItem:()=>choice},document:{createElement:()=>({}),head:{append:e=>scripts.push(e)}}});
+   assert.equal(scripts.length,choice==="accepted"?1:0);
+   assert.equal((window.dataLayer||[]).filter(e=>e[1]==="newsletter_confirmed").length,scripts.length);
+ }
 });

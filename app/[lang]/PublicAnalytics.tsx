@@ -16,6 +16,17 @@ export default function PublicAnalytics() {
     }
     function onClick(event: MouseEvent) {
       if (!(event.target instanceof Element) || event.button !== 0) return;
+      const link=event.target.closest<HTMLAnchorElement>("a[href]");
+      if (!link || link.protocol!=="https:") return;
+      const lang=window.location.pathname.startsWith("/ru/") || window.location.pathname==="/ru" ? "ru" : "en";
+      if (link.hostname==="map.kyrgyzstan360.com") {
+        trackPublicEvent(new URL(link.href).searchParams.get("feature")==="pdf" ? "map_pdf_click" : "map_open",lang);
+        return;
+      }
+      if (link.hostname==="wa.me" || link.hostname==="t.me") {
+        trackPublicEvent(link.hostname==="wa.me" ? "whatsapp_click" : "telegram_click",lang);
+        return;
+      }
       const anchor = event.target.closest<HTMLAnchorElement>("a[href][data-build-adventure]");
       if (!anchor || anchor.hasAttribute("hreflang") || anchor.hasAttribute("download")) return;
       const target = new URL(anchor.href);

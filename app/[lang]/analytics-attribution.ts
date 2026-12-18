@@ -1,13 +1,14 @@
 const publicSections = new Set([
   "about-emil", "cookies", "guide-book", "journeys", "legal", "plan-your-trip",
-  "privacy", "rent", "trips", "terms", "winter-freeride",
+  "privacy", "rent", "route-pdf", "tours", "experiences", "trips", "terms", "winter-freeride",
 ]);
 const utmKeys = ["utm_source", "utm_medium", "utm_campaign", "utm_id", "utm_content", "utm_term", "utm_source_platform"] as const;
 type UtmKey = (typeof utmKeys)[number];
 type UtmAllowlist = Partial<Record<UtmKey, readonly string[]>>;
 const standardValues: UtmAllowlist = {
-  utm_source: ["google", "bing", "yandex", "facebook", "instagram", "youtube", "telegram", "newsletter", "kyrgyzcraft"],
-  utm_campaign: ["ready_tours"],
+  utm_source: ["google", "bing", "yandex", "facebook", "instagram", "youtube", "telegram", "newsletter", "ig", "fb", "whatsapp", "kyrgyzcraft", "kyrgyzmap", "tiktok", "linkedin", "tripadvisor"],
+  utm_campaign: ["ready_tours", "mini_guide", "winter_2027", "summer_2027", "guidebook", "ski_weekend"],
+  utm_content: ["story", "guidebook", "tour", "bio", "reel", "post"],
   utm_medium: ["cpc", "ppc", "paid_search", "paid_social", "organic", "social", "email", "referral", "display"],
   utm_source_platform: ["google_ads", "meta", "microsoft_ads"],
 };
@@ -50,7 +51,7 @@ function publicReferrer(raw: string, origin: string) {
       return "https://www.google.com/";
     }
     const sources = ["bing.com", "yandex.com", "yandex.ru", "duckduckgo.com", "instagram.com",
-      "facebook.com", "youtube.com", "linkedin.com", "t.me"];
+      "facebook.com", "youtube.com", "linkedin.com", "t.me", "map.kyrgyzstan360.com", "tiktok.com", "tripadvisor.com"];
     const source = sources.find((host) => url.hostname === host || url.hostname.endsWith(`.${host}`));
     return source ? `https://${source}/` : "";
   } catch {

@@ -14,6 +14,8 @@ const id = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
 const approvedUtm = parseUtmAllowlist(process.env.NEXT_PUBLIC_GA_UTM_ALLOWLIST);
 const attributionKey = "k360-analytics-attribution-v1";
 const countedReferences = new Set<string>();
+let firstVisit: Attribution | undefined;
+const firstKey = "k360-first-campaign-v1";
 let initialVisit: Attribution | undefined;
 let activeVisit: Attribution | undefined;
 let lastPath: string | undefined;
@@ -44,6 +46,8 @@ function deactivate(browser: AnalyticsWindow, clearVisit: boolean) {
   if (clearVisit || activeVisit) {
     initialVisit = undefined;
     activeVisit = undefined;
+    firstVisit = undefined;
+    try { sessionStorage.removeItem(firstKey); } catch {}
     try { sessionStorage.removeItem(attributionKey); } catch { /* Storage may be disabled. */ }
   }
 }
@@ -124,9 +128,22 @@ function updateAnalytics() {
   const attributed = saved && !differentCampaign && !externalArrival ? saved : visit;
   activeVisit = choice === "accepted-attribution" ? attributed : withoutAdClick(attributed);
   initialVisit = undefined;
+  if (!firstVisit) {
+    try {
+      firstVisit = restoreAttribution(sessionStorage.getItem(firstKey) || "", url.origin, approvedUtm);
+    } catch { /* Memory fallback */ }
+    const original=firstVisit || activeVisit;
+    firstVisit = withoutAdClick(original);
+    if (original.campaign.gclid) {
+      firstVisit.campaign.utm_source ??= "google";
+      firstVisit.campaign.utm_medium ??= "cpc";
+    }
+    try { sessionStorage.setItem(firstKey, JSON.stringify(firstVisit)); } catch { /* Memory fallback */ }
+  }
   try { sessionStorage.setItem(attributionKey, JSON.stringify(activeVisit)); } catch { /* Storage may be disabled. */ }
 
-  const location = analyticsLocation(url.origin, path, activeVisit);
+  const tour = knownTour(url.pathname);
+  const location = analyticsLocation(url.origin, tour && path.endsWith("/detail") ? path.replace(/detail$/,tour) : path, activeVisit);
   const referrer = lastPath === url.pathname ? lastReferrer
     : lastPublicPath ? new URL(lastPublicPath, url.origin).href : activeVisit.referrer;
   loadGoogle(browser, location, referrer, choice);
@@ -135,6 +152,10 @@ function updateAnalytics() {
     browser.gtag?.("event", "page_view", {
       send_to: id, page_location: location, page_referrer: referrer, landing_path: activeVisit.landingPath,
     });
+    const category = path.split("/")[2];
+    const view = category==="winter-freeride" ? "tour_view" : category === "guide-book" ? "guidebook_view" : (category === "tours" || category === "experiences") && path.endsWith("/detail") ? "tour_view" : undefined;
+    if (view) emit(browser, view, { send_to:id, page_location:location, page_referrer:referrer,
+      landing_path:activeVisit.landingPath, language:path.split("/")[1], tour_id:knownTour(url.pathname) });
     lastPath = url.pathname;
     lastPublicPath = path;
     lastReferrer = referrer;
@@ -156,7 +177,15 @@ function emit(browser: AnalyticsWindow, name: string, params: Record<string, str
   } catch { return false; }
 }
 
-type PublicEvent = "mini_guide_request" | "join_waitlist" | "whatsapp_click" | "telegram_click" | "build_your_adventure_click" | "trip_request_viewed" | "trip_request_started" |
+function knownTour(path:string) {
+  const [, , section,slug]=path.split("/");
+  if(section==="winter-freeride")return "winter-freeride-8-days";
+  if(section==="experiences")return ["mountains-hiking","horse-riding-nomadic-life","4x4-expeditions","silk-road-culture","nature-photography","skiing-freeride","water-adventures","eagle-hunting-traditions"].includes(slug)?slug:undefined;
+  if(section!=="tours")return;
+  return ["ski-weekend-bishkek","ski-weekend-almaty","kel-suu-winter-expedition","enilchek-winter-expedition","winter-freeride-8-days","group","individual","journey-12-days-kyrgyzstan","journey-25-days-central-asia","journey-colors-and-traditions"].includes(slug) ? slug : undefined;
+}
+
+type PublicEvent = "map_open" | "map_pdf_click" | "route_pdf_download" | "route_pdf_email" | "mini_guide_open" | "newsletter_requested" | "mini_guide_request" | "join_waitlist" | "whatsapp_click" | "telegram_click" | "build_your_adventure_click" | "trip_request_viewed" | "trip_request_started" |
   "trip_request_submit_attempted" | "trip_request_validation_failed" | "trip_request_failed" |
   "trip_request_verification_failed";
 
@@ -168,13 +197,14 @@ export function trackPublicEvent(name: PublicEvent, language: "en" | "ru",
   return emit(context.browser, name, {
     send_to: id, language, page_location: context.location, page_referrer: context.referrer,
     landing_path: context.visit.landingPath,
+    tour_id: knownTour(new URL(context.browser.location.href).pathname),
     ...(reason ? { reason } : {}),
     ...(stage ? { stage } : {}),
   });
 }
 
 export function trackAcceptedTripRequest(status: number, result: { reference: string; replayed?: unknown },
-  language: "en" | "ru") {
+  language: "en" | "ru", source = "") {
   if (status !== 201 || result.replayed !== false || !/^WEB-[A-F0-9]{16}$/.test(result.reference)) return;
   if (countedReferences.has(result.reference)) return;
   const context = syncPublicAnalytics();
@@ -187,12 +217,36 @@ export function trackAcceptedTripRequest(status: number, result: { reference: st
   } catch { /* Keep deduplication in memory when storage is disabled. */ }
   countedReferences.add(result.reference);
   emit(context.browser, "trip_request_conversion", {
+    tour_id: knownTour("/"+language+"/tours/"+source),
     send_to: id, language, page_location: context.location, page_referrer: context.referrer,
     landing_path: context.visit.landingPath,
   });
 }
 
+function channel(visit:Attribution) {
+  const tags = Object.fromEntries(Object.entries(visit.campaign).filter(([key]) => key.startsWith("utm_")));
+  if (visit.campaign.gclid) {
+    tags.utm_source ??= "google";
+    tags.utm_medium ??= "cpc";
+  }
+  if (!tags.utm_source && visit.referrer) {
+    const host = new URL(visit.referrer).hostname;
+    const source = host==="map.kyrgyzstan360.com" ? "kyrgyzmap" : host==="t.me" ? "telegram" : host.replace(/^www[.]/,"").split(".")[0];
+    tags.utm_source = source;
+    tags.utm_medium ??= ["google","yandex","bing","duckduckgo"].includes(source) ? "organic" : "referral";
+  }
+  if (!tags.utm_source) tags.utm_source="unattributed";
+  return tags;
+}
+
 export function inquiryCampaign() {
-  if (consentChoice() !== "accepted-attribution" || !activeVisit) return {};
-  return Object.fromEntries(Object.entries(activeVisit.campaign).filter(([key]) => key.startsWith("utm_")));
+  const choice=consentChoice();
+  if (!activeVisit || (choice!=="accepted" && choice!=="accepted-attribution")) return {};
+  const latest=channel(choice==="accepted"?withoutAdClick(activeVisit):activeVisit);
+  if (!firstVisit) return latest;
+  const first=channel(firstVisit);
+  if (first.utm_source!==latest.utm_source || first.utm_medium!==latest.utm_medium || first.utm_campaign!==latest.utm_campaign) {
+    return {...latest,first_source:first.utm_source,first_medium:first.utm_medium||"unknown",first_campaign:first.utm_campaign||"unknown"};
+  }
+  return latest;
 }

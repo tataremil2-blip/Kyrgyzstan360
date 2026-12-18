@@ -37,7 +37,7 @@ export function validateLead(input: Record<string, unknown>) {
   const page = typeof input.page === "string" && /^\/(en|ru)(?:\/[a-z0-9-]+){0,3}$/.test(input.page) && input.page.length <= 180 ? input.page : "";
   const campaign: string[] = [];
   if (input.utm && typeof input.utm === "object") {
-    for (const key of ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"]) {
+    for (const key of ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "first_source", "first_medium", "first_campaign"]) {
       const value = (input.utm as Record<string, unknown>)[key];
       if (typeof value === "string" && /^[a-zA-Z0-9_-]{1,64}$/.test(value)) campaign.push(key + "=" + value);
     }

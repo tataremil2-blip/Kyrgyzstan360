@@ -43,11 +43,12 @@ export function message(job:Job, reader:Reader) {
     ["How much time do you want by the lake?", "Before plotting stops, decide how many days you want by the water and how many on the road. Emil Zakirov’s 72-page guidebook includes nine itineraries. Preview a few pages to find a pace that suits you.", "Preview the guidebook", url+"/guide-book"],
     ["Shall we plan your trip together?", "Tell us when you might visit, how many people are coming and one place you’d love to see. Our local team will help you estimate driving time and suggest a route. There’s no obligation to book. This is the last email in the series.", "Discuss a trip", url+"/plan-your-trip"]
   ])[guide ? 1 : job.step];
+  const href=job.step>=2 ? link+"?utm_source=newsletter&utm_medium=email&utm_campaign=mini_guide&utm_content="+["story","guidebook","tour"][job.step-2] : link;
   const leave=ru?"Отписаться":"Unsubscribe";
   const button=(href:string,label:string)=>'<a style="color:white;background:#b65c20;padding:12px 18px;display:inline-block;border-radius:12px;text-decoration:none" href="'+href.replaceAll("&","&amp;")+'">'+label+'</a>';
   return {from:sender,to:[reader.email],subject,
-    text:[subject,body,link && cta+" — "+link,"Kyrgyzstan360",leave+" — "+stop].filter(Boolean).join("\n\n"),
-    html:'<div style="background:#fafbf8;color:#193832;font:16px/1.6 Arial,sans-serif;max-width:540px;margin:auto;padding:32px"><b style="letter-spacing:2px">KYRGYZSTAN360</b><h1 style="font-size:26px;line-height:1.2">'+subject+'</h1><p>'+body+'</p>'+(link?button(link,cta):'')+'<p style="margin-top:30px"><a style="color:#496660;font-size:14px" href="'+stop.replaceAll("&","&amp;")+'">'+leave+'</a></p></div>',
+    text:[subject,body,href && cta+" — "+href,"Kyrgyzstan360",leave+" — "+stop].filter(Boolean).join("\n\n"),
+    html:'<div style="background:#fafbf8;color:#193832;font:16px/1.6 Arial,sans-serif;max-width:540px;margin:auto;padding:32px"><b style="letter-spacing:2px">KYRGYZSTAN360</b><h1 style="font-size:26px;line-height:1.2">'+subject+'</h1><p>'+body+'</p>'+(href?button(href,cta):'')+'<p style="margin-top:30px"><a style="color:#496660;font-size:14px" href="'+stop.replaceAll("&","&amp;")+'">'+leave+'</a></p></div>',
     headers:{"List-Unsubscribe":"<"+stop+">","List-Unsubscribe-Post":"List-Unsubscribe=One-Click"}
   };
 }

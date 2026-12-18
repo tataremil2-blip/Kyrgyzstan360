@@ -4,6 +4,35 @@ import { dispatchGuide } from "@/lib/email-leads/guide";
 
 export const maxDuration=60;
 
+// Only render on a successful, single-use confirmation POST. Strip the ticket
+// before loading Google. No tag is loaded on GET, replay, error or unsubscribe.
+function confirmationTag(lang:string) {
+  const id=process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
+  if (!id || !/^G-[A-Z0-9]+$/.test(id)) return {html:"",policy:""};
+  const nonce=crypto.randomUUID();
+  const html=`<script nonce="${nonce}">
+    try {
+      history.replaceState(null,"","/${lang}/guide-book#confirmed");
+      const choice=localStorage.getItem("kyrgyzstan360-cookie-consent-v3");
+      if(choice==="accepted" || choice==="accepted-attribution"){
+        window.dataLayer=window.dataLayer||[];
+        function tag(){window.dataLayer.push(arguments)}
+        const info={page_location:location.origin+"/${lang}/guide-book",page_referrer:"",page_title:"Kyrgyzstan360"};
+        tag("consent","default",{analytics_storage:"granted",ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied"});
+        tag("js",new Date());
+        tag("set",info);
+        tag("config","${id}",{...info,send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false});
+        tag("event","newsletter_confirmed",{...info,language:"${lang}",send_to:"${id}"});
+        const script=document.createElement("script");
+        script.referrerPolicy="no-referrer";
+        script.src="https://www.googletagmanager.com/gtag/js?id=${id}";
+        document.head.append(script);
+      }
+    } catch {}
+  </script>`;
+  return {html,policy:`; script-src 'nonce-${nonce}' https://www.googletagmanager.com; connect-src https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; img-src https://*.google-analytics.com`};
+}
+
 async function action(request:Request,submit:boolean) {
   const query=new URL(request.url).searchParams;
   const ru=query.get("lang")==="ru";
@@ -12,9 +41,10 @@ async function action(request:Request,submit:boolean) {
   const ticket=query.get(stop?"stop":"confirm");
   const title=stop?(ru?"Отписаться от рассылки":"Unsubscribe"):(ru?"Подтвердить подписку":"Confirm subscription");
   function view(text:string,button=false,status=200) {
+    const tag=submit && !stop && !button && status===200 ? confirmationTag(lang) : {html:"",policy:""};
     return new Response('<!doctype html><html lang="'+lang+'"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Kyrgyzstan360</title><style>body{background:#fafbf8;color:#193832;font:17px/1.5 system-ui;padding:6vw}main{max-width:530px;margin:8vh auto;background:#e5eee9;padding:clamp(20px,5vw,42px);border-radius:24px}button{background:#b65c20;color:white;padding:14px 20px;border:0;border-radius:14px;font:inherit;cursor:pointer}a{color:inherit}h1{font-size:26px}</style><main><b>KYRGYZSTAN360</b><h1>'+text+'</h1>'+
-      (button?'<form method="post"><button>'+title+'</button></form>':'<a href="/'+lang+'/guide-book">'+(ru?"К гайдбуку":"View the guidebook")+'</a>')+'</main></html>',{
-      status,headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","X-Robots-Tag":"noindex, nofollow","Referrer-Policy":"same-origin","Content-Security-Policy":"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'"}
+      (button?'<form method="post"><button>'+title+'</button></form>':'<a href="/'+lang+'/guide-book">'+(ru?"К гайдбуку":"View the guidebook")+'</a>')+'</main>'+tag.html+'</html>',{
+      status,headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","X-Robots-Tag":"noindex, nofollow","Referrer-Policy":"origin","Content-Security-Policy":"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'"+tag.policy}
     });
   }
   const invalid=()=>view(ru?"Ссылка недействительна, уже использована или устарела.":"This link is invalid, already used or expired.",false,400);

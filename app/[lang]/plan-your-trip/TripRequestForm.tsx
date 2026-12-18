@@ -136,8 +136,11 @@ export default function TripRequestForm({ locale, waitlist: launch = false, mini
         return;
       }
       setReference(result.reference);
-      if (!waitlist) trackAcceptedTripRequest(response.status, result, locale);
-      else if (!result.replayed) trackPublicEvent(mini ? "mini_guide_request" : "join_waitlist", locale);
+      if (!waitlist) trackAcceptedTripRequest(response.status, result, locale, source);
+      else if (!result.replayed) {
+        trackPublicEvent(mini ? "mini_guide_request" : "join_waitlist", locale);
+        if (mini && marketing) trackPublicEvent("newsletter_requested",locale);
+      }
     } catch {
       setErrors(["unavailable"]);
       if (!waitlist) trackPublicEvent("trip_request_failed", locale, stage === "transport" ? "network" : "unavailable", stage);

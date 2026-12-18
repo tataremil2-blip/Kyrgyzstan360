@@ -1,4 +1,5 @@
 "use client";
+import {trackPublicEvent} from '../analytics';
 import {useParams} from 'next/navigation';
 import {useEffect,useState} from 'react';
 import Turnstile from '../plan-your-trip/Turnstile';
@@ -25,9 +26,9 @@ export default function TripPdf(){
       if(!res.ok)throw Error();
       if(action==='download'){
         const url=URL.createObjectURL(await res.blob());
-        const a=document.createElement('a');a.href=url;a.download='KyrgyzMap.pdf';a.click();
+        const a=document.createElement('a');a.href=url;a.download='KyrgyzMap.pdf';a.click();trackPublicEvent("route_pdf_download",lang);
         setTimeout(()=>URL.revokeObjectURL(url),60000);
-      }else setMessage(ru?'Письмо принято к отправке. Проверьте почту.':'Email queued. Check your inbox.');
+      }else {trackPublicEvent("route_pdf_email",lang);setMessage(ru?'Письмо принято к отправке. Проверьте почту.':'Email queued. Check your inbox.');}
     }catch{
       setMessage(action==='send'?(ru?'Письмо не отправлено. Скачайте PDF на устройство.':'Email unavailable. Download the PDF instead.'):(ru?'Не удалось создать PDF. Откройте маршрут заново.':'Could not create PDF. Reopen your trip.'));
     }finally{setBusy(false);if(action==='send'){setToken('');setReset(n=>n+1)}}

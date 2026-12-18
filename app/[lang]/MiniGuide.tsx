@@ -1,6 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
 import { usePathname } from "next/navigation";
+import { trackPublicEvent } from "./analytics";
 import { useLocale } from "@/app/LocaleProvider";
 import TripRequestForm from "./plan-your-trip/TripRequestForm";
 import "./plan-your-trip/trip-request.css";
@@ -17,7 +18,7 @@ export default function MiniGuide() {
       <strong>{ru ? "Два дня в Бишкеке и Ала-Арче" : "Two days in Bishkek & Ala-Archa"}</strong>
       <p>{ru ? "Бесплатный мини-гид на русском · 9 страниц" : "Free mini-guide in English · 9 pages"}</p>
     </div>
-    <button type="button" aria-haspopup="dialog" onClick={() => {setOpen(true); dialog.current?.showModal();}}>
+    <button type="button" aria-haspopup="dialog" onClick={() => {trackPublicEvent("mini_guide_open",locale); setOpen(true); dialog.current?.showModal();}}>
       {open ? (ru ? "Свернуть" : "Close") : (ru ? "Получить по email" : "Send me the guide")}
     </button>
     <dialog ref={dialog} aria-labelledby="mini-heading" onClose={()=>setOpen(false)}>

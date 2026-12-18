@@ -492,3 +492,36 @@ test("KyrgyzMap referrals carry only approved labels into opted-in inquiries",()
   visit.syncPublicAnalytics();
   assert.equal(visit.events("page_view").at(-1).page_location.split("?")[0], origin+"/en/experiences/detail");
 });
+
+test("first and latest safe sources persist within the tab and clear on revocation",()=>{
+  const a=setup({search:"?utm_source=ig&utm_medium=social&utm_campaign=summer_2027&email=hidden@example.org"});
+  a.consent("accepted");
+  a.syncPublicAnalytics();
+  a.navigate("/ru/guide-book?utm_source=newsletter&utm_medium=email&utm_campaign=mini_guide&utm_content=tour");
+  a.syncPublicAnalytics();a.syncPublicAnalytics();
+  assert.equal(a.events("guidebook_view").length,1);
+  assert.deepEqual({...a.inquiryCampaign()},{utm_source:"newsletter",utm_medium:"email",utm_campaign:"mini_guide",utm_content:"tour",first_source:"ig",first_medium:"social",first_campaign:"summer_2027"});
+  a.navigate("/ru/tours/ski-weekend-bishkek");
+  a.syncPublicAnalytics();a.syncPublicAnalytics();
+  assert.equal(a.events("tour_view").length,1);
+  assert.equal(a.events("tour_view")[0].tour_id,"ski-weekend-bishkek");
+  a.trackPublicEvent("whatsapp_click","ru");
+  a.navigate("/en/experiences/private-guest");
+  a.syncPublicAnalytics();
+  assert.doesNotMatch(JSON.stringify(a.window.dataLayer),/private-guest|hidden@/);
+  a.consent("rejected");a.syncPublicAnalytics();
+  assert.equal(a.session.getItem("k360-first-campaign-v1"),null);
+  assert.deepEqual({...a.inquiryCampaign()},{});
+});
+test("recognised organic search is recorded without the search text",()=>{
+  const a=setup();a.consent("accepted");a.syncPublicAnalytics();
+  assert.deepEqual({...a.inquiryCampaign()},{utm_source:"google",utm_medium:"organic"});
+});
+
+test("ad click contributes a channel with opt-in but the raw click never enters a form",()=>{
+  const a=setup({search:"?gclid="+click});
+  a.consent("accepted-attribution");a.syncPublicAnalytics();
+  assert.deepEqual({...a.inquiryCampaign()},{utm_source:"google",utm_medium:"cpc"});
+  a.trackAcceptedTripRequest(201,{reference,replayed:false},"en","ski-weekend-almaty");
+  assert.equal(a.events("trip_request_conversion")[0].tour_id,"ski-weekend-almaty");
+});
