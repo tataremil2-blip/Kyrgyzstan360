@@ -153,6 +153,7 @@ export default function GuestMap({lang, options, price, destination, title, tota
   const view = accessOpen ? "access" : selected ? "place" : isOverview ? "" : panel==="places" ? "locked" : panel;
   const accountLabel=signedIn?t("My account","Личный кабинет"):t("Sign in","Войти");
   return <main className={"km km-guest"+(view?" km-open km-"+view+"-open":" km-overview")} aria-label={labels.places}>
+    <h1 className="sr-only">{t("Map of Kyrgyzstan","Карта Кыргызстана")}</h1>
     <div className="km-stage">
       <MapCanvas guest routeOnly={!!tour || (!!preset && panel!=="places")} lang={lang} points={mapPoints} selected={tour?highlight:selected} overview={overview} approach={approach}
         ids={visible} suggestions={suggestions} segments={segments} choosing={browsing} collection={null}

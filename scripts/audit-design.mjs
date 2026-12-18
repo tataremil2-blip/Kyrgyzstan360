@@ -108,7 +108,10 @@ function measure() {
   const overflow=Math.max(0,root.scrollWidth-innerWidth,document.body.scrollWidth-innerWidth);
   const flags=[];
   if(!document.querySelector("main"))flags.push("missing-main");
-  if(headings.length!==1)flags.push("headings:"+headings.length);
+  // The full-screen guest map has a screen-reader heading, checked by role below.
+  if(document.querySelector("main.km-guest")){
+    if(headings.length)flags.push("visible-map-heading");
+  }else if(headings.length!==1)flags.push("headings:"+headings.length);
   if(overflow>1)flags.push("overflow:"+overflow);
   // Articles and forms can be narrower. The map is a separate split view.
   if(!document.querySelector("main.km")&&heading&&Math.min(heading.left,heading.right)<gutter-1)flags.push("heading-gutter");
@@ -187,6 +190,13 @@ async function worker(){
       if(row.status===200&&url.endsWith("/map"))await page.waitForSelector(".leaflet-marker-pane .km-pin",{timeout:10000});
       await page.evaluate(async()=>{await document.fonts.ready; await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));});
       row={...row,...await page.evaluate(measure)};
+      if(url.endsWith("/map")){
+        const map=page.locator("main.km-guest");
+        const name=url.startsWith("/ru/")?"Карта Кыргызстана":"Map of Kyrgyzstan";
+        const title=map.getByRole("heading",{level:1});
+        if(await title.count()!==1 || await map.locator("h1").and(map.getByRole("heading",{level:1,name,exact:true})).count()!==1)
+          row.flags.push("map-heading");
+      }
       if(visual&&[390,1360].includes(width)&&examples.has(url)&&row.status===200) {
         const name=(url.slice(4).replaceAll("/","-")||"home")+"-"+width+".png";
         await page.evaluate(async()=>Promise.allSettled([...document.images]
