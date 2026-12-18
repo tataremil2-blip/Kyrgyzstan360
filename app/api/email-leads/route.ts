@@ -125,7 +125,7 @@ export async function POST(request: Request) {
     if (typeof receipt.id !== "string" || !/^[a-f0-9-]{36}$/i.test(receipt.id)) return failure("unavailable");
     if (data.kind === "trip" && env.VERCEL_ENV === "production") {
       after(async () => {
-        try { await recordTrip(data, receipt.id, fingerprint, reference); }
+        try { await recordTrip(data, receipt.id, fingerprint, reference, sent.headers.get("idempotent-replayed") === "true"); }
         catch { console.error("K360 CRM unavailable"); }
       });
     }

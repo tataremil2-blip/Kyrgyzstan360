@@ -56,3 +56,15 @@ test("accepted receipt creates one CRM card and one private Telegram notificatio
  assert.equal(messages.length,1);
  assert.equal(messages[0].text,"Заявка K360-123\nhttps://www.kyrgyzstan360.com/admin/requests/card");
 });
+
+test("an unavailable CRM only alerts once by opaque receipt and never includes guest data",async()=>{
+ const sent=[];
+ const {recordTrip}=load("email-leads/crm",{"../travel-requests/database":{database:()=>{throw Error("offline");}},"../travel-requests/notifications":{}},{
+   process:{env:{TELEGRAM_CHAT_ID:"test",TELEGRAM_BOT_TOKEN:"test"}},
+   console:{error(){}}, fetch:async(url,init)=>{sent.push(JSON.parse(init.body));return Response.json({ok:true});}
+ });
+ for (const replay of [false,true]) await recordTrip({kind:"trip",name:"secret"},"id","hash","WEB-1234567890ABCDEF",replay);
+ assert.equal(sent.length,1);
+ assert.match(sent[0].text,/WEB-1234567890ABCDEF/);
+ assert.doesNotMatch(sent[0].text,/secret/);
+});

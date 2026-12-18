@@ -2,9 +2,33 @@ import type { Lead } from "./validation";
 import { database } from "../travel-requests/database";
 import { deliverTripNotifications } from "../travel-requests/notifications";
 
+// The operator already has the full email. Never send form fields through this fallback.
+async function alertByReference(reference: string) {
+  const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
+  const chat = process.env.TELEGRAM_CHAT_ID?.trim();
+  if (!token || !chat || !/^WEB-[A-F0-9]{16}$/.test(reference)) return;
+  try {
+    const response = await fetch("https://api.telegram.org/bot" + token + "/sendMessage", {
+      method: "POST", cache: "no-store", redirect: "error", signal: AbortSignal.timeout(6500),
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chat_id: chat, text: "Заявка " + reference + " · Проверьте почту. CRM недоступна." }),
+    });
+    if (response.ok && (await response.json()).ok) return;
+  } catch { /* Never log provider URLs or response bodies. */ }
+  console.error("K360 fallback alert failed");
+}
+
 // Resend returns the same receipt UUID on an idempotent replay. Never overwrite staff edits.
-export async function recordTrip(data: Lead, receiptId: string, fingerprint: string, reference: string) {
+export async function recordTrip(data: Lead, receiptId: string, fingerprint: string, reference: string, replay = false) {
   if (data.kind !== "trip") return;
+  let queued = false;
+  try {
+    queued = await saveAndQueue(data, receiptId, fingerprint, reference);
+  } catch { console.error("K360 CRM unavailable"); }
+  if (!queued && !replay) await alertByReference(reference);
+}
+
+async function saveAndQueue(data: Lead, receiptId: string, fingerprint: string, reference: string) {
   const db = database();
   const telegram = data.phone.startsWith("@");
   const row = {
@@ -27,13 +51,15 @@ export async function recordTrip(data: Lead, receiptId: string, fingerprint: str
     : inserted;
   if (saved.error || !saved.data) {
     console.error("K360 CRM write failed", saved.status, saved.error?.code || "no_row");
-    return;
+    return false;
   }
   console.info("K360 CRM stored");
   const job = await db.from("notification_jobs").insert({ id: receiptId, request_id: saved.data.id, kind: "telegram" });
   if (job.error && job.error.code !== "23505") {
     console.error("K360 CRM queue failed", job.error.code);
-    return;
+    return false;
   }
-  await deliverTripNotifications(saved.data.reference_number);
+  try { await deliverTripNotifications(saved.data.reference_number); }
+  catch { console.error("K360 notification pending"); }
+  return true;
 }
