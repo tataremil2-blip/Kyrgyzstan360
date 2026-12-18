@@ -3,8 +3,8 @@ import {roadOptions} from "@/lib/travel/roads";
 import {travelSession} from "@/lib/travel/session";
 import {accessUntil} from "@/lib/travel/access.mjs";
 import emil from "@/lib/travel/emil.json";
-import {guestPoints,guestPreset,guides,mapIntent,selection,selectionTitle} from "@/lib/travel/map-intent";
-import {tourPoints,getTourRoute} from "@/lib/trip-pdf/tour-routes";
+import {guestPoints,guestPreset,tourPins,guides,mapIntent,selection,selectionTitle} from "@/lib/travel/map-intent";
+import {tourPoints,getTourRoute,tourVia} from "@/lib/trip-pdf/tour-routes";
 import {guideBookProduct} from "../guide-book/product";
 import GuestMap from "./GuestMap";
 import TravelMetrics from "../TravelMetrics";
@@ -38,7 +38,7 @@ export default async function MapPage({params,searchParams}:PageProps<"/[lang]/m
   if(!enabled)redirect("https://kyrgyzcraft-journey.iphone11proemil.chatgpt.site/?lang="+lang);
   const query=await searchParams;
   const destination=selection(query);
-  if(!active||!account)return <>{!account&&<TravelMetrics lang={lang}/>}<GuestMap lang={lang} points={guestPoints} total={Object.keys(tourPoints).length}
+  if(!active||!account)return <>{!account&&<TravelMetrics lang={lang}/>}<GuestMap lang={lang} points={guestPoints} tourPins={tourPins} tourVia={tourVia} total={Object.keys(tourPoints).length}
     options={roadOptions(guestPoints)} previews={placePreviews(guestPoints,lang)}
     price={lang==="ru"?guideBookProduct.priceRu:guideBookProduct.price}
     title={selectionTitle(destination,lang)} destination={destination} signedIn={!!account}/></>;
@@ -50,7 +50,7 @@ export default async function MapPage({params,searchParams}:PageProps<"/[lang]/m
   const fromGuest=preset?{ids:preset.ids,preset:preset.id}:destination.startsWith("itinerary=")?{ids:destination.slice(10).split(",")}:
     typeof query.stops==="string"&&mapIntent("stops="+query.stops)?{ids:query.stops.split(",")}:null;
   const route=author?{guide:author.id,ids:author.days.flatMap(d=>d.ids).filter((id,i,a)=>a[i-1]!==id)}:fromGuest??saved??account.route;
-  const initialView=query.view==="sights"||query.view==="bars"?query.view:
+  const initialView=destination==="view=tours"?"tours":query.view==="sights"||query.view==="bars"?query.view:
     author||fromGuest||saved||query.view==="trip"?"trip":null;
   const descriptions=Object.fromEntries(Object.entries(summaries).map(([id,copy])=>[id,copy[lang]]));
   return <Workspace key={account.id} initialPlace={typeof query.place==="string"&&Object.hasOwn(summaries,query.place)?query.place:""} lang={lang} emil={emil} descriptions={descriptions} initialView={initialView} directory={<Directory lang={lang}/>}

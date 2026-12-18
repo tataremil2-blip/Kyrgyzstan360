@@ -24,7 +24,7 @@ type MapRoute=Route & {preset?:string};
 type Panel=Collection|"menu"|"trip"|"places"|"place"|"tours"|"contacts"|null;
 type Props={lang:"ru"|"en";initialTour:string;emil:AuthorGuide[];directory:ReactNode;descriptions:Record<string,string>;
  previews:Record<string,PreviewData>;options:RoadOptions;
- initialView:"trip"|"places"|Collection|null;initialPlace:string;initialData:Snapshot & {route:MapRoute}};
+ initialView:"trip"|"places"|"tours"|Collection|null;initialPlace:string;initialData:Snapshot & {route:MapRoute}};
 const empty:string[]=[];
 const searchPlaces=createPlaceSearch(tourPoints);
 function Favourite({active,label,toggle}:{active:boolean;label:string;toggle:()=>void}){
@@ -140,6 +140,7 @@ export default function Workspace({lang,options,initialData,emil,directory,initi
     url.searchParams.delete("view");
     url.searchParams.delete("tour");
     if(tour)url.searchParams.set("tour",tour.id);
+    else if(panel==="tours")url.searchParams.set("view","tours");
     if(panel==="place")url.searchParams.set("place",selected);
     if(collection||panel==="trip"||panel==="places"||(!panel&&draw))url.searchParams.set("view",panel||"trip");
     location.replace(url);
@@ -210,6 +211,12 @@ export default function Workspace({lang,options,initialData,emil,directory,initi
     {book&&<Guidebook lang={lang} emil={emil} current={route.guide} onClose={()=>readBook(false)} select={choose} pdf={pdf} message={message}/>}
     {panel==="tours"&&<ReadyTours lang={lang} tour={tour} day={day} selectDay={selectDay}
       choose={id=>{setTour(id);selectDay(-1);drawTrip(!!id);notify("")}} close={overview} custom={()=>open("trip")}
+      name={name} applyPreset={preset=>{
+        if(route.ids.length&&route.ids.join()!==preset.ids.join()&&!window.confirm(t(
+          "Replace your current stops with this route?","Заменить текущие остановки выбранным маршрутом?")))return;
+        window.history.replaceState(null,"","/"+lang+"/map?preset="+preset.id);
+        setRoute({ids:preset.ids,preset:preset.id});open("trip");expand(false);
+      }}
       guidebook={()=>readBook(true)} pdf={pdf()} status={<>{summary}{tour&&advice}{directions}{roads}{message&&<p role="alert">{message}</p>}</>}/>}
     {panel==="menu"&&<div className="km-shade" onClick={()=>open(null)}/>}
     {panel&&panel!=="tours"&&<MapSheet lang={lang} movable={panel!=="menu"} className={"km-sheet"+(floating?" km-floating":panel==="places"?" km-lookup":panel==="trip"&&!ids.length?" km-empty-trip":"")}

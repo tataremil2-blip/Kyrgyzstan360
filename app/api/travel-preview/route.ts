@@ -4,7 +4,7 @@ import {sessionName,lifetime,identify,logout,confirmLink,requestLink,update,Reje
 import emil from "@/lib/travel/emil.json";
 import {travelRoads} from "@/lib/travel/roads";
 import {renderTrip,resolveTrip} from "@/lib/trip-pdf/render";
-import {accountPath,guestStops} from "@/lib/travel/map-intent";
+import {accountPath,guestStops,publicTourStops} from "@/lib/travel/map-intent";
 import {previewBook,bookSize} from "@/lib/travel/book";
 
 export const runtime="nodejs";
@@ -50,6 +50,14 @@ export async function POST(req:NextRequest){
     if(json&&action==="confirm"){
       const session=await confirmLink(body.key);
       const res=ok();res.cookies.set(sessionName,session,{...options,maxAge:lifetime});return res;
+    }
+    // Commercial previews accept only a published programme and day. The
+    // caller cannot supply custom stops, premium routes or coordinates.
+    if(action==="tour-roads"){
+      if(!json||Object.keys(body).some(k=>!["action","lang","tour","day"].includes(k)))return deny(400);
+      const ids=publicTourStops(body.tour,body.day);
+      if(!ids)return deny(400);
+      return NextResponse.json({segments:await travelRoads(ids)},{headers});
     }
     // A guest can only connect public pins. No account reads, draft writes,
     // guide resolution, arbitrary coordinates or PDF access on this path.

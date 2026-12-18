@@ -11,12 +11,16 @@ import {GuestBenefits, GuestUpgrade} from "./GuestBenefits";
 import GuideAdvice from "./GuideAdvice";
 import {MapBrand,MapLocation,PanelHeader,TripHeader} from "./MapControls";
 import {NextChoices,TripStop} from "./TripControls";
-import "./tours.css";
+import ReadyTours from "./ReadyTours";
+import tourRoutes from "@/lib/trip-pdf/tour-routes.json";
+import {tourStopIds, transitStops} from "@/lib/trip-pdf/tour-program.mjs";
 import routes from "@/lib/travel/guest-routes.json";
 import "./guest-map.css";
 
 type Props = {
   options: RoadOptions;
+  tourPins: Props["points"];
+  tourVia: Record<string,string[]>;
   previews: Record<string, PreviewData>;
   points: Record<string, {ru: string; en: string; lat: number; lng: number}>;
   lang: "ru" | "en";
@@ -39,7 +43,7 @@ function withoutNeighbours(ids: string[]) {
   return ids.filter((id, i) => id !== ids[i - 1]);
 }
 
-export default function GuestMap({lang, options, price, destination, title, total, points, signedIn, previews}: Props) {
+export default function GuestMap({lang, options, price, destination, title, total, points, tourPins, tourVia, signedIn, previews}: Props) {
   const ru = lang === "ru";
   const t = (en: string, russian: string) => ru ? russian : en;
   const name = (id:string) => points[id][lang];
@@ -52,23 +56,34 @@ export default function GuestMap({lang, options, price, destination, title, tota
     const ids = params.get("stops")?.split(",") ?? [];
     return {ids:ids.length <= stopLimit && ids.every(id => Object.hasOwn(points, id)) ? withoutNeighbours(ids) : []};
   });
-  const [panel, setPanel] = useState<Panel>(stops.length || params.get("view")==="trip" ? "trip" : "places");
+  // Looking at a commercial route never replaces the visitor's own stops.
+  const [tourId,setTourId] = useState(params.get("tour")??"");
+  const tour = tourRoutes.find(route=>route.id===tourId);
+  const [day,setDay] = useState(-1);
+  const [highlight,highlightPin] = useState("");
+  const visible = useMemo(()=>tour ? (tour.days[day]?.ids ?? tourStopIds(tour)) : stops,[tour,day,stops]);
+  const mapPoints = useMemo(()=>tour ? {...points,...tourPins} : points,[tour,points,tourPins]);
+  const transit = tour ? transitStops(visible,tourVia) : visible;
+  const [panel, setPanel] = useState<Panel>(tour || params.get("view")==="tours" ? "tours" :
+    stops.length || params.get("view")==="trip" ? "trip" : "places");
   const [confirmClear, setConfirmClear] = useState(false);
   const [selected, select] = useState(Object.hasOwn(points, initial) ? initial : "");
   const [accessOpen, setAccessOpen] = useState(false);
   const [overview, reset] = useState(0);
   const [wide, setWide] = useState(false);
   const [expanded, expand] = useState(!preset);
-  const requested = params.has("stops") || params.has("preset") ? "" : destination;
-  const keepRequest = params.has("guide") || params.has("tour") || params.has("saved") || params.has("itinerary");
-  const next = stops.length ? routeQuery(stops,preset) : selected && !keepRequest ? "place=" + selected : requested;
+  const requested = params.has("stops") || params.has("preset") || params.has("tour") ? "" : destination;
+  const keepRequest = params.has("guide") || params.has("saved") || params.has("itinerary");
+  const next = tour ? "tour="+tour.id : stops.length ? routeQuery(stops,preset) : selected && !keepRequest ? "place=" + selected : requested;
   const reviewing = panel==="trip" && !selected;
   const browsing = panel==="places" && !selected;
   const isOverview = browsing && (!keepRequest || wide || stops.length>0) && !accessOpen;
   const lastVisit = stops.lastIndexOf(selected);
   const full = stops.length >= stopLimit;
   const suggestions = useMemo(()=>reviewing && expanded ? nextStops(stops,options) : empty,[reviewing, expanded, stops, options]);
-  const {segments,summary,status,directions,approach,approachButton,resetApproach} = useTravelRoads(stops,lang,points,"guest");
+  const {segments,summary,status,directions,approach,approachButton,resetApproach} = useTravelRoads(
+    visible,lang,mapPoints,"guest",transit,tour?{id:tour.id,day}:undefined
+  );
   const labels = {
     trip:t("My route","Мой маршрут"), places:t("Explore Kyrgyzstan","Карта Кыргызстана"),
     tours:routesTitle[lang], access:t("Full access","Полный доступ"),
@@ -80,7 +95,26 @@ export default function GuestMap({lang, options, price, destination, title, tota
     select(id);
   }, []);
 
+  const focusTourPin = useCallback((id:string)=>{
+    highlightPin(prev=>prev===id?"":id);
+    setAccessOpen(false);
+  },[highlightPin]);
+
+  function chooseDay(index:number){
+    setDay(index);
+    highlightPin("");
+    resetApproach();
+  }
+
+  function chooseTour(id:string){
+    chooseDay(-1);
+    setTourId(id);
+    const query = id ? "tour="+id : stops.length ? routeQuery(stops,preset) : requested;
+    window.history.replaceState(null,"","/"+lang+"/map"+(query?"?"+query:""));
+  }
+
   function openPanel(target:Panel, overviewMap=false) {
+    if(tour)chooseTour("");
     setAccessOpen(false);
     resetApproach();
     select("");
@@ -94,9 +128,9 @@ export default function GuestMap({lang, options, price, destination, title, tota
     const updated = withoutNeighbours(ids);
     setTrip({ids:updated,preset:source});
     const query = updated.length ? routeQuery(updated,source) : requested;
-    window.history.replaceState(null, "", "/" + lang + "/map" + (query ? "?" + query : ""));
     expand(!source);
     openPanel(updated.length ? "trip" : "places");
+    window.history.replaceState(null, "", "/" + lang + "/map" + (query ? "?" + query : ""));
   }
 
   function remove(index: number) {
@@ -120,15 +154,15 @@ export default function GuestMap({lang, options, price, destination, title, tota
   const accountLabel=signedIn?t("My account","Личный кабинет"):t("Sign in","Войти");
   return <main className={"km km-guest"+(view?" km-open km-"+view+"-open":" km-overview")} aria-label={labels.places}>
     <div className="km-stage">
-      <MapCanvas guest routeOnly={!!preset && panel!=="places"} lang={lang} points={points} selected={selected} overview={overview} approach={approach}
-        ids={stops} suggestions={suggestions} segments={segments} choosing={browsing} collection={null}
-        showOverview={wide && browsing} onPlace={choosePlace}/>
+      <MapCanvas guest routeOnly={!!tour || (!!preset && panel!=="places")} lang={lang} points={mapPoints} selected={tour?highlight:selected} overview={overview} approach={approach}
+        ids={visible} suggestions={suggestions} segments={segments} choosing={browsing} collection={null}
+        showOverview={wide && browsing} onPlace={tour?focusTourPin:choosePlace}/>
       <MapBrand lang={lang} href={"/"+other+"/map"+(next?"?"+next:"")}/>
       {isOverview && <a className="km-menu guest-account" href={accountUrl} aria-label={accountLabel} title={accountLabel}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
         {signedIn?t("Account","Кабинет"):accountLabel}
       </a>}
-      {view!=="trip"&&<MapLocation lang={lang} current={selected?name(selected):undefined} overview={overviewMap}/>}
+      {view!=="trip"&&<MapLocation lang={lang} current={tour&&highlight?tourPins[highlight][lang]:selected?name(selected):undefined} overview={overviewMap}/>}
     </div>
     {accessOpen ? <MapSheet className="km-sheet km-access" lang={lang} label={labels.access} key="access">
       <PanelHeader lang={lang} title={labels.access} back={selected?()=>setAccessOpen(false):undefined}
@@ -159,21 +193,10 @@ export default function GuestMap({lang, options, price, destination, title, tota
           <GuestUpgrade id={selected} lang={lang} open={()=>setAccessOpen(true)}/>
         </div>
       </div>
-    </MapSheet> : panel==="tours" ? <MapSheet className="ready-tours" lang={lang} label={labels.tours} key="tours">
-      <div className="ready-tours-header">
-        <h2>{labels.tours}</h2>
-        <button className="ready-tours-close" onClick={overviewMap} aria-label={t("Close routes","Закрыть маршруты")}>×</button>
-      </div>
-      <div className="ready-tours-body">
-        <p className="ready-tours-intro">{t("Open a route on the map, then add or rearrange the stops.","Откройте маршрут на карте. Остановки можно менять и добавлять.")}</p>
-        {routes.map(route=><button key={route.id} className="ready-tour-row km-choice" onClick={()=>applyRoute(route)}>
-          <span className="ready-tour-row-name">{route[lang]}</span>
-          <span className="ready-tour-row-duration">{route.ids.map(name).join(" → ")}</span>
-          <span className="ready-tour-chevron" aria-hidden="true">›</span>
-        </button>)}
-        <button className="ready-tours-own" onClick={showTrip}>{t("Build my own route","Составить свой маршрут")}</button>
-      </div>
-    </MapSheet> : reviewing ? <MapSheet className={"km-sheet"+(!stops.length?" km-empty-trip":"")} lang={lang} label={heading} key={"trip"+overview}>
+    </MapSheet> : panel==="tours" ? <ReadyTours lang={lang} tour={tour} day={day} selectDay={chooseDay}
+      choose={chooseTour} close={overviewMap} custom={showTrip} name={name} applyPreset={applyRoute}
+      status={<>{summary}<GuideAdvice ids={[...transit,...(tour?.days[day]?.guidanceVia??[])]} lang={lang}/></>}
+      navigation={<>{directions}{status}</>}/> : reviewing ? <MapSheet className={"km-sheet"+(!stops.length?" km-empty-trip":"")} lang={lang} label={heading} key={"trip"+overview}>
       <TripHeader lang={lang} account={accountUrl} signedIn={signedIn} close={overviewMap}/>
       <div className="km-body guest-body">
         {!stops.length ? <div className="km-start">

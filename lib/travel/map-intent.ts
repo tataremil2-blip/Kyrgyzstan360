@@ -1,10 +1,23 @@
 import catalog from "../trip-pdf/catalog.json";
 import tours from "../trip-pdf/tour-routes.json";
+import {tourStopIds} from "../trip-pdf/tour-program.mjs";
 import emil from "./emil.json";
 import presets from "./guest-routes.json";
 import {guestOverview} from "./place-categories.mjs";
 
 export const guestPoints = Object.fromEntries(guestOverview.map(([id]) => [id,catalog.points[id]]));
+// Stops already shown on the public tour pages. Never merge these into the
+// editable guest catalogue, its suggestions or the personal place previews.
+const publishedIds = new Set(tours.flatMap(tour => tourStopIds(tour)));
+export const tourPins = Object.fromEntries(Array.from(publishedIds, id => [id, catalog.points[id as keyof typeof catalog.points]]));
+
+export function publicTourStops(id: unknown, day: unknown): string[] | undefined {
+  const tour = tours.find(route => route.id === id);
+  if (!tour || typeof day !== "number" || !Number.isInteger(day)) return;
+  if (day === -1) return tourStopIds(tour);
+  if (day >= 0 && day < tour.days.length) return tour.days[day].ids;
+}
+
 export const guestPreset = (id:unknown) => presets.find(route => route.id===id && guestStops(route.ids));
 export const guides = [...emil,...catalog.guides];
 
@@ -30,7 +43,7 @@ export function mapIntent(input: unknown): string {
     case "tour": return tours.some(t => t.id === value) ? input : "";
     case "preset": return guestPreset(value) ? input : "";
     case "place": return Object.hasOwn(catalog.points,value) ? input : "";
-    case "view": return ["trip","places","sights","bars"].includes(value) ? input : "";
+    case "view": return ["trip","places","sights","bars","tours"].includes(value) ? input : "";
     case "saved": return /^(?:\d{1,6}|[a-f0-9]{32})$/.test(value) ? input : "";
     case "itinerary": return validStops(value.split(","), catalog.points, 1) ? input : "";
     case "stops": return validStops(value.split(","), guestPoints, 1) ? input : "";
@@ -57,7 +70,9 @@ export function selectionTitle(intent:string,lang:"ru"|"en") {
     case "stops": return value.split(",").map(id => guestPoints[id][lang]).join(" → ");
     case "saved": return lang==="ru"?"Сохранённый маршрут":"Saved route";
     case "itinerary": return lang==="ru"?"Маршрут из PDF":"Trip from your PDF";
-    case "view": return lang==="ru"?"Моя карта":"My map";
+    case "view":
+      if(value==="tours")return lang==="ru"?"Готовые маршруты":"Curated routes";
+      return lang==="ru"?"Моя карта":"My map";
     default: return "";
   }
 }

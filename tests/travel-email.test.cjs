@@ -130,6 +130,21 @@ test("the 50 km overview stays free and route requests accept only 2–24 open s
  assert.equal(guestStops(["osh","enilchek"]),false);
 });
 
+test("Public tours can only render their published stops and days without changing guest permissions",()=>{
+ const {publicTourStops,tourPins,guestPoints,guestStops}=intent;
+ const ids=new Set();
+ for(const tour of require("../lib/trip-pdf/tour-routes.json")){
+   const whole=tour.days.flatMap(d=>d.ids).filter((id,i,list)=>list[i-1]!==id);
+   whole.forEach(id=>ids.add(id));
+   assert.deepEqual(publicTourStops(tour.id,-1),whole);
+   tour.days.forEach((day,i)=>assert.deepEqual(publicTourStops(tour.id,i),day.ids));
+   for(const day of [undefined,null,"0",NaN,0.2,-2,tour.days.length]) assert.equal(publicTourStops(tour.id,day),undefined);
+ }
+ assert.deepEqual(new Set(Object.keys(tourPins)),ids);
+ for(const id of ids)if(!Object.hasOwn(guestPoints,id))assert.equal(guestStops(["bishkek",id]),false);
+ for(const code of ["constructor","__proto__","",null,["group"],"alay"])assert.equal(publicTourStops(code,-1),undefined);
+});
+
 test("return paths keep a known selection only, in either language",()=>{
  const {selection,mapIntent,accountPath,selectionTitle,guides}=intent;
   const presets=require("../lib/travel/guest-routes.json");
@@ -142,7 +157,7 @@ test("return paths keep a known selection only, in either language",()=>{
  assert.equal(guides.length,19);
  for(const lang of ["en","ru"]){
   for(const item of [...guides.map(g=>"guide="+g.id), ...require("../lib/trip-pdf/tour-routes.json").map(t=>"tour="+t.id),
-    ...presets.map(r=>"preset="+r.id),"place=sonkol","view=trip","saved=1","saved="+"a".repeat(32),"stops=osh,issyk,osh","itinerary="+Array(12).fill("osh,enilchek").join(",")]){
+    ...presets.map(r=>"preset="+r.id),"place=sonkol","view=trip","view=tours","saved=1","saved="+"a".repeat(32),"stops=osh,issyk,osh","itinerary="+Array(12).fill("osh,enilchek").join(",")]){
    const next=selection(Object.fromEntries(new URLSearchParams(item)));
    assert.equal(next,item);
    assert.ok(selectionTitle(next,lang));

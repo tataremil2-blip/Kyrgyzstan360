@@ -4,8 +4,11 @@ import {createRequire} from "node:module";
 import assert from "node:assert/strict";
 import {mkdirSync} from "node:fs";
 import {guestOverview} from "../lib/travel/place-categories.mjs";
-import presets from "../lib/travel/guest-routes.json" with {type:"json"};
+import tours from "../lib/trip-pdf/tour-routes.json" with {type:"json"};
+import {tourStopIds} from "../lib/trip-pdf/tour-program.mjs";
+import allPresets from "../lib/travel/guest-routes.json" with {type:"json"};
 
+const presets=allPresets.filter(p=>p.recommended);
 const {chromium}=createRequire(import.meta.url)("playwright");
 const port=Number(process.env.K360_QA_PORT??3176);
 assert.ok(Number.isInteger(port)&&port>=1024&&port<=65535);
@@ -32,6 +35,7 @@ async function check(lang,width,height){
     if(request.method()==="POST"&&url.pathname==="/api/travel-preview"){
       const data=request.postDataJSON();
       if(data.action==="guest-roads"&&data.stops.every(id=>allowed.has(id)))return route.continue();
+      if(data.action==="tour-roads"&&!Object.hasOwn(data,"stops")&&tours.some(t=>t.id===data.tour))return route.continue();
       errors.push("Unexpected preview action");
     }
     if(request.method()!=="GET"||url.pathname.startsWith("/api/"))return route.abort();
@@ -305,7 +309,32 @@ async function check(lang,width,height){
     await checkRoutesEntry();
     assert.equal(await routesButton.getAttribute("aria-pressed"),"true");
     await shot("routes");
-    assert.equal(await item(".km-choice").count(),presets.length);
+    assert.equal(await item(".km-choice").count(),2);
+    const commercial=item(".ready-commercial");
+    assert.equal(await commercial.count(),tours.length);
+    const checkTour=async ids=>{
+      await page.waitForFunction(([pins,roads])=>document.querySelectorAll(".km-visit").length===pins&&
+        document.querySelectorAll(".tour-road-line").length===roads,[new Set(ids).size,ids.length-1]);
+      assert.equal(await item(".km-pin,.km-pin-group,.km-pdf,.km-road-warning").count(),0);
+      assert.ok(await item(".ready-tours-body").evaluate(el=>el.clientWidth+1>=el.scrollWidth));
+    };
+    for(const i of width===1360||width===390?tours.keys():[0]){
+      await commercial.nth(i).click();
+      await item(".ready-tour-title").waitFor();
+      const id=new URL(page.url()).searchParams.get("tour");
+      const tour=tours.find(t=>t.id===id);
+      assert.ok(tour);
+      await checkTour(tourStopIds(tour));
+      if(!i)await shot("tour");
+      assert.equal(new URL(await item(".ready-request").getAttribute("href"),origin).searchParams.get("trip"),tour.title[lang]);
+      const days=item(".ready-tour-days button");
+      assert.equal(await days.count(),tour.days.length+1);
+      await days.nth(2).click();
+      await checkTour(tour.days[1].ids);
+      assert.equal(await item(".ready-tour-day").count(),1);
+      await item(".ready-tours-back").click();
+      assert.equal(new URL(page.url()).searchParams.get("stops"),"naryn,kel-suu");
+    }
     page.once("dialog",dialog=>dialog.dismiss());
     await item(".km-choice").first().click();
     assert.equal(new URL(page.url()).searchParams.get("stops"),"naryn,kel-suu");
@@ -370,7 +399,10 @@ try{
   const request=(body,source=origin)=>fetch(origin+"/api/travel-preview",{method:"POST",redirect:"error",
     headers:{"Content-Type":"application/json",Origin:source},body:JSON.stringify(body)});
   const plan={action:"guest-roads",lang:"ru",stops:["bishkek","issyk"]};
+  const published={action:"tour-roads",lang:"ru",tour:"group",day:-1};
   for(const [body,status] of [
+    [published,200],[{...published,day:0},200],[{...published,day:8},400],[{...published,day:1.5},400],
+    [{...published,stops:["manas","bishkek"]},400],[{...published,tour:"unknown"},400],
     [plan,200],[{...plan,stops:["bishkek","manas"]},400],[{...plan,stops:["issyk","issyk"]},400],
     [{...plan,stops:Array(13).fill(plan.stops).flat()},400],[{...plan,guide:"test"},400],
     [{...plan,action:"roads"},401],[{...plan,action:"download"},401],

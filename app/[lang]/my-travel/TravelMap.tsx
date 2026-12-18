@@ -24,7 +24,8 @@ function approaches(segments: TourRoadSegment[], points:typeof tourPoints) {
 
 type Result = { ids: string[]; segments: Leg[]; error?: boolean };
 export function useTravelRoads(ids: string[], lang: "ru"|"en", points:typeof tourPoints,
-  mode:"guest"|"account", transit:string[]=ids) {
+  mode:"guest"|"account", transit:string[]=ids, tour?:{id:string;day:number}) {
+  const tourId=tour?.id, day=tour?.day;
   const [result, setResult] = useState<Result>();
   const [attempt, retry] = useState(0);
   const [focus, setFocus] = useState<{ids:string[];id:string}>();
@@ -37,7 +38,7 @@ export function useTravelRoads(ids: string[], lang: "ru"|"en", points:typeof tou
       try {
         const response = await fetch("/api/travel-preview", {
           method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action: mode==="guest" ? "guest-roads" : "roads", lang, stops: ids }),
+          body: JSON.stringify(tourId ? {action:"tour-roads",lang,tour:tourId,day} : { action: mode==="guest" ? "guest-roads" : "roads", lang, stops: ids }),
           signal: controller.signal,
         });
         if (!response.ok) throw Error();
@@ -49,7 +50,7 @@ export function useTravelRoads(ids: string[], lang: "ru"|"en", points:typeof tou
       }
     }, 250);
     return () => { clearTimeout(timer); controller.abort(); };
-  }, [ids, lang, attempt, mode]);
+  }, [ids, lang, attempt, mode, tourId, day]);
 
   const active = result?.ids === ids ? result : undefined;
   // Only draw and hand off legs belonging to this exact ordered selection.

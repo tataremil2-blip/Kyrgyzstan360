@@ -1,3 +1,4 @@
+import {transitStops} from "./tour-program.mjs";
 import data from './tour-routes.json';
 import catalog from './catalog.json';
 import roads from './commercial-roads.json';
@@ -8,25 +9,18 @@ export type TourRoute = {id:string;title:RouteCopy;days:TourDay[];notes:RouteCop
 export const tourRoutes:TourRoute[] = data;
 export const tourPoints:Record<string,{en:string;ru:string;lat:number;lng:number}> = catalog.points;
 export const routeRegions = catalog.regions;
-// The map and PDF already render the day number beside the title.
-export function dayHeading(title:string) {
-  return title.replace(/^(?:Day|День)\s+\d+\s*[.·:—–-]\s*/iu, "") || title;
-}
+export {dayHeading, tourStopIds} from "./tour-program.mjs";
 export type RoadPoint = [number,number]; // longitude, latitude
 type RoadRecord={coords:number[][];meters:number;source:string|string[];via:string[]};
 const savedRoads:Record<string,RoadRecord> = roads.legs;
 // Add transit passes only to the guidance. Leave actual stops, driving requests
 // and GPS links unchanged, including the return trip over a reversed road.
+export const tourVia = Object.fromEntries(Object.entries(savedRoads)
+  .filter(([,leg])=>leg.via.length).map(([key,leg])=>[key,leg.via]));
 export function withTransit(ids:string[]){
-  return ids.flatMap((id,i)=>{
-    if(!i)return [id];
-    const from=ids[i-1];
-    const via=savedRoads[from+'/'+id]?.via??savedRoads[id+'/'+from]?.via.slice().reverse()??[];
-    return [...via,id];
-  });
+  return transitStops(ids,tourVia);
 }
 export function getTourRoute(id:unknown) {return typeof id==='string'?tourRoutes.find(r=>r.id===id):undefined}
-export function tourStopIds(route:TourRoute){return route.days.flatMap(d=>d.ids).filter((id,i,all)=>id!==all[i-1])}
 export function pointCoordinates(id:string):RoadPoint {const p=tourPoints[id];return [p.lng,p.lat]}
 export function tourRoad(from:string,to:string):RoadPoint[]|undefined{
   const direct=savedRoads[from+'/'+to];
