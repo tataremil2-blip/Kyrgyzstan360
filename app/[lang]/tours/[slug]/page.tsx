@@ -128,7 +128,7 @@ export function generateStaticParams() {
 async function GroupTourPage({ tour, lang }: { tour: typeof tours.group; lang:Locale }) {
   const translate = await getTranslator();
   return <main className="tour-detail group-tour-page">
-    <header className="tour-detail-header group-tour-header"><Link className="brand" href="/"><SiteMark/></Link><Link className="tour-detail-back" href="/#trips">{translate("← ALL TOURS")}</Link></header>
+    <header className="tour-detail-header group-tour-header"><Link className="brand" href="/"><SiteMark/></Link><Link className="tour-detail-back" href="/tours">{translate("← ALL TOURS")}</Link></header>
     <section className="tour-detail-hero group-tour-hero" id="overview"><img src={tour.image} alt={translate("A convoy of jeeps in the mountains of Kyrgyzstan")} /><div className="tour-detail-shade" /><div className="group-hero-content"><div className="group-hero-copy"><div className="group-hero-meta"><span>{translate("8 DAYS")}</span><span>{translate("MAY—OCT")}</span></div><p>{translate(tour.label)}</p><h1 dangerouslySetInnerHTML={{ __html: translate(tour.title) }} /><span>{translate(tour.copy)}</span></div><div className="group-hero-form"><p>{translate("PLAN A GROUP JOURNEY")}</p><strong>{translate("Get dates and a tailored quote.")}</strong><InquiryForm compact tour={translate("Group tour")} /></div></div></section>
     <nav className="group-page-nav" aria-label={translate("Group tour sections")}><LocalizedAnchor href="#overview">{translate("Overview")}</LocalizedAnchor><LocalizedAnchor href="#experience">{translate("Highlights")}</LocalizedAnchor><LocalizedAnchor href="#program">{translate("Program")}</LocalizedAnchor><LocalizedAnchor href="#vehicles">{translate("Vehicles")}</LocalizedAnchor><LocalizedAnchor href="#included">{translate("Included")}</LocalizedAnchor><LocalizedAnchor href="#booking">{translate("Book")}</LocalizedAnchor><LocalizedAnchor href="#extreme">{translate("Extreme")}</LocalizedAnchor></nav>
     <section className="group-facts"><span><b>8</b>{translate(" DAYS")}</span><span><b>{translate("MAY—OCT")}</b>{translate(" BOOKING SEASON")}</span><span><b>{translate("LOST")}</b>{translate(" LOCATIONS")}</span><span><b>4×4</b>{translate(" JEEP EXPEDITION")}</span></section>
@@ -156,7 +156,7 @@ export default async function TourDetailPage({ params }: PageProps<"/[lang]/tour
   if (slug === "group") return <GroupTourPage tour={tours.group} lang={lang} />;
 
   return <main className="tour-detail">
-    <header className="tour-detail-header"><Link className="brand" href="/"><SiteMark/></Link></header>
+    <header className="tour-detail-header"><Link className="brand" href="/"><SiteMark/></Link><Link className="tour-detail-back" href="/tours">{translate("← ALL TOURS")}</Link></header>
     <section className="tour-detail-hero" id="overview"><img src={tour.image} alt={translate(slug === "individual" ? "Jeep on a mountain road in Kyrgyzstan" : slug === "group" ? "A convoy of jeeps in the mountains of Kyrgyzstan" : "Mountain landscape in Kyrgyzstan")} /><div className="tour-detail-shade" /><div className="tour-detail-copy"><p>{translate(tour.label)}</p><h1 dangerouslySetInnerHTML={{ __html: translate(tour.title) }} /><span>{translate(tour.copy)}{slug === "extreme-group" && <> {translate("Price on request")}.</>}</span>
       {slug === "individual" ? <IndividualTourInquiry /> : (
         <Link className="tour-detail-cta" href={{ pathname: "/plan-your-trip", query: {

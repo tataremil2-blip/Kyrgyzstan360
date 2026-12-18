@@ -10,7 +10,7 @@
       "file": "app/[lang]/tours/[slug]/page.tsx",
       "locator": "recommendedRoute and recommended-route price",
       "capturedAt": "2026-12-18",
-      "sha256": "091ff6f53d66b70c7ba17ab6aaad0d1186ca6603824774474c415b48360a31aa",
+      "sha256": "8041ec042b13da3c1bf6a32d0e0cfdf170420567b7ba3713ac928138721bc0b9",
       "kind": "repository-content"
     },
     {
@@ -18,7 +18,7 @@
       "file": "app/[lang]/tours/[slug]/page.tsx",
       "locator": "groupTourRoute, groupIncluded, groupNotIncluded, group-pricing",
       "capturedAt": "2026-12-18",
-      "sha256": "091ff6f53d66b70c7ba17ab6aaad0d1186ca6603824774474c415b48360a31aa",
+      "sha256": "8041ec042b13da3c1bf6a32d0e0cfdf170420567b7ba3713ac928138721bc0b9",
       "kind": "repository-content"
     },
     {

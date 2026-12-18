@@ -37,6 +37,23 @@ test('sitemap covers each published EN/RU page exactly once; excludes noncanonic
   }
 });
 
+test('the bilingual tour catalogue has its own canonical URLs and remains separate from stories and ideas', () => {
+  const urls = sitemap();
+  for (const lang of ['en', 'ru']) {
+    const meta = seo.metadataFor(lang, '/tours');
+    const url = seo.siteOrigin + '/' + lang + '/tours';
+    assert.equal(meta.alternates.canonical, url);
+    assert.match(meta.title, lang === 'ru' ? /Летние и зимние туры/ : /Summer and Winter Tours/);
+    assert.ok(urls.some(row => row.url === url));
+    for (const path of ['/trips', '/journeys', '/tours/individual', '/tours/group', '/winter-freeride']) {
+      assert.ok(urls.some(row => row.url === seo.canonical(lang, path)));
+    }
+    const graph = seo.pageSchema(lang, '/tours')['@graph'];
+    assert.ok(graph.some(row => row['@type'] === 'CollectionPage' && row.url === url));
+    assert.ok(!graph.some(row => row['@type'] === 'TouristTrip'));
+  }
+});
+
 test('unique localized metadata and existing social images for every public route', () => {
   const titles = new Set(), descriptions = new Set();
   for (const path of Object.keys(entries)) {

@@ -1,6 +1,6 @@
 const publicSections = new Set([
   "about-emil", "cookies", "guide-book", "journeys", "legal", "plan-your-trip",
-  "privacy", "rent", "terms", "winter-freeride",
+  "privacy", "rent", "terms", "tours", "winter-freeride",
 ]);
 const utmKeys = ["utm_source", "utm_medium", "utm_campaign", "utm_id", "utm_content", "utm_term", "utm_source_platform"] as const;
 type UtmKey = (typeof utmKeys)[number];

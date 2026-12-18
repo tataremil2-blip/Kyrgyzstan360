@@ -22,7 +22,7 @@ const dir = path.join(root, "coverage");
 mkdirSync(dir, { recursive: true });
 const report = path.join(dir, "design-report.json");
 const visual = process.env.K360_QA_VISUAL==="1";
-const examples = new Set(["/ru","/ru/about-emil","/ru/legal","/ru/tours/group","/ru/guide-book","/ru/journeys","/ru/map","/ru/my-travel"]);
+const examples = new Set(["/ru","/ru/tours","/ru/about-emil","/ru/legal","/ru/tours/group","/ru/guide-book","/ru/journeys","/ru/map","/ru/my-travel"]);
 if(visual)mkdirSync(path.join(dir,"design"),{recursive:true});
 const xml = await fetch(origin + "/sitemap.xml", {redirect:"error"}).then(r => r.text());
 const canonical = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => new URL(m[1]).pathname);
@@ -96,7 +96,8 @@ function measure() {
   const gutter=Math.max(token("gutter"),(innerWidth-token("content"))/2);
   const clipped=unique([...headings,...controls].filter(e=>e.clientWidth&&e.scrollWidth>e.clientWidth+2));
   const smallActions=unique(controls.filter(e=>e.matches('a, .trip-submit, .mt-primary, .tour-detail-cta, .recommended-route-cta')&&e.getBoundingClientRect().height<43));
-  const inconsistentActions=primary.map(box).filter(b=>b.bg!=="rgb(182, 92, 32)"||b.color!=="rgb(255, 255, 255)"||b.round!=="14px"||b.height<52);
+  const actionColor=document.querySelector("main.k360-landing")?"rgb(20, 89, 78)":"rgb(182, 92, 32)";
+  const inconsistentActions=primary.map(box).filter(b=>b.bg!==actionColor||b.color!=="rgb(255, 255, 255)"||b.round!=="14px"||b.height<52);
   const overflow=Math.max(0,root.scrollWidth-innerWidth,document.body.scrollWidth-innerWidth);
   const flags=[];
   if(!document.querySelector("main"))flags.push("missing-main");

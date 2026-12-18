@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { localizedHref, stripLocale, isLocale } from '../lib/i18n.ts';
 
 test('navigation retains the selected locale and URL suffix', () => {
+  assert.equal(localizedHref('/tours', 'ru'), '/ru/tours');
+  assert.equal(localizedHref('/ru/tours#winter', 'en'), '/en/tours#winter');
   assert.equal(localizedHref('/tours/group?days=8#booking', 'ru'), '/ru/tours/group?days=8#booking');
   assert.equal(localizedHref('/en/winter-freeride', 'ru'), '/ru/winter-freeride');
   assert.equal(localizedHref('/ru', 'en'), '/en');
