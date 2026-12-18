@@ -19,6 +19,7 @@ test("accepted receipt creates one CRM card and one private Telegram notificatio
        insert(data){
          if(table==="notification_jobs"){
            assert.equal(data.kind,"telegram");
+           assert.equal(data.auto_retry,true);
            if(job)return {error:{code:"23505"}};
            job={...data,state:"pending",attempts:0};return {};
          }
@@ -68,4 +69,24 @@ test("an unavailable CRM only alerts once by opaque receipt and never includes g
  assert.deepEqual(confirmations,["K360 Telegram fallback accepted"]);
  assert.match(sent[0].text,/WEB-1234567890ABCDEF/);
  assert.doesNotMatch(sent[0].text,/secret/);
+});
+
+test("scheduled jobs use only the dedicated Telegram claim and stop at five attempts",async()=>{
+ const updates=[];
+ let attempts=0;
+ const db={
+   rpc(name){assert.equal(name,"claim_crm_telegram");return {data:[{id:"test",kind:"telegram",attempts:++attempts,request_id:"id"}]};},
+   from(){return {select(){return this},eq(){return this},single(){return {data:{id:"id",reference_number:"K360-123"}}},update(values){updates.push(values);return this}};}
+ };
+ const env={APP_BASE_URL:"https://www.kyrgyzstan360.com",TELEGRAM_CHAT_ID:"test",TELEGRAM_BOT_TOKEN:"test"};
+ const {deliverTripNotifications}=load("travel-requests/notifications",{"./database":{database:()=>db},"./validation":{}},{
+   process:{env},fetch:async()=>new Response(null,{status:503}),console:{error(){}}
+ });
+ for (let n=0;n<5;n++){
+   const start=Date.now();
+   assert.equal(await deliverTripNotifications(undefined,true),1);
+   assert.equal(updates[n].state,n===4?"failed":"pending");
+   assert.equal(updates[n].error_code,"provider_http_503");
+   assert.ok(Math.abs(Date.parse(updates[n].available_at)-start-300000*2**n)<2000);
+ }
 });

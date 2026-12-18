@@ -20,6 +20,7 @@ function loadDashboard() {
     status: "planning", created_at: "2026-11-20T10:00:00.000Z", manager_id: null,
   };
   const db = {
+    rpc(name) { assert.equal(name,"crm_summary");return {data:{stages:{new:3,planning:1},overdue:1,pending:2,failed:0}}; },
     from(table) {
       const requestIndex = table === "travel_requests" ? ++requestTableCount : 0;
       const op = { table, filters: [], ordering: [] };
@@ -28,6 +29,7 @@ function loadDashboard() {
         select(columns, options) { op.select = columns; op.selectOptions = options; return query; },
         or(value) { op.filters.push(["or", value]); return query; },
         eq(column, value) { op.filters.push(["eq", column, value]); return query; },
+        lt(column, value) {op.filters.push(["lt", column, value]);return query;},
         in(column, value) { op.filters.push(["in", column, value]); return query; },
         order(column, options) { op.ordering.push([column, options]); return query; },
         range(from, to) { op.range = [from, to]; return query; },
@@ -90,4 +92,12 @@ test("CRM dashboard applies search, status, sort, and pagination filters and ren
   assert.match(text, /Travel requests/);
   assert.match(text, /K360-TEST/);
   assert.match(text, /Guest Test/);
+  assert.match(text, /Sales pipeline/);
+  assert.match(text, /Overdue/);
+});
+
+test("overdue follow-ups are filtered by the local calendar date", async()=>{
+ const {page,operations}=loadDashboard();
+ await page({searchParams:Promise.resolve({due:"overdue"})});
+ assert.ok(operations[0].filters.some(([op,key,date])=>op==="lt"&&key==="next_contact"&&/^\d{4}-\d{2}-\d{2}$/.test(date)));
 });

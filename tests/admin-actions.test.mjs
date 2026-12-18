@@ -96,10 +96,12 @@ test("request status and note updates use the guarded RPC and revalidate CRM dat
   form.set("status", "planning");
   form.set("manager", "");
   form.set("note", "Reviewed with the guest");
+  form.set("next_contact","2027-01-02");
   await assert.rejects(actions.updateRequest(requestId, form), new RegExp(`REDIRECT:/admin/requests/${requestId}\\?result=saved`));
   assert.equal(effects.rpc.length, 1);
   assert.equal(effects.rpc[0].name, "update_travel_request");
   assert.equal(effects.rpc[0].args.p_status, "planning");
+  assert.equal(effects.rpc[0].args.p_next_contact, "2027-01-02");
   assert.equal(effects.rpc[0].args.p_note, "Reviewed with the guest");
   assert.deepEqual(effects.revalidated, ["/admin"]);
 });
@@ -117,4 +119,12 @@ test("invalid request status is rejected without calling the database RPC", asyn
 test("notification retry remains staff-only and is limited to jobs that already attempted delivery", () => {
   assert.match(source, /\.in\("state", \["failed", "pending"\]\)/);
   assert.match(source, /\.gt\("attempts", 0\)/);
+});
+
+test("invalid calendar dates cannot change the stage or the follow-up", async()=>{
+ const {actions,effects}=loadActions();
+ const form=new FormData();
+ form.set("next_contact","2027-02-29");form.set("status","planning");
+ await assert.rejects(actions.updateRequest(requestId,form),/result=error/);
+ assert.equal(effects.rpc.length,0);
 });

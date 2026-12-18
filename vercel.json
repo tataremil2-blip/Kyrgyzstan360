@@ -1,0 +1,5 @@
+{
+  "crons": [
+    { "path": "/api/internal/trip-request-notifications", "schedule": "*/5 * * * *" }
+  ]
+}

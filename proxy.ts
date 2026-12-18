@@ -10,6 +10,7 @@ export function proxy(request: NextRequest) {
     response.headers.set("Cache-Control", "private, no-store");
     return response;
   }
+  if (path === "/api/internal/trip-request-notifications" && request.method === "GET") return NextResponse.next();
   if (path === "/api/email-leads" || path === "/api/route-pdf") return NextResponse.next();
   if (withoutLocale === "/api" || withoutLocale.startsWith("/api/") ||
       /^\/(admin(?:-v2)?|account)(?:\/|$)/.test(withoutLocale)) {

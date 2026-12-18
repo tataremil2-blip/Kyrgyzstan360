@@ -123,7 +123,11 @@ export async function updateRequest(id: string, form: FormData) {
   const note = String(form.get("note") ?? "").trim();
   const path = "/admin/requests/" + id;
   if (!statuses.some((value) => value === status) || (manager && !uuidPattern.test(manager)) || note.length > 3000) redirect(path + "?result=error");
+  const date = String(form.get("next_contact") ?? "");
+  if (date && (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(date)) ||
+    new Date(date).toISOString().slice(0, 10) !== date)) redirect(path + "?result=error");
   const result = await database().rpc("update_travel_request", {
+    ...(form.has("next_contact") ? { p_next_contact: date || null } : {}),
     p_actor: staff.user_id, p_id: id, p_status: status, p_manager: manager || null, p_note: note,
   });
   if (result.error) redirect(path + "?result=error");

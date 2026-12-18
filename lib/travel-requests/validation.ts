@@ -9,7 +9,7 @@ export function formatCountries(values: readonly string[]) {
   return result || "Not specified";
 }
 export const interests = ["nature", "road", "hiking", "horses", "nomadic", "history", "lakes", "winter", "photo", "family", "culture"] as const;
-export const statuses = ["new", "contacted", "planning", "proposal_sent", "negotiating", "booked", "completed", "lost", "cancelled"] as const;
+export const statuses = ["new","in_progress","contacted","planning","proposal_sent","negotiating","booked","deposit_paid","paid","completed","review_requested","review_received","lost","postponed","cancelled","no_response","repeat_trip"] as const;
 export const utmKeys = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"] as const;
 export const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

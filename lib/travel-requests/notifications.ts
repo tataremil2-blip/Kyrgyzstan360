@@ -78,13 +78,15 @@ async function verifyPreviewTelegramIdentity(token: string) {
     : "provider_identity_mismatch";
 }
 
-export async function deliverTripNotifications(reference?: string) {
+export async function deliverTripNotifications(reference?: string, scheduled = false) {
   const db = database();
-  const jobs = await db.rpc("claim_trip_notifications", { p_reference: reference ?? null });
+  const jobs = scheduled ? await db.rpc("claim_crm_telegram") : await db.rpc("claim_trip_notifications", { p_reference: reference ?? null });
   if (jobs.error) throw new Error("Could not claim notification jobs");
+  let storageFailed = false;
   await Promise.all((jobs.data ?? []).map(async (job: {
     id: string; request_id: string; kind: string; attempts: number; payload?: unknown;
   }) => {
+    if (scheduled && job.kind !== "telegram") throw new Error("Unexpected job type");
     let providerId: string | null = null;
     let errorCode: string | null = null;
     try {
@@ -169,9 +171,12 @@ export async function deliverTripNotifications(reference?: string) {
     const state = errorCode ? (job.attempts >= 5 ? "failed" : "pending") : "sent";
     const { error } = await db.from("notification_jobs").update({
       state, error_code: errorCode, provider_id: providerId,
-      available_at: new Date(Date.now() + 60_000 * 2 ** job.attempts).toISOString(),
+      available_at: new Date(Date.now() + 300_000 * 2 ** (job.attempts - 1)).toISOString(),
     }).eq("id", job.id).eq("state", "sending").eq("attempts", job.attempts);
+    if (error) storageFailed = true;
     if (!error && !errorCode && job.kind === "telegram") console.info("K360 Telegram accepted");
     if (error || errorCode) console.error("Trip notification status", job.id, error ? "storage_error" : errorCode);
   }));
+  if (storageFailed) throw new Error("Failed to persist notification result");
+  return jobs.data?.length ?? 0;
 }

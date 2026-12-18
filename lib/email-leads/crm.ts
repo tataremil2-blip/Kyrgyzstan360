@@ -58,7 +58,7 @@ async function saveAndQueue(data: Lead, receiptId: string, fingerprint: string, 
     return false;
   }
   console.info("K360 CRM stored");
-  const job = await db.from("notification_jobs").insert({ id: receiptId, request_id: saved.data.id, kind: "telegram" });
+  const job = await db.from("notification_jobs").insert({ id: receiptId, request_id: saved.data.id, kind: "telegram", auto_retry: true });
   if (job.error && job.error.code !== "23505") {
     console.error("K360 CRM queue failed", job.error.code);
     return false;

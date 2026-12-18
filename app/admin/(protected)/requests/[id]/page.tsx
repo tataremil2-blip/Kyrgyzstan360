@@ -23,11 +23,11 @@ export default async function RequestCard({ params, searchParams }: PageProps<"/
   const { result } = await searchParams;
   const db = database();
   const [request, managers, notes, history, jobs] = await Promise.all([
-    db.from("travel_requests").select("id,reference_number,customer_name,customer_email,locale,countries,start_date,end_date,flexible_dates,preferred_period,adults,children,budget,details,status,manager_id,created_at,consent_at,source").eq("id", id).maybeSingle(),
+    db.from("travel_requests").select("id,reference_number,customer_name,customer_email,locale,countries,start_date,end_date,flexible_dates,preferred_period,adults,children,budget,details,status,next_contact,manager_id,created_at,consent_at,source").eq("id", id).maybeSingle(),
     db.from("staff_members").select("user_id,display_name,active").order("display_name"),
     db.from("travel_request_notes").select("id,body,actor_id,created_at").eq("request_id", id).order("created_at", { ascending: false }),
     db.from("travel_request_events").select("id,changes,actor_id,created_at").eq("request_id", id).order("created_at", { ascending: false }),
-    db.from("notification_jobs").select("id,kind,state,attempts,error_code").eq("request_id", id).order("kind"),
+    db.from("notification_jobs").select("id,kind,state,attempts,error_code,available_at,auto_retry").eq("request_id", id).order("kind"),
   ]);
   if ([request, managers, notes, history, jobs].some((query) => query.error)) {
     return <p role="alert">Unable to load the request. Please try again.</p>;
@@ -69,12 +69,14 @@ export default async function RequestCard({ params, searchParams }: PageProps<"/
             {staff.filter((person) => person.active || person.user_id === trip.manager_id).map((person) =>
               <option key={person.user_id} value={person.user_id}>{person.display_name}{person.active ? "" : " (inactive)"}</option>)}
           </select></label>
+          <label>Next contact · Bishkek<input type="date" name="next_contact" defaultValue={trip.next_contact ?? ""} /></label>
           <label>New internal note<textarea name="note" rows={4} maxLength={3000} /></label>
           <button>Save changes</button>
         </form>
         <h2>Notifications</h2>
         <ul>{jobs.data?.map((job) => <li key={job.id}>
           {job.kind.replaceAll("_", " ")} · {job.state} · {job.attempts} attempts {job.error_code && " · " + job.error_code}
+          {job.auto_retry && job.state === "pending" && <p>Next attempt from {new Date(job.available_at).toLocaleString("en-GB", { timeZone: "Asia/Bishkek" })} · Bishkek</p>}
           {(job.state === "failed" || (job.state === "pending" && job.attempts > 0)) && <form action={retryNotification.bind(null, id, job.id)}><button>Retry</button></form>}
         </li>)}</ul>
       </section>
@@ -87,7 +89,10 @@ export default async function RequestCard({ params, searchParams }: PageProps<"/
       <section className="crm-panel">
         <h2>Traveler activity and request history</h2>
         {history.data?.length ? <ul>{history.data.map((event) => <li key={event.id}>
-          {event.changes.event === "traveler_updated_request" ? <>
+          {event.changes.event === "follow_up" ? <>
+            <p>Next contact · {event.changes.before || "—"} → {event.changes.after || "—"}</p>
+            <small>{people.get(event.actor_id) ?? "Staff"} · {new Date(event.created_at).toISOString()}</small>
+          </> : event.changes.event === "traveler_updated_request" ? <>
             <p>Traveler updated request</p>
             {travelerChangedFields(event.changes).length > 0 && <p>{travelerChangedFields(event.changes).join(" · ")}</p>}
             <small>Traveler · {new Date(event.created_at).toISOString()}</small>

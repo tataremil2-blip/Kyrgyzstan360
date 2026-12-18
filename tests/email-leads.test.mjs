@@ -144,9 +144,11 @@ test("proxy permits staff routes while keeping legacy public actions and account
  const exports={};const next={NextResponse:class extends Response{static next(){return new Response(null,{status:200});}static redirect(url,status){return new Response(null,{status,headers:{Location:String(url)}});}}};
  vm.runInNewContext(compile(source("proxy.ts")),{exports,require(name){if(name==="next/server")return next;if(name==="./lib/i18n")return {isLocale:s=>["en","ru"].includes(s)};throw Error("Unexpected import");}});
  const request=(path,method="GET")=>({method,nextUrl:{pathname:path,clone:()=>new URL("https://test.vercel.app"+path)},cookies:{get:()=>undefined}});
- for(const path of ["/api/trip-requests","/api/inquiries","/api/internal/trip-request-notifications","/account","/en/account/login","/ru/admin"]){assert.equal(exports.proxy(request(path)).status,404);}
+ for(const path of ["/api/trip-requests","/api/inquiries","/account","/en/account/login","/ru/admin"]){assert.equal(exports.proxy(request(path)).status,404);}
  for(const path of ["/en","/en/plan-your-trip","/en/about-emil","/en/tours/arbitrary.jpg"]){assert.equal(exports.proxy(request(path,"POST")).status,405);assert.equal(exports.proxy(request(path)).status,200);}
  for(const path of ["/admin","/admin/login","/admin/requests/test"]) assert.equal(exports.proxy(request(path)).status,200);
+ assert.equal(exports.proxy(request("/api/internal/trip-request-notifications")).status,200);
+ assert.equal(exports.proxy(request("/api/internal/trip-request-notifications","POST")).status,404);
  assert.equal(exports.proxy(request("/api/email-leads","POST")).status,200);
 });
 
