@@ -4,6 +4,7 @@ const {readFileSync} = require("node:fs");
 const {NextRequest} = require("next/server");
 const ts = require("typescript");
 const demo = require("../lib/travel/demo.mjs");
+const nightFixture = require("./fixtures/night-plan.cjs");
 
 // Exercise the actual Next handler, budget service, engine and entitlement check.
 // No cookies, saved budgets, road provider, storage credentials or mail are needed.
@@ -26,6 +27,7 @@ function compile(file) {
 const service = compile("lib/trip-budget/service.ts");
 const handler = compile("app/api/travel-preview/route.ts");
 const engine = compile("lib/trip-budget/engine.ts")();
+const nightPlan = nightFixture.loadNightPlan(file => compile("lib/" + file + ".ts"));
 const {defaultRates} = compile("lib/trip-budget/default-rates.ts")();
 const stops = ["bishkek", "burana"];
 const input = {
@@ -35,8 +37,9 @@ const input = {
 };
 const budget = {input, version: "test-version", amount: 1127};
 const request = {owner: "alice", budget};
+const leg = {from: stops[0], to: stops[1], gaps: []};
 
-function fixture(complete = true) {
+function fixture(legs = [{...leg, road: [[0, 0], [1, 1]], meters: 125000}]) {
   process.env.VERCEL_ENV = "preview";
   const account = {...demo.simulate(null, "login"), id: "alice"};
   const paid = demo.simulate(account, "pay");
@@ -44,14 +47,12 @@ function fixture(complete = true) {
   class Reject extends Error { constructor(status) { super(String(status)); this.status = status; } }
   const cloud = {sessionName: "test", Reject, identify: async key => sessions[key] ? {account: sessions[key]} : null};
   const rates = {...defaultRates, version: budget.version, reserve: 345, profit: 456, commission: 567};
-  const leg = {from: stops[0], to: stops[1], gaps: []};
-  const legs = [complete ? {...leg, road: [[0, 0], [1, 1]], meters: 125000} : leg];
   const renders = [];
   const roads = {travelRoads: async () => legs};
   const budgetService = service({
     "server-only": {}, "../travel/cloud": cloud, "../travel/roads": roads,
     "../travel/map-intent": {}, "../trip-pdf/tour-program.mjs": {}, "../trip-pdf/catalog.json": {},
-    "./engine": engine, "./rates": {loadRates: async () => rates},
+    "./engine": engine, "./night-plan": nightPlan, "./rates": {loadRates: async () => rates},
   });
   const {POST} = handler({
     "@/lib/travel/demo.mjs": demo, "@/lib/travel/cloud": cloud, "@/lib/travel/roads": roads,
@@ -136,8 +137,40 @@ test("The download uses the map's prices and driving legs for self-drive and gui
   }
 });
 
+test("Downloads reprice automatic and edited nights against the exact roads passed to the PDF", async () => {
+  const {download, renders} = fixture(nightFixture.legs);
+  const fields = {owner: request.owner, stops: nightFixture.ids};
+  const auto = {input: {autoNights: true}, version: budget.version, amount: 3802.86};
+  const edited = {
+    input: {mode: "guided", stopNights: [0, 0, 2, 0], viaNights: [[2, nightFixture.naryn.id, 3]]},
+    version: budget.version, amount: 3162.86,
+  };
+  assert.equal(await download({...fields, budget: {...edited, amount: auto.amount}}), 412);
+  const wrongLeg = {...edited.input, viaNights: [[0, nightFixture.naryn.id, 3]]};
+  assert.equal(await download({...fields, budget: {...edited, input: wrongLeg}}), 400);
+  assert.equal(renders.length, 0);
+  for (const snapshot of [auto, edited]) {
+    assert.equal(await download({...fields, budget: snapshot}), 200);
+    const {plan, segments, breakdown} = renders.at(-1);
+    assert.deepEqual(plan.ids, nightFixture.ids);
+    assert.deepEqual(segments, nightFixture.legs);
+    assert.deepEqual(breakdown.input, snapshot.input);
+    const {estimate} = breakdown;
+    const automatic = snapshot === auto;
+    assert.equal(estimate.roadKm, 1500);
+    assert.equal(estimate.days, automatic ? 8 : 6);
+    assert.equal(estimate.nights, automatic ? 7 : 5);
+    assert.equal(estimate.lodging, automatic ? 840 : 600);
+    assert.equal(automatic ? estimate.budget : estimate.guided, snapshot.amount);
+    assert.deepEqual(estimate.stays.stopNights, automatic ? [0, 1, 0, 0] : edited.input.stopNights);
+    const town = estimate.stays.via.find(v => v.key === nightFixture.naryn.id);
+    assert.equal(town.label.ru, "Нарын");
+    assert.equal(town.count, automatic ? 1 : 3);
+  }
+});
+
 test("Unknown distance never becomes free mileage, and plain downloads still work", async () => {
-  const {download, renders} = fixture(false);
+  const {download, renders} = fixture([leg]);
   assert.equal(await download(request), 412);
   assert.equal(await download({...request, budget: {...budget, amount: null}}), 200);
   const {estimate} = renders[0].breakdown;
@@ -146,4 +179,10 @@ test("Unknown distance never becomes free mileage, and plain downloads still wor
   assert.equal(estimate.lodging, 90);
   assert.equal(await download({}), 200);
   assert.equal(renders[1].breakdown, undefined);
+  const auto = {input: {autoNights: true}, version: budget.version, amount: null};
+  assert.equal(await download({...request, budget: auto}), 200);
+  const missing = renders[2].breakdown.estimate;
+  assert.equal(missing.stays.missing, true);
+  assert.equal(missing.budget, null);
+  assert.equal(missing.guided, null);
 });

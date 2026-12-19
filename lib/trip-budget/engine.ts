@@ -40,12 +40,27 @@ function duration(input: BudgetInput, assignedNights: number) {
   return input.days ?? assignedNights + 1;
 }
 
-const assigned = (input: BudgetInput) => input.stopNights?.reduce((sum, count) => sum + count, 0) ?? 0;
+const assigned = (input: BudgetInput) => (input.stopNights?.reduce((sum, count) => sum + count, 0) ?? 0) +
+  (input.viaNights?.reduce((sum, [, , count]) => sum + count, 0) ?? 0);
+
+function validVia(value: unknown, stops: number) {
+  if (!Array.isArray(value) || value.length > 364) return false;
+  const seen = new Set<string>();
+  for (const row of value) {
+    if (!Array.isArray(row) || row.length !== 3 || !integer(0, stops - 2)(row[0]) ||
+        !identifier(row[1]) || !nights(row[2])) return false;
+    const key = row[0] + ":" + row[1];
+    if (seen.has(key)) return false;
+    seen.add(key);
+  }
+  return true;
+}
 
 export function validBudget(input: unknown, ids: string[]): input is BudgetInput {
   if (!fields<BudgetInput>(input, {
     mode: option("self", "guided"), currency: option("USD", "KGS"), travelers: people,
     start: date, end: date, days: integer(1, 365),
+    autoNights: flag, viaNights: value => validVia(value, ids.length),
     stopNights: value => Array.isArray(value) && value.length === ids.length && Array.from(value).every(nights),
     car: option("sedan", "crossover", "suv", "custom"), daily: price,
     insurance: price, delivery: price, limit: km, excess: price,
@@ -54,6 +69,7 @@ export function validBudget(input: unknown, ids: string[]): input is BudgetInput
     ticket: price, entry: price, arashan: option("walk", "horse", "uaz"), activities: activityChoices,
   })) return false;
   if ((input.end && !input.start) || (input.car === "custom" && !input.daily)) return false;
+  if (input.autoNights && (input.stopNights || input.viaNights)) return false;
   const travelers = partySize(input);
   if ((input.stayCount ?? 0) > travelers || (input.foodCount ?? 0) > travelers ||
       Object.values(input.activities ?? {}).some(choice => (choice.count ?? 0) > travelers)) return false;

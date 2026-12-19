@@ -11,6 +11,8 @@ function compile(s) { return ts.transpileModule(s, { compilerOptions: { module: 
 const validation = {};
 vm.runInNewContext(compile(source("lib/email-leads/validation.ts")), { exports: validation });
 const compiledReview = compile(source("lib/email-leads/budget-review.ts"));
+const stayLabels = {};
+vm.runInNewContext(compile(source("lib/trip-budget/stay-labels.ts")), {exports:stayLabels});
 const compiledCrm = compile(source("lib/email-leads/budget-crm.ts"));
 const records = {};
 vm.runInNewContext(compile(source("lib/email-leads/budget-record.ts")), {exports:records});
@@ -28,6 +30,7 @@ function load(options = {}) {
       if (name === "@/lib/trip-pdf/catalog.json") return { default: require("../lib/trip-pdf/catalog.json") };
       if (name === "@/lib/travel/session") return { travelSession: options.session };
       if (name === "@/lib/trip-budget/service") return { reviewBudget: options.reviewBudget };
+      if (name === "@/lib/trip-budget/stay-labels") return stayLabels;
       throw Error("Unexpected review dependency " + name);
     },
   });
@@ -269,6 +272,47 @@ const crmPreview = {
   ...livePreview, VERCEL_GIT_COMMIT_REF:"codex/travel-space-preview",
   K360_PREVIEW_CRM_PROJECT:"t".repeat(20), K360_PREVIEW_CRM_SECRET:"sb_secret_synthetic",
 };
+
+test("The review, email and CRM use the same ordered overnight stops without planner keys", async () => {
+  for (const locale of ["en","ru"]) {
+    const ru = locale === "ru";
+    const saved = savedEstimate();
+    saved.route.ids = ["bishkek", "osh", "bishkek"];
+    saved.input = {autoNights:true, days:8};
+    Object.assign(saved.estimate, {days:8, nights:7, items:[], driveKm:1100, stays:{
+      stopNights:[0,1,1], via:[
+        {after:0, key:"private-key-1", km:219.8, label:{en:"Village A",ru:"Село А"}, count:2},
+        {after:0, key:"private-key-2", km:450, label:null, count:1},
+        {after:1, key:"private-key-3", km:750, label:{en:"Village B",ru:"Село Б"}, count:1},
+        {after:1, key:"private-key-4", km:900, label:{en:"Removed",ru:"Убрано"}, count:0},
+      ],
+    }});
+    const {post,calls,reviews} = load({env:crmPreview,session:async()=>active,reviewBudget:async()=>saved});
+    const review = await reviews.budgetReview(estimateId,"rent",locale);
+    const route = ru
+      ? "Бишкек → По пути · Село А · 220 км (2 ноч.) → По пути · Место уточняется · 450 км (1 ноч.) → Ош (1 ноч.) → По пути · Село Б · 750 км (1 ноч.) → Бишкек (1 ноч.)"
+      : "Bishkek → On the way · Village A · 220 km (2 nights) → On the way · To be confirmed · 450 km (1 night) → Osh (1 night) → On the way · Village B · 750 km (1 night) → Bishkek (1 night)";
+    assert.equal(review.itinerary,route);
+    const unassigned = ru ? "Ночёвки без выбранного места" : "Nights without a chosen stop";
+    assert.equal(Object.fromEntries(review.rows)[unassigned],"1");
+    const request = input({locale, budgetRef:review.ref, durationDays:8, adults:2});
+    assert.equal((await post(req(request))).status,201);
+    const email = JSON.parse(calls.fetch.at(-1).init.body).text;
+    assert.ok(email.includes(route));
+    assert.ok(email.includes(unassigned + ": 1"));
+    await calls.after[0]();
+    const record = JSON.parse(calls.crm[0].init.body).details;
+    assert.equal(record.itinerary,route);
+    assert.equal(record.unassignedNights,1);
+    assert.deepEqual(record.stopNights,[0,1,1]);
+    assert.deepEqual(record.via,[
+      {after:0,label:ru?"Село А":"Village A",count:2,km:219.8},
+      {after:0,label:null,count:1,km:450},
+      {after:1,label:ru?"Село Б":"Village B",count:1,km:750},
+    ]);
+    assert.doesNotMatch(JSON.stringify(review)+email+calls.crm[0].init.body,/private-key|Removed|Убрано|undefined|NaN/);
+  }
+});
 
 test("confirmed estimates carry the reviewed party and vehicles into email and test CRM", async () => {
   for (const [mode, travelers, vehicles, locale] of [

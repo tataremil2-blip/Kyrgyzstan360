@@ -51,6 +51,39 @@ test("Dates are inclusive. Nights follow each occurrence when reordering, adding
   assert.equal(schedule({start: "2028-02-28", end: "2028-03-01"}).days, 3);
 });
 
+test("Overnight stays on the way follow only the same leg, even on repeated visits",()=>{
+  const ids=["A","B","A","B"];
+  const original={stopNights:[0,1,0,0],viaNights:[[0,"111",2],[2,"222",3]],autoNights:false};
+  const next=matchStops({ids,input:original},["A","C","B","A","B"]);
+  assert.deepEqual(next.viaNights,[[3,"222",3]]);
+  assert.deepEqual(next.stopNights,[0,0,1,0,0]);
+  assert.equal(schedule(next).days,5);
+  assert.deepEqual(matchStops({ids,input:{autoNights:true}},["A","C"]),{autoNights:true});
+});
+
+test("Automatic stops and intermediate towns are editable, including the number of nights",()=>{
+  const stays={stopNights:[0,1,0,0,0,0,0],stopKm:[0,410,420,520,600,700,800],via:[
+    {after:0,key:"123",label:{ru:"Нарын",en:"Naryn"},km:205,count:1,
+      alternatives:[{key:"456",label:{ru:"Кочкор",en:"Kochkor"},km:180}]},
+    {after:3,key:"gap-55",label:null,km:555,count:1},
+  ]};
+  for (const lang of ["en","ru"]) {
+    const html=render({lang,input:{autoNights:true},quote:{...estimate,stays,days:4,nights:3}});
+    assert.match(html,/name="town.0"/);
+    assert.match(html,/name="viaNights.0"[^>]*value="1"/);
+    assert.match(html,/name="stopNights.1"[^>]*value="1"/);
+    assert.match(html,lang==="ru"?/4 дн. · 3 ноч./:/4 days · 3 nights/);
+    assert.match(html,lang==="ru"?/Ночёвки по точкам/:/Nights by stop/);
+    assert.match(html,lang==="ru"?/Кочкор · 180 км/:/Kochkor · 180 km/);
+    assert.match(html,lang==="ru"?/205 км за день · 410 км от старта/:/205 km today · 410 km from the start/);
+    assert.match(html,lang==="ru"?/До финиша · 245 км/:/Last drive · 245 km/);
+    assert.ok(html.includes("GeoNames"));
+    assert.ok(html.includes("tb-unplaced"));
+    assert.doesNotMatch(html,/tb-restore/);
+    assert.match(render({lang,input:{stopNights:stays.stopNights}}),/tb-restore/);
+  }
+});
+
 test("The reference estimate shows the refundable deposit and both variable comparisons in EN and RU", () => {
   const en = render();
   for (const text of ["10 days · 9 nights · 2,000 km", "$5,217.14", "$4,517.14", "$700", "$5,817.14", "$600 more", "$1,300 more",

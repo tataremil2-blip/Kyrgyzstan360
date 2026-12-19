@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import type { ActivityChoice, BudgetInput, BudgetItem, BudgetRoute, Estimate, EstimateSnapshot } from "@/lib/trip-budget/types";
+import type { ActivityChoice, BudgetInput, BudgetItem, BudgetRoute, Estimate, EstimateSnapshot, ViaNight } from "@/lib/trip-budget/types";
 import "./trip-budget.css";
 
 type Props = {
@@ -33,32 +33,47 @@ export function matchStops({ ids, input }: Draft, next: string[]): BudgetInput {
   const visits = new Map<string, number[]>();
   ids.forEach((id, i) => {
     if (!visits.has(id)) visits.set(id, []);
-    visits.get(id)!.push(input.stopNights![i] ?? 0);
+    visits.get(id)!.push(i);
   });
-  return { ...input, stopNights: next.map(id => visits.get(id)?.shift() ?? 0) };
+  const previous = next.map(id => visits.get(id)?.shift());
+  const stopNights = previous.map(i => i === undefined ? 0 : input.stopNights![i]);
+  // Keep manual roadside stays only for the same directed leg and visit.
+  // New road sections must not inherit towns from the old road.
+  const viaNights: ViaNight[] = [];
+  for (const [after,key,count] of input.viaNights ?? []) {
+    const index = previous.indexOf(after);
+    if (index >= 0 && previous[index+1] === after+1 && key !== "programme")
+      viaNights.push([index,key,count]);
+  }
+  return { ...input, stopNights, ...(input.viaNights && {viaNights}) };
 }
 
 export function schedule(input: BudgetInput) {
-  const assigned = input.stopNights?.reduce((n, count) => n + count, 0) ?? 0;
+  const assigned = (input.stopNights?.reduce((n, count) => n + count, 0) ?? 0) +
+    (input.viaNights?.reduce((n, [, , count]) => n + count, 0) ?? 0);
   const dated = !!(input.start && input.end);
   const days = dated ? (Date.parse(input.end!) - Date.parse(input.start!)) / 86400000 + 1 : input.days ?? assigned + 1;
   const valid = Number.isInteger(days) && days > assigned && days <= 365;
   return { days, assigned, dated, valid };
 }
 
-type Result = { body: string; quote?: Estimate; error?: number };
+type Result = { body: string; signature?: string; quote?: Estimate; error?: number };
 
 export default function TripBudget(props: Props) {
   const { route, initial, owner } = props;
-  const [draft, setDraft] = useState<Draft>(() => ({
-    ids: props.initialIds ?? route.ids, input: { travelers: 4, ...initial?.input },
-  }));
+  const [draft, setDraft] = useState<Draft>(() => {
+    const input: BudgetInput = { travelers: 4, ...initial?.input };
+    if (!route.tour && !route.guide && !initial?.version && !input.stopNights && !input.days && !input.end)
+      input.autoNights ??= true;
+    return { ids: props.initialIds ?? route.ids, input };
+  });
   const [result, setResult] = useState<Result>();
   const [attempt, setAttempt] = useState(0);
   const sameStops = draft.ids.length === route.ids.length && draft.ids.every((id, i) => id === route.ids[i]);
   const input = sameStops ? draft.input : matchStops(draft, route.ids);
   if (!sameStops) setDraft({ ids: route.ids, input });
   const { ids, guide, tour } = route;
+  const signature = ids.join();
   const body = JSON.stringify({ action: "budget", owner, route: { ids, guide, tour }, input });
   const valid = schedule(input).valid;
 
@@ -74,10 +89,10 @@ export default function TripBudget(props: Props) {
         });
         const quote: Estimate | undefined = response.ok ? await response.json() : undefined;
         if (!active) return;
-        if (quote?.rates && Array.isArray(quote.items)) setResult({ body, quote });
-        else setResult(last => ({ body, error: response.status, quote: last?.quote }));
+        if (quote?.rates && Array.isArray(quote.items)) setResult({ body, quote, signature });
+        else setResult(last => ({ ...last, body, error: response.status }));
       } catch {
-        if (active) setResult(last => ({ body, error: -1, quote: last?.quote }));
+        if (active) setResult(last => ({ ...last, body, error: -1 }));
       } finally {
         clearTimeout(timeout);
       }
@@ -87,7 +102,7 @@ export default function TripBudget(props: Props) {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [body, valid, attempt]);
+  }, [body, valid, attempt, signature]);
 
   function update(changes: BudgetInput) {
     const next = { ...input, ...changes };
@@ -96,8 +111,8 @@ export default function TripBudget(props: Props) {
   }
 
   return <BudgetPanel {...props} input={input} patch={update}
-    quote={result?.quote} pending={valid && result?.body !== body} error={result?.body === body ? result.error : undefined}
-    retry={() => { setResult(last => ({ body: "", quote: last?.quote })); setAttempt(n => n + 1); }} />;
+    quote={result?.signature === signature ? result.quote : undefined} pending={valid && result?.body !== body} error={result?.body === body ? result.error : undefined}
+    retry={() => { setResult(last => ({ ...last, body: "" })); setAttempt(n => n + 1); }} />;
 }
 
 type NumericProps = {
@@ -151,7 +166,19 @@ type PanelProps = Props & {
 export function BudgetPanel({ lang, route, name, initial, input, patch, quote, pending, error, retry, children, onExport }: PanelProps) {
   const t: Translate = (en, ru) => lang === "ru" ? ru : en;
   const editor = useRef<HTMLDetailsElement>(null);
-  const { days, assigned, dated, valid } = schedule(input);
+  const stays = quote?.stays;
+  const auto = !!input.autoNights;
+  const pins = auto ? stays?.stopNights : input.stopNights;
+  const via: ViaNight[] = auto ? stays?.via.map(({after,key,count}) => [after,key,count]) ?? [] : input.viaNights ?? [];
+  const { days, assigned, dated } = schedule({ ...input, stopNights:pins, viaNights:via });
+  const { valid } = schedule(input);
+  const waiting = auto && !stays;
+  const manualStay = (index: number, value: number, between = false, town?: string) => {
+    const stopNights = route.ids.map((_,i) => !between && index === i ? value : pins?.[i] ?? 0);
+    const viaNights = via.map(([after,key,count],i): ViaNight => between && index === i
+      ? [after,town ?? key,value] : [after,key,count]);
+    patch({ autoNights:false, stopNights, viaNights });
+  };
   const [invalidFields, setInvalidFields] = useState<string[]>([]);
   const report = useCallback((field: string, invalid: boolean) => {
     setInvalidFields(fields => {
@@ -169,7 +196,27 @@ export function BudgetPanel({ lang, route, name, initial, input, patch, quote, p
   const money = (amount?: number | null) => amount == null ? "—" : kgs && rates
     ? format(amount * rates.fx) + t(" KGS", " сом") : "$" + format(amount);
   const km = (distance?: number | null) => distance == null ? "—" : format(distance) + t(" km", " км");
-  const duration = valid ? t(days + (days === 1 ? " day" : " days") + " · " + (days - 1) + (days === 2 ? " night" : " nights"),
+  const stages = new Map<string, number>();
+  if (stays?.stopKm && !pending && !error) {
+    let previous = 0;
+    const leg = (key: string, distance: number) => {
+      stages.set(key,distance-previous);
+      previous = distance;
+    };
+    stays.stopKm.forEach((distance,i) => {
+      if (pins?.[i]) leg("stop"+i,distance);
+      for (const stay of stays.via) {
+        if (stay.after === i && stay.count) leg(i+":"+stay.key,stay.km);
+      }
+      if (i === route.ids.length-1 && !pins?.[i] && assigned) leg("end",distance);
+    });
+  }
+  const progress = (key: string, distance?: number) => {
+    const stage = stages.get(key);
+    if (stage === undefined || !distance) return null;
+    return <small>{km(stage)}{t(" today · ", " за день · ")}{km(distance)}{t(" from the start", " от старта")}</small>;
+  };
+  const duration = valid && !waiting ? t(days + (days === 1 ? " day" : " days") + " · " + (days - 1) + (days === 2 ? " night" : " nights"),
     days + " дн. · " + (days - 1) + " ноч.") : "—";
   const travelers = input.travelers ?? 4;
   const jeepTitle = t("Private jeep tour with a guide", "Индивидуальный джип-тур с гидом");
@@ -313,19 +360,66 @@ export function BudgetPanel({ lang, route, name, initial, input, patch, quote, p
           </label>
         </div>
         {!dated && <div className="tb-duration">
-          <Numeric report={report} t={t} field="days" label={t("Total days", "Всего дней")} min={assigned + 1} max={365} decimals={0}
+          <Numeric report={report} t={t} field="days" label={t("Total days", "Всего дней")} min={auto ? 1 : assigned + 1} max={365} decimals={0}
             value={days} onValue={n => patch({ days: n })} />
           <button type="button" aria-pressed={!input.days} onClick={() => patch({ days: undefined })}>
             {t("Use nights below", "По ночёвкам")}</button>
         </div>}
-        <small>{dated || input.days ? t("Nights assigned", "Ночёвок по точкам") + " · " + assigned + " / " + Math.max(0, days - 1) :
-          t("Each overnight stay adds a day to your trip.", "Каждая ночёвка добавляет день к поездке.")}</small>
-        <div className="tb-stops">
-          {route.ids.map((id, i) => <Numeric report={report} key={i + id} t={t} field={"stopNights." + i}
-            label={(i + 1) + ". " + name(id)} value={input.stopNights?.[i] ?? 0} decimals={0}
-            max={Math.max(0, (dated || input.days ? days : 365) - 1 - assigned + (input.stopNights?.[i] ?? 0))}
-            onValue={n => patch({ stopNights: route.ids.map((_, j) => i === j ? n : input.stopNights?.[j] ?? 0) })} />)}
+        <div className="tb-stay-heading">
+          <strong>{t("Nights by stop", "Ночёвки по точкам")}</strong>
+          {!waiting && <b>{assigned} / {Math.max(0, days - 1)}</b>}
         </div>
+        <small>{error ? t("Check the route or reset the stays.", "Проверь маршрут или подбери ночёвки заново.") :
+          waiting ? t("Checking the route…", "Проверяем маршрут…") :
+          stays?.programme ? t("Emil’s suggested stays for this route.", "Ночёвки по программе Эмиля.") :
+          auto && !stays?.missing ? t("We aim for 200–250 km a day. Check accommodation in each town before you leave.",
+            "Ориентир — 200–250 км в день. Заранее проверь, где можно переночевать в выбранных местах.") :
+          t("Change the number of nights next to each stop.", "Укажи число ночей рядом с каждой остановкой.")}</small>
+        {via.some(([after,key,count]) => count && stays?.via.some(s => s.after === after && s.key === key && !s.label)) &&
+          <small className="tb-unplaced">{t("Some nights have no nearby town. Move them to a stop on your route.",
+            "Для части ночёвок рядом нет подходящего села или города. Перенеси их на выбранные точки.")}</small>}
+        {!waiting && assigned < days - 1 && <small>{t("Nights still to place", "Осталось распределить ночей")} · {days - 1 - assigned}</small>}
+        <div className="tb-stops">
+          {!waiting && route.ids.map((id,i) => {
+            const maxMore = (dated || input.days ? days : 365) - 1 - assigned;
+            const count = pins?.[i] ?? 0;
+            return <div key={i + id} className="tb-visit">
+              <div data-overnight={count > 0 || undefined}>
+                <Numeric report={report} t={t} field={"stopNights." + i}
+                  label={(i + 1) + ". " + (stays?.stopLabels?.[i]?.[lang] ?? name(id))} value={count} decimals={0}
+                  max={Math.max(0, maxMore + count)} onValue={n => manualStay(i,n)} />
+                {progress("stop"+i,stays?.stopKm?.[i])}
+                {i === route.ids.length-1 && stages.has("end") && <small>{t("Last drive · ", "До финиша · ")}{km(stages.get("end"))}</small>}
+              </div>
+              {via.map(([after,key,nights],j) => {
+                if (after !== i) return null;
+                const s = stays?.via.find(v => v.after === i && v.key === key);
+                return <div className="tb-via" key={key} data-overnight={nights > 0 || undefined}>
+                  {s?.alternatives?.length ? <select name={"town." + j} value={key} disabled={pending}
+                    aria-label={t("Overnight stop after ", "Место ночёвки после точки ") + name(id) + " · " + km(s.km)}
+                    onChange={e => manualStay(j,nights,true,e.target.value)}>
+                    <option value={key}>{s.label?.[lang] ?? t("Choose a place", "Выбери место")}</option>
+                    {s.alternatives.map(place => <option key={place.key} value={place.key}>
+                      {place.label[lang]} · {km(place.km)}
+                    </option>)}
+                  </select> : null}
+                  <Numeric report={report} t={t} field={"viaNights." + j}
+                    label={s?.label?.[lang] ?? t("Choose a place", "Место нужно уточнить")}
+                    value={nights} decimals={0} max={Math.max(0,maxMore+nights)} onValue={n => manualStay(j,n,true)} />
+                  {progress(i+":"+key,s?.km) ?? (!!s?.km && <small>{t("On the way · ", "По пути · ")}{km(s.km)}{t(" from the start", " от старта")}</small>)}
+                </div>;
+              })}
+            </div>;
+          })}
+        </div>
+        {!auto && !route.guide && !route.tour &&
+          <button type="button" className="tb-restore" onClick={() => patch({
+            autoNights:true,stopNights:undefined,viaNights:undefined,days:undefined,
+          })}>{t("Suggest stays again", "Подобрать ночёвки заново")}</button>}
+        {stays?.via.some(s => s.km && s.label) && <small>{t("Town data", "Населённые пункты")} ·{" "}
+          <a href="https://www.geonames.org/" target="_blank" rel="noreferrer">GeoNames</a> ·{" "}
+          <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>
+          {t(" (adapted)", " (адаптировано)")}</small>}
       </Section>
       {rates && <>
         {!guided && <Section title={t("Car rental", "Аренда авто")}

@@ -123,7 +123,7 @@ export default function GuestMap({lang, options, price, destination, title, tota
   };
   const heading = selected ? name(selected) : reviewing && preset ? preset[lang] : browsing && !stops.length && requested && title ? title : labels[panel];
   const accountUrl = "/" + lang + "/my-travel?next=" + encodeURIComponent(next || "view=places");
-  const calculator=visible.length>1 && (!tour || day===-1) && <RouteBudget key={tour?.id??"custom"} lang={lang}
+  const calculator=visible.length>1 && (!tour || day===-1) && <RouteBudget key={tour?.id??preset?.id??"custom"} lang={lang}
     owner={owner} route={{ids:visible,tour:tour?.id}} name={id=>mapPoints[id][lang]} days={tour?.days}
     source={source} login={next} resume={resume && next===destination} drafts={drafts}
     remember={(key,draft)=>setDrafts(prev=>({...prev,[key]:draft}))}/>;

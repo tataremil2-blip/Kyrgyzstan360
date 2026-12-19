@@ -13,7 +13,8 @@ function load(file,stub={},globals={}){
 const tourGeometry=load('lib/trip-pdf/tour-routes.ts');
 const schedule=load('lib/trip-budget/schedule.ts');
 const nights=load('lib/trip-budget/overnights.ts',{'./schedule':schedule});
-const costs=load('lib/trip-pdf/budget.ts',{'../trip-budget/overnights':nights});
+const labels=load('lib/trip-budget/stay-labels.ts');
+const costs=load('lib/trip-pdf/budget.ts',{'../trip-budget/overnights':nights,'../trip-budget/stay-labels':labels});
 const render=load('lib/trip-pdf/render.ts',{'./tour-routes':tourGeometry,'./budget':costs});
 const catalog=require('../lib/trip-pdf/catalog.json');
 const {calculateBudget}=load('lib/trip-budget/engine.ts');
@@ -59,14 +60,68 @@ function budgetPages(ids,rates){
      entries.push(str.replaceAll('\u00a0',' '));
    }};
  }};
- const run=(input,meters,lang='en')=>{
+ const run=(input,meters,lang='en',stays)=>{
    headers.length=pages.length=0;
    const estimate=calculateBudget(ids,meters,input,rates);
+   if(stays)estimate.stays=stays;
    costs.renderBudget(layout,{input,estimate},lang,ids);
    return pages.flat().join(' ');
  };
  return {run,headers};
 }
+
+test('PDF orders measured and unconfirmed stays between visits and keeps fixed-day gaps',()=>{
+ const {run}=budgetPages(['bishkek','osh','bishkek'],defaultRates);
+ const stays={stopNights:[0,1,1],via:[
+   {after:0,key:'private-1',km:221.6,label:{en:'Village A',ru:'Село А'},count:2},
+   {after:0,key:'private-2',km:440,label:null,count:1},
+   {after:1,key:'private-3',km:800,label:{en:'Village B',ru:'Село Б'},count:1},
+   {after:1,key:'private-4',km:990,label:{en:'Removed',ru:'Удалено'},count:0},
+ ]};
+ for(const lang of ['en','ru']){
+   const ru=lang==='ru';
+   const text=run({days:8},1100000,lang,stays);
+   assert.match(text,/GeoNames .*CC BY 4.0/);
+   const title=ru?'Где ночуем · км от старта':'Overnight · km from start';
+   assert.ok(text.includes(title));
+   const daily=text.slice(text.indexOf(title));
+   const a=ru?'По пути · Село А · 222 км':'On the way · Village A · 222 km';
+   const b=ru?'По пути · Село Б · 800 км':'On the way · Village B · 800 km';
+   const unknown=ru?'По пути · Место уточняется · 440 км':'On the way · To be confirmed · 440 km';
+   const expected=[a,a,unknown,catalog.points.osh[lang],b,catalog.points.bishkek[lang],
+     ru?'Место не выбрано':'To be chosen',ru?'Конец поездки':'End of trip'];
+   let pos=0;
+   for(const label of expected){
+     const found=daily.indexOf(label,pos);
+     assert.ok(found>=pos,label+' in '+daily);
+     pos=found+label.length;
+   }
+   assert.doesNotMatch(text,/private-|Removed|Удалено|undefined|NaN/);
+ }
+});
+
+test('Published camp labels and programme towns print without mileage or town attribution',()=>{
+ const ids='bishkek,burana,chong-kemin,kochkor,kalmak-ashuu-pass,sonkol,mels-pass,tashrabat,kel-suu,tosor-pass,altyn-arashan,bishkek'.split(',');
+ const input=schedule.scheduleFor(ids);
+ const stays={stopNights:input.stopNights,stopLabels:{8:{en:'Kok-Kiya near Kel-Suu',ru:'Кок-Кия у Кёль-Суу'}},
+   via:['naryn','kadji-sai','karakol'].map((id,i)=>({after:i+8,key:'programme',km:0,label:catalog.points[id],count:1}))};
+ const {run}=budgetPages(ids,defaultRates);
+ const text=run(input,1668000,'en',stays);
+ const daily=text.slice(text.indexOf('Overnight stop'));
+ assert.match(daily,/Kok-Kiya near Kel-Suu .*Naryn .*Kaji-Sai .*Karakol .*End of trip/);
+ assert.doesNotMatch(text,/GeoNames|On the way|programme|To be chosen/);
+});
+
+test('Unknown roads preserve intermediate nights without inventing a town or a distance',()=>{
+ const {run}=budgetPages(['bishkek','osh','bishkek'],defaultRates);
+ const stays={missing:true,stopNights:[0,1,0],via:[
+   {after:1,key:'private-1',km:0,label:null,count:1},
+   {after:0,key:'private-2',km:0,label:null,count:1},
+ ]};
+ const text=run({days:4},null,'en',stays);
+ assert.match(text,/On the way · To be confirmed .*Osh .*On the way · To be confirmed .*End of trip/);
+ assert.doesNotMatch(text,/GeoNames|private-|0 km|To be chosen/);
+});
 
 test('Guided PDFs, currency, missing roads and long custom service names stay inside the printable area',()=>{
  const rates={...defaultRates,guide:213.21,guideStay:79.09,reserve:3333,profit:4444,commission:5555};

@@ -1,6 +1,7 @@
 import type { PDFFont, PDFPage, RGB } from "pdf-lib";
 import type { BudgetInput, Copy, Estimate } from "../trip-budget/types";
 import { overnightNames } from "../trip-budget/overnights";
+import { stayLabels } from "../trip-budget/stay-labels";
 import catalog from "./catalog.json";
 
 export type TripBudget = { input: BudgetInput; estimate: Estimate };
@@ -183,11 +184,17 @@ export function renderBudget(layout: Layout, budget: TripBudget, lang: "ru" | "e
   }
   note(fxNote + ". " + t("Amounts are estimates. Conversion and rounding can cause small differences.",
     "Суммы ориентировочные. При пересчёте валют возможна небольшая разница из-за округления."));
+  if (q.stays?.via.some(stop => stop.count && stop.km > 0 && stop.label)) {
+    note(t("Town data · GeoNames (geonames.org, CC BY 4.0, adapted)",
+      "Данные о населённых пунктах · GeoNames (geonames.org, CC BY 4.0, адаптировано)"));
+  }
 
   // Recurring costs only. Mileage and once-per-trip fees are not distributed
   // over arbitrary dates, especially when a location is visited more than once.
   if (q.days === 1) return;
-  const stops = overnightNames(ids, input, q.nights, lang, days);
+  const stops = q.stays
+    ? stayLabels(ids, q.stays, lang, id => places[id][lang]).visits.flatMap(({label, nights}) => Array<string>(nights).fill(label))
+    : overnightNames(ids, input, q.nights, lang, days);
   // Allocate a single bundled price evenly for planning. Taking the difference
   // of cumulative cents ensures even a fractional daily average sums exactly.
   const vehicleThrough = (day: number) => Math.round(cents(vehicle ?? 0) * day / q.days);
@@ -207,7 +214,9 @@ export function renderBudget(layout: Layout, budget: TripBudget, lang: "ru" | "e
     y = 698;
     bar(y, 29, soft);
     text(t("Day", "День"), 44, y - 19, 10, pine);
-    text(t("Overnight stop", "Где ночуем"), 101, y - 19, 10, pine);
+    const alongRoad = q.stays?.via.some(stop => stop.count && stop.km > 0);
+    text(alongRoad ? t("Overnight · km from start", "Где ночуем · км от старта") :
+      t("Overnight stop", "Где ночуем"), 101, y - 19, 10, pine, stopWidth);
     text(t("Stay", "Жильё"), 304, y - 19, 10, pine, 56, true);
     text(t("Meals", "Питание"), 376, y - 19, 10, pine, 65, true);
     text(guided ? t("Transport", "Транспорт") : t("Car", "Авто"), 451, y - 19, 10, pine, 65, true);

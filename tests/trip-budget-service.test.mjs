@@ -6,6 +6,7 @@ import ts from "typescript";
 import {tourStopIds} from "../lib/trip-pdf/tour-program.mjs";
 import {guestOverview} from "../lib/travel/place-categories.mjs";
 import * as routeStops from "../lib/travel/route-stops.mjs";
+import nightFixture from "./fixtures/night-plan.cjs";
 
 // Use the real allowlists, published programmes and calculation engine. Only
 // the storage, clock-dependent link lifetime, road provider and rates are local.
@@ -37,6 +38,7 @@ const intent = moduleFor("travel/map-intent")({
   "./emil.json": {default:JSON.parse(source("travel/emil.json"))},
 });
 const engine = moduleFor("trip-budget/engine")();
+const nightPlan = nightFixture.loadNightPlan(moduleFor);
 const {defaultRates} = moduleFor("trip-budget/default-rates")();
 const loadService = moduleFor("trip-budget/service");
 const guest = {ids:["bishkek","sonkol"]};
@@ -64,7 +66,7 @@ function fixture() {
   };
   const service = loadService({
     ...common, "server-only":{}, "node:crypto":{randomUUID}, "../travel/cloud":cloud,
-    "../travel/map-intent":intent, "./engine":engine, "./rates":{loadRates:async()=>state.rates},
+    "../travel/map-intent":intent, "./engine":engine, "./night-plan":nightPlan, "./rates":{loadRates:async()=>state.rates},
     "../travel/roads":{travelRoads:async ids => {
       state.calls++;
       return state.legs ?? ids.slice(1).map(()=>leg());
@@ -100,6 +102,97 @@ test("Only exact public tour sequences grant guests their non-public stops. Guid
   await assert.rejects(call("budget",{route:guest,input:{amount:0}}),{status:400});
   assert.equal(state.calls,calls);
   assert.equal(state.limits.length,0);
+});
+
+test("1,500 measured km gives seven nights, counting towns and unconfirmed stays but skipping the monument",async()=>{
+  const {call,state} = fixture();
+  state.legs = nightFixture.legs;
+  const route = {ids:nightFixture.ids};
+  const q = await call("budget",{route,input:{autoNights:true}});
+  assert.equal(q.roadKm,1500);
+  assert.equal(q.nights,7);
+  assert.equal(q.days,8);
+  assert.deepEqual(q.stays.stopNights,[0,1,0,0]);
+  assert.equal(q.stays.via.length,6);
+  assert.equal(q.stays.via.reduce((n,v)=>n+v.count,0),6);
+  assert.equal(q.stays.via.filter(v=>!v.label).length,5);
+  assert.deepEqual(q.stays.via.find(v=>v.label),{
+    after:2,key:nightFixture.naryn.id,count:1,km:600,label:{en:"Naryn",ru:"Нарын"},
+  });
+  assert.equal(q.lodging,7*4*30);
+  assert.equal(q.meals,8*4*25);
+  assert.equal(q.rent,8*140);
+  assert.equal(q.budget,3802.86);
+  assert.equal(q.guided,4142.86);
+});
+
+test("Automatic and manually reassigned nights cost the same at quote, save, share, review and PDF time",async()=>{
+  const {call,state,reviewBudget,getBudget,pdfEstimate} = fixture();
+  state.legs = nightFixture.legs;
+  const route = {ids:nightFixture.ids};
+  const manual = {stopNights:[0,0,2,0],viaNights:[[2,nightFixture.naryn.id,3]]};
+  for(const input of [{autoNights:true},{...manual,mode:"guided"}]){
+    const q = await call("budget",{route,input});
+    const amount = input.autoNights ? 3802.86 : 3162.86;
+    if(!input.autoNights){
+      assert.deepEqual(q.stays.stopNights,manual.stopNights);
+      assert.deepEqual(q.stays.via.map(v=>[v.after,v.key,v.count]),manual.viaNights);
+      assert.equal(q.nights,5);
+      assert.equal(q.days,6);
+      assert.equal(q.lodging,600);
+      assert.equal(q.guided,amount);
+    }
+    const request = {route,input,version:q.rates.version,amount};
+    const saved = await call("budget-save",request);
+    assert.deepEqual(saved.snapshot.input,input);
+    assert.deepEqual((await reviewBudget(alice,saved.id,false)).estimate,q);
+    const {token} = await call("budget-share",request);
+    const view = await getBudget(bob,token,false,true);
+    assert.equal(view.snapshot.amount,amount);
+    assert.deepEqual(await call("budget",{route:view.route,input:view.snapshot.input},bob),q);
+    assert.deepEqual((await pdfEstimate(view.route.ids,state.legs,view.snapshot)).estimate,q);
+    await assert.rejects(call("budget-save",{...request,amount:amount-1}),{status:412});
+  }
+});
+
+test("A supplied overnight must belong to the specified driving leg",async()=>{
+  const {call,state} = fixture();
+  state.legs = nightFixture.legs;
+  const route = {ids:nightFixture.ids};
+  for(const row of [[0,nightFixture.naryn.id,1],[2,"9999999",1],[2,"programme",1],[2,"gap-1100001",1]]){
+    const input = {stopNights:[0,0,0,0],viaNights:[row]};
+    await assert.rejects(call("budget",{route,input}),{status:400});
+  }
+});
+
+test("Missing roads preserve manual counts, but a rerouted road invalidates a saved town",async()=>{
+  const {call,state,quote,reviewBudget} = fixture();
+  const route = {ids:nightFixture.ids};
+  const input = {stopNights:[0,1,0,0],viaNights:[[2,nightFixture.naryn.id,2]]};
+  state.legs = nightFixture.legs;
+  const {id} = await call("budget-save",await quote(route,input));
+  state.legs = nightFixture.legs.slice(0,2);
+  const missing = await call("budget",{route,input});
+  assert.equal(missing.budget,null);
+  assert.equal(missing.nights,3);
+  assert.equal(missing.stays.missing,true);
+  assert.equal(missing.stays.via[0].label,null);
+  const fake = {...input,viaNights:[[2,"9999999",2]]};
+  await assert.rejects(call("budget",{route,input:fake}),{status:400});
+  // Total km and cost are unchanged, but this road no longer passes Naryn.
+  state.legs = [...state.legs,leg(1_100_000)];
+  assert.equal(await reviewBudget(alice,id,false),null);
+});
+
+test("Older saved estimates keep their original duration and total on long routes",async()=>{
+  const {call,state,reviewBudget} = fixture();
+  state.legs = nightFixture.legs;
+  const route = {ids:nightFixture.ids};
+  for(const input of [{},{days:3,stopNights:[0,1,1,0]}]){
+    const legacy = engine.calculateBudget(route.ids,1_500_000,input,state.rates);
+    const {id} = await call("budget-save",{route,input,amount:legacy.budget,version:legacy.rates.version});
+    assert.deepEqual((await reviewBudget(alice,id,false)).estimate,legacy);
+  }
 });
 
 test("A 60-stop saved estimate retains its complete route and all overnight stays",async()=>{
@@ -247,6 +340,11 @@ test("Missing, malformed and incomplete road legs never become zero-price journe
     const q = await call("budget",{route,input:{}});
     for(const field of ["budget","guided","roadKm","fuel","delta"]) assert.equal(q[field],null);
     await assert.rejects(call("budget-save",{route,input:{},version:q.rates.version,amount:0}),{status:412});
+    const auto = await call("budget",{route,input:{autoNights:true}});
+    assert.equal(auto.stays.missing,true);
+    assert.deepEqual(auto.stays.via,[]);
+    assert.equal(auto.budget,null);
+    assert.equal(auto.guided,null);
   }
   const request = await quote(route);
   assert.equal(request.amount,null);

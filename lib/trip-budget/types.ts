@@ -12,9 +12,24 @@ export type Rates = PublicRates & {
   guide: number; secondDriver: number; guideStay: number; reserve: number; profit: number; commission: number;
 };
 export type ActivityChoice = { enabled?: boolean; count?: number; place?: string };
+// "after" is the zero-based stop before a stay on a driving leg. Only
+// reference keys and quantities cross the write boundary, never place names.
+export type ViaNight = [after: number, key: string, count: number];
+export type NightPlan = {
+  stopNights: number[];
+  stopKm?: number[];
+  stopLabels?: Record<number, Copy>;
+  via: {
+    after: number; key: string; label: Copy | null; count: number; km: number;
+    alternatives?: {key: string; label: Copy; km: number}[];
+  }[];
+  missing?: boolean;
+  programme?: boolean;
+};
 export type BudgetInput = {
   mode?: "self" | "guided"; currency?: "USD" | "KGS"; travelers?: number;
   start?: string; end?: string; days?: number; stopNights?: number[];
+  autoNights?: boolean; viaNights?: ViaNight[];
   car?: "sedan" | "crossover" | "suv" | "custom"; daily?: number;
   insurance?: number; delivery?: number; limit?: number; excess?: number;
   pickupKm?: number; returnKm?: number; detourKm?: number;
@@ -27,6 +42,7 @@ export type BudgetInput = {
 export type BudgetItem = Activity & { enabled: boolean; count: number; place: string; amount: number };
 export type Estimate = {
   rates: PublicRates; days: number; nights: number;
+  stays?: NightPlan;
   travelers: number; guidedCars: 1 | 2 | null; guidedTransport: number | null;
   roadKm: number | null; driveKm: number | null; guidedKm: number | null;
   items: BudgetItem[]; uazDays: number;

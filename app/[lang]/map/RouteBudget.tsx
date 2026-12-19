@@ -26,7 +26,7 @@ export default function RouteBudget({lang,owner,route,name,days,source,resume,lo
   const saved=draft ? draft.saved : source && slot(source.route)===key ? source : undefined;
   const initial=draft || saved ? {
     input:draft?.input ?? saved!.snapshot.input, version:saved?.snapshot.version??"",amount:saved?.snapshot.amount??null
-  } : {input:scheduleFor(route.ids,days),version:"",amount:null};
+  } : {input:days?.length?scheduleFor(route.ids,days):{},version:"",amount:null};
   const root=useRef<HTMLDivElement>(null);
   const [busy,setBusy]=useState(false);
   const [notice,setNotice]=useState({route:"",message:"",link:""});

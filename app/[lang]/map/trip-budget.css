@@ -243,6 +243,42 @@
   align-items: center;
   padding-block: 3px;
 }
+.km .trip-budget .tb-stay-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--k360-line);
+}
+.tb-stay-heading b { color: var(--k360-pine); font-size: 13px; }
+.km .trip-budget .tb-stops { display: grid; gap: 4px; }
+.tb-visit > div { padding: 2px 6px; border-radius: 12px; }
+.tb-visit [data-overnight] { background: var(--k360-mist); color: var(--k360-pine); }
+.km .trip-budget .tb-visit input { text-align:center; }
+.km .trip-budget .tb-via { margin-block: 4px; padding-bottom: 7px; }
+.km .trip-budget .tb-via:last-child { margin-bottom: 0; }
+.km .trip-budget .tb-via:has(select) {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) 72px;
+  gap: 0 6px;
+  align-items: center;
+}
+.km .trip-budget .tb-via:has(select) label { display: block; }
+.km .trip-budget .tb-via:has(select) label > span {
+  position: absolute; overflow: hidden; width: 1px; height: 1px; clip-path: inset(50%);
+}
+.km .trip-budget .tb-via small { grid-column: 1 / -1; }
+.km .trip-budget .tb-stops select { font-size: 14px; font-weight: 650; }
+.km .trip-budget .km-budget .tb-unplaced { color: #793915; }
+.km .trip-budget .km-budget small a { color:var(--k360-pine); text-decoration:underline; }
+.km .trip-budget .tb-restore {
+  padding: 9px 12px;
+  background: var(--k360-mist);
+  color: var(--k360-pine);
+  font-size: 14px;
+  font-weight: 650;
+}
 .km .trip-budget :is(.km-budget, .tb-compare, .tb-party) small:not(:empty) {
   display: block;
   color: var(--k360-muted);

@@ -2,6 +2,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { travelSession } from "@/lib/travel/session";
 import { reviewBudget } from "@/lib/trip-budget/service";
+import { stayLabels } from "@/lib/trip-budget/stay-labels";
 import catalog from "@/lib/trip-pdf/catalog.json";
 import type { Lead } from "./validation";
 import { previewCrmProject } from "./budget-crm";
@@ -49,10 +50,12 @@ export async function budgetReview(id: unknown, intent: unknown, lang: Lang) {
   const km = (distance: number | null) => distance === null ? unknown : number.format(distance) + t(" km", " км");
   const name = (point: string) => (point==="issyk-kul-hot-springs"?t("Ak-Suu area · ","Район Ак-Суу · "):"") +
     catalog.points[point as keyof typeof catalog.points][lang];
-  const itinerary = route.ids.map((id,i) => {
-    const nights = input.stopNights?.[i];
-    return name(id) + (nights ? " (" + nights + t(nights === 1 ? " night" : " nights", " ноч.") + ")" : "");
-  }).join(" → ");
+  const planned = q.stays && stayLabels(route.ids, q.stays, lang, name);
+  const visits = planned?.visits ?? route.ids.map((id, i) => ({ label: name(id), nights: input.stopNights?.[i] ?? 0 }));
+  const unassignedNights = q.nights - visits.reduce((sum, visit) => sum + visit.nights, 0);
+  const itinerary = visits.map(({ label, nights }) =>
+    label + (nights ? " (" + nights + t(nights === 1 ? " night" : " nights", " ноч.") + ")" : "")
+  ).join(" → ");
   const dates = [input.start, input.end].filter(Boolean).join(" – ");
   const total = onRequest ? t("Price on request", "Стоимость по запросу") : money(guided ? q.guided : q.budget);
   const depositNote = guided ? "" : t(
@@ -76,6 +79,7 @@ export async function budgetReview(id: unknown, intent: unknown, lang: Lang) {
       ? [t("Jeeps with drivers", "Внедорожники с водителями"), onRequest ? unknown : vehicles + t(" · up to 5 guests each", " · до 5 гостей в каждом")]
       : [t("Rental car", "Аренда автомобиля"), "1 × " + car + " · " + money(q.rent)],
   ];
+  if (planned && unassignedNights > 0) rows.push([t("Nights without a chosen stop", "Ночёвки без выбранного места"), String(unassignedNights)]);
   if (guided && !onRequest) rows.push([t("Jeep tour transport", "Транспорт в туре"), money(q.guidedTransport)]);
   if (input.detourKm) rows.push([t("Detours", "Заезды"), km(input.detourKm)]);
   if (guided && (input.pickupKm || input.returnKm)) rows.push([t("Pickup / return", "Подача / возврат"), km(input.pickupKm ?? 0) + " / " + km(input.returnKm ?? 0)]);
@@ -107,7 +111,8 @@ export async function budgetReview(id: unknown, intent: unknown, lang: Lang) {
     tripDetails: {
       stops: route.ids, mode: guided ? "guided" : "self", vehicle: guided ? "guide" : input.car ?? "suv",
       estimatedTravelers: q.travelers, vehicles,
-      drivingKm: guided ? q.guidedKm : q.driveKm, nights: q.nights, stopNights: input.stopNights,
+      drivingKm: guided ? q.guidedKm : q.driveKm, nights: q.nights, stopNights: q.stays?.stopNights ?? input.stopNights,
+      ...(planned && { via: planned.via, stopLabels: planned.stopLabels, unassignedNights }),
       accommodation: input.lodging !== false, meals: input.food !== false,
       activities: q.items.filter(a => a.enabled).map(({id, place, count}) => ({id, place, count})),
     },
