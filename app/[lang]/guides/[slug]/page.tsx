@@ -1,0 +1,97 @@
+import Image from "next/image";
+import { notFound } from "next/navigation";
+import { LocalizedAnchor } from "@/app/LocalizedLink";
+import { isLocale } from "@/lib/i18n";
+import { findGuide, travelGuides } from "@/lib/travel-guides";
+import { metadataFor, pageSchema } from "@/lib/seo";
+import LandingHeader from "../../LandingHeader";
+import SeoJsonLd from "../../SeoJsonLd";
+import GuideCards, { PhotoCredit } from "../GuideCards";
+import "../../phase4-home.css";
+import "../../landing.css";
+import "../guides.css";
+
+type Props = PageProps<"/[lang]/guides/[slug]">;
+
+export function generateStaticParams() {
+  return travelGuides.map(({ slug }) => ({ slug }));
+}
+
+export async function generateMetadata({ params }: Props) {
+  const { lang, slug } = await params;
+  if (!isLocale(lang) || !findGuide(slug)) notFound();
+  return metadataFor(lang, "/guides/" + slug);
+}
+
+export default async function GuidePage({ params }: Props) {
+  const { lang, slug } = await params;
+  const guide = findGuide(slug);
+  if (!isLocale(lang) || !guide) notFound();
+  const ru = lang === "ru";
+  const text = guide[lang];
+  const more = [...travelGuides, ...travelGuides].slice(travelGuides.indexOf(guide) + 1, travelGuides.indexOf(guide) + 3);
+  return <main className="k360-home k360-landing advice">
+    <SeoJsonLd data={pageSchema(lang, "/guides/" + slug)} />
+    <LandingHeader lang={lang} guides />
+    <div className="k360-container">
+      <nav className="advice-crumbs" aria-label={ru ? "Навигация" : "Breadcrumb"}>
+        <LocalizedAnchor href="/">{ru ? "Главная" : "Home"}</LocalizedAnchor>
+        <span aria-hidden="true">/</span>
+        <LocalizedAnchor href="/guides">{ru ? "Советы Эмиля" : "Emil’s travel tips"}</LocalizedAnchor>
+      </nav>
+      <article>
+        <header className="advice-split">
+          <div>
+            <span className="advice-tag">{text.category}</span>
+            <h1>{text.title}</h1>
+            <p>{text.lead}</p>
+            <LocalizedAnchor className="advice-by" href="/about-emil">
+              {ru ? "Эмиль Закиров" : "Emil Zakirov"} <span aria-hidden="true">↗</span>
+            </LocalizedAnchor>
+          </div>
+          <figure>
+            <Image src={guide.image} alt={text.alt} sizes="(max-width: 760px) 100vw, 540px" width={720} height={500} preload />
+            <PhotoCredit guide={guide} />
+          </figure>
+        </header>
+        <div className="advice-read">
+          <aside>
+            <div className="advice-facts">
+              <h2>{text.tableTitle}</h2>
+              <dl>{text.rows.map(([label, value]) => <div key={label}>
+                <dt>{label}</dt><dd>{value}</dd>
+              </div>)}</dl>
+              <LocalizedAnchor className="k360-primary-button" href={guide.map}>{text.mapLabel} <span aria-hidden="true">→</span></LocalizedAnchor>
+              <LocalizedAnchor className="k360-text-link" href={guide.related}>{text.relatedLabel} →</LocalizedAnchor>
+            </div>
+          </aside>
+          <div className="advice-body">
+            {text.sections.map(({ heading, paragraphs }) => <section key={heading}>
+              <h2>{heading}</h2>
+              {paragraphs.map(p => <p key={p}>{p}</p>)}
+            </section>)}
+            <aside className="advice-note">
+              <strong>{ru ? "Совет Эмиля" : "Emil’s tip"}</strong>
+              <p>{text.tip}</p>
+            </aside>
+            {guide.sources && <div className="advice-sources">
+              <strong>{ru ? "По теме" : "Further reading"}</strong>
+              {guide.sources.map(s => <a href={s.href} key={s.href}>{s.label} ↗</a>)}
+            </div>}
+            <div className="advice-links">
+              <LocalizedAnchor className="k360-primary-button" href="/plan-your-trip">{ru ? "Обсудить поездку с Эмилем" : "Plan a trip with Emil"} →</LocalizedAnchor>
+              <LocalizedAnchor className="k360-text-link" href="/tours">{ru ? "Готовые туры" : "Browse tours"} →</LocalizedAnchor>
+            </div>
+          </div>
+        </div>
+      </article>
+      <section className="k360-section advice-next">
+        <div className="home-heading">
+          <h2>{ru ? "Читайте дальше" : "Keep reading"}</h2>
+          <LocalizedAnchor href="/guides" className="k360-text-link">{ru ? "Все статьи" : "All guides"} →</LocalizedAnchor>
+        </div>
+        <GuideCards lang={lang} items={more} compact />
+      </section>
+    </div>
+  </main>;
+}

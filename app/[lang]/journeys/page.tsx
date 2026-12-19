@@ -1,4 +1,6 @@
 import SiteMark from "@/app/[lang]/SiteMark";
+import { pageSchema } from "@/lib/seo";
+import SeoJsonLd from "../SeoJsonLd";
 import JourneySection from "./JourneySection";
 import { notFound } from "next/navigation";
 import { isLocale } from "@/lib/i18n";
@@ -13,6 +15,7 @@ export default async function JourneysPage({ params }: PageProps<"/[lang]/journe
   if (!isLocale(lang)) notFound();
   const plan = lang === "ru" ? "Спланировать поездку" : "Plan your trip";
   return <main className="journeys-page">
+    <SeoJsonLd data={pageSchema(lang, "/journeys")} />
     <header className="k360-header journeys-site-header">
       <Link className="k360-brand" href="/"><SiteMark/></Link>
       <nav className="k360-desktop-nav" aria-label="Primary navigation"><HomeNavLinks /><LanguageSwitcher inline /><Link className="k360-header-cta" href="/plan-your-trip">{plan}</Link></nav>

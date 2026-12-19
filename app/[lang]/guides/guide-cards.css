@@ -1,0 +1,52 @@
+.advice-cards {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 22px;
+}
+.advice-cards article { display: flex; flex-direction: column; min-width: 0; }
+.advice-card {
+  display: grid;
+  grid-template-columns: 32% 1fr;
+  flex: 1;
+  background: var(--k360-surface);
+  border: 1px solid var(--k360-line);
+  border-radius: var(--k360-radius);
+  color: var(--k360-forest);
+  overflow: hidden;
+  text-decoration: none;
+  transition: border-color .2s, box-shadow .2s;
+}
+.advice-card:hover, .advice-feature .advice-split:hover {
+  border-color: var(--k360-pine);
+  box-shadow: var(--k360-lift);
+}
+.advice-card img { width: 100%; height: 100%; min-height: 132px; object-fit: cover; }
+.advice-card > div { padding: 20px; align-self: center; }
+.advice-tag {
+  display: block; font-size: 12px; font-weight: 750; letter-spacing: .07em;
+  text-transform: uppercase; color: var(--k360-pine); line-height: 1.4;
+}
+.advice-tag::before {
+  content: ""; display: inline-block; width: 7px; height: 7px;
+  border-radius: 50%; background: var(--k360-orange); margin-right: 8px; vertical-align: .1em;
+}
+html body .k360-home .advice-card :is(h2,h3) {
+  margin: 8px 0 0; font-size: clamp(18px,1.55vw,21px);
+  line-height: 1.23; font-weight: 740; letter-spacing: -.035em; text-wrap: pretty;
+}
+.advice-card p { margin: 10px 0 0; font-size: 15px; line-height: 1.5; color: var(--k360-muted); }
+.advice-more { display: block; margin-top: 14px; color: var(--k360-pine); font-size: 14px; font-weight: 700; }
+.advice-credit { display: block; width: fit-content; margin-top: 5px; color: var(--k360-muted); font-size: 12px; }
+.advice-credit a:hover { text-decoration: underline; }
+.advice-cards-compact .advice-card > div { padding: 16px 18px; }
+.advice-cards-compact .advice-more { margin-top: 10px; }
+@media (max-width: 880px) {
+  .advice-cards { grid-template-columns: 1fr; gap: 16px; }
+  .advice-card { grid-template-columns: min(32%,190px) 1fr; }
+}
+@media (max-width: 600px) {
+  .advice-card > div, .advice-cards-compact .advice-card > div { padding: 13px; }
+  .advice-card p { display: none; }
+  .advice-tag { font-size: 11px; }
+  html body .k360-home .advice-card :is(h2,h3) { font-size: 17px; }
+}

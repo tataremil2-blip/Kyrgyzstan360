@@ -22,6 +22,52 @@ const robots = load('app/robots.ts').default;
 const sitemap = load('app/sitemap.ts').default;
 const entries = seo.publicSeoEntries();
 
+test("guide index, article metadata and real map destinations agree in both languages", () => {
+  const { travelGuides, findGuide } = load("lib/travel-guides.ts");
+  const tours = JSON.parse(readFileSync("lib/trip-pdf/tour-routes.json", "utf8"));
+  const points = JSON.parse(readFileSync("lib/trip-pdf/catalog.json", "utf8")).points;
+  assert.equal(findGuide("missing"), undefined);
+  assert.equal(new Set(travelGuides.map(g => g.slug)).size, travelGuides.length);
+  assert.ok(travelGuides.length > 2);
+  for (const lang of ["en", "ru"]) {
+    const index = seo.pageSchema(lang, "/guides")["@graph"];
+    assert.ok(index.some(x => x["@type"] === "CollectionPage"));
+    const list = index.find(x => x["@type"] === "ItemList").itemListElement;
+    assert.equal(list.length, travelGuides.length);
+    for (const [i, guide] of travelGuides.entries()) {
+      const path = "/guides/" + guide.slug;
+      const text = guide[lang];
+      const url = seo.canonical(lang, path);
+      assert.equal(list[i].url, url);
+      assert.equal(list[i].name, text.title);
+      assert.equal(seo.metadataFor(lang, path).openGraph.type, "article");
+      const graph = seo.pageSchema(lang, path)["@graph"];
+      const article = graph.find(x => x["@type"] === "Article");
+      assert.equal(article.author["@id"], seo.siteOrigin + "/#emil");
+      assert.equal(article.headline, text.title);
+      assert.equal(article.mainEntityOfPage["@id"], url + "#webpage");
+      const crumbs = graph.find(x => x["@type"] === "BreadcrumbList").itemListElement;
+      assert.equal(crumbs[1].item, seo.canonical(lang, "/guides"));
+      assert.equal(crumbs[2].item, url);
+      assert.ok(text.rows.length && text.sections.length && text.alt && text.tip);
+      for (const href of [guide.map, guide.related]) {
+        const u = new URL(href, seo.siteOrigin);
+        assert.equal(u.origin, seo.siteOrigin);
+        if (u.pathname !== "/map") assert.ok(entries[u.pathname], href);
+        else if (u.searchParams.has("tour")) assert.ok(tours.some(t => t.id === u.searchParams.get("tour")));
+        else for (const id of (u.searchParams.get("stops") || u.searchParams.get("place")).split(",")) assert.ok(Object.hasOwn(points, id));
+      }
+    }
+  }
+});
+
+test("guide attribution never includes arbitrary slugs, routes or user input", () => {
+  const { publicAnalyticsPath } = load("app/[lang]/analytics-attribution.ts");
+  assert.equal(publicAnalyticsPath("/ru/guides"), "/ru/guides");
+  assert.equal(publicAnalyticsPath("/en/guides/personal-text"), "/en/guides/detail");
+  assert.equal(publicAnalyticsPath("/ru/guides/foo/bar"), undefined);
+});
+
 test('sitemap covers each published EN/RU page exactly once; excludes noncanonical and private URLs', () => {
   const urls = sitemap();
   assert.equal(urls.length, Object.keys(entries).length * 2);

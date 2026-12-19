@@ -5,9 +5,9 @@ import MobileNav from "./MobileNav";
 import Messengers from "./Messengers";
 import SiteMark from "./SiteMark";
 
-export default function LandingHeader({ lang, catalog = false }: { lang: Locale; catalog?: boolean }) {
+export default function LandingHeader({ lang, catalog = false, guides = false }: { lang: Locale; catalog?: boolean; guides?: boolean }) {
   const ru = lang === "ru";
-  const home = catalog ? "/" : "";
+  const home = catalog || guides ? "/" : "";
   const links = <>
     <LocalizedAnchor href={home + "#map"}>{ru ? "Карта" : "Map"}</LocalizedAnchor>
     <LocalizedAnchor href="/guide-book">{ru ? "Гайдбук" : "Guidebook"}</LocalizedAnchor>
@@ -18,7 +18,7 @@ export default function LandingHeader({ lang, catalog = false }: { lang: Locale;
     <LocalizedAnchor href={home + "#why-travel-with-us"}>{ru ? "О нас" : "About"}</LocalizedAnchor>
   </>;
   const plan = ru ? "Спланировать поездку" : "Plan your trip";
-  const planUrl = "/plan-your-trip?from=/" + lang + (catalog ? "/tours" : "");
+  const planUrl = guides ? "/plan-your-trip" : "/plan-your-trip?from=/" + lang + (catalog ? "/tours" : "");
   return <header className="k360-header" id="top">
     <LocalizedAnchor className="k360-brand" href="/"><SiteMark /></LocalizedAnchor>
     <nav className="k360-desktop-nav" aria-label={ru ? "Главное меню" : "Main navigation"}>

@@ -19,6 +19,9 @@ export default async function TripsPage({ params }: PageProps<"/[lang]/trips">) 
       <LocalizedAnchor className="k360-text-link" href="/">← {text.back}</LocalizedAnchor>
       <h1>{text.title}</h1>
       <p>{text.intro}</p>
+      <LocalizedAnchor className="k360-text-link" href="/guides">
+        {lang === "ru" ? "Советы Эмиля по маршрутам и бюджету" : "Emil’s route and budget guides"} →
+      </LocalizedAnchor>
       <div className="ideas-grid">
         {travelIdeas[lang].map(card => (
           <article className="k360-photo-card" key={card.href}>

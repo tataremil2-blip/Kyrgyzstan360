@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { locales, type Locale } from "./i18n";
 import { activities } from "./activities";
 import { journeys } from "./journeys";
+import { travelGuides } from "./travel-guides";
 import { enilchekWinterImage, enilchekWinterSlug } from "./enilchek-winter";
 import { kelSuuWinterImages, kelSuuWinterSlug } from "./kel-suu-winter";
 import { weekendImages } from "./winter-weekends";
@@ -15,6 +16,7 @@ const entry = (enTitle: string, enDescription: string, ruTitle: string, ruDescri
 });
 
 export const staticSeo: Record<string, Entry> = {
+  "/guides": entry("Kyrgyzstan Travel Tips from a Local Guide", "Plan your trip with Emil’s guides to ski areas, mountain lakes, hiking transfers, road trip costs and itineraries across Central Asia.", "Советы гида по путешествиям в Кыргызстане", "Эмиль Закиров объясняет, как спланировать поездку по Кыргызстану, рассчитать расходы, добраться до горных озёр и выбрать место для катания.", "/journeys/12-days/hero-mountain-road.jpeg"),
   "": entry("Kyrgyzstan Tours & Private Adventures", "Explore Kyrgyzstan and Central Asia with local guides: private road trips, mountain experiences and tailor-made itineraries.", "Туры по Кыргызстану и Центральной Азии", "Авторские путешествия с местными гидами: индивидуальные маршруты, горные приключения и джип-туры.", "/hero-kyrgyzstan.jpg"),
   "/about-emil": entry("Emil Zakirov — Local Adventure Guide", "Meet Emil Zakirov, founder of Kyrgyzstan360, and discover his journey into mountain travel and guiding across Central Asia.", "Эмиль Закиров — гид по Кыргызстану", "Познакомьтесь с основателем Kyrgyzstan360, его историей и подходом к путешествиям по горам и дорогам Центральной Азии.", "/founder-kyrgyzstan.jpg"),
   "/guide-book": entry("Kyrgyzstan Travel Guide 2027", "Plan an independent trip using our Kyrgyzstan guidebook, interactive map and practical local travel knowledge.", "Путеводитель по Кыргызстану 2027", "Планируйте самостоятельную поездку по Кыргызстану с авторским путеводителем, интерактивной картой и советами местного гида.", "/guide-2027.webp"),
@@ -53,6 +55,8 @@ const journeyFallback: Record<string, Entry> = {
 export function publicSeoEntries(): Record<string, Entry> {
   return {
     ...staticSeo,
+    ...Object.fromEntries(travelGuides.map(g => ["/guides/" + g.slug,
+      entry(g.en.title, g.en.description, g.ru.title, g.ru.description, g.image, "story")])),
     ...Object.fromEntries(Object.entries(tourSeo).map(([slug, data]) => ["/tours/" + slug, data])),
     ...Object.fromEntries(activities.map(a => ["/experiences/" + a.slug, entry(a.en.title + " in Kyrgyzstan", a.en.summary, a.ru.title + " в Кыргызстане", a.ru.summary, a.image)])),
     ...Object.fromEntries(journeys.map(j => {
@@ -92,15 +96,30 @@ export function siteSchema() {
 }
 export function pageSchema(locale: Locale, path: string) {
   const data = publicSeoEntries()[path], copy = data[locale], url = canonical(locale, path);
+  const guide = path.startsWith("/guides/");
+  const collection = ["/tours", "/guides", "/journeys"].includes(path);
   const graph: Record<string, unknown>[] = [
-    { "@type": path === "/tours" ? "CollectionPage" : "WebPage", "@id": url + "#webpage", url, name: copy.title, description: copy.description, inLanguage: locale, isPartOf: { "@id": siteOrigin + "/#website" } },
+    { "@type": collection ? "CollectionPage" : "WebPage", "@id": url + "#webpage", url, name: copy.title, description: copy.description, inLanguage: locale, isPartOf: { "@id": siteOrigin + "/#website" } },
     { "@type": "BreadcrumbList", itemListElement: [
       { "@type": "ListItem", position: 1, name: locale === "en" ? "Home" : "Главная", item: canonical(locale, "") },
-      { "@type": "ListItem", position: 2, name: copy.title, item: url },
+      ...(guide ? [{ "@type": "ListItem", position: 2, name: staticSeo["/guides"][locale].title, item: canonical(locale, "/guides") }] : []),
+      { "@type": "ListItem", position: guide ? 3 : 2, name: copy.title, item: url },
     ] },
   ];
+  if (path === "/guides") graph.push({
+    "@type": "ItemList", name: copy.title,
+    itemListElement: travelGuides.map((item, i) => ({
+      "@type": "ListItem", position: i + 1, name: item[locale].title, url: canonical(locale, "/guides/" + item.slug),
+    })),
+  });
   if(path===winterExperiencePath) graph.push({"@type":"ItemList",name:copy.title,itemListElement:winterOffers(locale).map((offer,i)=>({"@type":"ListItem",position:i+1,name:offer.title,url:canonical(locale,offer.href)}))});
   if (data.kind === "trip") graph.push({ "@type": "TouristTrip", name: copy.title, description: copy.description, url, provider: { "@id": siteOrigin + "/#organization" }, inLanguage: locale });
-  if (data.kind === "story") graph.push({ "@type": "Article", headline: copy.title, description: copy.description, url, mainEntityOfPage: url, inLanguage: locale, publisher: { "@id": siteOrigin + "/#organization" }, ...(data.image ? { image: new URL(data.image, siteOrigin).href } : {}) });
+  if (data.kind === "story") graph.push({
+    "@type": "Article", headline: copy.title, description: copy.description, url,
+    mainEntityOfPage: { "@id": url + "#webpage" }, inLanguage: locale,
+    publisher: { "@id": siteOrigin + "/#organization" },
+    ...(guide ? { author: { "@id": siteOrigin + "/#emil" } } : {}),
+    ...(data.image ? { image: new URL(data.image, siteOrigin).href } : {}),
+  });
   return { "@context": "https://schema.org", "@graph": graph };
 }

@@ -1,0 +1,85 @@
+body:has(.advice) > :is(.mobile-site-header, .language-switcher, .back-button) { display: none; }
+.advice { --landing-action: var(--k360-pine); --landing-action-hover: var(--k360-forest); }
+.advice-crumbs, .advice-links, .advice-sources {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 12px 20px;
+}
+.advice-crumbs {
+  padding: 22px 0; gap: 8px; font-size: 14px; font-weight: 600; color: var(--k360-pine);
+}
+.advice-crumbs span { opacity: .55; }
+.advice-crumbs a:hover, .advice-by:hover, .advice-sources a:hover { text-decoration: underline; }
+.advice-intro, .advice-split p {
+  margin: 16px 0 0; color: var(--k360-muted); line-height: 1.6;
+  font-size: clamp(16px,1.4vw,18px); max-width: 68ch;
+}
+.advice-split {
+  display: grid; grid-template-columns: 1.08fr 1fr;
+  gap: clamp(28px,4vw,56px); align-items: center;
+}
+.advice-split figure { margin: 0; }
+.advice-split img {
+  display: block; object-fit: cover; border-radius: var(--k360-radius);
+  width: 100%; height: auto; aspect-ratio: 1.45;
+}
+html body .advice .advice-split :is(h1,h2) { margin: 12px 0 0; text-wrap: pretty; }
+.advice-by { display: inline-block; margin-top: 16px; font-weight: 680; color: var(--k360-pine); }
+.advice-feature { margin: 28px 0 22px; }
+.advice-feature .advice-split {
+  grid-template-columns: 1.05fr 1fr; border: 1px solid var(--k360-line);
+  border-radius: var(--k360-radius); background: var(--k360-surface);
+  overflow: hidden; text-decoration: none; color: inherit;
+}
+.advice-feature .advice-split > div { padding: 32px 34px 32px 0; }
+html body .advice .advice-feature h2 {
+  font-size: clamp(24px, 2.5vw, 34px); line-height: 1.16;
+  font-weight: 750; letter-spacing: -.04em; text-transform: none;
+}
+.advice-feature img { height: 100%; aspect-ratio: 1.65; border-radius: 0; }
+.advice-feature .k360-primary-button { margin-top: 20px; }
+.advice-read {
+  display: grid; grid-template-columns: minmax(0,1fr) minmax(305px, .62fr);
+  gap: clamp(34px, 6vw, 88px); align-items: start;
+  padding-block: var(--section-space); border-top: 1px solid var(--k360-line); margin-top: var(--section-space);
+}
+.advice-read > aside { grid-column: 2; grid-row: 1; }
+.advice-body { grid-column: 1; grid-row: 1; min-width: 0; }
+.advice-body section + section, .advice-note { margin-top: 34px; }
+html body .advice .advice-body h2 { margin: 0; font-size: clamp(23px, 2vw, 29px); line-height: 1.2; }
+.advice-body p { font-size: clamp(16px, 1.3vw, 18px); line-height: 1.7; margin: 14px 0 0; }
+.advice-facts {
+  background: var(--k360-surface); border: 1px solid var(--k360-line);
+  border-radius: var(--k360-radius); padding: clamp(18px, 2vw, 26px);
+}
+html body .advice .advice-facts h2 { font-size: 22px; line-height: 1.22; margin: 0; }
+.advice-facts dl { margin: 16px 0 20px; }
+.advice-facts dl div { padding: 13px 0; border-top: 1px solid var(--k360-line); font-size: 15px; line-height: 1.5; }
+.advice-facts dl div:last-child { padding-bottom: 0; }
+.advice-facts dt { font-weight: 700; }
+.advice-facts dd { margin: 4px 0 0; color: var(--k360-muted); }
+.advice-facts .k360-primary-button, .advice-facts .k360-text-link {
+  display: flex; width: 100%; justify-content: center; text-align: center; white-space: normal;
+}
+.advice-facts .k360-text-link { margin-top: 12px; }
+.advice-note { padding: 20px 24px; background: var(--k360-mist); border-radius: var(--k360-radius); }
+.advice-note strong { color: var(--k360-pine); }
+.advice-note p { margin-top: 5px; }
+.advice-sources { margin-top: 22px; font-size: 14px; color: var(--k360-muted); }
+.advice-sources a { color: var(--k360-pine); text-decoration: underline; text-underline-offset: 3px; }
+.advice-links { margin-top: 28px; }
+.advice .k360-container > .advice-links { margin-bottom: var(--section-space); }
+.advice-next { border-top: 1px solid var(--k360-line); }
+@media (max-width: 760px) {
+  .advice-split, .advice-read, .advice-feature .advice-split { grid-template-columns: 1fr; gap: 20px; }
+  .advice-split img { aspect-ratio: 1.8; }
+  .advice-feature .advice-split > div { padding: 0 19px 20px; }
+  .advice-crumbs { padding-block: 16px; }
+  .advice-body, .advice-read > aside { grid-area: auto; }
+  .advice-read { gap: 28px; }
+  .advice-facts dl div { display: grid; grid-template-columns: .85fr 1.5fr; gap: 12px; }
+  .advice-facts dd { margin: 0; }
+  .advice-facts .k360-primary-button { padding-inline: 12px; }
+  .advice-body section + section, .advice-note { margin-top: 26px; }
+}
+@media (max-width: 520px) {
+  .advice-links > a { width: 100%; justify-content: center; text-align: center; }
+}

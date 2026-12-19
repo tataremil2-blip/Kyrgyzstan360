@@ -1,4 +1,6 @@
 import LandingHeader from "./LandingHeader";
+import GuideCards from "./guides/GuideCards";
+import { travelGuides } from "@/lib/travel-guides";
 import { accountsEnabled } from "@/lib/travel/production";
 import { metadataFor } from "@/lib/seo";
 import { notFound } from "next/navigation";
@@ -233,6 +235,13 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           </article>;
         })}
       </div>
+    </section>
+    <section className="k360-section k360-container" id="guides">
+      <div className="home-heading">
+        <h2>{lang === "ru" ? "Советы Эмиля" : "Travel tips from Emil"}</h2>
+        <LocalizedAnchor href="/guides" className="k360-text-link">{lang === "ru" ? "Все статьи" : "All guides"} →</LocalizedAnchor>
+      </div>
+      <GuideCards lang={lang} items={travelGuides.slice(0, 2)} compact />
     </section>
   </main>;
 }

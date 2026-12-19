@@ -1,5 +1,5 @@
 const publicSections = new Set([
-  "about-emil", "cookies", "guide-book", "journeys", "legal", "plan-your-trip",
+  "about-emil", "cookies", "guide-book", "guides", "journeys", "legal", "plan-your-trip",
   "privacy", "rent", "route-pdf", "tours", "experiences", "trips", "terms", "winter-freeride",
 ]);
 const utmKeys = ["utm_source", "utm_medium", "utm_campaign", "utm_id", "utm_content", "utm_term", "utm_source_platform"] as const;
@@ -28,7 +28,7 @@ export function publicAnalyticsPath(pathname: string) {
   if (section==="payment" && (slug==="pending" || slug==="failed")) return `/${language}/payment/${slug}`;
   if (!slug && publicSections.has(section)) return `/${language}/${section}`;
   // Group dynamic pages by route. Arbitrary or mistyped slugs can contain private information.
-  if ((section === "journeys" || section === "tours" || section === "experiences") && slug) return `/${language}/${section}/detail`;
+  if (["journeys", "tours", "experiences", "guides"].includes(section) && slug) return `/${language}/${section}/detail`;
 }
 
 export function parseUtmAllowlist(config: string | undefined): UtmAllowlist {
