@@ -80,6 +80,12 @@ export function selectionTitle(intent:string,lang:"ru"|"en") {
 // Only fixed expedition actions can return outside the map.
 export function accountIntent(next:unknown): string {
   if (typeof next === "string" && /^(expedition|kg12)=(pdf|guide)$/.test(next)) return next;
+  // A tool can only accompany a complete, public route. Keep the general
+  // map selection and every other sign-in destination single-purpose.
+  if (typeof next === "string" && next.length <= 1024) {
+    const tool = /^(stops|preset)=([a-z0-9,-]+)&tool=(pdf|budget)$/.exec(next);
+    if (tool && (tool[1] === "preset" ? guestPreset(tool[2]) : guestStops(tool[2].split(",")))) return next;
+  }
   return mapIntent(next);
 }
 

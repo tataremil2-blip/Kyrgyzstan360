@@ -44,6 +44,37 @@ function withoutNeighbours(ids: string[]) {
   return ids.filter((id, i) => id !== ids[i - 1]);
 }
 
+function GuestRouteTools({lang, route}: {lang: Props["lang"]; route: string}) {
+  const ru = lang === "ru";
+  const access = (ru ? "Купить полную версию" : "Buy full access") + " · " + guideBookProduct.usd;
+  const tools = [
+    {
+      id: "pdf",
+      title: ru ? "Скачать маршрут в PDF" : "Download route PDF",
+      detail: ru ? "Все остановки в выбранном порядке" : "Every stop in the order you chose",
+      icon: <path d="M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10l-7-7v7h7M12 11v6m-3-3 3 3 3-3"/>,
+    },
+    {
+      id: "budget",
+      title: ru ? "Открыть калькулятор" : "Open trip calculator",
+      detail: ru ? "Рассчитать стоимость поездки" : "Estimate fuel, stays and other costs",
+      icon: <><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 7h8M8 12h.1m3.9 0h.1m3.9 0h.1M8 17h.1m3.9 0h.1m3.9 0h.1"/></>,
+    },
+  ];
+  return <div className="guest-tools" role="group" aria-labelledby="guest-tools-price">
+    <div id="guest-tools-price">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 5v2"/></svg>
+      {access}
+    </div>
+    {tools.map(tool => <a key={tool.id} aria-describedby="guest-tools-price"
+      href={"/" + lang + "/my-travel?next=" + encodeURIComponent(route + "&tool=" + tool.id)}>
+      <svg viewBox="0 0 24 24" aria-hidden="true">{tool.icon}</svg>
+      <span>{tool.title}<small>{tool.detail}</small></span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+    </a>)}
+  </div>;
+}
+
 export default function GuestMap({lang, options, price, destination, title, total, points, tourPins, tourVia, signedIn, previews}: Props) {
   const ru = lang === "ru";
   const t = (en: string, russian: string) => ru ? russian : en;
@@ -219,6 +250,7 @@ export default function GuestMap({lang, options, price, destination, title, tota
           {new Set(stops).size<stops.length&&<p>{t("You can revisit a place, but identical stops cannot be adjacent.","В одно место можно вернуться, но одинаковые остановки нельзя ставить подряд.")}</p>}
           <GuideAdvice ids={stops} lang={lang}/>
           {directions}
+          {stops.length > 1 && <GuestRouteTools lang={lang} route={next}/>}
           {confirmClear ? <div className="km-confirm" role="alert">
             <p>{t("Remove all stops?", "Убрать все остановки?")}</p>
             <div className="km-buttons">

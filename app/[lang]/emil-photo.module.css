@@ -11,7 +11,12 @@
   border-radius: var(--k360-radius);
 }
 
-.photo > a {
+.portrait {
+  display: block;
+  border-radius: var(--k360-radius);
+}
+
+.photo > a, .caption {
   position: absolute;
   bottom: var(--k360-space-3);
   left: var(--k360-space-3);
@@ -29,7 +34,13 @@
   text-decoration: none;
 }
 
-.photo > a:is(:hover, :focus-visible) {
+.caption {
+  max-width: calc(100% - 2 * var(--k360-space-3));
+  overflow-wrap: anywhere;
+}
+
+.photo > a:is(:hover, :focus-visible),
+.portrait:is(:hover, :focus-visible) .caption {
   background: var(--k360-mist);
 }
 

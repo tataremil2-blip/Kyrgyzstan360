@@ -122,6 +122,28 @@ test("12-day itinerary links keep their exact return action through the sign-in 
    assert.match(link.hash,/^#login=.+/);
  }
 });
+test("guest route tools survive email sign-in with every stop, including the return leg",async()=>{
+ const {requestLink}=await load();
+ const stops="stops=bishkek,burana,chong-kemin,kochkor,kalmak-ashuu-pass,sonkol,mels-pass,tashrabat,kel-suu,tosor-pass,altyn-arashan,bishkek";
+ for(const lang of ["en","ru"])for(const tool of ["pdf","budget"]){
+   for(const route of [stops,"preset=issyk-north"]){
+     const next=route+"&tool="+tool;
+     await requestLink("tools-"+lang+"-"+tool+"-"+route.slice(0,3)+"@example.com","local-tools-"+lang,"https://test.example",lang==="ru",next);
+     const link=links.at(-1);
+     assert.equal(link.pathname,"/"+lang+"/my-travel");
+     assert.deepEqual([...link.searchParams],[["next",next]]);
+     const query=Object.fromEntries(new URLSearchParams(intent.accountIntent(link.searchParams.get("next"))));
+     assert.equal(query.tool,tool);
+     assert.equal(intent.selection(query),route);
+   }
+ }
+ for(const invalid of ["stops=osh","stops=osh,osh","stops=osh,enilchek","preset=unknown","view=trip","saved=1","expedition=pdf",stops+"&tool=budget"]){
+   assert.equal(intent.accountIntent(invalid+"&tool=pdf"),"");
+ }
+ for(const suffix of ["pdf&other=bad","pdf#login=bad","payment","//other","budget&tool=pdf"]){
+   assert.equal(intent.accountIntent(stops+"&tool="+suffix),"");
+ }
+});
 test("the 50 km overview stays free and route requests accept only 2–24 open stops",()=>{
  const {guestPoints,guestStops,mapIntent}=intent;
  const open=Object.keys(guestPoints);

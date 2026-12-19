@@ -27,7 +27,8 @@ export default async function MyTravel({params,searchParams}:PageProps<"/[lang]/
   if(!enabled || (lang!=="ru"&&lang!=="en"))notFound();
   const checkout=checkoutState(session);
   const next=accountIntent((await searchParams).next);
-  const [destination,request]=next.split("=");
+  const [selection,tool]=next.split("&tool=");
+  const [destination,request]=selection.split("=");
   const kyrgyzstan=destination==="kg12";
   const expedition=kyrgyzstan||destination==="expedition";
   const program="/"+lang+"/journeys/"+(kyrgyzstan?"12-days-kyrgyzstan":"25-days-central-asia")+"#expedition-download";
@@ -40,7 +41,11 @@ export default async function MyTravel({params,searchParams}:PageProps<"/[lang]/
   const placeCount=Object.keys(catalog.points).length;
   const price=ru?guideBookProduct.priceRu:guideBookProduct.price;
   const bank=checkout==="off"&&!active&&(!expedition||request==="guide")&&!!(account||next);
-  const selected=next&&!expedition&&destination!=="view"?selectionTitle(next,lang):"";
+  const selected=selection&&!expedition?selectionTitle(selection,lang):"";
+  const welcomeTitle=tool==="pdf"?t("Your route as a PDF","Ваш маршрут в PDF"):
+    tool==="budget"?t("Trip cost calculator","Калькулятор стоимости поездки"):
+    bank?t("Map and guidebook","Карта и гайдбук"):expedition?expeditionTitle:
+    selected || (account?"KyrgyzMap Full Access":t("Sign in by email","Вход по почте"));
   const state=account?.sale?.status;
   const until=accessUntil(account?.sale);
   const expires=until?new Intl.DateTimeFormat(ru?"ru-RU":"en-GB",{dateStyle:"long",timeStyle:"short",timeZone:"Asia/Bishkek"}).format(until):"";
@@ -73,11 +78,15 @@ export default async function MyTravel({params,searchParams}:PageProps<"/[lang]/
       </div>
       <div>
         {account&&<p className="mt-kicker">{t("Signed in · Basic access","Вы вошли · Базовый доступ")}</p>}
-        <h2>{bank?t("Map and guidebook","Карта и гайдбук"):expedition?expeditionTitle:next?selectionTitle(next,lang):account?"KyrgyzMap Full Access":t("Sign in by email","Вход по почте")}</h2>
+        <h2>{welcomeTitle}</h2>
         {bank&&<>
           <p className="mt-amount"><strong>{price} ({guideBookProduct.usd})</strong> · {t("One year, no renewal","На год без автопродления")}</p>
           <p>{t("Explore all "+placeCount+" places, estimate trip costs, save routes and download them as PDFs. Includes the English guidebook.","Откройте все "+placeCount+" мест на карте, рассчитывайте стоимость поездки, сохраняйте маршруты и скачивайте их в PDF. В комплекте гайдбук на английском.")}</p>
-          {selected&&<p>{t("Your selection","Вы выбрали")} · <strong>{selected}</strong></p>}
+        </>}
+        {(bank||tool)&&selected&&destination!=="view"&&<p>
+          {tool?t("Your route","Ваш маршрут"):t("Your selection","Вы выбрали")} · <strong>{selected}</strong>
+        </p>}
+        {bank&&<>
           <p className="mt-preview-note">{t("Preview only. You can sign in by email and try a sample order. No bank details will be sent. Do not transfer money.","В предпросмотре можно войти по почте и создать пробный заказ. Реквизиты не отправляются. Переводить деньги не нужно.")}</p>
           {account&&<BankTransferForm ru={ru} pending={account.bankReference}/>}
         </>}

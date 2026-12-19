@@ -50,11 +50,13 @@ export default async function MapPage({params,searchParams}:PageProps<"/[lang]/m
   const fromGuest=preset?{ids:preset.ids,preset:preset.id}:destination.startsWith("itinerary=")?{ids:destination.slice(10).split(",")}:
     typeof query.stops==="string"&&mapIntent("stops="+query.stops)?{ids:query.stops.split(",")}:null;
   const route=author?{guide:author.id,ids:author.days.flatMap(d=>d.ids).filter((id,i,a)=>a[i-1]!==id)}:fromGuest??saved??account.route;
+  const tool=fromGuest && !author && !tour && fromGuest.ids.length > 1 &&
+    (query.tool==="budget" || query.tool==="pdf") ? query.tool : undefined;
   const initialView=destination==="view=tours"?"tours":query.view==="sights"||query.view==="bars"?query.view:
     author||fromGuest||saved||query.view==="trip"?"trip":null;
   const descriptions=Object.fromEntries(Object.entries(summaries).map(([id,copy])=>[id,copy[lang]]));
   return <Workspace key={account.id} initialPlace={typeof query.place==="string"&&Object.hasOwn(summaries,query.place)?query.place:""} lang={lang} emil={emil} descriptions={descriptions} initialView={initialView} directory={<Directory lang={lang}/>}
     options={roadOptions(tourPoints)} previews={placePreviews(tourPoints,lang)}
-    initialTour={tour?.id||""} initialData={{route,saved:account.saved,stars:account.stars,owner:account.id,
+    initialTour={tour?.id||""} initialTool={tool} initialData={{route,saved:account.saved,stars:account.stars,owner:account.id,
       revision:account.revision,until:Math.min(account.expires,accessUntil(account.sale))}}/>;
 }

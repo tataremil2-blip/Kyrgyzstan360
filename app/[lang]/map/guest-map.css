@@ -20,6 +20,30 @@
   background: var(--mist); font-size: 14px; font-weight: 700; text-align: center;
 }
 .km-guest .guest-quote:hover { background: var(--line); }
+.km-guest .guest-tools {
+  margin: 14px 0; padding: 0 6px 6px; border-radius: 16px;
+  color: var(--pine); background: var(--mist);
+}
+.km-guest .guest-tools > div {
+  display: flex; gap: 6px; align-items: center; padding: 10px 7px;
+  font-size: 13px; line-height: 1.35; font-weight: 680; letter-spacing: -.015em;
+}
+.km-guest .guest-tools svg {
+  flex: none; width: 17px; height: 17px; fill: none; stroke: currentColor;
+  stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8;
+}
+.km-guest .guest-tools a {
+  display: flex; align-items: center; gap: 10px; border-radius: 11px;
+  padding: 10px; background: var(--k360-surface); color: var(--pine);
+  font-size: 14px; letter-spacing: -.015em; font-weight: 700;
+}
+.km-guest .guest-tools a + a { margin-top: 4px; }
+.km-guest .guest-tools a:is(:hover,:focus-visible) { box-shadow: inset 0 0 0 1px var(--pine); }
+.km-guest .guest-tools a svg:first-child { width: 22px; height: 22px; }
+.km-guest .guest-tools a span { flex: 1; }
+.km-guest .guest-tools small {
+  display: block; color: var(--secondary); margin-top: 2px; font-size: 13px; font-weight: 450;
+}
 .km-guest .guest-suggestion { display: flex; background: var(--k360-surface); border-radius: 13px; }
 .km-guest .guest-suggestion .km-option { flex: 1; min-width: 0; border-radius: 13px 0 0 13px; }
 .km-guest .guest-suggestion .guest-add {

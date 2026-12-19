@@ -24,14 +24,14 @@ type AuthorGuide=(typeof catalog.guides)[number]&{season:{ru:string;en:string}};
 type MapRoute=Route & {preset?:string};
 type Panel=Collection|"menu"|"trip"|"places"|"place"|"tours"|"contacts"|null;
 type Props={lang:"ru"|"en";initialTour:string;emil:AuthorGuide[];directory:ReactNode;descriptions:Record<string,string>;
- previews:Record<string,PreviewData>;options:RoadOptions;
+ previews:Record<string,PreviewData>;options:RoadOptions;initialTool?:"pdf"|"budget";
  initialView:"trip"|"places"|"tours"|Collection|null;initialPlace:string;initialData:Snapshot & {route:MapRoute}};
 const empty:string[]=[];
 const searchPlaces=createPlaceSearch(tourPoints);
 function Favourite({active,label,toggle}:{active:boolean;label:string;toggle:()=>void}){
   return <button className="km-star" aria-label={label} aria-pressed={active} onClick={toggle}>{active?"★":"☆"}</button>;
 }
-export default function Workspace({lang,options,initialData,emil,directory,initialView,initialPlace,initialTour,descriptions,previews}:Props){
+export default function Workspace({lang,options,initialData,emil,directory,initialView,initialPlace,initialTour,initialTool,descriptions,previews}:Props){
   const guides=[...emil,...catalog.guides];
   const [panel,show]=useState<Panel>(initialPlace?"place":initialTour?"tours":initialView);
   const [book,readBook]=useState(false);
@@ -45,10 +45,19 @@ export default function Workspace({lang,options,initialData,emil,directory,initi
   const ru=lang==="ru";
   const t=(en:string,russian:string)=>ru?russian:en;
   const [route,setRoute]=useState<MapRoute>(initialData.route);
-  const [expanded,expand]=useState(!route.guide&&!route.preset);
+  const [expanded,expand]=useState(!initialTool&&!route.guide&&!route.preset);
   const [choosing,chooseOnMap]=useState(false);
   const [backStack,setBackStack]=useState<{panel:Panel;place:string;selected:string;scroll:number}[]>([]);
   const body=useRef<HTMLDivElement>(null);
+  // Resume the guest's choice once. File downloads still require a click.
+  useEffect(()=>{
+    if(!initialTool || !body.current)return;
+    const budget=body.current.querySelector<HTMLDetailsElement>(".km-budget");
+    if(initialTool==="budget" && budget)budget.open=true;
+    const control=body.current.querySelector<HTMLElement>(initialTool==="budget"?".km-budget summary":".km-pdf");
+    control?.focus({preventScroll:true});
+    control?.scrollIntoView({block:initialTool==="budget"?"start":"center"});
+  },[initialTool]);
   const {saved,stars,phase,change,flush,discard,recover,preserve,dirty}=useTripSync(initialData);
   const [query,search]=useState("");
   const [onlyStars,filter]=useState(false);

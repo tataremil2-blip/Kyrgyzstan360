@@ -5,6 +5,7 @@ import { LocalizedAnchor } from "@/app/LocalizedLink";
 import { isLocale } from "@/lib/i18n";
 import { travelSession } from "@/lib/travel/session";
 import EmilPhoto from "../EmilPhoto";
+import TripBackLink from "../plan-your-trip/TripBackLink";
 import SiteMark from "../SiteMark";
 import TripCallout from "../TripCallout";
 import TripRoadmap from "./TripRoadmap";
@@ -27,7 +28,7 @@ const copy = {
       "Когда Даниэль из Швейцарии написал, что мечтает переночевать у горного озера, я предложил Сары-Челек. Едва мы поставили палатку, пошёл дождь. Утром я расстегнул молнию, а прямо перед нами в воде отражались горы.",
       "Поэтому я всегда спрашиваю, ради чего вы едете. Иногда стоит сократить дневной переезд, чтобы успеть к закату или остаться у озера ещё на одну ночь.",
     ],
-    storyLink: "Как мы проехали от Оша до Бишкека",
+    storyLink: "Путешествия со мной",
     options: "Как поехать",
     gallery: "В дороге с гостями",
     journeys: "Все истории",
@@ -42,7 +43,7 @@ const copy = {
       "When Daniel wrote from Switzerland to say he’d always wanted to camp by a mountain lake, I suggested Sary-Chelek. Just as we finished pitching our tent it started to rain. In the morning I unzipped the tent and saw the mountains reflected in the water right in front of us.",
       "That’s why I start by asking what brings you here. Sometimes a shorter drive is worth it for a sunset or one more night by the lake.",
     ],
-    storyLink: "Read about our drive from Osh to Bishkek",
+    storyLink: "Trips with me",
     options: "How to plan a trip",
     gallery: "On the road with my guests",
     journeys: "All stories",
@@ -59,8 +60,9 @@ export default async function AboutEmilPage({ params }: PageProps<"/[lang]/about
   return (
     <main className="about-emil-page">
       <header className="k360-header about-header">
+        <TripBackLink locale={lang} />
         <LocalizedAnchor className="k360-brand" href="/"><SiteMark /></LocalizedAnchor>
-        <a href="#travel-options">{text.options} ↓</a>
+        <a className="about-options-link" href="#travel-options">{text.options} ↓</a>
         <LanguageSwitcher inline />
       </header>
       <section className="about-emil-intro" aria-labelledby="about-emil-title">
@@ -68,7 +70,7 @@ export default async function AboutEmilPage({ params }: PageProps<"/[lang]/about
           <p className="about-kicker">{text.byline}</p>
           <h1 id="about-emil-title">{text.title}</h1>
           {text.story.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
-          <LocalizedAnchor className="about-link" href="/journeys/12-days-kyrgyzstan">{text.storyLink} →</LocalizedAnchor>
+          <LocalizedAnchor className="about-link" href="/journeys">{text.storyLink} <span aria-hidden="true">→</span></LocalizedAnchor>
         </div>
         <EmilPhoto lang={lang} portrait />
       </section>

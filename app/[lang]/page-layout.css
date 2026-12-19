@@ -94,7 +94,7 @@ html body :is(.k360-primary-button,.k360-header-cta,.k360-mobile-menu .k360-mobi
   color: white;
 }
 /* Match the landing page for trip invitations, including the short inquiry links. */
-.k360-landing, .trip-callout, .experience-copy, .km, .mt, .guide-page {
+.k360-landing, .trip-callout, .experience-copy, .km, .mt, .guide-page, .about-emil-page {
   --landing-action: var(--k360-pine);
   --landing-action-hover: var(--k360-forest);
 }
