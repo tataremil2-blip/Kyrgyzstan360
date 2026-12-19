@@ -1,0 +1,277 @@
+"use client";
+
+import {useCallback, useMemo, useState} from "react";
+import {nextStops,type RoadOptions} from "@/lib/travel/next-stops";
+import {stopLimit} from "@/lib/travel/route-stops.mjs";
+import {useTravelRoads} from "../my-travel/TravelMap";
+import MapCanvas from "./MapCanvas";
+import MapDock,{RouteStartHint,routesTitle} from "./MapDock";
+import MapSheet from "./MapSheet";
+import PlacePreview, {type PreviewData} from "./PlaceGallery";
+import GuideAdvice from "./GuideAdvice";
+import {MapBrand,MapLocation,PanelHeader} from "./MapControls";
+import {NextChoices,TripStop} from "./TripControls";
+import ReadyTours,{TripPlanning} from "./ReadyTours";
+import tourRoutes from "@/lib/trip-pdf/tour-routes.json";
+import type { TourRoute } from "@/lib/trip-pdf/tour-routes";
+import {tourStopIds, transitStops} from "@/lib/trip-pdf/tour-program.mjs";
+import routes from "@/lib/travel/guest-routes.json";
+import "./guest-map.css";
+
+type Props = {
+  options: RoadOptions;
+  tourPins: Props["points"];
+  tourVia: Record<string,string[]>;
+  previews: Record<string, PreviewData>;
+  points: Record<string, {ru: string; en: string; lat: number; lng: number}>;
+  lang: "ru" | "en";
+  destination: string;
+  enabled:boolean;
+  signedIn:boolean;
+  freeAccess:boolean;
+  showAccess:boolean;
+};
+
+const empty: string[] = [];
+type Preset = (typeof routes)[number];
+function routeQuery(ids:string[], preset?:Preset) {
+  return preset ? "preset=" + preset.id : "stops=" + ids.join(",");
+}
+type Panel="places"|"trip"|"tours";
+
+function withoutNeighbours(ids: string[]) {
+  return ids.filter((id, i) => id !== ids[i - 1]);
+}
+
+function GuestRouteTools({lang, route, freeAccess}: Pick<Props,"lang"|"freeAccess"> & {route:string}) {
+  const ru = lang === "ru";
+  const access = freeAccess
+    ? (ru ? "Бесплатно после входа по почте" : "Free with email sign-in")
+    : (ru ? "Доступно после подтверждения Эмилем" : "Requires approval from Emil");
+  const tools = [
+    {
+      id: "pdf",
+      title: ru ? "Скачать маршрут в PDF" : "Download route PDF",
+      detail: ru ? "Все остановки в выбранном порядке" : "Every stop in the order you chose",
+      icon: <path d="M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10l-7-7v7h7M12 11v6m-3-3 3 3 3-3"/>,
+    },
+    {
+      id:"budget",
+      title:ru?"Рассчитать стоимость поездки":"Estimate trip costs",
+      detail:ru?"Транспорт, питание и ночёвки":"Transport, meals and overnight stays",
+      icon:<path d="M5 2h14v20H5zM8 6h8M8 10h1m3 0h1m3 0h1M8 14h1m3 0h1m3 0h1M8 18h1m3 0h5"/>,
+    },
+  ];
+  return <div className="guest-tools" role="group" aria-labelledby="guest-tools-access">
+    <div id="guest-tools-access">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 5v2"/></svg>
+      {access}
+    </div>
+    {tools.map(tool => <a key={tool.id} aria-describedby="guest-tools-access"
+      href={"/" + lang + "/my-travel?next=" + encodeURIComponent(route + "&tool=" + tool.id)}>
+      <svg viewBox="0 0 24 24" aria-hidden="true">{tool.icon}</svg>
+      <span>{tool.title}<small>{tool.detail}</small></span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+    </a>)}
+  </div>;
+}
+
+export default function GuestMap({lang, enabled, signedIn, freeAccess, showAccess, options, destination, points, tourPins, tourVia, previews}: Props) {
+  const ru = lang === "ru";
+  const t = (en: string, russian: string) => ru ? russian : en;
+  const name = (id:string) => points[id][lang];
+  const other = ru ? "en" : "ru";
+  const params = new URLSearchParams(destination);
+  const initial = params.get("place") ?? "";
+  const [{ids:stops, preset}, setTrip] = useState<{ids:string[];preset?:Preset}>(() => {
+    const preset = routes.find(route => route.id === params.get("preset"));
+    if (preset) return {ids:preset.ids, preset};
+    const ids = params.get("stops")?.split(",") ?? [];
+    return {ids:ids.length <= stopLimit && ids.every(id => Object.hasOwn(points, id)) ? withoutNeighbours(ids) : []};
+  });
+  // Looking at a commercial route never replaces the visitor's own stops.
+  const [tourId,setTourId] = useState(params.get("tour")??"");
+  const tour: TourRoute | undefined = tourRoutes.find(route=>route.id===tourId);
+  const [day,setDay] = useState(-1);
+  const [highlight,highlightPin] = useState("");
+  const visible = useMemo(()=>tour ? (tour.days[day]?.ids ?? tourStopIds(tour)) : stops,[tour,day,stops]);
+  const mapPoints = useMemo(()=>tour ? {...points,...tourPins} : points,[tour,points,tourPins]);
+  const transit = tour ? transitStops(visible,tourVia) : visible;
+  const [panel, setPanel] = useState<Panel>(tour || params.get("view")==="tours" ? "tours" :
+    stops.length || params.get("view")==="trip" ? "trip" : "places");
+  const [confirmClear, setConfirmClear] = useState(false);
+  const [selected, select] = useState(Object.hasOwn(points, initial) ? initial : "");
+  const [accessOpen,setAccessOpen]=useState(enabled && showAccess);
+  const [overview, reset] = useState(0);
+  const [wide, setWide] = useState(false);
+  const [expanded, expand] = useState(!preset);
+  const requested = panel==="tours" ? "view=tours" : panel==="trip" ? "view=trip" : "";
+  const next = tour ? "tour="+tour.id : stops.length ? routeQuery(stops,preset) : selected ? "place="+selected : requested;
+  const reviewing = panel==="trip" && !selected && !accessOpen;
+  const browsing = panel==="places" && !selected;
+  const lastVisit = stops.lastIndexOf(selected);
+  const full = stops.length >= stopLimit;
+  const suggestions = useMemo(()=>reviewing && expanded ? nextStops(stops,options) : empty,[reviewing, expanded, stops, options]);
+  const {segments,summary,status,directions,approach,resetApproach} = useTravelRoads(
+    visible,lang,mapPoints,"guest",transit,tour?{id:tour.id,day,clearHighlight:()=>highlightPin("")}:undefined
+  );
+  const labels = {
+    trip:t("My route","Мой маршрут"), places:t("Explore Kyrgyzstan","Карта Кыргызстана"),
+    tours:routesTitle[lang],
+  };
+  const heading = selected ? name(selected) : reviewing && preset ? preset[lang] : labels[panel];
+  const choosePlace = useCallback((id:string) => {
+    setAccessOpen(false);
+    select(id);
+  }, []);
+
+  const focusTourPin = useCallback((id:string)=>{
+    setAccessOpen(false);
+    resetApproach();
+    highlightPin(prev=>prev===id?"":id);
+  },[highlightPin,resetApproach]);
+
+  function chooseDay(index:number){
+    setDay(index);
+    highlightPin("");
+    resetApproach();
+  }
+
+  function chooseTour(id:string){
+    chooseDay(-1);
+    setTourId(id);
+    const query = id ? "tour="+id : stops.length ? routeQuery(stops,preset) : "view=tours";
+    window.history.replaceState(null,"","/"+lang+"/map"+(query?"?"+query:""));
+  }
+
+  function openPanel(target:Panel, overviewMap=false, query=stops.length ? routeQuery(stops,preset) : target==="places" ? "" : "view="+target) {
+    if(tour){
+      chooseDay(-1);
+      setTourId("");
+    }
+    window.history.replaceState(null,"","/"+lang+"/map"+(query?"?"+query:""));
+    resetApproach();
+    select("");
+    setPanel(target);
+    setAccessOpen(false);
+    setWide(overviewMap);
+    setConfirmClear(false);
+    reset(n => n + 1);
+  }
+
+  function edit(ids: string[], source?:Preset) {
+    const updated = withoutNeighbours(ids);
+    if(updated.length>stopLimit)return;
+    setTrip({ids:updated,preset:source});
+    const query = updated.length ? routeQuery(updated,source) : "";
+    expand(!source);
+    openPanel(updated.length ? "trip" : "places",false,query);
+  }
+
+  function remove(index: number) {
+    edit(stops.filter((_, i) => index !== i));
+  }
+
+  function applyRoute(route:Preset) {
+    if(stops.length && stops.join()!==route.ids.join() && !window.confirm(t(
+      "Replace your current stops with this route?","Заменить текущие остановки выбранным маршрутом?")))return;
+    edit(route.ids,route);
+  }
+
+  const overviewMap=()=>openPanel("places",true);
+  const showTrip=()=>openPanel("trip");
+  const accountUrl="/"+lang+"/my-travel?next="+encodeURIComponent(next||"view=places");
+  const accountLabel=signedIn?t("My account","Личный кабинет"):t("Sign in","Войти");
+  const accessLabel=t("Full map","Полная карта");
+  const terms=freeAccess
+    ? t("Sign in with your email for free access to the full map.","Войдите по почте, чтобы бесплатно открыть полную карту.")
+    : signedIn ? t("Emil needs to approve access for this account.","Доступ для этого аккаунта открывает Эмиль после подтверждения.")
+      : t("Sign in with your email. Emil approves full map access separately.","Войдите по почте. Доступ к полной карте Эмиль подтверждает отдельно.");
+  const view = accessOpen ? "access" : selected ? "place" : browsing ? "" : panel;
+  return <main className={"km km-guest"+(enabled?" km-with-access":"")+(view?" km-open km-"+view+"-open":" km-overview")} aria-label={labels.places}>
+    <h1 className="sr-only">{t("Map of Kyrgyzstan","Карта Кыргызстана")}</h1>
+    <div className="km-stage">
+      <MapCanvas guest routeOnly={!!tour || (!!preset && panel!=="places")} lang={lang} points={mapPoints} selected={tour?highlight:selected} overview={overview} approach={approach}
+        ids={visible} suggestions={suggestions} segments={segments} choosing={browsing} collection={null}
+        showOverview={wide && browsing} onPlace={tour?focusTourPin:choosePlace}/>
+      <MapBrand lang={lang} href={"/"+other+"/map"+(next?"?"+next:"")}/>
+      {enabled && !view && <a className="km-menu guest-account" href={accountUrl} aria-label={accountLabel} title={accountLabel}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+        {signedIn?t("Account","Кабинет"):accountLabel}
+      </a>}
+      {view!=="trip"&&<MapLocation lang={lang} current={tour&&highlight?tourPins[highlight][lang]:selected?name(selected):undefined} overview={overviewMap}/>}
+    </div>
+    {accessOpen ? <MapSheet className="km-sheet km-access" lang={lang} label={accessLabel} key="access">
+      <PanelHeader lang={lang} title={accessLabel} close={()=>setAccessOpen(false)}/>
+      <div className="km-body guest-body">
+        <div className="guest-benefits">
+          <p>{terms}</p>
+          <dl>
+            <div><dt>{t("More places and local tips","Больше мест и советов")}</dt>
+              <dd>{t("Explore Emil’s routes, city walks and contacts for mountain transport.","Маршруты Эмиля, прогулки по городу и контакты горных такси.")}</dd></div>
+            <div><dt>{t("Trip calculator","Калькулятор поездки")}</dt>
+              <dd>{t("Compare self-drive and guided trips. Adjust your group size, days and overnight stops.","Сравнивайте самостоятельную поездку и джип-тур. Меняйте число гостей, дни и места ночёвок.")}</dd></div>
+            <div><dt>{t("Your route in PDF","Ваш маршрут в PDF")}</dt>
+              <dd>{t("Stops and estimates stay in this browser on this device. Download a PDF for the road.","Маршруты и сметы сохраняются в этом браузере на этом устройстве. Скачайте PDF в дорогу.")}</dd></div>
+          </dl>
+        </div>
+        <div className="guest-access"><a href={accountUrl}>{accountLabel} →</a></div>
+      </div>
+    </MapSheet> : selected ? <MapSheet className="km-sheet km-floating" lang={lang} label={heading} key={selected}>
+      <PanelHeader lang={lang} title={heading} count={stops.length} trip={showTrip} back={()=>select("")} close={overviewMap}/>
+      <div className="km-body guest-body">
+        <div className="km-place">
+          <PlacePreview id={selected} name={heading} lang={lang} series={previews[selected]}/>
+          <div className="guest-actions">
+            {stops.at(-1) !== selected && !full && <button className="km-primary" onClick={()=>edit([...stops,selected])}>
+              {stops.length?t("+ Add to trip","+ Добавить в маршрут"):t("Start here","Начать маршрут здесь")}
+            </button>}
+            {lastVisit>=0&&<button className="km-clear" onClick={()=>remove(lastVisit)}>
+              {t("Remove stop","Убрать остановку")} {lastVisit+1}
+            </button>}
+          </div>
+          {full&&<p>{t(`Remove a stop to add another. Limit of ${stopLimit}.`,`Чтобы добавить место, уберите одну из ${stopLimit} остановок.`)}</p>}
+          <GuideAdvice ids={[selected]} lang={lang} place/>
+          {enabled&&<button className="km-soft" onClick={()=>setAccessOpen(true)}>{t("Explore full map features","Что есть на полной карте")} →</button>}
+        </div>
+      </div>
+    </MapSheet> : panel==="tours" ? <ReadyTours lang={lang} tour={tour} day={day} selectDay={chooseDay}
+      choose={chooseTour} close={overviewMap} custom={showTrip} name={name} applyPreset={applyRoute}
+      status={<>{summary}{enabled && tour && day===-1 && <GuestRouteTools lang={lang} route={next} freeAccess={freeAccess}/>}<GuideAdvice ids={[...transit,...(tour?.days[day]?.guidanceVia??[])]} lang={lang}/></>}
+      navigation={<>{directions}{status}</>}/> : reviewing ? <MapSheet className={"km-sheet"+(!stops.length?" km-empty-trip":"")} lang={lang} label={heading} key={"trip"+overview}>
+      <PanelHeader lang={lang} title={heading} close={overviewMap}/>
+      <div className="km-body guest-body">
+        {!stops.length ? <div className="km-start">
+          <RouteStartHint lang={lang}/>
+          <button className="km-primary" onClick={overviewMap}>{t("Choose on the map","Выбрать на карте")}</button>
+        </div> : <>
+          {enabled && stops.length>1&&<GuestRouteTools lang={lang} route={next} freeAccess={freeAccess}/>}
+          {summary}
+          {stops.length>1&&<a className="guest-quote" href={"/"+lang+"/plan-your-trip?stops="+stops.join(",")}>
+            {t("Ask Emil for a quote","Узнать стоимость у Эмиля")} →</a>}
+          <TripPlanning ids={stops} lang={lang} name={id=>tourPins[id][lang]}/>
+          <NextChoices lang={lang} options={options} ids={stops} expanded={expanded} toggle={()=>expand(value=>!value)}
+            suggestions={suggestions} name={name} choose={choosePlace} quickAdd={id=>edit([...stops,id])}>
+            <button className="km-soft" onClick={overviewMap}>{t("Choose on the map","Выбрать на карте")}</button>
+          </NextChoices>
+          {new Set(stops).size<stops.length&&<p>{t("You can revisit a place, but identical stops cannot be adjacent.","В одно место можно вернуться, но одинаковые остановки нельзя ставить подряд.")}</p>}
+          <GuideAdvice ids={stops} lang={lang}/>
+          {directions}
+          {confirmClear ? <div className="km-confirm" role="alert">
+            <p>{t("Remove all stops?", "Убрать все остановки?")}</p>
+            <div className="km-buttons">
+              <button className="km-clear" onClick={()=>edit([])}>{t("Clear","Очистить")}</button>
+              <button className="km-soft" onClick={()=>setConfirmClear(false)}>{t("Cancel","Отмена")}</button>
+            </div>
+          </div> : <div className="km-buttons">
+            <button className="km-clear" onClick={()=>setConfirmClear(true)}>{t("Clear route","Очистить маршрут")}</button>
+          </div>}
+          {status}
+          {stops.map((id,i)=><TripStop key={id+"-"+i} lang={lang} ids={stops} index={i} name={name(id)}
+            description={previews[id].intro} preview={previews[id]} open={()=>choosePlace(id)} edit={edit}/>)}
+        </>}
+      </div>
+    </MapSheet> : null}
+    <MapDock onAccess={enabled?()=>setAccessOpen(v=>!v):undefined} lang={lang} active={view||null} count={stops.length} open={openPanel}/>
+  </main>;
+}

@@ -1,0 +1,341 @@
+"use client";
+import {useCallback,useEffect,useMemo,useRef,useState,type ReactNode} from "react";
+import tourRoutes from "@/lib/trip-pdf/tour-routes.json";
+import type {TourRoute} from "@/lib/trip-pdf/tour-routes";
+import {tourStopIds,transitStops} from "@/lib/trip-pdf/tour-program.mjs";
+import GuideAdvice from "../map/GuideAdvice";
+import {nextStops,type RoadOptions} from "@/lib/travel/next-stops";
+import {stopLimit} from "@/lib/travel/route-stops.mjs";
+import {createPlaceSearch} from "@/lib/travel/place-search.mjs";
+import type {ActiveCatalog} from "../map/active-catalog";
+import {useTravelRoads} from "./TravelMap";
+import Guidebook from "../map/Guidebook";
+import PlaceCard from "../map/PlaceCard";
+import {MapBrand,MapLocation,PanelHeader,TripHeader} from "../map/MapControls";
+import {NextChoices,TripStop} from "../map/TripControls";
+import RouteBudget,{type BudgetCache} from "../map/RouteBudget";
+import type {EstimateSnapshot,SavedBudget} from "@/lib/trip-budget/types";
+import type {PreviewData} from "../map/PlaceGallery";
+import ReadyTours,{TripPlanning} from "../map/ReadyTours";
+import BishkekList,{collectionOf,collectionTitle,type Collection} from "../map/BishkekList";
+import MapCanvas from "../map/MapCanvas";
+import MapDock,{RouteStartHint} from "../map/MapDock";
+import MapSheet from "../map/MapSheet";
+import {useTripSync,type Route,type Snapshot} from "./useTripSync";
+import "./trip-sync.css";
+
+type AuthorGuide=ActiveCatalog["guides"][number]&{season:{ru:string;en:string}};
+type MapRoute=Route & {preset?:string};
+type Panel=Collection|"menu"|"trip"|"places"|"place"|"tours"|"contacts"|null;
+type Props={catalog:ActiveCatalog;lang:"ru"|"en";initialTour:string;emil:AuthorGuide[];directory:ReactNode;descriptions:Record<string,string>;
+ previews:Record<string,PreviewData>;options:RoadOptions;initialTool?:"pdf"|"budget";source?:SavedBudget;
+ initialView:"trip"|"places"|"tours"|Collection|null;initialPlace:string;initialData:Snapshot & {route:MapRoute}};
+const empty:string[]=[];
+function Favourite({active,label,toggle}:{active:boolean;label:string;toggle:()=>void}){
+  return <button className="km-star" aria-label={label} aria-pressed={active} onClick={toggle}>{active?"★":"☆"}</button>;
+}
+export default function Workspace({catalog,lang,options,initialData,emil,directory,initialView,initialPlace,initialTour,initialTool,descriptions,previews,source}:Props){
+  const {city,points:tourPoints,via}=catalog;
+  const searchPlaces=useMemo(()=>createPlaceSearch(tourPoints),[tourPoints]);
+  const [drafts,setDrafts]=useState<BudgetCache>({});
+  const guides=[...emil,...catalog.guides];
+  const [panel,show]=useState<Panel>(initialPlace?"place":initialTour?"tours":initialView);
+  const [book,readBook]=useState(false);
+  const [current,setCurrent]=useState(initialPlace||"bishkek");
+  const [day,selectDay]=useState(-1);
+  const [clearing,confirmClear]=useState(false);
+  const [selected,pick]=useState(initialPlace);
+  const [focus,reset]=useState(0);
+  const [tourId,setTour]=useState(initialTour);
+  const [draw,drawTrip]=useState(initialView==="trip"||!!initialTour);
+  const ru=lang==="ru";
+  const t=(en:string,russian:string)=>ru?russian:en;
+  const [route,setRoute]=useState<MapRoute>(initialData.route);
+  const [expanded,expand]=useState(!initialTool&&!route.guide&&!route.preset);
+  const [choosing,chooseOnMap]=useState(false);
+  const [backStack,setBackStack]=useState<{panel:Panel;place:string;selected:string;scroll:number}[]>([]);
+  const body=useRef<HTMLDivElement>(null);
+  // Resume the guest's choice once. File downloads still require a click.
+  useEffect(()=>{
+    if(!initialTool || !body.current)return;
+    const budget=body.current.querySelector<HTMLDetailsElement>(".km-budget");
+    if(initialTool==="budget" && budget)budget.open=true;
+    const control=body.current.querySelector<HTMLElement>(initialTool==="budget"?".trip-budget":".km-pdf");
+    control?.focus({preventScroll:true});
+    control?.scrollIntoView({block:initialTool==="budget"?"start":"center"});
+  },[initialTool]);
+  const {saved,stars,phase,change,flush,discard,dismiss,preserve,dirty}=useTripSync(initialData,tourPoints);
+  const [query,search]=useState("");
+  const [onlyStars,filter]=useState(false);
+  const [busy,loading]=useState(false);
+  const [message,notify]=useState("");
+  const sync=phase==="saved"?t("Saved in this browser","Сохранено в этом браузере"):"";
+  function set(next:Route){
+    setRoute(next);change({action:"draft",route:next});
+    // On reload an edited draft must not reopen the original saved trip.
+    window.history.replaceState(null,"","/"+lang+"/map?view=trip");
+  }
+
+  const tour:TourRoute|undefined=tourRoutes.find(r=>r.id===tourId);
+  const ids=useMemo(()=>tour?(tour.days[day]?.ids??tourStopIds(tour)):route.ids,[day,tour,route.ids]);
+  const collection=panel==="sights"||panel==="bars"?panel:null;
+  const visible=draw&&!collection?ids:empty;
+  const exploring=choosing||panel==="places"||backStack.some(entry=>entry.panel==="places")||!!selected&&!ids.includes(selected);
+  const routeOnly=!!tour||!!(visible.length&&(route.guide||route.preset)&&!exploring);
+  const suggestions=useMemo(()=>((panel==="trip"&&expanded)||choosing)&&!tour?nextStops(route.ids,options):empty,[panel,expanded,choosing,tour,route.ids,options]);
+  const guide=!tour?guides.find(g=>g.id===route.guide):undefined;
+  const budgetKey=tour?"tour:"+tour.id:guide?"guide:"+guide.id:ids.join();
+  const [exportState,setExportState]=useState<{key:string;budget?:EstimateSnapshot|null}>();
+  const onExport=useCallback((budget:EstimateSnapshot|null|undefined)=>{
+    setExportState({key:budgetKey,budget});
+  },[budgetKey]);
+  const {segments,status:roads,directions,summary,approach,resetApproach}=useTravelRoads(visible,lang,tourPoints,"account",transitStops(visible,via),tour?{id:tour.id,day,clearHighlight:()=>pick("")}:undefined);
+  // A day with an unpinned overnight camp can still cross a pass.
+  const adviceIds=[...transitStops(ids,via),...(tour?.days[day]?.guidanceVia??[])];
+  const advice=<GuideAdvice ids={adviceIds} lang={lang}/>;
+  const name=(id:string)=>tourPoints[id][lang];
+
+  const filtered=useMemo(()=>{
+    if(panel!=="places"||(!query.trim()&&!onlyStars))return undefined;
+    const matches=searchPlaces(query);
+    return onlyStars?matches.filter(id=>stars.includes(id)):matches;
+  },[panel,query,onlyStars,stars,searchPlaces]);
+  const title=(r:Route)=>r.name||guides.find(g=>g.id===r.guide)?.[lang]||r.ids.map(name).join(" — ");
+  const account="/"+lang+"/my-travel";
+  const onPlace=useCallback((id:string)=>{
+    if(selected===id&&panel==="place")return;
+    const previous={panel,place:current,selected,scroll:body.current?.scrollTop??0};
+    setBackStack(stack=>[...stack,previous]);
+    setCurrent(id);pick(id);show("place");notify("");confirmClear(false);
+  },[panel,current,selected]);
+  function back(){
+    const previous=backStack.at(-1);
+    if(!previous){open("trip");return}
+    setBackStack(stack=>stack.slice(0,-1));
+    setCurrent(previous.place);pick(previous.selected);show(previous.panel);notify("");confirmClear(false);
+    if(previous.scroll)requestAnimationFrame(()=>body.current?.scrollTo(0,previous.scroll));
+  }
+  function open(next:Panel){
+    resetApproach();
+    setBackStack([]);chooseOnMap(false);
+    pick("");show(next);notify("");confirmClear(false);setTour("");selectDay(-1);
+    if(next==="sights"||next==="bars")setCurrent("bishkek");
+    if(next==="trip"){drawTrip(true);expand(!route.guide&&!route.preset);reset(n=>n+1)}
+    else if(next==="tours"||tour)drawTrip(false);
+  }
+  function browseMap(){
+    open(null);chooseOnMap(true);drawTrip(true);reset(n=>n+1);
+  }
+  function browsePlaces(){
+    open("places");search("");filter(false);
+    setBackStack([{panel:"trip",place:current,selected:"",scroll:body.current?.scrollTop??0}]);
+  }
+  function overview(){open(null);drawTrip(false);setTour("");reset(n=>n+1)}
+  useEffect(()=>{
+    const esc=(event:KeyboardEvent)=>{if(!book&&event.key==="Escape"){pick("");show(null);setTour("");chooseOnMap(false);setBackStack([]);confirmClear(false)}};
+    window.addEventListener("keydown",esc);
+    return ()=>window.removeEventListener("keydown",esc);
+  },[book]);
+  function edit(next:string[]){
+    if(next.length>stopLimit)return;
+    const added=next.length>route.ids.length;
+    if(!next.length)setDrafts(prev=>({...prev,custom:{ids:[],input:{}}}));
+    else if(guide)setDrafts(prev=>({...prev,custom:prev["guide-"+guide.id]??{ids:route.ids,input:{days:guide.days.length}}}));
+    set({ids:next});open("trip");expand(true);
+    if(added)setCurrent(next[next.length-1]);
+  }
+  function selectRoute(next:Route){
+    const index=saved.indexOf(next);
+    if(!next.guide)setDrafts(prev=>({...prev,custom:{ids:next.ids,input:{}}}));
+    if(index>=0)window.history.replaceState(null,"","/"+lang+"/map?saved="+(next.key??index));
+    setRoute(next);open("trip");expand(!next.guide);
+  }
+  function choose(g:ActiveCatalog["guides"][number]){
+    const next={guide:g.id,ids:g.days.flatMap(d=>d.ids).filter((id,i,a)=>id!==a[i-1])};
+    if(route.ids.length&&route.ids.join()!==next.ids.join()&&!window.confirm(t(
+      "Replace all stops in My trip with this route?","Заменить все остановки в «Моём маршруте» выбранным маршрутом?")))return;
+    readBook(false);set(next);open("trip");expand(false);
+  }
+  async function switchLanguage(){
+    await flush();
+    if(dirty())return;
+    const url=new URL(location.href);
+    url.pathname=ru?"/en/map":"/ru/map";
+    url.searchParams.delete("place");
+    url.searchParams.delete("view");
+    url.searchParams.delete("tour");
+    if(tour)url.searchParams.set("tour",tour.id);
+    else if(panel==="tours")url.searchParams.set("view","tours");
+    if(panel==="place")url.searchParams.set("place",selected);
+    if(collection||panel==="trip"||panel==="places"||(!panel&&draw))url.searchParams.set("view",panel||"trip");
+    location.replace(url);
+  }
+  async function download(guideId?:string,budget?:EstimateSnapshot|null){
+    loading(true);notify("");
+    try{
+      const res=await fetch("/api/travel",{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({action:"download",lang,...(budget?{owner:initialData.owner,budget}:{}),
+          ...(guideId?{guide:guideId}:tour?{tour:tour.id}:guide?{guide:guide.id}:{stops:ids})})});
+      if(res.status===412){
+        notify(t("The estimate changed. Recalculate in the budget panel, then download again.",
+          "Сумма или тарифы изменились. Нажми «Пересчитать» в калькуляторе и скачай PDF ещё раз."));
+        return;
+      }
+      if(!res.ok)throw Error();
+      const a=document.createElement("a");
+      const slug=guideId||tour?.id||guide?.id||ids.slice(0,3).join("-")||"trip";
+      a.href=URL.createObjectURL(await res.blob());a.download="KyrgyzMap-"+slug+"-"+lang+".pdf";a.click();
+      setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+    }catch{notify(t("Download failed. Refresh and check your access.","Не удалось скачать PDF. Обновите страницу и проверьте доступ."));}
+    finally{loading(false);}
+  }
+
+  const calculator=(panel==="trip" || (panel==="tours" && tour && day===-1)) && ids.length>1 &&
+    <RouteBudget key={tour?.id??guide?.id??route.preset??route.key??"custom"} lang={lang} owner={initialData.owner} name={(id,locale)=>tourPoints[id][locale]}
+      route={{ids,tour:tour?.id,guide:guide?.id}} days={tour?.days??guide?.days} source={source}
+      resume={initialTool==="budget" && !!tour} drafts={drafts} onExport={onExport} busy={busy} download={snapshot=>download(undefined,snapshot)}
+      remember={(key,draft)=>setDrafts(prev=>({...prev,[key]:draft}))}/>;
+
+  const labels={sights:collectionTitle.sights[lang],bars:collectionTitle.bars[lang],menu:t("Menu","Меню"),trip:t("My route","Мой маршрут"),places:t("Search places","Поиск мест"),place:t("Selected place","Выбранное место"),contacts:t("Contacts","Контакты")};
+  const toggleFavourite=(id:string)=>change({action:"star",id,selected:!stars.includes(id)});
+  const starLabel=(id:string)=>t("Favourite ","В избранное ")+name(id);
+  const pdf=(guideId?:string)=>{
+    const key=guideId?"guide:"+guideId:budgetKey;
+    const budget=key===exportState?.key ? exportState.budget : undefined;
+    const calculating=key===budgetKey && !!calculator && budget===undefined;
+    const label=budget ? budget.amount===null ? t("PDF with partial costs","PDF с неполной сметой") :
+      t("Download PDF with costs","Скачать PDF со сметой") : calculator && key===budgetKey ?
+      t("PDF without costs","PDF без сметы") : t("Download PDF","Скачать PDF");
+    return <button className="km-primary km-pdf" disabled={busy||calculating||(!guideId&&!tour&&!ids.length)}
+      onClick={()=>download(guideId,budget)}>{busy?t("Preparing…","Готовим…"):calculating?t("Calculating…","Считаем…"):label}</button>;
+  };
+  const count=new Intl.PluralRules(lang).select(ids.length);
+  const stops=ru?(count==="one"?"место":count==="few"?"места":"мест"):(ids.length===1?"stop":"stops");
+  const floating=panel==="menu"||panel==="place";
+  const placeList=<>
+    <div className="km-search-row">
+      <input type="search" placeholder={t("Search places","Поиск по названию")} aria-label={t("Search places","Поиск мест")} value={query} onChange={e=>search(e.target.value)}/>
+      <button className="km-filter" aria-label={t("Favourites","Избранное")+" · "+stars.length} title={t("Favourites","Избранное")}
+        aria-pressed={onlyStars} onClick={()=>filter(!onlyStars)}><span aria-hidden="true">★</span> {stars.length}</button>
+    </div>
+    {filtered?.map(id=><div className="km-row" key={id}><button onClick={()=>onPlace(id)}>{name(id)}</button>
+      <Favourite active={stars.includes(id)} label={starLabel(id)} toggle={()=>toggleFavourite(id)}/></div>)}
+    {filtered?.length===0&&<><p role="status">{onlyStars&&!stars.length?t("No favourites yet.","В избранном пока нет мест."):t("No places found.","Ничего не найдено.")}</p>
+      <button className="km-soft" onClick={()=>{filter(false);search("")}}>{t("Clear search","Очистить поиск")}</button></>}
+  </>;
+  if(phase==="expired")return <main className="mt"><section className="mt-title" role="alert">
+    <h1>{t("Check your access","Проверьте доступ")}</h1>
+    <p>{t("Your session or map access has ended. Sign in again with the same email.","Сессия или доступ к карте истекли. Войдите снова с той же почтой.")}</p>
+    <a className="mt-link" href={account}>{t("My account","Личный кабинет")} →</a>
+  </section></main>;
+  const blocked=phase==="conflict";
+  return <main className={"km"+(panel?" km-open km-"+panel+"-open":"")}>
+    <h1 className="sr-only">{t("Map of Kyrgyzstan","Карта Кыргызстана")}</h1>
+    {(blocked||phase==="error"||phase==="full")&&<div className={blocked?"km-sync-block":"km-sync-warning"}>
+      <div role="alert">
+        {blocked?<><p>{t("Another tab changed this draft. Save your stops separately or load the newer draft.",
+          "Черновик изменён в другой вкладке. Сохраните свои остановки отдельно или откройте новую версию.")}</p>
+          <button onClick={preserve}>{t("Save separately","Сохранить отдельно")}</button>
+          <button onClick={discard}>{t("Reload draft","Загрузить черновик")}</button>
+        </>:<>
+          <p>{phase==="full"?t("30 routes saved. Remove one in My account to save another.","Сохранено 30 маршрутов. Чтобы добавить новый, удалите один в кабинете."):
+            t("Browser storage is unavailable. Changes won’t be saved. Allow site storage or download your PDF before leaving.",
+              "Хранилище браузера недоступно. Изменения не сохранятся. Разрешите хранение данных сайта или скачайте PDF до закрытия карты.")}</p>
+          {phase==="error"&&<button onClick={flush}>{t("Retry","Повторить")}</button>}
+          <button onClick={dismiss}>{t("Continue without saving","Продолжить без сохранения")}</button>
+        </>}
+      </div>
+    </div>}
+    <div className="km-sync-content" inert={blocked}>
+    <div className="km-stage">
+      <MapCanvas city={city} routeOnly={routeOnly} points={tourPoints} matches={filtered} suggestions={suggestions} choosing={choosing} collection={collection} lang={lang} ids={visible} segments={segments} selected={selected} onPlace={onPlace} overview={focus} approach={panel==="trip"||panel==="tours"?approach:undefined}/>
+      <MapBrand lang={lang} switchLanguage={switchLanguage}/>
+      {!panel&&!choosing&&<button className="km-menu" onClick={()=>{if(collectionOf(current,city))setCurrent("bishkek");open("menu")}}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h12"/></svg>{labels.menu}</button>}
+      {choosing&&!panel?<div className="km-locate km-picking">
+        <button className="km-back" onClick={()=>open("trip")}>{t("Back","Назад")}</button>
+        <span>{route.ids.length?t("Choose the next stop","Выберите следующую точку"):t("Choose a starting point","Выберите точку старта")}</span>
+      </div>:panel!=="trip"&&<MapLocation lang={lang} current={name(collectionOf(current,city)?"bishkek":current)} overview={overview}/>}
+    </div>
+
+    {book&&<Guidebook published={catalog.guides} lang={lang} emil={emil} current={route.guide} onClose={()=>readBook(false)} select={choose} pdf={pdf} message={message}/>}
+    {panel==="tours"&&<ReadyTours lang={lang} tour={tour} day={day} selectDay={selectDay}
+      choose={id=>{setTour(id);selectDay(-1);drawTrip(!!id);notify("")}} close={overview} custom={()=>open("trip")}
+      name={name} applyPreset={preset=>{
+        if(route.ids.length&&route.ids.join()!==preset.ids.join()&&!window.confirm(t(
+          "Replace your current stops with this route?","Заменить текущие остановки выбранным маршрутом?")))return;
+        window.history.replaceState(null,"","/"+lang+"/map?preset="+preset.id);
+        setDrafts(prev=>({...prev,custom:{ids:preset.ids,input:{}}}));
+        setRoute({ids:preset.ids,preset:preset.id});open("trip");expand(false);
+      }}
+      guidebook={()=>readBook(true)} pdf={pdf()} status={<>{summary}{calculator}{tour&&advice}{directions}{roads}{message&&<p role="alert">{message}</p>}</>}/>}
+    {panel==="menu"&&<div className="km-shade" onClick={()=>open(null)}/>}
+    {panel&&panel!=="tours"&&<MapSheet lang={lang} movable={panel!=="menu"} className={"km-sheet"+(floating?" km-floating":panel==="places"?" km-lookup":panel==="trip"&&!ids.length?" km-empty-trip":"")}
+      key={panel+selected+(panel==="trip"&&!ids.length?"-start":"")} label={panel==="place"?name(current):labels[panel]}>
+      {panel==="trip"?<TripHeader lang={lang} account={account} close={()=>open(null)}/>:
+        <PanelHeader lang={lang} title={labels[panel]} count={route.ids.length} close={()=>open(null)}
+          back={panel==="place"||(panel==="places"&&backStack.length>0)?back:undefined}
+          trip={floating?()=>open("trip"):undefined}/>}
+      <div ref={body} className="km-body">
+        {floating&&<>
+          {panel==="menu"&&<nav className="km-actions" aria-label={t("Map navigation","Навигация по карте")}>
+            <a className="km-soft" href={account}>{t("My account","Личный кабинет")}</a>
+            <button className="km-soft" onClick={()=>open("places")}>{labels.places}</button>
+            <button className="km-soft" onClick={()=>open("contacts")}>{labels.contacts}</button>
+          </nav>}
+          <PlaceCard catalog={catalog} browse={open} key={current} id={current} lang={lang} description={descriptions[current]} preview={previews[current]}
+            favourite={<Favourite active={stars.includes(current)} label={starLabel(current)} toggle={()=>toggleFavourite(current)}/>}
+            last={route.ids.at(-1)} count={route.ids.length} add={()=>edit([...route.ids,current])} openPlaces={()=>open("places")}/>
+        </>}
+        {collection&&<BishkekList catalog={catalog} lang={lang} group={collection} choose={onPlace} switchTo={open}/>}
+        {panel==="places"&&placeList}
+        {panel==="contacts"&&<div className="mt">{directory}</div>}
+        {panel==="trip"&&<>
+          {!ids.length?<div className="km-start">
+            <h2>{labels.trip}</h2>
+            <RouteStartHint lang={lang}/>
+            <button className="km-primary" onClick={browseMap}>{t("Choose on the map","Выбрать на карте")}</button>
+            <button className="km-soft" onClick={browsePlaces}>{labels.places}</button>
+          </div>:<>
+            {summary}
+            {calculator}
+            <TripPlanning ids={ids} lang={lang} name={name}/>
+            <NextChoices lang={lang} options={options} ids={ids} expanded={expanded} toggle={()=>expand(value=>!value)}
+              suggestions={suggestions} name={name} choose={onPlace}>
+              <div className="km-other">
+                <button className="km-soft" onClick={browseMap}>{t("Choose on the map","Выбрать на карте")}</button>
+                <button className="km-soft" onClick={browsePlaces}>{labels.places}</button>
+              </div>
+            </NextChoices>
+            <h2>{route.name||labels.trip}</h2>
+            {guide&&<h3>{guide[lang]}</h3>}
+            <p><b>{ids.length}</b> {stops} {t("in your trip","в маршруте")}</p>
+            <div className="km-save-info">{sync||t("Routes and favourites stay in this browser only. Download a PDF before clearing site data.","Маршруты и избранное хранятся только в этом браузере. Скачайте PDF до очистки данных сайта.")}</div>
+            {pdf()}
+            {advice}
+            {directions}
+            {!clearing?<div className="km-buttons">
+              <button className="km-clear" onClick={()=>confirmClear(true)}>{t("Clear map","Очистить карту")}</button>
+              <button className="km-soft" onClick={()=>change({action:"save",route})}>{t("Save route","Сохранить маршрут")}</button>
+            </div>:<div className="km-confirm" role="alert">
+              <p>{t("Remove all stops? Saved routes and favourites will stay in this browser.","Убрать все остановки? Сохранённые маршруты и избранное останутся в этом браузере.")}</p>
+              <div className="km-buttons">
+                <button className="km-clear" onClick={()=>edit([])}>{t("Clear","Очистить")}</button>
+                <button className="km-soft" onClick={()=>confirmClear(false)}>{t("Cancel","Отмена")}</button>
+              </div>
+            </div>}
+            {message&&<p role="alert">{message}</p>}
+            {roads}
+            {guide&&<details><summary>{t("Day by day","Программа по дням")}</summary>{guide.days.map((d,i)=><p key={i}><b>{i+1}. </b>{d[lang]}</p>)}</details>}
+            {ids.map((id,i)=><TripStop key={id+"-"+i} lang={lang} ids={ids} index={i} name={name(id)}
+              description={descriptions[id]} preview={previews[id]} open={()=>onPlace(id)} edit={edit}/>)}
+          </>}
+          {!!saved.length&&<h3>{t("Saved routes","Сохранённые маршруты")}</h3>}
+          {saved.map((r,i)=><button key={i} className="km-choice" onClick={()=>selectRoute(r)}>{title(r)}</button>)}
+        </>}
+        {sync&&(!ids.length||panel!=="trip")&&<p role="status">{sync}</p>}
+      </div>
+    </MapSheet>}
+    {panel!=="menu" && !choosing && <MapDock lang={lang} active={panel} open={open} count={route.ids.length}/>}
+    </div>
+  </main>;
+}

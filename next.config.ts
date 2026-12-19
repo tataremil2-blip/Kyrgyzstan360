@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
+    '/api/travel': ['./lib/trip-pdf/k360-inter.ttf'],
     '/api/email-leads': ['./lib/email-leads/*.pdf'],
     '/api/guide': ['./lib/email-leads/*.pdf'],
     '/api/internal/guide-mail': ['./lib/email-leads/*.pdf'],

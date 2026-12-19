@@ -13,7 +13,7 @@ export default function MiniGuide() {
   const {locale} = useLocale();
   const page = usePathname();
   const ru = locale === "ru";
-  return <aside className="mini-offer">
+  return <aside className="mini-offer" id="mini-guide">
     <div>
       <strong>{ru ? "Два дня в Бишкеке и Ала-Арче" : "Two days in Bishkek & Ala-Archa"}</strong>
       <p>{ru ? "Бесплатный мини-гид на русском · 9 страниц" : "Free mini-guide in English · 9 pages"}</p>

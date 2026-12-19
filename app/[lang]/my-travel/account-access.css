@@ -1,0 +1,20 @@
+.mt-account header { flex-wrap: wrap; }
+.mt-account header > a:first-child { display: inline-flex; align-items: center; }
+.mt-account .mt-illustration img { display: block; }
+.mt-account .mt-access > div, .mt-account .mt-email { min-width: 0; overflow-wrap: anywhere; }
+.mt-account .mt-email input { width: 100%; font-size: 16px; }
+.mt-account .mt-email > button { margin-top: var(--k360-space-2); }
+.mt-account .mt-snapshot-link { display: block; width: fit-content; }
+.mt-account .mt-access .mt-selection { font-size: 15px; }
+.mt-account .mt-actions > a.mt-link { margin-top: 0; }
+@media (max-width: 800px) {
+  .mt-account .mt-welcome { grid-template-columns: minmax(0,1fr); }
+  .mt-account .mt-illustration { order: 2; }
+  .mt-account .mt-access p:not(.mt-kicker) { font-size: 15px; }
+}
+@media (max-width: 420px) {
+  .mt-account header { gap: 8px; }
+  .mt-account header > a:first-child { font-size: 17px; }
+  .mt-account header .site-symbol { width: 25px; }
+  .mt-account header .mt-secondary { padding-inline: 9px; }
+}

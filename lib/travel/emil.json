@@ -1,0 +1,367 @@
+[
+  {
+    "id": "emil-ala-archa",
+    "ru": "Утро в Ала-Арче",
+    "en": "A morning in Ala-Archa",
+    "season": {
+      "ru": "Круглый год",
+      "en": "Year-round"
+    },
+    "days": [
+      {
+        "ids": [
+          "bishkek",
+          "alaarcha",
+          "bishkek"
+        ],
+        "ru": "Из Бишкека выезжайте пораньше. Первую половину дня оставьте на прогулку вдоль реки в Ала-Арче. После обеда возвращайтесь в город, к вечеру успеете на ужин в центре.",
+        "en": "Leave Bishkek early and spend the morning following the river in Ala-Archa. Head back after lunch for dinner in the city centre."
+      }
+    ]
+  },
+  {
+    "id": "emil-kemin",
+    "ru": "Бурана и конные игры Чон-Кемина",
+    "en": "Burana and the riders of Chon-Kemin",
+    "season": {
+      "ru": "По договорённости",
+      "en": "By arrangement"
+    },
+    "days": [
+      {
+        "ids": [
+          "bishkek",
+          "burana",
+          "chong-kemin",
+          "bishkek"
+        ],
+        "ru": "Утром остановитесь у башни Бурана. После обеда в долине Чон-Кемин посмотрите кок-бору или отправьтесь на конную прогулку. Заранее согласуйте время с хозяевами и возвращайтесь в Бишкек вечером.",
+        "en": "Stop at Burana Tower in the morning. After lunch in Chon-Kemin, watch a kok-boru match or ride with a local guide. Arrange a time in advance and return to Bishkek in the evening."
+      }
+    ]
+  },
+  {
+    "id": "emil-gorges",
+    "ru": "Из Каракола к Семи Быкам и в Жыргалан",
+    "en": "Seven Bulls and Jyrgalan from Karakol",
+    "season": {
+      "ru": "Май — октябрь",
+      "en": "May–October"
+    },
+    "days": [
+      {
+        "ids": [
+          "karakol",
+          "seven-bulls",
+          "karakol"
+        ],
+        "ru": "Начните с красных скал Джеты-Огуза. После прогулки вернитесь в Каракол и оставьте вечер на местную кухню. Попробуйте ашлян-фу.",
+        "en": "Walk below the red cliffs of Jeti-Oguz. Head back to Karakol and try a bowl of local ashlyan-fu in the evening."
+      },
+      {
+        "ids": [
+          "karakol",
+          "jyrgalan",
+          "karakol"
+        ],
+        "ru": "В Жыргалане выберите пешую или конную прогулку по долине. Обратный выезд планируйте после обеда, чтобы не спешить утром.",
+        "en": "Choose a valley walk or a horse ride in Jyrgalan. Plan your return to Karakol for the afternoon so you can take your time."
+      }
+    ]
+  },
+  {
+    "id": "emil-yurt",
+    "ru": "Как рождается юрта",
+    "en": "Inside a yurt maker’s workshop",
+    "season": {
+      "ru": "Май — сентябрь",
+      "en": "May–September"
+    },
+    "days": [
+      {
+        "ids": [
+          "bishkek",
+          "bokonbaevo"
+        ],
+        "ru": "По южному берегу доберитесь до Боконбаево. После обеда погуляйте у озера. Ночуйте в гостевом доме и закажите на завтра встречу с беркутчи.",
+        "en": "Follow the south shore to Bokonbaevo. Enjoy the lakeshore after lunch. Stay in a guesthouse and arrange tomorrow’s eagle demonstration."
+      },
+      {
+        "ids": [
+          "bokonbaevo",
+          "kyzyl-tuu",
+          "bokonbaevo",
+          "bishkek"
+        ],
+        "ru": "В Кызыл-Туу соберите юрту вместе с мастером. К обеду вернитесь в Боконбаево на встречу с беркутчи, затем выезжайте в Бишкек.",
+        "en": "Join a yurt builder in Kyzyl-Tuu for a hands-on workshop. Return to Bokonbaevo for an eagle demonstration around lunchtime before driving back to Bishkek."
+      }
+    ]
+  },
+  {
+    "id": "emil-snow",
+    "ru": "Два дня на снегу в Караколе",
+    "en": "Two days on snow in Karakol",
+    "season": {
+      "ru": "Зима",
+      "en": "Winter"
+    },
+    "days": [
+      {
+        "ids": [
+          "bishkek",
+          "karakol"
+        ],
+        "ru": "В пятницу выезжайте после работы. Ночёвку в Караколе и позднее заселение согласуйте заранее.",
+        "en": "Leave Bishkek on Friday after work. Arrange late check-in at your Karakol accommodation."
+      },
+      {
+        "ids": [
+          "karakol",
+          "karakol-ski-base",
+          "karakol"
+        ],
+        "ru": "Первый день проведите на склонах Каракола. Вечером вернитесь в город, поужинайте и отдохните перед вторым днём.",
+        "en": "Spend the first day on the slopes above Karakol. Return to town for dinner and a good night’s sleep."
+      },
+      {
+        "ids": [
+          "karakol",
+          "karakol-ski-base",
+          "bishkek"
+        ],
+        "ru": "Вернитесь на базу к открытию. После катания выезжайте в Бишкек по северному берегу. Оставьте запас времени на зимнюю дорогу.",
+        "en": "Get to the resort for the first lift. After skiing, return to Bishkek along the north shore and allow extra time for winter roads."
+      }
+    ]
+  },
+  {
+    "id": "emil-ice",
+    "ru": "Энильчек и долина Сары-Джаз",
+    "en": "Enilchek and the Sary-Jaz Valley",
+    "season": {
+      "ru": "По состоянию перевала",
+      "en": "Subject to pass conditions"
+    },
+    "days": [
+      {
+        "ids": [
+          "bishkek",
+          "karakol"
+        ],
+        "ru": "Доберитесь до Каракола и встретьтесь с местным водителем. Пропуска в погранзону оформите до поездки, накануне проверьте проезд через Чон-Ашуу.",
+        "en": "Meet your local driver in Karakol. Arrange border permits before the trip and confirm access over Chon-Ashuu the day before departure."
+      },
+      {
+        "ids": [
+          "karakol",
+          "enilchek",
+          "enilchek-hot-adit",
+          "enilchek-hot-springs",
+          "karakol"
+        ],
+        "ru": "Ранний старт через Чон-Ашуу в долину Сары-Джаз. В Энильчеке осмотрите посёлок. Заезд к штольне и источникам согласуйте с гидом с учётом времени возвращения в Каракол.",
+        "en": "Leave early over Chon-Ashuu for Sary-Jaz and Enilchek. Ask the guide whether a stop by the old adit and hot springs fits the drive back to Karakol."
+      },
+      {
+        "ids": [
+          "karakol",
+          "bishkek"
+        ],
+        "ru": "Утром прогуляйтесь по старым улицам Каракола, затем выезжайте в Бишкек. Остановку на берегу выберите по погоде.",
+        "en": "Walk through old Karakol before heading back to Bishkek. Choose a lakeside stop based on the weather."
+      }
+    ]
+  },
+  {
+    "id": "emil-kel-suu",
+    "ru": "Кель-Суу с ночёвками в Нарыне",
+    "en": "Kel-Suu from a base in Naryn",
+    "season": {
+      "ru": "По пропуску",
+      "en": "Border permit required"
+    },
+    "days": [
+      {
+        "ids": [
+          "bishkek",
+          "naryn"
+        ],
+        "ru": "Переезд в Нарын. До поездки оформите погранпропуска. В городе встретьтесь с водителями двух внедорожников и согласуйте время старта.",
+        "en": "Travel to Naryn. Arrange border permits before departure. Meet both 4×4 drivers in town and agree on the start time."
+      },
+      {
+        "ids": [
+          "naryn",
+          "kel-suu",
+          "naryn"
+        ],
+        "ru": "Выезжайте до рассвета в сторону Кок-Кыя. Карта показывает автомобильную часть пути. Оставшийся участок до озера обсудите с местным гидом. Вечером вернитесь в Нарын.",
+        "en": "Leave for Kok-Kiya before sunrise. The map covers the drive. Confirm the final approach to the lake with a local guide and return to Naryn in the evening."
+      },
+      {
+        "ids": [
+          "naryn",
+          "bishkek"
+        ],
+        "ru": "После завтрака отправляйтесь в Бишкек. Не привязывайте обратный переезд к вылету в тот же вечер.",
+        "en": "After breakfast, drive back to Bishkek. Leave a night in the city before your flight."
+      }
+    ]
+  },
+  {
+    "id": "emil-song",
+    "ru": "Сон-Куль через два перевала",
+    "en": "Two passes to Song-Köl",
+    "season": {
+      "ru": "Лето",
+      "en": "Summer"
+    },
+    "days": [
+      {
+        "ids": [
+          "bishkek",
+          "kochkor"
+        ],
+        "ru": "Остановитесь на ночь в Кочкоре. Подтвердите у хозяев юрты, что оба запланированных подъезда к озеру открыты.",
+        "en": "Stay in Kochkor and check with your yurt hosts that both planned access roads are open."
+      },
+      {
+        "ids": [
+          "kochkor",
+          "sonkol"
+        ],
+        "ru": "Поднимайтесь на Сон-Куль после завтрака. Первую половину дня проведите в дороге, вторую оставьте для прогулки верхом и заката у юрты.",
+        "en": "Drive up to Song-Köl after breakfast. Set aside the afternoon for a horse ride and watch sunset from your yurt."
+      },
+      {
+        "ids": [
+          "sonkol",
+          "naryn"
+        ],
+        "ru": "Встретьте рассвет на берегу и спускайтесь в сторону Нарына. На серпантинах заложите время для остановок на смотровых площадках.",
+        "en": "Watch sunrise by the lake, then descend towards Naryn. Leave time for the viewpoints along the switchbacks."
+      },
+      {
+        "ids": [
+          "naryn",
+          "bishkek"
+        ],
+        "ru": "Вернитесь в Бишкек через Кочкор. По пути остановитесь на обед и за войлочными сувенирами.",
+        "en": "Return to Bishkek via Kochkor. Stop for lunch and browse locally made felt crafts."
+      }
+    ]
+  },
+  {
+    "id": "emil-shores",
+    "ru": "Оба берега и день на воде",
+    "en": "Both shores and a day on the water",
+    "season": {
+      "ru": "Лето",
+      "en": "Summer"
+    },
+    "days": [
+      {
+        "ids": [
+          "bishkek",
+          "bokonbaevo"
+        ],
+        "ru": "Начните с южного берега. По приезде в Боконбаево запланируйте встречу с беркутчи и ужин в гостевом доме.",
+        "en": "Start on the south shore. Arrange a demonstration with an eagle hunter and dinner in a Bokonbaevo guesthouse."
+      },
+      {
+        "ids": [
+          "bokonbaevo",
+          "skazka-canyon",
+          "barskoon-waterfall",
+          "karakol"
+        ],
+        "ru": "До жары пройдитесь по каньону Сказка. После обеда сверните к водопадам Барскоона и продолжите путь до Каракола.",
+        "en": "Explore Skazka Canyon before the heat, then turn towards the Barskoon waterfalls and continue to Karakol."
+      },
+      {
+        "ids": [
+          "karakol"
+        ],
+        "ru": "Оставьте день для E-foil или JetSurf. Точку встречи у воды и время подтвердите у организатора. Если погода изменится, проведите день в Караколе.",
+        "en": "Keep a day open for e-foiling or JetSurf. Confirm the lakeside meeting point and time with the organiser. Spend the day in town if conditions change."
+      },
+      {
+        "ids": [
+          "karakol",
+          "kyrchyn-gorge",
+          "cholpon-ata"
+        ],
+        "ru": "По северному берегу доберитесь до ущелья Кырчын. После прогулки переезжайте в Чолпон-Ату и ночуйте у озера.",
+        "en": "Follow the north shore to Kyrchyn Gorge. After a walk, continue to Cholpon-Ata and stay by the lake."
+      },
+      {
+        "ids": [
+          "cholpon-ata",
+          "bishkek"
+        ],
+        "ru": "Начните с утреннего купания или прогулки по пляжу. После завтрака выезжайте в Бишкек.",
+        "en": "Start with a swim or a beach walk before breakfast, then return to Bishkek."
+      }
+    ]
+  },
+  {
+    "id": "emil-silk",
+    "ru": "Караван-сарай и высокогорные озёра",
+    "en": "Caravanserai and alpine lakes",
+    "season": {
+      "ru": "Лето · по пропуску",
+      "en": "Summer · border permit"
+    },
+    "days": [
+      {
+        "ids": [
+          "bishkek",
+          "kochkor"
+        ],
+        "ru": "Езжайте до Кочкора. Вечером проверьте состояние горных дорог и брони юрт. Пропуск для Кель-Суу оформите до начала поездки.",
+        "en": "Drive to Kochkor and reconfirm mountain roads and yurt bookings. Obtain the Kel-Suu border permit before the trip."
+      },
+      {
+        "ids": [
+          "kochkor",
+          "sonkol"
+        ],
+        "ru": "Поднимитесь к Сон-Кулю. Запланируйте короткую конную прогулку и ночь у озера.",
+        "en": "Climb towards Song-Köl for a short ride on horseback and a night by the water."
+      },
+      {
+        "ids": [
+          "sonkol",
+          "tashrabat"
+        ],
+        "ru": "Отправляйтесь к караван-сараю Таш-Рабат. На осмотр каменных залов оставьте время до ужина в юрточном лагере.",
+        "en": "Travel to Tash Rabat caravanserai. Explore the stone chambers before dinner at the yurt camp."
+      },
+      {
+        "ids": [
+          "tashrabat",
+          "kel-suu"
+        ],
+        "ru": "С местным водителем переезжайте в долину Кок-Кыя. Ночуйте в лагере у начала пешего маршрута. Метка озера находится дальше дороги.",
+        "en": "Travel with a local driver to Kok-Kiya Valley. Stay at a camp by the trailhead. The lake marker lies beyond the road."
+      },
+      {
+        "ids": [
+          "kel-suu",
+          "naryn"
+        ],
+        "ru": "Утро оставьте для подхода к Кель-Суу с гидом. Вернувшись в лагерь, выезжайте в Нарын.",
+        "en": "Reserve the morning for a guided approach to Kel-Suu. Return to camp and drive to Naryn."
+      },
+      {
+        "ids": [
+          "naryn",
+          "bishkek"
+        ],
+        "ru": "Завершите путешествие переездом в Бишкек. На последний день не планируйте дополнительных горных выездов.",
+        "en": "Finish with the drive back to Bishkek. Keep the last day free of mountain detours."
+      }
+    ]
+  }
+]

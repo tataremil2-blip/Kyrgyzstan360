@@ -7,8 +7,9 @@ export default function JourneyCard({ journey }: { journey: Journey }) {
   const t = useTranslator();
   const { locale } = useLocale();
   const article = journey.article?.[locale];
+  const cover=journey.coverImage || (journey.slug==="colors-and-traditions" ? "/journeys/12-days/yurt-sunset.jpeg" : "");
   return <Link className="journey-card" href={`/journeys/${journey.slug}`}>
-    {journey.coverImage && <Image src={journey.coverImage} alt={article?.cardTitle ?? ""} fill sizes="(max-width: 700px) 45vw, 31vw" />}
+    {cover && <Image src={cover} alt={article?.cardTitle ?? ""} fill sizes="(max-width: 700px) 45vw, 31vw" />}
     <span className="journey-card-arrow" aria-hidden="true">↗</span>
     <div className="journey-card-copy">
       <small>{t(journey.season === "summer" ? "Summer" : "Winter")}{journey.duration && ` · ${t(journey.duration)}`}</small>

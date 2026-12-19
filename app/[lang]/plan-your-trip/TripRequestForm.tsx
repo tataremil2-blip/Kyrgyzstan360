@@ -22,7 +22,13 @@ const copy = {
   },
 };
 
-export default function TripRequestForm({ locale, waitlist: launch = false, mini = false, page = "", context = "", initialDuration = "", initialTravelers = "", initialTravelDates = "", source = "" }: { locale: "en" | "ru"; waitlist?: boolean; mini?: boolean; page?: string; context?: string; initialDuration?: string; initialTravelers?: string; initialTravelDates?: string; source?: string }) {
+export default function TripRequestForm({
+  locale, waitlist: launch = false, mini = false, page = "", context = "", routeHref = "",
+  initialDuration = "", initialTravelers = "", initialTravelDates = "", source = "",
+}: {
+  locale: "en" | "ru"; waitlist?: boolean; mini?: boolean; page?: string; context?: string; routeHref?: string;
+  initialDuration?: string; initialTravelers?: string; initialTravelDates?: string; source?: string;
+}) {
   const waitlist = launch || mini;
   const text = copy[locale];
   const ru = locale === "ru";
@@ -168,13 +174,15 @@ export default function TripRequestForm({ locale, waitlist: launch = false, mini
             initialTravelers && (ru ? "Гостей — " : "Guests — ") + initialTravelers,
             initialTravelDates,
           ].filter(Boolean).join(" · ")}</p>}
-          <a href={`/${locale}/trips`}>{ru ? "Выбрать другой тур" : "Choose another trip"} →</a>
+          {routeHref
+            ? <a href={routeHref}>{ru ? "Изменить маршрут на карте" : "Edit route on the map"} →</a>
+            : <a href={`/${locale}/tours`}>{ru ? "Выбрать другой тур" : "Choose another trip"} →</a>}
         </div>}
         {!waitlist && <label className="trip-field">{ru ? "Имя" : "Name"}
-          <input autoComplete="name" maxLength={120} required value={form.name} onChange={event => update("name", event.target.value)} aria-invalid={Boolean(errorFor("name"))} aria-describedby={describedBy("name")} />{error("name")}
+          <input name="name" autoComplete="name" maxLength={120} required value={form.name} onChange={event => update("name", event.target.value)} aria-invalid={Boolean(errorFor("name"))} aria-describedby={describedBy("name")} />{error("name")}
         </label>}
         <label className="trip-field">{waitlist ? text.email : ru ? "Email, телефон или Telegram" : "Email, phone or Telegram"}
-          <input type={waitlist ? "email" : "text"} autoComplete={waitlist ? "email" : "off"} autoCapitalize="none" placeholder={waitlist ? "you@example.com" : "you@example.com  /  +996…  /  @username"} maxLength={254} required value={form.email} onChange={event => update("email", event.target.value)} aria-invalid={Boolean(errorFor("email") || errorFor("contact"))} aria-describedby={describedBy("email") || describedBy("contact")} />{error("email")}{error("contact")}
+          <input type={waitlist ? "email" : "text"} name="email" autoComplete="email" autoCapitalize="none" placeholder={waitlist ? "you@example.com" : "you@example.com  /  +996…  /  @username"} maxLength={254} required value={form.email} onChange={event => update("email", event.target.value)} aria-invalid={Boolean(errorFor("email") || errorFor("contact"))} aria-describedby={describedBy("email") || describedBy("contact")} />{error("email")}{error("contact")}
         </label>
         {!waitlist && <label className="trip-field">{ru ? "Пожелания (необязательно)" : "Travel wishes (optional)"}
           <textarea rows={3} maxLength={3000} placeholder={ru ? "Даты, число гостей или вопросы о маршруте" : "Dates, group size or questions about the route"} value={form.preferences} onChange={event => update("preferences", event.target.value)} aria-invalid={Boolean(errorFor("preferences"))} aria-describedby={describedBy("preferences")} />{error("preferences")}

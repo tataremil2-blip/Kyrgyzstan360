@@ -245,7 +245,7 @@ test("English and Russian travel inquiries accept just name and email, with anal
   for (const locale of ["en", "ru"]) {
     const form = setupForm({ locale, consent: locale === "en" ? "accepted" : "rejected" });
     const required = form.elements("input").filter((node) => node.props.required).map((node) => node.props.autoComplete);
-    assert.deepEqual(required, ["name", "off"]);
+    assert.deepEqual(required, ["name", "email"]);
     fillRequired(form);
     form.token();
     await form.submit();
@@ -440,9 +440,10 @@ test("only a 201 fresh accepted lead counts once and its reference stays out of 
   a.trackAcceptedTripRequest(201, { reference, replayed: true }, "en");
   a.trackAcceptedTripRequest(201, { reference }, "en");
   assert.equal(a.events("trip_request_conversion").length, 0);
-  a.trackAcceptedTripRequest(201, { reference, replayed: false }, "en");
-  a.trackAcceptedTripRequest(201, { reference, replayed: false }, "en");
+  a.trackAcceptedTripRequest(201, { reference, replayed: false }, "en", "highland-loop");
+  a.trackAcceptedTripRequest(201, { reference, replayed: false }, "en", "highland-loop");
   assert.equal(a.events("trip_request_conversion").length, 1);
+  assert.equal(a.events("trip_request_conversion")[0].tour_id, "highland-loop");
   assert(!JSON.stringify(a.window.dataLayer).includes(reference));
 });
 

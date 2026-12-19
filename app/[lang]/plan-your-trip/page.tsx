@@ -1,5 +1,7 @@
 import routes from "@/lib/trip-pdf/tour-routes.json";
 import MiniGuide from "../MiniGuide";
+import SiteMark from "../SiteMark";
+import TripBackLink from "./TripBackLink";
 import HomeNavLinks from "../HomeNavLinks";
 import Messengers from "../Messengers";
 import MobileNav from "../MobileNav";
@@ -16,12 +18,14 @@ import "./mobile-overrides.css";
 
 const copy = {
   en: {
-    title: "Plan your trip", description: "Tell us what you’d love to see and experience. The Kyrgyzstan360 team will help plan a journey around your interests and available time.",
+    title: "Plan your trip", description: "Tell us what you’d like to see and how much time you have. Our local team will suggest a route that fits.",
+    mapTitle: "Not sure what to see in Kyrgyzstan?", mapText: "Explore the map, pick your stops and build your own route.", mapLink: "Open the map",
     storiesTitle: "Explore our travel stories", storiesText: "Discover the places we’ve explored together with our travelers.", storiesLink: "Explore stories",
     whyTitle: "Why travel with us", whyText: "Meet the local team that plans the route, selects guides and helps make the trip happen.", whyLink: "How we work",
   },
   ru: {
-    title: "Спланируем вашу поездку", description: "Расскажите, что вы хотели бы увидеть и попробовать. Команда Kyrgyzstan360 поможет подобрать маршрут под ваши интересы и время.",
+    title: "Спланируем вашу поездку", description: "Расскажите, что вам интересно и сколько у вас дней. Эмиль и местные гиды предложат подходящий маршрут.",
+    mapTitle: "Не знаете, что посмотреть в Кыргызстане?", mapText: "Изучите карту, выберите интересные места и соберите свой маршрут.", mapLink: "Открыть карту",
     storiesTitle: "Посмотреть истории наших путешествий", storiesText: "Узнайте, какие места мы открывали вместе с путешественниками.", storiesLink: "Смотреть истории",
     whyTitle: "Почему путешествуют с нами", whyText: "Познакомьтесь с местной командой, которая планирует маршрут, подбирает гидов и организует поездку.", whyLink: "Как мы работаем",
   },
@@ -38,31 +42,51 @@ export default async function PlanYourTrip({ params, searchParams }: PageProps<"
   if (!isLocale(lang)) notFound();
   const text = copy[lang];
   const query = await searchParams;
-  const context = typeof query.trip === "string" ? query.trip.slice(0, 1500) : "";
-  const journeySources = { individual: "6", group: "8", "journey-12-days-kyrgyzstan": "12", "journey-25-days-central-asia": "25", "journey-colors-and-traditions": "", "winter-freeride-8-days": "8", "ski-weekend-bishkek": "3", "ski-weekend-almaty": "3", "kel-suu-winter-expedition": "3", "enilchek-winter-expedition": "3" } as const;
-  // Existing map links for group and individual trips carry only the localized title.
-  const mapTrip = query.utm_source === "kyrgyzcraft" && query.utm_campaign === "ready_tours" &&
-    query.utm_medium === "referral" && !query.source
-    ? routes.find(route => (route.id === "individual" || route.id === "group") &&
-        (["en","ru"] as const).some(language => context.includes(route.title[language])))
-    : undefined;
+  let context = typeof query.trip === "string" ? query.trip.slice(0, 1500) : "";
+  let routeHref = "";
+  if (typeof query.stops === "string" && !query.source && !query.trip) {
+    const { guestPoints, guestStops } = await import("@/lib/travel/map-intent");
+    const stops = query.stops.split(",");
+    if (guestStops(stops)) {
+      routeHref = `/${lang}/map?stops=${stops.join(",")}`;
+      const title = stops.map(id => guestPoints[id][lang]).join(" → ");
+      const intro = lang === "ru" ? "Прошу рассчитать поездку по маршруту. " : "Please quote this route for me. ";
+      // Long translated names can exceed the lead field limit. Keep the entire route in that case.
+      context = intro + (intro.length + title.length <= 1500 ? title : routeHref);
+    }
+  }
+  const journeySources = { individual: "6", group: "8", "highland-loop": "8", "journey-12-days-kyrgyzstan": "12", "journey-25-days-central-asia": "25", "journey-colors-and-traditions": "", "winter-freeride-8-days": "8", "ski-weekend-bishkek": "3", "ski-weekend-almaty": "3", "kel-suu-winter-expedition": "3", "enilchek-winter-expedition": "3" } as const;
+  // The public map links summer tours by their localized title. Older referrals include an introduction.
+  const referral = query.utm_source === "kyrgyzcraft" && query.utm_campaign === "ready_tours" &&
+    query.utm_medium === "referral";
+  const mapTrip = !query.source && !routeHref ? routes.find(route =>
+    ["individual", "group", "highland-loop"].includes(route.id) &&
+    (["en","ru"] as const).some(language => referral
+      ? context.includes(route.title[language]) : context === route.title[language])) : undefined;
   const routeId = mapTrip?.id ?? query.source;
   const source = typeof routeId === "string" && Object.hasOwn(journeySources, routeId)
     ? routeId as keyof typeof journeySources : "";
   const duration = mapTrip ? String(mapTrip.days.length) : query.duration;
   const initialDuration = source && journeySources[source] && duration === journeySources[source] ? journeySources[source] : "";
-  const initialTravelers = typeof query.travelers === "string" && /^(1|2|3)$/.test(query.travelers) ? query.travelers : "";
+  const initialTravelers = typeof query.travelers === "string" && /^([1-9]\d?|100)$/.test(query.travelers) ? query.travelers : "";
   const initialTravelDates = typeof query.dates === "string" ? query.dates.slice(0, 180) : "";
   const from = typeof query.from === "string" && /^\/(ru|en)(?:\/(?:rent|winter-freeride|about-emil|journeys|(?:tours|experiences|journeys)\/[a-z0-9-]+))?$/.test(query.from) ? query.from : "";
   return <>
     <header className="k360-header trip-header">
-      <LocalizedAnchor className="k360-brand" href="/">Kyrgyzstan<span>360</span></LocalizedAnchor>
+      <LocalizedAnchor className="k360-brand" href="/"><SiteMark /></LocalizedAnchor>
       <nav className="k360-desktop-nav"><HomeNavLinks /><Messengers compact /><LanguageSwitcher inline /></nav>
       <div className="k360-mobile-actions"><LanguageSwitcher inline /><MobileNav className="k360-mobile-menu"><nav><HomeNavLinks /><Messengers /></nav></MobileNav></div>
     </header>
     <main className="trip-request">
-    <header className="trip-request-hero"><h1 id="trip-form-heading">{text.title}</h1><p>{text.description}</p></header>
-    <TripRequestForm key={JSON.stringify(query)} page={from || (source === "winter-freeride-8-days" ? "/" + lang + "/winter-freeride" : source.startsWith("journey-") ? "/" + lang + "/journeys/" + source.slice(8) : source ? "/" + lang + "/tours/" + source : "")} locale={lang} context={context} initialDuration={initialDuration} initialTravelers={initialTravelers} initialTravelDates={initialTravelDates} source={source} />
+    <div className="trip-request-nav"><TripBackLink locale={lang} /></div>
+    <header className="trip-request-hero">
+      <h1 id="trip-form-heading">{text.title}</h1><p>{text.description}</p>
+      {!context && !source && <div className="trip-map">
+        <div><h2>{text.mapTitle}</h2><p>{text.mapText}</p></div>
+        <a className="k360-primary-button" href={`/${lang}/map`}>{text.mapLink} <span aria-hidden="true">→</span></a>
+      </div>}
+    </header>
+    <TripRequestForm key={JSON.stringify(query)} page={routeHref ? `/${lang}/map` : from || (source === "winter-freeride-8-days" ? "/" + lang + "/winter-freeride" : source.startsWith("journey-") ? "/" + lang + "/journeys/" + source.slice(8) : source ? "/" + lang + "/tours/" + source : "")} locale={lang} routeHref={routeHref} context={context} initialDuration={initialDuration} initialTravelers={initialTravelers} initialTravelDates={initialTravelDates} source={source} />
     <div className="after-request"><MiniGuide /></div>
     <section className="trip-supporting-links" aria-label={lang === "ru" ? "Полезные ссылки" : "Helpful links"}>
       <article><h2>{text.storiesTitle}</h2><p>{text.storiesText}</p><a href={`/${lang}/journeys`}>{text.storiesLink} <span>→</span></a></article>

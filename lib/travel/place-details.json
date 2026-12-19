@@ -1,0 +1,1787 @@
+{
+ "bishkek": {
+  "kind": {
+   "ru": "ГОРОД",
+   "en": "City"
+  },
+  "high": {
+   "ru": "",
+   "en": ""
+  },
+  "pin": {
+   "ru": "Центральная точка Бишкека",
+   "en": "Bishkek city centre"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
+ },
+ "alaarcha": {
+  "kind": {
+   "ru": "ГОРЫ И ПРИРОДА",
+   "en": "Mountains and nature"
+  },
+  "high": {
+   "ru": "Ущелье · Горные тропы · Пикники",
+   "en": "Gorge · Mountain trails · Picnics"
+  },
+  "pin": {
+   "ru": "Указатель троп у альплагеря Ала-Арча, начало пеших маршрутов",
+   "en": "Trail sign at Ala-Archa mountain camp"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": true
+ },
+ "burana": {
+  "kind": {
+   "ru": "ИСТОРИЯ",
+   "en": "History"
+  },
+  "high": {
+   "ru": "Минарет · Каменные балбалы · История",
+   "en": "Minaret · Stone Balbals · History"
+  },
+  "pin": {
+   "ru": "Башня Бурана, центр контура памятника",
+   "en": "Centre of Burana Tower"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
+ },
+ "issyk": {
+  "kind": {
+   "ru": "ОЗЕРО",
+   "en": "Lake"
+  },
+  "high": {
+   "ru": "Пляжи · Горы · Озёрные панорамы",
+   "en": "Beaches · Mountains · Lake panoramas"
+  },
+  "pin": {
+   "ru": "Береговая парковка в Чолпон-Ате на Иссык-Куле",
+   "en": "Lakeside car park in Cholpon-Ata"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
+ },
+ "karakol": {
+  "kind": {
+   "ru": "ГОРОД У ГОР",
+   "en": "Mountain gateway"
+  },
+  "high": {
+   "ru": "Дунганская мечеть · Кухня · Ущелья",
+   "en": "Dungan Mosque · Local food · Gorge"
+  },
+  "pin": {
+   "ru": "Центральная точка Каракола",
+   "en": "Karakol city centre"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
+ },
+ "sonkol": {
+  "kind": {
+   "ru": "ВЫСОКОГОРНОЕ ОЗЕРО",
+   "en": "Alpine lake"
+  },
+  "high": {
+   "ru": "Юрты · Джайлоо · Конные прогулки",
+   "en": "Yurts · Jailoo · Horse rides"
+  },
+  "pin": {
+   "ru": "Ориентир у южного берега Сон-Куля. Точку высадки уточните у своего лагеря.",
+   "en": "A landmark near the south shore of Song-Kul. Confirm the drop-off point with your camp."
+  },
+  "image": true,
+  "scene": "#/explore/naryn/sonkol",
+  "transfer": true
+ },
+ "naryn": {
+  "kind": {
+   "ru": "ГОРОД",
+   "en": "City"
+  },
+  "high": {
+   "ru": "Река Нарын · Горные пейзажи",
+   "en": "Naryn River · Mountain landscapes"
+  },
+  "pin": {
+   "ru": "Центральная точка Нарына",
+   "en": "Naryn city centre"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
+ },
+ "tashrabat": {
+  "kind": {
+   "ru": "ИСТОРИЯ",
+   "en": "History"
+  },
+  "high": {
+   "ru": "Караван-сарай · Долина · Тянь-Шань",
+   "en": "Caravanserai · Valley · Tian Shan"
+  },
+  "pin": {
+   "ru": "Караван-сарай Таш-Рабат, центр контура памятника",
+   "en": "Centre of the Tash Rabat caravanserai"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": true
+ },
+ "kel-suu": {
+  "kind": {
+   "ru": "ВЫСОКОГОРНОЕ ОЗЕРО",
+   "en": "Alpine lake"
+  },
+  "high": {
+   "ru": "Скалистая долина · Озеро · Панорамы",
+   "en": "Rocky Valley · Lake · Panoramas"
+  },
+  "pin": {
+   "ru": "Смотровая точка на тропе к озеру Кель-Суу",
+   "en": "Viewpoint on the approach to Kel-Suu"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": true
+ },
+ "eki-naryn": {
+  "kind": {
+   "ru": "ГОРНОЕ СЕЛО",
+   "en": "Mountain village"
+  },
+  "high": {
+   "ru": "Долина · Реки · Горные дороги",
+   "en": "Valley · Rivers · Mountain Roads"
+  },
+  "pin": {
+   "ru": "Ориентир у слияния рек возле Эки-Нарына",
+   "en": "Near the river confluence at Eki-Naryn"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
+ },
+ "kochkor": {
+  "kind": {
+   "ru": "ГОРНЫЙ ГОРОД",
+   "en": "Mountain town"
+  },
+  "high": {
+   "ru": "Ремёсла · Долина · Культура",
+   "en": "Crafts · Valley · Culture"
+  },
+  "pin": {
+   "ru": "Центральная точка Кочкора",
+   "en": "Kochkor town centre"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
+ },
+ "shaar-waterfall": {
+  "kind": {
+   "ru": "ВОДОПАД",
+   "en": "Waterfall"
+  },
+  "high": {
+   "ru": "Ущелье · Вода · Горная тропа",
+   "en": "Gorge · Water · Mountain trail"
+  },
+  "pin": {
+   "ru": "Смотровая точка у водопада Шаар",
+   "en": "Shaar Waterfall viewpoint"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": true
+ },
+ "at-bashy": {
+  "kind": {
+   "ru": "ГОРНЫЙ ГОРОД",
+   "en": "Mountain town"
+  },
+  "high": {
+   "ru": "Долина · Южный Нарын · Культура",
+   "en": "Valley · South Naryn · Culture"
+  },
+  "pin": {
+   "ru": "Центральная точка Ат-Башы",
+   "en": "At-Bashy town centre"
+  },
+  "image": false,
+  "scene": "",
+  "transfer": false
+ },
+ "koshoy-korgon": {
+  "kind": {
+   "ru": "ИСТОРИЧЕСКАЯ КРЕПОСТЬ",
+   "en": "Historic fortress"
+  },
+  "high": {
+   "ru": "Глиняные стены · Археология · История",
+   "en": "Clay Walls · Archaeology · History"
+  },
+  "pin": {
+   "ru": "Крепость Кошой-Коргон, центр контура памятника",
+   "en": "Centre of Koshoy-Korgon Fortress"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
+ },
+ "salkyn-tor": {
+  "kind": {
+   "ru": "НАЦИОНАЛЬНЫЙ ПАРК",
+   "en": "National park"
+  },
+  "high": {
+   "ru": "Ущелье · Арчовые склоны · Панорамы",
+   "en": "Gorge · Juniper slopes · Panoramas"
+  },
+  "pin": {
+   "ru": "Смотровая точка национального парка Салкын-Тор у дороги М-068",
+   "en": "Salkyn-Tor National Park viewpoint by the M-068"
+  },
+  "image": false,
+  "scene": "",
+  "transfer": true
+ },
+ "dolon-pass": {
+  "kind": {
+   "ru": "ГОРНЫЙ ПЕРЕВАЛ",
+   "en": "Mountain pass"
+  },
+  "high": {
+   "ru": "Высокогорье · Дорога · Панорамы",
+   "en": "Highlands · Road · Panoramas"
+  },
+  "pin": {
+   "ru": "Точка перевала Долон",
+   "en": "Dolon Pass"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": true
+ },
+ "moldo-ashuu-pass": {
+  "kind": {
+   "ru": "ГОРНЫЙ ПЕРЕВАЛ",
+   "en": "Mountain pass"
+  },
+  "high": {
+   "ru": "Серпантин · Высокогорье · Панорамы",
+   "en": "Serpentine · Highlands · Panoramas"
+  },
+  "pin": {
+   "ru": "Точка перевала Молдо-Ашуу",
+   "en": "Moldo-Ashuu Pass"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": true
+ },
+ "kara-keche-pass": {
+  "kind": {
+   "ru": "ГОРНЫЙ ПЕРЕВАЛ",
+   "en": "Mountain pass"
+  },
+  "high": {
+   "ru": "Высокогорье · Дорога · Жумгал",
+   "en": "Highlands · Road · Jumgal"
+  },
+  "pin": {
+   "ru": "Точка перевала Кара-Кече",
+   "en": "Kara-Keche Pass"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": true
+ },
+ "min-kush": {
+  "kind": {
+   "ru": "ГОРНОЕ ПОСЕЛЕНИЕ",
+   "en": "Mountain settlement"
+  },
+  "high": {
+   "ru": "Жумгал · Горная долина · История",
+   "en": "Jumgal · Mountain Valley · History"
+  },
+  "pin": {
+   "ru": "Центральная точка поселения Миң-Куш",
+   "en": "Min-Kush village centre"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
+ },
+ "ak-tal": {
+  "kind": {
+   "ru": "ГОРНОЕ СЕЛО",
+   "en": "Mountain village"
+  },
+  "high": {
+   "ru": "Ак-Талаа · Долина · Сельская жизнь",
+   "en": "Ak-Talaa · Valley · Rural life"
+  },
+  "pin": {
+   "ru": "Центральная точка села Ак-Тал",
+   "en": "Ak-Tal village centre"
+  },
+  "image": false,
+  "scene": "",
+  "transfer": false
+ },
+ "skazka-canyon": {
+  "kind": {
+   "ru": "КАНЬОН",
+   "en": "Canyon"
+  },
+  "high": {
+   "ru": "Красные скалы · Южный берег · Тосор",
+   "en": "Red Rocks · South shore · Tosor"
+  },
+  "pin": {
+   "ru": "Основная точка входа в каньон Сказка",
+   "en": "Main entrance to Skazka Canyon"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
+ },
+ "song-kol-waterfall": {
+  "kind": {
+   "ru": "ВОДОПАД",
+   "en": "Waterfall"
+  },
+  "high": {
+   "ru": "Шаркыратма · Сон-Куль · Горная тропа",
+   "en": "Sharkyratma · Song-Kul · Mountain trail"
+  },
+  "pin": {
+   "ru": "Ориентир у водопада в районе перевала «33 попугая»",
+   "en": "Waterfall reference point near 33 Parrots Pass"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": true
+ },
+ "big-d-lake-view": {
+  "kind": {
+   "ru": "СМОТРОВАЯ ТОЧКА",
+   "en": "Viewpoint"
+  },
+  "high": {
+   "ru": "Сон-Куль · Панорама озера · Джайлоо",
+   "en": "Song-Kul · Panorama of Lake · Jailoo"
+  },
+  "pin": {
+   "ru": "Панорамная точка Big D Lake View на Сон-Куле",
+   "en": "Big D Lake View at Song-Kul"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": true
+ },
+ "altyn-arashan": {
+  "kind": {
+   "ru": "ГОРНАЯ ДОЛИНА",
+   "en": "Mountain valley"
+  },
+  "high": {
+   "ru": "Долина · Горячие источники · Тропы",
+   "en": "Valley · Hot Springs · Trails"
+  },
+  "pin": {
+   "ru": "Точка местности Алтын-Арашан; ориентир долины, не отдельный источник или парковка",
+   "en": "Altyn Arashan Valley reference point. Springs and parking are separate"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": true
+ },
+ "karakol-ski-base": {
+  "kind": {
+   "ru": "ГОРНОЛЫЖНАЯ БАЗА",
+   "en": "Ski resort"
+  },
+  "high": {
+   "ru": "Склоны · Канатные дороги · Зима",
+   "en": "Slopes · Cableways · Winter"
+  },
+  "pin": {
+   "ru": "Горнолыжная база Каракол",
+   "en": "Karakol Ski Resort"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
+ },
+ "ala-too-resort": {
+  "kind": {
+   "ru": "ГОРНОЛЫЖНЫЙ КУРОРТ",
+   "en": "Ski resort"
+  },
+  "high": {
+   "ru": "Жыргалан · Лыжи · Сноуборд",
+   "en": "Jyrgalan · Skiing · Snowboarding"
+  },
+  "pin": {
+   "ru": "Ала-Тоо Резорт",
+   "en": "Ala-Too Resort"
+  },
+  "image": false,
+  "scene": "",
+  "transfer": false
+ },
+ "jyrgalan": {
+  "kind": {
+   "ru": "ГОРНОЕ СЕЛО",
+   "en": "Mountain village"
+  },
+  "high": {
+   "ru": "Долина · Тропы · Зима",
+   "en": "Valley · Paths · Winter"
+  },
+  "pin": {
+   "ru": "Центральная точка села Жыргалан",
+   "en": "Jyrgalan village centre"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
+ },
+ "enilchek": {
+  "kind": {
+   "ru": "ГОРНОЕ СЕЛО",
+   "en": "Mountain village"
+  },
+  "high": {
+   "ru": "Восточный Тянь-Шань · Долина",
+   "en": "Eastern Tien Shan · Valley"
+  },
+  "pin": {
+   "ru": "Центральная точка села Эңилчек; не ледник и не долина",
+   "en": "Enilchek village centre, away from the glacier"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": true
+ },
+ "seven-bulls": {
+  "kind": {
+   "ru": "СКАЛЫ",
+   "en": "Rock formations"
+  },
+  "high": {
+   "ru": "Красные скалы · Панорама",
+   "en": "Red Rocks · Panorama"
+  },
+  "pin": {
+   "ru": "Смотровая точка на скалы Семь Быков",
+   "en": "Seven Bulls viewpoint"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
+ },
+ "broken-heart": {
+  "kind": {
+   "ru": "СКАЛА",
+   "en": "Rock formation"
+  },
+  "high": {
+   "ru": "Красные скалы · Жети-Огуз",
+   "en": "Red Rocks · Jeti-Oguz"
+  },
+  "pin": {
+   "ru": "Отмеченная OSM точка достопримечательностей Семь Быков и Разбитое сердце",
+   "en": "Seven Bulls and Broken Heart landmark on OpenStreetMap"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
+ },
+ "barskoon-waterfall": {
+  "kind": {
+   "ru": "ВОДОПАД",
+   "en": "Waterfall"
+  },
+  "high": {
+   "ru": "Водопад · Горная тропа",
+   "en": "Waterfall · Mountain trail"
+  },
+  "pin": {
+   "ru": "Точка водопада Барскоон",
+   "en": "Barskoon Waterfall"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": true
+ },
+ "tosor": {
+  "kind": {
+   "ru": "СЕЛО",
+   "en": "Village"
+  },
+  "high": {
+   "ru": "Южный берег · Дороги в горы",
+   "en": "South Coast · Roads to the mountains"
+  },
+  "pin": {
+   "ru": "Центральная точка села Тосор",
+   "en": "Tosor village centre"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
+ },
+ "tamga-tash": {
+  "kind": {
+   "ru": "ИСТОРИЧЕСКОЕ МЕСТО",
+   "en": "Historic site"
+  },
+  "high": {
+   "ru": "Камень · Надпись · Тамга",
+   "en": "Stone · Inscription · Tamga"
+  },
+  "pin": {
+   "ru": "Памятный камень Тамга-Таш 1",
+   "en": "Tamga-Tash 1 memorial stone"
+  },
+  "image": false,
+  "scene": "",
+  "transfer": false
+ },
+ "kadji-sai": {
+  "kind": {
+   "ru": "ПОСЁЛОК",
+   "en": "Town"
+  },
+  "high": {
+   "ru": "Южный берег · Озеро",
+   "en": "South Shore · Lake"
+  },
+  "pin": {
+   "ru": "Центральная точка посёлка Кажы-Сай",
+   "en": "Kaji-Sai village centre"
+  },
+  "image": false,
+  "scene": "",
+  "transfer": false
+ },
+ "bokonbaevo": {
+  "kind": {
+   "ru": "ГОРОД",
+   "en": "City"
+  },
+  "high": {
+   "ru": "Южный берег · Районный центр",
+   "en": "South Shore · District Centre"
+  },
+  "pin": {
+   "ru": "Центральная точка Бөкөнбаева",
+   "en": "Bokonbaevo town centre"
+  },
+  "image": false,
+  "scene": "",
+  "transfer": false
+ },
+ "kyzyl-tuu": {
+  "kind": {
+   "ru": "СЕЛО",
+   "en": "Village"
+  },
+  "high": {
+   "ru": "Южный берег · Сельская культура",
+   "en": "South Coast · Rural culture"
+  },
+  "pin": {
+   "ru": "Центральная точка села Кызыл-Туу в Иссык-Кульской области",
+   "en": "Kyzyl-Tuu village centre, Issyk-Kul Region"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
+ },
+ "cholpon-ata": {
+  "kind": {
+   "ru": "ГОРОД",
+   "en": "City"
+  },
+  "high": {
+   "ru": "Северный берег · Музеи · Пляжи",
+   "en": "North Shore · Museums · Beaches"
+  },
+  "pin": {
+   "ru": "Центральная точка Чолпон-Аты",
+   "en": "Cholpon-Ata town centre"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
+ },
+ "cholpon-ata-petroglyphs": {
+  "kind": {
+   "ru": "ИСТОРИЯ",
+   "en": "History"
+  },
+  "high": {
+   "ru": "Петроглифы · Музей-заповедник",
+   "en": "Petroglyphs · Museum-Reserve"
+  },
+  "pin": {
+   "ru": "Центр контура историко-культурного музея-заповедника",
+   "en": "Centre of the museum reserve"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
+ },
+ "ruh-ordo": {
+  "kind": {
+   "ru": "КУЛЬТУРНЫЙ ЦЕНТР",
+   "en": "Cultural centre"
+  },
+  "high": {
+   "ru": "Музей · Культура · Озеро",
+   "en": "Museum · Culture · Lake"
+  },
+  "pin": {
+   "ru": "Центр контура культурного центра Рух Ордо",
+   "en": "Centre of Rukh Ordo"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
+ },
+ "grigorievskoe-gorge": {
+  "kind": {
+   "ru": "УЩЕЛЬЕ",
+   "en": "Gorge"
+  },
+  "high": {
+   "ru": "Горная долина · Леса · Река",
+   "en": "Mountain Valley · Forests · River"
+  },
+  "pin": {
+   "ru": "Отмеченная OSM точка местности в Григорьевском ущелье; не официальный вход",
+   "en": "Grigoriev Gorge reference point. Official entrance unconfirmed"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": true
+ },
+ "sarychelek": {
+  "kind": {
+   "ru": "ОЗЕРО И ЗАПОВЕДНИК",
+   "en": "Lake and nature reserve"
+  },
+  "high": {
+   "ru": "Озеро · Леса · Природа",
+   "en": "Lake · Forests · Nature"
+  },
+  "pin": {
+   "ru": "Парковка у южного берега Сары-Челека",
+   "en": "South shore car park at Sary-Chelek"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": true
+ },
+ "osh": {
+  "kind": {
+   "ru": "ГОРОД",
+   "en": "City"
+  },
+  "high": {
+   "ru": "Сулайман-Тоо · Базар · Южная кухня",
+   "en": "Sulaiman-Too · Bazaar · Southern cuisine"
+  },
+  "pin": {
+   "ru": "Центральная точка Оша",
+   "en": "Osh city centre"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
+ },
+ "chong-kemin": {
+  "kind": {
+   "ru": "ДОЛИНА",
+   "en": "Valley"
+  },
+  "high": {
+   "ru": "Деревня · Лошади · Кок-Бору",
+   "en": "Village · Horses · Kok Boru"
+  },
+  "pin": {
+   "ru": "Село Шабдан — ориентир в долине Чон-Кемин, не конкретная гостиница или маршрут",
+   "en": "Shabdan village in Chong-Kemin Valley. The pin is a general reference point"
+  },
+  "image": true,
+  "scene": "#/explore/chuy/chong-kemin",
+  "transfer": false
+ },
+ "ratsek-hut": {
+  "kind": {
+   "ru": "",
+   "en": ""
+  },
+  "high": {
+   "ru": "",
+   "en": ""
+  },
+  "pin": {
+   "ru": "Хижина Рацека в Ала-Арче",
+   "en": "Ratsek Hut in Ala-Archa"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
+ },
+ "chunkurchak-ski-base": {
+  "kind": {
+   "ru": "",
+   "en": ""
+  },
+  "high": {
+   "ru": "",
+   "en": ""
+  },
+  "pin": {
+   "ru": "Отмеченная горнолыжная база Чункурчак",
+   "en": "Chunkurchak Ski Resort"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
+ },
+ "kashka-suu-ski-base": {
+  "kind": {
+   "ru": "",
+   "en": ""
+  },
+  "high": {
+   "ru": "",
+   "en": ""
+  },
+  "pin": {
+   "ru": "Центр контура горнолыжной базы Кашка-Суу",
+   "en": "Centre of Kashka-Suu Ski Resort"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
+ },
+ "kegeti-waterfall": {
+  "kind": {
+   "ru": "",
+   "en": ""
+  },
+  "high": {
+   "ru": "",
+   "en": ""
+  },
+  "pin": {
+   "ru": "Отмеченная точка водопада Кегети",
+   "en": "Kegeti Waterfall"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
+ },
+ "konorchek-access": {
+  "kind": {
+   "ru": "",
+   "en": ""
+  },
+  "high": {
+   "ru": "",
+   "en": ""
+  },
+  "pin": {
+   "ru": "Остановка высадки к пешему маршруту в каньоны Коно́рчек",
+   "en": "Drop-off for the Konorchek trail"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
+ },
+ "too-ashuu-pass": {
+  "kind": {
+   "ru": "",
+   "en": ""
+  },
+  "high": {
+   "ru": "",
+   "en": ""
+  },
+  "pin": {
+   "ru": "Отмеченная точка перевала Төө-Ашуу",
+   "en": "Too-Ashuu Pass"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
+ },
+ "kojomkul": {
+  "kind": {
+   "ru": "СЕЛО",
+   "en": "Village"
+  },
+  "high": {
+   "ru": "",
+   "en": ""
+  },
+  "pin": {
+   "ru": "Село Кожомкул · центр населённого пункта",
+   "en": "Kojomkul village centre"
+  },
+  "image": false,
+  "scene": "",
+  "transfer": false
+ },
+ "kyzyl-oi": {
+  "kind": {
+   "ru": "СЕЛО",
+   "en": "Village"
+  },
+  "high": {
+   "ru": "",
+   "en": ""
+  },
+  "pin": {
+   "ru": "Село Кызыл-Ой · центр населённого пункта",
+   "en": "Kyzyl-Oi village centre"
+  },
+  "image": false,
+  "scene": "",
+  "transfer": false
+ },
+ "sulaiman-too": {
+  "kind": {
+   "ru": "",
+   "en": ""
+  },
+  "high": {
+   "ru": "",
+   "en": ""
+  },
+  "pin": {
+   "ru": "Отмеченная точка священной горы Сулайман-Тоо",
+   "en": "Sulaiman-Too Sacred Mountain"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
+ },
+ "sary-mogol": {
+  "kind": {
+   "ru": "",
+   "en": ""
+  },
+  "high": {
+   "ru": "",
+   "en": ""
+  },
+  "pin": {
+   "ru": "Центральная точка села Сары-Могол",
+   "en": "Sary-Mogol village centre"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
+ },
+ "lenin-peak-panorama": {
+  "kind": {
+   "ru": "",
+   "en": ""
+  },
+  "high": {
+   "ru": "",
+   "en": ""
+  },
+  "pin": {
+   "ru": "Отмеченная панорамная точка на пик Ленина",
+   "en": "Lenin Peak viewpoint"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
+ },
+ "sary-tash": {
+  "kind": {
+   "ru": "",
+   "en": ""
+  },
+  "high": {
+   "ru": "",
+   "en": ""
+  },
+  "pin": {
+   "ru": "Центральная точка села Сары-Таш в Алайской долине",
+   "en": "Sary-Tash village centre, Alay Valley"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
+ },
+ "taldyk-pass": {
+  "kind": {
+   "ru": "",
+   "en": ""
+  },
+  "high": {
+   "ru": "",
+   "en": ""
+  },
+  "pin": {
+   "ru": "Отмеченная точка перевала Талдык",
+   "en": "Taldyk Pass"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
+ },
+ "abshir-ata": {
+  "kind": {
+   "ru": "",
+   "en": ""
+  },
+  "high": {
+   "ru": "",
+   "en": ""
+  },
+  "pin": {
+   "ru": "Отмеченная точка природной достопримечательности Абшир-Ата",
+   "en": "Abshir-Ata natural site"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
+ },
+ "daroot-korgon": {
+  "kind": {
+   "ru": "",
+   "en": ""
+  },
+  "high": {
+   "ru": "",
+   "en": ""
+  },
+  "pin": {
+   "ru": "Центр контура села Дароот-Коргон",
+   "en": "Daroot-Korgon village centre"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
+ },
+ "arslanbob": {
+  "kind": {
+   "ru": "",
+   "en": ""
+  },
+  "high": {
+   "ru": "",
+   "en": ""
+  },
+  "pin": {
+   "ru": "Центр контура посёлка Арстанбап",
+   "en": "Arslanbob village centre"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
+ },
+ "saimaluu-tash-access": {
+  "kind": {
+   "ru": "",
+   "en": ""
+  },
+  "high": {
+   "ru": "",
+   "en": ""
+  },
+  "pin": {
+   "ru": "Билетная точка доступа к Саймалуу-Таш",
+   "en": "Ticket point for access to Saimaluu-Tash"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
+ },
+ "padysha-ata-mausoleum": {
+  "kind": {
+   "ru": "",
+   "en": ""
+  },
+  "high": {
+   "ru": "",
+   "en": ""
+  },
+  "pin": {
+   "ru": "Центр контура мавзолея Падыша-Ата",
+   "en": "Centre of Padysha-Ata Mausoleum"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
+ },
+ "padysha-ata-yurt-camp": {
+  "kind": {
+   "ru": "",
+   "en": ""
+  },
+  "high": {
+   "ru": "",
+   "en": ""
+  },
+  "pin": {
+   "ru": "Отмеченный юрточный лагерь Падыша-Ата",
+   "en": "Padysha-Ata Yurt Camp"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
+ },
+ "kan-i-gut": {
+  "kind": {
+   "ru": "",
+   "en": ""
+  },
+  "high": {
+   "ru": "",
+   "en": ""
+  },
+  "pin": {
+   "ru": "Отмеченный вход в пещеру Кан-и-Гут",
+   "en": "Entrance to Kan-i-Gut Cave"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
+ },
+ "manas-ordo": {
+  "kind": {
+   "ru": "",
+   "en": ""
+  },
+  "high": {
+   "ru": "",
+   "en": ""
+  },
+  "pin": {
+   "ru": "Центр контура мемориального комплекса Манас Ордо",
+   "en": "Centre of the Manas Ordo memorial complex"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
+ },
+ "manas-gumbez": {
+  "kind": {
+   "ru": "",
+   "en": ""
+  },
+  "high": {
+   "ru": "",
+   "en": ""
+  },
+  "pin": {
+   "ru": "Центр контура мавзолея Манаса",
+   "en": "Centre of the Manas Mausoleum"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
+ },
+ "33-parrots-pass": {
+  "kind": {
+   "ru": "ПЕРЕВАЛ",
+   "en": "Pass"
+  },
+  "high": {
+   "ru": "Серпантин · Перевал · Панорама",
+   "en": "Serpentine · Pass · Panorama"
+  },
+  "pin": {
+   "ru": "Перевал Тескей-Торпок, известный как перевал 33 попугая",
+   "en": "Teskey-Torpok Pass, also known as 33 Parrots Pass"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
+ },
+ "kalmak-ashuu-pass": {
+  "kind": {
+   "ru": "ПЕРЕВАЛ",
+   "en": "Pass"
+  },
+  "high": {
+   "ru": "Перевал · Сон-Куль · Панорама",
+   "en": "Passage · Song-Kul • Panorama"
+  },
+  "pin": {
+   "ru": "Перевал Калмак-Ашуу на подходе к Сон-Кулю",
+   "en": "Kalmak-Ashuu Pass on the road to Song-Kul"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
+ },
+ "mels-pass": {
+  "kind": {
+   "ru": "ПЕРЕВАЛ",
+   "en": "Pass"
+  },
+  "high": {
+   "ru": "Горный перевал · Высокогорье",
+   "en": "Mountain pass · Highlands"
+  },
+  "pin": {
+   "ru": "Перевал МЭЛС",
+   "en": "MELS Pass"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
+ },
+ "kol-tor-naryn": {
+  "kind": {
+   "ru": "ОЗЕРО",
+   "en": "Lake"
+  },
+  "high": {
+   "ru": "Горное озеро · Нарын",
+   "en": "Mountain lake · Naryn"
+  },
+  "pin": {
+   "ru": "Озеро Коль-Тор в Нарынской области",
+   "en": "Kol-Tor Lake, Naryn Region"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
+ },
+ "tosor-pass": {
+  "kind": {
+   "ru": "ПЕРЕВАЛ",
+   "en": "Pass"
+  },
+  "high": {
+   "ru": "Перевал · Горная панорама",
+   "en": "Pass · Mountain panorama"
+  },
+  "pin": {
+   "ru": "Перевал Тосор",
+   "en": "Tosor Pass"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
+ },
+ "shatyly-panorama": {
+  "kind": {
+   "ru": "СМОТРОВАЯ ТОЧКА",
+   "en": "Viewpoint"
+  },
+  "high": {
+   "ru": "Панорама · Южный берег · Иссык-Куль",
+   "en": "Panorama · South shore · Issyk-Kul"
+  },
+  "pin": {
+   "ru": "Панорамная точка Шатылы над южным берегом Иссык-Куля",
+   "en": "Shatyly viewpoint above the south shore of Issyk-Kul"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
+ },
+ "ak-sai-canyons": {
+  "kind": {
+   "ru": "КАНЬОНЫ",
+   "en": "Canyons"
+  },
+  "high": {
+   "ru": "Каньоны · Панорама · Южный берег",
+   "en": "Canyons · Panorama · South Shore"
+  },
+  "pin": {
+   "ru": "Репрезентативная точка каньонов Ак-Сай",
+   "en": "General location of Ak-Sai Canyons"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
+ },
+ "manjyly-ata": {
+  "kind": {
+   "ru": "СВЯЩЕННОЕ МЕСТО",
+   "en": "Sacred site"
+  },
+  "high": {
+   "ru": "Источники · Культура · Природа",
+   "en": "Sources · Culture · Nature"
+  },
+  "pin": {
+   "ru": "Комплекс святых источников Манжылы-Ата",
+   "en": "Manjyly-Ata Sacred Springs"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
+ },
+ "kol-tor-kegeti": {
+  "kind": {
+   "ru": "ОЗЕРО",
+   "en": "Lake"
+  },
+  "high": {
+   "ru": "Горное озеро · Кегети · Поход",
+   "en": "Mountain Lake · Kegeti · Hiking"
+  },
+  "pin": {
+   "ru": "Озеро Коль-Тор в районе Кегети",
+   "en": "Kol-Tor Lake in the Kegeti area"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
+ },
+ "kegeti-gorge": {
+  "kind": {
+   "ru": "УЩЕЛЬЕ",
+   "en": "Gorge"
+  },
+  "high": {
+   "ru": "Ущелье · Природа · Доступ",
+   "en": "Gorge · Nature · Access"
+  },
+  "pin": {
+   "ru": "Репрезентативная точка доступа в ущелье Кегети",
+   "en": "Access point in Kegeti Gorge"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
+ },
+ "33-parrots-viewpoint": {
+  "kind": {
+   "ru": "ОБЗОРНАЯ ТОЧКА",
+   "en": "VIEWPOINT"
+  },
+  "high": {
+   "ru": "Панорама ущелья · 33 попугая",
+   "en": "Gorge panorama · 33 Parrots"
+  },
+  "pin": {
+   "ru": "Обзорная точка у дороги по метке гида",
+   "en": "Roadside viewpoint marked by the guide"
+  },
+  "image": false,
+  "scene": "",
+  "transfer": false
+ },
+ "ak-tyuz": {
+  "kind": {
+   "ru": "СЕЛО",
+   "en": "Village"
+  },
+  "high": {
+   "ru": "Кичи-Кемин · История горного дела",
+   "en": "Kichi-Kemin · Mining history"
+  },
+  "pin": {
+   "ru": "Центр села Ак-Тюз",
+   "en": "Ak-Tyuz village centre"
+  },
+  "image": false,
+  "scene": "",
+  "transfer": false
+ },
+ "ak-kol-lake": {
+  "kind": {
+   "ru": "ОЗЕРО",
+   "en": "Lake"
+  },
+  "high": {
+   "ru": "Ак-Көл · К западу от Миң-Куша",
+   "en": "Ak-Kol · West of Min-Kush"
+  },
+  "pin": {
+   "ru": "Метка на воде. Подъезд к берегу не проверен.",
+   "en": "The pin is on the water. Road access to the shore is unverified."
+  },
+  "image": false,
+  "scene": "",
+  "transfer": true
+ },
+ "kochkor-felt-museum": {
+  "kind": {
+   "ru": "МУЗЕЙ-МАГАЗИН",
+   "en": "MUSEUM AND SHOP"
+  },
+  "high": {
+   "ru": "Кочкор · Изделия из войлока",
+   "en": "Kochkor · Felt crafts"
+  },
+  "pin": {
+   "ru": "Ориентир в Кочкоре по метке гида. Вход не уточнён.",
+   "en": "Guide’s reference point in Kochkor. Entrance unconfirmed."
+  },
+  "image": false,
+  "scene": "",
+  "transfer": false
+ },
+ "suek-pass": {
+  "kind": {
+   "ru": "ПЕРЕВАЛ",
+   "en": "Pass"
+  },
+  "high": {
+   "ru": "Сөөк · Седловина 4 028 м",
+   "en": "Söök · Saddle at 4,028 m"
+  },
+  "pin": {
+   "ru": "Ориентир примерно в 400 м к северу от седловины. Метка вне дороги.",
+   "en": "Reference point about 400 m north of the saddle. The pin is off the road."
+  },
+  "image": false,
+  "scene": "",
+  "transfer": true
+ },
+ "issyk-kul-hot-springs": {
+  "kind": {
+   "ru": "ГОРЯЧИЕ ИСТОЧНИКИ",
+   "en": "HOT SPRINGS"
+  },
+  "high": {
+   "ru": "Иссык-Кульская область",
+   "en": "Issyk-Kul Region"
+  },
+  "pin": {
+   "ru": "Горячие источники",
+   "en": "Hot springs"
+  },
+  "image": false,
+  "scene": "",
+  "transfer": false
+ },
+ "altyn-arashan-river-springs": {
+  "kind": {
+   "ru": "ГОРЯЧИЕ ИСТОЧНИКИ",
+   "en": "HOT SPRINGS"
+  },
+  "high": {
+   "ru": "Алтын-Арашан · У реки",
+   "en": "Altyn-Arashan · Riverside"
+  },
+  "pin": {
+   "ru": "Природные источники на берегу реки Арашан",
+   "en": "Natural springs on the Arashan riverbank"
+  },
+  "image": false,
+  "scene": "",
+  "transfer": true
+ },
+ "altyn-arashan-hot-springs": {
+  "kind": {
+   "ru": "ГОРЯЧИЕ ИСТОЧНИКИ",
+   "en": "HOT SPRINGS"
+  },
+  "high": {
+   "ru": "Алтын-Арашан · Термальные воды",
+   "en": "Altyn-Arashan · Thermal waters"
+  },
+  "pin": {
+   "ru": "Термальный источник в долине Алтын-Арашан",
+   "en": "Thermal spring in the Altyn-Arashan valley"
+  },
+  "image": false,
+  "scene": "",
+  "transfer": true
+ },
+ "enilchek-hot-adit": {
+  "kind": {
+   "ru": "ШТОЛЬНЯ",
+   "en": "MINE TUNNEL"
+  },
+  "high": {
+   "ru": "Энильчек · Бывший рудник",
+   "en": "Enilchek · Former mine"
+  },
+  "pin": {
+   "ru": "Ориентир у горячей штольни бывшего рудника. Место остановки уточните у гида.",
+   "en": "Landmark near the former mine’s hot tunnel. Confirm where to stop with your guide."
+  },
+  "image": false,
+  "scene": "",
+  "transfer": true
+ },
+ "enilchek-hot-springs": {
+  "kind": {
+   "ru": "ГОРЯЧИЕ ИСТОЧНИКИ",
+   "en": "HOT SPRINGS"
+  },
+  "high": {
+   "ru": "Кара-Таш · Сары-Джаз",
+   "en": "Kara-Tash · Sary-Jaz"
+  },
+  "pin": {
+   "ru": "Источники Кара-Таш на берегу Сары-Джаза",
+   "en": "Kara-Tash springs on the Sary-Jaz riverbank"
+  },
+  "image": false,
+  "scene": "",
+  "transfer": true
+ },
+ "kyrchyn-gorge": {
+  "kind": {
+   "ru": "УЩЕЛЬЕ",
+   "en": "Gorge"
+  },
+  "high": {
+   "ru": "Джайлоо · Северный берег Иссык-Куля",
+   "en": "Summer pasture · Northern Issyk-Kul"
+  },
+  "pin": {
+   "ru": "Джайлоо Кырчын в Семёновском ущелье",
+   "en": "Kyrchyn summer pasture in Semyonovka Gorge"
+  },
+  "image": false,
+  "scene": "",
+  "transfer": false
+ },
+ "kyzyl-asker-glacier": {
+  "kind": {
+   "ru": "ЛЕДНИК",
+   "en": "GLACIER"
+  },
+  "high": {
+   "ru": "Западный Кокшаал-Тоо · Ледник",
+   "en": "Western Kokshaal-Too · Glacier"
+  },
+  "pin": {
+   "ru": "Западная ветвь ледника, не точка подъезда",
+   "en": "Western branch of the glacier, not a road access point"
+  },
+  "image": false,
+  "scene": "",
+  "transfer": false
+ },
+ "laglan-canyon": {
+  "kind": {
+   "ru": "КАНЬОНЫ",
+   "en": "Canyons"
+  },
+  "high": {
+   "ru": "Скалы · Песчаные стены",
+   "en": "Rocks · Sand walls"
+  },
+  "pin": {
+   "ru": "Отметка каньона Лаглан, не парковка",
+   "en": "Laglan Canyon. Parking is separate"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
+ },
+ "kara-kamysh-lake": {
+  "kind": {
+   "ru": "ОЗЕРО",
+   "en": "Lake"
+  },
+  "high": {
+   "ru": "Кара-Суу · Лесистые склоны",
+   "en": "Kara-Suu · Wooded slopes"
+  },
+  "pin": {
+   "ru": "Южная кромка озера Кара-Суу (Кара-Камыш), не точка подъезда",
+   "en": "Southern shore of Kara-Kamysh (Kara-Suu). Vehicle access unverified"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
+ },
+ "kara-kamysh-waterfall": {
+  "kind": {
+   "ru": "ВОДОПАД",
+   "en": "Waterfall"
+  },
+  "high": {
+   "ru": "Река Кара-Суу · Ущелье",
+   "en": "Kara-Suu River · Gorge"
+  },
+  "pin": {
+   "ru": "Водопад на реке Кара-Суу ниже южного берега озера",
+   "en": "Kara-Suu River waterfall below the south shore"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
+ },
+ "kuturma-pass": {
+  "kind": {
+   "ru": "ПЕРЕВАЛ",
+   "en": "Pass"
+  },
+  "high": {
+   "ru": "Сары-Челек · Кара-Камыш",
+   "en": "Sary-Chelek · Kara-Kamysh"
+  },
+  "pin": {
+   "ru": "Седловина перевала Кутурма (Которма), пеший переход",
+   "en": "Kuturma (Kotorma) Pass on the hiking route"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
+ },
+ "manas": {
+  "kind": {
+   "ru": "",
+   "en": ""
+  },
+  "high": {
+   "ru": "",
+   "en": ""
+  },
+  "pin": {
+   "ru": "Главный пассажирский терминал аэропорта Манас",
+   "en": "Main passenger terminal"
+  },
+  "image": false,
+  "scene": "",
+  "transfer": false
+ },
+ "ala-too": {
+  "kind": {
+   "ru": "Площадь",
+   "en": "Square"
+  },
+  "high": {
+   "ru": "",
+   "en": ""
+  },
+  "pin": {
+   "ru": "Площадь Ала-Тоо, центр контура площади",
+   "en": "Centre of Ala-Too Square"
+  },
+  "image": false,
+  "scene": "",
+  "transfer": false
+ },
+ "almaty": {
+  "kind": {
+   "ru": "ГОРОД",
+   "en": "City"
+  },
+  "high": {
+   "ru": "",
+   "en": ""
+  },
+  "pin": {
+   "ru": "Площадь Республики",
+   "en": "Republic Square"
+  },
+  "image": false,
+  "scene": "",
+  "transfer": false
+ },
+ "charyn-canyon": {
+  "kind": {
+   "ru": "КАНЬОН",
+   "en": "Canyon"
+  },
+  "high": {
+   "ru": "",
+   "en": ""
+  },
+  "pin": {
+   "ru": "Долина замков",
+   "en": "Valley of Castles"
+  },
+  "image": false,
+  "scene": "",
+  "transfer": false
+ },
+ "lower-kolsai": {
+  "kind": {
+   "ru": "ОЗЕРО",
+   "en": "Lake"
+  },
+  "high": {
+   "ru": "",
+   "en": ""
+  },
+  "pin": {
+   "ru": "Первое Кольсайское озеро",
+   "en": "First Kolsai Lake"
+  },
+  "image": false,
+  "scene": "",
+  "transfer": false
+ },
+ "kaindy": {
+  "kind": {
+   "ru": "ОЗЕРО",
+   "en": "Lake"
+  },
+  "high": {
+   "ru": "",
+   "en": ""
+  },
+  "pin": {
+   "ru": "Озеро с затопленным лесом",
+   "en": "Sunken forest lake"
+  },
+  "image": false,
+  "scene": "",
+  "transfer": false
+ },
+ "kegen-border": {
+  "kind": {
+   "ru": "ПОГРАНПЕРЕХОД",
+   "en": "BORDER CROSSING"
+  },
+  "high": {
+   "ru": "",
+   "en": ""
+  },
+  "pin": {
+   "ru": "КПП Кеген, Казахстан",
+   "en": "Kegen checkpoint, Kazakhstan"
+  },
+  "image": false,
+  "scene": "",
+  "transfer": false
+ },
+ "korday-border": {
+  "kind": {
+   "ru": "ПОГРАНПЕРЕХОД",
+   "en": "BORDER CROSSING"
+  },
+  "high": {
+   "ru": "",
+   "en": ""
+  },
+  "pin": {
+   "ru": "КПП Кордай, Казахстан",
+   "en": "Korday checkpoint, Kazakhstan"
+  },
+  "image": false,
+  "scene": "",
+  "transfer": false
+ },
+ "osh-bazaar": {
+  "kind": {
+   "ru": "Рынок",
+   "en": "Market"
+  },
+  "high": {
+   "ru": "",
+   "en": ""
+  },
+  "pin": {
+   "ru": "Ошский базар, со стороны ул. Токтогула",
+   "en": "Osh Bazaar, Toktogul Street side"
+  },
+  "image": false,
+  "scene": "",
+  "transfer": false
+ },
+ "frunze-museum": {
+  "kind": {
+   "ru": "Музей",
+   "en": "Museum"
+  },
+  "high": {
+   "ru": "",
+   "en": ""
+  },
+  "pin": {
+   "ru": "ул. Фрунзе, 364",
+   "en": "364 Frunze Street"
+  },
+  "image": false,
+  "scene": "",
+  "transfer": false
+ },
+ "history-museum": {
+  "kind": {
+   "ru": "Музей",
+   "en": "Museum"
+  },
+  "high": {
+   "ru": "",
+   "en": ""
+  },
+  "pin": {
+   "ru": "пр. Чуй, 203 · площадь Ала-Тоо",
+   "en": "203 Chuy Avenue · Ala-Too Square"
+  },
+  "image": false,
+  "scene": "",
+  "transfer": false
+ },
+ "riad-bar": {
+  "kind": {
+   "ru": "Бар",
+   "en": "Bar"
+  },
+  "high": {
+   "ru": "",
+   "en": ""
+  },
+  "pin": {
+   "ru": "ул. Киевская, 203/2",
+   "en": "203/2 Kievskaya Street"
+  },
+  "image": false,
+  "scene": "",
+  "transfer": false
+ },
+ "no-name-bar": {
+  "kind": {
+   "ru": "Бар",
+   "en": "Bar"
+  },
+  "high": {
+   "ru": "",
+   "en": ""
+  },
+  "pin": {
+   "ru": "ул. Боконбаева, 92",
+   "en": "92 Bokonbaeva Street"
+  },
+  "image": false,
+  "scene": "",
+  "transfer": false
+ },
+ "obshchestvo-bar": {
+  "kind": {
+   "ru": "Бар",
+   "en": "Bar"
+  },
+  "high": {
+   "ru": "",
+   "en": ""
+  },
+  "pin": {
+   "ru": "ул. Боконбаева, 126/1",
+   "en": "126/1 Bokonbaeva Street"
+  },
+  "image": false,
+  "scene": "",
+  "transfer": false
+ }
+}

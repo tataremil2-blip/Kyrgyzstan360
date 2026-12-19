@@ -1,64 +1,81 @@
+/* Public templates share this scale. Map controls, article cards and form
+   legends have a compact type scale because they live in narrower columns. */
 :root {
-  --heading-font: Arial, Helvetica, sans-serif;
-  --accent-font: Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, serif;
-  --heading-hero-size: clamp(3.5rem, 8vw, 7rem);
-  --heading-section-size: clamp(3rem, 6.4vw, 5.5rem);
-  --heading-line-height: .84;
-  --heading-letter-spacing: -.065em;
+  --heading-font: var(--k360-font);
+  --accent-font: var(--k360-font);
+  --heading-hero-size: clamp(30px, 4vw, 48px);
+  --heading-section-size: clamp(24px, 2.6vw, 34px);
+  --heading-line-height: 1.12;
+  --heading-letter-spacing: -.04em;
+  --page-inner: min(var(--k360-content), calc(100% - 2 * var(--k360-gutter)));
+  --page-edge: max(var(--k360-gutter), calc((100% - var(--k360-content)) / 2));
+  --section-space: var(--k360-space-6);
+}
+@media (max-width: 850px) {
+  :root { --section-space: var(--k360-space-5); }
 }
 
-h1,
-h2,
-.group-extreme h3,
-.rent-categories h3,
-.vehicle-options h3,
-.individual-options-grid h3,
-.card-copy h3,
-.tour-copy h3 {
-  font-family: var(--heading-font);
+/* Older page sheets use the font shorthand, including on links and emphasis.
+   Preserve icon fonts and interactive Leaflet overlays. */
+html body :is(main, header, footer, nav, a, summary, label, small, p, li, dt, dd, address,
+  h1, h2, h3, h4, h5, h6, em, strong, blockquote, figcaption, input, button, textarea, select,
+  .language-switcher, .brand, .k360-brand, .mobile-site-brand, .about-emil-way-grid > span) {
+  font-family: var(--k360-font) !important;
 }
-
-.section-heading h2,
-.winter-copy h2,
-.home-rent-copy h2,
-.reviews-heading,
-.contact-inner h2,
-.tour-detail-info h2,
-.rent-intro h2,
-.rent-request h2,
-.individual-options h2,
-.group-why h2,
-.group-route h2,
-.group-inclusions h2,
-.group-booking h2,
-.group-highlights-heading h2,
-.group-vehicles-heading h2,
-.recommended-route h2 {
-  font-size: var(--heading-section-size) !important;
-  line-height: var(--heading-line-height);
-  letter-spacing: var(--heading-letter-spacing);
+html body main :is(h1,h2,h3,h4) {
+  text-transform: none;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
 }
-
-.hero h1,
-.tour-detail h1,
-.rent-hero h1 {
-  font-size: var(--heading-hero-size) !important;
-  line-height: var(--heading-line-height);
-  letter-spacing: var(--heading-letter-spacing);
-}
-
-h1 em,
-h2 em,
-.group-extreme h3 em {
-  font-family: var(--accent-font);
+html body main :is(h1,h2,h3) em {
   font-style: normal;
-  font-weight: 400;
+  font-weight: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+}
+html body main:not(.km):not(.route-pdf) h1 {
+  font-size: var(--heading-hero-size) !important;
+  font-weight: 750;
+  letter-spacing: var(--heading-letter-spacing);
+  line-height: var(--heading-line-height);
   text-transform: none;
 }
-
-@media (max-width: 700px) {
-  :root {
-    --heading-hero-size: clamp(3rem, 14vw, 4.5rem);
-    --heading-section-size: clamp(2.8rem, 12vw, 4.5rem);
-  }
+html body main :is(.k360-section, .k360-atlas, .k360-team, .journeys-intro,
+  .journey-article-heading, .journey-article-content, .tour-detail-info,
+  .group-route, .group-inclusions, .group-why, .group-departures-heading,
+  .group-highlights-heading, .group-vehicles-heading, .individual-options, .recommended-route,
+  .rent-intro, .policy-summary, .winter-content, .tour-map-section) h2,
+html body main:is(.about-emil-page, .journey-detail:not(.journey-detail--article), .guide-page, .experience-page) h2 {
+  font-size: var(--heading-section-size);
+  font-weight: 750;
+  letter-spacing: -.035em;
+  line-height: 1.17;
+  text-transform: none;
+}
+html body main :is(.legal-content, .rent-categories, .vehicle-options, .individual-options-grid, .k360-photo-card) :is(h2,h3) {
+  font-size: clamp(20px, 1.8vw, 24px);
+  letter-spacing: -.025em;
+  line-height: 1.22;
+  text-transform: none;
+}
+html body main :is(.legal-content, .journey-detail-story, .journey-review, .about-emil-intro,
+  .about-emil-split, .about-emil-philosophy, .k360-intro, .k360-team, .experience-copy)
+  p:not(.experience-lead, .about-kicker, .journeys-kicker) {
+  font-size: clamp(16px, 1.3vw, 18px);
+  line-height: 1.55;
+  color: var(--k360-muted);
+}
+html body main :is(.k360-kicker,.about-kicker,.journeys-kicker,.mt-kicker,.legal-intro > p:first-child,
+  .rent-hero-copy > p,.rent-intro > p,.tour-detail-copy > p,.experience-hero p,.journey-detail-hero small) {
+  font-size: 12px;
+  font-weight: 750;
+  line-height: 1.4;
+  letter-spacing: .075em;
+}
+body main :is(.rent-intro > p,.journeys-kicker,.about-kicker,.legal-content dt,.legal-content article > span) {
+  color: var(--k360-pine);
+}
+body main :is(.rent-hero-copy,.tour-detail-copy,.legal-intro,.about-emil-dark,.about-emil-share,
+  .journey-gallery,.journey-detail-hero) :is(.about-kicker,.journeys-kicker,p:first-child) {
+  color: var(--k360-mist);
 }

@@ -4,3 +4,11 @@
 .guide-product .trip-form-shell .trip-privacy a { display:inline; padding:0; background:none; font:inherit; letter-spacing:normal; color:inherit; text-decoration:underline; }
 .guide-product .trip-fields { gap:14px; }
 .guide-product .trip-verification { min-width:0; }
+
+.trip-fields, .trip-verification { grid-template-columns:minmax(0,1fr); }
+.trip-verification-error button {
+  min-height:44px; margin-top:8px; padding:10px 16px; border:0; border-radius:14px;
+  font-size:15px; font-weight:700; cursor:pointer; color:var(--k360-surface); background:var(--k360-pine);
+}
+.trip-verification-error button:hover { background:var(--k360-forest); }
+.trip-fields + .trip-privacy { margin-top:12px; overflow-wrap:anywhere; }

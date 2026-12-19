@@ -2,12 +2,27 @@
 import {useEffect,useRef,useState,type ReactNode} from 'react';
 import type {Map as LeafletMap,FeatureGroup,LatLngTuple} from 'leaflet';
 import type {Locale} from '@/lib/i18n';
-import {pointCoordinates,tourPoints,tourRoadSegments,type RoadPoint} from '@/lib/trip-pdf/tour-routes';
+import type {RoadPoint,TourRoadSegment} from '@/lib/trip-pdf/tour-routes';
+import {arrangeStops,numberedStops} from '@/lib/travel/route-stops.mjs';
 import 'leaflet/dist/leaflet.css';
 
 const latLng=([lon,lat]:RoadPoint):LatLngTuple=>[lat,lon];
 
-export default function TourStreetMap({ids,fitIds,lang,fallback}:{ids:string[];fitIds:string[];lang:Locale;fallback:ReactNode}){
+type MapProps = {
+  points: Record<string, {lat:number; lng:number; ru:string; en:string}>;
+  ids: string[];
+  fitIds: string[];
+  lang: Locale;
+  fallback: ReactNode;
+  roads: (TourRoadSegment & {surface?:"walk"|"track"})[];
+  fitRoads?: TourRoadSegment[];
+  explore?: {selected:string; pick:(id:string)=>void};
+  overviewLabels?: Record<string, string>;
+  spreadPins?: boolean;
+  detour?: {lat:number; lng:number; title:string; href:string};
+};
+
+export default function TourStreetMap({ids,fitIds,lang,fallback,roads,fitRoads=roads,explore,points,overviewLabels,spreadPins,detour}:MapProps){
   const host=useRef<HTMLDivElement>(null);
   const mapRef=useRef<LeafletMap|null>(null);
   const layersRef=useRef<FeatureGroup|null>(null);
@@ -26,10 +41,10 @@ export default function TourStreetMap({ids,fitIds,lang,fallback}:{ids:string[];f
         const L=await import('leaflet');
         if(cancelled||!node)return;
         leafletRef.current=L;
-        const map=L.map(node,{zoomControl:false,scrollWheelZoom:false,minZoom:4,maxZoom:17,attributionControl:true});
+        const map=L.map(node,{zoomControl:false,scrollWheelZoom:false,minZoom:3,zoomSnap:0.25,maxZoom:17,attributionControl:true});
         mapRef.current=map;
-        map.setView([42,76],7);
-        L.control.zoom({zoomInTitle:ru?'Приблизить':'Zoom in',zoomOutTitle:ru?'Отдалить':'Zoom out'}).addTo(map);
+        map.attributionControl.setPrefix(false);
+        L.control.zoom({position:'topright',zoomInTitle:ru?'Приблизить':'Zoom in',zoomOutTitle:ru?'Отдалить':'Zoom out'}).addTo(map);
         L.control.scale({imperial:false}).addTo(map);
         const tile=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
           maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>',
@@ -54,30 +69,95 @@ export default function TourStreetMap({ids,fitIds,lang,fallback}:{ids:string[];f
     const L=leafletRef.current,map=mapRef.current,layers=layersRef.current;
     if(!ready||!L||!map||!layers)return;
     layers.clearLayers();
-    const segments=tourRoadSegments(ids);
-    for(const segment of segments){
+    const position=(id:string):LatLngTuple=>[points[id].lat,points[id].lng];
+    if(explore){
+      const bounds=L.latLngBounds([]);
+      for(const id of ids){
+        const pos=position(id);
+        bounds.extend(pos);
+        const active=explore.selected===id;
+        const name=points[id][lang];
+        const pin=L.marker(pos,{
+          title:name,alt:name,zIndexOffset:active?1000:0,
+          icon:L.divIcon({className:"mt-dot"+(active?" mt-dot-active":""),iconSize:[24,24],iconAnchor:[12,12]}),
+        }).addTo(layers);
+        const label=document.createElement('span');
+        label.textContent=name;
+        pin.bindTooltip(label,{direction:"top",offset:[0,-9],permanent:active});
+        pin.on("click",()=>explore.pick(id));
+      }
+      map.invalidateSize({pan:false});
+      if(explore.selected && ids.includes(explore.selected)){
+        map.setView(position(explore.selected),Math.max(map.getZoom(),11),{animate:false});
+      }else if(bounds.isValid())map.fitBounds(bounds,{padding:[26,26],maxZoom:11,animate:false});
+      return;
+    }
+    for(const segment of roads){
       if(segment.road){
         const line=segment.road.map(latLng);
         L.polyline(line,{color:'#fff',weight:8,opacity:.92,interactive:false,className:'tour-road-casing'}).addTo(layers);
         L.polyline(line,{color:'#126c5b',weight:4.5,opacity:1,interactive:false,className:'tour-road-line'}).addTo(layers);
       }
-      for(const gap of segment.gaps)L.polyline(gap.map(latLng),{color:'#b65c20',weight:4,dashArray:'6 6',interactive:false,className:'tour-road-gap'}).addTo(layers);
+      const walk=segment.surface==="walk",track=segment.surface==="track";
+      for(const gap of segment.gaps)L.polyline(gap.map(latLng),{
+        color:walk?'#193832':track?'#8d542f':'#b65c20',weight:4,dashArray:walk?'1 7':track?'10 6':'6 6',
+        interactive:false,className:'tour-road-gap'
+      }).addTo(layers);
     }
-    const seen=new Set<string>();
-    ids.forEach((id,i)=>{
-      if(seen.has(id))return;
-      seen.add(id);
-      const name=tourPoints[id][lang];
-      const marker=L.marker(latLng(pointCoordinates(id)),{icon:L.divIcon({className:'tour-road-pin',html:'<span>'+String(i+1)+'</span>',iconSize:[27,27],iconAnchor:[13,13]}),title:name,alt:name,keyboard:true}).addTo(layers);
-      const tip=document.createElement('span');tip.textContent=name;marker.bindTooltip(tip,{direction:'top',offset:[0,-14]});
-    });
-    const bounds=fitIds.map(id=>latLng(pointCoordinates(id)));
-    for(const segment of tourRoadSegments(fitIds))if(segment.road)bounds.push(...segment.road.map(latLng));
-    map.invalidateSize({pan:false});
-    if(bounds.length)map.fitBounds(L.latLngBounds(bounds),{padding:[28,28],maxZoom:12,animate:false});
-  },[ready,ids,fitIds,lang]);
+    const bounds=fitIds.map(id=>position(id));
+    // Optional side trips do not change stop numbers or the scheduled road line.
+    if(detour){
+      const pos:LatLngTuple=[detour.lat,detour.lng];
+      bounds.push(pos);
+      const icon=L.divIcon({className:'exp-detour-pin',iconSize:[22,22],iconAnchor:[11,11]});
+      const marker=L.marker(pos,{icon,title:detour.title,alt:detour.title}).addTo(layers);
+      const link=document.createElement('a');
+      link.href=detour.href;
+      link.target='_blank';
+      link.rel='noopener noreferrer';
+      link.textContent=detour.title+' ↗';
+      marker.bindPopup(link);
+    }
+    for(const segment of fitRoads){
+      if(segment.road)for(const point of segment.road)bounds.push(latLng(point));
+      for(const gap of segment.gaps)for(const point of gap)bounds.push(latLng(point));
+    }
+    if(!bounds.length)return;
+    const frame=()=>{
+      map.invalidateSize({pan:false});
+      map.fitBounds(L.latLngBounds(bounds),{paddingTopLeft:[26,46],paddingBottomRight:[spreadPins?58:26,40],maxZoom:13,animate:false});
+    };
+    frame();
+    const pins=L.layerGroup().addTo(layers);
+    const stops=numberedStops(ids);
+    const drawPins=()=>{
+      pins.clearLayers();
+      // Spread close stops sideways, leaving the top and bottom clear for controls.
+      const badges=spreadPins?arrangeStops(stops,id=>{
+        const p=map.project(position(id));
+        return {x:p.y,y:p.x};
+      }):stops.map(stop=>({...stop,dx:0,dy:0}));
+      for(const {id,numbers,dx,dy} of badges){
+        const name=points[id][lang];
+        const caption=overviewLabels?.[id];
+        const line=dx||dy?'<i style="width:'+Math.hypot(dx,dy)+'px;transform:rotate('+Math.atan2(-dx,-dy)+'rad)"></i>':'';
+        const icon=overviewLabels
+          ? L.divIcon({className:caption?'exp-pin exp-pin-label':'exp-pin',iconSize:[12,12],iconAnchor:[6,6]})
+          : L.divIcon({className:'tour-road-pin',html:line+'<span>'+numbers[0]+'</span>',iconSize:[27,27],iconAnchor:[13-dy,13-dx]});
+        const marker=L.marker(position(id),{icon,title:name,alt:name,keyboard:true,zIndexOffset:caption?500:0}).addTo(pins);
+        const tip=document.createElement('span');
+        tip.textContent=caption||name;
+        marker.bindTooltip(tip,{direction:'top',offset:[dy,overviewLabels?-6:dx-14],permanent:!!caption});
+      }
+    };
+    drawPins();
+    if(spreadPins)map.on("zoomend",drawPins);
+    map.on("resize",frame);
+    return ()=>{map.off("resize",frame);map.off("zoomend",drawPins)};
+  },[ready,ids,fitIds,lang,roads,fitRoads,explore,points,overviewLabels,spreadPins,detour]);
   return <div className="tour-map-frame">
-    <div className={'tour-map-leaflet'+(ready?' is-ready':'')} ref={host} aria-label={ru?'Интерактивная карта маршрута по дорогам':'Interactive map of the road route'} />
+    {/* Keep className stable so React preserves Leaflet's container and touch classes. */}
+    <div className="tour-map-leaflet" data-ready={ready} ref={host} aria-label={explore?(ru?'Карта всех мест':'Map of places'):ru?'Интерактивная карта маршрута по дорогам':'Interactive map of the road route'} />
     {!ready&&fallback}
     {ready&&tileError&&<p className="tour-map-tile-status" role="status">{ru?'Часть подложки не загрузилась. Маршрут остаётся на карте.':'Some map tiles did not load. The route is still visible.'}</p>}
   </div>;

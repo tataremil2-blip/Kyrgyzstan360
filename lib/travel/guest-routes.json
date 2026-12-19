@@ -1,0 +1,6 @@
+[
+  {"id":"issyk-north","recommended":true,"ru":"Северный берег Иссык-Куля","en":"Issyk-Kul’s north shore","ids":["bishkek","burana","issyk","karakol"]},
+  {"id":"around-karakol","ru":"Каракол и окрестности","en":"Around Karakol","ids":["karakol","seven-bulls","karakol","jyrgalan"]},
+  {"id":"tash-rabat","ru":"По пути в Таш-Рабат","en":"The road to Tash Rabat","ids":["bishkek","kochkor","naryn","tashrabat"]},
+  {"id":"alay","recommended":true,"ru":"Из Оша в Алайскую долину","en":"Osh to the Alay Valley","ids":["osh","taldyk-pass","sary-tash","sary-mogol"]}
+]

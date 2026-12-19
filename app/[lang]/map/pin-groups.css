@@ -1,0 +1,41 @@
+.km .km-pin-group {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  touch-action: manipulation;
+}
+.km .km-pin-group span {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #805331;
+  color: white;
+  border: 2px solid white;
+  box-shadow: 0 0 0 3px #80533130, 0 2px 6px #1c342c45;
+  font: 700 13px/1 var(--k360-font);
+}
+.km .km-pin-group:focus-visible { outline: 3px solid var(--pine); }
+.km .km-pin-group:is(:hover,:focus-visible) span { background: var(--pine); }
+.km .km-pin i {
+  position: absolute;
+  top: calc(50% - 1px);
+  left: 50%;
+  height: 2px;
+  background: #805331;
+  transform-origin: left;
+  pointer-events: none;
+  box-shadow: 0 0 0 1px #fff8;
+}
+.km .km-pin i::after {
+  content: "";
+  position: absolute;
+  top: -2px;
+  right: -3px;
+  width: 6px;
+  height: 6px;
+  background: inherit;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px white;
+}

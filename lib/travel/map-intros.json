@@ -1,0 +1,422 @@
+{
+  "bishkek": {
+    "ru": "В Бишкеке широкие площади сменяются тенистыми аллеями, а за крышами виден Кыргызский хребет. От площади Ала-Тоо сверни в Дубовый парк и поищи скульптуры среди старых деревьев.",
+    "en": "Broad squares give way to shady avenues in Bishkek, with the Kyrgyz Range rising above the rooftops. Turn off Ala-Too Square into Oak Park to find sculptures among the old trees."
+  },
+  "alaarcha": {
+    "ru": "В ущелье Ала-Арча над еловым лесом и шумной рекой поднимаются снежные пики. Для прогулки у воды подойдёт дно долины, а с тропы к водопаду Ак-Сай видно, как далеко в горы уходит ущелье.",
+    "en": "Snowy peaks rise above a rushing river and spruce forests in Ala-Archa Gorge. Walk along the valley floor by the water or take the Ak-Sai waterfall trail for a view deep into the mountains."
+  },
+  "burana": {
+    "ru": "Башня Бурана — кирпичный минарет древнего Баласагуна, торгового города на Шёлковом пути. Присмотрись к каменным изваяниям рядом с башней, чтобы разглядеть черты лиц и детали одежды.",
+    "en": "Burana Tower is the brick minaret of Balasagun, once a trading city on the Silk Road. Look closely at the stone figures nearby to pick out facial features and details of their clothing."
+  },
+  "issyk": {
+    "ru": "На северном берегу Иссык-Куля за синей полосой воды в ясную погоду проступают снежные вершины Терскей Ала-Тоо. Выйди на пляж к рассвету, чтобы увидеть, как первый свет ложится на горы.",
+    "en": "On a clear day, the snowy peaks of the Terskey Ala-Too rise across the blue water from Issyk-Kul’s northern shore. Head to the beach at dawn to catch the first light on the mountains."
+  },
+  "karakol": {
+    "ru": "В старом Караколе за одну прогулку можно увидеть резные карнизы Дунганской мечети и купола деревянного Троицкого собора. На обед попробуй ашлян-фу, местное блюдо из лапши с острым холодным бульоном.",
+    "en": "A walk through old Karakol takes you from the carved eaves of the Dungan Mosque to the domes of the wooden Holy Trinity Cathedral. For lunch, try ashlyan-fu, a local noodle dish served in a spicy cold broth."
+  },
+  "sonkol": {
+    "ru": "Летом на пастбищах у высокогорного Сон-Куля появляются юрты, а табуны спускаются к воде. Останьтесь на ночь, чтобы встретить рассвет на берегу и увидеть, как просыпается джайлоо.",
+    "en": "In summer, yurts dot the high pastures around Song-Kul and horses wander down to the water. Spend a night by the lake to watch the herders and their flocks stir at first light."
+  },
+  "naryn": {
+    "ru": "Нарын вытянулся узкой полосой между горными склонами вдоль одноимённой реки. На прогулке по городу стоит отыскать голубую мечеть Азирети-Аалы, особенно заметную на фоне сухих склонов.",
+    "en": "Naryn follows the river of the same name through a narrow mountain valley. On a walk through town, look for the blue Azireti-Aaly Mosque standing out against the dry hillsides."
+  },
+  "tashrabat": {
+    "ru": "В горной долине Кара-Коюн стоит каменный караван-сарай Таш-Рабат, где останавливались путники Шёлкового пути. Взгляни на него со склона, чтобы увидеть целую россыпь куполов за высоким порталом.",
+    "en": "Travellers on the Silk Road once sheltered at Tash Rabat, a stone caravanserai in the Kara-Koyun valley. From the hillside you can see the cluster of domes hidden behind its tall entrance."
+  },
+  "kel-suu": {
+    "ru": "Озеро Кель-Суу заполняет узкий каньон с отвесными стенами. С этой точки на тропе из долины Кок-Кыя видно, как бирюзовая полоса воды огибает скалы и исчезает за поворотом.",
+    "en": "Kel-Suu fills a narrow canyon between sheer cliffs. From this viewpoint on the trail out of the Kok-Kyya valley, a ribbon of turquoise water slips around a rocky bend and out of sight."
+  },
+  "eki-naryn": {
+    "ru": "У села Эки-Нарын Большой и Малый Нарын сливаются в одну реку. Сюда стоит свернуть ради вида на два русла, а для более долгой прогулки верхом выбрать соседнее ущелье Капчыгай.",
+    "en": "The Big and Little Naryn rivers meet by the village of Eki-Naryn. Come for a view of the two channels joining, or make a day of it with a horse ride into nearby Kapchygai Gorge."
+  },
+  "kochkor": {
+    "ru": "В Кочкоре мастерицы делают войлочные ковры двумя разными способами. В мастерской присмотрись к узорам на шырдаке и ала-кийизе, чтобы увидеть разницу между сшитым орнаментом и рисунком из валяной шерсти.",
+    "en": "Kochkor’s felt makers use two very different techniques to make rugs. Compare the crisp edges of the stitched patterns on a shyrdak with the softer lines of wool felted into an ala-kiyiz."
+  },
+  "shaar-waterfall": {
+    "ru": "Высоко в горах над селом Баш-Каинды водопад Шаар спускается по отвесной скале. От подножия водопада видно, как струи расходятся на уступах и вновь собираются в мощный поток.",
+    "en": "Shaar Waterfall tumbles down a sheer rock face high above the village of Bash-Kaindy. From the viewpoint below, watch the water fan out over the ledges before gathering into a single torrent."
+  },
+  "at-bashy": {
+    "ru": "У подножия хребта Ат-Башы раскинулось одноимённое село, чьё название переводится как «голова лошади». Поищи здесь огромную скульптуру коня, склонившего голову к воде.",
+    "en": "At-Bashy sits in a broad valley beneath the mountains that share its name. Look for a huge sculpture of a horse lowering its head to drink, a tribute to the village’s name, which means “horse’s head”."
+  },
+  "koshoy-korgon": {
+    "ru": "На равнине у Кара-Суу сохранились земляные валы крепости Кошой-Коргон. Проследи глазами линию стен, а затем загляни в местный музей, чтобы узнать, что археологи нашли внутри крепости.",
+    "en": "The earthen ramparts of Koshoy-Korgon still stand on the plain near Kara-Suu. Trace the outline of the old fortress, then visit the local museum to see what archaeologists found within its walls."
+  },
+  "salkyn-tor": {
+    "ru": "В парке Салкын-Тор к востоку от Нарына горная река бежит по узкому ущелью между поросшими арчой склонами. После дороги по сухой долине здесь приятно пройтись вдоль прохладной воды.",
+    "en": "In Salkyn-Tor National Park, east of Naryn, a river winds through a narrow gorge beneath juniper-covered slopes. The cool water makes a refreshing spot for a walk after the drive through the dry valley."
+  },
+  "dolon-pass": {
+    "ru": "По дороге из Кочкора в Нарын перевал Долон поднимает тебя выше трёх тысяч метров. Отсюда особенно хорошо видно, как широкая долина сужается и дорога петляет между отрогами хребта.",
+    "en": "Between Kochkor and Naryn the road climbs above 3,000 metres at Dolon Pass. Look back at the bends in the road to see the valley opening out below the mountains."
+  },
+  "moldo-ashuu-pass": {
+    "ru": "С юга к Сон-Кулю ведёт серпантин Молдо-Ашуу. С перевала посмотри в сторону долины Ак-Талаа, чтобы увидеть, как дорога укладывается в несколько ярусов крутых петель.",
+    "en": "The road to Song-Kul from the south zigzags up Moldo-Ashuu Pass. The view back from the pass takes in several tiers of hairpin bends and the Ak-Talaa valley far below."
+  },
+  "kara-keche-pass": {
+    "ru": "Кара-Кече ведёт из Жумгальской долины к западному берегу Сон-Куля. Здесь стоит проехать ради резкой смены пейзажа, когда скалистые склоны за перевалом уступают место открытым пастбищам у озера.",
+    "en": "Kara-Keche Pass links the Jumgal valley with the western shore of Song-Kul. The scenery changes in a matter of bends as bare rock gives way to the open pastures around the lake."
+  },
+  "min-kush": {
+    "ru": "В узкой долине Жумгала сохранились кварталы советского горняцкого посёлка Миң-Куш. Если тебе интересна история добычи урана в Тянь-Шане, поищи в посёлке стелу в честь восстановления этих земель.",
+    "en": "Soviet-era housing still lines the streets of Min-Kush, a mining village in a narrow valley in Jumgal. For a glimpse into the region’s uranium mining history, look for the monument to the land reclamation work."
+  },
+  "ak-tal": {
+    "ru": "Ак-Тал стоит на южном берегу Нарына, среди сухих склонов Внутреннего Тянь-Шаня. По пути к Сон-Кулю остановись здесь, чтобы увидеть, как широкая речная долина сменяется предгорьями Молдо-Ашуу.",
+    "en": "Ak-Tal lies on the south bank of the Naryn River among the dry hills of the Inner Tian Shan. Stop here on the way to Song-Kul for a view of the broad valley at the foot of Moldo-Ashuu Pass."
+  },
+  "skazka-canyon": {
+    "ru": "Ветер и вода выточили в каньоне Сказка рыжие башни и длинные зубчатые гребни. Пройди по тропе между ними и поищи просвет, в котором скалы обрамляют синюю гладь Иссык-Куля.",
+    "en": "Wind and water have carved rust-coloured towers and jagged ridges in Skazka Canyon. Follow the path between them and look for gaps in the rock that frame the blue water of Issyk-Kul."
+  },
+  "song-kol-waterfall": {
+    "ru": "Рядом с перевалом «33 попугая» короткая тропа уводит от дороги к водопаду Шаркыратма. По пути к Сон-Кулю здесь можно размять ноги и рассмотреть вблизи, как вода срывается со скального уступа.",
+    "en": "Near the 33 Parrots Pass, a short trail leads away from the road to Sharkyratma Waterfall. It’s a good place to stretch your legs on the drive to Song-Kul and get a close view of the water spilling over the rock ledge."
+  },
+  "big-d-lake-view": {
+    "ru": "С этой смотровой точки над Сон-Кулем хорошо виден изгиб берега. Отсюда в один кадр помещаются горные пастбища у подножия склона, озёрная гладь и хребты на противоположной стороне.",
+    "en": "This viewpoint above Song-Kul looks out over a sweeping curve of the shoreline. A wide shot takes in the high pastures at your feet, the lake and the ridges on the far side."
+  },
+  "altyn-arashan": {
+    "ru": "Над еловыми склонами долины Алтын-Арашан возвышается снежный пик Палатка. Сюда стоит прийти ради тропы вдоль горной реки и возможности согреться в горячих источниках после долгого перехода.",
+    "en": "The snowy summit of Palatka rises above the spruce forests of Altyn Arashan. Follow the mountain river up the valley and finish a long day on foot with a soak in the hot springs."
+  },
+  "karakol-ski-base": {
+    "ru": "На горнолыжной базе над Караколом трассы спускаются между тянь-шаньскими елями. В ясный день задержись на смотровой площадке «Панорама», чтобы перед спуском разглядеть Иссык-Куль и вершины Терскей Ала-Тоо.",
+    "en": "Ski runs wind through Tian Shan spruce forests high above Karakol. On a clear day, pause at the Panorama viewpoint before your descent for a glimpse of Issyk-Kul and the peaks of the Terskey Ala-Too."
+  },
+  "ala-too-resort": {
+    "ru": "Над старым шахтёрским селом Жыргалан строят горнолыжный комплекс «Ала-Тоо Резорт». Из долины видно, как еловые леса на склонах сменяются открытыми снежными гребнями.",
+    "en": "Ala-Too Resort is taking shape above the old mining village of Jyrgalan. From the valley, look up past the spruce forests to the open snowy ridges above the tree line."
+  },
+  "jyrgalan": {
+    "ru": "Из горного села Жыргалан тропы расходятся по лугам и еловым лесам. Если хочется провести день в седле, выбери путь к озеру Турналуу-Коль с видом на хребет Чаар-Жон.",
+    "en": "Trails lead out of Jyrgalan village through alpine meadows and spruce forests. For a day in the saddle, ride towards Turnaluu-Kol Lake with views of the Chaar-Zhon ridge."
+  },
+  "enilchek": {
+    "ru": "В долине Эңилчек посреди высоких гор стоят дома бывшего шахтёрского посёлка. Любителям индустриальной истории стоит увидеть советские кварталы на фоне хребтов и продолжить путь к горячим источникам Кара-Таш.",
+    "en": "The old mining settlement of Enilchek lies deep in the eastern Tian Shan. If you enjoy industrial history, take in the Soviet apartment blocks against the mountains before heading to the Kara-Tash hot springs."
+  },
+  "seven-bulls": {
+    "ru": "У входа в ущелье Жети-Огуз в ряд выстроились красные скалы с округлыми вершинами. Со смотровой точки легко охватить взглядом всю гряду и разглядеть в ней силуэты семи быков.",
+    "en": "A row of rounded red cliffs marks the entrance to Jeti-Oguz Gorge. The viewpoint takes in the entire ridge, making it easy to spot the seven bulls that gave the rocks their name."
+  },
+  "broken-heart": {
+    "ru": "Глубокая расщелина делит красную скалу в Жети-Огузе почти пополам. Стоит немного сменить ракурс, и две каменные вершины складываются в силуэт разбитого сердца.",
+    "en": "A deep cleft splits this red rock in Jeti-Oguz almost in two. Shift your viewpoint a little and the two crags line up to form the outline of a broken heart."
+  },
+  "barskoon-waterfall": {
+    "ru": "В ущелье Барскоон горные ручьи падают каскадами со скал среди елей. Сверни с дороги на тропу к водопаду, а на обратном пути поищи в долине памятник Юрию Гагарину.",
+    "en": "Mountain streams tumble down the cliffs among the spruces in Barskoon Gorge. Take the trail from the road to the waterfall, then look for the monument to cosmonaut Yuri Gagarin on your way back."
+  },
+  "tosor": {
+    "ru": "Тосор — село у самой воды на южном берегу Иссык-Куля. Здесь удобно начать день с прогулки по пляжу, а затем отправиться к красным скалам соседнего каньона Сказка и увидеть озеро уже с высоты.",
+    "en": "Tosor village sits at the water’s edge on Issyk-Kul’s southern shore. Start the morning with a beach walk, then head to the red cliffs of nearby Skazka Canyon to see the lake from above."
+  },
+  "tamga-tash": {
+    "ru": "В ущелье над селом Тамга лежит расколотый валун с буддийской мантрой «Ом мани падме хум». Подойди ближе, чтобы рассмотреть крупные тибетские буквы, которые высекли прямо в камне.",
+    "en": "A split boulder in the gorge above Tamga bears the Buddhist mantra “Om mani padme hum”. Come closer to see the large Tibetan letters carved into the rock."
+  },
+  "kadji-sai": {
+    "ru": "У посёлка Кажы-Сай песчаный пляж тянется вдоль южного берега Иссык-Куля. Пройдись у кромки воды и оглянись на рыжие холмы за пляжем, особенно яркие в вечернем свете.",
+    "en": "A sandy beach stretches along Issyk-Kul’s southern shore near Kaji-Sai. Walk by the water and look back at the russet hills behind the beach, especially vivid in the evening light."
+  },
+  "bokonbaevo": {
+    "ru": "В окрестностях Бөкөнбаева на южном берегу Иссык-Куля живут беркутчи, охотники с ловчими птицами. На встрече с мастером можно узнать, как он обучает беркута и приучает его возвращаться на руку.",
+    "en": "The villages around Bokonbaevo on Issyk-Kul’s south shore are home to eagle hunters known as berkutchi. Meet a hunter to learn how a golden eagle is trained to return to a gloved arm."
+  },
+  "kyzyl-tuu": {
+    "ru": "В Кызыл-Туу на южном берегу Иссык-Куля целые семьи мастерят юрты. Загляни в мастерскую, чтобы увидеть, как из гибких ивовых прутьев собирают складные стены юрты.",
+    "en": "In Kyzyl-Tuu on Issyk-Kul’s south shore, entire families make yurts. A highlight of a workshop visit is seeing how flexible willow rods become the folding lattice walls."
+  },
+  "cholpon-ata": {
+    "ru": "В Чолпон-Ате пляжи Иссык-Куля соседствуют с музеями под открытым небом. Проведи утро среди валунов с древними рисунками, а к вечеру спустись к воде и пройдись среди скульптур Рух Ордо.",
+    "en": "Cholpon-Ata pairs lakeside beaches with open-air museums. Spend the morning looking for ancient carvings on the boulders, then head down to the water for an evening walk among the sculptures of Rukh Ordo."
+  },
+  "cholpon-ata-petroglyphs": {
+    "ru": "Над Чолпон-Атой раскинулось целое поле валунов с древними рисунками. Попробуй отыскать горных козлов по длинным изогнутым рогам и разглядеть, как отдельные фигуры складываются в сцены охоты.",
+    "en": "A field of boulders above Cholpon-Ata holds ancient rock carvings. Look for the long, curved horns of ibex and see how individual figures come together to form hunting scenes."
+  },
+  "ruh-ordo": {
+    "ru": "В парке на берегу Иссык-Куля стоят пять часовен разных религий. Если любишь книги Чингиза Айтматова, поищи среди скульптур знакомых героев и загляни в дом-музей писателя.",
+    "en": "Five chapels representing different faiths stand in this lakeside park. Readers of Chingiz Aitmatov can look for familiar characters among the sculptures and visit the writer’s house museum."
+  },
+  "grigorievskoe-gorge": {
+    "ru": "За Григорьевкой дорога уходит от Иссык-Куля в ущелье вдоль бурной реки Чон-Ак-Суу. Сюда стоит свернуть ради прогулки под тянь-шаньскими елями и вида на маленькие озёра выше по долине.",
+    "en": "Beyond Grigorievka, the road leaves Issyk-Kul and follows the rushing Chong-Ak-Suu into a gorge. Take this detour for a walk under Tian Shan spruce trees and views of the small lakes higher up the valley."
+  },
+  "sarychelek": {
+    "ru": "На Сары-Челеке лесистые склоны спускаются прямо к воде. Особенно красиво здесь осенью, когда среди тёмных хвойных деревьев желтеют ореховые рощи и озеро отражает все краски леса.",
+    "en": "Forested slopes drop straight into Lake Sary-Chelek. Autumn brings a striking contrast as walnut groves turn gold against the dark conifers and the whole hillside is reflected in the water."
+  },
+  "osh": {
+    "ru": "Пять вершин Сулайман-Тоо видны прямо с улиц Оша. Поднимись на гору, чтобы рассмотреть город сверху, а потом отправляйся на базар за специями и попробуй южный плов из узгенского риса.",
+    "en": "The five peaks of Sulaiman-Too rise above the streets of Osh. Climb up for a view of the city, then browse the bazaar for spices and try a plate of southern Kyrgyz plov made with Uzgen rice."
+  },
+  "chong-kemin": {
+    "ru": "В селе Шабдан начинается знакомство с конными традициями долины Чон-Кемин. Сюда едут прокатиться верхом по лугам, а в дни состязаний ещё и посмотреть, как всадники играют в кок-бору.",
+    "en": "Shabdan village is a good introduction to the riding traditions of the Chong-Kemin valley. Ride across the meadows and, on match days, watch teams of riders compete in kok-boru."
+  },
+  "ratsek-hut": {
+    "ru": "Высоко в Ала-Арче на каменистой гряде у ледника Ак-Сай стоит хижина альпинистов. Для пешего похода это отдельная цель — отсюда хорошо видно, как над льдом поднимаются зубцы пика Корона.",
+    "en": "High in Ala-Archa, a climbers’ hut stands on a rocky ridge beside the Ak-Sai Glacier. It makes a rewarding hiking destination in its own right, with the jagged towers of Korona Peak rising above the ice."
+  },
+  "chunkurchak-ski-base": {
+    "ru": "В ущелье Чункурчак рядом с пологим учебным склоном есть крутые спуски под канатной дорогой. Сюда удобно приехать компанией, где одни только учатся поворачивать, а другие уже уверенно катаются.",
+    "en": "At Chunkurchak, a gentle learning slope sits close to steeper runs beneath the lift. It’s a good choice for a group with first-time skiers learning to turn and friends ready for more challenging terrain."
+  },
+  "kashka-suu-ski-base": {
+    "ru": "В Кашка-Суу к югу от Бишкека лыжники катаются с 1976 года. На этой небольшой базе можно провести день на пяти трассах, а если погода позволила залить открытый каток, сменить лыжи на коньки.",
+    "en": "People have been skiing at Kashka-Suu, south of Bishkek, since 1976. Spend the day exploring the resort’s five runs, then swap skis for skates if the weather is cold enough for the outdoor rink."
+  },
+  "kegeti-waterfall": {
+    "ru": "В ущелье Кегети тонкая струя воды падает с почти отвесной скалы. Короткая тропа от дороги ведёт к подножию водопада, где слышно, с какой силой вода ударяется о камни.",
+    "en": "A slender stream falls from a sheer cliff in Kegeti Gorge. Follow the short path from the road to the foot of the waterfall to hear the force of the water hitting the rocks."
+  },
+  "konorchek-access": {
+    "ru": "У Красного моста в Боомском ущелье начинается пеший путь к каньонам Конорчек. Узкое сухое русло выводит к красным скалам, в которых ветер и вода за века выточили целые ряды башен.",
+    "en": "The hike to the Konorchek canyons starts at the Red Bridge in Boom Gorge. A narrow, dry streambed leads to rows of red rock towers sculpted by wind and water."
+  },
+  "too-ashuu-pass": {
+    "ru": "На пути из Чуйской долины дорога крутыми петлями поднимается к тоннелю Төө-Ашуу. Самый яркий момент поездки ждёт на выезде, когда за скалами вдруг открываются широкие пастбища Суусамыра.",
+    "en": "From the Chuy Valley, a series of hairpin bends climbs to the Too-Ashuu tunnel. The most striking view comes on the far side, where the rock walls give way to the wide pastures of Suusamyr."
+  },
+  "kojomkul": {
+    "ru": "Это село в Суусамырской долине носит имя борца Кожомкула Каба уулу. В местном музее сохранились его одежда и фотографии, а в окрестностях до сих пор показывают огромные камни, которые он, по преданию, поднимал.",
+    "en": "This village in the Suusamyr Valley takes its name from the wrestler Kojomkul Kaba uulu. The local museum holds his clothes and photographs, and villagers can point out the boulders he is said to have lifted."
+  },
+  "kyzyl-oi": {
+    "ru": "Дома Кызыл-Оя стоят в узкой долине между рекой Кёкёмерен и красными склонами. Запланируй здесь ночёвку по пути к Сон-Кулю, чтобы перед закатом пройтись вдоль воды и увидеть, как меняется цвет гор.",
+    "en": "Kyzyl-Oi sits between the Kokomeren River and the red slopes of a narrow valley. Spend a night here on the way to Song-Kul so you can walk by the river and watch the hills change colour at sunset."
+  },
+  "sulaiman-too": {
+    "ru": "В самом Оше возвышается священная гора с пятью вершинами. По пути к панораме города присмотрись к пещерам и рисункам на скалах — по ним можно проследить историю здешнего паломничества.",
+    "en": "A sacred mountain with five peaks rises in the heart of Osh. On the way up for a view of the city, look for the caves and rock carvings that tell the story of pilgrimage here."
+  },
+  "sary-mogol": {
+    "ru": "В ясный день из Сары-Могола через всю Алайскую долину виден снежный пик Ленина. Отсюда удобно отправиться к озеру Тулпар-Коль и посмотреть на ту же вершину уже у подножия Заалайского хребта.",
+    "en": "On clear days, snow-covered Lenin Peak is visible across the Alay Valley from Sary-Mogol. Head from the village to Lake Tulpar-Kol for a closer look at the same summit from the foot of the Trans-Alay Range."
+  },
+  "lenin-peak-panorama": {
+    "ru": "С этой точки в Алайской долине в ясную погоду виден пик Ленина высотой 7 134 м. Попробуй снять в одном кадре долину и снежную вершину, чтобы передать масштаб Памира.",
+    "en": "On clear days this viewpoint in the Alay Valley looks straight towards Lenin Peak, 7,134 metres high. Frame the valley and the snowy summit together to capture the scale of the Pamirs."
+  },
+  "sary-tash": {
+    "ru": "У Сары-Таша дорога из Оша выходит в Алайскую долину и разветвляется у подножия гор. Здесь стоит задержаться ради широкой панорамы Заалайского хребта, который тянется вдоль южного края долины.",
+    "en": "At Sary-Tash the road from Osh reaches the Alay Valley and splits in several directions. Pause here for a sweeping view of the snow-capped Trans-Alay Range along the valley’s southern edge."
+  },
+  "taldyk-pass": {
+    "ru": "На северном склоне Талдыка Памирский тракт поднимается к перевалу крутым серпантином. С высоты особенно хорошо видно, как дорога раз за разом пересекает один и тот же склон по пути из Оша в Алай.",
+    "en": "On the north side of Taldyk Pass, the Pamir Highway climbs in tight hairpin bends. From above you can trace the road from Osh to the Alay Valley as it zigzags across the same mountainside."
+  },
+  "abshir-ata": {
+    "ru": "В Абшир-Ате вода с шумом вырывается из круглого отверстия в отвесной скале. Белые брызги окутывают водопад, и тут вспоминается местная легенда о молоке, которое когда-то текло из горы.",
+    "en": "At Abshir-Ata, water bursts from a round opening in a sheer cliff. The white spray around the falls brings to mind a local legend about milk once flowing from the mountainside."
+  },
+  "daroot-korgon": {
+    "ru": "По пути на запад Алайской долины остановись в Дароот-Коргоне у реки Кызыл-Суу. В XIX веке здесь стояла крепость Кокандского ханства, а сегодня над крышами села видны заснеженные горы Чон-Алая.",
+    "en": "Heading west along the Alay Valley, stop at Daroot-Korgon near the Kyzyl-Suu River. The Khanate of Kokand built a fortress here in the 19th century, and today the snowy mountains of Chon-Alay rise above the village rooftops."
+  },
+  "arslanbob": {
+    "ru": "Арстанбап известен лесами, где над тропами смыкаются кроны грецких орехов. Из села можно прогуляться к Малому водопаду или посвятить больше времени подъёму к Большому.",
+    "en": "Arslanbob is known for the walnut trees that form a canopy over its forest trails. Walk from the village to the Small Waterfall or set aside more time for the climb to the Big Waterfall."
+  },
+  "saimaluu-tash-access": {
+    "ru": "Метка указывает начало пути к тысячам петроглифов в высокогорных долинах Саймалуу-Таша. На тёмных камнях среди фигур животных поищи рисунки колесниц и попробуй разобрать, кто в них запряжён.",
+    "en": "This pin marks the approach to thousands of petroglyphs in the high valleys of Saimaluu-Tash. Among the animals carved into the dark rocks, look for chariots and see if you can tell what’s pulling them."
+  },
+  "padysha-ata-mausoleum": {
+    "ru": "В заповедном ущелье Падыша-Ата стоит мавзолей, который помогали восстанавливать жители окрестных сёл. Сюда стоит заехать, чтобы узнать местное предание о святом и его учениках.",
+    "en": "In the protected gorge of Padysha-Ata stands a mausoleum that local villagers helped restore. Stop here to hear the story of the saint whose followers are said to have buried him in the gorge."
+  },
+  "padysha-ata-yurt-camp": {
+    "ru": "У подножия гор возле Кашка-Суу стоит семейный юрточный лагерь. Здесь можно провести вечер в юрте рядом с заповедником Падыша-Ата, где растут арчовые леса и редкая пихта Семёнова.",
+    "en": "A family-run yurt camp sits at the foot of the mountains near Kashka-Suu. Spend an evening in a yurt close to Padysha-Ata Reserve, home to juniper forests and the rare Semenov fir."
+  },
+  "kan-i-gut": {
+    "ru": "В Баткенской области древние рудокопы добывали серебро прямо в пещере Кан-и-Гут. Особенность этого рудника — целая сеть естественных подземных залов, которые люди соединили прорубленными в скале ходами.",
+    "en": "In the Batken region, miners once worked silver deposits inside Kan-i-Gut Cave. What makes the old mine remarkable is the way they linked natural chambers with tunnels cut through the rock."
+  },
+  "manas-ordo": {
+    "ru": "В музее Манас Ордо в Таласской долине рассказывают о трёх поколениях героев кыргызского эпоса. Проследи историю Манаса, его сына Семетея и внука Сейтека, а затем пройди к мавзолею из обожжённого кирпича.",
+    "en": "At Manas Ordo in the Talas Valley, a museum brings together three generations of heroes from the Kyrgyz epic. Follow the story of Manas, his son Semetey and his grandson Seytek, then walk over to the brick mausoleum."
+  },
+  "manas-gumbez": {
+    "ru": "Предание связывает этот мавзолей в Таласской долине с богатырём Манасом. Присмотрись к узорам из резной терракоты над входом — в арабской надписи здесь увековечено имя женщины, Кенизек-хатун.",
+    "en": "Legend links this mausoleum in the Talas Valley to the epic hero Manas. Look closely at the carved terracotta around the entrance and you’ll find a surprising detail in the Arabic inscription — a woman’s name, Kenizek Khatun."
+  },
+  "33-parrots-pass": {
+    "ru": "Перевал Тескей-Торпок на пути к Сон-Кулю прозвали «33 попугая» за крутые повороты. Сверху видно сразу несколько петель дороги, и хочется самому пересчитать все витки серпантина.",
+    "en": "Teskey-Torpok Pass on the way to Song-Kul owes its nickname, “33 Parrots”, to its hairpin turns. Several loops are visible at once from above, tempting you to count the bends for yourself."
+  },
+  "kalmak-ashuu-pass": {
+    "ru": "Калмак-Ашуу запоминается первым видом на Сон-Куль со стороны Кочкора. С перевала в ясный день видно, как за округлыми холмами пастбища спускаются к воде, а за озером вырастает ещё один горный хребет.",
+    "en": "Kalmak-Ashuu Pass offers a memorable first glimpse of Song-Kul on the way from Kochkor. On a clear day you can see rolling pastures sweeping down to the water and another mountain range beyond the lake."
+  },
+  "mels-pass": {
+    "ru": "На пути из Баетова к Ат-Башинской долине с перевала МЭЛС открывается панорама высокогорных холмов. Название хранит след советской эпохи — его составили из первых букв фамилий Маркса, Энгельса, Ленина и Сталина.",
+    "en": "The road from Baetov to the At-Bashy Valley crosses MELS Pass, with wide views of rolling highlands. Its name is a relic of the Soviet era, formed from the initials of Marx, Engels, Lenin and Stalin."
+  },
+  "kol-tor-naryn": {
+    "ru": "Этот Коль-Тор лежит над летними пастбищами Босого в Ат-Башинском районе. Стоит взглянуть на озеро чуть сверху, чтобы увидеть, как плотно склоны обступают чашу с сине-зелёной водой.",
+    "en": "This Kol-Tor lies above the summer pastures of Bosogo in the At-Bashy district. A view from just above the shore reveals how closely the slopes cradle the blue-green lake."
+  },
+  "tosor-pass": {
+    "ru": "Старая грунтовая дорога от Иссык-Куля поднимается по ущелью Тосор к каменистому перевалу. Опытных путешественников на подготовленных внедорожниках сюда привлекают суровые горные пейзажи на пути к Жылуу-Суу.",
+    "en": "An old dirt road climbs from Issyk-Kul through Tosor Gorge to a rocky pass. The stark mountain scenery on the way to Jyluu-Suu draws experienced off-road drivers in specially equipped 4×4s."
+  },
+  "shatyly-panorama": {
+    "ru": "С вершины Шатылы видно, как сухие холмы южного берега спускаются к Иссык-Кулю. В ясный день в один кадр попадают рыжие склоны, синяя вода и снежный хребет Кунгей Ала-Тоо за озером.",
+    "en": "From Shatyly, the dry hills of the southern shore roll down to Issyk-Kul. On a clear day you can frame the rust-coloured slopes, blue water and snowy Kungey Ala-Too range in a single shot."
+  },
+  "ak-sai-canyons": {
+    "ru": "У Ак-Сая узкие проходы между светлыми стенами каньонов ведут в сторону Иссык-Куля. Сверху особенно хорошо видно, как гребни расходятся веером к синей полосе озера.",
+    "en": "Near Ak-Sai, narrow passages between pale canyon walls run towards Issyk-Kul. Seen from above, the ridges fan out towards a thin strip of blue water."
+  },
+  "manjyly-ata": {
+    "ru": "Манжылы-Ата — долина священных родников и место паломничества на южном берегу Иссык-Куля. У каждого ключа своё имя, а за названием Бугу Эне стоит местное предание о Матери-оленихе.",
+    "en": "Manjyly-Ata is a valley of sacred springs and a place of pilgrimage. Each spring has a name, and Bugu Ene recalls the local legend of the Mother Deer."
+  },
+  "kol-tor-kegeti": {
+    "ru": "Над ущельем Кегети в чаше между гор лежит бирюзовое озеро Коль-Тор. Ради самой дороги сюда стоит выделить день — тропа идёт вдоль реки, ныряет в ельник и выходит на открытые луга.",
+    "en": "Turquoise Kol-Tor lies in a mountain basin above Kegeti Gorge. Set aside a day for the hike itself as the trail follows the river, winds through spruce forest and opens onto meadows."
+  },
+  "kegeti-gorge": {
+    "ru": "В Кегети горная река бежит между еловыми склонами, а один из водопадов шумит совсем рядом с дорогой. Если в запасе целый день, из этой долины можно отправиться в поход к озеру Коль-Тор.",
+    "en": "A mountain river runs between spruce-covered slopes in Kegeti, with a waterfall a short walk from the road. If you have a full day, the valley is also a starting point for the hike to Lake Kol-Tor."
+  },
+  "33-parrots-viewpoint": {
+    "ru": "С этой точки у дороги открывается вид вдоль ущелья в сторону перевала «33 попугая». Здесь стоит остановиться ради панорамы гор — до самой седловины ещё около 15 км по прямой.",
+    "en": "This roadside viewpoint looks along the gorge towards 33 Parrots Pass. Stop for a wide shot of the mountains with the pass itself still about 15 km away in a straight line."
+  },
+  "ak-tyuz": {
+    "ru": "Ак-Тюз вырос вокруг рудников в долине Кичи-Кемина, где добывали редкоземельные металлы. Заехать в село стоит тем, кому интересно, как в горах Кыргызстана появлялись шахтёрские посёлки.",
+    "en": "Ak-Tyuz grew around rare-earth mines in the Kichi-Kemin Valley. The village makes an interesting stop if you’re curious about the mining communities that sprang up in Kyrgyzstan’s mountains."
+  },
+  "ak-kol-lake": {
+    "ru": "К западу от Миң-Куша среди гор лежит небольшое озеро Ак-Коль. От одного конца до другого всего около 750 метров, так что здесь интересно снимать оба берега вместе со склонами.",
+    "en": "West of Min-Kush, little Lake Ak-Kol sits among the mountains. It measures just 750 metres from end to end, making it a good spot to frame both shores against the surrounding slopes."
+  },
+  "kochkor-felt-museum": {
+    "ru": "В Кочкоре стоит рассмотреть вблизи два вида кыргызских войлочных ковров. У шырдака видны швы между деталями узора, а у ала-кийиза цветную шерсть вваливают прямо в основу.",
+    "en": "Kochkor is a good place to compare two traditional Kyrgyz felt rugs up close. Look for the seams joining the motifs of a shyrdak and the soft edges of coloured wool felted into an ala-kiyiz."
+  },
+  "suek-pass": {
+    "ru": "За ущельем Барскоон дорога к Суеку выходит на высокогорные равнины Тянь-Шаня. На высоте свыше четырёх тысяч метров особенно заметно, как далеко тянутся эти открытые пространства между хребтами.",
+    "en": "Beyond Barskoon Gorge, the road towards Suek climbs onto the high plains of the Tian Shan. From over 4,000 metres up, you can see just how far the open country stretches between the ranges."
+  },
+  "issyk-kul-hot-springs": {
+    "ru": "К юго-востоку от Каракола, в районе Ак-Суу, из-под земли бьёт горячая вода. Оставь эту остановку на конец дня, чтобы после прогулки по прохладному ущелью отдохнуть в термальной воде.",
+    "en": "Hot springs rise in the Ak-Suu area southeast of Karakol. Save this stop for the end of the day, when a warm soak feels especially good after a walk in the cool gorge."
+  },
+  "altyn-arashan-river-springs": {
+    "ru": "Ниже гостевых домов Алтын-Арашана горячие ключи бьют у самой реки. Присмотрись к берегу — здесь всего несколько шагов отделяют выходы термальной воды от холодного горного потока.",
+    "en": "Downstream from the Altyn-Arashan guesthouses, hot springs bubble up on the riverbank. It’s a rare chance to see thermal water emerging just steps from a cold mountain torrent."
+  },
+  "altyn-arashan-hot-springs": {
+    "ru": "В еловой долине Алтын-Арашан приятно согреться в горячих источниках после долгого подъёма. Если небо ясное, посмотри поверх елей — над долиной возвышается снежный пик Палатка.",
+    "en": "The hot springs in the spruce forests of Altyn-Arashan make a welcome stop after a long climb. On clear days, look above the treetops for the broad, snowy summit of Palatka Peak."
+  },
+  "enilchek-hot-adit": {
+    "ru": "У бывшего рудника над Энильчеком сохранилась необычная штольня с горячей водой. Её вход стоит осмотреть снаружи, чтобы представить, как в этой отдалённой долине прокладывали горные тоннели.",
+    "en": "An unusual tunnel at the former mine above Enilchek holds hot water. A look at the entrance from outside offers a glimpse of the work it took to tunnel into the mountains in this remote valley."
+  },
+  "enilchek-hot-springs": {
+    "ru": "У скал Кара-Таш горячие ключи бьют на берегу Сары-Джаза, реки, которая берёт начало на леднике. Сюда стоит заехать ради редкого соседства термальных вод, отвесных скал и ледяного потока.",
+    "en": "Hot springs emerge beneath the Kara-Tash cliffs on the banks of the glacier-fed Sary-Jaz. It’s a striking place to see thermal water, sheer rock and icy rapids side by side."
+  },
+  "kyrchyn-gorge": {
+    "ru": "В верховьях Семёновского ущелья за елями открывается широкое летнее пастбище Кырчын. Глядя на простор между лесистыми склонами, легко представить целый юрточный городок Всемирных игр кочевников.",
+    "en": "High in Semyonovka Gorge, spruce trees give way to Kyrchyn’s broad summer pastures. The open meadows between the wooded slopes once held an entire yurt village for the World Nomad Games."
+  },
+  "kyzyl-asker-glacier": {
+    "ru": "В западной части Кокшаал-Тоо у двух ветвей ледника Кызыл-Аскер лежат два горных озера. Тем, кто планирует экспедицию, здесь интересно увидеть, как талая вода собирается прямо у края льда.",
+    "en": "Two mountain lakes sit at the ends of the Kyzyl-Asker glacier’s twin branches in the western Kokshaal-Too. For expedition trekkers, the draw is seeing meltwater collect right at the edge of the ice."
+  },
+  "laglan-canyon": {
+    "ru": "У села Лаглан ветер и вода прорезали в красноватых склонах целую сеть узких проходов. Для снимков особенно хорош боковой свет, когда каждая складка стены отбрасывает длинную тень.",
+    "en": "Near Laglan village, wind and water have cut a maze of narrow passages into the reddish hills. Side light is ideal for photos, casting long shadows along the fluted canyon walls."
+  },
+  "kara-kamysh-lake": {
+    "ru": "Кара-Камыш, он же Кара-Суу, вытянулся между крутыми склонами с арчой и елью Шренка. В безветренную погоду стоит задержаться на южном берегу, чтобы застать отражение леса в воде.",
+    "en": "Lake Kara-Kamysh, also known as Kara-Suu, lies between steep slopes of juniper and Schrenk’s spruce. On a still day, linger on the southern shore to catch the forest reflected in the water."
+  },
+  "kara-kamysh-waterfall": {
+    "ru": "Чуть ниже озера Кара-Камыш река Кара-Суу срывается с уступа высотой около 15 метров. Добавь водопад к прогулке у озера, чтобы за один день увидеть и спокойную гладь, и бурлящую воду в ущелье.",
+    "en": "Just below Lake Kara-Kamysh, the Kara-Suu River plunges roughly 15 metres over a rock ledge. Pair the falls with a lakeside walk to see calm water turn into a torrent in the gorge."
+  },
+  "kuturma-pass": {
+    "ru": "Пешая тропа через Кутурму связывает Сары-Челек и Кара-Камыш. По пути к седловине ели и арча уступают место каменистым лугам, а с перевала открывается вид на долину Кара-Суу.",
+    "en": "A hiking trail over Kuturma Pass links Sary-Chelek and Kara-Kamysh. Spruce and juniper give way to rocky meadows on the climb, and the saddle looks out over the Kara-Suu Valley."
+  },
+  "manas": {
+    "ru": "Главный терминал «Манаса» — удобная точка встречи для тех, кто прилетает в Бишкек. Начни отсюда свой маршрут, чтобы учесть и дорогу от аэропорта до первой остановки в городе.",
+    "en": "The main terminal at Manas Airport is a handy meeting point if you’re flying into Bishkek. Start your route here to include the drive from the airport to your first stop in town."
+  },
+  "ala-too": {
+    "ru": "На главной площади Бишкека у высокого флагштока удобно начать прогулку по центру. Отсюда всего несколько шагов до Исторического музея, а дальше можно заглянуть в Дубовый парк с его скульптурами.",
+    "en": "The tall flagpole on Bishkek’s main square is an easy landmark for a walk around the city centre. Start at the nearby History Museum, then wander among the sculptures in Oak Park."
+  },
+  "almaty": {
+    "ru": "Начни знакомство с Алматы на площади Республики у Монумента независимости. Наверху угадывается фигура Золотого человека на крылатом барсе, а у подножия можно рассмотреть сцены из истории Казахстана.",
+    "en": "Start exploring Almaty at the Independence Monument in Republic Square. Look up for the Golden Man riding a winged snow leopard, then follow the reliefs at the base through Kazakhstan’s history."
+  },
+  "charyn-canyon": {
+    "ru": "Чарынский каньон в Казахстане знаменит Долиной замков. Ветер и вода выточили в красных скалах башни и крепостные стены. Взгляни на них сверху, а потом пройди по дну каньона к реке Чарын.",
+    "en": "Charyn Canyon in Kazakhstan is famous for its Valley of Castles. Wind and water have carved towers and fortress walls out of the red rock. Take in the view from above, then walk the canyon floor to the Charyn River."
+  },
+  "lower-kolsai": {
+    "ru": "Нижний Кольсай — первое из трёх горных озёр на пути из села Саты. Пройдись вдоль берега, где ели подступают к самой воде, и посмотри, как в отражении сходятся два крутых склона.",
+    "en": "Lower Kolsai is the first of three mountain lakes on the way from Saty village. Walk along the shore where spruce trees reach the water and watch the steep slopes meet in their reflections."
+  },
+  "kaindy": {
+    "ru": "После землетрясения 1911 года обвал перекрыл ущелье, и на месте ельника образовалось озеро Каинды. Над бирюзовой водой торчат голые стволы, а под поверхностью до сих пор можно разглядеть ветви.",
+    "en": "A landslide triggered by the 1911 earthquake dammed the gorge and flooded a spruce forest to form Lake Kaindy. Bare trunks break the turquoise surface, with branches still visible below the water."
+  },
+  "kegen-border": {
+    "ru": "Погранпереход Кеген — Каркыра связывает горные районы Казахстана с восточным Иссык-Кулем. Через него удобно включить в одну поездку Чарынский каньон, Кольсайские озёра и Каракол.",
+    "en": "The Kegen–Karkyra border crossing connects the mountains of Kazakhstan with eastern Issyk-Kul. It lets you link Charyn Canyon, the Kolsai Lakes and Karakol in one trip."
+  },
+  "korday-border": {
+    "ru": "Переход Кордай — Ак-Жол находится на дороге из Алматы в Бишкек, к северу от города. Выбирай его, если хочешь первым делом погулять по кыргызской столице и заглянуть на Ошский рынок.",
+    "en": "Korday–Ak-Jol is the border crossing on the road from Almaty to Bishkek, just north of the Kyrgyz capital. Choose it if you’d like to start with a walk around town and a visit to Osh Bazaar."
+  },
+  "osh-bazaar": {
+    "ru": "На Ошском рынке в Бишкеке загляни в ряды со специями и сухофруктами. Попроси попробовать разные виды курута — солоноватых шариков из сушёного творога — и выбери к ним сладкий урюк в дорогу.",
+    "en": "At Bishkek’s Osh Bazaar, head for the spice and dried fruit stalls. Ask to try kurut, a salty ball of dried yoghurt, and pair it with sweet dried apricots for a road trip snack."
+  },
+  "frunze-museum": {
+    "ru": "За фасадом музея сохранился целый флигель дома семьи Михаила Фрунзе. Загляни внутрь, чтобы увидеть, как выглядело жильё горожан в конце XIX века, когда Бишкек ещё назывался Пишпеком.",
+    "en": "Inside the museum stands a surviving wing of Mikhail Frunze’s family home. It’s a chance to see what a city dwelling looked like in the late 19th century, when Bishkek was still called Pishpek."
+  },
+  "history-museum": {
+    "ru": "В Историческом музее на площади Ала-Тоо стоит задержаться у витрин с украшениями. Сравни орнаменты на одежде и конской сбруе, чтобы увидеть, как кочевники украшали повседневные вещи.",
+    "en": "At the History Museum on Ala-Too Square, small objects tell the story of Kyrgyzstan’s past. Look closely at the patterns on clothing ornaments and horse tack to see how nomads decorated everyday belongings."
+  },
+  "riad-bar": {
+    "ru": "Рядом с Ошским рынком есть уголок Марокко — коктейльный бар Riad. После прогулки по торговым рядам здесь приятно задержаться на ужин с североафриканскими закусками и авторским коктейлем.",
+    "en": "Close to Osh Bazaar, Riad brings a touch of Morocco to Bishkek. After browsing the market stalls, settle in for North African bites and a house cocktail."
+  },
+  "no-name-bar": {
+    "ru": "No Name на улице Боконбаева подойдёт для встречи с друзьями после прогулки по центру Бишкека. За коктейлем под негромкую музыку здесь приятно обсудить планы на завтрашнюю поездку.",
+    "en": "No Name on Bokonbaeva Street is a relaxed place to meet friends after a walk around central Bishkek. Order a cocktail and plan tomorrow’s trip over soft background music."
+  },
+  "obshchestvo-bar": {
+    "ru": "В «Обществе» на Боконбаева в один вечер можно попасть на камерный концерт, в другой — на диджей-сет или настольные игры. Загляни в афишу, чтобы выбрать вечер по душе.",
+    "en": "Obshchestvo on Bokonbaeva Street might host an intimate gig one night and a DJ set or board games the next. Check the programme to find an evening that suits you."
+  }
+}

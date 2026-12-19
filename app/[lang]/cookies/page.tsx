@@ -22,6 +22,11 @@ export default async function CookiePolicyPage({ params }: PageProps<"/[lang]/co
     <section className="legal-content legal-document">
       {translate(sections.map(([title, content], index) => <article key={title}><span>0{translate(index + 1)}</span><div><h2>{translate(title)}</h2><p>{translate(content)}</p></div></article>))}
       <article><div><h2>{ru ? "Аналитика" : "Analytics"}</h2><p>{optional}</p></div></article>
+      <article><div><h2>{ru ? "Вход и сохранённые поездки" : "Sign-in and saved trips"}</h2>
+        <p>{ru
+          ? "Защищённый файл cookie нужен для входа в кабинет и действует до 30 дней или до выхода. В этом браузере остаются ваши маршруты, избранное и сметы. Очистка данных сайта удалит эти копии. Перед очисткой скачайте нужные PDF."
+          : "A secure cookie keeps you signed in for up to 30 days or until you sign out. Your routes, favourites and estimates stay in this browser. Clearing site data deletes these local copies. Download your PDFs first."}</p>
+      </div></article>
       <CookieSettings />
     </section>
   </LegalLayout>;

@@ -12,11 +12,6 @@ type JourneyArticleFact = {
   value: string;
 };
 
-type JourneyItineraryGroup = {
-  country: string;
-  places: string;
-};
-
 type JourneyArticleCopy = {
   title: string;
   subtitle: string;
@@ -35,12 +30,6 @@ type JourneyArticleCopy = {
   routeMap?: JourneyRouteMap;
   photoAlbum?: JourneyPhotoAlbum;
   facts?: JourneyArticleFact[];
-  itinerary?: {
-    heading: string;
-    intro: string;
-    groups: JourneyItineraryGroup[];
-    note: string;
-  };
 };
 
 export type JourneyReel = {
@@ -94,7 +83,6 @@ export type Journey = {
   articleImages?: JourneyArticleImage[];
 };
 
-const imageSet = ["/individual-tour.jpg", "/hero-kyrgyzstan.jpg", "/rent-service-camp.jpg", "/guide-book-hiker-map.png"];
 
 const birthdayArticleImages: JourneyArticleImage[] = [
   { src: "/journeys/birthday-45/arrival-transport.jpeg", alt: { en: "Transport welcoming the group in Kyrgyzstan", ru: "Транспорт для встречи группы в Кыргызстане" } },
@@ -246,23 +234,6 @@ export const journeys: Journey[] = [
         ],
         ctaLabel: "Choose This Route",
         pricingSummary: "25 days / 4 countries / Tashkent to Almaty / Indicative price from 1 408 900 KGS (≈ $16,111 / €15,000) per private expedition for up to 4 travelers.",
-        itinerary: {
-          heading: "Route outline",
-          intro: "A compact overview of the expedition program, grouped by country.",
-          groups: [
-            { country: "Uzbekistan", places: "Tashkent, Samarkand, Bukhara, Khiva, Karakalpakstan, Nukus and Muynak" },
-            { country: "Tajikistan", places: "Khujand, the Fann Mountains and the Seven Lakes" },
-            { country: "Kyrgyzstan", places: "Osh, Arslanbob, Suusamyr, Kyzyl-Oi, Naryn, Song-Kul, Kel-Suu, Issyk-Kul and Karakol" },
-            { country: "Kazakhstan", places: "Kolsai Lakes, Saty, Charyn Canyon and Almaty" },
-          ],
-          note: "Some mountain locations are weather- and access-dependent; the final route remains flexible.",
-        },
-        routeMap: {
-          src: "/journeys/25-days/central-asia-route-map.png",
-          alt: { en: "Owner-provided map overview of the Central Asia expedition from Tashkent to Almaty", ru: "Предоставленная владельцем карта маршрута экспедиции по Центральной Азии от Ташкента до Алматы" },
-          heading: { en: "Expedition route", ru: "Маршрут экспедиции" },
-          caption: { en: "A visual route overview from Tashkent to Almaty, provided by the expedition owner.", ru: "Визуальная схема пути от Ташкента до Алматы, предоставленная владельцем экспедиции." },
-        },
         photoAlbum: { heading: "Photos from the expedition", images: centralAsiaExpeditionImages },
         ctaLinks: [
           { label: "Choose This Route", href: "/plan-your-trip?trip=I%20would%20like%20the%2025-day%20Central%20Asia%20expedition%20from%20Tashkent%20to%20Almaty.&duration=25&source=journey-25-days-central-asia" },
@@ -354,23 +325,6 @@ export const journeys: Journey[] = [
         ],
         ctaLabel: "Выбрать этот маршрут",
         pricingSummary: "25 дней / 4 страны / Ташкент — Алматы / предварительная стоимость от 1 408 900 KGS (≈ $16,111 / €15,000) за индивидуальную экспедицию для группы до 4 человек.",
-        itinerary: {
-          heading: "Обзор маршрута",
-          intro: "Краткая схема экспедиционной программы по странам.",
-          groups: [
-            { country: "Узбекистан", places: "Ташкент, Самарканд, Бухара, Хива, Каракалпакстан, Нукус и Муйнак" },
-            { country: "Таджикистан", places: "Худжанд, Фанские горы и Семь озёр" },
-            { country: "Кыргызстан", places: "Ош, Арсланбоб, Суусамыр, Кызыл-Ой, Нарын, Сон-Куль, Кель-Суу, Иссык-Куль и Каракол" },
-            { country: "Казахстан", places: "Кольсайские озёра, Саты, Чарынский каньон и Алматы" },
-          ],
-          note: "Часть горных направлений зависит от погоды и доступности; окончательный маршрут остаётся гибким.",
-        },
-        routeMap: {
-          src: "/journeys/25-days/central-asia-route-map.png",
-          alt: { en: "Owner-provided map overview of the Central Asia expedition from Tashkent to Almaty", ru: "Предоставленная владельцем карта маршрута экспедиции по Центральной Азии от Ташкента до Алматы" },
-          heading: { en: "Expedition route", ru: "Маршрут экспедиции" },
-          caption: { en: "A visual route overview from Tashkent to Almaty, provided by the expedition owner.", ru: "Визуальная схема пути от Ташкента до Алматы, предоставленная владельцем экспедиции." },
-        },
         photoAlbum: { heading: "Фотографии экспедиции", images: centralAsiaExpeditionImages },
         ctaLinks: [
           { label: "Выбрать этот маршрут", href: "/plan-your-trip?trip=%D0%AF%20%D1%85%D0%BE%D1%87%D1%83%2025-%D0%B4%D0%BD%D0%B5%D0%B2%D0%BD%D1%83%D1%8E%20%D1%8D%D0%BA%D1%81%D0%BF%D0%B5%D0%B4%D0%B8%D1%86%D0%B8%D1%8E%20%D0%BF%D0%BE%20%D0%A6%D0%B5%D0%BD%D1%82%D1%80%D0%B0%D0%BB%D1%8C%D0%BD%D0%BE%D0%B9%20%D0%90%D0%B7%D0%B8%D0%B8%20%D0%B8%D0%B7%20%D0%A2%D0%B0%D1%88%D0%BA%D0%B5%D0%BD%D1%82%D0%B0%20%D0%B2%20%D0%90%D0%BB%D0%BC%D0%B0%D1%82%D1%8B.&duration=25&source=journey-25-days-central-asia" },
@@ -395,85 +349,42 @@ export const journeys: Journey[] = [
     featured: true,
     article: {
       en: {
-        title: "12 Days Across Kyrgyzstan: A 3,000 km Adventure",
-        subtitle: "One traveler from Switzerland. One local guide. Twelve days exploring Kyrgyzstan's mountains, lakes, and breathtaking landscapes.",
+        title: "12 days in Kyrgyzstan, from Osh to Bishkek",
+        subtitle: "Daniel travelled from Switzerland to spend a night beside a mountain lake. I planned a journey through the walnut groves of the south, over the passes of Song-Kul and into the Sary-Jaz Valley.",
         cardTitle: "12 Days Across Kyrgyzstan",
         cardSubtitle: "3,000 km of mountains, lakes and remote roads",
-        heroAlt: "A mountain road winding through the Kyrgyz landscape",
+        heroAlt: "A mountain road winding through the Kyrgyz highlands",
+        facts: [
+          { label: "Duration", value: "12 days" },
+          { label: "Distance", value: "About 3,000 km" },
+          { label: "Start", value: "Osh" },
+          { label: "Finish", value: "Bishkek" },
+        ],
         sections: [
           {
-            heading: "It All Started with One Travel Request",
+            heading: "The morning after the rain",
             paragraphs: [
-              "One day, I received a message from Daniel, a traveler from Switzerland who wanted to experience something different in Kyrgyzstan.",
-              "He wasn't looking for a typical sightseeing tour. He wanted a real adventure — remote mountain lakes, hidden valleys, winding mountain passes, off-road routes, and nights surrounded by nature.",
-              "I designed a personalized 12-day itinerary covering approximately 3,000 kilometers, taking care of the route planning and expedition logistics.",
-              "Once everything was arranged, we met in Osh, packed our equipment, and set off to explore Kyrgyzstan.",
+              "When Daniel wrote to me, he had two requests. He wanted to get off the main roads and spend a night by a mountain lake. We met in Osh, loaded the gear and headed towards Sary-Chelek.",
+              "On our second evening, the rain started just as we set up camp. We grilled shashlik and sat talking about our travels. The rain drummed on the tent all night.",
+              "In the morning I unzipped the tent. The sky had cleared and the mountains were reflected in the water right in front of us. That’s the moment I remember most clearly from those three thousand kilometres.",
             ],
           },
           {
-            heading: "Our First Adventure — Sary-Chelek",
+            heading: "Two nights near Kel-Suu",
             paragraphs: [
-              "Our journey began with a drive toward one of Kyrgyzstan's most beautiful mountain lakes: Sary-Chelek.",
-              "Winding roads, green valleys, small villages, and constantly changing landscapes made even the first day of driving an adventure.",
-              "The following day, we explored the area around the lake and set up camp near the water.",
-              "That evening, it started raining.",
-              "We prepared a barbecue, made a campfire, and spent the evening sharing stories about travel and adventure.",
-              "The rain continued throughout the night.",
-              "But when morning arrived, the clouds cleared, revealing an incredible mountain lake right outside our tent.",
-              "It became one of the most memorable camping experiences of the entire journey.",
-            ],
-          },
-          {
-            heading: "Kyrgyzstan Beyond the Tourist Trails",
-            paragraphs: [
-              "Our mission was simple but ambitious: discover as much of Kyrgyzstan's incredible diversity as possible in just twelve days.",
-              "We planned an expedition through remote highlands, historical landmarks, mountain valleys, and some of the country's most scenic roads.",
-              "Our itinerary included the Sary-Chelek region, the ancient Tash-Rabat caravanserai, the Kel-Suu Lake area, the Naryn highlands, Issyk-Kul, and Karakol.",
-              "A journey like this requires careful planning, flexibility, and extensive knowledge of local conditions.",
-              "But that's what makes a private expedition special. Every day offers new landscapes, experiences, and opportunities to discover something unexpected.",
-            ],
-          },
-          {
-            heading: "Twelve Days of Real Adventure",
-            paragraphs: [
-              "Throughout the trip, we filmed our experiences, captured memorable moments, and shared parts of the journey through our travel blog.",
-              "On this page, you can explore our Instagram Reels, expedition photographs, and a full-length travel video.",
-              "It's a chance to discover Kyrgyzstan through our own experience — real moments, real landscapes, and real adventures.",
-            ],
-          },
-          {
-            heading: "More Than Just a Tour",
-            paragraphs: [
-              "For me, the best part of being a local guide is creating journeys that truly match each traveler's interests.",
-              "Some people want to discover famous lakes and landmarks. Others dream of exploring remote mountain roads. And some simply want to escape the crowds and experience the freedom of traveling through nature.",
-              "That's exactly the kind of personalized adventure we create at Kyrgyzstan360.",
+              "At Kel-Suu we left a whole day between the drive in and the drive out. We could leave our bags in the yurt, walk up the valley and stay by the water as long as the weather allowed.",
+              "That extra night made a difference. By the next morning we were ready for the long drive to Issyk-Kul, with time to get out and walk through the red canyons of Ak-Sai.",
             ],
           },
         ],
         galleryHeading: "Moments from the expedition",
-        ctaHeading: "Experience This Journey Yourself",
+        ctaHeading: "Plan your own journey from Osh to Bishkek",
         ctaParagraphs: [
-          "12 days · Around 3,000 km · Private expedition",
-          "Inspired by Daniel's adventure?",
-          "We can organize a similar 12-day journey across Kyrgyzstan, customized to your interests, travel dates, and group size.",
-          "Indicative Trip Price — 306 100 KGS (≈ $3,500). This is an estimated price for a private trip, not a per-person rate. The final quotation depends on the number of travelers, vehicle, accommodation, travel dates, and selected activities.",
-          "Tell us how many people will be traveling and what you'd love to experience. We'll create a personalized travel proposal for you.",
+          "We can adjust the walks, overnight stays and pace to suit you. The estimate covers a private trip for your group. The final price depends on your dates, group size, vehicle, accommodation and activities.",
+          "Tell us when you’d like to travel, how many people are coming and which stops you’d like to spend more time at.",
         ],
         ctaLabel: "Choose This Route",
-        galleryAfterIntro: true,
-        pricingSummary: "12 days / Approx. 3,000 km / Indicative price 306 100 KGS (≈ $3,500) per private trip.",
-        routeMap: {
-          src: "/journeys/12-days/expedition-route-map.png",
-          alt: {
-            en: "Map overview of the 12-day Kyrgyzstan expedition route",
-            ru: "Карта маршрута 12-дневной экспедиции по Кыргызстану",
-          },
-          heading: { en: "Route overview", ru: "Карта маршрута" },
-          caption: {
-            en: "A visual overview of the expedition route across Kyrgyzstan.",
-            ru: "Визуальная схема маршрута экспедиции по Кыргызстану.",
-          },
-        },
+        pricingSummary: "12 days · About 3,000 km · Estimated price per private trip 306 100 KGS (≈ $3,500).",
         photoAlbum: { heading: "Photos from Our Expedition", images: twelveDayExpeditionImages },
         ctaLinks: [
           { label: "Choose This Route", href: "/plan-your-trip?trip=I%20would%20like%20the%2012-day%20Kyrgyzstan%20route%2C%20around%203%2C000%20km.&duration=12&source=journey-12-days-kyrgyzstan" },
@@ -481,79 +392,42 @@ export const journeys: Journey[] = [
         ],
       },
       ru: {
-        title: "12 дней вокруг Кыргызстана: 3000 километров приключений",
-        subtitle: "Один путешественник из Швейцарии. Один местный гид. 12 дней среди гор, озёр и невероятных пейзажей Кыргызстана.",
-        cardTitle: "12 дней вокруг Кыргызстана",
-        cardSubtitle: "3000 км гор, озёр и труднодоступных дорог",
-        heroAlt: "Горная дорога среди пейзажей Кыргызстана",
+        title: "12 дней по Кыргызстану от Оша до Бишкека",
+        subtitle: "Даниэль из Швейцарии мечтал переночевать у горного озера. Я собрал для него маршрут через ореховые леса юга, перевалы Сон-Куля и долину Сары-Джаз.",
+        cardTitle: "12 дней по Кыргызстану",
+        cardSubtitle: "3 000 км горных дорог от Оша до Бишкека",
+        heroAlt: "Извилистая дорога в горах Кыргызстана",
+        facts: [
+          { label: "Продолжительность", value: "12 дней" },
+          { label: "Расстояние", value: "Около 3 000 км" },
+          { label: "Старт", value: "Ош" },
+          { label: "Финиш", value: "Бишкек" },
+        ],
         sections: [
           {
-            heading: "Всё началось с одной заявки",
+            heading: "Утро после дождя на Сары-Челеке",
             paragraphs: [
-              "Однажды ко мне обратился Даниэль — путешественник из Швейцарии, который хотел организовать необычное путешествие по Кыргызстану.",
-              "Его интересовали не стандартные экскурсии, а настоящее приключение: высокогорные озёра, труднодоступные ущелья, перевалы, горные дороги и ночёвки на природе.",
-              "Я разработал для него индивидуальную программу на 12 дней с маршрутом протяжённостью около 3000 километров, продумал логистику и организацию экспедиции.",
-              "После согласования всех деталей мы встретились в городе Ош, загрузили необходимое снаряжение и отправились исследовать Кыргызстан.",
+              "Когда Даниэль написал мне, он хотел проехать по горным дорогам вдали от больших трасс и переночевать у озера. Мы встретились в Оше, загрузили снаряжение и отправились на Сары-Челек.",
+              "На второй вечер, едва мы разбили лагерь, пошёл дождь. Мы жарили шашлык и за разговорами о путешествиях просидели до темноты. Капли стучали по палатке всю ночь.",
+              "А утром я расстегнул молнию и увидел прямо перед собой озеро. Небо прояснилось, в воде отражались горы. Из всех трёх тысяч километров мне особенно запомнилось это утро.",
             ],
           },
           {
-            heading: "Первое приключение — Сары-Челек",
+            heading: "Зачем мы оставили две ночи у Кёль-Суу",
             paragraphs: [
-              "Наше путешествие началось с дороги к одному из самых живописных озёр Кыргызстана — Сары-Челек.",
-              "Горные дороги, зелёные долины, небольшие деревни и постоянно меняющиеся пейзажи сделали даже первый переезд настоящей частью приключения.",
-              "На следующий день мы исследовали окрестности озера и разбили лагерь у воды.",
-              "Вечером начался дождь. Мы приготовили шашлык, развели костёр и провели вечер за разговорами о путешествиях. Дождь продолжался всю ночь.",
-              "А утром небо прояснилось, и прямо из палатки открылся потрясающий вид на горное озеро. Эта ночёвка стала одним из самых ярких воспоминаний нашего путешествия.",
-            ],
-          },
-          {
-            heading: "Кыргызстан за пределами обычных маршрутов",
-            paragraphs: [
-              "Наша задача была простой и одновременно амбициозной — за 12 дней увидеть как можно больше разных уголков страны.",
-              "Мы планировали путешествие через высокогорные районы, исторические места, отдалённые долины и живописные дороги Кыргызстана.",
-              "В программу вошли направления Сары-Челек, Таш-Рабат, район озера Кель-Суу, горные долины Нарына, Иссык-Куль и Каракол.",
-              "Такое путешествие требует тщательной подготовки, гибкого графика и хорошего понимания местных дорог и условий. Но именно в этом и заключается особая атмосфера индивидуальной экспедиции: каждый новый день может подарить совершенно другие пейзажи, впечатления и открытия.",
-            ],
-          },
-          {
-            heading: "12 дней настоящих эмоций",
-            paragraphs: [
-              "Во время путешествия мы снимали видео, фотографировали самые интересные моменты и делились происходящим в своём тревел-блоге.",
-              "Рилсы, фотографии экспедиции и полноценный фильм появятся на этой странице по мере публикации. Это возможность увидеть Кыргызстан таким, каким мы увидели его сами — без постановочных кадров и заранее написанных сценариев.",
-            ],
-          },
-          {
-            heading: "Не просто тур, а путешествие под ваши интересы",
-            paragraphs: [
-              "Для меня самое интересное в работе гида — создавать путешествия, которые подходят конкретному человеку.",
-              "Кто-то хочет увидеть знаменитые озёра и достопримечательности. Кто-то мечтает о труднодоступных горных маршрутах. А кому-то важно просто уехать подальше от городской суеты и почувствовать настоящую свободу.",
-              "Именно такие индивидуальные путешествия мы создаём в Kyrgyzstan360.",
+              "Между двумя длинными переездами у нас был целый день на озеро. Можно было оставить вещи в юрте, пройти по долине налегке и провести у воды столько времени, сколько позволит погода.",
+              "На следующее утро мы были готовы к дороге на Иссык-Куль. И по пути у нас осталось время выйти из машины и пройтись между красными стенами каньонов Ак-Сай.",
             ],
           },
         ],
         galleryHeading: "Моменты экспедиции",
-        ctaHeading: "Повторите это приключение",
+        ctaHeading: "Проехать от Оша до Бишкека с Эмилем",
         ctaParagraphs: [
-          "12 дней · Около 3000 км · Индивидуальная экспедиция",
-          "Хотите отправиться по похожему маршруту? Мы можем организовать для вас 12-дневное путешествие по Кыргызстану, адаптировав программу под ваши интересы, количество участников и желаемые даты.",
-          "Ориентировочная стоимость — 306 100 KGS (≈ $3,500). Это предварительный ориентир за индивидуальную поездку, а не цена за человека. Итоговая стоимость зависит от количества путешественников, выбранного транспорта, проживания, дат и дополнительных активностей.",
-          "Расскажите нам, сколько человек планирует путешествовать и какие места вы хотите посетить. Мы подготовим для вас индивидуальное предложение.",
+          "Подберём темп, прогулки и ночёвки под вашу группу. Стоимость всей поездки зависит от дат, числа участников, транспорта, проживания и выбранных занятий.",
+          "Расскажите, когда хотите поехать, сколько вас будет и где хотелось бы задержаться подольше.",
         ],
         ctaLabel: "Выбрать этот маршрут",
-        galleryAfterIntro: true,
-        pricingSummary: "12 дней / около 3000 км / ориентировочная стоимость 306 100 KGS (≈ $3,500) за индивидуальную поездку.",
-        routeMap: {
-          src: "/journeys/12-days/expedition-route-map.png",
-          alt: {
-            en: "Map overview of the 12-day Kyrgyzstan expedition route",
-            ru: "Карта маршрута 12-дневной экспедиции по Кыргызстану",
-          },
-          heading: { en: "Route overview", ru: "Карта маршрута" },
-          caption: {
-            en: "A visual overview of the expedition route across Kyrgyzstan.",
-            ru: "Визуальная схема маршрута экспедиции по Кыргызстану.",
-          },
-        },
+        pricingSummary: "12 дней · Около 3 000 км · Ориентировочно 306 100 KGS (≈ $3,500) за индивидуальную поездку.",
         photoAlbum: { heading: "Фотографии нашего путешествия", images: twelveDayExpeditionImages },
         ctaLinks: [
           { label: "Выбрать этот маршрут", href: "/plan-your-trip?trip=%D0%AF%20%D1%85%D0%BE%D1%87%D1%83%2012-%D0%B4%D0%BD%D0%B5%D0%B2%D0%BD%D1%8B%D0%B9%20%D0%BC%D0%B0%D1%80%D1%88%D1%80%D1%83%D1%82%20%D0%BF%D0%BE%20%D0%9A%D1%8B%D1%80%D0%B3%D1%8B%D0%B7%D1%81%D1%82%D0%B0%D0%BD%D1%83%20%D0%BE%D0%BA%D0%BE%D0%BB%D0%BE%203000%20%D0%BA%D0%BC.&duration=12&source=journey-12-days-kyrgyzstan" },
@@ -854,12 +728,12 @@ export const journeys: Journey[] = [
       },
     },
   },
-  { slug: "private-adventure-with-friends", title: "A PRIVATE ADVENTURE WITH FRIENDS", season: "summer", coverImage: "/group-tour.jpg", galleryImages: ["/group-tour.jpg", "/hero-kyrgyzstan.jpg"], countries: ["Kyrgyzstan"], featured: true },
-  { slug: "4x4-adventure-with-friends", title: "4×4 ADVENTURE WITH FRIENDS", season: "summer", coverImage: "/rent-service-camp.jpg", galleryImages: ["/rent-service-camp.jpg", "/individual-tour.jpg"], countries: ["Kyrgyzstan"], featured: true },
-  { slug: "summer-festival-adventure", title: "SUMMER FESTIVAL ADVENTURE", season: "summer", coverImage: "/winter-promo-freeride.png", galleryImages: ["/winter-promo-freeride.png", "/hero-kyrgyzstan.jpg"], countries: ["Kyrgyzstan"] },
-  { slug: "freeride-in-jyrgalan", title: "FREERIDE IN JYRGALAN", season: "winter", coverImage: "/winter-freeride-snowcat.png", galleryImages: ["/winter-freeride-snowcat.png", "/winter-promo-freeride.png"], countries: ["Kyrgyzstan"], locations: ["Jyrgalan"], featured: true },
-  { slug: "winter-adventures-kyrgyzstan", title: "WINTER ADVENTURES IN KYRGYZSTAN", season: "winter", coverImage: "/winter-promo-freeride.png", galleryImages: ["/winter-promo-freeride.png", "/winter-freeride-snowcat.png"], countries: ["Kyrgyzstan"], featured: true },
-  { slug: "fwtq-kyrgyzstan", title: "FWTQ KYRGYZSTAN", season: "winter", coverImage: "/winter-freeride-snowcat.png", galleryImages: ["/winter-freeride-snowcat.png", "/winter-promo-freeride.png"], countries: ["Kyrgyzstan"], featured: true },
+  { slug: "private-adventure-with-friends", title: "A PRIVATE ADVENTURE WITH FRIENDS", season: "summer", coverImage: "/journeys/25-days/central-asia-highland-road.jpg", galleryImages: ["/journeys/25-days/central-asia-highland-road.jpg", "/hero-kyrgyzstan.jpg"], countries: ["Kyrgyzstan"], featured: true },
+  { slug: "4x4-adventure-with-friends", title: "4×4 ADVENTURE WITH FRIENDS", season: "summer", coverImage: "/journeys/25-days/central-asia-river-crossing.jpg", galleryImages: ["/journeys/25-days/central-asia-river-crossing.jpg", "/journeys/12-days/winding-mountain-road.jpeg"], countries: ["Kyrgyzstan"], featured: true },
+  { slug: "summer-festival-adventure", title: "SUMMER FESTIVAL ADVENTURE", season: "summer", coverImage: "/journeys/12-days/highland-sky.jpeg", galleryImages: ["/journeys/12-days/highland-sky.jpeg", "/hero-kyrgyzstan.jpg"], countries: ["Kyrgyzstan"] },
+  { slug: "freeride-in-jyrgalan", title: "FREERIDE IN JYRGALAN", season: "winter", coverImage: "/winter/expedition/group-ski-tour.jpg", galleryImages: ["/winter/expedition/group-ski-tour.jpg", "/winter/expedition/powder-rider.jpg"], countries: ["Kyrgyzstan"], locations: ["Jyrgalan"], featured: true },
+  { slug: "winter-adventures-kyrgyzstan", title: "WINTER ADVENTURES IN KYRGYZSTAN", season: "winter", coverImage: "/winter/expedition/winter-panorama.jpg", galleryImages: ["/winter/expedition/winter-panorama.jpg", "/winter/expedition/horseback-trail.jpg"], countries: ["Kyrgyzstan"], featured: true },
+  { slug: "fwtq-kyrgyzstan", title: "FWTQ KYRGYZSTAN", season: "winter", coverImage: "/winter/expedition/ski-descent.jpg", galleryImages: ["/winter/expedition/ski-descent.jpg", "/winter/expedition/powder-rider.jpg"], countries: ["Kyrgyzstan"], featured: true },
 ];
 
 export function getJourney(slug: string) { return journeys.find((journey) => journey.slug === slug); }

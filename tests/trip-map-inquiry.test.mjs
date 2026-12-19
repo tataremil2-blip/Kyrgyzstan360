@@ -1,0 +1,69 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import test from "node:test";
+import { renderToStaticMarkup } from "react-dom/server";
+import ts from "typescript";
+
+function load(fileName, mocks = {}) {
+  const file = new URL("../" + fileName, import.meta.url);
+  const require = createRequire(file);
+  const { outputText } = ts.transpileModule(readFileSync(file, "utf8"), {
+    fileName, compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS,
+      jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
+  });
+  const exports = {};
+  new Function("exports", "require", outputText)(exports, key => mocks[key] ?? require(key));
+  return exports;
+}
+
+const tours = createRequire(import.meta.url)("../lib/trip-pdf/tour-routes.json");
+const map = load("lib/travel/map-intent.ts");
+const { validateLead } = load("lib/email-leads/validation.ts");
+let selection;
+const empty = () => null;
+const page = load("app/[lang]/plan-your-trip/page.tsx", {
+  "@/lib/travel/map-intent": map, "@/lib/trip-pdf/tour-routes.json": tours,
+  "@/lib/i18n": { isLocale: lang => ["ru", "en"].includes(lang) }, "@/lib/seo": {},
+  "./TripRequestForm": props => { selection = props; return null; },
+  "../MiniGuide": empty, "../SiteMark": empty, "./TripBackLink": empty, "../HomeNavLinks": empty,
+  "../Messengers": empty, "../MobileNav": empty, "@/app/LanguageSwitcher": empty,
+  "@/app/LocalizedLink": { LocalizedAnchor: empty }, "../phase4-home.css": {},
+  "./trip-request.css": {}, "./mobile-overrides.css": {},
+}).default;
+
+async function inspect(lang, query) {
+  selection = undefined;
+  renderToStaticMarkup(await page({ params: Promise.resolve({ lang }), searchParams: Promise.resolve(query) }));
+  assert.ok(selection);
+  return selection;
+}
+
+for (const lang of ["ru", "en"]) {
+  test(lang + " preserves guest stops in order and only accepts routes from the public map", async () => {
+    const valid = await inspect(lang, { stops: "bishkek,burana,bishkek" });
+    assert.ok(valid.context.includes(["bishkek", "burana", "bishkek"].map(id => map.guestPoints[id][lang]).join(" → ")));
+    assert.equal(valid.page, "/" + lang + "/map");
+    assert.equal(valid.routeHref, valid.page + "?stops=bishkek,burana,bishkek");
+    const ids = Array.from({ length: 60 }, (_, i) => i % 2 ? "chunkurchak-ski-base" : "kashka-suu-ski-base");
+    const long = await inspect(lang, { stops: ids.join(",") });
+    assert.equal(long.routeHref, valid.page + "?stops=" + ids.join(","));
+    assert.deepEqual(validateLead({trip: long.context, name: "Test", email: "test@example.invalid"}).errors, []);
+    for (const stops of ["bishkek", "bishkek,bishkek", "bishkek,not-a-public-place", ids.join(",") + ",bishkek"]) {
+      const bad = await inspect(lang, { stops });
+      assert.equal(bad.routeHref, "");
+      assert.equal(bad.context, "");
+    }
+  });
+
+  test(lang + " summer map bookings preserve tour, duration, group and dates", async () => {
+    for (const id of ["individual", "group", "highland-loop"]) {
+      const route = tours.find(tour => tour.id === id);
+      const form = await inspect(lang, { trip: route.title[lang], duration: String(route.days.length), dates: "2027-07", travelers: "6" });
+      assert.equal(form.source, id);
+      assert.equal(form.initialDuration, String(route.days.length));
+      assert.equal(form.initialTravelDates, "2027-07");
+      assert.equal(form.initialTravelers, "6");
+    }
+  });
+}

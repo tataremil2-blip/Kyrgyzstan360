@@ -4,6 +4,15 @@ import { isLocale } from "./lib/i18n";
 export function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
   const withoutLocale = path.replace(/^\/(en|ru)(?=\/|$)/, "");
+  if (path === "/api/map-roads" && request.method === "POST" && !request.headers.has("next-action")) {
+    return NextResponse.next();
+  }
+  // Only these two handlers can use the account session. Both independently
+  // check the production origin, signed-in user and action-specific permissions.
+  if ((path === "/api/travel" || path === "/api/trip-rates") &&
+      request.method === "POST" && !request.headers.has("next-action")) {
+    return NextResponse.next();
+  }
   // Staff pages and mutations independently verify active membership.
   if (path === "/admin" || path.startsWith("/admin/")) {
     const response = NextResponse.next();

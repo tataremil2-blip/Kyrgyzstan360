@@ -41,7 +41,6 @@ body .k360-home .atlas-label { display: flex; align-items: center; gap: 8px; col
 .atlas-label::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #df914f; }
 body .k360-home .atlas-copy h2 { letter-spacing: -.05em; font-weight: 750; }
 body .k360-home .atlas-copy p { color: var(--k360-muted); }
-body .k360-home .atlas-copy .k360-primary-button { border-radius: 15px; min-height: 50px; }
 body .k360-home .atlas-picture { background: var(--k360-mist); }
 body .k360-home .k360-intro { padding-block: 46px 30px; border: none; }
 body .k360-home .k360-intro h1 { max-width: none; font-size: clamp(30px,3vw,42px); letter-spacing: -.05em; }
@@ -61,8 +60,6 @@ body .k360-photo-card .k360-text-link { margin: 0 18px 8px; }
 body .k360-text-link { color: var(--k360-pine)!important; min-height: 44px; }
 body .k360-secondary-button { border-radius: 14px; background: var(--k360-mist); color: var(--k360-pine); border: none; }
 body .k360-team > img, body .trip-form-shell { border-radius: var(--k360-radius); }
-body .k360-final-cta { background: var(--k360-mist); color: var(--k360-forest); }
-body .k360-final-cta h2 { color: inherit; }
 body .trip-request :is(input:not([type=checkbox],[type=radio]),textarea,select) { border-radius: 12px; }
 body .trip-request .trip-submit { min-height: 52px; }
 body .section-page-nav a { color: var(--k360-pine); text-transform: none; letter-spacing: 0; font-size: 14px; }
@@ -90,7 +87,7 @@ body :is(.tour-detail-hero,.experience-hero,.guide-hero,.rent-hero,.journeys-int
 }
 @media(max-width:359px) {
   body .k360-header .k360-brand { font-size: 16px; }
-  body .k360-header { gap: 4px; padding-inline: 10px; }
+  body .k360-header { gap: 4px; padding-inline: var(--k360-gutter); }
   body .k360-header .language-switcher-inline a { padding-inline: 5px; }
 }
 body .mobile-site-header {
@@ -100,19 +97,50 @@ body .mobile-site-header {
 body .mobile-site-brand { font-family: inherit; letter-spacing: -.02em; }
 body .mobile-site-header .mobile-menu summary { background: var(--k360-mist); color: var(--k360-pine); border: none; border-radius: 14px; }
 body:has(.k360-trips-page) .back-button { display: none; }
-body .k360-trips-page .k360-trips-intro { padding-top: 76px; }
+body .k360-trips-page { flex: 1; min-height: auto; }
+body .k360-trips-page .k360-trips-intro { padding-top: 16px; }
 body .k360-trips-intro .k360-text-link { opacity: 1; }
+.k360-trips-page .k360-trips-intro > p:not(.k360-kicker) {
+  margin-top: 8px; font-size: 16px; color: var(--k360-muted);
+}
+.k360-trips-intro .ideas-grid {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 20px;
+}
+.ideas-grid .k360-photo-card { border-radius: 16px; }
+.ideas-grid .k360-photo-card:is(:hover,:focus-within) { border-color: var(--k360-pine); box-shadow: var(--k360-lift); }
+.ideas-grid .k360-photo-card > a:first-child { display: flex; flex-direction: column; height: 100%; background: var(--k360-surface); }
+.ideas-grid .k360-photo-card > a:focus-visible { outline-offset: -3px; border-radius: 15px; }
+.ideas-grid .idea-cover { display: block; position: relative; overflow: hidden; background: var(--k360-mist); }
+.ideas-grid .idea-cover img { height: auto; aspect-ratio: 1.85; }
+.ideas-grid .idea-cover small {
+  position: absolute; inset: 6px auto auto 6px; max-width: calc(100% - 12px);
+  padding: 3px 6px; color: white; background: rgb(19 43 38 / .82); border-radius: 6px;
+  font-size: 11px; line-height: 1.25;
+}
+.ideas-grid .k360-photo-card h2 {
+  flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin: 0; padding: 12px 14px; min-height: 4em; color: var(--k360-forest);
+  font-size: clamp(16px, 1.35vw, 18px); font-weight: 700; line-height: 1.25; letter-spacing: -.025em;
+}
+.ideas-grid .k360-photo-card h2 span { color: var(--k360-pine); font-size: 20px; }
+.k360-trips-intro .idea-credit { display: block; margin-top: 14px; font-size: 12px; color: var(--k360-muted); }
+.k360-trips-intro .idea-credit + .idea-credit { margin-top: 4px; }
+.k360-trips-intro .idea-credit a { white-space: nowrap; text-decoration: underline; text-underline-offset: 2px; }
+@media (max-width: 999px) {
+  .k360-trips-intro .ideas-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+}
+@media (max-width: 639px) {
+  .k360-trips-intro .ideas-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+  .ideas-grid .k360-photo-card h2 { padding: 9px 10px; font-size: 15px; min-height: 3.7em; }
+  .ideas-grid .k360-photo-card h2 span { display: none; }
+}
 body .group-page-nav { background: #fafbf8f5; border-color: var(--k360-line); }
-body :is(.group-booking,.group-departures-heading) h2 {
+body .group-departures-heading h2 {
   font-size: clamp(28px, 6vw, 66px); line-height: 1.12; letter-spacing: -.04em;
   overflow-wrap: anywhere; text-transform: none;
 }
 @media(max-width:700px) {
-  body .k360-trips-page .k360-trips-intro { padding-top: 84px; }
-  body .k360-trips-intro .k360-kicker { display: none; }
-  body .k360-trips-intro h1 { font-size: 30px; line-height: 1.1; }
-  body .k360-trips-intro .k360-two-card-grid { grid-template-columns: 1fr; }
-  body .k360-trips-intro .k360-photo-card :is(h3,.k360-text-link) { margin-inline: 16px; }
-  body .group-booking h2, body .group-departures-heading h2 { font-size: clamp(24px, 7vw, 34px); }
+  body .k360-trips-page .k360-trips-intro { padding-top: 64px; }
+  body .group-departures-heading h2 { font-size: clamp(24px, 7vw, 34px); }
   body .atlas-credit { padding-right: 6px; }
 }

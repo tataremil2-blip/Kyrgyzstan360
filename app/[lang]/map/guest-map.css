@@ -1,0 +1,129 @@
+.km .guest-account { font-weight: 630; letter-spacing: -.015em; }
+.km-guest .guest-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.km-guest .guest-actions button { flex: 1 1 auto; }
+.km-guest .guest-access {
+  display: grid; gap: 4px; color: var(--text); font-size: 14px; line-height: 1.4;
+  padding-top: 16px; margin-top: 18px; border-top: 1px solid var(--line);
+}
+.km-guest .guest-offer { display: block; font-size: 15px; line-height: 1.45; font-weight: 600; }
+.km-guest .guest-offer span { white-space: nowrap; color: var(--pine); font-weight: 750; }
+.km-guest .guest-access > span { color: var(--secondary); }
+.km-guest .guest-access a {
+  display: flex; align-items: center; justify-content: center; min-height: 46px;
+  background: var(--k360-pine); color: white; font-size: 15px; font-weight: 680;
+  margin-top: 8px; padding: 10px; border-radius: 14px;
+}
+.km-guest .guest-access a:hover { background: var(--k360-forest); }
+.km-guest .guest-quote {
+  display: flex; justify-content: center; align-items: center; min-height: 46px;
+  margin: 14px 0 4px; padding: 10px; border-radius: 14px;
+  background: var(--mist); font-size: 14px; font-weight: 700; text-align: center;
+}
+.km-guest .guest-quote:hover { background: var(--line); }
+.km .guest-tools {
+  margin-bottom: 14px; padding: 0 6px 6px; border-radius: 16px;
+  color: var(--pine); background: var(--mist);
+}
+.km .guest-tools > div {
+  display: flex; gap: 6px; align-items: center; padding: 10px 7px;
+  font-size: 13px; line-height: 1.35; font-weight: 680; letter-spacing: -.015em;
+}
+.km .guest-tools svg {
+  flex: none; width: 17px; height: 17px; fill: none; stroke: currentColor;
+  stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8;
+}
+.km .guest-tools a {
+  display: flex; align-items: center; gap: 10px; border-radius: 11px;
+  padding: 10px; background: var(--k360-surface); color: var(--pine);
+  font-size: 14px; letter-spacing: -.015em; font-weight: 700;
+}
+.km .guest-tools a + a { margin-top: 4px; }
+.km .guest-tools a:is(:hover,:focus-visible) { box-shadow: inset 0 0 0 1px var(--pine); }
+.km .guest-tools a svg:first-child { width: 22px; height: 22px; }
+.km .guest-tools a span { flex: 1; }
+.km .guest-tools small {
+  display: block; color: var(--secondary); margin-top: 2px; font-size: 13px; font-weight: 450;
+}
+/* A short sheet, including on first visit with the cookie banner, still fits both actions. */
+.km-guest.km-trip-open .km-sheet:not(.km-empty-trip) .guest-body { container: guest-trip / size; }
+@container guest-trip (max-height: 190px) {
+  .km .guest-tools { display: grid; grid-template-columns: 1fr 1fr; column-gap: 5px; }
+  .km .guest-tools > div { grid-column: 1 / -1; padding: 6px 3px; }
+  .km .guest-tools a {
+    min-height: 44px; padding: 5px; text-align: center; text-wrap: balance; font-size: 13px;
+  }
+  .km .guest-tools a + a { margin: 0; }
+  .km .guest-tools a svg, .km .guest-tools small { display: none; }
+}
+@media (max-height: 365px) and (orientation: landscape) {
+  .km-guest.km-trip-open .km-sheet .km-trip-head { padding-bottom: 3px; }
+  .km-guest.km-trip-open .guest-body:has(.guest-tools) { padding: 3px 8px 0; }
+  .km .guest-tools > div { padding: 2px 0; font-size: 12px; justify-content: center; }
+}
+.km-guest .guest-suggestion { display: flex; background: var(--k360-surface); border-radius: 13px; }
+.km-guest .guest-suggestion .km-option { flex: 1; min-width: 0; border-radius: 13px 0 0 13px; }
+.km-guest .guest-suggestion .guest-add {
+  color: var(--pine); font-size: 20px; line-height: 1; flex: 0 0 48px;
+  border: 1px solid var(--line); border-left: 0; border-radius: 0 13px 13px 0;
+}
+.km-guest .guest-suggestion .guest-add:hover { background: var(--mist); }
+@media (max-width: 760px), (max-height: 500px) and (orientation: landscape) {
+  .km-guest .guest-access { font-size: 13px; gap: 2px; margin-top: 10px; padding-top: 10px; }
+  .km-guest .guest-offer, .km-guest .km-empty-trip p { font-size: 14px; line-height: 1.4; }
+  .km-guest .km-empty-trip p { margin: 8px 0; }
+}
+
+/* Keep the route action above the invitation on every public place card. */
+.km-guest .guest-upgrade {
+  background: var(--k360-mist); border-radius: 16px; padding: 14px;
+  margin-top: 4px; overflow-wrap: anywhere;
+}
+.km-guest .km-place .guest-upgrade h3 {
+  margin: 0; font-size: 16px; font-weight: 700; color: var(--k360-pine);
+}
+.km-guest .km-place .guest-upgrade p {
+  margin: 6px 0 12px; color: var(--k360-forest); font-size: 14px; line-height: 1.45;
+}
+.km-guest .guest-upgrade button {
+  display: flex; width: 100%; align-items: center; justify-content: space-between;
+  gap: 6px; font-size: 14px; color: var(--k360-pine); background: var(--k360-surface);
+}
+.km-guest .guest-upgrade button span { color: var(--k360-orange); font-size: 18px; }
+.km-guest .guest-upgrade button:hover { color: var(--k360-orange-hover); }
+
+/* Scroll the benefit list independently, keeping the price terms and login in reach. */
+.km.km-guest .km-sheet.km-access[data-sheet] .guest-body {
+  display: flex; flex-direction: column; padding: 0; flex: 1 1 auto;
+}
+.km-guest .guest-benefits {
+  flex: 1 1 auto; min-height: 92px; overflow-y: auto; padding: 16px 20px;
+  font-size: 14px; line-height: 1.45; outline-offset: -3px;
+}
+.km-guest .guest-benefits dl { margin: 16px 0 0; }
+.km-guest .guest-benefits dl > div { border-top: 1px solid var(--k360-line); padding: 12px 0; }
+.km-guest .guest-benefits dt {
+  font-size: 15px; font-weight: 700; line-height: 1.3; letter-spacing: -.02em;
+}
+.km-guest .guest-benefits dd, .km-guest .guest-benefits .guest-upcoming p {
+  margin: 4px 0 0; font-size: inherit; line-height: inherit; color: var(--k360-muted);
+}
+.km-guest .guest-upcoming {
+  background: var(--k360-mist); color: var(--k360-pine); border-radius: 14px;
+  padding: 12px 14px; margin-top: 2px;
+}
+.km-guest .km-access .guest-access {
+  flex: none; margin: 0; padding: 12px 20px max(16px, env(safe-area-inset-bottom));
+}
+@media (max-width: 760px) and (orientation: portrait), (max-width: 760px) and (min-height: 501px) {
+  .km.km-guest.km-access-open aside.km-access[data-sheet=mid] { height: 68%; max-height: 68%; }
+  .km.km-guest.km-access-open aside.km-access[data-sheet=max] { height: 84%; }
+}
+@media (max-width: 760px), (max-height: 500px) and (orientation: landscape) {
+  .km-guest .guest-benefits { padding: 12px 16px; }
+  .km-guest .km-access .guest-access { padding: 8px 16px; }
+  .km-guest .km-access .guest-access a { margin: 4px 0 0; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .km-guest .km-access .km-head:has(.km-back) { padding-inline: 8px; }
+  .km-guest .km-access .km-head h2 { font-size: 16px; }
+}

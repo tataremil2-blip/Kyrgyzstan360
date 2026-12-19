@@ -1,3 +1,4 @@
+import SiteMark from "@/app/[lang]/SiteMark";
 import Image from "next/image";
 import { LocalizedAnchor } from "@/app/LocalizedLink";
 import type { Locale } from "@/lib/i18n";
@@ -19,7 +20,7 @@ export default function PublicFooter({ lang }: { lang: Locale }) {
     <footer className="k360-footer">
       <div className="k360-container">
         <LocalizedAnchor className="k360-brand" href="/">
-          KYRGYZSTAN360
+          <SiteMark/>
         </LocalizedAnchor>
         <div className="k360-footer-links">
           <LocalizedAnchor href="https://www.instagram.com/kyrgyzstan_360_adventures/" target="_blank" rel="noreferrer">
@@ -35,6 +36,7 @@ export default function PublicFooter({ lang }: { lang: Locale }) {
           <LocalizedAnchor href="/legal#operator">{isRussian ? "Реквизиты" : "Business details"}</LocalizedAnchor>
           <LocalizedAnchor href="/terms">{isRussian ? "Оферта и бронирование" : "Offer and booking terms"}</LocalizedAnchor>
           <LocalizedAnchor href="/terms#payment">{isRussian ? "Оплата" : "Payment"}</LocalizedAnchor>
+          <LocalizedAnchor href="/terms#delivery">{isRussian ? "Получение заказа" : "Order delivery"}</LocalizedAnchor>
           <LocalizedAnchor href="/terms#refunds">{isRussian ? "Возврат" : "Refunds"}</LocalizedAnchor>
         </div>
       </div>

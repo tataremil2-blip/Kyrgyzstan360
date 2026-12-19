@@ -29,10 +29,11 @@ for (const lang of ["en","ru"]) {
     assert.equal(build(undefined,"development")(lang),"https://map.kyrgyzstan360.com/?lang=" + lang);
   });
 }
-test("All three entry points use one map origin and encode tour IDs",()=>{
+test("New tour links use the local map and legacy links stay on the branded domain",()=>{
   for(const file of ["page.tsx","TourRouteMap.tsx","route-pdf/LockedPdf.tsx"]){
     const component = read("app/[lang]/" + file);
-    assert.match(component,/kyrgyzMapUrl\(lang/);
+    if (file === "TourRouteMap.tsx") assert.ok(component.includes("/${lang}/map?tour=${encodeURIComponent(route.id)}"));
+    else assert.match(component,/kyrgyzMapUrl\(lang/);
     assert.doesNotMatch(component,/chatgpt\.site|map\.kyrgyzstan360\.com/);
   }
   assert.equal(new URL(build(target)("en","a&lang=ru")).searchParams.get("lang"),"en");

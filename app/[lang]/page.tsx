@@ -1,23 +1,21 @@
+import LandingHeader from "./LandingHeader";
 import { kyrgyzMapUrl } from "@/lib/kyrgyz-map";
-import MiniGuide from "./MiniGuide";
-import GuideEstimate from "./GuideEstimate";
+import { accountsEnabled } from "@/lib/travel/production";
 import { metadataFor } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { isLocale } from "@/lib/i18n";
 import { LocalizedAnchor } from "@/app/LocalizedLink";
-import LanguageSwitcher from "@/app/LanguageSwitcher";
-import Messengers from "./Messengers";
-import MobileNav from "./MobileNav";
+import presets from "@/lib/travel/guest-routes.json";
 import Image from "next/image";
-import PhotoCards, { type PhotoCard } from "./PhotoCards";
-import { travelIdeas } from "@/lib/travel-ideas";
+import EmilPhoto from "./EmilPhoto";
+import MiniGuide from "./MiniGuide";
 import "./phase4-home.css";
 import "./atlas.css";
+import "./landing.css";
 import { guideBookProduct } from "./guide-book/product";
 
 type ActivityIcon = "mountain" | "horse" | "jeep" | "ornament" | "hiking" | "snow" | "water" | "eagle";
 type HomeActivity = { id: string; slug: string; icon: ActivityIcon };
-type Copy = { introTitle: string; introText: string; plan: string; countries: string; experiences: string; ideas: string; stories: string; storySubtitle: string; team: string; teamText: string; teamLink: string; finalTitle: string; finalText: string; viewRoute: string; readStory: string; showAll: string; activityLabels: string[]; storyCards: PhotoCard[]; nav: { experiences: string; ideas: string; stories: string; team: string } };
 
 const homeActivities: HomeActivity[] = [
   { id: "mountains", slug: "mountains-hiking", icon: "mountain" },
@@ -30,16 +28,87 @@ const homeActivities: HomeActivity[] = [
   { id: "eagle-hunting", slug: "eagle-hunting-traditions", icon: "eagle" },
 ];
 
-const copy: Record<"en" | "ru", Copy> = {
-  ru: { introTitle: "Центральная Азия в вашем ритме", introText: "Путешествия с местными гидами — под ваши даты, интересы и компанию.", plan: "Спланировать поездку", countries: "Кыргызстан · Казахстан\nУзбекистан · Таджикистан", experiences: "Чем заняться", ideas: "Идеи для путешествия", stories: "Наши гости", storySubtitle: "Места, люди и моменты наших поездок.", team: "С местной командой — напрямую", teamText: "Мы подбираем маршрут и проверенного гида под ваш запрос. Вы общаетесь с командой, которая организует поездку.", teamLink: "Как мы работаем", finalTitle: "Обсудим вашу поездку?", finalText: "Оставьте заявку — предложим маршрут под ваши планы.", viewRoute: "Посмотреть маршрут", readStory: "Читать историю", showAll: "Показать все", activityLabels: ["Горы", "Лошади", "Джипы", "Культура", "Хайкинг", "Зима", "Вода", "Охота с беркутом"], nav: { experiences: "Впечатления", ideas: "Идеи", stories: "Наши гости", team: "О нас" }, storyCards: [{ title: "12 дней по Кыргызстану", href: "/journeys/12-days-kyrgyzstan", image: "/individual-tour.jpg", alt: "Дорога в горах Кыргызстана" }, { title: "25 дней по Центральной Азии", href: "/journeys/25-days-central-asia", image: "/rent-service-camp.jpg", alt: "Лагерь в Центральной Азии" }] },
-  en: { introTitle: "Central Asia, your way", introText: "Travel with local guides — tailored to your dates, interests and group.", plan: "Plan your trip", countries: "Kyrgyzstan · Kazakhstan\nUzbekistan · Tajikistan", experiences: "Experiences", ideas: "Travel ideas", stories: "Our Guests", storySubtitle: "Places, people and moments from our journeys.", team: "With a local team — directly", teamText: "We match your journey with a trusted local guide. You speak directly with the team arranging the trip.", teamLink: "How we work", finalTitle: "Let’s talk about your trip", finalText: "Send a request and we’ll suggest a route for your plans.", viewRoute: "View route", readStory: "Read story", showAll: "Show all", activityLabels: ["Mountains", "Horses", "4×4", "Culture", "Hiking", "Winter", "Water", "Eagle hunting"], nav: { experiences: "Experiences", ideas: "Ideas", stories: "Our Guests", team: "About" }, storyCards: [{ title: "12 days across Kyrgyzstan", href: "/journeys/12-days-kyrgyzstan", image: "/individual-tour.jpg", alt: "A mountain road in Kyrgyzstan" }, { title: "25 days across Central Asia", href: "/journeys/25-days-central-asia", image: "/rent-service-camp.jpg", alt: "A Central Asia camp" }] },
+const copy = {
+  ru: {
+    introTitle: "Центральная Азия в вашем ритме",
+    introText: "Присоединяйтесь к группе или отправляйтесь в горы своей компанией. Выберите программу и посмотрите маршрут по дням.",
+    seeTours: "Посмотреть готовые туры",
+    plan: "Спланировать поездку",
+    countries: "Кыргызстан · Казахстан · Узбекистан · Таджикистан",
+    experiences: "Чем заняться",
+    activityLabels: ["Горы", "Лошади", "Джипы", "Культура", "Хайкинг", "Зима", "Вода", "Охота с беркутом"],
+    stories: "Наши гости",
+    storySubtitle: "Три истории о том, как мы планировали поездки и что запомнилось в пути.",
+    readStory: "Читать историю",
+    allStories: "Все истории",
+    ideas: "Идеи для путешествия",
+    picks: "Маршруты от Эмиля",
+    viewRoute: "Посмотреть маршрут",
+    allIdeas: "Все идеи",
+    team: "Привет, я Эмиль Закиров",
+    role: "Гид по Центральной Азии · Основатель Kyrgyzstan360",
+    teamText: "С 2020 года я провожу туры по Центральной Азии. Сотни путешественников доверили мне свои поездки. Для каждой группы я подбираю маршрут под её интересы и темп.",
+    guideText: "В гайдбуке я собрал 9 маршрутов и советы по ночлегу. На моей карте можно выбрать остановки и узнать время в пути.",
+    teamLink: "Обо мне и поездках",
+  },
+  en: {
+    introTitle: "Central Asia, your way",
+    introText: "Join a group or head into the mountains on a private trip. Pick a tour to see where each day takes you.",
+    seeTours: "Browse all tours",
+    plan: "Plan your trip",
+    countries: "Kyrgyzstan · Kazakhstan · Uzbekistan · Tajikistan",
+    experiences: "Experiences",
+    activityLabels: ["Mountains", "Horses", "4×4", "Culture", "Hiking", "Winter", "Water", "Eagle hunting"],
+    stories: "Our guests",
+    storySubtitle: "Meet the travellers and see how we shaped each journey around their plans.",
+    readStory: "Read the story",
+    allStories: "All stories",
+    ideas: "Travel ideas",
+    picks: "Emil’s recommended routes",
+    viewRoute: "View route",
+    allIdeas: "All travel ideas",
+    team: "Hi, I’m Emil Zakirov",
+    role: "Central Asia guide · Founder of Kyrgyzstan360",
+    teamText: "Since 2020, hundreds of travellers have trusted me to plan and guide their trips across Central Asia. I tailor each route to the group’s interests and pace.",
+    guideText: "My guidebook includes nine routes and tips on where to stay. Use my map to pick your stops and check driving times.",
+    teamLink: "My story and trip options",
+  },
 };
+
+const stories = [
+  {
+    slug: "12-days-kyrgyzstan",
+    image: "/journeys/12-days/mountain-overlook.jpeg",
+    position: "50% 61%",
+    ru: { title: "12 дней по Кыргызстану", alt: "Путешественник фотографирует горы", text: "Даниэль приехал из Швейцарии ради горных дорог и ночёвок под открытым небом. Из Оша мы поехали к Сары-Челеку и разбили лагерь у воды." },
+    en: { title: "12 days in Kyrgyzstan", alt: "A traveller photographing the mountains", text: "Daniel came from Switzerland for mountain roads and nights under the stars. Our 3,000 km journey took us to a quiet camp by Lake Sary-Chelek." },
+  },
+  {
+    slug: "birthday-in-kyrgyzstan",
+    image: "/journeys/birthday-45/group-photo.jpeg",
+    position: "50% 50%",
+    ru: { title: "День рождения для 45 гостей", alt: "Участники праздника вместе со всадниками", text: "Большой компанией мы отправились на Иссык-Куль. В программу праздника вошли прогулка по каньону Сказка и поездка верхом." },
+    en: { title: "A birthday for 45 guests", alt: "Birthday guests and riders together", text: "We brought a big group to Issyk-Kul for a birthday, with time for a walk through Skazka Canyon and a horseback ride." },
+  },
+  {
+    slug: "25-days-central-asia",
+    image: "/journeys/25-days/central-asia-turquoise-lake-boat.jpg",
+    position: "50% 58%",
+    ru: { title: "25 дней по Центральной Азии", alt: "Гости в лодке между скалами на горном озере", text: "С семьёй из четырёх человек мы проехали из Ташкента в Алматы через Фанские горы и Кыргызстан. В одной поездке соединили четыре страны." },
+    en: { title: "25 days across Central Asia", alt: "Guests on a boat between rocky cliffs", text: "We travelled with a family of four from Tashkent to Almaty via the Fann Mountains and Kyrgyzstan, crossing four countries in one trip." },
+  },
+];
+
+const picks = [
+  { id: "issyk-north", image: "/map-photos/143150939.jpg", author: "Bgag", license: "CC0", licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/", source: "https://commons.wikimedia.org/wiki/File:Burana_Tower,_Kyrgyzstan_01.jpg", ru: "Бишкек → Башня Бурана → Иссык-Куль → Каракол", en: "Bishkek → Burana Tower → Issyk-Kul → Karakol" },
+  { id: "alay", image: "/map-photos/74266763.jpg", author: "Ninara", license: "CC BY 2.0", licenseUrl: "https://creativecommons.org/licenses/by/2.0/", source: "https://commons.wikimedia.org/wiki/File:From_Sary_Tash_to_Osh,_Kyrgyzstan_(43463817135).jpg", ru: "Ош → Перевал Талдык → Сары-Таш → Сары-Могол", en: "Osh → Taldyk Pass → Sary-Tash → Sary-Mogol" },
+];
 
 function ActivityIcon({ kind }: { kind: ActivityIcon }) {
   const common = { fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
   if (kind === "mountain") return <svg viewBox="0 0 24 24" {...common}><path d="m3 19 6-10 3 5 3-7 6 12" /><path d="M3 19h18" /></svg>;
   if (kind === "horse") return <svg viewBox="0 0 24 24" {...common}><path d="M4 17h14l2-4-2-5-4-1-2-3-3 2-1 4-3 2v5Z" /><path d="M12 8h4m-8 9v3m9-3v3M9 6 7 4m10 5 2-2" /><circle cx="15.5" cy="9" r=".65" fill="currentColor" stroke="none" /></svg>;
-  if (kind === "jeep") return <svg viewBox="0 0 24 24" {...common}><path d="M3 16v-5l2-4h10l3 4h3v5M5 16h14M7 16a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm14 0a2 2 0 1 1-4 0 2 2 0 0ZM7 11h7" /></svg>;
+  if (kind === "jeep") return <svg viewBox="0 0 24 24" {...common}><path d="M3 16v-5l2-4h10l3 4h3v5M7 16h10M7 11h7" /><circle cx="5" cy="16" r="2" /><circle cx="19" cy="16" r="2" /></svg>;
   if (kind === "ornament") return <svg viewBox="0 0 24 24" {...common}><path d="M12 4c-2.5 0-4 1.4-4 3.5S9.6 11 12 11s4 1.2 4 3.5S14.5 20 12 20" /><path d="M12 4c2.5 0 4 1.4 4 3.5S14.4 11 12 11 8 12.2 8 14.5 9.5 20 12 20M4 12h16" /><path d="M6 7 4 5m14 2 2-2M6 17l-2 2m14-2 2 2" /></svg>;
   if (kind === "hiking") return <svg viewBox="0 0 24 24" {...common}><circle cx="13" cy="4.5" r="1.6" /><path d="m12 7-2 5 3 2-1 6m1-13 3 3 3-1M9 12l-3 4m8-4 3 6M3 20h18" /></svg>;
   if (kind === "snow") return <svg viewBox="0 0 24 24" {...common}><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9" /></svg>;
@@ -51,18 +120,36 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const text = copy[lang];
-  const guideLabel = lang === "ru" ? "Гайдбук" : "Guidebook";
-  const mapUrl = kyrgyzMapUrl(lang);
-  return <main className="k360-home">
-    <header className="k360-header" id="top"><LocalizedAnchor className="k360-brand" href="/"><svg viewBox="0 0 40 32" aria-hidden="true"><circle cx="30" cy="8" r="6" fill="#df914f"/><path fill="#31776b" d="M0 28 15 3l14 25z"/><path fill="#9ccab2" d="m15 28 12-17 13 17Z"/><path fill="white" d="m9 13 6-10 6 11-6-4z"/></svg>Kyrgyzstan<span>360</span></LocalizedAnchor><nav className="k360-desktop-nav" aria-label="Primary navigation"><a href="#styles">{text.nav.experiences}</a><a href="#trips">{text.nav.ideas}</a><a href="#map">{lang === "ru" ? "Карта" : "Map"}</a><LocalizedAnchor href="/guide-book">{guideLabel}</LocalizedAnchor><a href="#how-it-works">{text.nav.stories}</a><a href="#why-travel-with-us">{text.nav.team}</a><Messengers compact /><LanguageSwitcher inline /><LocalizedAnchor className="k360-header-cta" href={`/plan-your-trip?from=/${lang}`}>{text.plan}</LocalizedAnchor></nav><div className="k360-mobile-actions"><LanguageSwitcher inline /><MobileNav className="k360-mobile-menu"><nav aria-label="Mobile navigation"><a href="#styles">{text.nav.experiences}</a><a href="#trips">{text.nav.ideas}</a><a href="#map">{lang === "ru" ? "Карта" : "Map"}</a><LocalizedAnchor href="/guide-book">{guideLabel}</LocalizedAnchor><a href="#how-it-works">{text.nav.stories}</a><a href="#why-travel-with-us">{text.nav.team}</a><LocalizedAnchor className="k360-mobile-menu-cta" href={`/plan-your-trip?from=/${lang}`}>{text.plan}</LocalizedAnchor><Messengers /></nav></MobileNav></div></header>
+  const mapUrl = "/" + lang + "/map";
+  return <main className="k360-home k360-landing">
+    <LandingHeader lang={lang} />
+    <section className="k360-container home-team" id="why-travel-with-us" aria-labelledby="home-team-title">
+      <div className="home-team-copy">
+        <div className="home-team-message">
+          <p className="k360-kicker">{text.role}</p>
+          <h1 id="home-team-title">{text.team}</h1>
+          <p>{text.teamText}</p>
+          <p>{text.guideText}</p>
+        </div>
+        <div className="home-team-links">
+          <LocalizedAnchor className="k360-primary-button" href={"/plan-your-trip?from=/" + lang}>{text.plan}</LocalizedAnchor>
+          <LocalizedAnchor className="k360-text-link" href="/about-emil">{text.teamLink} <span aria-hidden="true">→</span></LocalizedAnchor>
+        </div>
+      </div>
+      <EmilPhoto lang={lang} />
+    </section>
     <section className="k360-container k360-atlas" id="map" aria-labelledby="atlas-title">
       <div className="atlas-copy">
-        <h2 id="atlas-title">{lang === "ru" ? "Собери свой маршрут по Кыргызстану" : "Map your own trip through Kyrgyzstan"}</h2>
+        <h2 id="atlas-title">{lang === "ru" ? "Соберите свой маршрут по Кыргызстану" : "Map your own trip through Kyrgyzstan"}</h2>
         <a className="k360-primary-button" href={mapUrl}>{lang === "ru" ? "Открыть карту" : "Explore the map"}<span aria-hidden="true">→</span></a>
+        {accountsEnabled() && <a className="k360-text-link" href={"/"+lang+"/my-travel"}>
+          {lang === "ru" ? "Личный кабинет" : "My account"} →
+        </a>}
+        <a className="k360-text-link" href={kyrgyzMapUrl(lang)}>{lang === "ru" ? "Прежняя версия карты" : "Previous map version"} ↗</a>
       </div>
       <div className="atlas-picture">
         <a href={mapUrl} aria-label={lang === "ru" ? "Открыть интерактивную карту Кыргызстана" : "Open the interactive map of Kyrgyzstan"}>
-          <Image src="/kyrgyzstan-map.png" width={1290} height={710} priority sizes="(max-width: 760px) 100vw, (max-width: 1200px) 60vw, 720px" alt="" />
+          <Image src="/kyrgyzstan-map.png" width={1290} height={710} sizes="(max-width: 760px) 100vw, (max-width: 1200px) 60vw, 720px" alt="" />
         </a>
         <a className="atlas-credit" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
       </div>
@@ -73,28 +160,82 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           sizes="(max-width: 600px) 26vw, 128px" />
         <div className="home-guide-copy">
           <h2 id="home-guide-title">
-            {lang === "ru" ? "Гайдбук по Кыргызстану" : "Kyrgyzstan Guidebook"} {guideBookProduct.updateYear}
+            {lang === "ru" ? "Гайдбук по Кыргызстану" : "Kyrgyzstan guidebook"} {guideBookProduct.updateYear}
           </h2>
           <p>{lang === "ru"
-            ? "9 маршрутов от местного гида Эмиля. Где ночевать, как добраться и когда ехать."
-            : "9 itineraries by Emil, a local guide. Where to stay, how to get there and when to go."}</p>
-          <small>{lang === "ru" ? "PDF на английском · 72 страницы · Узнать о старте продаж" : "English PDF · 72 pages · Get notified at launch"}<GuideEstimate /></small>
+            ? "70 мест и 9 маршрутов от 2 до 21 дня. Когда ехать, где остановиться и сколько времени оставить на прогулки."
+            : "70 places and 9 itineraries from 2 to 21 days. Find out when to go, where to stay and how much time to allow for walks."}</p>
+          <small>{lang === "ru" ? "72 страницы · PDF на английском языке" : "72 pages · PDF in English"}</small>
         </div>
         <span className="home-guide-action">
-          {lang === "ru" ? "Смотреть гайдбук" : "View guidebook"} · {lang === "ru" ? guideBookProduct.priceRu : guideBookProduct.price}
+          <span>
+            {lang === "ru" ? "Смотреть гайдбук" : "View guidebook"}
+            <small>{lang === "ru" ? guideBookProduct.priceRu : guideBookProduct.price}</small>
+          </span>
           <span aria-hidden="true">→</span>
         </span>
       </LocalizedAnchor>
     </section>
-    <section className="k360-intro k360-container"><h1>{text.introTitle}</h1><p>{text.introText}</p><LocalizedAnchor className="k360-primary-button" href={`/plan-your-trip?from=/${lang}`}>{text.plan}</LocalizedAnchor><small>{text.countries}</small></section>
-    <section className="k360-hero-photo" aria-label="Central Asia mountain landscape"><Image src="/hero-kyrgyzstan.jpg" fill priority sizes="100vw" alt="Mountain lake in Kyrgyzstan" /></section>
-    <section className="k360-section k360-container" id="styles"><h2>{text.experiences}</h2><div className="k360-activity-grid">{homeActivities.map((activity, index) => <LocalizedAnchor className="k360-activity" href={`/experiences/${activity.slug}`} key={activity.id}><ActivityIcon kind={activity.icon} /><span>{text.activityLabels[index]}</span></LocalizedAnchor>)}</div></section>
-    <section className="k360-section k360-container" id="trips"><h2>{text.ideas}</h2><PhotoCards cards={travelIdeas[lang]} action={text.viewRoute} showAll={{ href: "/trips", label: text.showAll }} /></section>
-
-    <section className="k360-section k360-container" id="how-it-works"><h2>{text.stories}</h2><p className="k360-section-lead">{text.storySubtitle}</p><PhotoCards cards={text.storyCards} action={text.readStory} showAll={{ href: "/journeys", label: text.showAll }} /></section>
-    <section className="k360-section k360-container k360-team" id="why-travel-with-us"><h2>{text.team}</h2><Image src="/rent-service-camp.jpg" width={1160} height={520} sizes="(max-width: 700px) calc(100vw - 34px), 1160px" alt="A local team on a Central Asia road trip" /><p>{text.teamText}</p><LocalizedAnchor className="k360-text-link" href="/about-emil">{text.teamLink} <span>→</span></LocalizedAnchor></section>
     <MiniGuide />
-    <section className="k360-final-cta"><div className="k360-container"><h2>{text.finalTitle}</h2><p>{text.finalText}</p><LocalizedAnchor className="k360-primary-button" href={`/plan-your-trip?from=/${lang}`}>{text.plan}</LocalizedAnchor></div></section>
+    <section className="k360-intro k360-container home-tours" aria-labelledby="home-tours-title">
+      <div>
+        <h2 id="home-tours-title">{text.introTitle}</h2>
+        <p>{text.introText}</p>
+        <LocalizedAnchor className="k360-primary-button" href="/tours">{text.seeTours} <span aria-hidden="true">→</span></LocalizedAnchor>
+        <small>{text.countries}</small>
+      </div>
+      <Image src="/hero-kyrgyzstan.jpg" width={740} height={480} sizes="(max-width: 760px) 100vw, 50vw" alt={lang === "ru" ? "Горная долина Кыргызстана" : "Mountain valley in Kyrgyzstan"} />
+    </section>
+    <section className="k360-section k360-container home-activities" id="styles">
+      <h2>{text.experiences}</h2>
+      <div className="k360-activity-grid">
+        {homeActivities.map((activity, index) => <LocalizedAnchor className="k360-activity" href={`/experiences/${activity.slug}`} key={activity.id}>
+          <ActivityIcon kind={activity.icon} /><span>{text.activityLabels[index]}</span>
+        </LocalizedAnchor>)}
+      </div>
+    </section>
+    <section className="k360-section k360-container" id="how-it-works">
+      <div className="home-heading">
+        <h2>{text.stories}</h2>
+        <LocalizedAnchor className="k360-text-link" href="/journeys">{text.allStories} <span aria-hidden="true">→</span></LocalizedAnchor>
+      </div>
+      <p className="k360-section-lead">{text.storySubtitle}</p>
+      <div className="guest-stories">
+        {stories.map(({ slug, image, position, [lang]: story }) => <LocalizedAnchor key={slug} href={"/journeys/" + slug} className="guest-story">
+          <Image src={image} alt={story.alt} width={540} height={400} style={{ objectPosition: position }}
+            sizes="(max-width: 760px) 100vw, (max-width: 1200px) 33vw, 380px" />
+          <div>
+            <h3>{story.title}</h3>
+            <p>{story.text}</p>
+            <span className="k360-text-link">{text.readStory} <span aria-hidden="true">→</span></span>
+          </div>
+        </LocalizedAnchor>)}
+      </div>
+    </section>
+    <section className="k360-section k360-container" id="trips">
+      <p className="k360-kicker">{text.picks}</p>
+      <div className="home-heading">
+        <h2>{text.ideas}</h2>
+        <LocalizedAnchor href="/trips" className="k360-text-link">{text.allIdeas} <span aria-hidden="true">→</span></LocalizedAnchor>
+      </div>
+      <div className="route-picks">
+        {picks.map(pick => {
+          const route = presets.find(item => item.id === pick.id);
+          if (!route) return null;
+          return <article key={route.id}>
+            <LocalizedAnchor className="route-pick" href={"/map?preset=" + route.id}>
+              <Image src={pick.image} width={240} height={210} alt="" sizes="(max-width: 540px) 100vw, 200px" />
+              <div>
+                <h3>{route[lang]}</h3>
+                <p>{pick[lang]}</p>
+                <span className="k360-text-link">{lang === "ru" ? "На карте" : "Open on map"} <span aria-hidden="true">→</span></span>
+              </div>
+            </LocalizedAnchor>
+            <small><a href={pick.source}>{pick.author}</a> · <a href={pick.licenseUrl}>{pick.license}</a></small>
+          </article>;
+        })}
+      </div>
+    </section>
   </main>;
 }
 

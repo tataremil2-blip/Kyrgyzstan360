@@ -61,7 +61,7 @@ const copy = {
 type Failure = "unavailable" | "expired";
 
 export default function Turnstile({ locale, reset, onToken, action = "trip_request" }: {
-  action?: "trip_request" | "trip_pdf" | "book_checkout"; locale: "en" | "ru"; reset: number; onToken: (token: string) => void;
+  action?: "trip_request" | "trip_pdf" | "book_checkout" | "travel_login"; locale: "en" | "ru"; reset: number; onToken: (token: string) => void;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const reportedFailure = useRef<Failure | null>(null);

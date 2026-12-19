@@ -13,6 +13,7 @@ export default function TripRequestSuccess({ locale, context }: { context: strin
     <p>{ru ? "Ответим в кратчайшие сроки по указанному контакту. Обсудим маршрут, удобные даты и стоимость поездки." : "We’ll get back to you as soon as possible using the contact you provided to discuss your route, dates and price."}</p>
     <Messengers />
     <Link className="trip-success-continue" href={`/${locale}/guide-book#sample`}>{ru ? "Полистать гайдбук" : "Preview the guidebook"} →</Link>
-    <br /><Link className="trip-success-continue" href={`/${locale}/trips`}>{ru ? "Посмотреть туры" : "Explore tours"} →</Link>
+    <br /><Link className="trip-success-continue" href={`/${locale}/tours`}>{ru ? "Посмотреть туры" : "Explore tours"} →</Link>
+    <br /><Link className="trip-success-continue" href={`/${locale}/trips`}>{ru ? "Идеи для путешествия" : "Travel ideas"} →</Link>
   </section>;
 }

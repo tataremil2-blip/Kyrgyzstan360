@@ -1,0 +1,10 @@
+.mt .mt-budgets {margin:16px auto 24px; border-radius:18px; background:var(--k360-surface); border:1px solid var(--k360-line); padding:16px 20px}
+.mt .mt-budgets h2 {font-size:22px; margin:0 0 12px}
+.mt .mt-budgets > div {display:flex; gap:10px; align-items:center; border-top:1px solid var(--k360-line)}
+.mt .mt-budgets a {padding:12px 0; flex:1; min-width:0; color:var(--k360-pine)}
+.mt .mt-budgets a:hover strong {text-decoration:underline}
+.mt .mt-budgets strong {display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.mt .mt-budgets span {font-size:14px; color:var(--k360-muted)}
+.mt .mt-budgets button {min-width:44px; min-height:44px; color:var(--k360-muted); border-radius:12px}
+.mt .mt-budgets div button {font-size:22px}
+.mt .mt-budgets button:hover {background:var(--k360-mist)}

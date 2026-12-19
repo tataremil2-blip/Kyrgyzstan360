@@ -1,0 +1,22 @@
+.km .budget-login {
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  margin:8px 0; padding:12px 14px; border-radius:14px;
+  background:var(--k360-pine); color:white; font-size:15px; font-weight:700;
+}
+.km .budget-login:hover {background:var(--k360-forest)}
+.km .budget-login small {display:block; font-weight:450; font-size:13px; color:#e1f3e9}
+.km .budget-actions {display:grid; min-width:0; gap:7px; padding:0 12px 14px; border-top:1px solid var(--k360-line)}
+.km .budget-manage {display:flex; flex-wrap:wrap; gap:2px; justify-content:space-between}
+.km .budget-manage button,.km .budget-actions a {font-size:13px; font-weight:680; color:var(--k360-pine)}
+.km .budget-manage button {min-height:44px; padding:4px 2px}
+.km .budget-manage button:hover,.km .budget-actions a:hover {text-decoration:underline}
+.km .budget-actions :is(label,small,p) {font-size:12px; line-height:1.45; color:var(--k360-muted); margin:0}
+.km .budget-actions p {padding:6px; background:var(--k360-mist); border-radius:10px}
+.km .budget-actions input {width:100%; min-width:0; margin-top:5px; padding:8px; font-size:16px}
+.km .budget-actions :is(.km-primary,.km-soft) {justify-content:center; margin:0; font-size:14px}
+.km .budget-actions button:disabled {opacity:.65}
+.km .guest-body .guest-tools {grid-template-columns:1fr}
+.km .trip-budget .km-budget:not([open]) ~ .budget-actions:not([data-request]) {padding-bottom:0}
+.km .trip-budget .km-budget:not([open]) ~ .budget-actions:not([data-request]) > :is(button,small),
+.km .trip-budget .km-budget:not([open]) ~ .tb-compare :is(p,h3,small:not(:empty)) {display:none}
+.km .trip-budget .km-budget:not([open]) ~ .tb-compare {padding:10px 12px; gap:4px}

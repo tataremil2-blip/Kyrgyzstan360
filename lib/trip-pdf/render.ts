@@ -1,11 +1,13 @@
 import {readFile} from 'node:fs/promises';
-import {PDFDocument,PDFName,PDFString,rgb,pushGraphicsState,popGraphicsState,rectangle,clip,endPath} from 'pdf-lib';
+import {PDFDocument,PDFString,rgb,pushGraphicsState,popGraphicsState,rectangle,clip,endPath} from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
 import QRCode from 'qrcode';
 import catalog from './catalog.json';
 import guideRoads from './guide-roads.json';
-import tourRoutes from './tour-routes.json';
-import {tourRoadSegments,almatyCorridorNote} from './tour-routes';
+import {tourRoutes,dayHeading,tourRoadSegments,almatyCorridorNote,withTransit,type TourRoadSegment} from './tour-routes';
+import {guideAdvice} from '../travel/guide-access.mjs';
+import placeDetails from '../travel/place-details.json';
+import {renderBudget,type TripBudget} from './budget';
 const roadByPair:Record<string,number[][]>=guideRoads;
 
 type Lang='en'|'ru';
@@ -17,8 +19,8 @@ export function resolveTrip(input:{lang?:unknown;guide?:unknown;stops?:unknown;t
   const tour=tourRoutes.find(r=>r.id===input.tour);
   if(input.tour!==undefined&&(!tour||input.guide!==undefined||input.stops!==undefined))return null;
   const guide=tour?{id:tour.id,...tour.title,days:tour.days.map(d=>({ids:d.ids,
-    en:d.title.en+' — '+d.description.en+' Overnight: '+d.overnight.en+'.',
-    ru:d.title.ru+' — '+d.description.ru+' Ночёвка: '+d.overnight.ru+'.'}))}:catalog.guides.find(g=>g.id===input.guide);
+    en:dayHeading(d.title.en)+' — '+d.description.en+' Overnight: '+d.overnight.en+'.',
+    ru:dayHeading(d.title.ru)+' — '+d.description.ru+' Ночёвка: '+d.overnight.ru+'.'}))}:catalog.guides.find(g=>g.id===input.guide);
   if(input.guide!==undefined && (!guide || input.stops!==undefined))return null;
   const ids=guide?.days.flatMap(day=>day.ids).filter((id,i,all)=>id!==all[i-1])??input.stops;
   if(!Array.isArray(ids)||!ids.length||ids.length>Object.keys(points).length||
@@ -26,13 +28,78 @@ export function resolveTrip(input:{lang?:unknown;guide?:unknown;stops?:unknown;t
   return {lang:lang as Lang,guide,tour,ids:ids as string[]};
 }
 type Plan=NonNullable<ReturnType<typeof resolveTrip>>;
-const pine=rgb(.08,.35,.31),ink=rgb(.09,.2,.18),soft=rgb(.89,.94,.91),white=rgb(1,1,1),muted=rgb(.27,.39,.36);
-export async function renderTrip({lang,guide,tour,ids}:Plan){
+const pine=rgb(.08,.35,.31),ink=rgb(.098,.22,.196),soft=rgb(.898,.933,.914),white=rgb(1,1,1),muted=rgb(.286,.4,.376);
+const orange=rgb(.714,.36,.125),paper=rgb(.98,.984,.973);
+type TravelLeg=TourRoadSegment & {meters?:number;seconds?:number};
+
+// The origin is supplied by the route handler, never by the PDF request body.
+// Only the selected catalogue items travel with the file, never a profile or session.
+function returnToMap({lang,tour,guide,ids}:Plan,origin?:string){
+  if(!origin || !URL.canParse(origin))return '';
+  const url=new URL(origin);
+  if(url.origin!==origin||!(url.protocol==='https:'||
+      (url.protocol==='http:'&&['localhost','127.0.0.1'].includes(url.hostname))))return '';
+  const selection=tour?'tour='+tour.id:guide?'guide='+guide.id:'itinerary='+ids.join(',');
+  return origin+'/'+lang+'/map?'+selection;
+}
+
+// These are suggestions from Emil’s itineraries and the account directory,
+// separate from any meals or accommodation included in a tour.
+function localTips(ids:string[],lang:Lang){
+  const en=lang==='en',has=(...keys:string[])=>keys.some(k=>ids.includes(k));
+  const food=has('karakol')?
+    (en?'Try ashlyan-fu in the old town of Karakol.':'В старом Караколе попробуйте ашлян-фу.'):
+    has('kochkor')?(en?'Stop in Kochkor for lunch and a visit to the felt workshops.':'В Кочкоре можно пообедать и зайти в войлочные мастерские.'):
+    has('bokonbaevo')?(en?'Ask your guesthouse in Bokonbaevo about dinner.':'Договоритесь об ужине с хозяевами гостевого дома в Боконбаево.'):
+    has('bishkek')?(en?'Visit Osh Bazaar in Bishkek and plan dinner in the city centre.':'В Бишкеке загляните на Ошский рынок, а на ужин отправляйтесь в центр.'):
+    has('tashrabat')?(en?'Ask about dinner at the yurt camp near Tash Rabat.':'Уточните возможность ужина в юрточном лагере у Таш-Рабата.'):'';
+  const stay=has('sonkol')?
+    (en?'At Song-Kul, confirm your yurt and the drop-off point with the camp.':'На Сон-Куле заранее подтвердите бронь юрты и уточните у лагеря точку высадки.'):
+    has('chong-kemin')?(en?'Ask about a yurt stay in Chon-Kemin.':'В Чон-Кемине можно остановиться в юрте.'):
+    has('kyzyl-oi')?(en?'Kyzyl-Oi has guesthouses for an overnight stop.':'В Кызыл-Ое можно переночевать в гостевом доме.'):
+    has('bokonbaevo')&&has('karakol','kochkor')?(en?'Consider a guesthouse in Bokonbaevo.':'Для ночлега подойдёт гостевой дом в Боконбаево.'):'';
+  const contact=has('altyn-arashan','altyn-arashan-hot-springs','altyn-arashan-river-springs')?
+    (en?'Karakol Tour · 4×4 to Altyn Arashan · +996 556 421 742':'Karakol Tour · Внедорожник в Алтын-Арашан · +996 556 421 742'):
+    has('kyzyl-tuu')?(en?'Yurt Nomad · Yurt workshop in Kyzyl-Tuu · +996 700 411 011':'Yurt Nomad · Сборка юрты в Кызыл-Туу · +996 700 411 011'):
+    has('bokonbaevo')?(en?'Solto Holidays · Eagle demonstration in Bokonbaevo · +996 702 116 582':'Solto Holidays · Встреча с беркутчи в Боконбаево · +996 702 116 582'):'';
+  return [food,stay,contact].filter(Boolean).join(' ');
+}
+
+// Only display end-to-end totals for a complete ordered route. Approaches
+// beyond the last mapped road are deliberately excluded from driving time.
+export function drivingSummary(lang:Lang,ids:string[],legs?:TravelLeg[]){
+  if(!legs?.length || legs.length!==ids.length-1)return '';
+  let meters=0,seconds=0,hasDuration=true;
+  for(const [i,leg] of legs.entries()){
+    if(leg.from!==ids[i]||leg.to!==ids[i+1]||!leg.road||leg.road.length<2||
+      leg.meters===undefined||!Number.isFinite(leg.meters)||leg.meters<0)return '';
+    if(leg.meters===0){
+      const [lng,lat]=leg.road[0];
+      if(leg.seconds!==0 || leg.road.some(p=>p[0]!==lng||p[1]!==lat))return '';
+      continue;
+    }
+    meters+=leg.meters;
+    if(leg.seconds && leg.seconds>0 && Number.isFinite(leg.seconds))seconds+=leg.seconds;
+    else hasDuration=false;
+  }
+  const en=lang==='en';
+  const distance=meters<1000?Math.round(meters)+(en?' m':' м'):
+    (meters/1000).toLocaleString(en?'en-US':'ru-RU',{maximumFractionDigits:1})+(en?' km':' км');
+  const minutes=Math.round(seconds/60);
+  if(!hasDuration||!minutes)return distance;
+  const duration=[minutes>=60?Math.floor(minutes/60)+(en?' hr':' ч'):'',
+    minutes%60?minutes%60+(en?' min':' мин'):''].filter(Boolean).join(' ');
+  return distance+'    /    ≈ '+duration+(en?' without stops':' без остановок');
+}
+
+export async function renderTrip(plan:Plan,travel?:TravelLeg[],mapOrigin?:string,budget?:TripBudget){
+  const {lang,guide,tour,ids}=plan;
   const en=lang==='en',title=guide?.[lang]??(en?'My trip':'Мой маршрут');
+  const back=returnToMap(plan,mapOrigin);
   const pdf=await PDFDocument.create();
   pdf.registerFontkit(fontkit);
   const font=await pdf.embedFont(await readFile(process.cwd()+'/lib/trip-pdf/k360-inter.ttf'),{subset:false});
-  pdf.setTitle(title);pdf.setAuthor('Kyrgyzstan360');
+  pdf.setTitle('KyrgyzMap · '+title);pdf.setAuthor('Kyrgyzstan360');pdf.setLanguage(lang);
   let page=pdf.addPage([595,842]);
   const width=(s:string,size:number)=>font.widthOfTextAtSize(s,size);
   function text(s:string,x:number,y:number,size=12,color=ink){
@@ -44,40 +111,82 @@ export async function renderTrip({lang,guide,tour,ids}:Plan){
       A:{S:'URI',Type:'Action',URI:PDFString.of(uri)}
     })));
   }
-  function heading(s:string){
-    text('KyrgyzMap   /   Kyrgyzstan360',34,797,13,pine);
-    text(s,34,748,Math.min(26,525/width(s,1)));
+  function wrap(s:string,size:number,space:number){
+    const lines:string[]=[];
+    for(const word of s.trim().split(/\s+/)){
+      if(!lines.length||width(lines.at(-1)+' '+word,size)>space)lines.push(word);
+      else lines[lines.length-1]+=' '+word;
+    }
+    return lines;
   }
-  page.drawRectangle({x:0,y:832,width:595,height:10,color:pine});
-  heading(title);
-  let summary=ids.slice(0,4).map(id=>points[id][lang]).join('  →  ');
-  if(ids.length>4)summary+='  …';
-  text(summary,34,88,Math.min(14,526/width(summary,1)),pine);
-  text((en?'Stops · ':'Остановки · ')+ids.length+(guide?'    /    '+(en?'Days · ':'Дни · ')+guide.days.length:''),34,716,14,pine);
-  page.drawRectangle({x:26,y:375,width:543,height:311,color:soft});
-  const commercial=tour?tourRoadSegments(ids):null;
+  function heading(s:string){
+    page=pdf.addPage([595,842]);
+    page.drawRectangle({x:34,y:784,width:527,height:1,color:soft});
+    text('KyrgyzMap',34,797,13,pine);
+    const size=Math.min(10,410/width(title,1));
+    text(title,561-width(title,size),797,size,muted);
+    text(s,34,746,26);
+    return page;
+  }
+  const winter=/ski-weekend|winter/.test(tour?.id??'')||['emil-snow','emil-ice'].includes(guide?.id??'')||
+    ids.some(id=>id.endsWith('-ski-base'));
+  const photo=await pdf.embedJpg(await readFile(process.cwd()+(winter?
+    '/public/winter/expedition/winter-lake-walk.jpg':'/public/journeys/12-days/son-kul-lake.jpeg')));
+  const height=595*photo.height/photo.width;
+  page.pushOperators(pushGraphicsState(),rectangle(0,650,595,192),clip(),endPath());
+  page.drawImage(photo,{x:0,y:752-height*(winter ? .47 : .66),width:595,height});
+  page.pushOperators(popGraphicsState());
+  page.drawRectangle({x:0,y:625,width:595,height:38,color:ink});
+  text('KyrgyzMap',34,638,15,white);
+  const category=budget?(en?'ITINERARY & COSTS':'МАРШРУТ И СМЕТА'):(en?'TRIP ITINERARY':'МАРШРУТ ПОЕЗДКИ');
+  text(category,561-width(category,10),639,10,white);
+  let titleSize=28;
+  while(wrap(title,titleSize,527).length>2 && titleSize>18)titleSize--;
+  const titleLines=wrap(title,titleSize,527);
+  titleLines.forEach((s,i)=>text(s,34,585-i*32,titleSize));
+  if(titleLines.length===1){
+    const summary=ids.slice(0,3).map(id=>points[id][lang]).join('  →  ')+(ids.length>3?'  …':'');
+    text(summary,34,554,Math.min(14,527/width(summary,1)),pine);
+  }
+  const stats=[(en?'Stops · ':'Остановки · ')+ids.length,guide?(en?'Days · ':'Дни · ')+guide.days.length:'',
+    drivingSummary(lang,ids,travel)].filter(Boolean).join('    /    ');
+  text(stats,34,523,Math.min(13,527/width(stats,1)),muted);
+  page.drawRectangle({x:34,y:245,width:527,height:257,color:rgb(.8,.886,.864)});
+  const commercial=travel??(tour?tourRoadSegments(ids):null);
   const fitPoints=ids.map(id=>[points[id].lng,points[id].lat]).concat(commercial?.flatMap(segment=>segment.road??[])??[]);
   const lngs=fitPoints.map(p=>p[0]),lats=fitPoints.map(p=>p[1]);
-  const cx=(Math.max(...lngs)+Math.min(...lngs))/2,cy=(Math.max(...lats)+Math.min(...lats))/2;
+  const min=(values:number[])=>values.reduce((a,b)=>Math.min(a,b));
+  const max=(values:number[])=>values.reduce((a,b)=>Math.max(a,b));
+  const cx=(max(lngs)+min(lngs))/2,cy=(max(lats)+min(lats))/2;
   const aspect=Math.cos(cy*Math.PI/180);
-  const scale=Math.min(475/Math.max((Math.max(...lngs)-Math.min(...lngs))*aspect,.15),250/Math.max(Math.max(...lats)-Math.min(...lats),.15));
-  function xy([lon,lat]:number[]){return commercial?{x:297.5+(lon-cx)*aspect*scale,y:530+(lat-cy)*scale}:{x:40+(lon-69.15)*46.3,y:394+(lat-39.15)*58}}
-  page.pushOperators(pushGraphicsState(),rectangle(26,375,543,311),clip(),endPath());
+  const scale=Math.min(455/Math.max((max(lngs)-min(lngs))*aspect,.15),201/Math.max(max(lats)-min(lats),.15));
+  function xy([lon,lat]:number[]){return {x:297.5+(lon-cx)*aspect*scale,y:373.5+(lat-cy)*scale}}
+  page.pushOperators(pushGraphicsState(),rectangle(34,245,527,257),clip(),endPath());
   for(const ring of catalog.regions){
     page.drawSvgPath(ring.map((pair,i)=>{const p=xy(pair);return (i?'L':'M')+p.x+' '+(-p.y)}).join(' ')+' Z',
-      {x:0,y:0,color:white,borderColor:rgb(.64,.77,.71),borderWidth:.7});
+      {x:0,y:0,color:rgb(.956,.972,.944),borderColor:rgb(.64,.77,.71),borderWidth:.7});
   }
   const pins=ids.map(id=>xy([points[id].lng,points[id].lat]));
   const used=new Set<string>();
   let roads=false;
-  const gapColor=rgb(.71,.36,.13);
   if(commercial){
     for(const segment of commercial){
       const key=segment.from+'/'+segment.to;
       if(used.has(key))continue;
       used.add(key);
-      if(segment.road){roads=true;const road=segment.road;road.slice(1).forEach((pair,j)=>page.drawLine({start:xy(road[j]),end:xy(pair),color:pine,thickness:1.8}));}
-      for(const gap of segment.gaps)page.drawLine({start:xy(gap[0]),end:xy(gap[1]),color:gapColor,thickness:1.4,dashArray:[4,3]});
+      if(travel && segment.road){
+        roads=true;
+        const path:string[]=[];
+        let last:{x:number;y:number}|undefined;
+        for(const pair of segment.road){
+          const pos=xy(pair);
+          if(last && Math.hypot(pos.x-last.x,pos.y-last.y)<.25 && pair!==segment.road.at(-1))continue;
+          path.push((last?'L':'M')+pos.x.toFixed(2)+' '+(-pos.y).toFixed(2));
+          last=pos;
+        }
+        page.drawSvgPath(path.join(' '),{x:0,y:0,borderColor:pine,borderWidth:1.8});
+      }else if(segment.road){roads=true;const road=segment.road;road.slice(1).forEach((pair,j)=>page.drawLine({start:xy(road[j]),end:xy(pair),color:pine,thickness:1.8}));}
+      for(const gap of segment.gaps)page.drawLine({start:xy(gap[0]),end:xy(gap[1]),color:orange,thickness:1.4,dashArray:[4,3]});
     }
   }else pins.forEach((end,i)=>{
     const key=ids[i-1]+'/'+ids[i];
@@ -92,78 +201,162 @@ export async function renderTrip({lang,guide,tour,ids}:Plan){
     }else if(i)page.drawLine({start:pins[i-1],end,color:pine,thickness:1.4,dashArray:[4,3]});
   });
   page.pushOperators(popGraphicsState());
-  const labels:{x:number;y:number}[]=[];
+  const labels:{x:number;y:number;name:string;number:string}[]=[];
   pins.forEach((p,i)=>{
     if(ids.indexOf(ids[i])!==i)return;
     let q=p;
-    for(let k=0;k<180;k++){
+    // A dense itinerary can fill the old 40-point search radius. Expand
+    // until a free marker fits, keeping its actual position on the road.
+    for(let k=0;k<4096;k++){
       const r=3*Math.sqrt(k);
       q={x:p.x+r*Math.cos(k*2.4),y:p.y+r*Math.sin(k*2.4)};
-      if(q.x>35&&q.x<560&&q.y>387&&q.y<676&&labels.every(a=>Math.hypot(a.x-q.x,a.y-q.y)>17))break;
+      if(q.x>44&&q.x<551&&q.y>256&&q.y<491&&labels.every(a=>Math.hypot(a.x-q.x,a.y-q.y)>17))break;
     }
-    labels.push(q);
+    labels.push({...q,name:points[ids[i]][lang],number:String(i+1)});
     page.drawLine({start:p,end:q,thickness:.8,color:muted});
     page.drawCircle({...p,size:2,color:pine});
-    page.drawCircle({...q,size:8.3,color:pine,borderColor:white,borderWidth:1});
-    const n=String(i+1);text(n,q.x-width(n,8)/2,q.y-3,8,white);
   });
-  text('© OpenStreetMap contributors  /  ODbL',34,354,9,muted);
-  link('https://www.openstreetmap.org/copyright',34,350,200,15);
-  text(en?'Reading the map':'Как читать карту',34,301,19,pine);
-  const border=ids.some(id=>id.endsWith('-border'));
-  const notes=en?[
-    commercial?'Numbers refer to the first visit. Orange dashes show unmapped approaches.':'Numbers refer to the first visit. Dashes show stop order, not driving directions.',
-    ...(roads?['Solid line: calculated road sections (OSRM / OpenStreetMap).']:[]),
-    'Each stop has GPS coordinates and a QR code. Scan it or tap Google Maps.',
-    ...(border?['Check crossing hours and allow extra time for border formalities.']:[]),
-    'Check local access and seasonal road conditions before you travel.'
-  ]:[
-    commercial?'Номер — первое посещение. Оранжевый пунктир — ненанесённые подъезды.':'Номер на карте — первое посещение. Пунктир показывает порядок остановок.',
-    ...(roads?['Сплошная линия — рассчитанные участки дорог (OSRM / OpenStreetMap).']:[]),
-    'У каждой точки есть GPS и QR-код. Сканируйте код или нажмите Google Maps.',
-    ...(border?['Уточните режим работы КПП и заложите время на прохождение границы.']:[]),
-    'Перед выездом уточните доступность мест и сезонные ограничения на дорогах.'
+  // Draw the numbers above all the leaders, including those of later stops.
+  for(const {x,y,number} of labels){
+    page.drawCircle({x,y,size:8.3,color:pine,borderColor:white,borderWidth:1});
+    text(number,x-width(number,8)/2,y-3,8,white);
+  }
+  // Label sparse maps directly. Leave dense clusters numbered, with their
+  // full names in the GPS list, instead of obscuring adjoining markers.
+  const captions:{left:number;right:number;y:number}[]=[];
+  const paths=commercial?.flatMap(s=>s.road?.map(xy)??[])??[];
+  for(const {x,y,name} of labels){
+    const w=width(name,10)+10;
+    for(const left of [x+12,x-12-w]){
+      const right=left+w;
+      if(left<38||right>557||labels.some(p=>Math.abs(y-p.y)<18&&p.x>left-10&&p.x<right+10)||
+        paths.some(p=>Math.abs(y-p.y)<9&&p.x>left-1&&p.x<right+1)||
+        captions.some(p=>Math.abs(y-p.y)<18&&p.right>left-3&&p.left<right+3))continue;
+      captions.push({left,right,y});
+      page.drawRectangle({x:left,y:y-8,width:w,height:16,color:white,opacity:.85});
+      text(name,left+5,y-3,10,ink);
+      break;
+    }
+  }
+  text('© OpenStreetMap contributors  /  ODbL',34,229,9,muted);
+  link('https://www.openstreetmap.org/copyright',34,225,200,15);
+  if(roads){
+    const legend=en?'Roads · OSRM':'Дороги · OSRM';
+    text(legend,561-width(legend,9),229,9,muted);
+  }
+  const incomplete=travel?.some(s=>!s.road);
+  const missingRoad=commercial?.some(s=>s.gaps.length);
+  const notes=[
+    commercial?(en?'Numbers mark first visits. Lines end at the nearest mapped road access.':'Номер отмечает первый визит. Линия дороги заканчивается у ближайшего подъезда.'):
+      (en?'Numbers mark first visits. Dashes show stop order only.':'Номер отмечает первый визит. Пунктир показывает порядок остановок.'),
+    ...(incomplete?[en?'Sections with no known road are left blank.':'Если дорогу определить не удалось, на карте оставлен разрыв.']:[]),
+    ...(missingRoad?[en?'Orange dashes mark unverified approaches.':'Оранжевый пунктир отмечает неподтверждённые подъезды.']:[]),
+    en?'GPS coordinates are available offline. Tap a stop or scan its QR code to open Google Maps.':
+      'Координаты доступны без сети. Нажмите на точку списка или сканируйте QR-код для Google Maps.',
+    en?'Confirm local access and road conditions before departure.':'Перед выездом уточните состояние дорог и сезонные ограничения.',
   ];
-  notes.forEach((s,i)=>text(s,34,266-i*26,11,muted));
+  text(en?'Using this itinerary':'Как пользоваться маршрутом',34,195,17,pine);
+  notes.forEach((s,i)=>text(s,34,170-i*17,Math.min(11,527/width(s,1)),muted));
+  if(back){
+    page.drawRectangle({x:34,y:53,width:229,height:43,color:orange});
+    const backLabel=en?'Open route in KyrgyzMap  →':'К маршруту в KyrgyzMap  →';
+    text(backLabel,148.5-width(backLabel,13)/2,70,13,white);
+    link(back,34,53,229,43);
+  }
+  const contactX=back?296:34;
+  text(en?'Travel questions · Emil Zakirov':'Вопросы о поездке · Эмиль Закиров',contactX,81,11,muted);
+  text('WhatsApp   +996 557 444 225',contactX,61,13,pine);
+  link('https://wa.me/996557444225',contactX,53,239,40);
+  if(budget)renderBudget({font,heading,link,ink,pine,soft,muted,white,paper},budget,lang,ids,tour?.days??guide?.days);
   let y=0;
   if(guide){
     guide.days.forEach((d,i)=>{
-      const lines:string[]=[];
-      for(const word of d[lang].split(' ')){
-        if(!lines.length||width(lines.at(-1)+' '+word,11)>443)lines.push(word);
-        else lines[lines.length-1]+=' '+word;
+      const day=tour?.days[i];
+      const label=day?dayHeading(day.title[lang]):d.ids.map(id=>points[id][lang]).join(' → ');
+      // A rest or permit day can have a description but no new GPS marker.
+      const headingLines=label?wrap(label,13,446):[];
+      const lines=wrap(day?day.description[lang]:d[lang],11.5,446);
+      const overnight=day?.overnight[lang];
+      const block=headingLines.length*18+lines.length*16+(overnight?22:0);
+      if(y<53+block){heading(en?'Day by day':'План по дням');y=706}
+      text((en?'Day ':'День ')+(i+1),34,y,12,orange);
+      if(day?.km)text('≈ '+day.km+(en?' km':' км'),34,y-18,10,muted);
+      headingLines.forEach((s,j)=>text(s,114,y-j*18,13,pine));
+      if(headingLines.length)y-=headingLines.length*18+4;
+      lines.forEach((s,j)=>text(s,114,y-j*16,11.5));
+      y-=lines.length*16;
+      if(overnight){
+        const summary=day.overnight.en==='No overnight stay'||day.overnight.en.startsWith('Evening arrival')||
+          day.overnight.en.startsWith('Finish in ');
+        const night=summary?overnight:(en?'Overnight · ':'Ночёвка · ')+overnight;
+        let space=446;
+        if(day.booking?.startsWith('https://www.booking.com/')){
+          const label=en?'Find stays on Booking.com ↗':'Жильё на Booking.com ↗';
+          const w=width(label,11);
+          space-=w+14;
+          text(label,560-w,y-5,11,pine);
+          link(day.booking,558-w,y-10,w+4,18);
+        }
+        text(night,114,y-5,Math.min(11,space/width(night,1)),muted);y-=22;
       }
-      if(y<75+lines.length*16){page=pdf.addPage([595,842]);heading(en?'Day by day':'План по дням');y=704}
-      text((en?'Day ':'День ')+(i+1),34,y,11,pine);
-      lines.forEach((s,j)=>text(s,111,y-j*16,11));
-      y-=lines.length*16+22;
+      page.drawRectangle({x:34,y:y-4,width:527,height:1,color:soft});y-=27;
     });
   }
+  const noteBlock=(copy:string, label?:string)=>{
+    const lines=wrap(copy,11.5,526);
+    if(y<55+lines.length*16+(label?21:0)){
+      heading(en?'Travel notes':'К поездке');y=706;
+    }
+    if(label){text(label,34,y,13,pine);y-=21}
+    lines.forEach((line,j)=>text(line,34,y-j*16,11.5,muted));
+    y-=lines.length*16+20;
+  };
   if(tour){
-    const notes=tour.id==='ski-weekend-almaty'?[almatyCorridorNote,...tour.notes]:tour.notes;
-    for(const note of notes){
-      const lines:string[]=[];
-      for(const word of note[lang].split(' ')){
-        if(!lines.length||width(lines.at(-1)+' '+word,11)>525)lines.push(word);
-        else lines[lines.length-1]+=' '+word;
-      }
-      if(y<75+lines.length*16){page=pdf.addPage([595,842]);heading(en?'Important information':'Важная информация');y=704}
-      lines.forEach((line,j)=>text(line,34,y-j*16,11,muted));
-      y-=lines.length*16+20;
+    if(tour.id==='ski-weekend-almaty'&&!travel)noteBlock(almatyCorridorNote[lang]);
+    for(const note of tour.notes)noteBlock(note[lang]);
+  }
+  // Only the entitled travel-map export receives the directory recommendations.
+  if(travel){
+    const tips=localTips(ids,lang);
+    if(tips)noteBlock(tips,en?'Ideas along the way':'По пути');
+    for(const note of guideAdvice(withTransit(ids))){
+      noteBlock(note.text[lang].join(' '),note.place[lang]);
     }
   }
+  const gpsTitle=en?'Stops & GPS':'Остановки и GPS';
+  const pinsById:Record<string,{pin:{ru:string;en:string}}>=placeDetails;
+  const sharePage=y>=Math.min(2,ids.length)*110+100;
+  if(sharePage){
+    text(gpsTitle,34,y-13,18,pine);
+    y-=32;
+  }else y=0;
+  const qrCache=new Map<string,Awaited<ReturnType<typeof pdf.embedPng>>>();
   for(const [i,id] of ids.entries()){
-    if(i%6===0){page=pdf.addPage([595,842]);heading(en?'Stops & GPS':'Остановки и GPS');y=715}
+    if(y<155){heading(gpsTitle);y=714}
     const p=points[id],url='https://www.google.com/maps/search/?api=1&query='+p.lat+'%2C'+p.lng;
-    const qr=await pdf.embedPng(await QRCode.toBuffer(url,{margin:4,scale:5,errorCorrectionLevel:'M'}));
-    page.drawRectangle({x:30,y:y-105,width:535,height:102,color:soft});
-    page.drawImage(qr,{x:465,y:y-100,width:92,height:92});
-    const name=(i+1)+'   '+p[lang];
-    text(name,46,y-31,Math.min(15,405/width(name,1)));
-    text(p.lat+', '+p.lng,46,y-55,11,muted);
-    text('Google Maps  →',46,y-83,12,pine);
-    link(url,32,y-105,531,102);y-=110;
+    if(!qrCache.has(id)){
+      qrCache.set(id,await pdf.embedPng(await QRCode.toBuffer(url,{margin:4,scale:4,errorCorrectionLevel:'M'})));
+    }
+    page.drawRectangle({x:34,y:y-102,width:527,height:102,color:paper,borderColor:soft,borderWidth:1});
+    page.drawImage(qrCache.get(id)!,{x:464,y:y-97,width:92,height:92});
+    const n=String(i+1);
+    page.drawCircle({x:58,y:y-24,size:13,color:pine});
+    text(n,58-width(n,10)/2,y-27.5,10,white);
+    text(p[lang],82,y-29,Math.min(15,368/width(p[lang],1)));
+    const pin=travel?pinsById[id]?.pin[lang]:'';
+    const lines=pin?wrap(pin,10,370):[];
+    const showPin=lines.length>0&&lines.length<=2&&pin!==p[lang];
+    if(showPin)lines.forEach((s,j)=>text(s,82,y-47-j*13,10,muted));
+    const coords=p.lat.toFixed(6)+', '+p.lng.toFixed(6);
+    text(coords,82,y-(showPin?84:59),11,muted);
+    text('Google Maps  →',335,y-84,12,pine);
+    link(url,34,y-102,527,102);y-=110;
   }
-  pdf.getPages().forEach((p,i)=>{page=p;text('Kyrgyzstan360   /   KyrgyzMap',34,23,9,muted);text((i+1)+' / '+pdf.getPageCount(),512,23,9,muted)});
+  pdf.getPages().forEach((p,i)=>{
+    page=p;
+    text('Kyrgyzstan360   /   KyrgyzMap',34,23,9,muted);
+    const count=(i+1)+' / '+pdf.getPageCount();
+    text(count,561-width(count,9),23,9,muted);
+  });
   return pdf.save();
 }

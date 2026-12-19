@@ -182,7 +182,7 @@ function knownTour(path:string) {
   if(section==="winter-freeride")return "winter-freeride-8-days";
   if(section==="experiences")return ["mountains-hiking","horse-riding-nomadic-life","4x4-expeditions","silk-road-culture","nature-photography","skiing-freeride","water-adventures","eagle-hunting-traditions"].includes(slug)?slug:undefined;
   if(section!=="tours")return;
-  return ["ski-weekend-bishkek","ski-weekend-almaty","kel-suu-winter-expedition","enilchek-winter-expedition","winter-freeride-8-days","group","individual","journey-12-days-kyrgyzstan","journey-25-days-central-asia","journey-colors-and-traditions"].includes(slug) ? slug : undefined;
+  return ["ski-weekend-bishkek","ski-weekend-almaty","kel-suu-winter-expedition","enilchek-winter-expedition","winter-freeride-8-days","group","individual","highland-loop","journey-12-days-kyrgyzstan","journey-25-days-central-asia","journey-colors-and-traditions"].includes(slug) ? slug : undefined;
 }
 
 type PublicEvent = "begin_checkout" | "map_open" | "map_pdf_click" | "route_pdf_download" | "route_pdf_email" | "mini_guide_open" | "newsletter_requested" | "mini_guide_request" | "join_waitlist" | "whatsapp_click" | "telegram_click" | "build_your_adventure_click" | "trip_request_viewed" | "trip_request_started" |

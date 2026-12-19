@@ -24,6 +24,6 @@ export default function InquiryForm({ tour, preferredDates, message, winter }: P
   else if (/\/tours\/(group|individual)$/.test(from)) query.set("source", from.split("/").pop()!);
   return <div className="inquiry-form">
     <p>{locale === "ru" ? "Расскажите о поездке в короткой форме — Эмиль свяжется с вами." : "Tell us about your trip in our short form. Emil will get in touch."}</p>
-    <Link className="button" data-build-adventure href={"/plan-your-trip" + "?" + query.toString()}>{locale === "ru" ? "СОЗДАТЬ ПУТЕШЕСТВИЕ" : "BUILD YOUR ADVENTURE"} →</Link>
+    <Link className="button" data-build-adventure href={"/plan-your-trip" + "?" + query.toString()}>{locale === "ru" ? "Создать путешествие" : "Build your adventure"} →</Link>
   </div>;
 }

@@ -1,0 +1,66 @@
+import PlacePreview,{type PreviewData} from "./PlaceGallery";
+import GuideAdvice from "./GuideAdvice";
+import {stopLimit} from "@/lib/travel/route-stops.mjs";
+import {useState,type ReactNode} from "react";
+import type {ActiveCatalog} from "./active-catalog";
+import {collectionOf,collectionTitle,type Collection} from "./BishkekList";
+
+// Russian starting points take the genitive. Use a neutral label for other landmarks.
+const starts:Record<string,string>={
+  almaty:"с Алматы",bishkek:"с Бишкека",osh:"с Оша",manas:"с аэропорта Манас",
+  karakol:"с Каракола",naryn:"с Нарына",kochkor:"с Кочкора",jyrgalan:"с Жыргалана",
+  "cholpon-ata":"с Чолпон-Аты",issyk:"с Иссык-Куля",sonkol:"с Сон-Куля",
+  "ala-too":"с площади Ала-Тоо",alaarcha:"с Ала-Арчи",burana:"с башни Бурана",
+};
+type Props={catalog:ActiveCatalog;id:string;lang:"ru"|"en";description:string;preview:PreviewData;favourite:ReactNode;
+  browse:(group:Collection)=>void;count:number;last?:string;add:()=>void;openPlaces:()=>void};
+export default function PlaceCard({catalog,id,lang,browse,description,preview,favourite,count,last,add,openPlaces}:Props){
+  const t=(en:string,ru:string)=>lang==="ru"?ru:en;
+  const [feedback,setFeedback]=useState("");
+  const [mode,transport]=useState(0);
+  const {details,points,facts:factData,city}=catalog;
+  const data=details[id as keyof typeof details],p=points[id];
+  const startLabel=t("Start from "+p.en,starts[id]?"Начать "+starts[id]:"Начать маршрут здесь");
+  const group=collectionOf(id,city);
+  const coords=p.lat+", "+p.lng;
+  const fact=factData[id as keyof typeof factData]?.[lang];
+  async function copy(){
+    try{await navigator.clipboard.writeText(coords);setFeedback(t("Coordinates copied","Координаты скопированы"))}
+    catch{setFeedback(coords)}
+  }
+  return <div className="km-place">
+    <PlacePreview id={id} name={p[lang]} lang={lang} series={preview} favourite={favourite}/>
+    <button className="km-primary" disabled={count>=stopLimit||last===id} onClick={add}>
+      {count===0?startLabel:last===id?t("✓ In your trip","✓ В маршруте"):count>=stopLimit?t(`${stopLimit} stops added`,`Добавлено ${stopLimit} остановок`):t("+ Add to trip","+ Добавить в маршрут")}
+    </button>
+    <GuideAdvice ids={[id]} lang={lang} place/>
+    {data.high[lang]&&<div className="km-high">{data.high[lang]}</div>}
+    {id==="bishkek"&&(["sights","bars"] as const).map(key=>
+      <button key={key} className="km-soft km-city-entry" onClick={()=>browse(key)}>
+        <svg aria-hidden="true" viewBox="0 0 24 24">{key==="sights"?<path d="M3 9h18L12 3 3 9ZM5 12v6m5-6v6m4-6v6m5-6v6M3 21h18"/>:<path d="M3 4h18L12 14 3 4Zm9 10v7m-5 0h10M7 8h10"/>}</svg>
+        {collectionTitle[key][lang]}
+      </button>)}
+    {group&&<button className="km-soft" onClick={()=>browse(group)}>{collectionTitle[group][lang]}</button>}
+    <details className="km-more">
+      <summary>{t("More about this place","Подробнее о месте")}</summary>
+      <p>{description}</p>
+      {fact&&fact!==description&&<p>{fact}</p>}
+    </details>
+    <div className="km-geo">
+      {t("Map pin","Точка")} · {data.pin[lang]||coords}
+      <div><a href={"https://www.google.com/maps/search/?api=1&query="+p.lat+","+p.lng} target="_blank" rel="noopener noreferrer">{t("Open in Google Maps","Открыть в Google Maps")}</a>
+        <button onClick={copy}>{t("Copy coordinates","Копировать координаты")}</button></div>
+      {id==="obshchestvo-bar"&&<a className="km-venue" href="https://2gis.kg/bishkek/firm/70000001089270819" target="_blank" rel="noopener noreferrer">{t("Bar entrance in 2GIS","Бар на карте 2ГИС")}</a>}
+      <span role="status">{feedback}</span>
+    </div>
+    <details>
+      <summary>{t("Getting there","Как добраться")}</summary>
+      <div className="km-modes">{[t("Car","На авто"),t("Bus","Автобус"),t("Guide","С гидом")].map((name,i)=>
+        <button key={i} aria-pressed={mode===i} onClick={()=>transport(i)}>{name}</button>)}</div>
+      <p>{[t("Check mountain road conditions in advance.","Уточните состояние горных дорог заранее."),
+        data.transfer?t("Allow for a transfer and a local ride.","Предусмотрите пересадку и местный трансфер."):t("Check routes and timetables before departure.","Уточните маршрут и расписание перед выездом."),
+        t("Arrange transport and stops with your guide.","Согласуйте транспорт и остановки с гидом.")][mode]}</p>
+      <button className="km-soft" onClick={openPlaces}>{t("Find another place","Найти другое место")}</button>
+    </details>
+  </div>
+}
