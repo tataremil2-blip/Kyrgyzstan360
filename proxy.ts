@@ -4,6 +4,16 @@ import { isLocale } from "./lib/i18n";
 export function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
   const withoutLocale = path.replace(/^\/(en|ru)(?=\/|$)/, "");
+  // The individual page and its JSON endpoint also check the private account
+  // session. Do not reopen the CRM, legacy login or any Server Actions.
+  if (process.env.VERCEL_ENV === "preview" && process.env.K360_TRIP_ADMIN_ID &&
+      !request.headers.has("next-action") &&
+      ((path === "/admin/trip-rates" && ["GET", "HEAD"].includes(request.method)) ||
+       (path === "/api/trip-rates" && request.method === "POST"))) {
+    const res = NextResponse.next();
+    res.headers.set("Cache-Control", "private, no-store");
+    return res;
+  }
   if(/^\/api\/freedompay\/(init|receipt|result)$/.test(path) && request.method==="POST" &&
      process.env.VERCEL_ENV==="preview" && process.env.FREEDOM_TEST_ENABLED==="1" &&
      !request.headers.has("next-action")) return NextResponse.next();

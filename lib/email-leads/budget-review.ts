@@ -1,0 +1,112 @@
+import "server-only";
+import { createHash } from "node:crypto";
+import { travelSession } from "@/lib/travel/session";
+import { reviewBudget } from "@/lib/trip-budget/service";
+import catalog from "@/lib/trip-pdf/catalog.json";
+import type { Lead } from "./validation";
+
+const actions = {
+  rent: { en: "Rent a car", ru: "Аренда автомобиля" },
+  assist: { en: "Help with my trip", ru: "Помощь в организации поездки" },
+  private: { en: "Request a private tour", ru: "Заявка на индивидуальный тур" },
+  book: { en: "Request a booking", ru: "Заявка на бронирование тура" },
+};
+type Intent = keyof typeof actions;
+export type BudgetReference = { id: string; intent: Intent; fingerprint: string };
+type Lang = Lead["locale"];
+type Row = [string, string];
+
+function isIntent(value: unknown): value is Intent {
+  return typeof value === "string" && Object.hasOwn(actions, value);
+}
+
+// The page and the operator email are built from the same owner-checked, repriced data.
+// Never treat a URL, the displayed price or a browser-provided account ID as proof of access.
+export async function budgetReview(id: unknown, intent: unknown, lang: Lang) {
+  const map = "/" + lang + "/map";
+  if (typeof id !== "string" || !/^[a-f0-9]{32}$/.test(id) || !isIntent(intent)) {
+    return {state: "invalid", href: map} as const;
+  }
+  const href = map + "?estimate=" + id;
+  const {account, active, enabled} = await travelSession();
+  if (!enabled || !account) return {state: "signin", href: "/" + lang + "/my-travel?next=estimate%3D" + id} as const;
+  const saved = await reviewBudget(account.id, id, active);
+  if (!saved || (saved.input.mode === "guided") !== (intent === "private" || intent === "book")) {
+    return {state: "refresh", href} as const;
+  }
+
+  const {route, input, estimate: q} = saved;
+  const guided = input.mode === "guided";
+  const currency = input.currency ?? "USD";
+  const t = (en: string, ru: string) => lang === "ru" ? ru : en;
+  const number = new Intl.NumberFormat(lang, {maximumFractionDigits: 2});
+  const unknown = t("To be confirmed", "Требует уточнения");
+  const money = (usd: number | null) => usd === null ? unknown :
+    number.format(currency === "KGS" ? usd * q.rates.fx : usd) + " " + currency;
+  const km = (distance: number | null) => distance === null ? unknown : number.format(distance) + t(" km", " км");
+  const name = (point: string) => (point==="issyk-kul-hot-springs"?t("Ak-Suu area · ","Район Ак-Суу · "):"") +
+    catalog.points[point as keyof typeof catalog.points][lang];
+  const itinerary = route.ids.map((id,i) => {
+    const nights = input.stopNights?.[i];
+    return name(id) + (nights ? " (" + nights + t(nights === 1 ? " night" : " nights", " ноч.") + ")" : "");
+  }).join(" → ");
+  const dates = [input.start, input.end].filter(Boolean).join(" – ");
+  const total = money(guided ? q.guided : q.budget);
+  const depositNote = guided ? "" : t(
+    `Includes a refundable deposit of ${money(q.deposit)}. After the refund · ${money(q.self)}.`,
+    `Включён возвратный депозит ${money(q.deposit)}. После возврата депозита · ${money(q.self)}.`,
+  );
+  const car = {
+    sedan: t("Sedan", "Легковой автомобиль"), crossover: t("Crossover", "Кроссовер"),
+    suv: t("4×4", "Внедорожник"), custom: t("Custom rate", "Свой тариф"),
+  }[input.car ?? "suv"];
+  const excluded = t("Excluded", "Не включено");
+  const people = (count = 4) => count + t(count === 1 ? " traveller" : " travellers", " чел.");
+  const rows: Row[] = [
+    [t("Trip type", "Формат"), guided ? t("Private guided tour", "Индивидуальный тур с гидом") : t("Self-drive", "Самостоятельно")],
+    [t("Dates", "Даты"), dates || t("Flexible", "Уточним при обсуждении")],
+    [t("Duration", "Длительность"), t("Days", "Дней") + " · " + q.days + " / " + t("Nights", "Ночей") + " · " + q.nights],
+    [t("Driving distance", "Пробег"), km(guided ? q.guidedKm : q.driveKm)],
+    [t("Vehicle", "Автомобиль"), guided ? t("Vehicle with driver-guide", "Машина с водителем-гидом") : car + " · " + money(q.rent)],
+  ];
+  if (input.detourKm) rows.push([t("Detours", "Заезды"), km(input.detourKm)]);
+  if (guided && (input.pickupKm || input.returnKm)) rows.push([t("Pickup / return", "Подача / возврат"), km(input.pickupKm ?? 0) + " / " + km(input.returnKm ?? 0)]);
+  if (!guided) {
+    rows.push([t("Fuel", "Топливо"), money(q.fuel)]);
+    if (q.insurance) rows.push([t("Insurance", "Страховка"), money(q.insurance)]);
+    if (q.delivery) rows.push([t("Delivery and return", "Выдача и возврат"), money(q.delivery)]);
+    if (input.limit) rows.push([t("Excess mileage", "Перепробег"), km(q.excessKm) + " · " + money(q.excess)]);
+  }
+  rows.push([t("Accommodation", "Проживание"), input.lodging === false ? excluded : people(input.stayCount) + " · " + money(q.lodging)],
+    [t("Meals", "Питание"), input.food === false ? excluded : people(input.foodCount) + " · " + money(q.meals)]);
+  for (const item of q.items.filter(item => item.enabled)) {
+    const venue = item.id === "permit" ? t("Whole route", "Весь маршрут") : name(item.place);
+    rows.push([item.label[lang], [venue, item.unit === "person" ? people(item.count) : "", money(item.amount)].filter(Boolean).join(" · ")]);
+  }
+  if (input.arashan === "walk" && route.ids.includes("altyn-arashan")) rows.push([name("altyn-arashan"), t("On foot", "Пешком")]);
+  if (input.entry || input.ticket) rows.push([t("Extra tickets and fees", "Дополнительные билеты и сборы"),
+    money((input.ticket ?? 0) * 4 + (input.entry ?? 0))]);
+
+  // Confirmation detects changes between the page view and POST. Ownership is checked independently on each request.
+  const fingerprint = createHash("sha256").update(JSON.stringify([account.id, id, intent, lang, saved])).digest("hex");
+  const ref: BudgetReference = {id, intent, fingerprint};
+  return {state: "ready", href, ref, title: actions[intent][lang], rows, total, depositNote, itinerary,
+    dates, days:q.days, owner:account.id, version:q.rates.version, currency} as const;
+}
+
+export async function verifyBudgetLead(raw: unknown, data: Lead) {
+  if (!raw || typeof raw !== "object" || Object.keys(raw).length !== 3 ||
+      !("id" in raw) || !("intent" in raw) || !("fingerprint" in raw) ||
+      typeof raw.fingerprint !== "string" || !/^[a-f0-9]{64}$/.test(raw.fingerprint) ||
+      (data.adults ?? 0) > 4 || data.source || data.budget !== null || data.dateMode) return null;
+  const review = await budgetReview(raw.id, raw.intent, data.locale);
+  if (review.state !== "ready" || review.ref.fingerprint !== raw.fingerprint ||
+      data.durationDays !== review.days || (review.dates && data.travelDates !== review.dates)) return null;
+  return [
+    "KyrgyzMap · " + review.title, "Account ID: " + review.owner, "Saved estimate: " + review.ref.id,
+    "Rate version: " + review.version, "Route: " + review.itinerary,
+    ...review.rows.map(([key, value]) => key + ": " + value),
+    "Estimated total (" + review.currency + "): " + review.total,
+    ...(review.depositNote ? [review.depositNote] : []),
+  ];
+}

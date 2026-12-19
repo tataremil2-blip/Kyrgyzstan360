@@ -58,12 +58,16 @@ test("Full access does not offer a second purchase on the map",()=>{
   assert.equal(render().dock.onPurchase,undefined);
 });
 
-test("The member budget is available only in My route with at least two visits",()=>{
-  const key="../map/TripBudget";
+test("The budget follows the route or complete tour and never trusts client distances",()=>{
+  const key="../map/RouteBudget";
   assert.equal(workspace({ids:[]})().controls[key],undefined);
   assert.equal(workspace({ids:["bishkek"]})().controls[key],undefined);
   const render=workspace({ids:["bishkek","burana"]});
-  assert.deepEqual(render().controls[key],{lang:"ru",meters:120500});
+  assert.deepEqual(render().controls[key].route.ids,["bishkek","burana"]);
+  assert.equal(render().controls[key].meters,undefined);
+  const tour=workspace({ids:[]},"highland-loop")().controls[key];
+  assert.equal(tour.route.tour,"highland-loop");
+  assert.equal(tour.days.length,8);
   render().dock.open("tours");
   assert.equal(render().controls[key],undefined);
 });

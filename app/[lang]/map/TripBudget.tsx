@@ -1,73 +1,418 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import type { ActivityChoice, BudgetInput, BudgetItem, BudgetRoute, Estimate, EstimateSnapshot } from "@/lib/trip-budget/types";
 import "./trip-budget.css";
 
-const blank = { consumption: "", fuel: "", nights: "", stay: "", other: "" };
-type Inputs = typeof blank;
-type Field = keyof Inputs;
+type Props = {
+  lang: "en" | "ru";
+  route: BudgetRoute;
+  name: (id: string) => string;
+  owner: string;
+  initial?: EstimateSnapshot;
+  initialIds?: string[];
+  onInput?: (route: BudgetRoute, input: BudgetInput) => void;
+  children?: (input: BudgetInput, estimate: Estimate) => ReactNode;
+};
+type Translate = (en: string, ru: string) => string;
+type Draft = { ids: string[]; input: BudgetInput };
 
-function parseAmount(key: Field, raw: string) {
-  let value = raw.trim().replace(",", ".");
-  if (/^\d{1,3}([ \u00a0\u202f]\d{3})+(\.\d+)?$/.test(value)) value = value.replace(/\s/g, "");
-  if (!value) return undefined;
-  const allowed = key === "nights" ? /^\d{1,4}$/ : /^\d{1,8}(\.\d{1,2})?$/;
-  return allowed.test(value) ? Number(value) : NaN;
+// Keep the first and last visit to the same town distinct when editing a loop.
+export function matchStops({ ids, input }: Draft, next: string[]): BudgetInput {
+  if (!input.stopNights) return input;
+  const visits = new Map<string, number[]>();
+  ids.forEach((id, i) => {
+    if (!visits.has(id)) visits.set(id, []);
+    visits.get(id)!.push(input.stopNights![i] ?? 0);
+  });
+  return { ...input, stopNights: next.map(id => visits.get(id)?.shift() ?? 0) };
 }
 
-export function estimateBudget(meters: number, inputs: Inputs) {
-  const consumption = parseAmount("consumption", inputs.consumption);
-  const fuel = parseAmount("fuel", inputs.fuel);
-  const nights = parseAmount("nights", inputs.nights);
-  const stay = parseAmount("stay", inputs.stay);
-  const other = parseAmount("other", inputs.other);
-  if (!Number.isFinite(meters) || meters < 0 || [consumption, fuel, nights, stay, other].some(Number.isNaN)) return "invalid";
-  if ((consumption === undefined) !== (fuel === undefined)) return "fuel";
-  if ((nights === undefined) !== (stay === undefined)) return "stay";
-  if (consumption === undefined && nights === undefined && other === undefined) return "empty";
-  const driving = Math.round(meters / 100000 * (consumption ?? 0) * (fuel ?? 0) * 100) / 100;
-  const lodging = (nights ?? 0) * (stay ?? 0);
-  return {driving, lodging, total: driving + lodging + (other ?? 0)};
+export function schedule(input: BudgetInput) {
+  const assigned = input.stopNights?.reduce((n, count) => n + count, 0) ?? 0;
+  const dated = !!(input.start && input.end);
+  const days = dated ? (Date.parse(input.end!) - Date.parse(input.start!)) / 86400000 + 1 : input.days ?? assigned + 1;
+  const valid = Number.isInteger(days) && days > assigned && days <= 365;
+  return { days, assigned, dated, valid };
 }
 
-export default function TripBudget({lang, meters}: {lang: "ru" | "en"; meters?: number}) {
-  const [values, setValues] = useState(blank);
-  const t = (en: string, ru: string) => lang === "ru" ? ru : en;
-  const money = (value: number) => value.toLocaleString(lang === "ru" ? "ru-RU" : "en-US", {maximumFractionDigits: 2}) + t(" KGS", " сом");
-  const result = meters === undefined ? "unavailable" : estimateBudget(meters, values);
-  const prompts = {
-    unavailable: t("The estimate needs a complete driving route.", "Для расчёта нужен полный маршрут по дорогам."),
-    empty: t("Enter the costs you want to include.", "Заполните только нужные статьи расходов."),
-    invalid: t("Use zero or more, with up to two decimals. Enter whole nights.", "Введите число от нуля с точностью до сотых. Число ночей должно быть целым."),
-    fuel: t("Enter both fuel consumption and price.", "Укажите расход и цену топлива."),
-    stay: t("Enter both the number of nights and the nightly rate.", "Укажите число ночей и цену за ночь."),
-  };
-  function field(key: Field, label: string) {
-    return <label>{label}
-      <input inputMode={key === "nights" ? "numeric" : "decimal"} autoComplete="off" maxLength={14} value={values[key]}
-        aria-invalid={Number.isNaN(parseAmount(key, values[key]))}
-        onChange={event => setValues({...values, [key]: event.target.value})}/>
-    </label>;
+type Result = { body: string; quote?: Estimate; error?: number };
+
+export default function TripBudget(props: Props) {
+  const { route, initial, owner } = props;
+  const [draft, setDraft] = useState<Draft>(() => ({ ids: props.initialIds ?? route.ids, input: initial?.input ?? {} }));
+  const [result, setResult] = useState<Result>();
+  const [attempt, setAttempt] = useState(0);
+  const sameStops = draft.ids.length === route.ids.length && draft.ids.every((id, i) => id === route.ids[i]);
+  const input = sameStops ? draft.input : matchStops(draft, route.ids);
+  if (!sameStops) setDraft({ ids: route.ids, input });
+  const { ids, guide, tour } = route;
+  const body = JSON.stringify({ action: "budget", owner, route: { ids, guide, tour }, input });
+  const valid = schedule(input).valid;
+
+  useEffect(() => {
+    if (!valid) return;
+    const controller = new AbortController();
+    let active = true;
+    const timer = setTimeout(async () => {
+      const timeout = setTimeout(() => controller.abort(), 15000);
+      try {
+        const response = await fetch("/api/travel-preview", {
+          method: "POST", headers: { "Content-Type": "application/json" }, body, signal: controller.signal,
+        });
+        const quote: Estimate | undefined = response.ok ? await response.json() : undefined;
+        if (!active) return;
+        if (quote?.rates && Array.isArray(quote.items)) setResult({ body, quote });
+        else setResult(last => ({ body, error: response.status, quote: last?.quote }));
+      } catch {
+        if (active) setResult(last => ({ body, error: -1, quote: last?.quote }));
+      } finally {
+        clearTimeout(timeout);
+      }
+    }, 260);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [body, valid, attempt]);
+
+  function update(changes: BudgetInput) {
+    const next = { ...input, ...changes };
+    setDraft({ ids, input: next });
+    props.onInput?.(route, next);
   }
-  return <details className="km-budget">
-    <summary>{t("Estimate trip costs", "Рассчитать стоимость поездки")}</summary>
-    <div className="km-budget-content">
-      <span>{t("Estimate your group’s expenses at your own rates. Tour prices are agreed separately. Figures are not saved.",
-        "Укажите расходы на всю группу. Стоимость тура согласуем отдельно. Данные не сохраняются.")}</span>
-      <div className="km-budget-fields">
-        {field("consumption", t("Fuel use, L/100 km", "Расход, л/100 км"))}
-        {field("fuel", t("Fuel, KGS/L", "Топливо, сом/л"))}
-        {field("nights", t("Nights", "Число ночей"))}
-        {field("stay", t("Per night, KGS", "За ночь, сом"))}
-        {field("other", t("Other costs for the whole trip, KGS", "Прочие расходы за всю поездку, сом"))}
-      </div>
-      <output aria-live="polite">
-        {typeof result === "string" ? prompts[result] : <>
-          {!!values.consumption && <span>{t("Fuel", "Топливо")} · {money(result.driving)}</span>}
-          {!!values.nights && <span>{t("Lodging", "Ночлег")} · {money(result.lodging)}</span>}
-          <strong>{t("Estimated total", "Примерно за поездку")} · {money(result.total)}</strong>
-        </>}
-      </output>
-    </div>
+
+  return <BudgetPanel {...props} input={input} patch={update}
+    quote={result?.quote} pending={valid && result?.body !== body} error={result?.body === body ? result.error : undefined}
+    retry={() => { setResult(last => ({ body: "", quote: last?.quote })); setAttempt(n => n + 1); }} />;
+}
+
+type NumericProps = {
+  label: string; field: string; value: number; onValue: (n: number) => void; t: Translate;
+  min?: number; max?: number; decimals?: number; report: (field: string, invalid: boolean) => void;
+};
+
+export function parseEntry(text: string, min: number, max: number, decimals: number) {
+  const normalized = text.trim().replace(/\s/g, "").replace(",", ".");
+  const n = Number(normalized);
+  if (!/^\d+(\.\d*)?$/.test(normalized) || (!decimals && normalized.includes(".")) ||
+      (normalized.split(".")[1]?.length ?? 0) > decimals || n < min || n > max) return null;
+  return n;
+}
+
+function Numeric({ label, field, value, onValue, report, t, min = 0, max = 1000000, decimals = 2 }: NumericProps) {
+  const [raw, edit] = useState<string | null>(null);
+  // Changing other stops can expand this field’s limit. An uncommitted edit still needs confirmation.
+  const invalid = raw != null && parseEntry(raw, min, max, decimals) !== value;
+  // A hidden category (for example, rental when switching to guided) no longer blocks the estimate.
+  useEffect(() => {
+    report(field, invalid);
+    return () => report(field, false);
+  }, [field, invalid, report]);
+  return <label><span>{label}</span>
+    <input type="text" autoComplete="off" name={field} inputMode={decimals ? "decimal" : "numeric"} maxLength={16}
+      value={raw ?? String(value)} aria-invalid={invalid} onBlur={() => { if (!invalid) edit(null); }}
+      onChange={e => {
+        const text = e.target.value;
+        const n = parseEntry(text, min, max, decimals);
+        edit(text);
+        if (n != null) onValue(n);
+      }} />
+    {invalid && <small role="alert">{t("Enter a value from ", "Введи число от ")}{min}{t(" to ", " до ")}{max}.
+      {decimals ? t(" Decimal places", " Знаков после запятой") + " ≤ " + decimals : t(" Whole numbers only.", " Только целые числа.")}</small>}
+  </label>;
+}
+
+function Section({ title, amount, children }: { title: string; amount?: string; children: ReactNode }) {
+  return <details className="tb-section">
+    <summary><span>{title}</span>{amount && <b>{amount}</b>}</summary>
+    <div className="tb-settings">{children}</div>
   </details>;
+}
+
+type PanelProps = Props & {
+  input: BudgetInput; patch: (next: BudgetInput) => void;
+  quote?: Estimate; pending?: boolean; error?: number; retry: () => void;
+};
+
+export function BudgetPanel({ lang, route, name, initial, input, patch, quote, pending, error, retry, children }: PanelProps) {
+  const t: Translate = (en, ru) => lang === "ru" ? ru : en;
+  const editor = useRef<HTMLDetailsElement>(null);
+  const { days, assigned, dated, valid } = schedule(input);
+  const [invalidFields, setInvalidFields] = useState<string[]>([]);
+  const report = useCallback((field: string, invalid: boolean) => {
+    setInvalidFields(fields => {
+      if (fields.includes(field) === invalid) return fields;
+      return invalid ? [...fields, field] : fields.filter(id => id !== field);
+    });
+  }, []);
+  const ready = valid && !invalidFields.length;
+  const current = !pending && !error && ready ? quote : undefined;
+  const guided = input.mode === "guided";
+  const kgs = input.currency === "KGS";
+  const rates = quote?.rates;
+  const number = new Intl.NumberFormat(lang === "ru" ? "ru-RU" : "en-US", { maximumFractionDigits: 2 });
+  const format = (amount: number) => number.format(amount);
+  const money = (amount?: number | null) => amount == null ? "—" : kgs && rates
+    ? format(amount * rates.fx) + t(" KGS", " сом") : "$" + format(amount);
+  const km = (distance?: number | null) => distance == null ? "—" : format(distance) + t(" km", " км");
+  const duration = valid ? t(days + (days === 1 ? " day" : " days") + " · " + (days - 1) + (days === 2 ? " night" : " nights"),
+    days + " дн. · " + (days - 1) + " ноч.") : "—";
+  const title = guided ? t("Private Guided Tour", "Индивидуальный тур с гидом") : t("Estimated trip budget", "Бюджет поездки");
+  const total = guided ? current?.guided : current?.budget;
+  const distance = guided ? current?.guidedKm : current?.driveKm;
+  const tripCar = input.car ?? "suv";
+  const counts = (field: string, label: string, value: number, onValue: (count: number) => void) =>
+    <label><span>{t("Travellers", "Участники")}</span>
+      <select aria-label={label + t(" · travellers", " · участников")} name={field} value={value}
+        onChange={e => onValue(Number(e.target.value))}>
+        {[1, 2, 3, 4].map(count => <option key={count} value={count}>{count}</option>)}
+      </select>
+    </label>;
+  const field = (key: keyof BudgetInput, label: string, fallback = 0, decimals = 2, min = 0) =>
+    <Numeric report={report} field={key} label={label} value={Number(input[key] ?? fallback)} t={t} min={min}
+      decimals={decimals} onValue={n => patch({ [key]: n })} />;
+  const line = (label: string, amount: string) => <div className="tb-line"><span>{label}</span><b>{amount}</b></div>;
+
+  const items = quote?.items.filter(item => item.places.every(id => route.ids.includes(id))) ?? [];
+  const horse = items.find(item => item.id === "arashan-horse");
+  const uaz = items.find(item => item.id === (quote?.uazDays === 2 ? "uaz-night" : "uaz-day"));
+  const ride = input.arashan ?? "uaz";
+  const servicePrice = (item: BudgetItem) => money(item.price) +
+    (item.unit === "person" ? t(" per person", " за человека") : t(" per group", " за группу"));
+  function changeItem(id: string, next: ActivityChoice) {
+    patch({ activities: { ...input.activities, [id]: { ...input.activities?.[id], ...next } } });
+  }
+  function service(item: BudgetItem) {
+    const { id, unit, label, places } = item;
+    const choice = input.activities?.[id];
+    const checked = choice?.enabled ?? item.enabled;
+    const venue = id !== "permit" && places.length > 1;
+    return <div key={id} className="tb-service">
+      <label className="tb-check">
+        <input type="checkbox" name={id} checked={checked} onChange={e => changeItem(id, { enabled: e.target.checked })} />
+        <span>{label[lang]}<small>{servicePrice(item)}</small></span>
+        {checked && <b>{money(current && item.amount)}</b>}
+      </label>
+      <small>{id === "permit" ? t("One permit per person for the whole route.", "Один пропуск на человека на весь маршрут.") :
+        !venue ? name(item.place) : null}</small>
+      {checked && <div className="tb-grid">
+        {venue && <label><span>{t("Location", "Место проведения")}</span>
+          <select name={id + ".place"} value={choice?.place && places.includes(choice.place) ? choice.place : item.place}
+            onChange={e => changeItem(id, { place: e.target.value })}>
+            {places.map(place => <option key={place} value={place}>{name(place)}</option>)}
+          </select>
+        </label>}
+        {unit === "person" && counts(id + ".count", label[lang], choice?.count ?? item.count, count => changeItem(id, { count }))}
+      </div>}
+    </div>;
+  }
+
+  return <section className="trip-budget" aria-label={title}>
+    <div className="tb-hero" aria-busy={pending}>
+      <svg aria-hidden="true" viewBox="0 0 210 125" fill="none">
+        <circle cx="155" cy="36" r="18" fill="#ffbb69" />
+        <path d="M0 98 58 63 74 68 119 23 155 64 190 42 220 72V118Z" fill="#43887e" />
+        <path d="m89 53 30-30 27 31-23-14-3 11-8-10Z" fill="#def4e8" />
+        <path d="m0 100 75-20 35 3 67-28 33 17v53H0Z" fill="#235e59" />
+        <path d="m0 97 72-7 50 8 88-20v47H0Z" fill="#103e3e" />
+      </svg>
+      <strong>{title}</strong>
+      <span>{duration}{distance != null && " · " + km(distance)}</span>
+      <output className="tb-total" aria-live="polite">{pending ? "…" : money(total)}</output>
+      {guided ? <span>{t("One car, up to four travellers. No rental deposit.", "Один автомобиль, до четырёх гостей. Без залога.")}</span> :
+        <><span>{t("Includes a refundable deposit of ", "В том числе возвратный залог ")}<b>{money(current?.deposit)}</b></span>
+          <span>{t("After the refund", "После возврата залога")} · <b>{money(current?.self)}</b></span></>}
+    </div>
+    {!valid && <div className="tb-note" role="alert">{t("Check dates and overnight stays. Allow up to 365 days and at least one more day than nights.",
+      "Проверь даты и ночёвки. Поездка может длиться до 365 дней. Дней должно быть больше, чем ночёвок.")}</div>}
+    {invalidFields.length > 0 && <div className="tb-note" role="alert">{t(
+      "Check the highlighted fields before saving your estimate.", "Исправь выделенные поля, чтобы сохранить расчёт.")}</div>}
+    {error && <div className="tb-note" role="alert">
+      {error === 401 || error === 403 ? t("Sign in again to update your estimate.", "Войди снова, чтобы обновить расчёт.") :
+        t("We couldn’t update your estimate.", "Не удалось обновить расчёт.")}
+      <button type="button" onClick={retry}>{t("Retry", "Повторить")}</button>
+    </div>}
+    {current?.roadKm === null && <div className="tb-note" role="status">{t(
+      "The driving distance is missing for part of your route. We’ll need to confirm the total.",
+      "На части маршрута неизвестен дорожный километраж. Итоговую стоимость нужно уточнить.")}</div>}
+    {initial?.version && current && initial.version !== current.rates.version &&
+      <div className="tb-note" role="status">{t("Rates have changed since you saved this trip. Current rates are shown.",
+        "Тарифы изменились с момента сохранения поездки. Расчёт обновлён.")}</div>}
+    <details className="km-budget" ref={editor}>
+      <summary>{t("Customize your budget", "Настроить бюджет")}</summary>
+      <div className="tb-mode" role="group" aria-label={t("Trip type", "Формат поездки")}>
+        <button type="button" aria-pressed={!guided} onClick={() => patch({ mode: "self" })}>
+          {t("Self-drive Adventure", "Самостоятельно")}</button>
+        <button type="button" aria-pressed={guided} onClick={() => patch({ mode: "guided" })}>
+          {t("Private Guided Tour", "Тур с гидом")}</button>
+      </div>
+      <div className="tb-currency">
+        <small>{t("One car for up to 4", "Одна машина на 1–4 человек")}{rates && <><br />$1 ≈ {format(rates.fx)} {t("KGS", "сом")}</>}</small>
+        <label><span>{t("Show totals in", "Итоги в")}</span>
+          <select name="currency" value={input.currency ?? "USD"} onChange={e => patch({ currency: e.target.value as BudgetInput["currency"] })}>
+            <option>USD</option><option>KGS</option>
+          </select>
+        </label>
+      </div>
+      <Section title={t("Dates & stays", "Даты и ночёвки")} amount={duration}>
+        <div className="tb-grid tb-dates">
+          <label><span>{t("Start", "Начало")}</span>
+            <input type="date" name="start" value={input.start ?? ""} max="9999-12-31"
+              onChange={e => patch({ start: e.target.value || undefined, end: e.target.value ? input.end : undefined })} />
+          </label>
+          <label><span>{t("End", "Окончание")}</span>
+            <input type="date" name="end" value={input.end ?? ""} min={input.start} max="9999-12-31" disabled={!input.start}
+              onChange={e => patch({ end: e.target.value || undefined, days: undefined })} />
+          </label>
+        </div>
+        {!dated && <div className="tb-duration">
+          <Numeric report={report} t={t} field="days" label={t("Total days", "Всего дней")} min={assigned + 1} max={365} decimals={0}
+            value={days} onValue={n => patch({ days: n })} />
+          <button type="button" aria-pressed={!input.days} onClick={() => patch({ days: undefined })}>
+            {t("Use nights below", "По ночёвкам")}</button>
+        </div>}
+        <small>{dated || input.days ? t("Nights assigned", "Ночёвок по точкам") + " · " + assigned + " / " + Math.max(0, days - 1) :
+          t("Each overnight stay adds a day to your trip.", "Каждая ночёвка добавляет день к поездке.")}</small>
+        <div className="tb-stops">
+          {route.ids.map((id, i) => <Numeric report={report} key={i + id} t={t} field={"stopNights." + i}
+            label={(i + 1) + ". " + name(id)} value={input.stopNights?.[i] ?? 0} decimals={0}
+            max={Math.max(0, (dated || input.days ? days : 365) - 1 - assigned + (input.stopNights?.[i] ?? 0))}
+            onValue={n => patch({ stopNights: route.ids.map((_, j) => i === j ? n : input.stopNights?.[j] ?? 0) })} />)}
+        </div>
+      </Section>
+      {rates && <>
+        {!guided && <Section title={t("Car rental", "Аренда авто")}
+          amount={money(current && current.rent + current.insurance + current.delivery)}>
+          <label><span>{t("Daily rate", "Тариф за день")}</span>
+            <select name="car" value={tripCar} onChange={e => {
+              const car = e.target.value as BudgetInput["car"];
+              patch(car === "custom" ? { car, daily: input.daily ?? rates.cars.suv } : { car });
+            }}>
+              <option value="sedan">{t("Sedan", "Легковая")} · ${format(rates.cars.sedan)}</option>
+              <option value="crossover">{t("Crossover", "Кроссовер")} · ${format(rates.cars.crossover)}</option>
+              <option value="suv">{t("4×4", "Внедорожник")} · ${format(rates.cars.suv)}</option>
+              <option value="custom">{t("Custom rate", "Свой тариф")}</option>
+            </select>
+          </label>
+          {tripCar === "custom" && field("daily", t("Your rate, $/day", "Свой тариф, $/день"), rates.cars.suv, 2, 0.01)}
+          <div className="tb-grid">
+            {field("insurance", t("Insurance, $/day", "Страховка, $/день"))}
+            {field("delivery", t("Delivery & return, $", "Выдача и возврат, $"))}
+          </div>
+          {line(t("Rental", "Аренда"), money(current?.rent))}
+          {line(t("Insurance", "Страховка"), money(current?.insurance))}
+          {line(t("Delivery & return", "Выдача и возврат"), money(current?.delivery))}
+        </Section>}
+        <Section title={guided ? t("Driving distance", "Пробег") : t("Fuel & mileage", "Топливо и пробег")}
+          amount={guided ? km(distance) : money(current?.fuel != null && current.excess != null ? current.fuel + current.excess : null)}>
+          {line(t("Road distance", "По дорогам"), km(current?.roadKm))}
+          {field("detourKm", t("Extra detours, km", "Дополнительные заезды, км"), 0, 3)}
+          {guided ? <>
+            <div className="tb-grid">
+              {field("pickupKm", t("Pick-up, km", "Подача, км"), 0, 3)}
+              {field("returnKm", t("Return, km", "Возврат, км"), 0, 3)}
+            </div>
+            {line(t("Total driving", "Общий пробег"), km(distance))}
+            <small>{t("Includes the car, your driver-guide and their meals and lodging. No rental fees or deposit.",
+              "Включены автомобиль, работа водителя-гида, его питание и проживание. Без аренды и залога.")}</small>
+          </> : <>
+            <div className="tb-grid">
+              {field("limit", t("Allowance, km/day", "Лимит, км/день"), 0, 3)}
+              {field("excess", t("Overage, $/km", "Сверх лимита, $/км"))}
+            </div>
+            <small>{t("Set the allowance to 0 for unlimited mileage.", "Нулевой лимит означает неограниченный пробег.")}</small>
+            {line(t("Fuel", "Топливо") + " · " + format(rates.perKm) + t(" KGS/km", " сом/км"), money(current?.fuel))}
+            {line(t("Overage", "Сверх лимита") + " · " + km(current?.excessKm), money(current?.excess))}
+          </>}
+        </Section>
+        {(["lodging", "food"] as const).map(key => {
+          const stay = key === "lodging";
+          const heading = stay ? t("Accommodation", "Проживание") : t("Meals", "Питание");
+          const count = stay ? "stayCount" : "foodCount";
+          const enabled = input[key] !== false;
+          return <Section key={key} title={heading} amount={enabled ? money(stay ? current?.lodging : current?.meals) : t("Excluded", "Исключено")}>
+            <label className="tb-check">
+              <input type="checkbox" name={key} checked={enabled} onChange={e => patch({ [key]: e.target.checked })} />
+              <span>{stay ? t("Include lodging", "Учесть проживание") : t("Include meals", "Учесть питание")}</span>
+            </label>
+            {enabled && <div className="tb-grid">
+              {counts(count, heading, input[count] ?? 4, n => patch({ [count]: n }))}
+              {stay ? field("room", t("$/person per night", "За ночь с человека, $"), rates.lodging) :
+                field("meal", t("$/person per day", "За день с человека, $"), rates.meal)}
+            </div>}
+          </Section>;
+        })}
+        {items.some(item => item.kind === "activity") &&
+          <Section title={t("Experiences & permits", "Активности и пропуска")} amount={money(current?.activities)}>
+            {items.filter(item => item.kind === "activity" && !["arashan-horse", "uaz-day", "uaz-night"].includes(item.id)).map(service)}
+            {(horse || uaz) && <div className="tb-service">
+              <label><span>{t("Getting to Altyn Arashan", "Подъём в Алтын-Арашан")}</span>
+                <select name="arashan" value={ride} onChange={e => patch({ arashan: e.target.value as BudgetInput["arashan"] })}>
+                  {uaz && <option value="uaz">{uaz.label[lang]}</option>}
+                  {horse && <option value="horse">{horse.label[lang]}</option>}
+                  <option value="walk">{t("On foot · free", "Пешком · бесплатно")}</option>
+                </select>
+              </label>
+              {ride === "horse" && horse && <>
+                {counts("arashan-horse.count", horse.label[lang], input.activities?.[horse.id]?.count ?? horse.count,
+                  count => changeItem(horse.id, { count }))}
+                {line(servicePrice(horse), money(current && horse.amount))}
+              </>}
+              {ride === "uaz" && uaz && <>
+                {line(t("UAZ · per group", "УАЗ · за группу"), money(current && uaz.amount))}
+                <small>{t("Add a night at Altyn Arashan under Dates & stays for a next-day return.",
+                  "Для возврата на следующий день укажи ночёвку в Алтын-Арашане в разделе «Даты и ночёвки».")}</small>
+              </>}
+              <details className="tb-road">
+                <summary>{t("Why special transport?", "Зачем нужен спецтранспорт?")}</summary>
+                <small>{t("The steep, rocky road above Ak-Suu requires a specially equipped vehicle. Choose a UAZ with a local driver, go on horseback or hike up. This section is excluded from your car mileage.",
+                  "Выше Ак-Суу дорога крутая и каменистая. Для подъёма нужен подготовленный УАЗ с местным водителем. Можно подняться верхом или пешком. Этот участок исключён из пробега основной машины.")}</small>
+              </details>
+            </div>}
+          </Section>}
+        <Section title={t("Tickets & fees", "Билеты и сборы")} amount={money(current?.tickets)}>
+          {items.filter(item => item.kind === "ticket").map(service)}
+          <small>{t("Other tickets and fees for the whole trip. Per-person extras cover four travellers.",
+            "Дополнительные расходы за всю поездку. Билеты на человека считаем на четверых.")}</small>
+          <div className="tb-grid">
+            {field("ticket", t("Tickets, $/person", "Билеты, $/чел."))}
+            {field("entry", t("Group fees, $", "Сборы на группу, $"))}
+          </div>
+        </Section>
+        <div className="tb-subtotal" aria-live="polite">
+          {line(t("Estimated total", "Предварительно"), money(total))}
+          <button type="button" disabled={pending || !ready} onClick={retry}>
+            {pending ? t("Updating…", "Обновляем…") : t("Recalculate", "Пересчитать")}
+          </button>
+        </div>
+      </>}
+    </details>
+    {current && children?.(input, current)}
+    {current && !guided && current.delta != null && current.netDelta != null && <div className="tb-compare">
+      <strong>{t("Private Guided Tour", "Индивидуальный тур с гидом")} · {money(current.guided)}</strong>
+      <h3>{t("Enjoy the journey. We’ll take care of the rest.", "Наслаждайся поездкой. Остальное возьмём на себя.")}</h3>
+      <p>{t("For up to four travellers, the same trip with a guide ",
+        "Тот же маршрут с гидом для группы до четырёх человек ")}
+        <b>{current.delta === 0 ? t("costs the same", "стоит столько же") :
+          t("costs " + money(Math.abs(current.delta)) + (current.delta > 0 ? " more" : " less"),
+            "стоит на " + money(Math.abs(current.delta)) + (current.delta > 0 ? " дороже" : " дешевле"))}</b>
+        {current.delta === 0 ? t(" as", ", сколько и") : t(" than", ", чем")}
+        {t(" your self-drive budget including the refundable deposit.", " самостоятельная поездка с учётом возвратного залога.")}</p>
+      <p>{t("Your guide doubles as your driver and mechanic, planning the route and arranging meals, stays and check-ins. You get to enjoy the views.",
+        "Гид будет твоим водителем и механиком. Он спланирует дорогу, организует питание, ночёвки и заселение. Тебе останется любоваться горами.")}</p>
+      <small>{current.netDelta === 0 ? t("After the deposit refund, both trips cost the same.", "После возврата залога расходы одинаковы.") :
+        t("After the refund, travelling with a guide costs " + money(Math.abs(current.netDelta)) + (current.netDelta > 0 ? " more." : " less."),
+          "После возврата залога поездка с гидом на " + money(Math.abs(current.netDelta)) + (current.netDelta > 0 ? " дороже." : " дешевле."))}</small>
+      <button type="button" onClick={() => {
+        patch({ mode: "guided" });
+        if (editor.current) {
+          editor.current.open = true;
+          editor.current.querySelector("summary")?.focus({ preventScroll: true });
+          editor.current.parentElement?.scrollIntoView({ block: "start" });
+        }
+      }}>{t("Explore your private tour", "Посмотреть тур с гидом")}</button>
+    </div>}
+  </section>;
 }

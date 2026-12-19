@@ -126,7 +126,7 @@ test("guest route tools survive email sign-in with every stop, including the ret
  const {requestLink}=await load();
  const stops="stops=bishkek,burana,chong-kemin,kochkor,kalmak-ashuu-pass,sonkol,mels-pass,tashrabat,kel-suu,tosor-pass,altyn-arashan,bishkek";
  for(const lang of ["en","ru"])for(const tool of ["pdf","budget"]){
-   for(const route of [stops,"preset=issyk-north"]){
+   for(const route of [stops,"preset=issyk-north",...(tool==="budget"?["tour=highland-loop"]:[])]){
      const next=route+"&tool="+tool;
      await requestLink("tools-"+lang+"-"+tool+"-"+route.slice(0,3)+"@example.com","local-tools-"+lang,"https://test.example",lang==="ru",next);
      const link=links.at(-1);
@@ -143,6 +143,16 @@ test("guest route tools survive email sign-in with every stop, including the ret
  for(const suffix of ["pdf&other=bad","pdf#login=bad","payment","//other","budget&tool=pdf"]){
    assert.equal(intent.accountIntent(stops+"&tool="+suffix),"");
  }
+});
+test("estimate sign-in accepts only one exact route reference or a public tour",()=>{
+ const id="a".repeat(32);
+ for(const key of ["estimate","shared"]){
+   const next=key+"="+id;
+   assert.equal(intent.accountIntent(next),next);
+   for(const suffix of ["&next=place=osh","a","#login=example","/bad"])assert.equal(intent.accountIntent(next+suffix),"");
+ }
+ assert.equal(intent.accountIntent("tour=unknown&tool=budget"),"");
+ assert.equal(intent.accountIntent("tour=highland-loop&tool=pdf"),"");
 });
 test("the 50 km overview stays free and route requests accept only 2–24 open stops",()=>{
  const {guestPoints,guestStops,mapIntent}=intent;

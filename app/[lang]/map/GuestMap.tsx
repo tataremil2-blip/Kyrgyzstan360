@@ -18,6 +18,8 @@ import {tourStopIds, transitStops} from "@/lib/trip-pdf/tour-program.mjs";
 import routes from "@/lib/travel/guest-routes.json";
 import "./guest-map.css";
 import {guideBookProduct} from "../guide-book/product";
+import RouteBudget,{type BudgetCache} from "./RouteBudget";
+import type {SavedBudget} from "@/lib/trip-budget/types";
 
 type Props = {
   options: RoadOptions;
@@ -31,6 +33,9 @@ type Props = {
   title: string;
   total: number;
   signedIn: boolean;
+  owner?:string;
+  source?:SavedBudget;
+  resume?:boolean;
 };
 
 const empty: string[] = [];
@@ -55,12 +60,6 @@ function GuestRouteTools({lang, route}: {lang: Props["lang"]; route: string}) {
       detail: ru ? "Все остановки в выбранном порядке" : "Every stop in the order you chose",
       icon: <path d="M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10l-7-7v7h7M12 11v6m-3-3 3 3 3-3"/>,
     },
-    {
-      id: "budget",
-      title: ru ? "Открыть калькулятор" : "Open trip calculator",
-      detail: ru ? "Рассчитать стоимость поездки" : "Estimate fuel, stays and other costs",
-      icon: <><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 7h8M8 12h.1m3.9 0h.1m3.9 0h.1M8 17h.1m3.9 0h.1m3.9 0h.1"/></>,
-    },
   ];
   return <div className="guest-tools" role="group" aria-labelledby="guest-tools-price">
     <div id="guest-tools-price">
@@ -76,7 +75,8 @@ function GuestRouteTools({lang, route}: {lang: Props["lang"]; route: string}) {
   </div>;
 }
 
-export default function GuestMap({lang, options, price, destination, title, total, points, tourPins, tourVia, signedIn, previews}: Props) {
+export default function GuestMap({lang, options, price, destination, title, total, points, tourPins, tourVia, signedIn, owner, source, resume, previews}: Props) {
+  const [drafts,setDrafts]=useState<BudgetCache>({});
   const ru = lang === "ru";
   const t = (en: string, russian: string) => ru ? russian : en;
   const name = (id:string) => points[id][lang];
@@ -123,6 +123,10 @@ export default function GuestMap({lang, options, price, destination, title, tota
   };
   const heading = selected ? name(selected) : reviewing && preset ? preset[lang] : browsing && !stops.length && requested && title ? title : labels[panel];
   const accountUrl = "/" + lang + "/my-travel?next=" + encodeURIComponent(next || "view=places");
+  const calculator=visible.length>1 && (!tour || day===-1) && <RouteBudget key={tour?.id??"custom"} lang={lang}
+    owner={owner} route={{ids:visible,tour:tour?.id}} name={id=>mapPoints[id][lang]} days={tour?.days}
+    source={source} login={next} resume={resume && next===destination} drafts={drafts}
+    remember={(key,draft)=>setDrafts(prev=>({...prev,[key]:draft}))}/>;
   const choosePlace = useCallback((id:string) => {
     setAccessOpen(false);
     select(id);
@@ -160,6 +164,7 @@ export default function GuestMap({lang, options, price, destination, title, tota
 
   function edit(ids: string[], source?:Preset) {
     const updated = withoutNeighbours(ids);
+    if(source || !updated.length)setDrafts(prev=>({...prev,custom:{ids:updated,input:{}}}));
     setTrip({ids:updated,preset:source});
     const query = updated.length ? routeQuery(updated,source) : requested;
     expand(!source);
@@ -192,7 +197,7 @@ export default function GuestMap({lang, options, price, destination, title, tota
       <MapCanvas guest routeOnly={!!tour || (!!preset && panel!=="places")} lang={lang} points={mapPoints} selected={tour?highlight:selected} overview={overview} approach={approach}
         ids={visible} suggestions={suggestions} segments={segments} choosing={browsing} collection={null}
         showOverview={wide && browsing} onPlace={tour?focusTourPin:choosePlace}/>
-      <MapBrand lang={lang} href={"/"+other+"/map"+(next?"?"+next:"")}/>
+      <MapBrand lang={lang} href={"/"+other+"/map"+(source?.id&&next===destination?"?estimate="+source.id:next?"?"+next:"")}/>
       {isOverview && <a className="km-menu guest-account" href={accountUrl} aria-label={accountLabel} title={accountLabel}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
         {signedIn?t("Account","Кабинет"):accountLabel}
@@ -230,7 +235,7 @@ export default function GuestMap({lang, options, price, destination, title, tota
       </div>
     </MapSheet> : panel==="tours" ? <ReadyTours lang={lang} tour={tour} day={day} selectDay={chooseDay}
       choose={chooseTour} close={overviewMap} custom={showTrip} name={name} applyPreset={applyRoute}
-      status={<>{summary}<GuideAdvice ids={[...transit,...(tour?.days[day]?.guidanceVia??[])]} lang={lang}/></>}
+      status={<>{summary}{calculator}<GuideAdvice ids={[...transit,...(tour?.days[day]?.guidanceVia??[])]} lang={lang}/></>}
       navigation={<>{directions}{status}</>}/> : reviewing ? <MapSheet className={"km-sheet"+(!stops.length?" km-empty-trip":"")} lang={lang} label={heading} key={"trip"+overview}>
       <TripHeader lang={lang} account={accountUrl} signedIn={signedIn} close={overviewMap}/>
       <div className="km-body guest-body">
@@ -240,6 +245,7 @@ export default function GuestMap({lang, options, price, destination, title, tota
           <button className="km-primary" onClick={overviewMap}>{t("Choose on the map","Выбрать на карте")}</button>
           <div className="guest-access">{offer}</div>
         </div> : <>
+          {calculator}
           {stops.length > 1 && <GuestRouteTools lang={lang} route={next}/>}
           {summary}
           <TripPlanning ids={stops} lang={lang} name={id=>tourPins[id][lang]}/>

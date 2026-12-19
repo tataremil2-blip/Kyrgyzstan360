@@ -35,6 +35,49 @@ export default async function PlanYourTrip({ params, searchParams }: PageProps<"
   if (!isLocale(lang)) notFound();
   const text = copy[lang];
   const query = await searchParams;
+  const navigation = <div className="trip-request-nav">
+    <TripBackLink locale={lang} />
+    <a href={`/${lang}`} className="trip-request-brand"><SiteMark/></a>
+  </div>;
+  if (query.estimate !== undefined) {
+    const ru = lang === "ru";
+    const { budgetReview } = await import("@/lib/email-leads/budget-review");
+    const review = await budgetReview(query.estimate, query.intent, lang)
+      .catch(() => ({ state: "error", href: `/${lang}/map` } as const));
+    if (review.state !== "ready") {
+      const notice = {
+        invalid: ru ? "Откройте сохранённый маршрут на карте и выберите услугу." : "Open a saved route on the map and select a service.",
+        signin: ru ? "Войдите в свой аккаунт, чтобы открыть расчёт и проверить заявку." : "Sign in to view your estimate and check your request.",
+        refresh: ru ? "Расчёт изменился или недоступен. Проверьте маршрут и пересчитайте бюджет на карте." : "The estimate has changed or is unavailable. Check the route and recalculate your budget on the map.",
+        error: ru ? "Не удалось загрузить расчёт. Попробуйте ещё раз позже." : "We couldn’t load your estimate. Please try again later.",
+      };
+      return <main className="trip-request">
+        <header className="trip-request-hero">{navigation}
+          <h1>{text.title}</h1><p>{notice[review.state]}</p>
+          <a className="trip-success-continue" href={review.href}>{review.state === "signin" ? (ru ? "Войти" : "Sign in") : text.mapLink} →</a>
+        </header>
+      </main>;
+    }
+    return <main className="trip-request">
+      <header className="trip-request-hero">{navigation}
+        <h1 id="trip-form-heading">{review.title}</h1>
+        <p>{ru ? "Проверьте маршрут и расчёт. Мы уточним цену и даты до бронирования." : "Check your route and estimate. We’ll confirm the price and dates with you before booking."}</p>
+        <section className="trip-budget-review">
+          <h2>{ru ? "Предварительная стоимость" : "Estimated cost"} · {review.total}</h2>
+          {review.depositNote && <p className="trip-privacy">{review.depositNote}</p>}
+          <p>{review.itinerary}</p>
+          <details>
+            <summary>{ru ? "Детали расчёта" : "Estimate details"}</summary>
+            <dl>{review.rows.map(([label, value], i) => <div key={i}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+          </details>
+          <a href={review.href}>{ru ? "Изменить на карте" : "Edit on map"} →</a>
+        </section>
+      </header>
+      <TripRequestForm key={review.ref.fingerprint} locale={lang} budgetRef={review.ref}
+        initialDuration={String(review.days)} initialTravelDates={review.dates}
+        previewOnly={process.env.VERCEL_ENV !== "preview" || process.env.K360_PREVIEW_LIVE_FORM !== "1"} />
+    </main>;
+  }
   const context = typeof query.trip === "string" ? query.trip.slice(0, 1500) : "";
   const journeySources = { "journey-12-days-kyrgyzstan": "12", "journey-25-days-central-asia": "25", "journey-colors-and-traditions": "", "winter-freeride-8-days": "8", "ski-weekend-bishkek": "3", "ski-weekend-almaty": "3", "kel-suu-winter-expedition": "3", "enilchek-winter-expedition": "3" } as const;
   const source = typeof query.source === "string" && Object.hasOwn(journeySources, query.source) ? query.source as keyof typeof journeySources : "";
@@ -50,10 +93,7 @@ export default async function PlanYourTrip({ params, searchParams }: PageProps<"
     process.env.K360_PREVIEW_LIVE_FORM !== "1";
   return <main className="trip-request">
     <header className="trip-request-hero">
-      <div className="trip-request-nav">
-        <TripBackLink locale={lang} />
-        <a href={`/${lang}`} className="trip-request-brand"><SiteMark/></a>
-      </div>
+      {navigation}
       <h1 id="trip-form-heading">{text.title}</h1>
       <p>{text.description}</p>
       <div className="trip-map">

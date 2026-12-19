@@ -110,8 +110,8 @@ export default function TripRoadmap({ lang, enabled, active }: { lang: Locale; e
         {
           marker: "budget",
           title: t("Estimate trip costs", "Рассчитываете стоимость поездки"),
-          text: t("In My route, enter your fuel consumption and fuel price. The map uses your driving distance to estimate fuel costs. Add your nightly rate and other expenses to see the total.",
-            "В разделе «Мой маршрут» укажите расход и цену топлива. Карта рассчитает затраты по километражу. Добавьте ночлег и другие расходы, чтобы увидеть общую сумму."),
+          text: t("Sign in and open My route. Set dates, overnight stays and activities to compare driving yourself with travelling with a guide. Fuel is based on driving distance.",
+            "После входа откройте «Мой маршрут». Выберите даты, ночёвки и занятия. Карта учтёт пробег по дорогам и сравнит стоимость аренды машины и поездки с гидом."),
         },
         {
           marker: "flag",

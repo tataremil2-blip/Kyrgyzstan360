@@ -10,15 +10,29 @@ const source = p => readFileSync(new URL(p, root), "utf8");
 function compile(s) { return ts.transpileModule(s, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText; }
 const validation = {};
 vm.runInNewContext(compile(source("lib/email-leads/validation.ts")), { exports: validation });
+const compiledReview = compile(source("lib/email-leads/budget-review.ts"));
 function load(options = {}) {
   const calls = { rate: [], fetch: [] };
   const exports = {};
+  const reviews = {};
+  vm.runInNewContext(compiledReview, {
+    exports: reviews,
+    require(name) {
+      if (name === "server-only") return {};
+      if (name === "node:crypto") return require(name);
+      if (name === "@/lib/trip-pdf/catalog.json") return { default: require("../lib/trip-pdf/catalog.json") };
+      if (name === "@/lib/travel/session") return { travelSession: options.session };
+      if (name === "@/lib/trip-budget/service") return { reviewBudget: options.reviewBudget };
+      throw Error("Unexpected review dependency " + name);
+    },
+  });
   const env = { NODE_ENV:"production", VERCEL:"1", VERCEL_ENV:"preview", APP_BASE_URL:"https://test.vercel.app", RESEND_API_KEY:"re_test", TURNSTILE_SECRET_KEY:"test", TRIP_REQUEST_RATE_LIMIT_SECRET:"test-secret-only-01234567890123456789", RESEND_FROM_EMAIL:"Kyrgyzstan360 <travel@kyrgyzstan360.com>", TRIP_REQUEST_OPERATOR_EMAIL:"tataremil2@gmail.com", ...options.env };
   vm.runInNewContext(compile(source("app/api/email-leads/route.ts")), {
     exports, process:{env}, URL, URLSearchParams, Headers, Response, Request, AbortSignal, TextDecoder, Uint8Array,
     require(name) {
       if(name.startsWith("node:")) return require(name);
       if(name === "@/lib/email-leads/validation") return validation;
+      if(name === "@/lib/email-leads/budget-review") return reviews;
       if(name === "@vercel/firewall") return {checkRateLimit:async(id,args)=>{calls.rate.push({id,args});if(options.rateThrow)throw Error("private");return options.rate ?? {rateLimited:false};}};
       throw Error("Forbidden dependency: " + name);
     },
@@ -33,7 +47,7 @@ function load(options = {}) {
     },
     console: new Proxy({}, {get(){return ()=>{throw Error("Must not log personal information");};}})
   });
-  return {post:exports.POST,calls};
+  return {post:exports.POST,calls,reviews};
 }
 const input = extra => ({name:"TEST Traveler",email:"guest@example.com",token:"test-token",...extra});
 const req = (body, overrides={}) => new Request("https://test.vercel.app/api/email-leads", {method:"POST",headers:{"content-type":"application/json",origin:"https://test.vercel.app","x-vercel-forwarded-for":"192.0.2.1",...overrides},body:typeof body==="string"?body:JSON.stringify(body)});
@@ -138,6 +152,128 @@ test("user content is plain text, never additional email headers or HTML",async(
  assert.equal(email.html,undefined);assert.equal(email.bcc,undefined);assert.equal(email.cc,undefined);
  assert.match(email.text,/Legacy budget per person \(USD\): 1250.5/);
 });
+const estimateId = "a".repeat(32);
+function savedEstimate(mode = "self") {
+  return {
+    route: { ids: ["bishkek", "burana", "bishkek"] },
+    input: { mode, car: "crossover", start: "2027-07-01", end: "2027-07-02", stopNights: [0,1,0],
+      stayCount: 2, foodCount: 2, currency: mode === "guided" ? "KGS" : "USD" },
+    estimate: { days: 2, nights: 1, driveKm: 160, guidedKm: 180, rent: 200, fuel: 40, self: 430, deposit: 700,
+      lodging: 60, meals: 100, budget: 1130, guided: 600, rates: { fx: 87.5, version: "rate-test" },
+      items: [{ id: "visit", unit: "person", count: 2, label: { en: "Museum", ru: "Музей" }, place: "burana",
+        enabled: true, amount: 30 }, {id:"unused", enabled:false}] },
+  };
+}
+const active = {enabled: true, active: false, account:{id:"owner-test"}};
+const livePreview = {K360_PREVIEW_LIVE_FORM: "1"};
+
+test("offline field mapping preserves the reviewed group price separately from the per-person field", async () => {
+  const draft = {};
+  // This helper must work with no storage, credentials, imports or transport in its VM.
+  vm.runInNewContext(compile(source("lib/email-leads/budget-record.ts")), {exports:draft});
+  const {reviews,calls} = load({session:async()=>active,reviewBudget:async()=>savedEstimate()});
+  const review = await reviews.budgetReview(estimateId,"assist","en");
+  const {data} = validation.validateLead(input({adults:2,phone:"@fake_user",preferences:"Stop for lunch"}));
+  const row = draft.draftBudgetRecord(data, review);
+  assert.equal(row.customer_email, data.email);
+  assert.equal(row.customer_name, data.name);
+  assert.equal(row.budget,null);
+  assert.equal(row.details.accountId,"owner-test");
+  assert.equal(row.details.telegram,"@fake_user");
+  assert.equal(row.details.itinerary,review.itinerary);
+  assert.equal(row.details.travelDates,review.dates);
+  assert.equal(row.details.estimate,"1,130 USD");
+  assert.equal(row.details.currency,"USD");
+  assert.deepEqual(row.details.breakdown,review.rows);
+  assert.doesNotMatch(JSON.stringify(row), /fingerprint|test-token|secret/);
+  assert.equal(calls.fetch.length,0);
+  assert.doesNotMatch(source("app/api/email-leads/route.ts"), /draftBudgetRecord|budget-record/);
+});
+
+test("each estimate intent emails the reviewed private route and current prices only to the operator", async () => {
+  for (const intent of ["rent", "assist", "private", "book"]) {
+    const guided = intent === "private" || intent === "book";
+    const locale = guided ? "ru" : "en";
+    const lookups = [];
+    const {post, calls, reviews} = load({env:livePreview, session: async () => active, reviewBudget: async (...args) => {
+      lookups.push(args);
+      return savedEstimate(guided ? "guided" : "self");
+    }});
+    const review = await reviews.budgetReview(estimateId, intent, locale);
+    assert.equal(review.state, "ready");
+    const request = input({locale, budgetRef:review.ref, travelDates:review.dates, durationDays:review.days, adults:2,
+      phone:"@traveler", owner:"forged", total:"forged", route:["forged"]});
+    const response = await post(req(request));
+    assert.equal(response.status, 201);
+    assert.doesNotMatch(await response.text(), /owner-test|rate-test|2027|Museum|Музей|guest@/);
+    assert.deepEqual(lookups, Array(2).fill(["owner-test",estimateId,false]));
+    const email = JSON.parse(calls.fetch[1].init.body);
+    for (const detail of [review.title, "Account ID: owner-test", "Saved estimate: "+estimateId, "Rate version: rate-test",
+      review.itinerary, "2027-07-01 – 2027-07-02", "guest@example.com", "@traveler", "TEST Traveler",
+      ...review.rows.map(([key, value]) => key + ": " + value), review.total]) assert.ok(email.text.includes(detail), detail);
+    assert.doesNotMatch(email.text, /forged|unused|undefined|NaN|commission|guideStay|profit/);
+    if (guided) {
+      assert.match(email.text, /52\s500 KGS/);
+      assert.match(email.text, /Музей/);
+      assert.match(email.text, /180 км/);
+      assert.doesNotMatch(email.text, /депозит/i);
+    } else {
+      assert.match(email.text, /1,130 USD/);
+      assert.match(email.text, /refundable deposit of 700 USD.*430 USD/);
+      assert.match(email.text, /Bishkek → Burana Tower .* → Bishkek/);
+      assert.match(email.text, /Museum/);
+      assert.match(email.text, /Crossover/);
+      assert.match(email.text, /160 km/);
+      assert.match(email.text, /Accommodation/);
+      assert.match(email.text, /Meals/);
+    }
+    await post(req({...request, token:"fresh"}));
+    assert.equal(calls.fetch[1].init.headers["Idempotency-Key"], calls.fetch[3].init.headers["Idempotency-Key"]);
+  }
+});
+
+test("stale, signed-out, malformed, forged and changed estimates never fall back to a plain enquiry", async () => {
+  let session = active;
+  let saved = savedEstimate();
+  const {reviews,post,calls} = load({env:livePreview, session: async () => session, reviewBudget: async () => saved});
+  const review = await reviews.budgetReview(estimateId, "rent", "en");
+  const payload = input({budgetRef:review.ref, travelDates:review.dates, durationDays:review.days});
+  const reject = async (extra={}) => {
+    const response = await post(req({...payload, ...extra}));
+    assert.equal(response.status, 409);
+    assert.deepEqual(await response.json(), {code:"estimate"});
+  };
+  for (const budgetRef of [null, "invalid", {...review.ref, total:1}, {...review.ref, id:"bad"},
+    {...review.ref,intent:"toString"}, {...review.ref,intent:"assist"}, {...review.ref,intent:"book"},
+    {...review.ref,fingerprint:"b".repeat(64)}]) await reject({budgetRef});
+  for(const patch of [{durationDays:5}, {travelDates:"changed"}, {adults:5}, {budget:5}, {locale:"ru"}]) await reject(patch);
+  saved.input.stopNights = [1,0,0];
+  await reject();
+  saved = null;
+  await reject();
+  const refresh = await reviews.budgetReview(estimateId, "rent", "en");
+  assert.equal(refresh.href, "/en/map?estimate=" + estimateId);
+  saved = savedEstimate();
+  session = {...active,account:{id:"other"}};
+  await reject();
+  session = {...active,account:null};
+  await reject();
+  assert.equal((await reviews.budgetReview(estimateId, "rent", "ru")).state, "signin");
+  assert.equal(calls.fetch.some(({url}) => url.includes("resend")), false);
+});
+
+test("preview safeguards, limits and Turnstile gate all estimate reads on POST", async()=>{
+  for (const [options,expected] of [[{},503], [{env:livePreview,rate:{rateLimited:true}},429],
+    [{env:livePreview,challenge:{success:false}},400]]) {
+    let reads = 0;
+    const {post,calls} = load({...options,session:async()=>{reads++; return active;}});
+    const response = await post(req(input({budgetRef:{id:estimateId,intent:"rent",fingerprint:"b".repeat(64)}})));
+    assert.equal(response.status,expected);
+    assert.equal(reads,0);
+    assert.equal(calls.fetch.some(({url}) => url.includes("resend")),false);
+  }
+});
+
 test("release proxy blocks APIs, all legacy server actions, account and CRM without importing auth",()=>{
  const exports={};const next={NextResponse:class extends Response{static next(){return new Response(null,{status:200});}static redirect(url,status){return new Response(null,{status,headers:{Location:String(url)}});}}};
  const env={VERCEL_ENV:"production",FREEDOM_TEST_ENABLED:"1"};

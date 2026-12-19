@@ -10,7 +10,8 @@ import Guidebook from "../map/Guidebook";
 import PlaceCard from "../map/PlaceCard";
 import {MapBrand,MapLocation,PanelHeader,TripHeader} from "../map/MapControls";
 import {NextChoices,TripStop} from "../map/TripControls";
-import TripBudget from "../map/TripBudget";
+import RouteBudget,{type BudgetCache} from "../map/RouteBudget";
+import type {SavedBudget} from "@/lib/trip-budget/types";
 import type {PreviewData} from "../map/PlaceGallery";
 import ReadyTours,{TripPlanning} from "../map/ReadyTours";
 import BishkekList,{collectionOf,collectionTitle,type Collection} from "../map/BishkekList";
@@ -24,14 +25,15 @@ type AuthorGuide=(typeof catalog.guides)[number]&{season:{ru:string;en:string}};
 type MapRoute=Route & {preset?:string};
 type Panel=Collection|"menu"|"trip"|"places"|"place"|"tours"|"contacts"|null;
 type Props={lang:"ru"|"en";initialTour:string;emil:AuthorGuide[];directory:ReactNode;descriptions:Record<string,string>;
- previews:Record<string,PreviewData>;options:RoadOptions;initialTool?:"pdf"|"budget";
+ previews:Record<string,PreviewData>;options:RoadOptions;initialTool?:"pdf"|"budget";source?:SavedBudget;
  initialView:"trip"|"places"|"tours"|Collection|null;initialPlace:string;initialData:Snapshot & {route:MapRoute}};
 const empty:string[]=[];
 const searchPlaces=createPlaceSearch(tourPoints);
 function Favourite({active,label,toggle}:{active:boolean;label:string;toggle:()=>void}){
   return <button className="km-star" aria-label={label} aria-pressed={active} onClick={toggle}>{active?"★":"☆"}</button>;
 }
-export default function Workspace({lang,options,initialData,emil,directory,initialView,initialPlace,initialTour,initialTool,descriptions,previews}:Props){
+export default function Workspace({lang,options,initialData,emil,directory,initialView,initialPlace,initialTour,initialTool,descriptions,previews,source}:Props){
+  const [drafts,setDrafts]=useState<BudgetCache>({});
   const guides=[...emil,...catalog.guides];
   const [panel,show]=useState<Panel>(initialPlace?"place":initialTour?"tours":initialView);
   const [book,readBook]=useState(false);
@@ -78,11 +80,16 @@ export default function Workspace({lang,options,initialData,emil,directory,initi
   const routeOnly=!!tour||!!(visible.length&&(route.guide||route.preset)&&!exploring);
   const suggestions=useMemo(()=>((panel==="trip"&&expanded)||choosing)&&!tour?nextStops(route.ids,options):empty,[panel,expanded,choosing,tour,route.ids,options]);
   const guide=!tour?guides.find(g=>g.id===route.guide):undefined;
-  const {segments,status:roads,directions,summary,roadMeters,approach,resetApproach}=useTravelRoads(visible,lang,tourPoints,"account",withTransit(visible));
+  const {segments,status:roads,directions,summary,approach,resetApproach}=useTravelRoads(visible,lang,tourPoints,"account",withTransit(visible));
   // A day with an unpinned overnight camp can still cross a pass.
   const adviceIds=[...withTransit(ids),...(tour?.days[day]?.guidanceVia??[])];
   const advice=<GuideAdvice ids={adviceIds} lang={lang}/>;
   const name=(id:string)=>tourPoints[id][lang];
+  const calculator=(panel==="trip" || (panel==="tours" && tour && day===-1)) && ids.length>1 &&
+    <RouteBudget key={tour?.id??guide?.id??route.preset??route.key??"custom"} lang={lang} owner={initialData.owner} name={name}
+      route={{ids,tour:tour?.id,guide:guide?.id}} days={tour?.days??guide?.days} source={source}
+      resume={initialTool==="budget" && !!tour} drafts={drafts}
+      remember={(key,draft)=>setDrafts(prev=>({...prev,[key]:draft}))}/>;
 
   const filtered=useMemo(()=>{
     if(panel!=="places"||(!query.trim()&&!onlyStars))return undefined;
@@ -127,11 +134,14 @@ export default function Workspace({lang,options,initialData,emil,directory,initi
   },[book]);
   function edit(next:string[]){
     const added=next.length>route.ids.length;
+    if(!next.length)setDrafts(prev=>({...prev,custom:{ids:[],input:{}}}));
+    else if(guide)setDrafts(prev=>({...prev,custom:prev["guide-"+guide.id]??{ids:route.ids,input:{days:guide.days.length}}}));
     set({ids:next});open("trip");expand(true);
     if(added)setCurrent(next[next.length-1]);
   }
   function selectRoute(next:Route){
     const index=saved.indexOf(next);
+    if(!next.guide)setDrafts(prev=>({...prev,custom:{ids:next.ids,input:{}}}));
     if(index>=0)window.history.replaceState(null,"","/"+lang+"/map?saved="+(next.key??index));
     setRoute(next);open("trip");expand(!next.guide);
   }
@@ -225,9 +235,10 @@ export default function Workspace({lang,options,initialData,emil,directory,initi
         if(route.ids.length&&route.ids.join()!==preset.ids.join()&&!window.confirm(t(
           "Replace your current stops with this route?","Заменить текущие остановки выбранным маршрутом?")))return;
         window.history.replaceState(null,"","/"+lang+"/map?preset="+preset.id);
+        setDrafts(prev=>({...prev,custom:{ids:preset.ids,input:{}}}));
         setRoute({ids:preset.ids,preset:preset.id});open("trip");expand(false);
       }}
-      guidebook={()=>readBook(true)} pdf={pdf()} status={<>{summary}{tour&&advice}{directions}{roads}{message&&<p role="alert">{message}</p>}</>}/>}
+      guidebook={()=>readBook(true)} pdf={pdf()} status={<>{summary}{calculator}{tour&&advice}{directions}{roads}{message&&<p role="alert">{message}</p>}</>}/>}
     {panel==="menu"&&<div className="km-shade" onClick={()=>open(null)}/>}
     {panel&&panel!=="tours"&&<MapSheet lang={lang} movable={panel!=="menu"} className={"km-sheet"+(floating?" km-floating":panel==="places"?" km-lookup":panel==="trip"&&!ids.length?" km-empty-trip":"")}
       key={panel+selected+(panel==="trip"&&!ids.length?"-start":"")} label={panel==="place"?name(current):labels[panel]}>
@@ -257,7 +268,7 @@ export default function Workspace({lang,options,initialData,emil,directory,initi
             <button className="km-soft" onClick={browsePlaces}>{labels.places}</button>
           </div>:<>
             {summary}
-            {ids.length>1&&<TripBudget lang={lang} meters={roadMeters}/>}
+            {calculator}
             <TripPlanning ids={ids} lang={lang} name={name}/>
             <NextChoices lang={lang} options={options} ids={ids} expanded={expanded} toggle={()=>expand(value=>!value)}
               suggestions={suggestions} name={name} choose={onPlace}>

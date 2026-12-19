@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { utmKeys } from "@/lib/travel-requests/validation";
+import type { BudgetReference } from "@/lib/email-leads/budget-review";
 import Turnstile from "./Turnstile";
 import TripRequestSuccess from "./TripRequestSuccess";
 import { trackAcceptedTripRequest, trackPublicEvent } from "../analytics";
@@ -38,11 +39,12 @@ function isContact(value: string) {
 
 type Props = {
   locale: "en" | "ru"; context?: string; initialDuration?: string; initialTravelers?: string;
-  initialTravelDates?: string; source?: string; previewOnly?: boolean;
+  initialTravelDates?: string; source?: string; previewOnly?: boolean; budgetRef?: BudgetReference;
 };
 
-export default function TripRequestForm({ locale, context = "", initialDuration = "", initialTravelers = "", initialTravelDates = "", source = "", previewOnly = false }: Props) {
+export default function TripRequestForm({ locale, context = "", initialDuration = "", initialTravelers = "", initialTravelDates = "", source = "", previewOnly = false, budgetRef }: Props) {
   const text = copy[locale];
+  const maxTravelers = budgetRef ? 4 : 100;
   const [verify, setVerify] = useState(previewOnly);
   const [blocked, setBlocked] = useState(false);
   const [previewPassed, setPreviewPassed] = useState(false);
@@ -95,7 +97,13 @@ export default function TripRequestForm({ locale, context = "", initialDuration 
     viewedOnce();
     if (!started.current) started.current = trackPublicEvent("trip_request_started", locale);
   }
-  function errorFor(code: FieldError) { return errors.includes(code) ? text.errors[code] : undefined; }
+  function errorFor(code: FieldError) {
+    if (!errors.includes(code)) return;
+    if (budgetRef && code === "travelers") return locale === "ru"
+      ? "Расчёт на одну машину. Укажите от 1 до 4 человек или оставьте поле пустым."
+      : "This estimate covers one car. Enter 1 to 4 travelers or leave this blank.";
+    return text.errors[code];
+  }
   function error(code: FieldError) { const message = errorFor(code); return message && <span className="trip-field-error" id={`trip-${code}-error`} role="alert">{message}</span>; }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -119,7 +127,7 @@ export default function TripRequestForm({ locale, context = "", initialDuration 
     if (contact && (!isContact(contact) || /[\u0000-\u001f\u007f]/.test(contact))) invalid.push("contact");
     if (form.preferences.length > 3000) invalid.push("preferences");
     const wholeNumber = (value: string, max: number) => value === "" || (/^[1-9]\d{0,2}$/.test(value) && Number(value) <= max);
-    if (!wholeNumber(form.travelers, 100)) invalid.push("travelers");
+    if (!wholeNumber(form.travelers, maxTravelers)) invalid.push("travelers");
     if (!wholeNumber(form.durationDays, 365)) invalid.push("duration");
     if (invalid.length) {
       setErrors(invalid);
@@ -145,6 +153,7 @@ export default function TripRequestForm({ locale, context = "", initialDuration 
         adults: form.travelers === "" ? null : Number(form.travelers), preferences: form.preferences,
         // Legacy date and budget fields remain explicit empty/null values for API compatibility.
         dateMode: "", startDate: "", endDate: "", preferredPeriod: "", budget: null, locale,
+        ...(budgetRef ? { budgetRef } : {}),
         source, utm: Object.fromEntries(utmKeys.map((key) => [key, params.get(key)])),
       };
       const payload = JSON.stringify(lead);
@@ -160,6 +169,11 @@ export default function TripRequestForm({ locale, context = "", initialDuration 
       stage = "api";
       const result = await response.json();
       if (response.status !== 201 || typeof result?.reference !== "string" || !/^WEB-[A-F0-9]{16}$/.test(result.reference)) {
+        if (budgetRef && result?.code === "estimate") {
+          setErrors(["estimate"]);
+          trackPublicEvent("trip_request_failed", locale, "conflict", "api");
+          return;
+        }
         const reason = ["challenge", "rate", "conflict", "validation"].includes(result?.code) ? result.code : "unavailable";
         if (reason === "conflict") submission.current = null;
         setErrors(reason === "validation" && Array.isArray(result.errors) ? result.errors : [reason]);
@@ -186,13 +200,14 @@ export default function TripRequestForm({ locale, context = "", initialDuration 
       noValidate aria-describedby={generalErrors.length ? "trip-errors" : undefined}>
       <fieldset disabled={sending} className="trip-fields">
         {previewOnly && <p className="trip-preview-note">{text.preview}</p>}
-        <label className="trip-field">{text.wishes}<textarea name="preferences" rows={4} maxLength={3000} placeholder={text.wishesPlaceholder} defaultValue={context} aria-invalid={Boolean(errorFor("preferences"))} aria-describedby={describedBy("preferences")} />{error("preferences")}</label>
-        <ul className="trip-ideas" aria-label={locale === "ru" ? "Примеры идей" : "Example ideas"}>{text.ideas.map((idea) => <li key={idea}>{idea}</li>)}</ul>
+        <label className="trip-field">{budgetRef ? (locale === "ru" ? "Дополнительные пожелания" : "Additional requests") : text.wishes}
+          <textarea name="preferences" rows={budgetRef ? 2 : 4} maxLength={3000} placeholder={budgetRef ? undefined : text.wishesPlaceholder} defaultValue={context} aria-invalid={Boolean(errorFor("preferences"))} aria-describedby={describedBy("preferences")} />{error("preferences")}</label>
+        {!budgetRef && <ul className="trip-ideas" aria-label={locale === "ru" ? "Примеры идей" : "Example ideas"}>{text.ideas.map((idea) => <li key={idea}>{idea}</li>)}</ul>}
         <div className="trip-number-fields">
-          <label className="trip-field">{text.travelers}<input name="travelers" type="number" min="1" max="100" inputMode="numeric" defaultValue={initialTravelers} aria-invalid={Boolean(errorFor("travelers"))} aria-describedby={describedBy("travelers")} />{error("travelers")}</label>
-          <label className="trip-field">{text.duration}<span className="trip-duration-input"><input name="durationDays" type="number" min="1" max="365" inputMode="numeric" defaultValue={initialDuration} aria-invalid={Boolean(errorFor("duration"))} aria-describedby={describedBy("duration")} /><span>{text.days}</span></span>{error("duration")}</label>
+          <label className="trip-field">{text.travelers}<input name="travelers" type="number" min="1" max={maxTravelers} inputMode="numeric" defaultValue={initialTravelers} aria-invalid={Boolean(errorFor("travelers"))} aria-describedby={describedBy("travelers")} />{error("travelers")}</label>
+          <label className="trip-field">{text.duration}<span className="trip-duration-input"><input name="durationDays" type="number" min="1" max="365" inputMode="numeric" defaultValue={initialDuration} readOnly={Boolean(budgetRef)} aria-invalid={Boolean(errorFor("duration"))} aria-describedby={describedBy("duration")} /><span>{text.days}</span></span>{error("duration")}</label>
         </div>
-        <label className="trip-field">{text.dates}<input name="travelDates" maxLength={180} defaultValue={initialTravelDates} placeholder={text.datesPlaceholder} /></label>
+        <label className="trip-field">{text.dates}<input name="travelDates" maxLength={180} defaultValue={initialTravelDates} readOnly={Boolean(budgetRef && initialTravelDates)} placeholder={text.datesPlaceholder} /></label>
         <section className="trip-contact-section" aria-labelledby="trip-contact-heading">
           <h2 id="trip-contact-heading">{text.contactHeading}</h2>
           <div className="trip-contact-fields">
@@ -205,7 +220,10 @@ export default function TripRequestForm({ locale, context = "", initialDuration 
           <a href={`/${locale}/terms#payment`} target="_blank" rel="noopener">{locale === "ru" ? "Туры — 20% при бронировании, 80% в день начала. Условия и возврат" : "Tours — 20% at booking, 80% on the first day. Terms and refunds"}</a></p>
           {verify && <Turnstile locale={locale} reset={reset} onToken={setToken} onBlocked={setBlocked} previewOnly={previewOnly} />}
         </div>
-        {generalErrors.length > 0 && <ul id="trip-errors" className="trip-errors" role="alert">{generalErrors.map((code) => <li key={code}>{text.errors[code as keyof typeof text.errors] ?? text.errors.unavailable}</li>)}</ul>}
+        {generalErrors.length > 0 && <ul id="trip-errors" className="trip-errors" role="alert">{generalErrors.map((code) =>
+          <li key={code}>{code === "estimate" && budgetRef
+            ? <a href={`/${locale}/map?estimate=${budgetRef.id}`}>{locale === "ru" ? "Не удалось подтвердить расчёт. Пересчитать на карте →" : "We couldn’t verify this estimate. Recalculate on the map →"}</a>
+            : text.errors[code as keyof typeof text.errors] ?? text.errors.unavailable}</li>)}</ul>}
         <button className="trip-submit" type="submit" disabled={sending || blocked || (previewOnly && !token)}>{previewOnly ? text.test : sending ? text.sending : text.send}</button>
         {previewOnly && previewPassed && token && <p className="trip-preview-note" role="status">{text.tested}</p>}
       </fieldset>

@@ -25,7 +25,7 @@ export function useMapViewport() {
       root.style.removeProperty("--km-visible-top");
     };
     const resize = () => {
-      if (!document.activeElement?.matches(".km input[type=search]") ||
+      if (!document.activeElement?.matches(".km input[type=search], .km .trip-budget input") ||
           viewport.scale !== 1 || window.innerHeight - viewport.height < 90) {
         clear();
         return;

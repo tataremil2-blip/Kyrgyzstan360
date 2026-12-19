@@ -79,6 +79,8 @@ export function selectionTitle(intent:string,lang:"ru"|"en") {
 
 // Only fixed expedition actions can return outside the map.
 export function accountIntent(next:unknown): string {
+  if(typeof next==="string" && /^(estimate|shared)=[a-f0-9]{32}$/.test(next))return next;
+  if(typeof next==="string" && /^tour=[a-z0-9-]+&tool=budget$/.test(next) && mapIntent(next.split("&")[0]))return next;
   if (typeof next === "string" && /^(expedition|kg12)=(pdf|guide)$/.test(next)) return next;
   // A tool can only accompany a complete, public route. Keep the general
   // map selection and every other sign-in destination single-purpose.

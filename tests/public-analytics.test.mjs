@@ -198,19 +198,69 @@ function fillRequired(form) {
   form.change("input", (node) => node.props.type === "email", "synthetic@example.invalid");
 }
 
-async function tripPage(env, lang, searchParams) {
+async function tripPage(env, lang, searchParams, budgetReview) {
   const jsx = (type, props) => ({ type, props });
   const imports = {
     "react/jsx-runtime": { jsx, jsxs: jsx },
     "@/lib/i18n": { isLocale: locale => ["en", "ru"].includes(locale) },
     "@/lib/trip-pdf/tour-routes.json": { default: routes },
+    "@/lib/email-leads/budget-review": { budgetReview },
     "./TripRequestForm": { default: "TripRequestForm" },
   };
   const exports = {};
   vm.runInNewContext(compiledPage, { exports, process: { env }, require: name => imports[name] ?? {} });
   const page = await exports.default({ params: { lang }, searchParams });
-  return page.props.children.find(node => node.type === "TripRequestForm").props;
+  return [page.props.children].flat().find(node => node.type === "TripRequestForm")?.props;
 }
+
+test("saved estimates pass only the checked reference and dates to the form and reject missing reviews", async () => {
+  const ref = { id:"a".repeat(32), intent:"rent", fingerprint:"b".repeat(64) };
+  const query = { estimate:ref.id, intent:ref.intent, trip:"bad", travelers:"50", duration:"9", dates:"bad" };
+  const env = { VERCEL_ENV:"preview" };
+  for (const locale of ["en","ru"]) {
+    const ready = async (id, intent, lang) => {
+      assert.deepEqual([id,intent,lang], [ref.id, ref.intent, locale]);
+      return { state:"ready", ref, owner:"privateOwner", title:"Rental", rows:[["Meals","20 USD"]],
+        total:"300 USD", itinerary:"privateRoute", dates:"2027-06-01 – 2027-06-03", days:3 };
+    };
+    const props = await tripPage(env,locale,query,ready);
+    assert.equal(props.previewOnly, true);
+    assert.equal(props.budgetRef,ref);
+    assert.doesNotMatch(JSON.stringify(props), /privateOwner|privateRoute|300 USD|bad|travelers/);
+    const preview = setupForm({locale,consent:"accepted",props});
+    fillRequired(preview); preview.token(); await preview.submit();
+    assert.equal(preview.calls.length,0);
+    assert.equal(preview.events("trip_request_conversion").length,0);
+    for (const state of ["signin","invalid","refresh"]) {
+      assert.equal(await tripPage(env,locale,query,async () => ({state})), undefined);
+    }
+    const live = await tripPage({...env,K360_PREVIEW_LIVE_FORM:"1"},locale,query,ready);
+    const form = setupForm({locale,consent:"accepted",props:live});
+    form.navigate("/"+locale+"/plan-your-trip?estimate="+ref.id+"&intent="+ref.intent);
+    for (const field of ["durationDays","travelDates"]) {
+      assert.equal(form.elements("input").find(n => n.props.name === field).props.readOnly, true);
+    }
+    fillRequired(form); form.token();
+    form.fields.set("travelers","5"); await form.submit();
+    assert.equal(form.calls.length,0);
+    form.fields.set("travelers","3"); await form.submit();
+    assert.equal(form.calls.length,1);
+    assert.deepEqual(form.calls[0].budgetRef,ref);
+    assert.equal(form.calls[0].durationDays,3);
+    assert.equal(form.calls[0].travelDates,"2027-06-01 – 2027-06-03");
+    assert.equal(form.events("trip_request_conversion").length,1);
+    assert.doesNotMatch(JSON.stringify(form.events()),/aaaaaaaaaaaa|bbbbbbbbbbbb|2027-06|synthetic@/);
+  }
+});
+
+test("an expired estimate offers a map refresh without a conversion", async () => {
+  const budgetRef = { id:"a".repeat(32), intent:"assist", fingerprint:"b".repeat(64) };
+  const form = setupForm({locale:"ru",consent:"accepted",props:{budgetRef},respond:() => Response.json({code:"estimate"}, {status:409})});
+  fillRequired(form); form.token(); await form.submit(); form.render();
+  assert.ok(form.elements("a").some(n => n.props.href === "/ru/map?estimate="+budgetRef.id));
+  assert.equal(form.events("trip_request_conversion").length,0);
+  assert.equal(form.events("trip_request_failed").length,1);
+});
 
 test("only the travel review branch on Vercel Preview can enter no-send mode", async () => {
   const review = { VERCEL_ENV: "preview", VERCEL_GIT_COMMIT_REF: "codex/travel-space-preview" };

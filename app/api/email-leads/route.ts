@@ -39,7 +39,7 @@ async function readBody(request: Request, signal: AbortSignal): Promise<Record<s
 export async function POST(request: Request) {
   const deadline = AbortSignal.timeout(22_000);
   try {
-    // This path never constructs a Supabase client, even when its environment variables exist.
+    // Delivery stays email-only. Ordinary enquiries never load account or route storage.
     const env = process.env;
     if (env.VERCEL !== "1" || env.NODE_ENV !== "production" ||
         !["preview", "production"].includes(env.VERCEL_ENV ?? "")) return failure("unavailable");
@@ -58,6 +58,8 @@ export async function POST(request: Request) {
 
     const input = await readBody(request, AbortSignal.any([deadline, AbortSignal.timeout(4000)]));
     if (!input) return failure("invalid", 400);
+    const hasBudget = Object.hasOwn(input, "budgetRef");
+    if (hasBudget && (env.VERCEL_ENV !== "preview" || env.K360_PREVIEW_LIVE_FORM !== "1")) return failure("unavailable");
     const { data, errors } = validateLead(input);
     if (errors.length) return result({ code: "validation", errors }, 400);
     if (typeof input.token !== "string" || !input.token || input.token.length > 2048) return failure("challenge", 400);
@@ -81,9 +83,13 @@ export async function POST(request: Request) {
     const challenge = await check.json();
     if (challenge.success !== true || challenge.hostname !== origin.hostname || challenge.action !== "trip_request") return failure("challenge", 400);
 
+    const review = hasBudget ? await (await import("@/lib/email-leads/budget-review")).verifyBudgetLead(input.budgetRef, data) : null;
+    if (hasBudget && !review) return failure("estimate", 409);
+    deadline.throwIfAborted();
+
     // Stable content-based key also deduplicates a refresh/retry with a new client UUID.
     // Resend guarantees idempotency for 24 hours; changing payload creates a new request.
-    const fingerprint = digest("email-lead-v1:" + env.VERCEL_ENV + ":" + JSON.stringify(data));
+    const fingerprint = digest("email-lead-v1:" + env.VERCEL_ENV + ":" + JSON.stringify(review ? { data, review } : data));
     const reference = "WEB-" + fingerprint.slice(0, 16).toUpperCase();
     const legacyDates = data.dateMode === "exact" ? data.startDate + " – " + data.endDate :
       data.dateMode === "approximate" ? data.preferredPeriod : data.dateMode === "flexible" ? "Flexible" : "";
@@ -99,6 +105,7 @@ export async function POST(request: Request) {
         "When they would like to travel: " + dates, "Trip duration (days): " + (data.durationDays ?? "Not specified"), "Travelers: " + (data.adults ?? "Not specified"),
         ...(data.source ? ["Story source: " + data.source] : []),
         ...legacyBudget, "Language: " + data.locale,
+        ...(review ? ["", ...review] : []),
         "", "Travel wishes:", data.preferences || "Not specified",
         "", "This enquiry was delivered by email. It is not stored in CRM.",
       ].join("\n"),

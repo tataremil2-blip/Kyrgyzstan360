@@ -14,6 +14,7 @@ import Image from "next/image";
 import {travelSession} from "@/lib/travel/session";
 import {guideBookProduct} from "../guide-book/product";
 import AccountTrips from "./AccountTrips";
+import BudgetLibrary from "./BudgetLibrary";
 import BookDownload from "./BookDownload";
 import {checkoutState} from "../payment/checkout-state";
 import {CheckoutForm,PaidMapLink,PaymentReceipt,SignOut} from "../payment/Checkout";
@@ -34,16 +35,17 @@ export default async function MyTravel({params,searchParams}:PageProps<"/[lang]/
   const program="/"+lang+"/journeys/"+(kyrgyzstan?"12-days-kyrgyzstan":"25-days-central-asia")+"#expedition-download";
   if(expedition && account && (active||request==="pdf"))redirect(program);
   const mapPath="/"+lang+"/map"+(next&&!expedition?"?"+next:"");
-  if(active&&next)redirect(mapPath);
+  const estimate=tool==="budget"||destination==="estimate"||destination==="shared";
+  if((active||account&&estimate)&&next)redirect(mapPath);
   const ru=lang==="ru";
   const t=(en:string,russian:string)=>ru?russian:en;
   const expeditionTitle=kyrgyzstan?t("12 days in Kyrgyzstan","12 дней по Кыргызстану"):t("25 days in Central Asia","25 дней по Центральной Азии");
   const placeCount=Object.keys(catalog.points).length;
   const price=ru?guideBookProduct.priceRu:guideBookProduct.price;
-  const bank=checkout==="off"&&!active&&(!expedition||request==="guide")&&!!(account||next);
+  const bank=!estimate&&checkout==="off"&&!active&&(!expedition||request==="guide")&&!!(account||next);
   const selected=selection&&!expedition?selectionTitle(selection,lang):"";
   const welcomeTitle=tool==="pdf"?t("Your route as a PDF","Ваш маршрут в PDF"):
-    tool==="budget"?t("Trip cost calculator","Калькулятор стоимости поездки"):
+    estimate?t("Trip cost calculator","Калькулятор стоимости поездки"):
     bank?t("Map and guidebook","Карта и гайдбук"):expedition?expeditionTitle:
     selected || (account?"KyrgyzMap Full Access":t("Sign in by email","Вход по почте"));
   const state=account?.sale?.status;
@@ -63,6 +65,7 @@ export default async function MyTravel({params,searchParams}:PageProps<"/[lang]/
       <h1>{bank?t("Full access to KyrgyzMap","Полный доступ к KyrgyzMap"):t("My account","Личный кабинет")}</h1>
       {account&&!bank&&<p>{t("Use the same email on every device to access your routes and map.","Входите с одной и той же почтой на любом устройстве, чтобы открыть свои маршруты и карту.")}</p>}
     </div>
+    {account&&<BudgetLibrary owner={account.id} lang={lang}/>}
     {account&&session.transferOperator&&checkout==="off"&&<details className="mt-review">
       <summary>{t("Review a bank transfer","Подтвердить банковский перевод")}</summary>
       <BankTransferForm ru={ru} operator/>
@@ -79,6 +82,7 @@ export default async function MyTravel({params,searchParams}:PageProps<"/[lang]/
       <div>
         {account&&<p className="mt-kicker">{t("Signed in · Basic access","Вы вошли · Базовый доступ")}</p>}
         <h2>{welcomeTitle}</h2>
+        {estimate&&<p>{t("Sign in or create an account by email to estimate costs for free. Your route will open on the map.","Войдите или зарегистрируйтесь по почте, чтобы бесплатно рассчитать стоимость поездки. Маршрут откроется на карте.")}</p>}
         {bank&&<>
           <p className="mt-amount"><strong>{price} ({guideBookProduct.usd})</strong> · {t("One year, no renewal","На год без автопродления")}</p>
           <p>{t("Explore all "+placeCount+" places, estimate trip costs, save routes and download them as PDFs. Includes the English guidebook.","Откройте все "+placeCount+" мест на карте, рассчитывайте стоимость поездки, сохраняйте маршруты и скачивайте их в PDF. В комплекте гайдбук на английском.")}</p>
@@ -104,7 +108,7 @@ export default async function MyTravel({params,searchParams}:PageProps<"/[lang]/
         {checkout==="refunded"&&<p role="status">{t("This test payment was refunded. Full access has ended.","Тестовый платёж возвращён. Полный доступ закрыт.")}</p>}
         {checkout==="unavailable"&&<p role="status">{t("Freedom Pay test checkout is unavailable for this account.","Тестовая оплата через Freedom Pay недоступна для этого аккаунта.")}</p>}
         {checkout==="pending"&&<p role="status">{t("Waiting for confirmation. If you’ve paid, check the status without paying again. If checkout was interrupted, resume the same order.","Ждём подтверждения. Если уже оплатили, просто проверьте статус. Если оплата прервалась, можно продолжить с тем же заказом.")}</p>}
-        {expedition&&request==="pdf"?null:bank?<details><summary>{t("Access and refund terms","Условия доступа и возврата")}</summary>{terms}</details>:terms}
+        {estimate||expedition&&request==="pdf"?null:bank?<details><summary>{t("Access and refund terms","Условия доступа и возврата")}</summary>{terms}</details>:terms}
         {account && <a href="#updates">{t("Map updates for one year", "Обновления карты в течение года")} ↓</a>}
         {account&&(checkout==="ready"||checkout==="failed"||checkout==="refunded")&&
           <div className="mt-actions"><CheckoutForm lang={lang} owner={account.id} next={next} price={price}/></div>}

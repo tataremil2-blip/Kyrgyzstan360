@@ -86,6 +86,11 @@ export async function POST(req:NextRequest){
         "Content-Disposition":'attachment; filename="Kyrgyzstan360-'+filename+'-'+lang+'.pdf"'}});
     }
     if(!user)return deny(401);
+    if(typeof action==="string"&&action.startsWith("budget")){
+      if(!json||body.owner!==user.account.id)return deny(403);
+      const {budgetAction}=await import("@/lib/trip-budget/service");
+      return NextResponse.json(await budgetAction(user.account.id,canExplore(user.account),body),{headers});
+    }
     if(action==="transfer-request"||action==="transfer-approve"){
       if(!json||!["ru","en"].includes(body.lang)||Object.keys(body).some(k=>
         !["action","email","lang",...(action==="transfer-approve"?["reference"]:[])].includes(k)))return deny(400);

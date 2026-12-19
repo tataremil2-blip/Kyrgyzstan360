@@ -201,8 +201,8 @@ export function GuestBenefits({lang, total, children}: {lang: Lang; total: numbe
       </div>
       <div>
         <dt>{t("Trip budget", "Расчёт стоимости поездки")}</dt>
-        <dd>{t("Use the driving distance and your own prices to estimate fuel, lodging and other expenses for the whole group.",
-          "Карта учтёт длину маршрута и твои цены на топливо и ночлег. Добавь остальные расходы и узнай примерную сумму на всю группу.")}</dd>
+        <dd>{t("Sign in for free to compare a rental car with a private guide. Full access lets you include every place on the map.",
+          "После входа можно бесплатно сравнить аренду машины и поездку с гидом. В полной версии в расчёт можно добавить любое место на карте.")}</dd>
       </div>
       <div>
         <dt>{t("Local contacts", "Контакты на месте")}</dt>

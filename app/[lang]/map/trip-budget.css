@@ -1,37 +1,247 @@
-.km .km-budget {
-  color: var(--pine);
-  background: white;
-  border: 1px solid var(--line);
-  border-radius: 13px;
-  font-size: 14px;
-}
-.km-budget summary {
-  min-height: 44px;
-  padding: 12px;
-}
-.km-budget summary:hover { text-decoration: underline; }
-.km-budget-content {
-  display: grid;
-  gap: 12px;
-  padding: 0 12px 12px;
-  color: var(--secondary);
-}
-.km-budget-fields {
-  display: grid;
-  grid-template-columns: repeat(2,minmax(0,1fr));
-  align-items: end;
-  gap: 10px;
-}
-.km-budget-fields label { display: grid; gap: 4px; min-width: 0; font-weight: 600; color: var(--text); }
-.km-budget-fields label:last-child { grid-column: 1 / -1; }
-.km .km-body .km-budget input { margin: 0; min-width: 0; min-height: 44px; padding: 8px; }
-.km-budget output {
-  display: grid;
-  gap: 4px;
-  overflow-wrap: anywhere;
+.km .trip-budget {
+  container: trip-cost / inline-size;
+  color: var(--k360-forest);
+  background: var(--k360-surface);
+  border: 1px solid var(--k360-line);
+  border-radius: 19px;
+  margin: 12px 0 16px;
+  box-shadow: 0 2px 10px #12332b09;
+  font: 14px/1.4 var(--k360-font);
   font-variant-numeric: tabular-nums;
-  background: var(--mist);
-  color: var(--pine);
-  padding: 10px 12px;
-  border-radius: 10px;
+  letter-spacing: -.01em;
+  overflow-wrap: anywhere;
+}
+.km .trip-budget .tb-hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: 3px;
+  overflow: hidden;
+  border-radius: 18px 18px 0 0;
+  padding: 16px;
+  background: linear-gradient(118deg, var(--k360-forest), var(--k360-pine));
+  color: #e6f2eb;
+  font-size: 13px;
+}
+.tb-hero svg {
+  width: min(50%, 170px);
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: -1;
+  opacity: .58;
+  pointer-events: none;
+  mask-image: linear-gradient(to right, transparent, black);
+}
+.tb-hero strong, .tb-compare strong {
+  font-size: 11.5px;
+  font-weight: 730;
+  line-height: 1.35;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.tb-hero .tb-total {
+  display: block;
+  color: white;
+  margin: 6px 0;
+  font-size: clamp(26px, 10cqi, 36px);
+  letter-spacing: -.045em;
+  line-height: 1.1;
+  font-weight: 740;
+}
+.km .trip-budget :is(.tb-note, .tb-subtotal) {
+  background: #fff2e2;
+  color: #793915;
+  font-size: 13px;
+  padding: 10px 14px;
+}
+.km .trip-budget .tb-note button { text-decoration: underline; color: inherit; }
+.km .trip-budget .km-budget,
+.km .trip-budget .km-budget details { margin: 0; }
+.km .trip-budget .km-budget summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  min-height: 48px;
+  list-style: none;
+  line-height: 1.3;
+  color: var(--k360-pine);
+  scroll-margin-block: 8px;
+}
+.km-budget summary::-webkit-details-marker { display: none; }
+.km .trip-budget .km-budget summary:hover { background: var(--k360-paper); }
+.km .trip-budget .km-budget summary::after {
+  content: "";
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  width: 8px;
+  height: 8px;
+  margin: 0 3px 4px auto;
+  flex: none;
+  transform: rotate(45deg);
+}
+.km .trip-budget :is(.km-budget, .tb-section, .tb-road)[open] > summary::after {
+  transform: rotate(225deg);
+  margin-block: 4px 0;
+}
+.km .trip-budget .km-budget > summary {
+  font-size: 15px;
+  font-weight: 700;
+}
+.km .trip-budget .tb-section { border-top: 1px solid var(--k360-line); }
+.km .trip-budget .tb-section > summary span { flex: 1 1 auto; }
+.tb-section summary b { color: var(--k360-forest); text-align: right; flex: none; max-width: 56%; }
+.km .trip-budget .tb-settings { display: grid; gap: 10px; padding: 0 14px 14px; }
+.km .trip-budget .tb-line,
+.km .trip-budget .tb-currency {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+}
+.km .trip-budget .tb-line { font-size: 13px; }
+.tb-line b, .tb-check b { text-align: right; }
+.km .trip-budget .tb-subtotal {
+  color: var(--k360-forest);
+  background: var(--k360-mist);
+}
+.km .trip-budget .tb-subtotal .tb-line { font-size: 15px; font-weight: 650; }
+.km .trip-budget .tb-subtotal button {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  background: var(--k360-surface);
+  color: var(--k360-pine);
+}
+.km .trip-budget .km-budget input[aria-invalid=true] { border-color: #9d4218; background: #fff7ed; }
+.tb-currency { padding: 10px 14px; }
+.km .trip-budget .km-budget .tb-currency label {
+  display: flex;
+  align-items: center;
+  justify-content: end;
+  text-align: right;
+}
+.km .trip-budget .km-budget .tb-currency select { width: auto; }
+.km .trip-budget .tb-mode,
+.km .trip-budget .tb-grid,
+.km .trip-budget .tb-duration {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 8px;
+}
+.km .trip-budget .tb-mode {
+  background: var(--k360-mist);
+  border-radius: 15px;
+  margin: 0 10px;
+  align-items: stretch;
+  gap: 4px;
+  padding: 4px;
+}
+.km .trip-budget :is(.tb-mode, .tb-duration) button {
+  min-width: 0;
+  border-radius: 11px;
+  padding: 8px 4px;
+  font-size: 13px;
+  background: var(--k360-mist);
+}
+.km .trip-budget :is(.tb-mode, .tb-duration) button[aria-pressed="true"] {
+  background: var(--k360-pine);
+  color: white;
+}
+.km .trip-budget .km-budget label {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 570;
+  line-height: 1.35;
+}
+.km .trip-budget .km-budget :is(select, input) {
+  color: var(--k360-forest);
+  background: var(--k360-paper);
+  border: 1px solid #bbcdc4;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 8px;
+  border-radius: 11px;
+  font: 510 16px/1.25 var(--k360-font);
+}
+.km .trip-budget .km-budget input:disabled { opacity: .55; }
+.km .trip-budget .km-budget input[type=date] { padding-inline: 5px; }
+.km .trip-budget .km-budget input::-webkit-date-and-time-value { text-align: left; }
+.km .trip-budget .km-budget .tb-check {
+  display: flex;
+  gap: 9px;
+  min-height: 44px;
+  align-items: center;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 650;
+}
+.km .trip-budget .tb-check input[type=checkbox] {
+  cursor: pointer;
+  accent-color: var(--k360-pine);
+  width: 19px;
+  height: 19px;
+  min-height: 0;
+  padding: 0;
+  flex: none;
+}
+.km .trip-budget .tb-check b { margin-left: auto; }
+.km .trip-budget .km-budget .tb-stops label {
+  grid-template-columns: 1fr 72px;
+  align-items: center;
+  padding-block: 3px;
+}
+.km .trip-budget :is(.km-budget, .tb-compare) small:not(:empty) {
+  display: block;
+  color: var(--k360-muted);
+  font-size: 12.5px;
+  font-weight: 480;
+  line-height: 1.42;
+}
+.km .trip-budget .km-budget label small[role=alert] { grid-column: 1 / -1; color: #9d4218; }
+.tb-service + .tb-service { border-top: 1px solid var(--k360-line); padding-top: 8px; }
+.tb-service > :is(label, div):not(:first-child, :empty) { margin-top: 8px; }
+.tb-service .tb-grid label:only-child { grid-column: 1 / -1; }
+.km .trip-budget .tb-road summary { font-size: 13px; padding-inline: 0; }
+.km .trip-budget .tb-compare {
+  display: grid;
+  gap: 9px;
+  background: var(--k360-mist);
+  padding: 15px;
+  border-radius: 0 0 18px 18px;
+}
+.km .trip-budget .tb-compare strong { color: var(--k360-pine); }
+.km .trip-budget .tb-compare h3 {
+  margin: 0;
+  color: var(--k360-forest);
+  line-height: 1.2;
+  font-size: 19px;
+  text-wrap: balance;
+  letter-spacing: -.03em;
+}
+.km .trip-budget .tb-compare p { margin: 0; font-size: 14px; color: var(--k360-forest); line-height: 1.45; }
+.km .trip-budget .tb-compare button {
+  background: var(--k360-orange);
+  color: white;
+  margin-top: 4px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.km .trip-budget .tb-compare button:hover { background: var(--k360-orange-hover); }
+@container trip-cost (max-width: 373px) {
+  .km .trip-budget .tb-dates { grid-template-columns: 1fr; }
+  .km .trip-budget .tb-dates label { grid-template-columns: 1fr minmax(0, 170px); align-items: center; }
+  .km .trip-budget .km-budget .tb-currency label { display: grid; }
+}
+@container trip-cost (max-width: 297px) {
+  .km .trip-budget .tb-mode { grid-template-columns: 1fr; }
+  .km .trip-budget .tb-dates label { grid-template-columns: 1fr; }
+  .km .trip-budget .tb-section > summary b { font-size: 12px; }
 }
