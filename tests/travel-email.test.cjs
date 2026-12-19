@@ -144,6 +144,29 @@ test("guest route tools survive email sign-in with every stop, including the ret
    assert.equal(intent.accountIntent(stops+"&tool="+suffix),"");
  }
 });
+test("Long sign-in links, drafts and saved trips keep 60 stops across sessions",async()=>{
+ const {requestLink,confirmLink,identify,update}=await load();
+ const longest=points=>Array(30).fill(Object.keys(points).sort((a,b)=>b.length-a.length).slice(0,2)).flat();
+ const stops=longest(intent.guestPoints);
+ const next="stops="+stops.join(",")+"&tool=budget";
+ assert.ok(next.length>1024);
+ await requestLink("long-route@example.com","local-long","https://test.example",true,next);
+ assert.equal(links.at(-1).searchParams.get("next"),next);
+ const session=await confirmLink(mail.at(-1));
+ await grantFixture(await identify(session));
+ const user=await identify(session);
+ const ids=longest(require("../lib/trip-pdf/catalog.json").points);
+ const itinerary="itinerary="+ids.join(",");
+ assert.equal(intent.mapIntent(itinerary),itinerary);
+ await update(user,{action:"draft",route:{ids},revision:0});
+ await update(user,{action:"save",route:{ids}});
+ const reopened=await identify(session);
+ assert.deepEqual(reopened.account.route.ids,ids);
+ assert.deepEqual(reopened.account.saved[0].ids,ids);
+ for(const action of ["draft","save"]){
+   await assert.rejects(()=>update(reopened,{action,route:{ids:[...ids,ids[0]]},revision:1}),{status:400});
+ }
+});
 test("estimate sign-in accepts only one exact route reference or a public tour",()=>{
  const id="a".repeat(32);
  for(const key of ["estimate","shared"]){
@@ -154,7 +177,7 @@ test("estimate sign-in accepts only one exact route reference or a public tour",
  assert.equal(intent.accountIntent("tour=unknown&tool=budget"),"");
  assert.equal(intent.accountIntent("tour=highland-loop&tool=pdf"),"");
 });
-test("the 50 km overview stays free and route requests accept only 2–24 open stops",()=>{
+test("the 50 km overview stays free and route requests accept only 2–60 open stops",()=>{
  const {guestPoints,guestStops,mapIntent}=intent;
  const open=Object.keys(guestPoints);
  assert.equal(open.length,39);
@@ -168,14 +191,15 @@ test("the 50 km overview stays free and route requests accept only 2–24 open s
   const next=id==="bishkek"?"issyk":"bishkek";
   assert.equal(guestStops([id,next,id]),true);
  }
- const full=open.slice(0,24);
+ const full=Array.from({length:60},(_,i)=>open[i%open.length]);
+ const tooMany=[...full,open[0]];
  assert.equal(guestStops(full),true);
  assert.equal(mapIntent("stops="+full.join(",")),"stops="+full.join(","));
  for(const invalid of [null,"osh,issyk",[],{},["osh","osh"],["osh","issyk","issyk"],["osh",["issyk"]],
-   ["osh","issyk,bishkek"],["osh","constructor"],["osh",null],["osh",42],Array(3),open.slice(0,25)]){
+   ["osh","issyk,bishkek"],["osh","constructor"],["osh",null],["osh",42],Array(3),tooMany]){
   assert.equal(guestStops(invalid),false);
  }
- assert.equal(mapIntent("stops="+open.slice(0,25).join(",")),"");
+ assert.equal(mapIntent("stops="+tooMany.join(",")),"");
  assert.equal(mapIntent("stops=osh,enilchek"),"");
  assert.equal(guestStops(["osh","enilchek"]),false);
 });
@@ -219,7 +243,7 @@ test("return paths keep a known selection only, in either language",()=>{
    assert.equal(accountPath(lang,next),"/"+lang+"/my-travel?next="+encodeURIComponent(item));
   }
  }
- for(const invalid of [null,[],["view=trip"],["kg12=pdf"],"kg12=other","kg12=guide#login=secret","kg12=pdf/../","//other","guide=fake","guide=emil-ala-archa&pay=yes","place=constructor","itinerary=constructor","itinerary="+Array(13).fill("osh,enilchek").join(","),
+ for(const invalid of [null,[],["view=trip"],["kg12=pdf"],"kg12=other","kg12=guide#login=secret","kg12=pdf/../","//other","guide=fake","guide=emil-ala-archa&pay=yes","place=constructor","itinerary=constructor","itinerary="+Array(30).fill("osh,enilchek").join(",")+",osh",
    "view=trip#login=secret","tour=foo","preset=unknown","preset=alay&stops=osh","saved=-1","stops=osh,osh","stops=invalid","stops=osh,burana,".repeat(8)+"osh"]){
   assert.equal(mapIntent(invalid),"");
   assert.equal(accountPath("ru",invalid),"/ru/my-travel");

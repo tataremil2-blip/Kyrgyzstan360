@@ -4,6 +4,9 @@ import {tourStopIds} from "../trip-pdf/tour-program.mjs";
 import emil from "./emil.json";
 import presets from "./guest-routes.json";
 import {guestOverview} from "./place-categories.mjs";
+import {routeParamLimit, stopLimit} from "./route-stops.mjs";
+
+export {stopLimit};
 
 export const guestPoints = Object.fromEntries(guestOverview.map(([id]) => [id,catalog.points[id]]));
 // Stops already shown on the public tour pages. Never merge these into the
@@ -22,7 +25,7 @@ export const guestPreset = (id:unknown) => presets.find(route => route.id===id &
 export const guides = [...emil,...catalog.guides];
 
 function validStops(stops: unknown, points: object, minimum: number): stops is string[] {
-  return Array.isArray(stops) && stops.length >= minimum && stops.length <= 24 &&
+  return Array.isArray(stops) && stops.length >= minimum && stops.length <= stopLimit &&
     Array.from(stops).every((id,i) => typeof id === "string" && Object.hasOwn(points,id) && id !== stops[i-1]);
 }
 
@@ -34,7 +37,7 @@ export function guestStops(stops: unknown): stops is string[] {
 // Keep a single validated map selection. Never carry a URL, login token, or
 // arbitrary query parameters into a sign-in email or a redirect.
 export function mapIntent(input: unknown): string {
-  if (typeof input !== "string" || input.length > 1024) return "";
+  if (typeof input !== "string" || input.length > routeParamLimit) return "";
   const match = /^(guide|tour|preset|place|saved|view|stops|itinerary)=([a-z0-9,-]+)$/.exec(input);
   if (!match) return "";
   const [,key,value] = match;
@@ -84,7 +87,7 @@ export function accountIntent(next:unknown): string {
   if (typeof next === "string" && /^(expedition|kg12)=(pdf|guide)$/.test(next)) return next;
   // A tool can only accompany a complete, public route. Keep the general
   // map selection and every other sign-in destination single-purpose.
-  if (typeof next === "string" && next.length <= 1024) {
+  if (typeof next === "string" && next.length <= routeParamLimit) {
     const tool = /^(stops|preset)=([a-z0-9,-]+)&tool=(pdf|budget)$/.exec(next);
     if (tool && (tool[1] === "preset" ? guestPreset(tool[2]) : guestStops(tool[2].split(",")))) return next;
   }

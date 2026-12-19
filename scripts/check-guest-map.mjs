@@ -445,7 +445,7 @@ try{
     [published,200],[{...published,day:0},200],[{...published,day:8},400],[{...published,day:1.5},400],
     [{...published,stops:["manas","bishkek"]},400],[{...published,tour:"unknown"},400],
     [plan,200],[{...plan,stops:["bishkek","manas"]},400],[{...plan,stops:["issyk","issyk"]},400],
-    [{...plan,stops:Array(13).fill(plan.stops).flat()},400],[{...plan,guide:"test"},400],
+    [{...plan,stops:Array(30).fill(plan.stops).flat().concat(plan.stops[0])},400],[{...plan,guide:"test"},400],
     [{...plan,action:"roads"},401],[{...plan,action:"download"},401],
   ]){
     const response=await request(body);

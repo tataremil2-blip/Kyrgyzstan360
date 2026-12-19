@@ -174,15 +174,27 @@ function coverLinks(pdf){
  return pdf.getPage(0).node.Annots().asArray().map(ref=>pdf.context.lookup(ref,PDFDict)
   .lookup(PDFName.of('A'),PDFDict).get(PDFName.of('URI')).decodeText());
 }
-test('Offline itineraries embed the cover and restore the original selection with no session or user context',async()=>{
+test('Offline itineraries keep up to 60 distinct cover markers and restore only the original selection',async t=>{
+ const {PDFPage}=require('pdf-lib');
+ const circle=PDFPage.prototype.drawCircle,markers=[];
+ t.mock.method(PDFPage.prototype,'drawCircle',function(options){
+   if(options.size===8.3)markers.push(options);
+   return circle.call(this,options);
+ });
  const origin='https://preview.example.org';
  const all=Object.keys(catalog.points);
  const samples=[{tour:'ski-weekend-almaty'},{guide:'capital-foothills'},{stops:['bishkek','sonkol','bishkek']}];
- for(let i=0;i<all.length;i+=24)samples.push({stops:all.slice(i,i+24)});
+ for(let i=0;i<all.length;i+=60)samples.push({stops:all.slice(i,i+60)});
  for(const [i,selection] of samples.entries()){
    const lang=i%2?'ru':'en';
    const plan=render.resolveTrip({lang,...selection});
+   markers.length=0;
    const file=await render.renderTrip(plan,[],origin);
+   assert.equal(markers.length,new Set(plan.ids).size);
+   for(const [index,{x,y}] of markers.entries()){
+     assert.ok(x>44&&x<551&&y>256&&y<491);
+     assert.ok(markers.slice(0,index).every(p=>Math.hypot(x-p.x,y-p.y)>17));
+   }
    const pdf=await PDFDocument.load(file);
    const query=selection.tour?'tour='+selection.tour:selection.guide?'guide='+selection.guide:'itinerary='+plan.ids.join(',');
    assert.deepEqual(coverLinks(pdf),['https://www.openstreetmap.org/copyright',origin+'/'+lang+'/map?'+query,'https://wa.me/996557444225']);

@@ -5,6 +5,7 @@ import test from "node:test";
 import ts from "typescript";
 import {tourStopIds} from "../lib/trip-pdf/tour-program.mjs";
 import {guestOverview} from "../lib/travel/place-categories.mjs";
+import * as routeStops from "../lib/travel/route-stops.mjs";
 
 // Use the real allowlists, published programmes and calculation engine. Only
 // the storage, clock-dependent link lifetime, road provider and rates are local.
@@ -30,6 +31,7 @@ const common = {
   "../trip-pdf/tour-program.mjs": {tourStopIds},
 };
 const intent = moduleFor("travel/map-intent")({
+  "./route-stops.mjs":routeStops,
   ...common, "../trip-pdf/tour-routes.json": {default:tours}, "./place-categories.mjs": {guestOverview},
   "./guest-routes.json": {default:JSON.parse(source("travel/guest-routes.json"))},
   "./emil.json": {default:JSON.parse(source("travel/emil.json"))},
@@ -93,11 +95,24 @@ test("Only exact public tour sequences grant guests their non-public stops. Guid
   }
   const calls = state.calls;
   const invalid = [paid, {ids:["bishkek","bishkek"]}, {ids:["bishkek"]}, {ids:["bishkek","unknown"]},
-    {ids:Array(13).fill(guest.ids).flat()}, {...guest,owner:bob}, {...guest,guide:"x",tour:"x"}];
+    {ids:Array(30).fill(guest.ids).flat().concat(guest.ids[0])}, {...guest,owner:bob}, {...guest,guide:"x",tour:"x"}];
   for(const route of invalid) await assert.rejects(call("budget",{route,input:{}}), {status:400});
   await assert.rejects(call("budget",{route:guest,input:{amount:0}}),{status:400});
   assert.equal(state.calls,calls);
   assert.equal(state.limits.length,0);
+});
+
+test("A 60-stop saved estimate retains its complete route and all overnight stays",async()=>{
+  const {call,quote,reviewBudget} = fixture();
+  const ids=Object.keys(catalog.points).slice(0,60);
+  const stopNights=ids.map((_,i)=>i===59?0:1);
+  const request=await quote({ids},{days:60,stopNights},true);
+  const {id}=await call("budget-save",request,alice,true);
+  const restored=await reviewBudget(alice,id,true);
+  assert.deepEqual(restored.route.ids,ids);
+  assert.deepEqual(restored.input.stopNights,stopNights);
+  assert.equal(restored.estimate.nights,59);
+  assert.equal(restored.estimate.budget,request.amount);
 });
 
 test("Owner scope, revisions, copy, delete and the private library cap are enforced on the server",async()=>{

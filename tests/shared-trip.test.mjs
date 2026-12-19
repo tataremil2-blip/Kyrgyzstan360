@@ -23,7 +23,9 @@ function component(file,modules={}) {
 test("Share links contain only ordered stops in the fragment and preserve repeat visits",()=>{
   const links=[...catalog.guides,...load("../lib/travel/emil.json")].map(g=>
     g.days.flatMap(day=>day.ids).filter((id,i,all)=>id!==all[i-1]));
-  links.push(["bishkek","burana","bishkek"],Object.keys(catalog.points).slice(-24));
+  const longest=Object.keys(catalog.points).sort((a,b)=>b.length-a.length).slice(0,2);
+  const full=Array(30).fill(longest).flat();
+  links.push(["bishkek","burana","bishkek"],Object.keys(catalog.points).slice(-60),full);
   for(const lang of ["ru","en"])for(const ids of links){
     const url=new URL(sharedPath(lang,ids),"https://preview.example/");
     assert.equal(url.pathname,"/"+lang+"/shared-trip");
@@ -32,10 +34,11 @@ test("Share links contain only ordered stops in the fragment and preserve repeat
     assert.deepEqual(sharedStops(url.hash,labels(lang)),ids);
   }
   for(const fragment of ["","#stops=","#stops=unknown","#stops=constructor","#stops=bishkek,,burana",
-    "#stops=bishkek&key=secret","#stops=bishkek%2Cburana","#login=test","#stops="+Array(25).fill("bishkek").join(",")]){
+    "#stops=bishkek&key=secret","#stops=bishkek%2Cburana","#login=test","#stops="+full.concat(longest[0]).join(",")]){
     assert.deepEqual(sharedStops(fragment,labels("ru")),[]);
   }
   assert.equal(sharedPath("en",["bishkek&owner=test"]),"/en/shared-trip");
+  assert.equal(sharedPath("en",full.concat(longest[0])),"/en/shared-trip");
 });
 
 test("Shared trips are Preview only and the browser receives place names without GPS, contacts or account data",async()=>{

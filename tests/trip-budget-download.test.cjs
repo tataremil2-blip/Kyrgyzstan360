@@ -55,7 +55,7 @@ function fixture(complete = true) {
   });
   const {POST} = handler({
     "@/lib/travel/demo.mjs": demo, "@/lib/travel/cloud": cloud, "@/lib/travel/roads": roads,
-    "@/lib/travel/emil.json": [], "@/lib/travel/map-intent": {}, "@/lib/travel/book": {},
+    "@/lib/travel/emil.json": [], "@/lib/travel/map-intent": require("../lib/travel/route-stops.mjs"), "@/lib/travel/book": {},
     "@/lib/travel/expedition-materials": {}, "@/lib/trip-pdf/expedition": {}, "@/lib/travel/transfers": {},
     "@/lib/trip-budget/service": budgetService,
     "@/lib/trip-pdf/render": {
@@ -83,6 +83,15 @@ function fixture(complete = true) {
   }
   return {download, renders, legs, rates};
 }
+
+test("The authenticated PDF handler preserves all 60 stops and rejects stop 61", async () => {
+  const {download, renders} = fixture();
+  const ids=Array(30).fill(["osh","bishkek"]).flat();
+  assert.equal(await download({stops:ids}),200);
+  assert.deepEqual(renders[0].plan.ids,ids);
+  assert.equal(await download({stops:[...ids,"osh"]}),400);
+  assert.equal(renders.length,1);
+});
 
 test("The PDF estimate needs an active buyer and matching account", async () => {
   const {download, renders} = fixture();

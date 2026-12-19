@@ -201,21 +201,26 @@ export async function renderTrip(plan:Plan,travel?:TravelLeg[],mapOrigin?:string
     }else if(i)page.drawLine({start:pins[i-1],end,color:pine,thickness:1.4,dashArray:[4,3]});
   });
   page.pushOperators(popGraphicsState());
-  const labels:{x:number;y:number;name:string}[]=[];
+  const labels:{x:number;y:number;name:string;number:string}[]=[];
   pins.forEach((p,i)=>{
     if(ids.indexOf(ids[i])!==i)return;
     let q=p;
-    for(let k=0;k<180;k++){
+    // A dense itinerary can fill the old 40-point search radius. Expand
+    // until a free marker fits, keeping its actual position on the road.
+    for(let k=0;k<4096;k++){
       const r=3*Math.sqrt(k);
       q={x:p.x+r*Math.cos(k*2.4),y:p.y+r*Math.sin(k*2.4)};
       if(q.x>44&&q.x<551&&q.y>256&&q.y<491&&labels.every(a=>Math.hypot(a.x-q.x,a.y-q.y)>17))break;
     }
-    labels.push({...q,name:points[ids[i]][lang]});
+    labels.push({...q,name:points[ids[i]][lang],number:String(i+1)});
     page.drawLine({start:p,end:q,thickness:.8,color:muted});
     page.drawCircle({...p,size:2,color:pine});
-    page.drawCircle({...q,size:8.3,color:pine,borderColor:white,borderWidth:1});
-    const n=String(i+1);text(n,q.x-width(n,8)/2,q.y-3,8,white);
   });
+  // Draw the numbers above all the leaders, including those of later stops.
+  for(const {x,y,number} of labels){
+    page.drawCircle({x,y,size:8.3,color:pine,borderColor:white,borderWidth:1});
+    text(number,x-width(number,8)/2,y-3,8,white);
+  }
   // Label sparse maps directly. Leave dense clusters numbered, with their
   // full names in the GPS list, instead of obscuring adjoining markers.
   const captions:{left:number;right:number;y:number}[]=[];

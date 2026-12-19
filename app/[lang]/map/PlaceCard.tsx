@@ -1,5 +1,6 @@
 import PlacePreview,{type PreviewData} from "./PlaceGallery";
 import GuideAdvice from "./GuideAdvice";
+import {stopLimit} from "@/lib/travel/route-stops.mjs";
 import {useState,type ReactNode} from "react";
 import {tourPoints} from "@/lib/trip-pdf/tour-routes";
 import factData from "@/lib/travel/place-facts.json";
@@ -34,8 +35,8 @@ export default function PlaceCard({id,lang,browse,description,preview,favourite,
   }
   return <div className="km-place">
     <PlacePreview id={id} name={p[lang]} lang={lang} series={preview} favourite={favourite}/>
-    <button className="km-primary" disabled={count>=24||last===id} onClick={add}>
-      {count===0?startLabel:last===id?t("✓ In your trip","✓ В маршруте"):count>=24?t("24 stops added","Добавлено 24 остановки"):t("+ Add to trip","+ Добавить в маршрут")}
+    <button className="km-primary" disabled={count>=stopLimit||last===id} onClick={add}>
+      {count===0?startLabel:last===id?t("✓ In your trip","✓ В маршруте"):count>=stopLimit?t(`${stopLimit} stops added`,`Добавлено ${stopLimit} остановок`):t("+ Add to trip","+ Добавить в маршрут")}
     </button>
     <GuideAdvice ids={[id]} lang={lang} place/>
     {data.high[lang]&&<div className="km-high">{data.high[lang]}</div>}

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {createRequire} from "node:module";
 import ts from "typescript";
-import {moveStop} from "../lib/travel/route-stops.mjs";
+import * as routeStops from "../lib/travel/route-stops.mjs";
 import {createPlaceSearch} from "../lib/travel/place-search.mjs";
 
 const load=createRequire(import.meta.url);
@@ -35,7 +35,7 @@ function workspace(route,initialTour="",stars=[]){
       }},
     "@/lib/trip-pdf/tour-routes":{tourPoints:catalog.points,tourRoutes,tourStopIds:idsOf,withTransit:ids=>ids},
     "@/lib/trip-pdf/catalog.json":catalog,
-    "@/lib/travel/route-stops.mjs":{moveStop},
+    "@/lib/travel/route-stops.mjs":routeStops,
     "@/lib/travel/next-stops":{nextStops:()=>["osh"]},
     "@/lib/travel/place-search.mjs":{createPlaceSearch},
     "../map/BishkekList":{collectionTitle:{sights:{},bars:{}},collectionOf:()=>null},

@@ -140,7 +140,7 @@ test("All guest and full-map suggestions match driving metres from the last stop
     for(const [mode,places] of [["full",catalog.points],["guest",guestPoints]]){
       if(!Object.hasOwn(places,from))continue;
       const allowed=ranked.map(stop=>stop.id).filter(id=>Object.hasOwn(places,id));
-      for(const visited of [0,1,3,22]){
+      for(const visited of [0,1,3,22,23,Math.min(58,allowed.length-3)]){
         const route=[...allowed.slice(0,visited),from];
         const expected=allowed.slice(visited,visited+3);
         const row=roadOptions(places)[from];
@@ -149,7 +149,8 @@ test("All guest and full-map suggestions match driving metres from the last stop
         assert.equal(expected.length,3);
         assert.deepEqual(nearest(route,places),expected,mode+" from "+from+" after "+visited+" stops");
       }
-      assert.deepEqual(nearest([...allowed.slice(0,23),from],places),[]);
+      const full=Array.from({length:60},(_,i)=>allowed[i%allowed.length]);
+      assert.deepEqual(nearest(full,places),[]);
     }
   }
   assert.equal(requests,0);
@@ -170,12 +171,18 @@ test("Measured roads support shared parking and genuine crossings",async()=>{
   assert.equal(requests,0);
 });
 
-test("A long 24-stop itinerary stays below four megabytes",async()=>{
+test("60 stops keep every leg in order and each road response below four megabytes",async()=>{
+  const {roadBatches}=await import("../lib/travel/directions.mjs");
   const roads=router(async()=>{throw Error("Offline")});
-  const ids=Array.from({length:24},(_,i)=>i%2?"lower-kolsai":"lenin-peak-panorama");
-  const segments=await roads(ids);
-  assert.ok(segments.every(leg=>leg.road?.length>100));
-  assert.ok(Buffer.byteLength(JSON.stringify({segments}))<4000000);
+  const ids=Array.from({length:60},(_,i)=>i%2?"lower-kolsai":"lenin-peak-panorama");
+  const parts=await Promise.all(roadBatches(ids).map(roads));
+  assert.equal(parts.length,3);
+  for(const segments of parts){
+    assert.ok(segments.every(leg=>leg.road?.length>100));
+    assert.ok(Buffer.byteLength(JSON.stringify({segments}))<4000000);
+  }
+  const totals=legs=>legs.map(({from,to,meters,seconds})=>[from,to,meters,seconds]);
+  assert.deepEqual(totals(parts.flat()),totals(await roads(ids)));
 });
 
 test("Live custom legs preserve order, cache results and do not absorb the offset to a distant pin",async()=>{

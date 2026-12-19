@@ -1,6 +1,6 @@
 import type {RoadOptions} from "@/lib/travel/next-stops";
 import type {ReactNode} from "react";
-import {moveStop} from "@/lib/travel/route-stops.mjs";
+import {moveStop,stopLimit} from "@/lib/travel/route-stops.mjs";
 import type {PreviewData} from "./PlaceGallery";
 
 type NextChoicesProps = {
@@ -18,7 +18,7 @@ type NextChoicesProps = {
 
 export function NextChoices({lang,ids,options,suggestions,expanded,toggle,name,choose,quickAdd,children}:NextChoicesProps){
   const t=(en:string,ru:string)=>lang==="ru"?ru:en;
-  const full=ids.length>=24;
+  const full=ids.length>=stopLimit;
   const last=ids.at(-1);
   if(!last)return null;
   const distance=(m:number)=>m===0?t("Same parking","Одна парковка"):
@@ -26,7 +26,7 @@ export function NextChoices({lang,ids,options,suggestions,expanded,toggle,name,c
     (m/1000).toLocaleString(lang==="ru"?"ru-RU":"en-US",{maximumFractionDigits:1})+t(" km"," км");
   return <div className="km-continue">
     <button className="km-primary km-next" disabled={full} aria-expanded={expanded&&!full} onClick={toggle}>
-      {full?t("24 stops added","Добавлено 24 остановки"):t("Where next?","Куда дальше?")}
+      {full?t(`${stopLimit} stops added`,`Добавлено ${stopLimit} остановок`):t("Where next?","Куда дальше?")}
       {!full&&<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>}
     </button>
     {expanded&&!full&&<div className="km-options">

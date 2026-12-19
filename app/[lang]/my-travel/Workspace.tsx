@@ -3,6 +3,7 @@ import {useCallback,useEffect,useMemo,useRef,useState,type ReactNode} from "reac
 import {tourPoints,tourRoutes,tourStopIds,withTransit} from "@/lib/trip-pdf/tour-routes";
 import GuideAdvice from "../map/GuideAdvice";
 import {nextStops,type RoadOptions} from "@/lib/travel/next-stops";
+import {stopLimit} from "@/lib/travel/route-stops.mjs";
 import {createPlaceSearch} from "@/lib/travel/place-search.mjs";
 import catalog from "@/lib/trip-pdf/catalog.json";
 import {useTravelRoads} from "./TravelMap";
@@ -138,6 +139,7 @@ export default function Workspace({lang,options,initialData,emil,directory,initi
     return ()=>window.removeEventListener("keydown",esc);
   },[book]);
   function edit(next:string[]){
+    if(next.length>stopLimit)return;
     const added=next.length>route.ids.length;
     if(!next.length)setDrafts(prev=>({...prev,custom:{ids:[],input:{}}}));
     else if(guide)setDrafts(prev=>({...prev,custom:prev["guide-"+guide.id]??{ids:route.ids,input:{days:guide.days.length}}}));

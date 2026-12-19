@@ -4,7 +4,7 @@ import {createRequire} from "node:module";
 import {readFileSync} from "node:fs";
 import ts from "typescript";
 import {renderToStaticMarkup} from "react-dom/server";
-import {drivingPlan} from "../lib/travel/directions.mjs";
+import {drivingPlan,roadBatches} from "../lib/travel/directions.mjs";
 
 const load = createRequire(import.meta.url);
 const {points} = load("../lib/trip-pdf/catalog.json");
@@ -47,10 +47,13 @@ test("Road endpoints are handed off as latitude,longitude, including the return 
   assert.deepEqual(plan.legs.map(l=>decode(l.href)),[[start,end],[end,start]]);
 });
 
-test("Mobile links retain stop order and share an endpoint for lengths 2–24",()=>{
+test("Road batches and mobile links retain stop order and share an endpoint for lengths 2–60",()=>{
   const coord = id => [74+Number(id)/1000,42];
-  for(let n=2;n<=24;n++) {
+  for(let n=2;n<=60;n++) {
     const ids = Array.from({length:n},(_,i)=>String(i%7));
+    const batches=roadBatches(ids);
+    assert.ok(batches.every((b,i)=>b.length>=2 && (!i || b[0]===batches[i-1].at(-1))));
+    assert.deepEqual(batches.flatMap((b,i)=>b.slice(i?1:0)),ids);
     const plan = drivingPlan(ids,legs(ids,(a,b)=>[coord(a),coord(b)]));
     assert.equal(plan.parts.length,Math.ceil((n-1)/4));
     assert.equal(plan.legs.length,n-1);
@@ -147,10 +150,10 @@ function render(ids,segments,lang) {
   }).outputText;
   const out = {};
   const modules = {
-    react:{useEffect:()=>{},useMemo:fn=>fn(),useCallback:fn=>fn,useState:()=>[{ids,segments}]},
+    react:{useEffect:()=>{},useMemo:fn=>fn(),useCallback:fn=>fn,useState:()=>[{ids,segments}],useRef:current=>({current})},
     "@/lib/trip-pdf/tour-routes":{tourPoints:points,pointCoordinates:id=>[points[id].lng,points[id].lat]},
     "@/lib/trip-pdf/commercial-roads.json":commercial,
-    "@/lib/travel/directions.mjs":{drivingPlan},
+    "@/lib/travel/directions.mjs":{drivingPlan,roadBatches},
     "./directions.css":{}
   };
   new Function("exports","require",code)(out,k=>modules[k]??load(k));

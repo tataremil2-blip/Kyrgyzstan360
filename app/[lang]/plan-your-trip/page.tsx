@@ -81,7 +81,15 @@ export default async function PlanYourTrip({ params, searchParams }: PageProps<"
         previewOnly={process.env.VERCEL_ENV !== "preview" || process.env.K360_PREVIEW_LIVE_FORM !== "1"} />
     </main>;
   }
-  const context = typeof query.trip === "string" ? query.trip.slice(0, 1500) : "";
+  let context = typeof query.trip === "string" ? query.trip.slice(0, 1500) : "";
+  if (typeof query.stops === "string" && !query.source && !query.trip) {
+    const {guestPoints, guestStops} = await import("@/lib/travel/map-intent");
+    const stops = query.stops.split(",");
+    if (guestStops(stops)) {
+      context = (lang === "ru" ? "Прошу рассчитать поездку по маршруту. " : "Please quote this route for me. ") +
+        stops.map(id => guestPoints[id][lang]).join(" → ");
+    }
+  }
   const journeySources = { "journey-12-days-kyrgyzstan": "12", "journey-25-days-central-asia": "25", "journey-colors-and-traditions": "", "winter-freeride-8-days": "8", "ski-weekend-bishkek": "3", "ski-weekend-almaty": "3", "kel-suu-winter-expedition": "3", "enilchek-winter-expedition": "3" } as const;
   const source = typeof query.source === "string" && Object.hasOwn(journeySources, query.source) ? query.source as keyof typeof journeySources : "";
   // The map sends the localized title and duration for summer tours without a source.

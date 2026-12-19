@@ -2,6 +2,7 @@
 
 import {useCallback, useMemo, useState} from "react";
 import {nextStops,type RoadOptions} from "@/lib/travel/next-stops";
+import {stopLimit} from "@/lib/travel/route-stops.mjs";
 import {useTravelRoads} from "../my-travel/TravelMap";
 import MapCanvas from "./MapCanvas";
 import MapDock,{RouteStartHint,routesTitle} from "./MapDock";
@@ -39,7 +40,6 @@ type Props = {
 };
 
 const empty: string[] = [];
-const stopLimit = 24;
 type Preset = (typeof routes)[number];
 function routeQuery(ids:string[], preset?:Preset) {
   return preset ? "preset=" + preset.id : "stops=" + ids.join(",");
@@ -164,6 +164,7 @@ export default function GuestMap({lang, options, price, destination, title, tota
 
   function edit(ids: string[], source?:Preset) {
     const updated = withoutNeighbours(ids);
+    if(updated.length>stopLimit)return;
     if(source || !updated.length)setDrafts(prev=>({...prev,custom:{ids:updated,input:{}}}));
     setTrip({ids:updated,preset:source});
     const query = updated.length ? routeQuery(updated,source) : requested;
@@ -228,7 +229,7 @@ export default function GuestMap({lang, options, price, destination, title, tota
               {t("Remove stop","Убрать остановку")} {lastVisit+1}
             </button>}
           </div>
-          {full&&<p>{t("Remove a stop to add another. Limit of 24.","Чтобы добавить место, уберите одну из 24 остановок.")}</p>}
+          {full&&<p>{t(`Remove a stop to add another. Limit of ${stopLimit}.`,`Чтобы добавить место, уберите одну из ${stopLimit} остановок.`)}</p>}
           <GuideAdvice ids={[selected]} lang={lang} place/>
           <GuestUpgrade id={selected} lang={lang} open={()=>setAccessOpen(true)}/>
         </div>
@@ -254,9 +255,8 @@ export default function GuestMap({lang, options, price, destination, title, tota
             <button className="km-soft" onClick={overviewMap}>{t("Choose on the map","Выбрать на карте")}</button>
           </NextChoices>
           <h2>{heading}</h2>
-          {stops.length>1&&<a className="guest-quote" href={"/"+lang+"/plan-your-trip?trip="+encodeURIComponent(
-            t("Please quote this route for me. ","Прошу рассчитать поездку по маршруту. ")+stops.map(name).join(" → ")
-          )}>{t("Ask Emil for a quote","Узнать стоимость у Эмиля")} →</a>}
+          {stops.length>1&&<a className="guest-quote" href={"/"+lang+"/plan-your-trip?stops="+stops.join(",")}>
+            {t("Ask Emil for a quote","Узнать стоимость у Эмиля")} →</a>}
           {new Set(stops).size<stops.length&&<p>{t("You can revisit a place, but identical stops cannot be adjacent.","В одно место можно вернуться, но одинаковые остановки нельзя ставить подряд.")}</p>}
           <GuideAdvice ids={stops} lang={lang}/>
           {directions}

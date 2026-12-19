@@ -4,7 +4,7 @@ import {sessionName,lifetime,identify,logout,confirmLink,requestLink,update,Reje
 import emil from "@/lib/travel/emil.json";
 import {travelRoads} from "@/lib/travel/roads";
 import {renderTrip,resolveTrip} from "@/lib/trip-pdf/render";
-import {accountPath,guestStops,publicTourStops} from "@/lib/travel/map-intent";
+import {accountPath,guestStops,publicTourStops,stopLimit} from "@/lib/travel/map-intent";
 import {previewBook,bookSize} from "@/lib/travel/book";
 import {expeditionMaterials} from "@/lib/travel/expedition-materials";
 import {renderExpedition} from "@/lib/trip-pdf/expedition";
@@ -113,7 +113,7 @@ export async function POST(req:NextRequest){
         if(body.owner!==user.account.id)return deny(403);
       }
       if(!json||body.email!==undefined||(body.tour!==undefined&&(body.guide!==undefined||body.stops!==undefined))||
-        (body.stops!==undefined&&(!Array.isArray(body.stops)||body.stops.length>24)))return deny(400);
+        (body.stops!==undefined&&(!Array.isArray(body.stops)||body.stops.length>stopLimit)))return deny(400);
       const author=emil.find(g=>g.id===body.guide);
       if(author&&body.stops!==undefined)return deny(400);
       const plan=resolveTrip(author?{lang:body.lang,stops:author.days.flatMap(d=>d.ids).filter((id,i,all)=>id!==all[i-1])}:body);

@@ -1,4 +1,5 @@
 import {digitalTerms} from "../lib/payments/policy.mjs";
+import * as routeStops from "../lib/travel/route-stops.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
@@ -30,6 +31,7 @@ function fixture(status,settings={}){
   const fetch=async(path,options)=>{requests.push({path,options});return settings.reply??Response.json(claim)};
   const anchor={href:"/en/map"};
   const dependencies={
+    "@/lib/travel/route-stops.mjs":routeStops,
     "@/lib/payments/policy.mjs":{digitalTerms},
     react:{useEffect:()=>{},useRef:()=>({current:null})},"react/jsx-runtime":jsx,
     "next/navigation":{notFound(){throw Error("404")},redirect(path){throw Error("redirect "+path)}},

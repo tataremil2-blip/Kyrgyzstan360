@@ -1,4 +1,5 @@
 import type { RoadOptions } from "./next-stops";
+import { stopLimit } from "./route-stops.mjs";
 import measurements from "./road-metrics.json";
 import stored from "./roads.json";
 import { pointCoordinates, tourRoad, type RoadPoint, type TourRoadSegment } from "../trip-pdf/tour-routes";
@@ -106,9 +107,9 @@ export function roadOptions(points:object):RoadOptions {
       if (path) row.push([to,Math.round(path.meters * 10) / 10]);
     }
     row.sort(([a,x],[b,y])=>x-y || a.localeCompare(b));
-    // With 23 stops including the origin, at most 22 candidates can be
-    // unavailable. At 24 stops the route is already full.
-    result[from] = Object.fromEntries(row.slice(0,25));
+    // Before the final stop, up to stopLimit - 2 other destinations are
+    // already visited. Keep three more candidates for "Where next?".
+    result[from] = Object.fromEntries(row.slice(0,stopLimit + 1));
   }
   choices.set(points,result);
   return result;

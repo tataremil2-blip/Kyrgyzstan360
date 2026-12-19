@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { TourRoadSegment, tourPoints } from "@/lib/trip-pdf/tour-routes";
-import { drivingPlan } from "@/lib/travel/directions.mjs";
+import { drivingPlan, roadBatches } from "@/lib/travel/directions.mjs";
 import "./directions.css";
 
 type Leg=TourRoadSegment & {meters?:number;seconds?:number};
@@ -13,25 +13,39 @@ export function useTravelRoads(ids: string[], lang: "ru"|"en", points:typeof tou
   mode:"guest"|"account", transit:string[]=ids, tour?:{id:string;day:number;clearHighlight:()=>void}) {
   const tourId=tour?.id, day=tour?.day;
   const [result, setResult] = useState<Result>();
+  const previous = useRef(new Map<string, Leg[]>());
   const [attempt, retry] = useState(0);
   const [focus, setFocus] = useState<string[]>();
   const resetApproach = useCallback(()=>setFocus(undefined),[]);
   const ru = lang === "ru";
   const t = (en: string, russian: string) => ru ? russian : en;
   useEffect(() => {
-    if (ids.length < 2) return;
+    if (ids.length < 2) { previous.current.clear(); return; }
     const controller = new AbortController();
     const timer = setTimeout(async () => {
       try {
-        const response = await fetch("/api/travel-preview", {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(tourId ? {action:"tour-roads",lang,tour:tourId,day} : { action: mode==="guest" ? "guest-roads" : "roads", lang, stops: ids }),
-          signal: controller.signal,
-        });
-        if (!response.ok) throw Error();
-        const { segments } = await response.json();
-        if (!Array.isArray(segments)) throw Error();
-        if (!controller.signal.aborted) setResult({ ids, segments });
+        const batches = tourId ? [ids] : roadBatches(ids);
+        const next = new Map<string, Leg[]>();
+        const parts = await Promise.all(batches.map(async (stops): Promise<Leg[]> => {
+          const body = JSON.stringify(tourId ? {action:"tour-roads",lang,tour:tourId,day} :
+            {action:mode==="guest" ? "guest-roads" : "roads",lang,stops});
+          // Adding a stop normally changes only the last batch. Cache only
+          // complete roads belonging to this selection and access mode.
+          const cached = previous.current.get(body);
+          if (cached) { next.set(body, cached); return cached; }
+          const response = await fetch("/api/travel-preview", {
+            method:"POST", headers:{"Content-Type":"application/json"}, body, signal:controller.signal,
+          });
+          if (!response.ok) throw Error();
+          const {segments} = await response.json();
+          if (!Array.isArray(segments) || segments.length !== stops.length - 1) throw Error();
+          if (!tourId && segments.every(s => s.road?.length)) next.set(body, segments);
+          return segments;
+        }));
+        if (!controller.signal.aborted) {
+          previous.current = next;
+          setResult({ids, segments:parts.flat()});
+        }
       } catch {
         if (!controller.signal.aborted) setResult({ ids, segments: empty, error: true });
       }

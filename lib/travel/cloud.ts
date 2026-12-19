@@ -4,7 +4,7 @@ import {Resend} from "resend";
 import {previewEnabled, canExplore} from "./demo.mjs";
 import emil from "./emil.json";
 import catalog from "@/lib/trip-pdf/catalog.json";
-import {accountPath} from "./map-intent";
+import {accountPath,stopLimit} from "./map-intent";
 
 export const sessionName="k360_preview_session";
 export const lifetime=30*86400;
@@ -140,7 +140,7 @@ function trip(v:Trip):Trip{
     if(!g)throw new Reject(400);
     return {guide:g.id,ids:g.days.flatMap(d=>d.ids).filter((id,i,a)=>id!==a[i-1])};
   }
-  if(!Array.isArray(v?.ids)||v.ids.length>24||!v.ids.every(point)||v.ids.some((id,i)=>id===v.ids[i-1]))throw new Reject(400);
+  if(!Array.isArray(v?.ids)||v.ids.length>stopLimit||!v.ids.every(point)||v.ids.some((id,i)=>id===v.ids[i-1]))throw new Reject(400);
   return {ids:v.ids};
 }
 type Identity=NonNullable<Awaited<ReturnType<typeof identify>>>;

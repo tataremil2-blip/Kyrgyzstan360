@@ -1,6 +1,7 @@
 "use client";
 
 import {useEffect,useRef} from "react";
+import {routeParamLimit} from "@/lib/travel/route-stops.mjs";
 import {hasTravelConsent,trackConfirmedPurchase} from "../travel-metrics";
 
 type Language="en"|"ru";
@@ -43,7 +44,7 @@ export function PaidMapLink({lang,owner}:{lang:Language;owner:string}){
       const {next,owner:buyer,until}=JSON.parse(stored);
       const expedition=next==="expedition=guide"||next==="kg12=guide";
       if(link.current&&buyer===owner&&Number.isSafeInteger(until)&&until>Date.now()&&
-          typeof next==="string"&&next.length<=1024&&(expedition||/^(guide|tour|preset|place|saved|view|stops|itinerary)=[a-z0-9,-]+$/.test(next))){
+          typeof next==="string"&&next.length<=routeParamLimit&&(expedition||/^(guide|tour|preset|place|saved|view|stops|itinerary)=[a-z0-9,-]+$/.test(next))){
         link.current.href="/"+lang+"/my-travel?next="+encodeURIComponent(next);
         if(expedition)link.current.textContent=lang==="ru"?"К программе экспедиции →":"Back to the expedition →";
       }
