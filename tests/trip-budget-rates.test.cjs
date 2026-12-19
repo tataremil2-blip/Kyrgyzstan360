@@ -38,12 +38,14 @@ function setup(createClient = () => { throw Error("Unexpected DB call"); }) {
   const cloud = {
     Reject, sessionName: "travel", digest: s => s,
     identify: async token => token === "none" ? null : {
+      uid: (token === "owner" || token === "expired" ? "a" : "b").repeat(64),
       account: { id: token === "buyer" ? id : owner, expires: token === "expired" ? 0 : Date.now() + 60000 },
     },
     read: async path => rows.has(path) ? { value: rows.get(path) } : null,
     change: async (path, fn) => rows.set(path, fn(rows.get(path))),
   };
   const rates = load("lib/trip-budget/rates.ts", env, {
+    "./admin": load("lib/trip-budget/admin.ts", env),
     "./default-rates": { defaultRates }, "@/lib/travel/cloud": cloud,
     "@/lib/trip-pdf/catalog.json": catalog, "@/lib/travel-requests/database": {},
     "@supabase/supabase-js": { createClient },
@@ -104,6 +106,31 @@ test("Private rates require the assigned cloud account on the page and again at 
   assert.equal((await post(token, draft())).status, 404);
   await assert.rejects(rates.saveRates(owner, draft()), denied(404));
   assert.equal(rows.size, 0);
+});
+
+test("A verified profile selector authorizes only one live Preview identity and records its account UUID", async () => {
+  const {env, rates, rows, post} = setup();
+  const selector = "uid:" + "a".repeat(64);
+  env.K360_TRIP_ADMIN_ID = selector;
+  for (const token of ["none", "expired", "buyer", "other"]) {
+    assert.equal(await rates.rateAdministrator(token), null);
+    assert.equal((await post(token, {...draft(),uid:selector.slice(4)})).status,403);
+  }
+  const actor = await rates.rateAdministrator("owner");
+  assert.equal(actor.account.id, owner);
+  const response = await post("owner", draft());
+  assert.equal(response.status, 200);
+  assert.equal((await response.text()).includes(selector.slice(4)),false);
+  assert.equal([...rows.values()][0].actor,owner);
+  for (const bad of ["", selector.slice(4), selector.slice(0,-1), selector+" ", "uid:"+"b".repeat(64)]) {
+    env.K360_TRIP_ADMIN_ID = bad;
+    assert.equal(await rates.rateAdministrator("owner"),null);
+    await assert.rejects(rates.saveRates(actor,draft()),denied(403));
+  }
+  env.K360_TRIP_ADMIN_ID=selector;
+  env.VERCEL_ENV="production";
+  assert.equal(await rates.rateAdministrator("owner"),null);
+  assert.equal((await post("owner",draft())).status,404);
 });
 
 test("Rates validate known pins, service identity, price precision, nonzero FX and special transport rules", () => {
@@ -176,11 +203,12 @@ test("Dedicated SQL opt-in uses conditional updates and never switches to a diff
   env.K360_TRIP_DB_URL = "https://dedicated.invalid";
   await assert.rejects(rates.loadRates(), denied(503));
   env.K360_TRIP_DB_SECRET = "test";
-  const first = await rates.saveRates(owner, draft());
-  await assert.rejects(rates.saveRates(owner, draft()), denied(409));
-  const second = await rates.saveRates(owner, { ...first, deposit: 450 });
+  const actor = await rates.rateAdministrator("owner");
+  const first = await rates.saveRates(actor, draft());
+  await assert.rejects(rates.saveRates(actor, draft()), denied(409));
+  const second = await rates.saveRates(actor, { ...first, deposit: 450 });
   assert.deepEqual(await rates.loadRates(), second);
-  await assert.rejects(rates.saveRates(owner, first), denied(409));
+  await assert.rejects(rates.saveRates(actor, first), denied(409));
   assert.equal(rows.size, 0);
   const sql = fs.readFileSync("supabase/migrations/20261219000200_trip_budget_rates.sql", "utf8");
   assert.match(sql, /enable row level security/);

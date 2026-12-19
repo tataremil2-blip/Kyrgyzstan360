@@ -5,6 +5,7 @@ import { change, digest, identify, read, Reject } from "@/lib/travel/cloud";
 import { databaseFetch } from "@/lib/travel-requests/database";
 import catalog from "@/lib/trip-pdf/catalog.json";
 import { defaultRates } from "./default-rates";
+import { isRateAdministrator } from "./admin";
 import type { Activity, Rates } from "./types";
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
@@ -75,10 +76,9 @@ export function parseRates(input: unknown): Rates {
 
 // A paid map or a signed local demo does not imply permission to manage rates.
 export async function rateAdministrator(session?: string) {
-  const id = process.env.K360_TRIP_ADMIN_ID;
-  if (process.env.VERCEL_ENV !== "preview" || !id || !uuid.test(id) || !session) return null;
+  if (process.env.VERCEL_ENV !== "preview" || !process.env.K360_TRIP_ADMIN_ID || !session) return null;
   const user = await identify(session);
-  return user && user.account.id === id && user.account.expires > Date.now() ? id : null;
+  return isRateAdministrator(user) ? user : null;
 }
 
 function storage() {
@@ -119,8 +119,10 @@ export async function loadRates(): Promise<Rates> {
   return stored(result.data);
 }
 
-export async function saveRates(actor: string, input: unknown): Promise<Rates> {
-  if (!uuid.test(actor) || process.env.K360_TRIP_ADMIN_ID !== actor) throw new Reject(403);
+export async function saveRates(user: Awaited<ReturnType<typeof identify>>, input: unknown): Promise<Rates> {
+  if (process.env.VERCEL_ENV !== "preview") throw new Reject(404);
+  if (!isRateAdministrator(user)) throw new Reject(403);
+  const actor = user.account.id;
   const draft = parseRates(input);
   const { scope, db } = storage();
   const rates = { ...draft, version: randomUUID() };

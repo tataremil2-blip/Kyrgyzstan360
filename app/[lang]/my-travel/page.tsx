@@ -65,6 +65,9 @@ export default async function MyTravel({params,searchParams}:PageProps<"/[lang]/
       <h1>{bank?t("Full access to KyrgyzMap","Полный доступ к KyrgyzMap"):t("My account","Личный кабинет")}</h1>
       {account&&!bank&&<p>{t("Use the same email on every device to access your routes and map.","Входите с одной и той же почтой на любом устройстве, чтобы открыть свои маршруты и карту.")}</p>}
     </div>
+    {account&&session.rateOperator&&<div className="mt-actions">
+      <a className="mt-link" href={"/admin/trip-rates?lang="+lang}>{t("Manage trip rates","Управление тарифами")} →</a>
+    </div>}
     {account&&<BudgetLibrary owner={account.id} lang={lang}/>}
     {account&&session.transferOperator&&checkout==="off"&&<details className="mt-review">
       <summary>{t("Review a bank transfer","Подтвердить банковский перевод")}</summary>

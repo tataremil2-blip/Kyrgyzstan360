@@ -4,9 +4,9 @@ Use `/admin/trip-rates?lang=ru` or `/admin/trip-rates?lang=en` on the same Previ
 
 ## Access
 
-1. Sign in using the site's email link on this Preview. In the private travel store, find the verified operator's account record. Use its `id` (a random UUID), **not** the email, profile pathname, login link, session token or payment reference.
-2. Set the server-only `K360_TRIP_ADMIN_ID` for that one Preview branch to this UUID and rebuild the Preview. Keep the normal private travel store and email login configured. Do not set the variable for Production or include it in a public bundle. Remove it and replace the Preview to revoke the role. Retire any earlier deployments that retained the previous setting.
-3. Visit the direct URL while signed in. Without an assigned role, a matching private session and a Preview deployment the page is unavailable. Guidebook owners, local demo identities and test buyers get no automatic access. Each write rechecks the cloud session and authorization.
+1. Verify the operator's account. Use either the existing profile UUID or the verified email profile selector `uid:<digest>`. The digest is the lowercase SHA-256 hex of `k360-preview:` followed by the trimmed, lowercase email, exactly as in `lib/travel/cloud.ts`. The latter option avoids reading a private profile. Never store a raw email, sign-in link, session token or payment reference in the role setting.
+2. Set the server-only `K360_TRIP_ADMIN_ID` to one selector in the intended Preview branch and rebuild that Preview. Keep the private travel store and email login configured. Never set the variable for Production or include it in a public bundle. Remove it and replace the Preview to revoke the role. Retire earlier deployments that retained the previous setting.
+3. Sign in through the site's normal email link on the same Preview host. Open Manage trip rates in My account or visit the direct URL. The account link, editor and write API check the same server-side identity. The editor requires a current cloud session. Guidebook owners, local demo identities and test buyers get no automatic access. Only the account UUID is recorded with rate changes.
 
 ## Storage
 

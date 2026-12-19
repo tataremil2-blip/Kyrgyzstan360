@@ -19,7 +19,7 @@ function fixture(status,settings={}){
   const {lang="en",sandbox=true,enabled=true,testBuyer=true,mode="test",active=status==="captured",guest=false}=settings;
   const account=guest?null:{id:owner,mode,route:{ids:[]},stars:[],saved:[],trash:[],
     sale:status?{id:orderId,status,owner:settings.other?"someone-else":owner}:undefined};
-  const session={account,enabled,active,testBuyer};
+  const session={account,enabled,active,testBuyer,rateOperator:settings.rateOperator};
   const metrics=[],requests=[],storage=new Map();
   const sessionStorage={setItem:(k,v)=>storage.set(k,v),getItem:k=>storage.get(k),removeItem:k=>storage.delete(k)};
   const window=Object.assign(new EventTarget(),{
@@ -69,6 +69,15 @@ function fixture(status,settings={}){
     receipt:async()=>{effects();ui.PaymentReceipt({lang});await new Promise(resolve=>setImmediate(resolve))}
   };
 }
+
+test("Only the assigned account sees the rate editor link, independently of purchases",async()=>{
+  for(const lang of ["ru","en"]){
+    const link='/admin/trip-rates?lang='+lang;
+    assert.ok((await fixture(undefined,{lang,rateOperator:true}).account()).includes(link));
+    assert.ok(!(await fixture("captured",{lang}).account()).includes(link));
+    assert.ok(!(await fixture(undefined,{lang,guest:true}).account()).includes(link));
+  }
+});
 
 test("Free itinerary sign-in returns to the expedition without checkout, guide upgrade waits for purchase",async()=>{
   for(const lang of ["en","ru"])for(const [key,slug] of [["expedition","25-days-central-asia"],["kg12","12-days-kyrgyzstan"]]){
