@@ -32,3 +32,26 @@
 .photo > a:is(:hover, :focus-visible) {
   background: var(--k360-mist);
 }
+
+@media (max-width: 760px) {
+  .intro {
+    grid-area: 1 / 1;
+    align-self: stretch;
+    display: grid;
+    grid-template-rows: minmax(144px, 1fr) 44px;
+    max-height: 328px;
+  }
+  .intro picture { display: block; position: relative; }
+  .intro > a {
+    position: static;
+    width: 100%;
+    padding: 0;
+    justify-content: center;
+    gap: 4px;
+    background: transparent;
+    box-shadow: none;
+    font-size: 13px;
+  }
+  .intro > a svg { width: 16px; height: 16px; }
+  .intro .extra { display: none; }
+}

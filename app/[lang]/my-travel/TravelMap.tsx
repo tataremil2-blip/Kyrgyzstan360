@@ -139,5 +139,6 @@ export function useTravelRoads(ids: string[], lang: "ru"|"en", points:typeof tou
       :t("From road to pin","От дороги до метки")+" ≈ "+format(last[1].metres)+" · "+t("Zoom in","Приблизить")}
   </button>;
   return {segments,status:active?status:null,directions,summary,complete:plan?.complete ?? false,minutes,distance,
+    roadMeters:plan?.complete ? plan.meters : undefined,
     approach:activeGap?.[1].path,approachButton,resetApproach:()=>setFocus(undefined)};
 }

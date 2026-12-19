@@ -6,6 +6,7 @@ import emil from "@/lib/travel/emil.json";
 import Directory from "./Directory";
 import EmailLogin from "./EmailLogin";
 import BankTransferForm from "./BankTransferForm";
+import MapSnapshot from "./MapSnapshot";
 import MapUpdates from "../MapUpdates";
 import {notFound,redirect} from "next/navigation";
 import {accountPath,accountIntent,selectionTitle} from "@/lib/travel/map-intent";
@@ -75,7 +76,7 @@ export default async function MyTravel({params,searchParams}:PageProps<"/[lang]/
         <h2>{bank?t("Map and guidebook","Карта и гайдбук"):expedition?expeditionTitle:next?selectionTitle(next,lang):account?"KyrgyzMap Full Access":t("Sign in by email","Вход по почте")}</h2>
         {bank&&<>
           <p className="mt-amount"><strong>{price} ({guideBookProduct.usd})</strong> · {t("One year, no renewal","На год без автопродления")}</p>
-          <p>{t("Explore all "+placeCount+" places, save routes, export trips to PDF and download the English guidebook.","Откройте все "+placeCount+" мест на карте, сохраняйте маршруты и скачивайте их в PDF. В комплекте гайдбук на английском.")}</p>
+          <p>{t("Explore all "+placeCount+" places, estimate trip costs, save routes and download them as PDFs. Includes the English guidebook.","Откройте все "+placeCount+" мест на карте, рассчитывайте стоимость поездки, сохраняйте маршруты и скачивайте их в PDF. В комплекте гайдбук на английском.")}</p>
           {selected&&<p>{t("Your selection","Вы выбрали")} · <strong>{selected}</strong></p>}
           <p className="mt-preview-note">{t("Preview only. You can sign in by email and try a sample order. No bank details will be sent. Do not transfer money.","В предпросмотре можно войти по почте и создать пробный заказ. Реквизиты не отправляются. Переводить деньги не нужно.")}</p>
           {account&&<BankTransferForm ru={ru} pending={account.bankReference}/>}
@@ -103,7 +104,7 @@ export default async function MyTravel({params,searchParams}:PageProps<"/[lang]/
           <CheckoutForm lang={lang} owner={account.id} next={next} price={price} resume/>
         </div>}
         {expedition?<a href={program}>{t("Back to the itinerary","Вернуться к программе")} →</a>:
-          <a href={mapPath}>{t("Explore the public map","Посмотреть открытую карту")} →</a>}
+          <MapSnapshot ru={ru} count={placeCount}/>}
       </div>
     </section> : <>
       <div className="mt-status"><strong>KyrgyzMap Full Access · {t("Access until ","Доступ до ")+expires+t(" (Bishkek)"," (Бишкек)")}</strong><a href="#order">{t("View test order","Тестовый заказ")} ↓</a></div>
@@ -112,7 +113,7 @@ export default async function MyTravel({params,searchParams}:PageProps<"/[lang]/
         <div>
           <p className="mt-kicker">KyrgyzMap · Full Access</p>
           <h2>{t("Your travel map","Ваша карта путешествий")}</h2>
-          <p>{t("Explore "+placeCount+" places, plan a road trip or download an itinerary as a PDF.","Мест на карте — "+placeCount+". Соберите маршрут по дорогам и скачайте его в PDF.")}</p>
+          <p>{t("Explore "+placeCount+" places, plan your route, estimate trip costs and download a PDF.","Мест на карте — "+placeCount+". Соберите маршрут, рассчитайте стоимость поездки и скачайте план в PDF.")}</p>
           <div className="mt-actions">
             {checkout==="confirmed"?<><PaidMapLink lang={lang} owner={account.id}/><PaymentReceipt lang={lang}/></>:
               <a className="mt-link" href={"/"+lang+"/map"}>{t("Open the map","Открыть карту")} →</a>}

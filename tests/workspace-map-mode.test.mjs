@@ -39,7 +39,7 @@ function workspace(route,initialTour="",stars=[]){
     "@/lib/travel/next-stops":{nextStops:()=>["osh"]},
     "@/lib/travel/place-search.mjs":{createPlaceSearch},
     "../map/BishkekList":{collectionTitle:{sights:{},bars:{}},collectionOf:()=>null},
-    "./TravelMap":{useTravelRoads:()=>({resetApproach(){}})},
+    "./TravelMap":{useTravelRoads:()=>({roadMeters:120500,resetApproach(){}})},
     "./useTripSync":{useTripSync:()=>({saved:[],stars,change(){}})}
   };
   new Function("exports","require","window",code)(out,key=>modules[key]??key,{history:{replaceState(){}}});
@@ -56,6 +56,16 @@ test("Full access does not offer a second purchase on the map",()=>{
   assert.equal(render().dock.onPurchase,undefined);
   render().dock.open("tours");
   assert.equal(render().dock.onPurchase,undefined);
+});
+
+test("The member budget is available only in My route with at least two visits",()=>{
+  const key="../map/TripBudget";
+  assert.equal(workspace({ids:[]})().controls[key],undefined);
+  assert.equal(workspace({ids:["bishkek"]})().controls[key],undefined);
+  const render=workspace({ids:["bishkek","burana"]});
+  assert.deepEqual(render().controls[key],{lang:"ru",meters:120500});
+  render().dock.open("tours");
+  assert.equal(render().controls[key],undefined);
 });
 
 test("Member search leaves all pins visible without a catalogue until typing or choosing favourites",()=>{

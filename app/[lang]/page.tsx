@@ -47,9 +47,9 @@ const copy = {
     viewRoute: "Посмотреть маршрут",
     allIdeas: "Все идеи",
     team: "Привет, я Эмиль Закиров",
-    role: "Гид по Кыргызстану · Основатель Kyrgyzstan360",
-    teamText: "С 2020 года я работаю в туризме и вожу гостей по Центральной Азии. Для Даниэля из Швейцарии я собрал маршрут на 3 000 км от Оша до Бишкека. На Кёль-Суу мы остались на две ночи, чтобы провести целый день у озера.",
-    guideText: "Мой гайдбук с 9 маршрутами и советами по ночлегу можно читать даже без связи. На карте выбирайте остановки и сразу смотрите, сколько займёт дорога.",
+    role: "Гид по Центральной Азии · Основатель Kyrgyzstan360",
+    teamText: "С 2020 года я провожу туры по Центральной Азии. Сотни путешественников доверили мне свои поездки. Для каждой группы я подбираю маршрут под её интересы и темп.",
+    guideText: "В гайдбуке я собрал 9 маршрутов и советы по ночлегу. На моей карте можно выбрать остановки и узнать время в пути.",
     teamLink: "Обо мне и поездках",
   },
   en: {
@@ -69,9 +69,9 @@ const copy = {
     viewRoute: "View route",
     allIdeas: "All travel ideas",
     team: "Hi, I’m Emil Zakirov",
-    role: "Local guide in Kyrgyzstan · Founder of Kyrgyzstan360",
-    teamText: "I’ve worked in tourism since 2020, guiding travellers across Central Asia. I planned a 3,000 km road trip from Osh to Bishkek for Daniel from Switzerland. We stayed two nights at Kel-Suu so we could spend a full day by the lake.",
-    guideText: "My guidebook has nine routes and tips on where to stay, all available offline. On the map, pick your own stops and see how long each drive will take.",
+    role: "Central Asia guide · Founder of Kyrgyzstan360",
+    teamText: "Since 2020, hundreds of travellers have trusted me to plan and guide their trips across Central Asia. I tailor each route to the group’s interests and pace.",
+    guideText: "My guidebook includes nine routes and tips on where to stay. Use my map to pick your stops and check driving times.",
     teamLink: "My story and trip options",
   },
 };
@@ -126,11 +126,13 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
   return <main className="k360-home k360-landing">
     <LandingHeader lang={lang} />
     <section className="k360-container home-team" id="why-travel-with-us" aria-labelledby="home-team-title">
-      <div>
-        <p className="k360-kicker">{text.role}</p>
-        <h1 id="home-team-title">{text.team}</h1>
-        <p>{text.teamText}</p>
-        <p>{text.guideText}</p>
+      <div className="home-team-copy">
+        <div className="home-team-message">
+          <p className="k360-kicker">{text.role}</p>
+          <h1 id="home-team-title">{text.team}</h1>
+          <p>{text.teamText}</p>
+          <p>{text.guideText}</p>
+        </div>
         <div className="home-team-links">
           <LocalizedAnchor className="k360-primary-button" href="/plan-your-trip">{text.plan}</LocalizedAnchor>
           <LocalizedAnchor className="k360-text-link" href="/about-emil">{text.teamLink} <span aria-hidden="true">→</span></LocalizedAnchor>

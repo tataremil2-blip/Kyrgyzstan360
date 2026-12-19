@@ -90,9 +90,9 @@ export default function TripRoadmap({ lang, enabled, active }: { lang: Locale; e
             "Откройте полную карту, выберите маршрут или добавьте свои точки. Проверьте время в пути и решите, где переночевать."),
         },
         {
-          title: t("Work out the budget", "Считаете расходы"),
-          text: t("Use the road distances to estimate fuel costs. Add your own quotes for lodging, meals and activities.",
-            "По километражу оцените расходы на топливо. Добавьте стоимость ночлега, питания и выбранных развлечений."),
+          title: t("Estimate trip costs", "Рассчитываете стоимость поездки"),
+          text: t("In My route, enter your fuel consumption and fuel price. The map uses your driving distance to estimate fuel costs. Add your nightly rate and other expenses to see the total.",
+            "В разделе «Мой маршрут» укажите расход и цену топлива. Карта рассчитает затраты по километражу. Добавьте ночлег и другие расходы, чтобы увидеть общую сумму."),
         },
         {
           title: t("Take your PDF along", "Скачиваете PDF"),

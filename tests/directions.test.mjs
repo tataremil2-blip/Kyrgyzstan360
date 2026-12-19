@@ -158,7 +158,8 @@ test("Bilingual map notices label missing visits and access gaps, with separate 
   const segments = legs(ids);
   segments[1].road=undefined;
   for(const lang of ["ru","en"]){
-    const {html,complete,minutes}=render(ids,segments,lang);
+    const {html,complete,minutes,roadMeters}=render(ids,segments,lang);
+    assert.equal(roadMeters,undefined);
     assert.equal(complete,false);
     assert.equal(minutes,0);
     assert.match(html,lang==="ru"?/Не удалось проложить путь/:/No route found/);
@@ -167,4 +168,14 @@ test("Bilingual map notices label missing visits and access gaps, with separate 
     assert.match(html,/rel="noopener noreferrer"/);
     assert.equal((html.match(/maps\/dir\//g)??[]).length,1);
   }
+});
+
+test("A complete driving plan supplies unrounded road metres to the budget, including the return leg",()=>{
+  const ids=["bishkek","alaarcha","bishkek"];
+  const sections=legs(ids);
+  sections[0].meters=27588;
+  sections[1].meters=27943;
+  assert.equal(render(ids,sections,"ru").roadMeters,55531);
+  sections[1].road=[[73,42],[74,42]];
+  assert.equal(render(ids,sections,"en").roadMeters,undefined);
 });

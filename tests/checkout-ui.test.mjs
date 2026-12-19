@@ -8,7 +8,7 @@ import ts from "typescript";
 
 // Local component fixtures only. No provider, browser, credentials or cloud.
 const source=new URL("../app/[lang]/",import.meta.url);
-const files=["my-travel/page.tsx","payment/[result]/page.tsx","payment/checkout-state.ts","payment/Checkout.tsx","travel-metrics.ts"];
+const files=["my-travel/page.tsx","my-travel/MapSnapshot.tsx","payment/[result]/page.tsx","payment/checkout-state.ts","payment/Checkout.tsx","travel-metrics.ts"];
 const code=Object.fromEntries(files.map(file=>[file,ts.transpileModule(readFileSync(new URL(file,source),"utf8"),{
   fileName:file,compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true}
 }).outputText]));
@@ -49,6 +49,7 @@ function fixture(status,settings={}){
     return result;
   }
   dependencies["../travel-metrics"]=load("travel-metrics.ts");
+  dependencies["./MapSnapshot"]=load("my-travel/MapSnapshot.tsx");
   const state=load("payment/checkout-state.ts");
   dependencies["../checkout-state"]=dependencies["../payment/checkout-state"]=state;
   const ui=load("payment/Checkout.tsx");
@@ -101,8 +102,14 @@ test("Demo uses verified transfer requests, production has no return pages and u
   assert.match(guest,/Карта и гайдбук/);
   assert.match(guest,/1300 сом \(14\.99 USD\)/);
   assert.doesNotMatch(guest,/bank-request|bank-review/);
+  assert.match(guest,/рассчитывайте стоимость поездки/);
+  assert.match(account,/estimate trip costs/);
+  for(const html of [account,guest]){
+    assert.match(html,/href="\/kyrgyzmap-full\.png"/);
+    assert.doesNotMatch(html,/href="\/(ru|en)\/map[?"]/);
+  }
   const free=await fixture(undefined,{sandbox:false,guest:true,next:"kg12=pdf"}).account();
-  assert.doesNotMatch(free,/14\.99 USD|bank-request|bank-review/);
+  assert.doesNotMatch(free,/14\.99 USD|bank-request|bank-review|kyrgyzmap-full/);
   assert.doesNotMatch(account,/freedompay\/init/);
   for(const route of ["pending","failed"]){
     assert.match(await demo.result(route),/Freedom Pay testing is off/);

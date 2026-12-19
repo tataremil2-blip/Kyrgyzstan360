@@ -10,6 +10,7 @@ import Guidebook from "../map/Guidebook";
 import PlaceCard from "../map/PlaceCard";
 import {MapBrand,MapLocation,PanelHeader,TripHeader} from "../map/MapControls";
 import {NextChoices,TripStop} from "../map/TripControls";
+import TripBudget from "../map/TripBudget";
 import type {PreviewData} from "../map/PlaceGallery";
 import ReadyTours from "../map/ReadyTours";
 import BishkekList,{collectionOf,collectionTitle,type Collection} from "../map/BishkekList";
@@ -68,7 +69,7 @@ export default function Workspace({lang,options,initialData,emil,directory,initi
   const routeOnly=!!tour||!!(visible.length&&(route.guide||route.preset)&&!exploring);
   const suggestions=useMemo(()=>((panel==="trip"&&expanded)||choosing)&&!tour?nextStops(route.ids,options):empty,[panel,expanded,choosing,tour,route.ids,options]);
   const guide=!tour?guides.find(g=>g.id===route.guide):undefined;
-  const {segments,status:roads,directions,summary,approach,approachButton,resetApproach}=useTravelRoads(visible,lang,tourPoints,"account",withTransit(visible));
+  const {segments,status:roads,directions,summary,roadMeters,approach,approachButton,resetApproach}=useTravelRoads(visible,lang,tourPoints,"account",withTransit(visible));
   // A day with an unpinned overnight camp can still cross a pass.
   const adviceIds=[...withTransit(ids),...(tour?.days[day]?.guidanceVia??[])];
   const advice=<GuideAdvice ids={adviceIds} lang={lang}/>;
@@ -247,6 +248,7 @@ export default function Workspace({lang,options,initialData,emil,directory,initi
             <button className="km-soft" onClick={browsePlaces}>{labels.places}</button>
           </div>:<>
             {summary}{approachButton}
+            {ids.length>1&&<TripBudget lang={lang} meters={roadMeters}/>}
             <NextChoices lang={lang} options={options} ids={ids} expanded={expanded} toggle={()=>expand(value=>!value)}
               suggestions={suggestions} name={name} choose={onPlace}>
               <div className="km-other">

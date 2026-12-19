@@ -200,6 +200,11 @@ export function GuestBenefits({lang, total, children}: {lang: Lang; total: numbe
           "Выбирай из 10 маршрутов Эмиля и 9 из гайдбука на английском. Узнай, когда лучше ехать и сколько времени оставить на каждую остановку.")}</dd>
       </div>
       <div>
+        <dt>{t("Trip budget", "Расчёт стоимости поездки")}</dt>
+        <dd>{t("Use the driving distance and your own prices to estimate fuel, lodging and other expenses for the whole group.",
+          "Карта учтёт длину маршрута и твои цены на топливо и ночлег. Добавь остальные расходы и узнай примерную сумму на всю группу.")}</dd>
+      </div>
+      <div>
         <dt>{t("Local contacts", "Контакты на месте")}</dt>
         <dd>{t("Contact rental shops, mountain taxi drivers and local operators directly. Ask about a 4×4 to the hot springs or a day trip from Bishkek.",
           "Свяжись напрямую с прокатом, службой горного такси или местным туроператором. Узнай цену поездки на УАЗе к источникам или выезда на день из Бишкека.")}</dd>
