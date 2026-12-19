@@ -238,6 +238,7 @@ export default function GuestMap({lang, options, price, destination, title, tota
           <button className="km-primary" onClick={overviewMap}>{t("Choose on the map","Выбрать на карте")}</button>
           <div className="guest-access">{offer}</div>
         </div> : <>
+          {stops.length > 1 && <GuestRouteTools lang={lang} route={next}/>}
           {summary}{approachButton}
           <NextChoices lang={lang} options={options} ids={stops} expanded={expanded} toggle={()=>expand(value=>!value)}
             suggestions={suggestions} name={name} choose={choosePlace} quickAdd={id=>edit([...stops,id])}>
@@ -250,7 +251,6 @@ export default function GuestMap({lang, options, price, destination, title, tota
           {new Set(stops).size<stops.length&&<p>{t("You can revisit a place, but identical stops cannot be adjacent.","В одно место можно вернуться, но одинаковые остановки нельзя ставить подряд.")}</p>}
           <GuideAdvice ids={stops} lang={lang}/>
           {directions}
-          {stops.length > 1 && <GuestRouteTools lang={lang} route={next}/>}
           {confirmClear ? <div className="km-confirm" role="alert">
             <p>{t("Remove all stops?", "Убрать все остановки?")}</p>
             <div className="km-buttons">

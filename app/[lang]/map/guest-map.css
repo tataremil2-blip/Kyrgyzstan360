@@ -21,7 +21,7 @@
 }
 .km-guest .guest-quote:hover { background: var(--line); }
 .km-guest .guest-tools {
-  margin: 14px 0; padding: 0 6px 6px; border-radius: 16px;
+  margin-bottom: 14px; padding: 0 6px 6px; border-radius: 16px;
   color: var(--pine); background: var(--mist);
 }
 .km-guest .guest-tools > div {
@@ -43,6 +43,22 @@
 .km-guest .guest-tools a span { flex: 1; }
 .km-guest .guest-tools small {
   display: block; color: var(--secondary); margin-top: 2px; font-size: 13px; font-weight: 450;
+}
+/* A short sheet, including on first visit with the cookie banner, still fits both actions. */
+.km-guest.km-trip-open .km-sheet:not(.km-empty-trip) .guest-body { container: guest-trip / size; }
+@container guest-trip (max-height: 190px) {
+  .km-guest .guest-tools { display: grid; grid-template-columns: 1fr 1fr; column-gap: 5px; }
+  .km-guest .guest-tools > div { grid-column: 1 / -1; padding: 6px 3px; }
+  .km-guest .guest-tools a {
+    min-height: 44px; padding: 5px; text-align: center; text-wrap: balance; font-size: 13px;
+  }
+  .km-guest .guest-tools a + a { margin: 0; }
+  .km-guest .guest-tools a svg, .km-guest .guest-tools small { display: none; }
+}
+@media (max-height: 365px) and (orientation: landscape) {
+  .km-guest.km-trip-open .km-sheet .km-trip-head { padding-bottom: 3px; }
+  .km-guest.km-trip-open .guest-body:has(.guest-tools) { padding: 3px 8px 0; }
+  .km-guest .guest-tools > div { padding: 2px 0; font-size: 12px; justify-content: center; }
 }
 .km-guest .guest-suggestion { display: flex; background: var(--k360-surface); border-radius: 13px; }
 .km-guest .guest-suggestion .km-option { flex: 1; min-width: 0; border-radius: 13px 0 0 13px; }
