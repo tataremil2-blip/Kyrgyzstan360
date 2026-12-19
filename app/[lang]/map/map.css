@@ -330,15 +330,17 @@ body:has(.km) :is(.language-switcher,.mobile-site-header,.back-button,body>foote
   width: min(380px, calc(100% - var(--sidebar) - 24px)); padding: 5px;
 }
 .km-guest .km-dock.route-dock {
-  grid-template-columns: 1.16fr 1fr 1.36fr;
-  width: min(540px, calc(100% - var(--sidebar) - 24px));
+  grid-template-columns: 1.1fr 1fr minmax(150px,1.45fr);
+  width: min(588px, calc(100% - var(--sidebar) - 24px));
 }
 .km .km-dock.route-dock button {
   flex-direction: row; min-width: 0; min-height: 46px; padding: 4px 6px;
   font-size: 14px; line-height: 1.15; white-space: normal; gap: 5px;
 }
 .km .km-dock.route-dock b { position: static; flex-shrink: 0; }
-.km .km-dock.route-dock .km-primary[aria-pressed=true] { background: var(--k360-orange-hover); }
+.km .km-dock.route-dock button.km-primary { flex-direction: column; gap: 2px; font-weight: 700; border-radius: 14px; }
+.km .km-dock.route-dock button.km-primary small { font-size: 12px; font-weight: 550; white-space: nowrap; }
+html body .km .km-dock.route-dock .km-primary[aria-pressed=true] { background: var(--k360-forest); }
 @media (max-width: 760px), (max-height: 500px) and (orientation: landscape) {
   .km .km-dock.route-dock {
     position: static; transform: none; width: 100%; max-width: none; flex: none;
@@ -347,6 +349,8 @@ body:has(.km) :is(.language-switcher,.mobile-site-header,.back-button,body>foote
     background: var(--paper); backdrop-filter: none;
   }
   .km .km-dock.route-dock button { font-size: clamp(12px,3.5vw,14px); padding: 3px; }
+  .km-guest .km-dock.route-dock { grid-template-columns: 1fr .86fr minmax(125px,1.6fr); }
+  .km-guest .km-dock.route-dock button.km-primary small { font-size: clamp(10px,2.85vw,12px); }
   .km .km-dock.route-dock b { min-width: 17px; height: 18px; padding: 0 4px; font-size: 11px; }
 }
 @media (max-width: 760px) and (orientation: portrait), (max-width: 760px) and (min-height: 501px) {

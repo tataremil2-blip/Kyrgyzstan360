@@ -6,6 +6,8 @@ import { isLocale } from "@/lib/i18n";
 import { LocalizedAnchor } from "@/app/LocalizedLink";
 import presets from "@/lib/travel/guest-routes.json";
 import Image from "next/image";
+import EmilPhoto from "./EmilPhoto";
+import MiniGuide from "./MiniGuide";
 import PhotoCards from "./PhotoCards";
 import { travelIdeas } from "@/lib/travel-ideas";
 import "./phase4-home.css";
@@ -44,10 +46,11 @@ const copy = {
     picks: "Маршруты от Эмиля",
     viewRoute: "Посмотреть маршрут",
     allIdeas: "Все идеи",
-    team: "С местной командой — напрямую",
-    teamText: "Расскажите, сколько у вас дней и что хочется увидеть. Эмиль и местные гиды подберут дорогу, предложат места для ночлега и договорятся с вами о деталях поездки.",
-    teamLink: "Как мы работаем",
-    teamAlt: "Даниэль и гид сверяют маршрут по карте на капоте внедорожника",
+    team: "Привет, я Эмиль Закиров",
+    role: "Гид по Кыргызстану · Основатель Kyrgyzstan360",
+    teamText: "С 2020 года я работаю в туризме и вожу гостей по Центральной Азии. Для Даниэля из Швейцарии я собрал маршрут на 3 000 км от Оша до Бишкека. На Кёль-Суу мы остались на две ночи, чтобы провести целый день у озера.",
+    guideText: "Мой гайдбук с 9 маршрутами и советами по ночлегу можно читать даже без связи. На карте выбирайте остановки и сразу смотрите, сколько займёт дорога.",
+    teamLink: "Обо мне и поездках",
   },
   en: {
     introTitle: "Central Asia, your way",
@@ -65,10 +68,11 @@ const copy = {
     picks: "Emil’s recommended routes",
     viewRoute: "View route",
     allIdeas: "All travel ideas",
-    team: "Plan directly with our local team",
-    teamText: "Tell us how much time you have and what you’d like to see. Emil and our local guides will map out the drive, suggest places to stay and work through the details with you.",
-    teamLink: "How we work",
-    teamAlt: "Daniel and his guide checking a map on the hood of a 4×4",
+    team: "Hi, I’m Emil Zakirov",
+    role: "Local guide in Kyrgyzstan · Founder of Kyrgyzstan360",
+    teamText: "I’ve worked in tourism since 2020, guiding travellers across Central Asia. I planned a 3,000 km road trip from Osh to Bishkek for Daniel from Switzerland. We stayed two nights at Kel-Suu so we could spend a full day by the lake.",
+    guideText: "My guidebook has nine routes and tips on where to stay, all available offline. On the map, pick your own stops and see how long each drive will take.",
+    teamLink: "My story and trip options",
   },
 };
 
@@ -121,15 +125,28 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
   const mapUrl = session.enabled ? "/"+lang+"/map" : process.env.NODE_ENV === "development" ? `http://127.0.0.1:3884/?lang=${lang}` : `https://kyrgyzcraft-journey.iphone11proemil.chatgpt.site/?lang=${lang}`;
   return <main className="k360-home k360-landing">
     <LandingHeader lang={lang} />
+    <section className="k360-container home-team" id="why-travel-with-us" aria-labelledby="home-team-title">
+      <div>
+        <p className="k360-kicker">{text.role}</p>
+        <h1 id="home-team-title">{text.team}</h1>
+        <p>{text.teamText}</p>
+        <p>{text.guideText}</p>
+        <div className="home-team-links">
+          <LocalizedAnchor className="k360-primary-button" href="/plan-your-trip">{text.plan}</LocalizedAnchor>
+          <LocalizedAnchor className="k360-text-link" href="/about-emil">{text.teamLink} <span aria-hidden="true">→</span></LocalizedAnchor>
+        </div>
+      </div>
+      <EmilPhoto lang={lang} />
+    </section>
     <section className="k360-container k360-atlas" id="map" aria-labelledby="atlas-title">
       <div className="atlas-copy">
         {session.enabled && <a className="travel-entry" style={{fontWeight:700,color:"var(--k360-pine)"}} href={"/"+lang+"/my-travel"}>{lang==="ru" ? "Личный кабинет" : ("Traveler account")} →</a>}
-        <h2 id="atlas-title">{lang === "ru" ? "Собери свой маршрут по Кыргызстану" : "Map your own trip through Kyrgyzstan"}</h2>
+        <h2 id="atlas-title">{lang === "ru" ? "Соберите свой маршрут по Кыргызстану" : "Map your own trip through Kyrgyzstan"}</h2>
         <a className="k360-primary-button" href={mapUrl}>{lang === "ru" ? "Открыть карту" : "Explore the map"}<span aria-hidden="true">→</span></a>
       </div>
       <div className="atlas-picture">
         <a href={mapUrl} aria-label={lang === "ru" ? "Открыть интерактивную карту Кыргызстана" : "Open the interactive map of Kyrgyzstan"}>
-          <Image src="/kyrgyzstan-map.png" width={1290} height={710} priority sizes="(max-width: 760px) 100vw, (max-width: 1200px) 60vw, 720px" alt="" />
+          <Image src="/kyrgyzstan-map.png" width={1290} height={710} sizes="(max-width: 760px) 100vw, (max-width: 1200px) 60vw, 720px" alt="" />
         </a>
         <a className="atlas-credit" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
       </div>
@@ -143,19 +160,27 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
             {lang === "ru" ? "KyrgyzMap и гайдбук" : "KyrgyzMap and guidebook"} {guideBookProduct.updateYear}
           </h2>
           <p>{lang === "ru"
-            ? "9 маршрутов от местного гида Эмиля. Где ночевать, как добраться и когда ехать."
-            : "9 itineraries by Emil, a local guide. Where to stay, how to get there and when to go."}</p>
-          <small>{session.active ? "KyrgyzMap · "+(lang === "ru" ? "Полный доступ" : "Full access") : lang === "ru" ? "Год доступа к карте · PDF на английском · Продажи на паузе" : "One year of map access · English PDF · Sales paused"}</small>
+            ? "70 мест и 9 маршрутов от 2 до 21 дня. Когда ехать, где остановиться и сколько времени оставить на прогулки."
+            : "70 places and 9 itineraries from 2 to 21 days. Find out when to go, where to stay and how much time to allow for walks."}</p>
+          <small>{session.active
+            ? lang === "ru" ? "KyrgyzMap · Полный доступ" : "KyrgyzMap · Full access"
+            : lang === "ru"
+              ? "Год доступа к карте · PDF на английском · " + (session.enabled ? "Без автопродления" : "Продажи на паузе")
+              : "One year of map access · English PDF · " + (session.enabled ? "No auto-renewal" : "Sales paused")}</small>
         </div>
         <span className="home-guide-action">
-          {lang === "ru" ? "Смотреть гайдбук" : "View guidebook"}{!session.active && " · "+(lang === "ru" ? guideBookProduct.priceRu : guideBookProduct.price)}
+          <span>
+            {lang === "ru" ? "Смотреть гайдбук" : "View guidebook"}
+            {!session.active && <small>{lang === "ru" ? guideBookProduct.priceRu : guideBookProduct.price} ({guideBookProduct.usd})</small>}
+          </span>
           <span aria-hidden="true">→</span>
         </span>
       </LocalizedAnchor>
     </section>
+    <MiniGuide />
     <section className="k360-intro k360-container home-tours" aria-labelledby="home-tours-title">
       <div>
-        <h1 id="home-tours-title">{text.introTitle}</h1>
+        <h2 id="home-tours-title">{text.introTitle}</h2>
         <p>{text.introText}</p>
         <LocalizedAnchor className="k360-primary-button" href="/tours">{text.seeTours} <span aria-hidden="true">→</span></LocalizedAnchor>
         <small>{text.countries}</small>
@@ -211,15 +236,6 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           </article>;
         })}
       </div> : <PhotoCards cards={travelIdeas[lang].filter(card => ["/tours/individual", "/winter-freeride"].includes(card.href))} action={text.viewRoute} />}
-    </section>
-    <section className="k360-section k360-container home-team" id="why-travel-with-us">
-      <Image src="/journeys/12-days/route-planning.jpeg" width={1097} height={1117} sizes="(max-width: 760px) 100vw, 520px" alt={text.teamAlt} />
-      <div>
-        <h2>{text.team}</h2>
-        <p>{text.teamText}</p>
-        <LocalizedAnchor className="k360-text-link" href="/about-emil">{text.teamLink} <span aria-hidden="true">→</span></LocalizedAnchor>
-        <LocalizedAnchor className="k360-primary-button" href="/plan-your-trip">{text.plan}</LocalizedAnchor>
-      </div>
     </section>
   </main>;
 }

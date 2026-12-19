@@ -9,6 +9,8 @@ export function proxy(request: NextRequest) {
      !request.headers.has("next-action")) return NextResponse.next();
   if(path==="/api/travel-preview" && request.method==="POST" && !request.headers.has("next-action") && (process.env.VERCEL_ENV==="preview" || (!process.env.VERCEL && !process.env.VERCEL_ENV && process.env.K360_LOCAL_DEMO==="1"))) return NextResponse.next();
   // Email-first release: prevent legacy API calls AND Next Server Action POST forwarding.
+  if ((path === "/api/guide" || path === "/api/guide/request") &&
+      ["GET", "POST"].includes(request.method) && !request.headers.has("next-action")) return NextResponse.next();
   if (path === "/api/email-leads" || path === "/api/route-pdf") return NextResponse.next();
   if (withoutLocale === "/api" || withoutLocale.startsWith("/api/") ||
       /^\/(admin(?:-v2)?|account)(?:\/|$)/.test(withoutLocale)) {

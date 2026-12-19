@@ -1,25 +1,91 @@
-import TripCallout from "@/app/[lang]/TripCallout";
-import { getTranslator } from "@/lib/server-translations";
 import Image from "next/image";
+import { notFound } from "next/navigation";
+import LanguageSwitcher from "@/app/LanguageSwitcher";
+import { LocalizedAnchor } from "@/app/LocalizedLink";
+import { isLocale } from "@/lib/i18n";
+import { travelSession } from "@/lib/travel/session";
+import EmilPhoto from "../EmilPhoto";
+import SiteMark from "../SiteMark";
+import TripCallout from "../TripCallout";
+import TripRoadmap from "./TripRoadmap";
 import "./about-emil.css";
 
-const moments = ["/founder-kyrgyzstan.jpg", "/journeys/12-days/mountain-trail.jpeg", "/hero-kyrgyzstan.jpg", "/journeys/12-days/camp-by-lake.jpeg", "/winter/horses.jpg", "/winter/expedition/group-ski-tour.jpg"];
+const moments = [
+  { src: "/journeys/12-days/camp-by-lake.jpeg", width: 916, height: 1280, ru: "Вид из палатки на озеро Сары-Челек", en: "Lake Sary-Chelek seen from our tent" },
+  { src: "/journeys/12-days/mountain-trail.jpeg", width: 915, height: 1280, ru: "Путешественник переходит ручей по брёвнам", en: "A hiker crossing a stream on a log bridge" },
+  { src: "/winter/horses.jpg", width: 1400, height: 904, ru: "Два всадника на зелёном холме", en: "Two riders on a grassy hill" },
+  { src: "/winter/expedition/group-ski-tour.jpg", width: 590, height: 1280, ru: "Группа лыжников на заснеженном склоне", en: "A group of skiers on a snowy slope" },
+  { src: "/hero-kyrgyzstan.jpg", width: 2400, height: 1594, ru: "Горная долина Кыргызстана", en: "A mountain valley in Kyrgyzstan" },
+];
 
-export default async function AboutEmilPage() {
-  const t = await getTranslator();
-  return <main className="about-emil-page">
-    <section className="about-emil-hero"><Image src="/founder-kyrgyzstan.jpg" alt={t("Emil in Kyrgyzstan")} fill priority sizes="100vw" /><div><p>{t("FROM CITY LIFE")}</p><h1>{t("Into the mountains")}</h1></div></section>
-    <section className="about-emil-intro"><p className="about-kicker">{t("A PERSONAL NOTE")}</p><h2>{t("This is the place where I share the story behind Kyrgyzstan360.")}</h2><p>{t("The full story is still being written. What I know already is that the road, the mountains and the people of Central Asia have become part of how I live.")}</p></section>
-    <section className="about-emil-split"><div><p className="about-kicker">{t("WHERE IT STARTED")}</p><h2>{t("A different life. A different rhythm.")}</h2></div><p>{t("I used to spend my days in the city, running businesses. Then the mountains pulled me in.")}</p></section>
-    <section className="about-emil-split about-emil-dark"><div><p className="about-kicker">{t("WHY I CHOSE THE MOUNTAINS")}</p><h2>{t("The road became the destination.")}</h2></div><p>{t("Today I travel the roads of Central Asia and share the places I love with the people who come here.")}</p></section>
-    <section className="about-emil-philosophy"><p className="about-kicker">{t("WHY CENTRAL ASIA")}</p><h2>{t("I don't simply sell destinations. I live and travel through this region.")}</h2><div><p>{t("Central Asia is a collection of roads, landscapes and encounters that keep revealing something new.")}</p><p>{t("That personal connection is the foundation of how I want to share it.")}</p></div></section>
-    <section className="about-emil-way"><p className="about-kicker">{t("HOW I LIKE TO TRAVEL")}</p><h2>{t("Mountain roads. Local people. Room for the unexpected.")}</h2><div className="about-emil-way-grid">{["4×4 roads", "Yurts and horses", "Remote places", "Spontaneous stops"].map((item) => <span key={item}>{t(item)}</span>)}</div></section>
-    <section className="about-emil-share"><p className="about-kicker">{t("WHAT I WANT TO SHARE")}</p><h2>{t("Come for the landscapes. Leave with a story that is yours.")}</h2></section>
-    <section className="about-emil-gallery"><p className="about-kicker">{t("PHOTO STORY")}</p><div>{moments.map((src, i) => <Image key={src} src={src} alt="" width={900} height={700} className={`about-moment about-moment-${i + 1}`} />)}</div></section>
-    <TripCallout
-      eyebrow={t("COME SEE CENTRAL ASIA WITH ME")}
-      heading={t("Let's build an adventure you'll actually remember.")}
-      links={[{ label: t("Build Your Adventure"), href: "/plan-your-trip" }]}
-    />
-  </main>;
+const copy = {
+  ru: {
+    byline: "Эмиль Закиров · Основатель Kyrgyzstan360",
+    title: "Из города в горы",
+    story: [
+      "Раньше я вёл бизнес в городе. Потом увлёкся поездками в горы. С 2020 года работаю в туризме и знакомлю гостей с Кыргызстаном и соседними странами.",
+      "Когда Даниэль из Швейцарии написал, что мечтает переночевать у горного озера, я предложил Сары-Челек. Едва мы поставили палатку, пошёл дождь. Утром я расстегнул молнию, а прямо перед нами в воде отражались горы.",
+      "Поэтому я всегда спрашиваю, ради чего вы едете. Иногда стоит сократить дневной переезд, чтобы успеть к закату или остаться у озера ещё на одну ночь.",
+    ],
+    storyLink: "Как мы проехали от Оша до Бишкека",
+    options: "Как поехать",
+    gallery: "В дороге с гостями",
+    journeys: "Все истории",
+    callout: "Что вы мечтаете увидеть в Кыргызстане?",
+    plan: "Спланировать поездку",
+  },
+  en: {
+    byline: "Emil Zakirov · Founder of Kyrgyzstan360",
+    title: "From the city to the mountains",
+    story: [
+      "I used to run businesses in the city. Then I fell in love with mountain roads. I’ve worked in tourism since 2020, showing guests around Kyrgyzstan and its neighbours.",
+      "When Daniel wrote from Switzerland to say he’d always wanted to camp by a mountain lake, I suggested Sary-Chelek. Just as we finished pitching our tent it started to rain. In the morning I unzipped the tent and saw the mountains reflected in the water right in front of us.",
+      "That’s why I start by asking what brings you here. Sometimes a shorter drive is worth it for a sunset or one more night by the lake.",
+    ],
+    storyLink: "Read about our drive from Osh to Bishkek",
+    options: "How to plan a trip",
+    gallery: "On the road with my guests",
+    journeys: "All stories",
+    callout: "What would you love to see in Kyrgyzstan?",
+    plan: "Plan your trip",
+  },
+};
+
+export default async function AboutEmilPage({ params }: PageProps<"/[lang]/about-emil">) {
+  const { lang } = await params;
+  if (!isLocale(lang)) notFound();
+  const text = copy[lang];
+  const { enabled, active } = await travelSession();
+  return (
+    <main className="about-emil-page">
+      <header className="k360-header about-header">
+        <LocalizedAnchor className="k360-brand" href="/"><SiteMark /></LocalizedAnchor>
+        <a href="#travel-options">{text.options} ↓</a>
+        <LanguageSwitcher inline />
+      </header>
+      <section className="about-emil-intro" aria-labelledby="about-emil-title">
+        <div>
+          <p className="about-kicker">{text.byline}</p>
+          <h1 id="about-emil-title">{text.title}</h1>
+          {text.story.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+          <LocalizedAnchor className="about-link" href="/journeys/12-days-kyrgyzstan">{text.storyLink} →</LocalizedAnchor>
+        </div>
+        <EmilPhoto lang={lang} portrait />
+      </section>
+      <TripRoadmap lang={lang} enabled={enabled} active={active} />
+      <section className="about-emil-gallery" aria-labelledby="about-gallery-title">
+        <div className="about-gallery-heading">
+          <h2 id="about-gallery-title">{text.gallery}</h2>
+          <LocalizedAnchor className="about-link" href="/journeys">{text.journeys} →</LocalizedAnchor>
+        </div>
+        <div className="about-gallery-photos">
+          {moments.map((photo, index) => (
+            <Image key={photo.src} src={photo.src} alt={photo[lang]} width={photo.width} height={photo.height}
+              sizes={index === 0 ? "(max-width: 700px) 94vw, 46vw" : "(max-width: 700px) 46vw, 23vw"} />
+          ))}
+        </div>
+      </section>
+      <TripCallout heading={text.callout} links={[{ label: text.plan, href: "/plan-your-trip" }]} />
+    </main>
+  );
 }

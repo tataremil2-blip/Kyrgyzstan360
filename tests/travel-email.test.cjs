@@ -43,6 +43,12 @@ const load=async()=>{
  fake["./map-intent"]=intent;
  return transpile("lib/travel/cloud.ts",fake);
 };
+async function grantFixture(user){
+ const cloud=await load();
+ const {simulate}=await import("../lib/travel/demo.mjs");
+ const {sale}=simulate(user.account,"pay");
+ await cloud.change(cloud.profilePath(user.uid),old=>({...old,sale}));
+}
 test("email proof, two devices, isolated accounts, concurrent writes, logout and blocked self-refund",async()=>{
  const {requestLink,confirmLink,identify,logout,update}=await load();
  const send=(email,next)=>requestLink(email,"local","https://test.example",true,next);
@@ -57,7 +63,8 @@ test("email proof, two devices, isolated accounts, concurrent writes, logout and
  await assert.rejects(()=>confirmLink(mail[0]),{status:410});
  const first=await identify(a);
  await assert.rejects(()=>update(first,{action:"save",route:{ids:["bishkek"]}}),{status:403});
- await update(first,{action:"pay"});
+ await assert.rejects(()=>update(first,{action:"pay"}),{status:403});
+ await grantFixture(first);
  const route={ids:["bishkek","burana"]};
  await Promise.all([update(first,{action:"draft",route,revision:0}),update(first,{action:"star",id:"burana",selected:true}),update(first,{action:"save",route})]);
  for(const k of db.keys())if(k.startsWith("limits/"))db.delete(k);
@@ -84,7 +91,7 @@ test("email proof, two devices, isolated accounts, concurrent writes, logout and
  await update(first,{action:"save",route});
  await logout(a);assert.equal(await identify(a),null);
  assert.equal((await identify(b)).account.sale.status,"captured");
- await update(other,{action:"pay"});
+ await assert.rejects(()=>update(other,{action:"pay"}),{status:403});
  assert.deepEqual((await identify(b)).account.saved,[saved]);
  await assert.rejects(()=>update(other,{action:"draft",route,revision:1}),{status:409});
  await update(other,{action:"draft",route:{ids:[]},revision:1});
@@ -98,7 +105,7 @@ test("email proof, two devices, isolated accounts, concurrent writes, logout and
  assert.deepEqual(removed.trash,[named]);assert.deepEqual(removed.saved,[]);
  const restored=await update(other,{action:"restore",route:named});
  assert.deepEqual(restored.saved,[named]);assert.deepEqual(restored.trash,[]);
- await update(await identify(c),{action:"pay"});
+ await grantFixture(await identify(c));
  const awaitableC=await identify(c);
  await assert.rejects(()=>update(awaitableC,{action:"remove",route:named}),{status:409});
  await assert.rejects(()=>update({...other,account:{...other.account,expires:0}},{action:"save",route}),{status:401});
@@ -372,10 +379,10 @@ test("sandbox retries an interrupted checkout and lost receipt acknowledgment wi
 });
 
 test("switching Preview between demo and checkout keeps their grants separate",async t=>{
- const {api,cloud,current,profile,receipts}=await sandboxFixture(t);
+ const {api,current,profile,receipts}=await sandboxFixture(t);
  const {canExplore}=await import("../lib/travel/access.mjs");
  process.env.FREEDOM_TEST_ENABLED="0";
- await cloud.update(await current(),{action:"pay"});
+ await grantFixture(await current());
  const demo=(await current()).account;
  assert.equal(canExplore(demo),true);
  process.env.FREEDOM_TEST_ENABLED="1";
@@ -391,4 +398,78 @@ test("switching Preview between demo and checkout keeps their grants separate",a
  assert.ok(!("testOrder" in restored));
  assert.equal(profile().testOrder.status,"pending");
  assert.equal(receipts.length,0);
+});
+
+async function transferFixture(t){
+ const previous={...process.env};
+ t.after(()=>{process.env=previous});
+ process.env.VERCEL_ENV="preview";
+ process.env.FREEDOM_TEST_ENABLED="0";
+ process.env.K360_BANK_ENABLED="1";
+ process.env.K360_TRANSFER_OPERATOR_EMAIL="reviewer@example.org";
+ process.env.K360_BANK_DETAILS_RU="Fixture RU";
+ process.env.K360_BANK_DETAILS_EN="Fixture EN";
+ const cloud=await load();
+ const calls=[];
+ class MockMail {emails={send:async (body,options)=>{calls.push({body,options});return {data:{id:"mock"}}}}}
+ const access=await import("../lib/travel/access.mjs");
+ const fake={"server-only":{},resend:{Resend:MockMail},"./cloud":cloud,"./access.mjs":access,
+  "./demo.mjs":await import("../lib/travel/demo.mjs"),"../payments/guide.mjs":await import("../lib/payments/guide.mjs")};
+ const login=async email=>{
+  await cloud.requestLink(email,"transfer-test","https://test.example",true);
+  const session=await cloud.confirmLink(mail.at(-1));
+  return ()=>cloud.identify(session);
+ };
+ return {calls,access,login,api:transpile("lib/travel/transfers.ts",fake),fake};
+}
+
+test("Transfer requests bind to a verified address, never send preview mail and need one separate manual approval",async t=>{
+ const {calls,access,login,api}=await transferFixture(t);
+ const email="mapbuyer@example.org";
+ const current=await login(email),user=await current();
+ const reviewer=await (await login("reviewer@example.org"))();
+ assert.equal(api.isTransferOperator(user.uid),false);
+ assert.equal(api.isTransferOperator(reviewer.uid),true);
+ await assert.rejects(()=>api.requestTransfer(user,"other@example.org","en"),{status:400});
+ const [first,retry]=await Promise.all([api.requestTransfer(user,email,"ru"),api.requestTransfer(user,email.toUpperCase(),"en")]);
+ assert.deepEqual(first,retry);
+ assert.equal(first.preview,true);
+ assert.equal(calls.length,0);
+ assert.match(first.reference,/^KM-[A-F0-9]{16}$/);
+ assert.equal((await current()).account.bankReference,first.reference);
+ assert.equal(access.canExplore((await current()).account),false);
+ await assert.rejects(()=>api.confirmTransfer(user,email,first.reference),{status:403});
+ await assert.rejects(()=>api.confirmTransfer(reviewer,email,"KM-0000000000000000"),{status:409});
+ await assert.rejects(()=>api.confirmTransfer(reviewer,"other@example.org",first.reference),{status:409});
+ await assert.rejects(()=>api.confirmTransfer(reviewer,"reviewer@example.org",first.reference),{status:403});
+ await api.confirmTransfer(reviewer,email,first.reference);
+ const activated=(await current()).account;
+ assert.equal(activated.bankReference,undefined);
+ assert.equal(access.canExplore(activated),true);
+ await api.confirmTransfer(reviewer,email,first.reference);
+ assert.deepEqual((await current()).account.sale,activated.sale);
+ await assert.rejects(()=>api.requestTransfer(user,email,"ru"),{status:409});
+});
+
+test("Bank email adapter requires approved details, sends only to the customer and operator and deduplicates retries",async t=>{
+ const {calls,login,fake}=await transferFixture(t);
+ const email="customer@example.org";
+ const user=await (await login(email))();
+ let record={id:user.account.id,mode:"demo"};
+ fake["./cloud"]={...fake["./cloud"],limit:async()=>{},change:async(path,mutate)=>record=mutate(record)};
+ const api=transpile("lib/travel/transfers.ts",fake);
+ process.env.VERCEL_ENV="production";
+ delete process.env.K360_BANK_DETAILS_RU;
+ await assert.rejects(()=>api.requestTransfer(user,email,"ru"),{status:503});
+ assert.equal(calls.length,0);
+ process.env.K360_BANK_DETAILS_RU="Fixture RU";
+ const request=await api.requestTransfer(user,email,"ru");
+ assert.deepEqual(await api.requestTransfer(user,email,"ru"),request);
+ assert.equal(calls.length,2);
+ assert.equal(calls[0].body.to,email);
+ assert.match(calls[0].body.text,/1300 KGS/);
+ assert.match(calls[0].body.text,/Fixture RU/);
+ assert.equal(calls[1].body.to,"reviewer@example.org");
+ assert.ok(calls.every(c=>c.options.idempotencyKey.endsWith(request.reference)&&c.body.text.includes(request.reference)));
+ assert.equal(record.sale,undefined);
 });

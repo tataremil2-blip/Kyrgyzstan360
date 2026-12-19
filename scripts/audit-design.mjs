@@ -100,7 +100,7 @@ function measure() {
   const pine="rgb(20, 89, 78)";
   const inconsistentActions=[...primary,...secondary].filter(e=>{
     const b=box(e);
-    const green=e.closest(".k360-landing,.trip-callout,.experience-copy");
+    const green=e.closest(".k360-landing,.trip-callout,.experience-copy,.km,.mt,.guide-page,.trip-request");
     const soft=secondary.includes(e);
     const background=soft?"rgb(229, 238, 233)":green?pine:"rgb(182, 92, 32)";
     return b.bg!==background||b.color!==(soft?pine:"rgb(255, 255, 255)")||b.round!=="14px"||b.height<52;

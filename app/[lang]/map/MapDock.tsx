@@ -1,3 +1,5 @@
+import {guideBookProduct} from "../guide-book/product";
+
 type Tab = "tours"|"trip";
 export const routesTitle = {ru:"Готовые маршруты",en:"Curated routes"};
 
@@ -18,7 +20,8 @@ export default function MapDock({lang,active,open,count,onPurchase}:{
       {names[target]}{target==="trip" && count>0 && <b>{count}</b>}
     </button>)}
     {onPurchase && <button className="km-primary" aria-pressed={active==="access"} onClick={onPurchase}>
-      {ru?"Купить полную версию":"Buy full access"}
+      <span>{ru?"Купить полную версию":"Buy full access"}</span>
+      <small>{ru?guideBookProduct.priceRu:guideBookProduct.price} ({guideBookProduct.usd})</small>
     </button>}
   </nav>;
 }

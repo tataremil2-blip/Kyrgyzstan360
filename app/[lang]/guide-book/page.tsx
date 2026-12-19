@@ -16,8 +16,8 @@ export default async function GuideBookPage() {
   const format = t("72 pages · PDF in English", "72 страницы · PDF на английском");
   const price = ru ? product.priceRu : product.price;
   const locale = ru ? "ru" : "en";
-  const packagePrice = price + t(" (about USD 14.99)", " (около 14,99 USD)");
-  const status = t("Sales are paused while we connect Freedom Pay. No payments are being taken.",
+  const packagePrice = price + " (" + product.usd + ")";
+  const status = session.enabled ? t("Preview only. Try a bank transfer order without paying.", "Предпросмотр. Можно оформить пробный заказ без оплаты.") : t("Sales are paused while we connect Freedom Pay. No payments are being taken.",
     "Подключаем Freedom Pay. До открытия продаж оплату за пакет не принимаем.");
   const availability = session.active ? t("Demo access active", "Демодоступ открыт") : status;
   const routes = [
@@ -58,7 +58,7 @@ export default async function GuideBookPage() {
           <h1>{t("Kyrgyzstan travel guide", "Путеводитель по Кыргызстану")}</h1>
           <p className="gb-lead">{t("Choose from 70 places and nine itineraries. Plan a weekend in Bishkek or take three weeks to explore Chuy, Naryn and Issyk-Kul.", "70 мест и 9 маршрутов для самостоятельной поездки. Проведите выходные в Бишкеке или выделите три недели на Чуйскую область, Нарын и Иссык-Куль.")}</p>
           <p className="gb-format">{format}<br /><a href="#updates">{t("One year of map updates included", "Обновления карты на год без доплаты")} ↓</a></p>
-          <div className="gb-buy">{session.enabled ? <a className="gb-action" href={ru?"/ru/my-travel":"/en/my-travel"}>{session.active?t("My travels","Мои путешествия"):t("My account","Личный кабинет")} →</a> : <a className="gb-action" href="#access">{t("Explore the bundle","Что войдёт в пакет")} ↓</a>}<a href="#why">{t("Read a sample", "Посмотреть пример")} ↓</a></div>
+          <div className="gb-buy">{session.enabled ? <a className="gb-action" href={"/"+locale+"/my-travel"+(session.active?"":"?next=view%3Dplaces")}>{session.active?t("My travels","Мои путешествия"):t("Get full access","Оформить полный доступ")} →</a> : <a className="gb-action" href="#access">{t("Explore the bundle","Что войдёт в пакет")} ↓</a>}<a href="#why">{t("Read a sample", "Посмотреть пример")} ↓</a></div>
           <small>{packagePrice+" · "+availability}</small>
         </div>
         <Image src="/guide-2027.webp" alt={product.name} width={1024} height={1024} priority sizes="(max-width: 760px) 70vw, 480px"/>

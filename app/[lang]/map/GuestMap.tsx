@@ -16,6 +16,7 @@ import tourRoutes from "@/lib/trip-pdf/tour-routes.json";
 import {tourStopIds, transitStops} from "@/lib/trip-pdf/tour-program.mjs";
 import routes from "@/lib/travel/guest-routes.json";
 import "./guest-map.css";
+import {guideBookProduct} from "../guide-book/product";
 
 type Props = {
   options: RoadOptions;
@@ -146,7 +147,7 @@ export default function GuestMap({lang, options, price, destination, title, tota
   const offer = <strong className="guest-offer">
     {t("Get full access to all our unique places, routes and the guidebook for just",
       "Получи полный доступ ко всем уникальным местам, маршрутам и гайдбуку всего за")}{" "}
-    <span>{price} ({t("14.99","14,99")} USD).</span>
+    <span>{price} ({guideBookProduct.usd}).</span>
   </strong>;
   const overviewMap=()=>openPanel("places",true);
   const showTrip=()=>openPanel("trip");
@@ -172,8 +173,8 @@ export default function GuestMap({lang, options, price, destination, title, tota
         <GuestBenefits lang={lang} total={total}>{offer}</GuestBenefits>
         <div className="guest-access">
           <strong>{t("One year of access, no auto-renewal.","Доступ на год без автопродления.")}</strong>
-          <span>{t("Demo only. No charge.","Демо без списаний.")}</span>
-          <a href={accountUrl}>{signedIn ? t("Continue to checkout","Перейти к оформлению") : t("Sign in to continue","Войти для покупки")} →</a>
+          <span>{t("Bank transfer · Preview only, no payment.","Банковский перевод · Предпросмотр без оплаты.")}</span>
+          <a href={accountUrl}>{t("Request full access","Оформить полный доступ")} →</a>
         </div>
       </div>
     </MapSheet> : selected ? <MapSheet className="km-sheet km-floating" lang={lang} label={heading} key={selected}>
@@ -212,6 +213,9 @@ export default function GuestMap({lang, options, price, destination, title, tota
             <button className="km-soft" onClick={overviewMap}>{t("Choose on the map","Выбрать на карте")}</button>
           </NextChoices>
           <h2>{heading}</h2>
+          {stops.length>1&&<a className="guest-quote" href={"/"+lang+"/plan-your-trip?trip="+encodeURIComponent(
+            t("Please quote this route for me. ","Прошу рассчитать поездку по маршруту. ")+stops.map(name).join(" → ")
+          )}>{t("Ask Emil for a quote","Узнать стоимость у Эмиля")} →</a>}
           {new Set(stops).size<stops.length&&<p>{t("You can revisit a place, but identical stops cannot be adjacent.","В одно место можно вернуться, но одинаковые остановки нельзя ставить подряд.")}</p>}
           <GuideAdvice ids={stops} lang={lang}/>
           {directions}

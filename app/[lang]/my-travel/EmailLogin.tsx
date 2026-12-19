@@ -7,7 +7,7 @@ import {trackConfirmedLogin} from "../travel-metrics";
 const subscribe = () => () => {};
 const serverKey = () => "";
 
-export default function EmailLogin({ru,next}:{ru:boolean;next:string}){
+export default function EmailLogin({ru,next,purchase=false}:{ru:boolean;next:string;purchase?:boolean}){
   const t=(en:string,russian:string)=>ru?russian:en;
   const [token,setKey]=useState(()=>typeof window==="undefined"?"":new URLSearchParams(window.location.hash.slice(1)).get("login")||"");
   const key=useSyncExternalStore(subscribe,()=>token,serverKey);
@@ -16,7 +16,7 @@ export default function EmailLogin({ru,next}:{ru:boolean;next:string}){
   useEffect(()=>{
     if(token)history.replaceState(null,"",location.pathname+location.search);
   },[token]);
-  return <form onSubmit={async e=>{
+  return <form method="post" onSubmit={async e=>{
     e.preventDefault();
     const email=new FormData(e.currentTarget).get("email");
     setBusy(true);setMessage("");
@@ -36,7 +36,7 @@ export default function EmailLogin({ru,next}:{ru:boolean;next:string}){
     setBusy(false);
   }}>
     {!key&&<label>{t("Email address","Электронная почта")}<input type="email" name="email" autoComplete="email" required maxLength={254} placeholder="name@example.com"/></label>}
-    <button className="mt-primary" disabled={busy}>{busy?"…":key?t("Confirm sign-in","Подтвердить вход"):t("Email me a sign-in link","Получить ссылку для входа")}</button>
+    <button className="mt-primary" disabled={busy}>{busy?"…":key?t("Confirm sign-in","Подтвердить вход"):purchase?t("Continue by email","Продолжить по почте"):t("Email me a sign-in link","Получить ссылку для входа")}</button>
     <p role="status">{message}</p>
     {!message&&<p>{key
       ? t("Confirm sign-in on this device. The link works once and expires after 15 minutes.","Подтвердите вход на этом устройстве. Ссылка действует один раз в течение 15 минут.")

@@ -5,5 +5,6 @@ export const guideBookProduct = {
   name: "Kyrgyzstan360 Travel Guide 2027",
   price: `${amount} KGS`,
   priceRu: `${amount} сом`,
+  usd: "14.99 USD",
   updateYear: "2027",
 };

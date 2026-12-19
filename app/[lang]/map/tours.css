@@ -25,7 +25,9 @@
 
 .ready-tours .ready-tour-actions .km-pdf{margin:0}
 .ready-tours .ready-tour-days button{font-size:14px}
-.ready-tours .ready-tour-cta,.ready-tours .ready-tour-booking-cta{background:#b65c20}
+.ready-tours .ready-tour-cta,.ready-tours .ready-tour-booking-cta{background:var(--k360-pine);border-radius:14px}
+.ready-tours .ready-tour-actions .ready-tour-cta:is(:hover,:focus-visible),
+.ready-tours .ready-tour-booking-cta:is(:hover,:focus-visible){background:var(--k360-forest)}
 .ready-tour-row-name,.ready-tour-title,.ready-tours-group h3,.ready-tour-day h4{letter-spacing:-.025em;text-transform:none}
 
 .ready-tours-body { min-height: 0; }

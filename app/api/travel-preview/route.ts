@@ -8,6 +8,7 @@ import {accountPath,guestStops,publicTourStops} from "@/lib/travel/map-intent";
 import {previewBook,bookSize} from "@/lib/travel/book";
 import {expeditionMaterials} from "@/lib/travel/expedition-materials";
 import {renderExpedition} from "@/lib/trip-pdf/expedition";
+import {confirmTransfer,requestTransfer} from "@/lib/travel/transfers";
 
 export const runtime="nodejs";
 export const maxDuration=30;
@@ -85,6 +86,15 @@ export async function POST(req:NextRequest){
         "Content-Disposition":'attachment; filename="Kyrgyzstan360-'+filename+'-'+lang+'.pdf"'}});
     }
     if(!user)return deny(401);
+    if(action==="transfer-request"||action==="transfer-approve"){
+      if(!json||!["ru","en"].includes(body.lang)||Object.keys(body).some(k=>
+        !["action","email","lang",...(action==="transfer-approve"?["reference"]:[])].includes(k)))return deny(400);
+      if(action==="transfer-approve"){
+        await confirmTransfer(user,body.email,body.reference);
+        return ok();
+      }
+      return NextResponse.json(await requestTransfer(user,body.email,lang),{headers});
+    }
     if(action==="book"&&json){
       const bytes=await previewBook(user);
       return new Response(bytes,{headers:{...headers,"Content-Type":"application/pdf","X-Content-Type-Options":"nosniff",
@@ -109,7 +119,9 @@ export async function POST(req:NextRequest){
       return new Response(new Uint8Array(pdf),{headers:{...headers,"Content-Type":"application/pdf",
         "Content-Disposition":'attachment; filename="KyrgyzMap.pdf"'}});
     }
-    if(!json&&!["pay","fail"].includes(action))return deny(400);
+    // Public preview accounts never self-approve access. The old fixture stays local.
+    if(action==="pay"||action==="fail")return deny(403);
+    if(!json)return deny(400);
     if(action==="refund")return deny(400);
     if(json&&body.owner!==user.account.id)return deny(403);
     const profile=await update(user,body);

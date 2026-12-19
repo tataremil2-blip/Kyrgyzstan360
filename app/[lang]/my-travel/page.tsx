@@ -5,6 +5,7 @@ import catalog from "@/lib/trip-pdf/catalog.json";
 import emil from "@/lib/travel/emil.json";
 import Directory from "./Directory";
 import EmailLogin from "./EmailLogin";
+import BankTransferForm from "./BankTransferForm";
 import MapUpdates from "../MapUpdates";
 import {notFound,redirect} from "next/navigation";
 import {accountPath,accountIntent,selectionTitle} from "@/lib/travel/map-intent";
@@ -37,11 +38,8 @@ export default async function MyTravel({params,searchParams}:PageProps<"/[lang]/
   const expeditionTitle=kyrgyzstan?t("12 days in Kyrgyzstan","12 дней по Кыргызстану"):t("25 days in Central Asia","25 дней по Центральной Азии");
   const placeCount=Object.keys(catalog.points).length;
   const price=ru?guideBookProduct.priceRu:guideBookProduct.price;
-  const action=(id:"pay"|"fail",label:string,primary=false)=><form action="/api/travel-preview" method="post">
-    <input type="hidden" name="lang" value={lang}/>
-    {next&&<input type="hidden" name="next" value={next}/>}
-    <button className={primary?"mt-primary":"mt-secondary"} name="action" value={id}>{label}</button>
-  </form>;
+  const bank=checkout==="off"&&!active&&(!expedition||request==="guide")&&!!(account||next);
+  const selected=next&&!expedition&&destination!=="view"?selectionTitle(next,lang):"";
   const state=account?.sale?.status;
   const until=accessUntil(account?.sale);
   const expires=until?new Intl.DateTimeFormat(ru?"ru-RU":"en-GB",{dateStyle:"long",timeStyle:"short",timeZone:"Asia/Bishkek"}).format(until):"";
@@ -56,14 +54,32 @@ export default async function MyTravel({params,searchParams}:PageProps<"/[lang]/
     </header>
     <div className="mt-title">
       <p className="mt-kicker">{t("Preview · No real payments","Предпросмотр · Без списаний")}</p>
-      <h1>{t("My account","Личный кабинет")}</h1>
-      {account&&<p>{t("Use the same email on every device to access your routes and map.","Входите с одной и той же почтой на любом устройстве, чтобы открыть свои маршруты и карту.")}</p>}
+      <h1>{bank?t("Full access to KyrgyzMap","Полный доступ к KyrgyzMap"):t("My account","Личный кабинет")}</h1>
+      {account&&!bank&&<p>{t("Use the same email on every device to access your routes and map.","Входите с одной и той же почтой на любом устройстве, чтобы открыть свои маршруты и карту.")}</p>}
     </div>
-    {!active || !account ? <section className={"mt-welcome"+(!account?" mt-login":"")}>
-      <Image src="/journeys/12-days/son-kul-lake.jpeg" width={540} height={420} alt={t("Song-Köl","Сон-Куль")}/>
+    {account&&session.transferOperator&&checkout==="off"&&<details className="mt-review">
+      <summary>{t("Review a bank transfer","Подтвердить банковский перевод")}</summary>
+      <BankTransferForm ru={ru} operator/>
+    </details>}
+    {!active || !account ? <section className={"mt-welcome"+(!account?" mt-login":"")+(bank?" mt-bank":"")}>
+      <div className="mt-illustration">
+        <Image src="/journeys/12-days/son-kul-lake.jpeg" width={540} height={420} alt={t("Song-Köl","Сон-Куль")}/>
+        {bank&&<ol className="mt-steps">
+          <li>{t("Verify the email you’ll use to sign in on any device.","Подтвердите почту для входа с любого устройства.")}</li>
+          <li>{t("We’ll email the Optima Bank details and your order number. Use that number as the transfer reference.","Сайт пришлёт реквизиты Оптима Банка и номер заказа. Укажите этот номер в назначении перевода.")}</li>
+          <li>{t("Emil checks the payment and activates access for that email.","Эмиль проверит поступление и откроет доступ для этой почты.")}</li>
+        </ol>}
+      </div>
       <div>
         {account&&<p className="mt-kicker">{t("Signed in · Basic access","Вы вошли · Базовый доступ")}</p>}
-        <h2>{expedition?expeditionTitle:next?selectionTitle(next,lang):account?"KyrgyzMap Full Access":t("Sign in by email","Вход по почте")}</h2>
+        <h2>{bank?t("Map and guidebook","Карта и гайдбук"):expedition?expeditionTitle:next?selectionTitle(next,lang):account?"KyrgyzMap Full Access":t("Sign in by email","Вход по почте")}</h2>
+        {bank&&<>
+          <p className="mt-amount"><strong>{price} ({guideBookProduct.usd})</strong> · {t("One year, no renewal","На год без автопродления")}</p>
+          <p>{t("Explore all "+placeCount+" places, save routes, export trips to PDF and download the English guidebook.","Откройте все "+placeCount+" мест на карте, сохраняйте маршруты и скачивайте их в PDF. В комплекте гайдбук на английском.")}</p>
+          {selected&&<p>{t("Your selection","Вы выбрали")} · <strong>{selected}</strong></p>}
+          <p className="mt-preview-note">{t("Preview only. You can sign in by email and try a sample order. No bank details will be sent. Do not transfer money.","В предпросмотре можно войти по почте и создать пробный заказ. Реквизиты не отправляются. Переводить деньги не нужно.")}</p>
+          {account&&<BankTransferForm ru={ru} pending={account.bankReference}/>}
+        </>}
         {kyrgyzstan&&<>
           {!account&&<p>{t("Sign in to see Emil’s tips for each day and download the itinerary as a free PDF.","Войдите, чтобы открыть советы Эмиля на каждый день и бесплатно скачать маршрут в PDF.")}</p>}
           {request==="guide"&&<p>{t("The guidebook adds Emil’s recommendations for overnight stays along the route.","С гайдбуком вы также узнаете, где Эмиль рекомендует остановиться на ночь по пути.")}</p>}
@@ -71,17 +87,15 @@ export default async function MyTravel({params,searchParams}:PageProps<"/[lang]/
         {destination==="expedition"&&<p>{request==="pdf"
           ? t("Sign in to download the 25-day itinerary for free. You’ll return to the trip after signing in.","Войдите, чтобы бесплатно скачать программу на 25 дней. После входа вы вернётесь к маршруту.")
           : t("The guidebook adds places to stop and notes on border crossings to the itinerary and PDF.","С гайдбуком в программе и PDF появятся интересные места по пути и советы по прохождению границ.")}</p>}
-        {!account&&<div className="mt-actions"><EmailLogin ru={ru} next={next}/></div>}
-        {account&&<p>{t("Full access includes 10 trips by Emil, 9 guidebook routes, local contacts and PDF export.","С полным доступом вы получите 10 маршрутов Эмиля, 9 маршрутов из книги, местные контакты и выгрузку в PDF.")}</p>}
+        {!account&&<div className="mt-actions"><EmailLogin ru={ru} next={next} purchase={bank}/></div>}
+        {account&&!bank&&<p>{t("Full access includes 10 trips by Emil, 9 guidebook routes, local contacts and PDF export.","С полным доступом вы получите 10 маршрутов Эмиля, 9 маршрутов из книги, местные контакты и выгрузку в PDF.")}</p>}
         {state==="failed"&&<p role="status">{t("Payment failed. Access remains closed.","Платёж не прошёл. Полный доступ закрыт.")}</p>}
         {state==="captured"&&!active&&<p role="status">{t("Your year of access has ended.","Год доступа истёк.")}</p>}
         {checkout==="refunded"&&<p role="status">{t("This test payment was refunded. Full access has ended.","Тестовый платёж возвращён. Полный доступ закрыт.")}</p>}
         {checkout==="unavailable"&&<p role="status">{t("Freedom Pay test checkout is unavailable for this account.","Тестовая оплата через Freedom Pay недоступна для этого аккаунта.")}</p>}
         {checkout==="pending"&&<p role="status">{t("Waiting for confirmation. If you’ve paid, check the status without paying again. If checkout was interrupted, resume the same order.","Ждём подтверждения. Если уже оплатили, просто проверьте статус. Если оплата прервалась, можно продолжить с тем же заказом.")}</p>}
-        {next&&!expedition&&<p>{t("Once you have full access, your selection will open on the map.","Когда полный доступ будет активен, выбранное откроется на карте.")}</p>}
-        {terms}
+        {expedition&&request==="pdf"?null:bank?<details><summary>{t("Access and refund terms","Условия доступа и возврата")}</summary>{terms}</details>:terms}
         {account && <a href="#updates">{t("Map updates for one year", "Обновления карты в течение года")} ↓</a>}
-        {account&&checkout==="off"&&<div className="mt-actions">{action("pay",t("Simulate purchase","Тестовая покупка")+" · "+price,true)}{action("fail",t("Simulate decline","Проверить отказ"))}</div>}
         {account&&(checkout==="ready"||checkout==="failed"||checkout==="refunded")&&
           <div className="mt-actions"><CheckoutForm lang={lang} owner={account.id} next={next} price={price}/></div>}
         {account&&checkout==="pending"&&<div className="mt-actions">

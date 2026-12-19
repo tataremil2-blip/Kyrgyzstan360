@@ -69,6 +69,7 @@ function setup(){
     "../kyrgyzstan-12-route.json":require("../lib/kyrgyzstan-12-route.json"),
   });
   const {POST}=load("app/api/travel-preview/route.ts",{
+    "@/lib/travel/transfers":{},
     "@/lib/travel/demo.mjs":demo,"@/lib/travel/cloud":cloud,"@/lib/travel/book":book,
     "@/lib/travel/expedition-materials":materials,"@/lib/trip-pdf/expedition":pdf,
     "@/lib/travel/roads":{},"@/lib/travel/emil.json":[],"@/lib/trip-pdf/render":{},"@/lib/travel/map-intent":{}

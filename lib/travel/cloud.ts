@@ -1,7 +1,7 @@
 import { get, put, BlobPreconditionFailedError } from "@vercel/blob";
 import {createHash,randomBytes,randomUUID} from "node:crypto";
 import {Resend} from "resend";
-import {previewEnabled, simulate, canExplore} from "./demo.mjs";
+import {previewEnabled, canExplore} from "./demo.mjs";
 import emil from "./emil.json";
 import catalog from "@/lib/trip-pdf/catalog.json";
 import {accountPath} from "./map-intent";
@@ -19,7 +19,11 @@ export type TestOrder={
 export type TestReplay=Pick<TestOrder,"id"|"owner"|"merchantId"|"mode"|"product"|"minor"|"currency">&{
   paymentId:string,status:"failed"|"refunded",until:number
 };
-export type Profile={id:string, mode:"demo",sale?:{id:string,owner:string,status:string},testOrder?:TestOrder,testReplays?:TestReplay[],route:Trip,revision?:number,saved:Trip[],trash?:Trip[],stars:string[]};
+export type Transfer={
+  id:string,owner:string,product:string,minor:number,currency:string,
+  lang:"en"|"ru",environment:"preview"|"live",createdAt:number,sentAt?:number,confirmedAt?:number
+};
+export type Profile={id:string, mode:"demo",sale?:{id:string,owner:string,status:string},transfer?:Transfer,testOrder?:TestOrder,testReplays?:TestReplay[],route:Trip,revision?:number,saved:Trip[],trash?:Trip[],stars:string[]};
 export const sandboxEnabled=()=>process.env.VERCEL_ENV==="preview"&&process.env.FREEDOM_TEST_ENABLED==="1";
 export const testUID=()=>digest("k360-preview:"+(process.env.FREEDOM_TEST_EMAIL??"").trim().toLowerCase());
 export function isTestBuyer(uid:string){
@@ -30,7 +34,9 @@ export function isTestBuyer(uid:string){
 // payment or delivery metadata to the map or overwrite an existing demo sale.
 function sessionProfile(profile:Profile,uid:string,expires:number){
   const {testOrder,id,mode,sale:demoSale,route,revision,saved,trash,stars}=profile;
-  const base={id,mode,sale:demoSale,route,revision,saved,trash,stars};
+  const transfer=profile.transfer;
+  const bankReference=transfer?.owner===id && transfer.sentAt && !transfer.confirmedAt ? transfer.id : undefined;
+  const base={id,mode,sale:demoSale,route,revision,saved,trash,stars,bankReference};
   if(!sandboxEnabled())return {...base,expires};
   const order=isTestBuyer(uid)&&testOrder?.merchantId===process.env.FREEDOM_TEST_MERCHANT_ID&&
     testOrder?.owner===base.id&&testOrder.mode==="test"?testOrder:undefined;
@@ -148,10 +154,7 @@ export async function update(user:Identity,body:{action:string,route?:Trip,id?:s
     if(!old||old.id!==user.account.id)throw new Reject(401);
     const current=sessionProfile(old,user.uid,user.account.expires);
     if(current.expires<=Date.now())throw new Reject(401);
-    if(["pay","fail"].includes(action)){
-      if(sandboxEnabled())throw new Reject(403);
-      return {...old,sale:simulate(current,action).sale};
-    }
+    if(action==="pay"||action==="fail")throw new Reject(403);
     if(action==="refund")throw new Reject(400);
     if(!canExplore(current))throw new Reject(403);
     if(action==="star"&&point(body.id)&&typeof body.selected==="boolean"){

@@ -10,10 +10,16 @@
 .km-guest .guest-access > span { color: var(--secondary); }
 .km-guest .guest-access a {
   display: flex; align-items: center; justify-content: center; min-height: 46px;
-  background: var(--k360-orange); color: white; font-size: 15px; font-weight: 680;
+  background: var(--k360-pine); color: white; font-size: 15px; font-weight: 680;
   margin-top: 8px; padding: 10px; border-radius: 14px;
 }
-.km-guest .guest-access a:hover { background: var(--k360-orange-hover); }
+.km-guest .guest-access a:hover { background: var(--k360-forest); }
+.km-guest .guest-quote {
+  display: flex; justify-content: center; align-items: center; min-height: 46px;
+  margin: 14px 0 4px; padding: 10px; border-radius: 14px;
+  background: var(--mist); font-size: 14px; font-weight: 700; text-align: center;
+}
+.km-guest .guest-quote:hover { background: var(--line); }
 .km-guest .guest-suggestion { display: flex; background: var(--k360-surface); border-radius: 13px; }
 .km-guest .guest-suggestion .km-option { flex: 1; min-width: 0; border-radius: 13px 0 0 13px; }
 .km-guest .guest-suggestion .guest-add {

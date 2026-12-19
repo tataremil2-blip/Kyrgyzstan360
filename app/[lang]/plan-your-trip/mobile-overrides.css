@@ -1,6 +1,5 @@
 /* The public request page is light, unlike the photographic tour heroes. */
 @media (max-width: 700px) {
-  body:has(.trip-request) .mobile-site-header { color: #142d25; }
-  body:has(.trip-request) .mobile-menu summary { background: transparent; border-radius: 0; }
-  body:has(.trip-request) .mobile-menu[open] summary { color: #f6f3ec; }
+  body:has(.trip-request) .mobile-site-header { color: var(--k360-forest); }
+  body:has(.trip-request) .mobile-menu-panel nav a.mobile-menu-cta { background: var(--k360-pine); }
 }

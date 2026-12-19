@@ -7,7 +7,9 @@ type Widget = {
   render: (node: HTMLElement, options: Record<string, unknown>) => string;
   remove: (id: string) => void;
 };
-const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+// Cloudflare's public visible test widget. Its tokens are never sent to Siteverify.
+// https://developers.cloudflare.com/turnstile/troubleshooting/testing/
+const previewSiteKey = "1x00000000000000000000AA";
 const scriptUrl = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 let scriptLoad: Promise<Widget> | undefined;
 
@@ -49,20 +51,24 @@ function loadWidget() {
 const copy = {
   en: {
     unavailable: "Form verification is temporarily unavailable.",
+    configuration: "Verification isn’t available at this web address. Please contact us directly.",
     expired: "Verification expired. Please verify again.",
     retry: "Retry verification",
   },
   ru: {
     unavailable: "Проверка формы временно недоступна.",
+    configuration: "На этом адресе проверка недоступна. Свяжитесь с нами напрямую.",
     expired: "Срок проверки истёк. Пройдите её ещё раз.",
     retry: "Повторить проверку",
   },
 };
-type Failure = "unavailable" | "expired";
+type Failure = "unavailable" | "expired" | "configuration";
 
-export default function Turnstile({ locale, reset, onToken, action = "trip_request" }: {
-  action?: "trip_request" | "trip_pdf"; locale: "en" | "ru"; reset: number; onToken: (token: string) => void;
+export default function Turnstile({ locale, reset, onToken, action = "trip_request", previewOnly = false, onBlocked }: {
+  action?: "trip_request" | "trip_pdf" | "mini_guide"; locale: "en" | "ru"; reset: number; onToken: (token: string) => void;
+  previewOnly?: boolean; onBlocked?: (blocked: boolean) => void;
 }) {
+  const siteKey = previewOnly && action === "trip_request" ? previewSiteKey : process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
   const host = useRef<HTMLDivElement>(null);
   const reportedFailure = useRef<Failure | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -70,8 +76,8 @@ export default function Turnstile({ locale, reset, onToken, action = "trip_reque
   useEffect(() => {
     const node = host.current;
     function trackFailure(reason: Failure) {
-      if (action === "trip_pdf" || reportedFailure.current === reason) return;
-      if (trackPublicEvent("trip_request_verification_failed", locale, reason, "client")) {
+      if (previewOnly || action !== "trip_request" || reportedFailure.current === reason) return;
+      if (trackPublicEvent("trip_request_verification_failed", locale, reason === "configuration" ? "unavailable" : reason, "client")) {
         reportedFailure.current = reason;
       }
     }
@@ -127,7 +133,12 @@ export default function Turnstile({ locale, reset, onToken, action = "trip_reque
           },
           "expired-callback": () => fail("expired"),
           "timeout-callback": () => fail("expired"),
-          "error-callback": () => fail("unavailable"),
+          "error-callback": (code: string) => {
+            // Retrying cannot repair an invalid key or a hostname that isn't allowed.
+            const misconfigured = action === "trip_request" && ["110100", "110110", "110200"].includes(String(code));
+            fail(misconfigured ? "configuration" : "unavailable");
+            return true;
+          },
         });
       } catch {
         fail("unavailable");
@@ -149,19 +160,20 @@ export default function Turnstile({ locale, reset, onToken, action = "trip_reque
       else window.removeEventListener("resize", renderWidget);
       if (widgetId !== undefined) widget?.remove(widgetId);
     };
-  }, [action, attempt, locale, onToken, reset]);
+  }, [action, attempt, locale, onToken, previewOnly, reset, siteKey]);
 
   const text = copy[locale];
   const problem = failure?.reset === reset ? failure.reason : null;
+  useEffect(() => { onBlocked?.(!siteKey || problem !== null); }, [onBlocked, problem, siteKey]);
   if (!siteKey) return <p role="alert">{text.unavailable}</p>;
   return <>
     <div ref={host} hidden={problem !== null} />
     {problem && <div className="trip-verification-error">
       <p role="alert">{text[problem]}</p>
-      <button type="button" onClick={() => {
+      {problem !== "configuration" && <button type="button" onClick={() => {
         setFailure(null);
         setAttempt((previous) => previous + 1);
-      }}>{text.retry}</button>
+      }}>{text.retry}</button>}
     </div>}
   </>;
 }

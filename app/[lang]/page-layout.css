@@ -85,7 +85,7 @@ html body :is(.k360-primary-button,.k360-header-cta,.k360-mobile-menu .k360-mobi
   text-transform: none;
   overflow-wrap: anywhere;
 }
-html body .km button.km-primary:not(:disabled) { background-color: var(--k360-orange); color: white; }
+html body .km button.km-primary:not(:disabled) { background-color: var(--landing-action); color: white; }
 html body :is(.k360-primary-button,.k360-header-cta,.k360-mobile-menu .k360-mobile-menu-cta,
   .experience-cta,.trip-submit,.guide-button,.tour-detail-cta,.gb-action,.winter-offer-button,
   .recommended-route-cta,.tour-detail .button,.rent-page .button,.mt button.mt-primary,
@@ -94,7 +94,7 @@ html body :is(.k360-primary-button,.k360-header-cta,.k360-mobile-menu .k360-mobi
   color: white;
 }
 /* Match the landing page for trip invitations, including the short inquiry links. */
-.k360-landing, .trip-callout, .experience-copy {
+.k360-landing, .trip-callout, .experience-copy, .km, .mt, .guide-page {
   --landing-action: var(--k360-pine);
   --landing-action-hover: var(--k360-forest);
 }

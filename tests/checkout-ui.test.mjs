@@ -38,7 +38,8 @@ function fixture(status,settings={}){
     "@/lib/travel/access.mjs":{accessUntil:()=>0},
     "@/lib/travel/map-intent":{accountPath:()=>"/ru/my-travel",accountIntent:next=>next??"",selectionTitle:()=>""},
     "@/lib/trip-pdf/catalog.json":{points:{}},
-    "../guide-book/product":{guideBookProduct:{price:"1300 KGS",priceRu:"1300 сом"}},
+    "../guide-book/product":{guideBookProduct:{price:"1300 KGS",priceRu:"1300 сом",usd:"14.99 USD"}},
+    "./BankTransferForm":({operator})=>operator?"bank-review":"bank-request",
     "./browser-preferences":{cookieConsentKey:"consent"}
   };
   function load(file){
@@ -91,11 +92,17 @@ test("Free itinerary sign-in returns to the expedition without checkout, guide u
   }
 });
 
-test("Demo retains simulations, production has no return pages and unknown paths are closed",async()=>{
+test("Demo uses verified transfer requests, production has no return pages and unknown paths are closed",async()=>{
   const demo=fixture(undefined,{sandbox:false,mode:"demo"});
   const account=await demo.account();
-  assert.match(account,/value="pay"/);
-  assert.match(account,/value="fail"/);
+  assert.match(account,/bank-request/);
+  assert.doesNotMatch(account,/value="(pay|fail)"|bank-review/);
+  const guest=await fixture(undefined,{sandbox:false,lang:"ru",guest:true,next:"preset=issyk-north"}).account();
+  assert.match(guest,/Карта и гайдбук/);
+  assert.match(guest,/1300 сом \(14\.99 USD\)/);
+  assert.doesNotMatch(guest,/bank-request|bank-review/);
+  const free=await fixture(undefined,{sandbox:false,guest:true,next:"kg12=pdf"}).account();
+  assert.doesNotMatch(free,/14\.99 USD|bank-request|bank-review/);
   assert.doesNotMatch(account,/freedompay\/init/);
   for(const route of ["pending","failed"]){
     assert.match(await demo.result(route),/Freedom Pay testing is off/);

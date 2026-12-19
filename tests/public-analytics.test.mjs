@@ -23,6 +23,8 @@ function compileComponent(name) {
 }
 const compiledForm = compileComponent("TripRequestForm");
 const compiledTurnstile = compileComponent("Turnstile");
+const compiledPage = compileComponent("page");
+const routes = JSON.parse(readFileSync(new URL("../../lib/trip-pdf/tour-routes.json", directory), "utf8"));
 
 const origin = "https://www.kyrgyzstan360.com";
 const click = "CjwKCAiA_TESTclick_123456789";
@@ -71,7 +73,7 @@ function setup({ search = "", measurementId = "G-TESTANALYTICS", session = stora
   };
 }
 
-function setupForm({ locale = "en", consent, visible = true, abortSignal = AbortSignal,
+function setupForm({ locale = "en", consent, visible = true, abortSignal = AbortSignal, props = {},
   respond = () => Response.json({ reference, replayed: false }, { status: 201 }),
 } = {}) {
   const analytics = setup();
@@ -85,6 +87,7 @@ function setupForm({ locale = "en", consent, visible = true, abortSignal = Abort
 
   const slots = [];
   const calls = [];
+  const fields = new Map();
   const observed = new Set();
   let cursor = 0;
   let effects = [];
@@ -116,7 +119,8 @@ function setupForm({ locale = "en", consent, visible = true, abortSignal = Abort
     },
   };
   const element = (type, props) => {
-    if (props.ref) props.ref.current = { nodeName: type.toUpperCase() };
+    if (props.ref) props.ref.current = { nodeName: type.toUpperCase(), querySelector: () => null };
+    if (props.name && !fields.has(props.name)) fields.set(props.name, props.defaultValue ?? "");
     return { type, props };
   };
   const imports = {
@@ -138,6 +142,7 @@ function setupForm({ locale = "en", consent, visible = true, abortSignal = Abort
   analytics.window.IntersectionObserver = IntersectionObserver;
   vm.runInNewContext(compiledForm, {
     exports, window: analytics.window, URLSearchParams, AbortSignal: abortSignal, IntersectionObserver,
+    FormData: Map,
     crypto: { randomUUID: () => "00000000-0000-4000-8000-000000000001" },
     require(name) {
       assert.ok(Object.hasOwn(imports, name), `Unexpected import ${name}`);
@@ -153,7 +158,7 @@ function setupForm({ locale = "en", consent, visible = true, abortSignal = Abort
   function render() {
     cursor = 0;
     effects = [];
-    tree = exports.default({ locale });
+    tree = exports.default({ locale, ...props });
     effects.forEach((effect) => effect());
   }
   function elements(type) {
@@ -172,9 +177,10 @@ function setupForm({ locale = "en", consent, visible = true, abortSignal = Abort
   render();
   intersect(visible);
   return {
-    ...analytics, chooseConsent, calls, elements, intersect, render,
+    ...analytics, chooseConsent, calls, elements, intersect, render, fields,
     change(type, predicate, value) {
-      elements(type).find(predicate).props.onChange({ target: { value } });
+      const field = elements(type).find(predicate).props;
+      fields.set(field.name, value);
       const form = elements("form")[0].props;
       form.onChange?.();
       render();
@@ -183,7 +189,7 @@ function setupForm({ locale = "en", consent, visible = true, abortSignal = Abort
       elements("Turnstile")[0].props.onToken("fake-turnstile-token");
       render();
     },
-    submit() { return elements("form")[0].props.onSubmit({ preventDefault() {} }); },
+    submit() { return elements("form")[0].props.onSubmit({ currentTarget: fields, preventDefault() {} }); },
   };
 }
 
@@ -191,6 +197,95 @@ function fillRequired(form) {
   form.change("input", (node) => node.props.autoComplete === "name", "Synthetic Traveler");
   form.change("input", (node) => node.props.type === "email", "synthetic@example.invalid");
 }
+
+async function tripPage(env, lang, searchParams) {
+  const jsx = (type, props) => ({ type, props });
+  const imports = {
+    "react/jsx-runtime": { jsx, jsxs: jsx },
+    "@/lib/i18n": { isLocale: locale => ["en", "ru"].includes(locale) },
+    "@/lib/trip-pdf/tour-routes.json": { default: routes },
+    "./TripRequestForm": { default: "TripRequestForm" },
+  };
+  const exports = {};
+  vm.runInNewContext(compiledPage, { exports, process: { env }, require: name => imports[name] ?? {} });
+  const page = await exports.default({ params: { lang }, searchParams });
+  return page.props.children.find(node => node.type === "TripRequestForm").props;
+}
+
+test("only the travel review branch on Vercel Preview can enter no-send mode", async () => {
+  const review = { VERCEL_ENV: "preview", VERCEL_GIT_COMMIT_REF: "codex/travel-space-preview" };
+  const query = { previewOnly: "true", name: "Private name", email: "private@example.invalid", phone: "1234567" };
+  for (const [env, expected] of [
+    [review, true], [{ ...review, VERCEL_ENV: "production" }, false],
+    [{ ...review, K360_PREVIEW_LIVE_FORM: "1" }, false],
+    [{ ...review, VERCEL_GIT_COMMIT_REF: "another-branch" }, false], [{}, false],
+  ]) {
+    const props = await tripPage(env, "en", query);
+    assert.equal(props.previewOnly, expected);
+    assert.doesNotMatch(JSON.stringify(props), /Private name|private@example|1234567/);
+  }
+});
+
+test("summer map titles prefill matching dates, party size and duration without inventing a source", async () => {
+  for (const route of routes.filter(({ id }) => ["group", "individual"].includes(id))) {
+    for (const lang of ["ru", "en"]) {
+      const query = { trip: route.title[lang], duration: String(route.days.length), dates: "July", travelers: "4" };
+      const props = await tripPage({}, lang, query);
+      assert.equal(props.initialDuration, query.duration);
+      assert.equal(props.initialTravelers, query.travelers);
+      assert.equal(props.initialTravelDates, query.dates);
+      assert.equal(props.source, "");
+      const invalid = await tripPage({}, lang, { ...query, duration: "365", travelers: "101" });
+      assert.equal(invalid.initialDuration, "");
+      assert.equal(invalid.initialTravelers, "");
+    }
+  }
+});
+
+test("browser autofill and tour details are read from the current fields even without change events", async () => {
+  const form = setupForm({
+    props: { context: "Group tour", initialDuration: "8", initialTravelers: "4", initialTravelDates: "July" },
+  });
+  assert.equal(form.elements("Turnstile").length, 0);
+  assert.equal(form.elements("form")[0].props.method, "post");
+  form.fields.set("name", "Synthetic Traveler");
+  form.fields.set("email", "synthetic@example.invalid");
+  form.fields.set("phone", "@traveler");
+  await form.submit();
+  form.render();
+  assert.equal(form.calls.length, 0);
+  assert.equal(form.elements("ul").some(node => node.props.id === "trip-errors"), true);
+  form.token();
+  assert.equal(form.elements("ul").some(node => node.props.id === "trip-errors"), false);
+  assert.equal(form.elements("a").some(node => node.props.href.startsWith("mailto:")), false);
+  await form.submit();
+  assert.equal(form.calls.length, 1);
+  const { name, email, phone, preferences, durationDays, adults, travelDates } = form.calls[0];
+  assert.deepEqual({ name, email, phone, preferences, durationDays, adults, travelDates }, {
+    name: "Synthetic Traveler", email: "synthetic@example.invalid", phone: "@traveler", preferences: "Group tour",
+    durationDays: 8, adults: 4, travelDates: "July",
+  });
+});
+
+test("the map review form validates locally and never posts, converts or claims a booking", async () => {
+  for (const locale of ["ru", "en"]) {
+    const form = setupForm({ locale, consent: "accepted", props: { previewOnly: true } });
+    assert.equal(form.elements("Turnstile")[0].props.previewOnly, true);
+    assert.equal(form.elements("button").find(node => node.props.type === "submit").props.disabled, true);
+    form.token();
+    await form.submit();
+    form.render();
+    assert.equal(form.elements("input").filter(node => node.props["aria-invalid"]).length, 2);
+    fillRequired(form);
+    await form.submit();
+    form.render();
+    assert.match(form.elements("p").find(node => node.props.role === "status").props.children, /Проверка пройдена|passed the check/);
+    assert.equal(form.elements("TripRequestSuccess").length, 0);
+    assert.equal(form.calls.length, 0);
+    assert.equal(form.events("trip_request_submit_attempted").length, 0);
+    assert.equal(form.events("trip_request_conversion").length, 0);
+  }
+});
 
 test("a form view requires both visibility and consent and is only counted once per mount", () => {
   const form = setupForm({ visible: false });
@@ -359,6 +454,51 @@ test("missing Turnstile configuration reports only a consented, deduplicated cli
   assert.equal(failures[0].language, "ru");
   assert.equal(analytics.events("trip_request_submit_attempted").length, 0);
   assert.equal(analytics.events("trip_request_conversion").length, 0);
+});
+
+test("the visible Cloudflare test key is restricted to the no-send trip request", async () => {
+  for (const [action, previewOnly, expected] of [
+    ["trip_request", true, "1x00000000000000000000AA"], ["trip_request", false, "configured"],
+    ["trip_pdf", true, "configured"], ["mini_guide", true, "configured"],
+  ]) {
+    let options;
+    let failure;
+    const tokens = [];
+    const effects = [];
+    const jsx = (type, props) => {
+      if (props.ref) props.ref.current = { clientWidth: 310 };
+      return { type, props };
+    };
+    const imports = {
+      react: {
+        useRef: current => ({ current }),
+        useState: value => [value, next => { failure = next; }],
+        useEffect: effect => effects.push(effect),
+      },
+      "react/jsx-runtime": { jsx, jsxs: jsx },
+      "../analytics": { trackPublicEvent: () => false },
+    };
+    const window = Object.assign(new EventTarget(), {
+      turnstile: { render: (_, config) => { options = config; return "widget"; }, remove() {} },
+    });
+    const exports = {};
+    vm.runInNewContext(compiledTurnstile, {
+      exports, window, process: { env: { NEXT_PUBLIC_TURNSTILE_SITE_KEY: "configured" } }, require: name => imports[name],
+    });
+    exports.default({ action, locale: "ru", reset: 0, previewOnly, onToken: token => tokens.push(token) });
+    const unmount = effects[0]();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(options.sitekey, expected);
+    assert.equal(options.action, action);
+    options["error-callback"]("110200");
+    assert.equal(failure.reason, action === "trip_request" ? "configuration" : "unavailable");
+    assert.deepEqual(tokens, [""]);
+    options.callback("verified");
+    assert.equal(failure, null);
+    unmount();
+    options.callback("stale");
+    assert.deepEqual(tokens, ["", "verified"]);
+  }
 });
 
 test("no GA tag, hits or attribution storage without opt-in or a configured measurement ID", () => {

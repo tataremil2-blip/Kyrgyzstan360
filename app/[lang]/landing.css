@@ -40,8 +40,27 @@ html body main.k360-landing a:focus-visible { outline-color: var(--k360-forest);
   max-width: 48ch;
 }
 .k360-landing .home-tours small { font-size: 14px; color: var(--k360-muted); line-height: 1.55; }
-.k360-landing .home-team img { aspect-ratio: 1.35; object-position: 50% 22%; }
-.k360-landing .home-team .k360-text-link { display: flex; width: fit-content; margin-bottom: 12px; }
+.k360-landing .home-tours h2 {
+  font-size: var(--heading-section-size);
+  font-weight: 750;
+  line-height: 1.17;
+  letter-spacing: -.035em;
+}
+.k360-landing .home-team {
+  grid-template-columns: minmax(0, 1fr) 43%;
+  padding-block: var(--k360-space-5) var(--k360-space-2);
+  scroll-margin-top: 80px;
+}
+.k360-landing .home-team img { aspect-ratio: 1.38; object-position: 50% 12%; }
+.k360-landing .home-team p:not(.k360-kicker) { margin-block: var(--k360-space-2) 0; max-width: 61ch; }
+.k360-landing .home-team .k360-kicker { margin-block: 0 var(--k360-space-1); }
+.k360-landing .home-team-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px var(--k360-space-4);
+  margin-top: var(--k360-space-4);
+}
 body main.k360-landing .home-activities { padding-top: var(--k360-space-3); }
 .k360-landing .home-heading { display: flex; align-items: center; justify-content: space-between; gap: 0 18px; flex-wrap: wrap; }
 .k360-landing .home-heading a { flex-shrink: 0; }
@@ -93,10 +112,11 @@ body main.k360-landing .home-activities { padding-top: var(--k360-space-3); }
     grid-template-columns: minmax(0,1fr);
   }
   .k360-landing .home-tours img { aspect-ratio: 1.85; }
-  .k360-landing .home-team img { aspect-ratio: 1.42; }
+  .k360-landing .home-team { gap: var(--k360-space-2); padding-block: var(--k360-space-4) 0; }
+  .k360-landing .home-team img { aspect-ratio: 1.65; }
+  .k360-landing .home-team-links { justify-content: center; margin-top: var(--k360-space-3); }
   .k360-landing .guest-story img { aspect-ratio: 1.66; }
   .k360-landing .home-tours small { margin-top: 12px; font-size: 13px; }
-  .k360-landing .home-team p { margin-bottom: 6px; }
   .k360-landing .route-pick img { width: 32%; }
 }
 @media (max-width: 370px) {

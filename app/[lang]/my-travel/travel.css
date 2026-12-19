@@ -9,7 +9,7 @@ body:has(.mt) :is(.back-button,.mobile-site-header,.language-switcher){display:n
 .mt h1{font-size:clamp(32px,5vw,52px);letter-spacing:-.05em;line-height:1.12}
 .mt h2{font-size:clamp(22px,2.5vw,30px);line-height:1.15;letter-spacing:-.04em}
 .mt p{color:var(--k360-muted);margin:10px 0;font-size:15px}
-.mt .mt-kicker{font-size:13px;color:var(--k360-orange);font-weight:750}
+.mt .mt-kicker{font-size:13px;color:var(--k360-pine);font-weight:750}
 .mt-title{margin:30px 0}
 .mt-welcome,.mt-grid{display:grid;grid-template-columns:1fr 1.15fr;align-items:center;gap:36px}
 .mt :is(.mt-welcome,.mt-order,.mt-grid>*){background:white;border:1px solid var(--k360-line);border-radius:var(--k360-radius);padding:clamp(16px,2vw,28px);min-width:0}
@@ -23,12 +23,32 @@ body:has(.mt) :is(.back-button,.mobile-site-header,.language-switcher){display:n
 .mt .mt-login form p[role=status]{font-weight:650;color:var(--k360-forest)}
 @media(max-width:800px){
   .mt:has(.mt-login) .mt-title{margin:14px 0}
-  .mt-login img{order:2}
+  .mt-login .mt-illustration,.mt-bank .mt-illustration{order:2}
   .mt-login .mt-actions{margin:12px 0}
   .mt-login form input{margin:6px 0 12px}
   .mt-login h2{font-size:21px}
 }
 .mt .mt-welcome p:not(.mt-kicker){font-size:17px}
+.mt .mt-bank{align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+.mt .mt-bank img{height:clamp(190px,19vw,290px)}
+.mt-bank :is(.mt-illustration,div){min-width:0;overflow-wrap:anywhere}
+.mt-bank .mt-amount strong{color:var(--k360-pine);font-size:19px;display:inline-block}
+.mt .mt-bank p:not(.mt-kicker){font-size:15px}
+.mt-steps{display:grid;gap:14px;list-style:none;padding:0;margin:20px 0 0;font-size:15px;counter-reset:step}
+.mt-steps li{display:flex;align-items:flex-start;gap:12px}
+.mt-steps li:before{counter-increment:step;content:counter(step);display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;color:var(--k360-pine);background:var(--k360-mist);font-weight:750}
+.mt-preview-note,.mt-example,.mt-review{border-radius:var(--k360-radius);background:var(--k360-mist);padding:14px 16px}
+.mt .mt-bank .mt-preview-note{color:var(--k360-forest);font-size:14px}
+.mt-bank details,.mt-review,.mt-transfer,.mt-example{margin:14px 0}
+.mt .mt-bank form,.mt-transfer button{width:100%;max-width:none}
+.mt :is(.mt-transfer,.mt-login) input{margin:6px 0 12px}
+.mt .mt-checked{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+.mt .mt-checked input{margin:0;width:20px;min-height:20px;flex:none;accent-color:var(--k360-pine)}
+@media(max-width:800px){
+  .mt .mt-bank{grid-template-columns:minmax(0,1fr)}
+  .mt-bank .mt-illustration{display:flex;flex-direction:column-reverse;gap:20px}
+  .mt-steps{margin:0}
+}
 .mt .mt-actions{justify-content:flex-start;flex-wrap:wrap;margin:18px 0}
 .mt :is(button,input,select){border:1px solid var(--k360-line);border-radius:13px;padding:10px 14px;min-height:44px;background:var(--k360-paper);color:var(--k360-forest);font-size:15px;max-width:100%}
 .mt button,.mt summary,.mt select{cursor:pointer;font-weight:620}

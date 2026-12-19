@@ -68,7 +68,8 @@
   font-size: 15px;
   line-height: 1.3;
 }
-.home-guide-action span { font-size: 20px; line-height: 1; }
+.home-guide-action span[aria-hidden] { font-size: 20px; line-height: 1; }
+.home-guide-action small { display: block; margin-top: 3px; font-size: 14px; font-weight: 550; }
 .home-guide-link:focus-visible { outline: 2px solid var(--k360-forest); outline-offset: 3px; }
 .home-guide-link:is(:hover,:focus-visible) .home-guide-action { background: var(--k360-orange-hover); }
 @media (min-width: 1025px) and (max-width: 1210px) {

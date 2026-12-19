@@ -38,6 +38,12 @@ export default async function PrivacyPage({ params }: PageProps<"/[lang]/privacy
       <article><span>{sections.length + 1}</span><div><h2>{locale==="ru"?"Личный кабинет":"Traveler account"}</h2><p>{locale==="ru"?"Для входа мы отправляем одноразовую ссылку через Resend. В закрытом хранилище Vercel сохраняются идентификатор на основе почты, маршруты, избранное и статус тестового доступа. Срок действия сеанса на устройстве — до 30 дней. Выход завершает этот сеанс. Для удаления данных свяжитесь с нами.":"We send a one-time sign-in link via Resend. Private Vercel storage holds an email-derived identifier, itineraries, favorites and test access status. A session lasts up to 30 days on a device. Sign out to end it or contact us to delete your data."}</p></div></article>
       <article><span>{sections.length + 2}</span><div><h2>{requestTitle}</h2><p>{requestBody}</p></div></article>
       <article><span>{sections.length + 3}</span><div><h2>{analyticsTitle}</h2><p>{analyticsBody}</p></div></article>
+      <article id="mini-guide"><span>{sections.length + 4}</span><div>
+        <h2>{locale === "ru" ? "Мини-гид и спецпредложения" : "Mini-guide and special offers"}</h2>
+        <p>{locale === "ru"
+          ? "В режиме предпросмотра адрес остаётся в браузере. При заказе по почте мы используем Resend для отправки PDF и двух маршрутов. Cloudflare Turnstile защищает форму. Подписка на спецпредложения добровольная. Если вы отметите её в форме, мы сохраним в Supabase ваш email, язык, страницу запроса, версию согласия, статус и даты подписки. Спецпредложения начнут приходить только после подтверждения по ссылке в письме. Ссылка действует 48 часов. Отписаться можно по ссылке в письме. До закрытия вкладки браузер запоминает, что уже показывал окно мини-гида."
+          : "In preview mode, your email stays in your browser. For email delivery, we use Resend to send the PDF and both routes. Cloudflare Turnstile protects the form. Special offers are optional. If you select them, we store your email, language, source page, consent version, subscription status and dates in Supabase. We only send offers after you confirm via an email link that expires in 48 hours. You can unsubscribe using the link in the email. Your browser remembers that you’ve seen the mini-guide window until you close the tab."}</p>
+      </div></article>
     </section>
   </LegalLayout>;
 }
