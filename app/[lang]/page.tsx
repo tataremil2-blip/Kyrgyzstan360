@@ -1,5 +1,4 @@
 import LandingHeader from "./LandingHeader";
-import { kyrgyzMapUrl } from "@/lib/kyrgyz-map";
 import { accountsEnabled } from "@/lib/travel/production";
 import { metadataFor } from "@/lib/seo";
 import { notFound } from "next/navigation";
@@ -145,7 +144,6 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         {accountsEnabled() && <a className="k360-text-link" href={"/"+lang+"/my-travel"}>
           {lang === "ru" ? "Личный кабинет" : "My account"} →
         </a>}
-        <a className="k360-text-link" href={kyrgyzMapUrl(lang)}>{lang === "ru" ? "Прежняя версия карты" : "Previous map version"} ↗</a>
       </div>
       <div className="atlas-picture">
         <a href={mapUrl} aria-label={lang === "ru" ? "Открыть интерактивную карту Кыргызстана" : "Open the interactive map of Kyrgyzstan"}>
