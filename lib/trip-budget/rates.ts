@@ -68,9 +68,9 @@ export function parseRates(input: unknown): Rates {
   return {
     version, fx: amount(input.fx, 0.01), perKm: amount(input.perKm), deposit: amount(input.deposit),
     cars: { sedan: amount(cars.sedan), crossover: amount(cars.crossover), suv: amount(cars.suv) },
-    guide: amount(input.guide), guideStay: amount(input.guideStay), lodging: amount(input.lodging),
-    meal: amount(input.meal), reserve: amount(input.reserve), profit: amount(input.profit),
-    commission: amount(input.commission), activities: services,
+    guide: amount(input.guide), secondDriver: amount(input.secondDriver), guideStay: amount(input.guideStay),
+    lodging: amount(input.lodging), meal: amount(input.meal), reserve: amount(input.reserve),
+    profit: amount(input.profit), commission: amount(input.commission), activities: services,
   };
 }
 
@@ -99,10 +99,16 @@ function storage() {
   return { scope, db };
 }
 
-function stored(record: Pick<RateRecord, "rates"> | null) {
+function stored(record: { rates: unknown } | null) {
   if (!record) return defaultRates;
-  try { return parseRates(record.rates); }
-  catch { throw new Reject(503); }
+  try {
+    const { rates } = record;
+    // Upgrade older cards in memory only. New submissions must include every rate.
+    if (rates && typeof rates === "object" && !Object.hasOwn(rates, "secondDriver")) {
+      return parseRates({ ...rates, secondDriver: defaultRates.secondDriver });
+    }
+    return parseRates(rates);
+  } catch { throw new Reject(503); }
 }
 
 export async function loadRates(): Promise<Rates> {

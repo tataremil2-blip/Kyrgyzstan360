@@ -213,7 +213,7 @@ async function tripPage(env, lang, searchParams, budgetReview) {
   return [page.props.children].flat().find(node => node.type === "TripRequestForm")?.props;
 }
 
-test("saved estimates pass only the checked reference and dates to the form and reject missing reviews", async () => {
+test("legacy estimates keep the optional party field and reject missing reviews", async () => {
   const ref = { id:"a".repeat(32), intent:"rent", fingerprint:"b".repeat(64) };
   const query = { estimate:ref.id, intent:ref.intent, trip:"bad", travelers:"50", duration:"9", dates:"bad" };
   const env = { VERCEL_ENV:"preview" };
@@ -250,6 +250,34 @@ test("saved estimates pass only the checked reference and dates to the form and 
     assert.equal(form.calls[0].travelDates,"2027-06-01 – 2027-06-03");
     assert.equal(form.events("trip_request_conversion").length,1);
     assert.doesNotMatch(JSON.stringify(form.events()),/aaaaaaaaaaaa|bbbbbbbbbbbb|2027-06|synthetic@/);
+  }
+});
+
+test("reviewed party size is fixed, overrides URL hints and must match on submit", async () => {
+  const ref = {id:"a".repeat(32), intent:"private", fingerprint:"b".repeat(64)};
+  for (const [locale, travelers] of [["en",6],["ru",100]]) {
+    const props = await tripPage({VERCEL_ENV:"preview", K360_PREVIEW_LIVE_FORM:"1"}, locale,
+      {estimate:ref.id, intent:ref.intent, travelers:"2"}, async () => ({
+        state:"ready", ref, title:"Jeep tour", rows:[], days:3, travelers,
+        onRequest:travelers>10, total:travelers>10 ? "Стоимость по запросу" : "600 USD",
+      }));
+    assert.equal(props.initialTravelers,String(travelers));
+    const form = setupForm({locale,consent:"accepted",props});
+    const party = form.elements("input").find(n => n.props.name === "travelers").props;
+    assert.equal(party.readOnly,true);
+    assert.equal(party.defaultValue,String(travelers));
+    fillRequired(form); form.token();
+    for (const value of ["","2"]) {
+      form.fields.set("travelers",value);
+      await form.submit();
+      assert.equal(form.calls.length,0);
+    }
+    form.fields.set("travelers",party.defaultValue);
+    await form.submit();
+    assert.equal(form.calls.length,1);
+    assert.equal(form.calls[0].adults,travelers);
+    assert.equal(form.events("trip_request_conversion").length,1);
+    assert.doesNotMatch(JSON.stringify(form.events()), /travelers|adults|fingerprint/);
   }
 });
 

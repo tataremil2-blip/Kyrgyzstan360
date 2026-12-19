@@ -115,6 +115,24 @@ test("A 60-stop saved estimate retains its complete route and all overnight stay
   assert.equal(restored.estimate.budget,request.amount);
 });
 
+test("Party size and request-only totals survive saving, sharing, library and review",async()=>{
+  const {call,quote,reviewBudget,getBudget}=fixture();
+  for (const travelers of [5,6,10,11]) {
+    const request=await quote(guest,{days:2,mode:"guided",travelers});
+    assert.equal(request.amount===null,travelers>10);
+    const {id}=await call("budget-save",request);
+    const reviewed=await reviewBudget(alice,id,false);
+    assert.equal(reviewed.estimate.travelers,travelers);
+    assert.equal(reviewed.estimate.guided,request.amount);
+    assert.equal((await call("budget-list"))[0].travelers,travelers);
+    const {token}=await call("budget-share",request);
+    const copy=await getBudget(bob,token,false,true);
+    assert.equal(copy.snapshot.input.travelers,travelers);
+    assert.equal(copy.snapshot.amount,request.amount);
+    await assert.rejects(call("budget-save",{...request,input:{...request.input,travelers:1}}),{status:412});
+  }
+});
+
 test("Owner scope, revisions, copy, delete and the private library cap are enforced on the server",async()=>{
   const {call,quote,getBudget,reviewBudget} = fixture();
   const request = await quote(guest,{days:3,start:"2027-06-10"});
@@ -150,7 +168,7 @@ test("The server requotes both modes for save, share and lead review. Rate chang
     const {call,quote,reviewBudget,getBudget,state} = fixture();
     const input = {mode,days:3};
     const q = await call("budget",{route:guest,input});
-    for(const key of ["guide","guideStay","commission","profit","reserve"]) assert.ok(!(key in q.rates));
+    for(const key of ["guide","secondDriver","guideStay","commission","profit","reserve"]) assert.ok(!(key in q.rates));
     const request = await quote(guest,input);
     assert.equal(request.amount,mode==="guided"?q.guided:q.budget);
     const {id} = await call("budget-save",request);

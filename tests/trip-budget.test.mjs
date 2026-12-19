@@ -16,7 +16,7 @@ function load(file) {
   new Function("exports", "require", outputText)(out, key => key.endsWith(".css") ? {} : require(key));
   return out;
 }
-const {default: TripBudget, BudgetPanel, schedule, matchStops, parseEntry} = load("app/[lang]/map/TripBudget.tsx");
+const {default: TripBudget, BudgetPanel, schedule, matchStops, parseEntry, resizeParty} = load("app/[lang]/map/TripBudget.tsx");
 const {calculateBudget} = load("lib/trip-budget/engine.ts");
 const {defaultRates} = load("lib/trip-budget/default-rates.ts");
 const route = {ids: ["bishkek", "sonkol", "kel-suu", "karakol", "altyn-arashan", "kochkor", "bishkek"]};
@@ -65,6 +65,39 @@ test("The reference estimate shows the refundable deposit and both variable comp
   assert.match(cheap, /\$450 more/);
   assert.doesNotMatch(cheap, /\$600 more/);
   assert.match(render({quote: {...estimate, delta: 0}}), /costs the same/);
+});
+
+test("Size control is visible when collapsed. Both languages distinguish rental, two jeeps and on request", () => {
+  for (const lang of ["en","ru"]) {
+    const show=(travelers,mode)=>{
+      const selection={...input,travelers,mode};
+      return render({lang,input:selection,quote:calculateBudget(route.ids,2_000_000,selection,defaultRates)});
+    };
+    const six=show(6,"guided");
+    assert.ok(six.indexOf('name="travelers"') < six.indexOf('class="km-budget"'));
+    for (const key of ["travelers","foodCount","stayCount","permit.count"])
+      assert.match(six,new RegExp('name="'+key+'"[^>]*>(?:(?!</select>).)*value="6" selected=""'));
+    assert.match(six,lang==="ru"?/2 джипа с водителями/:/2 jeeps with 2 drivers/);
+    assert.doesNotMatch(six,/secondDriver|guideStay|\$150\b/);
+    const rental=show(6,"self");
+    assert.match(rental,lang==="ru"?/одна арендованная машина/:/one rental car/);
+    assert.doesNotMatch(rental,/after the deposit refund|после возврата залога поездка/i);
+    const large=show(11,"guided");
+    assert.match(large,lang==="ru"?/Цена по запросу<\/output>/:/Price on request<\/output>/);
+    assert.doesNotMatch(large,/tb-compare|NaN|undefined/);
+  }
+});
+
+test("Resizing follows the new party, preserving activity subgroups, places and selections",()=>{
+  const original={travelers:4,foodCount:3,stayCount:2,activities:{permit:{count:4},horse:{count:2,enabled:true,place:"sonkol"}}};
+  // Match the JSON request, which drops the now-unset per-category overrides.
+  const updated=JSON.parse(JSON.stringify({...original,...resizeParty(original,6)}));
+  const q=calculateBudget(route.ids,1_000,{...input,...updated},defaultRates);
+  assert.deepEqual([q.lodging,q.meals,q.items.find(i=>i.id==="permit").count],[9*6*30,10*6*25,6]);
+  assert.deepEqual(updated.activities.horse,original.activities.horse);
+  const smaller=JSON.parse(JSON.stringify({...updated,...resizeParty(updated,1)}));
+  assert.deepEqual(smaller.activities.horse,{enabled:true,place:"sonkol"});
+  assert.equal(calculateBudget(route.ids,1_000,smaller,defaultRates).items.find(i=>i.id==="horse").count,1);
 });
 
 test("Shared activities select a location once. Only services on the actual route appear", () => {

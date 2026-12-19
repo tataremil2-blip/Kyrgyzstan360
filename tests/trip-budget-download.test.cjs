@@ -130,7 +130,7 @@ test("The download uses the map's prices and driving legs for self-drive and gui
     assert.deepEqual(segments, legs);
     assert.deepEqual(breakdown.input, choices);
     assert.deepEqual(breakdown.estimate, engine.calculateBudget(stops, 125000, choices, rates));
-    for (const key of ["guide", "guideStay", "profit", "reserve", "commission"]) {
+    for (const key of ["guide", "secondDriver", "guideStay", "profit", "reserve", "commission"]) {
       assert.ok(!Object.hasOwn(breakdown.estimate.rates, key));
     }
   }

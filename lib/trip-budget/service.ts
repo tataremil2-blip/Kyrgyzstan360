@@ -5,7 +5,7 @@ import { guestStops, guides, mapIntent, publicTourStops } from "../travel/map-in
 import { travelRoads } from "../travel/roads";
 import catalog from "../trip-pdf/catalog.json";
 import { tourStopIds } from "../trip-pdf/tour-program.mjs";
-import { calculateBudget, validBudget } from "./engine";
+import { calculateBudget, partySize, validBudget } from "./engine";
 import { loadRates } from "./rates";
 import type { BudgetInput, BudgetRoute, BudgetSummary, SavedBudget } from "./types";
 
@@ -88,7 +88,7 @@ async function summaries(owner:string,active:boolean):Promise<BudgetSummary[]> {
     if(!parseRoute(route,active))return [];
     const title = (lang:"en"|"ru") => route.ids.map(p=>catalog.points[p as keyof typeof catalog.points][lang]).join(" → ");
     return [{id,revision,updated,title:{ru:title("ru"),en:title("en")},amount:snapshot.amount,
-      start:snapshot.input.start,guided:snapshot.input.mode==="guided",stale:snapshot.version!==version}];
+      start:snapshot.input.start,travelers:partySize(snapshot.input),guided:snapshot.input.mode==="guided",stale:snapshot.version!==version}];
   });
 }
 

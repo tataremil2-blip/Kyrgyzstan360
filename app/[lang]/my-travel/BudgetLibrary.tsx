@@ -33,8 +33,8 @@ export default function BudgetLibrary({owner,lang}:{owner:string;lang:"en"|"ru"}
     {rows.map(row=><div key={row.id}>
       <a href={"/"+lang+"/map?estimate="+row.id}>
         <strong>{row.title[lang]}</strong>
-        <span>{row.guided?(ru?"С гидом":"Guided"):(ru?"Самостоятельно":"Self-drive")} · {row.start??new Date(row.updated).toLocaleDateString(ru?"ru":"en-GB")} · {" "}
-          {row.stale?(ru?"Новые тарифы · Пересчитать":"New rates · Recalculate"):row.amount===null?(ru?"Уточнить стоимость":"Confirm distance"):
+        <span>{row.guided?(ru?"Джип-тур":"Jeep tour"):(ru?"Самостоятельно":"Self-drive")} · {row.travelers}{ru?" чел.":row.travelers===1?" traveller":" travellers"} · {row.start??new Date(row.updated).toLocaleDateString(ru?"ru":"en-GB")} · {" "}
+          {row.stale?(ru?"Новые тарифы · Пересчитать":"New rates · Recalculate"):row.guided && row.travelers>10?(ru?"Цена по запросу":"Price on request"):row.amount===null?(ru?"Уточнить стоимость":"Confirm distance"):
             row.amount.toLocaleString(ru?"ru":"en-US",{maximumFractionDigits:2})+" USD"} →</span>
       </a>
       <button type="button" aria-label={(ru?"Удалить ":"Delete ")+row.title[lang]} onClick={()=>remove(row)}>×</button>

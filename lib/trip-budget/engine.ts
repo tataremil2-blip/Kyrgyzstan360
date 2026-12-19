@@ -12,7 +12,9 @@ const decimal = (scale: number): Check => value =>
 const option = (...options: string[]): Check => value => typeof value === "string" && options.includes(value);
 const identifier: Check = value => typeof value === "string" &&
   /^[a-z0-9][a-z0-9_-]{0,63}$/.test(value) && !Object.hasOwn(Object.prototype, value);
-const people = integer(1, 4), nights = integer(0, 364);
+const people = integer(1, 100), nights = integer(0, 364);
+// Snapshots created before the party selector priced per-person items for four.
+export const partySize = (input: BudgetInput) => input.travelers ?? 4;
 const price = decimal(100), km = decimal(1000);
 
 // Date-only strings represent calendar days, regardless of server time zone or DST.
@@ -42,7 +44,7 @@ const assigned = (input: BudgetInput) => input.stopNights?.reduce((sum, count) =
 
 export function validBudget(input: unknown, ids: string[]): input is BudgetInput {
   if (!fields<BudgetInput>(input, {
-    mode: option("self", "guided"), currency: option("USD", "KGS"),
+    mode: option("self", "guided"), currency: option("USD", "KGS"), travelers: people,
     start: date, end: date, days: integer(1, 365),
     stopNights: value => Array.isArray(value) && value.length === ids.length && Array.from(value).every(nights),
     car: option("sedan", "crossover", "suv", "custom"), daily: price,
@@ -52,6 +54,9 @@ export function validBudget(input: unknown, ids: string[]): input is BudgetInput
     ticket: price, entry: price, arashan: option("walk", "horse", "uaz"), activities: activityChoices,
   })) return false;
   if ((input.end && !input.start) || (input.car === "custom" && !input.daily)) return false;
+  const travelers = partySize(input);
+  if ((input.stayCount ?? 0) > travelers || (input.foodCount ?? 0) > travelers ||
+      Object.values(input.activities ?? {}).some(choice => (choice.count ?? 0) > travelers)) return false;
   const count = assigned(input);
   const days = duration(input, count);
   return days > count && days <= 365;
@@ -76,7 +81,7 @@ const usd = (amount: number) => Math.round((amount + Number.EPSILON * amount) * 
 
 function lineItem(activity: Activity, input: BudgetInput, uazDays: number): BudgetItem {
   const choice = input.activities?.[activity.id];
-  const count = activity.unit === "group" ? 1 : choice?.count ?? 4;
+  const count = activity.unit === "group" ? 1 : choice?.count ?? partySize(input);
   const place = choice?.place && activity.places.includes(choice.place) ? choice.place : activity.places[0];
   let enabled = choice?.enabled ?? activity.selected;
   // The three transport options share one control, even if stale choices were saved.
@@ -93,15 +98,17 @@ export function calculateBudget(ids: string[], meters: number | null, input: Bud
   if (!validBudget(input, ids)) throw new RangeError("Invalid trip budget");
   if (!Number.isFinite(rates.fx) || rates.fx <= 0) throw new RangeError("Invalid exchange rate");
   const days = duration(input, assigned(input)), nights = days - 1;
+  const travelers = partySize(input);
+  const guidedCars: Estimate["guidedCars"] = travelers <= 5 ? 1 : travelers <= 10 ? 2 : null;
   const available = forRoute(ids, rates);
   const uazDays = ids.some((id, i) => id === "altyn-arashan" && input.stopNights?.[i]) ? 2 : 1;
   const items = available.activities.map(activity => lineItem(activity, input, uazDays));
   const sum = (kind: Activity["kind"]) => items.reduce((total, item) =>
     item.kind === kind ? total + item.amount : total, 0);
   const activities = usd(sum("activity"));
-  const tickets = usd(sum("ticket") + (input.ticket ?? 0) * 4 + (input.entry ?? 0));
-  const lodging = input.lodging === false ? 0 : usd(nights * (input.stayCount ?? 4) * (input.room ?? rates.lodging));
-  const meals = input.food === false ? 0 : usd(days * (input.foodCount ?? 4) * (input.meal ?? rates.meal));
+  const tickets = usd(sum("ticket") + (input.ticket ?? 0) * travelers + (input.entry ?? 0));
+  const lodging = input.lodging === false ? 0 : usd(nights * (input.stayCount ?? travelers) * (input.room ?? rates.lodging));
+  const meals = input.food === false ? 0 : usd(days * (input.foodCount ?? travelers) * (input.meal ?? rates.meal));
   const common = usd(lodging + meals + activities + tickets);
 
   const daily = input.car === "custom" ? input.daily! : rates.cars[input.car ?? "suv"];
@@ -112,11 +119,11 @@ export function calculateBudget(ids: string[], meters: number | null, input: Bud
 
   // No total is reliable when even one driving leg is missing. A confirmed
   // shared parking area, on the other hand, can have a known length of zero.
-  const fixed = {rates: available, days, nights, items, uazDays, lodging, meals, activities, tickets,
+  const fixed = {rates: available, days, nights, travelers, guidedCars, items, uazDays, lodging, meals, activities, tickets,
     rent, insurance, delivery, deposit};
   if (meters === null || !Number.isFinite(meters) || meters < 0) {
     return {...fixed, roadKm: null, driveKm: null, guidedKm: null, excessKm: null, excess: null, fuel: null,
-      self: null, budget: null, guided: null, delta: null, netDelta: null};
+      self: null, budget: null, guided: null, guidedTransport: null, delta: null, netDelta: null};
   }
   const roadKm = meters / 1000;
   const driveKm = roadKm + (input.detourKm ?? 0);
@@ -126,7 +133,12 @@ export function calculateBudget(ids: string[], meters: number | null, input: Bud
   const fuel = usd(driveKm * rates.perKm / rates.fx);
   const self = usd(rent + insurance + delivery + excess + fuel + common);
   const budget = usd(self + deposit);
-  const guided = usd((rates.guide + rates.guideStay) * days + guidedKm * rates.perKm / rates.fx + common);
-  return {...fixed, roadKm, driveKm, guidedKm, excessKm, excess, fuel, self, budget, guided,
-    delta: usd(guided - budget), netDelta: usd(guided - self)};
+  // Mileage is per vehicle. Driver board is a separate daily cost, independent
+  // of the travellers' lodging and meal switches. Only the tour adds a jeep.
+  const guidedTransport = guidedCars === null ? null : usd(
+    (rates.guide + (guidedCars === 2 ? rates.secondDriver : 0) + guidedCars * rates.guideStay) * days +
+    guidedCars * guidedKm * rates.perKm / rates.fx);
+  const guided = guidedTransport === null ? null : usd(common + guidedTransport);
+  return {...fixed, roadKm, driveKm, guidedKm, excessKm, excess, fuel, self, budget, guided, guidedTransport,
+    delta: guided === null ? null : usd(guided - budget), netDelta: guided === null ? null : usd(guided - self)};
 }

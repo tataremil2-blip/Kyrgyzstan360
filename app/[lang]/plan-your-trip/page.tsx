@@ -61,13 +61,15 @@ export default async function PlanYourTrip({ params, searchParams }: PageProps<"
     return <main className="trip-request">
       <header className="trip-request-hero">{navigation}
         <h1 id="trip-form-heading">{review.title}</h1>
-        <p>{ru ? "Проверьте маршрут и расчёт. Мы уточним цену и даты до бронирования." : "Check your route and estimate. We’ll confirm the price and dates with you before booking."}</p>
+        <p>{review.onRequest
+          ? (ru ? "Для группы от 11 гостей подберём машины с водителями и рассчитаем стоимость джип-тура по вашему маршруту." : "For groups of 11 or more, we’ll arrange jeeps with drivers and quote your route individually.")
+          : (ru ? "Проверьте маршрут и расчёт. Мы уточним цену и даты до бронирования." : "Check your route and estimate. We’ll confirm the price and dates with you before booking.")}</p>
         <section className="trip-budget-review">
-          <h2>{ru ? "Предварительная стоимость" : "Estimated cost"} · {review.total}</h2>
+          <h2>{!review.onRequest && (ru ? "Предварительная стоимость · " : "Estimated cost · ")}{review.total}</h2>
           {review.depositNote && <p className="trip-privacy">{review.depositNote}</p>}
           <p>{review.itinerary}</p>
           <details>
-            <summary>{ru ? "Детали расчёта" : "Estimate details"}</summary>
+            <summary>{review.onRequest ? (ru ? "Детали поездки" : "Trip details") : (ru ? "Детали расчёта" : "Estimate details")}</summary>
             <dl>{review.rows.map(([label, value], i) => <div key={i}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
           </details>
           <a href={review.href}>{ru ? "Изменить на карте" : "Edit on map"} →</a>
@@ -77,7 +79,7 @@ export default async function PlanYourTrip({ params, searchParams }: PageProps<"
         </section>
       </header>
       <TripRequestForm key={review.ref.fingerprint} locale={lang} budgetRef={review.ref}
-        initialDuration={String(review.days)} initialTravelDates={review.dates}
+        initialDuration={String(review.days)} initialTravelDates={review.dates} initialTravelers={review.travelers?.toString()}
         previewOnly={process.env.VERCEL_ENV !== "preview" || process.env.K360_PREVIEW_LIVE_FORM !== "1"} />
     </main>;
   }

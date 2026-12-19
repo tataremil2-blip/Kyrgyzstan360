@@ -16,7 +16,7 @@
 .km .budget-actions :is(.km-primary,.km-soft) {justify-content:center; margin:0; font-size:14px}
 .km .budget-actions button:disabled {opacity:.65}
 .km .guest-body .guest-tools {grid-template-columns:1fr}
-.km .trip-budget .km-budget:not([open]) ~ .budget-actions {padding-bottom:0}
-.km .trip-budget .km-budget:not([open]) ~ .budget-actions > :is(button,small),
+.km .trip-budget .km-budget:not([open]) ~ .budget-actions:not([data-request]) {padding-bottom:0}
+.km .trip-budget .km-budget:not([open]) ~ .budget-actions:not([data-request]) > :is(button,small),
 .km .trip-budget .km-budget:not([open]) ~ .tb-compare :is(p,h3,small:not(:empty)) {display:none}
 .km .trip-budget .km-budget:not([open]) ~ .tb-compare {padding:10px 12px; gap:4px}

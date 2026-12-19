@@ -57,7 +57,7 @@ export default function Workspace({lang,options,initialData,emil,directory,initi
     if(!initialTool || !body.current)return;
     const budget=body.current.querySelector<HTMLDetailsElement>(".km-budget");
     if(initialTool==="budget" && budget)budget.open=true;
-    const control=body.current.querySelector<HTMLElement>(initialTool==="budget"?".km-budget summary":".km-pdf");
+    const control=body.current.querySelector<HTMLElement>(initialTool==="budget"?".trip-budget":".km-pdf");
     control?.focus({preventScroll:true});
     control?.scrollIntoView({block:initialTool==="budget"?"start":"center"});
   },[initialTool]);

@@ -49,9 +49,8 @@ test('The traveller PDF itemises the selected trip and reconciles nights, daily 
    assert.ok(printed.includes(usd.toLocaleString('ru-RU').replaceAll('\u00a0',' ')+' USD'));
 });
 
-test('Guided PDFs, currency, missing roads and long custom service names stay inside the printable area',()=>{
- const ids=['bishkek','burana'],headers=[],pages=[];
- const rates={...defaultRates,guide:213.21,guideStay:79.09,reserve:3333,profit:4444,commission:5555};
+function budgetPages(ids,rates){
+ const headers=[],pages=[];
  const layout={font:{widthOfTextAtSize:(s,size)=>s.length*size*.59},heading:h=>{
    headers.push(h);
    const entries=[];pages.push(entries);
@@ -60,12 +59,18 @@ test('Guided PDFs, currency, missing roads and long custom service names stay in
      entries.push(str.replaceAll('\u00a0',' '));
    }};
  }};
- const run=(input,meters)=>{
+ const run=(input,meters,lang='en')=>{
    headers.length=pages.length=0;
    const estimate=calculateBudget(ids,meters,input,rates);
-   costs.renderBudget(layout,{input,estimate},'en',ids);
+   costs.renderBudget(layout,{input,estimate},lang,ids);
    return pages.flat().join(' ');
  };
+ return {run,headers};
+}
+
+test('Guided PDFs, currency, missing roads and long custom service names stay inside the printable area',()=>{
+ const rates={...defaultRates,guide:213.21,guideStay:79.09,reserve:3333,profit:4444,commission:5555};
+ const {run,headers}=budgetPages(['bishkek','burana'],rates);
  const guided={mode:'guided',days:3,stopNights:[0,1],stayCount:2,room:35,food:false,pickupKm:10,returnKm:15};
  const en=run(guided,150000);
  assert.match(en,/Car with driver-guide/);
@@ -88,6 +93,50 @@ test('Guided PDFs, currency, missing roads and long custom service names stay in
  assert.equal((long.match(/End of trip/g)??[]).length,1);
  assert.ok(headers.filter(s=>s==='Daily expenses').length>10);
 });
+
+test('PDF passenger costs and bundled transport match the selected party and daily totals',()=>{
+ const rates={...defaultRates,guide:213.21,secondDriver:171.32,guideStay:79.09};
+ const {run}=budgetPages(['bishkek','sonkol'],rates);
+ const trip={mode:'guided',days:2,ticket:5,entry:10,pickupKm:25};
+ assert.match(run({...trip,travelers:5},150000),/5 people · 1 jeep with driver/);
+ const en=run({...trip,travelers:6},150000);
+ assert.match(en,/6 people · 2 jeeps with drivers/);
+ assert.match(en,/175 km per vehicle · fuel included 1,165\.42/);
+ assert.match(en,/1 night × 6 people × 30 USD 180/);
+ assert.match(en,/2 days × 6 people × 25 USD 300/);
+ assert.match(en,/6 people × 50 USD 300/);
+ assert.match(en,/6 people × 5 USD 30/);
+ assert.match(en,/180 150 582\.71 912\.71/);
+ assert.match(en,/— 150 582\.71 732\.71/);
+ assert.equal(en.match(/Group total 1,985\.42 USD/g)?.length,3);
+ assert.doesNotMatch(en,/213\.21|171\.32|79\.09|deposit|rental/i);
+ const ru=run({...trip,travelers:10,stayCount:8,foodCount:7,activities:{horse:{count:3}}},150000,'ru');
+ assert.match(ru,/10 чел. · 2 джипа с водителями/);
+ assert.match(ru,/1 ноч. × 8 чел. × 30 USD 240/);
+ assert.match(ru,/2 дн. × 7 чел. × 25 USD 350/);
+ assert.match(ru,/3 чел. × 50 USD 150/);
+ assert.match(ru,/10 чел. × 5 USD 50/);
+ assert.match(ru,/Всего за группу 1 965,42 USD/);
+});
+
+test('Large parties get guided transport on request and a separate one-car self-drive estimate',()=>{
+ const {run}=budgetPages(['bishkek','burana'],defaultRates);
+ const guided={mode:'guided',travelers:11,days:2};
+ const en=run(guided,87500);
+ assert.equal(en.match(/Group total On request/g)?.length,3);
+ assert.match(en,/11 people · Transport on request/);
+ assert.match(en,/330 275 On request On request/);
+ assert.doesNotMatch(en,/missing|To confirm|split transport|Group total [0-9]|NaN|undefined/);
+ const ru=run(guided,87500,'ru');
+ assert.match(ru,/Всего за группу По запросу/);
+ assert.doesNotMatch(ru,/Пробег известен|Уточняется|Всего за группу [0-9]/);
+ const self=run({...guided,mode:'self'},87500);
+ assert.match(self,/11 people · 1 rental car/);
+ assert.match(self,/check that everyone and their luggage will fit/);
+ assert.match(self,/Budget incl. deposit 1,880 USD/);
+ assert.doesNotMatch(self,/on request|driver-guide/i);
+});
+
 test('Almaty ski weekends allow for checkpoint hours on both legs across the tour page, map and PDF',()=>{
  const {weekendCopy}=load('lib/winter-weekends.ts');
  const tour=tourGeometry.getTourRoute('ski-weekend-almaty');

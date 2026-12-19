@@ -44,7 +44,8 @@ type Props = {
 
 export default function TripRequestForm({ locale, context = "", initialDuration = "", initialTravelers = "", initialTravelDates = "", source = "", previewOnly = false, budgetRef }: Props) {
   const text = copy[locale];
-  const maxTravelers = budgetRef ? 4 : 100;
+  const fixedTravelers = Boolean(budgetRef && initialTravelers);
+  const maxTravelers = budgetRef && !initialTravelers ? 4 : 100;
   const [verify, setVerify] = useState(previewOnly);
   const [blocked, setBlocked] = useState(false);
   const [previewPassed, setPreviewPassed] = useState(false);
@@ -99,9 +100,12 @@ export default function TripRequestForm({ locale, context = "", initialDuration 
   }
   function errorFor(code: FieldError) {
     if (!errors.includes(code)) return;
+    if (fixedTravelers && code === "travelers") return locale === "ru"
+      ? "Количество гостей изменилось. Пересчитайте поездку на карте."
+      : "The group size has changed. Recalculate your trip on the map.";
     if (budgetRef && code === "travelers") return locale === "ru"
-      ? "Расчёт на одну машину. Укажите от 1 до 4 человек или оставьте поле пустым."
-      : "This estimate covers one car. Enter 1 to 4 travelers or leave this blank.";
+      ? "Этот расчёт сохранён для группы до 4 человек. Для большей группы пересчитайте поездку на карте."
+      : "This estimate was saved for up to 4 travelers. For a larger group, recalculate your trip on the map.";
     return text.errors[code];
   }
   function error(code: FieldError) { const message = errorFor(code); return message && <span className="trip-field-error" id={`trip-${code}-error`} role="alert">{message}</span>; }
@@ -127,7 +131,7 @@ export default function TripRequestForm({ locale, context = "", initialDuration 
     if (contact && (!isContact(contact) || /[\u0000-\u001f\u007f]/.test(contact))) invalid.push("contact");
     if (form.preferences.length > 3000) invalid.push("preferences");
     const wholeNumber = (value: string, max: number) => value === "" || (/^[1-9]\d{0,2}$/.test(value) && Number(value) <= max);
-    if (!wholeNumber(form.travelers, maxTravelers)) invalid.push("travelers");
+    if (!wholeNumber(form.travelers, maxTravelers) || (fixedTravelers && form.travelers !== initialTravelers)) invalid.push("travelers");
     if (!wholeNumber(form.durationDays, 365)) invalid.push("duration");
     if (invalid.length) {
       setErrors(invalid);
@@ -204,7 +208,7 @@ export default function TripRequestForm({ locale, context = "", initialDuration 
           <textarea name="preferences" rows={budgetRef ? 2 : 4} maxLength={3000} placeholder={budgetRef ? undefined : text.wishesPlaceholder} defaultValue={context} aria-invalid={Boolean(errorFor("preferences"))} aria-describedby={describedBy("preferences")} />{error("preferences")}</label>
         {!budgetRef && <ul className="trip-ideas" aria-label={locale === "ru" ? "Примеры идей" : "Example ideas"}>{text.ideas.map((idea) => <li key={idea}>{idea}</li>)}</ul>}
         <div className="trip-number-fields">
-          <label className="trip-field">{text.travelers}<input name="travelers" type="number" min="1" max={maxTravelers} inputMode="numeric" defaultValue={initialTravelers} aria-invalid={Boolean(errorFor("travelers"))} aria-describedby={describedBy("travelers")} />{error("travelers")}</label>
+          <label className="trip-field">{text.travelers}<input name="travelers" type="number" min="1" max={maxTravelers} inputMode="numeric" defaultValue={initialTravelers} readOnly={fixedTravelers} aria-invalid={Boolean(errorFor("travelers"))} aria-describedby={describedBy("travelers")} />{error("travelers")}</label>
           <label className="trip-field">{text.duration}<span className="trip-duration-input"><input name="durationDays" type="number" min="1" max="365" inputMode="numeric" defaultValue={initialDuration} readOnly={Boolean(budgetRef)} aria-invalid={Boolean(errorFor("duration"))} aria-describedby={describedBy("duration")} /><span>{text.days}</span></span>{error("duration")}</label>
         </div>
         <label className="trip-field">{text.dates}<input name="travelDates" maxLength={180} defaultValue={initialTravelDates} readOnly={Boolean(budgetRef && initialTravelDates)} placeholder={text.datesPlaceholder} /></label>

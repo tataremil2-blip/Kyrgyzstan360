@@ -98,6 +98,7 @@ test("Private rates require the assigned cloud account on the page and again at 
   token = "owner";
   const view = await page({ searchParams: Promise.resolve({ lang: "en" }) });
   assert.equal(view.props.initial.guide, 200);
+  assert.equal(view.props.initial.secondDriver, 150);
   for (const [extra, expected] of [
     [{ origin: "https://other.invalid" }, 403], [{ "next-action": "x" }, 403],
     [{ "content-type": "text/plain" }, 415], [{ "content-length": "260000" }, 413],
@@ -138,6 +139,7 @@ test("Rates validate known pins, service identity, price precision, nonzero FX a
   assert.deepEqual(rates.parseRates(defaultRates), defaultRates);
   for (const mutate of [
     d => d.fx = 0, d => d.cars.suv = 12.345, d => d.guide = -1, d => d.meal = Infinity,
+    d => d.secondDriver = -1, d => d.secondDriver = 150.005, d => d.secondDriver = "150",
     d => d.version = "bad", d => d.activities.push(d.activities[0]), d => d.activities.shift(),
     d => d.activities[0].places.push("missing-point"), d => d.activities[0].unit = "group",
     d => d.activities[0].places.push("kel-suu"), d => d.activities[0].label.private = "not a field",
@@ -148,6 +150,25 @@ test("Rates validate known pins, service identity, price precision, nonzero FX a
     mutate(d);
     assert.throws(() => rates.parseRates(d), denied(400));
   }
+});
+
+test("Legacy rate cards gain the second driver only on read until an administrator saves a complete draft", async () => {
+  const { post, rows, rates } = setup();
+  const first = await (await post("owner", { ...draft(), guide: 215, fx: 88 })).json();
+  const record = [...rows.values()][0];
+  delete record.rates.secondDriver;
+  const loaded = await rates.loadRates();
+  assert.deepEqual(loaded, { ...first, secondDriver: 150 });
+  assert.ok(!Object.hasOwn(record.rates, "secondDriver"));
+  assert.equal((await post("owner", record.rates)).status, 400);
+  const edited = { ...loaded, secondDriver: 165.50 };
+  const saved = await (await post("owner", edited)).json();
+  assert.notEqual(saved.version, first.version);
+  assert.deepEqual(await rates.loadRates(), { ...edited, version: saved.version });
+  assert.equal((await post("owner", loaded)).status, 409);
+
+  [...rows.values()][0].rates.secondDriver = null;
+  await assert.rejects(rates.loadRates(), denied(503));
 });
 
 test("Private store updates service pins and tickets atomically, isolates branches and rejects stale tabs", async () => {
@@ -206,7 +227,10 @@ test("Dedicated SQL opt-in uses conditional updates and never switches to a diff
   const actor = await rates.rateAdministrator("owner");
   const first = await rates.saveRates(actor, draft());
   await assert.rejects(rates.saveRates(actor, draft()), denied(409));
-  const second = await rates.saveRates(actor, { ...first, deposit: 450 });
+  record.rates = { ...record.rates };
+  delete record.rates.secondDriver;
+  assert.deepEqual(await rates.loadRates(), first);
+  const second = await rates.saveRates(actor, { ...first, deposit: 450, secondDriver: 175 });
   assert.deepEqual(await rates.loadRates(), second);
   await assert.rejects(rates.saveRates(actor, first), denied(409));
   assert.equal(rows.size, 0);
@@ -219,6 +243,8 @@ test("Administrator price editor renders both languages without importing server
   const Editor = load("app/admin/trip-rates/RateEditor.tsx", {}).default;
   for (const locale of ["ru", "en"]) {
     const html = renderToStaticMarkup(React.createElement(Editor, { initial: draft(), locale, places: [] }));
+    assert.ok(html.includes(locale === "ru" ? "Второй водитель, USD/день" : "Second driver, USD/day"));
+    assert.ok(html.includes('value="150"'));
     assert.ok(html.includes(locale === "ru" ? "Пограничные зоны" : "Border zones"));
     assert.ok(html.includes(locale === "ru" ? "Добавить билет" : "Add ticket"));
     assert.ok(html.includes(locale === "ru" ? "Сохранить тарифы" : "Save rates"));

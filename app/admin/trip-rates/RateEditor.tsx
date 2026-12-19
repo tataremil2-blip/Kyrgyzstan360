@@ -155,9 +155,12 @@ export default function RateEditor({ initial, locale, places }: Props) {
         </section>
         <section>
           <h2>{t("Administrator only", "Только для администратора")}</h2>
+          <p>{t("Guided trips use one 4×4 for 1–5 travellers and two for 6–10. Mileage is charged per vehicle. Larger groups get a quote on request.",
+            "Для поездки с гидом на 1–5 туристов нужен один джип, на 6–10 — два. Пробег учитывается для каждого джипа. Для групп больше 10 человек цена по запросу.")}</p>
           <div className="rate-grid">
             {price("guide", "Driver-guide, USD/day", "Водитель-гид, USD/день")}
-            {price("guideStay", "Guide lodging and meals, USD/day", "Проживание и питание гида, USD/день")}
+            {price("secondDriver", "Second driver, USD/day", "Второй водитель, USD/день")}
+            {price("guideStay", "Lodging and meals per driver, USD/day", "Проживание и питание на водителя, USD/день")}
           </div>
           <p>{t("The three figures below are for internal planning only. They do not change the quote.",
             "Три суммы ниже нужны для внутреннего планирования. Они не меняют стоимость поездки.")}</p>

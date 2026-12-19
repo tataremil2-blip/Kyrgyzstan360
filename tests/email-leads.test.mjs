@@ -185,7 +185,7 @@ function savedEstimate(mode = "self") {
     route: { ids: ["bishkek", "burana", "bishkek"] },
     input: { mode, car: "crossover", start: "2027-07-01", end: "2027-07-02", stopNights: [0,1,0],
       stayCount: 2, foodCount: 2, currency: mode === "guided" ? "KGS" : "USD" },
-    estimate: { days: 2, nights: 1, driveKm: 160, guidedKm: 180, rent: 200, fuel: 40, self: 430, deposit: 700,
+    estimate: { travelers: 4, guidedCars: 1, guidedTransport: 370, days: 2, nights: 1, driveKm: 160, guidedKm: 180, rent: 200, fuel: 40, self: 430, deposit: 700,
       lodging: 60, meals: 100, budget: 1130, guided: 600, rates: { fx: 87.5, version: "rate-test" },
       items: [{ id: "visit", unit: "person", count: 2, label: { en: "Museum", ru: "Музей" }, place: "burana",
         enabled: true, amount: 30 }, {id:"unused", enabled:false}] },
@@ -210,6 +210,11 @@ test("offline field mapping preserves the reviewed group price separately from t
   assert.equal(row.details.itinerary,review.itinerary);
   assert.equal(row.details.travelDates,review.dates);
   assert.equal(row.details.estimate,"1,130 USD");
+  assert.equal(row.adults,2);
+  assert.equal(row.details.estimatedTravelers,4);
+  assert.equal(row.details.vehicles,1);
+  assert.equal(Object.fromEntries(row.details.breakdown).Accommodation,"2 travellers · 60 USD");
+  assert.equal(Object.fromEntries(row.details.breakdown).Meals,"2 travellers · 100 USD");
   assert.equal(row.details.currency,"USD");
   assert.deepEqual(row.details.breakdown,review.rows);
   assert.doesNotMatch(JSON.stringify(row), /fingerprint|test-token|secret/);
@@ -264,6 +269,58 @@ const crmPreview = {
   ...livePreview, VERCEL_GIT_COMMIT_REF:"codex/travel-space-preview",
   K360_PREVIEW_CRM_PROJECT:"t".repeat(20), K360_PREVIEW_CRM_SECRET:"sb_secret_synthetic",
 };
+
+test("confirmed estimates carry the reviewed party and vehicles into email and test CRM", async () => {
+  for (const [mode, travelers, vehicles, locale] of [
+    ["guided",5,1,"en"], ["guided",6,2,"ru"], ["guided",10,2,"en"],
+    ["guided",11,null,"ru"], ["guided",100,null,"en"], ["self",6,1,"en"], ["self",11,1,"ru"],
+  ]) {
+    const guided = mode === "guided";
+    const saved = savedEstimate(mode);
+    Object.assign(saved.input, {travelers, stayCount:undefined, foodCount:undefined, ticket:3, entry:1, currency:"USD"});
+    Object.assign(saved.estimate, {travelers, guidedCars:travelers > 10 ? null : travelers > 5 ? 2 : 1,
+      guided:travelers > 10 ? null : 600});
+    const {post,calls,reviews} = load({env:crmPreview, session:async()=>active, reviewBudget:async()=>saved});
+    const review = await reviews.budgetReview(estimateId, guided ? "private" : "rent", locale);
+    assert.equal(review.travelers,travelers);
+    const payload = input({locale, budgetRef:review.ref, durationDays:review.days, travelDates:review.dates});
+    for (const adults of [null,travelers-1]) {
+      assert.equal((await post(req({...payload,adults}))).status,409);
+    }
+    assert.equal(calls.after.length,0);
+    assert.equal(calls.fetch.some(({url})=>url.includes("resend")),false);
+    assert.equal((await post(req({...payload,adults:travelers,vehicles:99}))).status,201);
+    const email = JSON.parse(calls.fetch.at(-1).init.body).text;
+    const ru = locale === "ru";
+    const rows = Object.fromEntries(review.rows);
+    const group = travelers + (ru ? " чел." : " travellers");
+    assert.equal(rows[ru ? "Размер группы" : "Group size"],group);
+    assert.ok(email.includes("Travelers: "+travelers));
+    assert.ok(email.includes(review.itinerary));
+    assert.ok(email.includes(group));
+    assert.ok(email.includes(guided ? "180 " : "160 "));
+    assert.doesNotMatch(email,/guideStay|secondDriver|profit|undefined|NaN|null/);
+    if (guided && vehicles) assert.match(rows[ru ? "Транспорт в туре" : "Jeep tour transport"],/370/);
+    if (vehicles === null) {
+      assert.ok(email.includes(ru ? "Стоимость по запросу" : "Price on request"));
+      assert.doesNotMatch(email,/Estimated total|USD|KGS/);
+    } else {
+      const vehicleLine = guided ? (ru ? "Внедорожники с водителями" : "Jeeps with drivers") : (ru ? "Аренда автомобиля" : "Rental car");
+      assert.ok(rows[vehicleLine].startsWith(vehicles+" "));
+      assert.ok(rows[ru ? "Проживание" : "Accommodation"].startsWith(group));
+      assert.ok(rows[ru ? "Питание" : "Meals"].startsWith(group));
+      assert.equal(rows[ru ? "Дополнительные билеты и сборы" : "Extra tickets and fees"], (3*travelers+1)+" USD");
+    }
+    await calls.after[0]();
+    const row = JSON.parse(calls.crm[0].init.body);
+    assert.equal(row.adults,travelers);
+    assert.equal(row.details.estimatedTravelers,travelers);
+    assert.equal(row.details.vehicles,vehicles);
+    assert.equal(row.details.drivingKm,guided ? 180 : 160);
+    assert.equal(row.details.estimate,review.total);
+  }
+});
+
 async function crmFixture(opts={}, env={}) {
   const fixture = load({env:{...crmPreview,...env}, session:async()=>active,
     reviewBudget:async()=>savedEstimate(), ...opts});

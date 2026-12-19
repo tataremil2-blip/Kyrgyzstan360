@@ -10,7 +10,7 @@ export const defaultRates: Rates = {
   version: "kg-2026-12-v1",
   fx: 87.5, perKm: 20, deposit: 700,
   cars: { sedan: 60, crossover: 100, suv: 140 },
-  guide: 200, guideStay: 70, lodging: 30, meal: 25,
+  guide: 200, secondDriver: 150, guideStay: 70, lodging: 30, meal: 25,
   reserve: 0, profit: 0, commission: 0,
   activities: [
     service("permit", "Border permit", "Погранпропуск",

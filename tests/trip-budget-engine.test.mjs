@@ -17,6 +17,35 @@ const {defaultRates} = load("default-rates");
 const city = ["bishkek", "burana"];
 const estimate = (input = {}, meters = 0, ids = city, rates = defaultRates) => calculateBudget(ids, meters, input, rates);
 
+test("Charge stays, meals and tickets per traveller, transfers per jeep and the rental just once", () => {
+  const base = {days:2, ticket:7, entry:10, pickupKm:25, returnKm:50};
+  for (const travelers of [1,2,4,5,6,10,11,100]) {
+    const q = estimate({...base, travelers}, 100_000);
+    const common = 87 * travelers + 10;
+    const cars = travelers <= 5 ? 1 : travelers <= 10 ? 2 : null;
+    assert.deepEqual([q.travelers,q.guidedCars,q.driveKm,q.guidedKm], [travelers,cars,100,175]);
+    assert.deepEqual([q.lodging,q.meals,q.tickets], [30*travelers,50*travelers,7*travelers+10]);
+    assert.deepEqual([q.rent,q.deposit,q.fuel,q.budget], [280,700,22.86,(100286+common*100)/100]);
+    assert.equal(q.guidedTransport, cars === null ? null : cars === 1 ? 580 : 1060);
+    assert.equal(q.guided, cars === null ? null : common + (cars === 1 ? 580 : 1060));
+    if (cars === null) assert.deepEqual([q.delta,q.netDelta],[null,null]);
+    assert.deepEqual(estimate({...base,travelers,mode:"guided"},100_000),q);
+  }
+  assert.deepEqual(estimate({...base,travelers:4}),estimate(base));
+  const custom = {...defaultRates,secondDriver:160,guideStay:80};
+  const q = estimate({...base,travelers:6,food:false,lodging:false}, 100_000, city, custom);
+  assert.equal(q.guided, 52 + (200+160+2*80)*2 + 2*40);
+  assert.doesNotMatch(JSON.stringify(q), /secondDriver|guideStay/);
+  assert.equal(estimate({travelers:6}, null).guided, null);
+});
+
+test("Six travellers share the UAZ, buy individual permits and can select smaller activity groups",()=>{
+  const ids=["kel-suu","sonkol","altyn-arashan"];
+  const q=estimate({travelers:6,days:2,activities:{horse:{count:2}},stayCount:3,foodCount:1},1000,ids);
+  assert.deepEqual([q.lodging,q.meals,q.activities], [90,50,6*45+2*50+100]);
+  assert.equal(estimate({travelers:6,arashan:"horse"},1000,ids).activities,6*(45+50+100));
+});
+
 test("Ak-Suu and Karakol offer one yurt session at the chosen venue",()=>{
   const place="issyk-kul-hot-springs";
   const input={activities:{yurt:{enabled:true,place}}};
@@ -56,6 +85,9 @@ test("Reject invalid dates, counts, money, distance overrides, private fields an
     {days:0}, {days:366}, {days:2.5}, {days:2,stopNights:[1,1]}, {stopNights:[0]},
     {stopNights:[0,-1]}, {stopNights:[0,1.2]}, {stopNights:[364,1]}, {stopNights:Array(2)},
     {mode:"admin"}, {currency:"EUR"}, {lodging:1}, {food:"true"}, {foodCount:5}, {stayCount:0},
+    {travelers:-1},{travelers:0},{travelers:101},{travelers:"2"},{travelers:1.5},{travelers:null},
+    {travelers:2,foodCount:3},{travelers:6,stayCount:7},{travelers:1,activities:{horse:{count:2}}},
+    {secondDriver:0},{guidedCars:1},
     {room:NaN}, {meal:Infinity}, {room:1.111}, {daily:-1}, {car:"custom"}, {car:"custom", daily:0},
     {car:"__proto__"}, {limit:-100}, {delivery:"10"}, {pickupKm:0.0001}, {returnKm:1_000_001},
     {rates:defaultRates}, {profit:1}, {meters:5}, {guided:0}, {arashan:"jeep"}, {activities:[]},

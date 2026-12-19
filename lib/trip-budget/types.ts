@@ -9,11 +9,11 @@ export type PublicRates = {
   lodging: number; meal: number; activities: Activity[];
 };
 export type Rates = PublicRates & {
-  guide: number; guideStay: number; reserve: number; profit: number; commission: number;
+  guide: number; secondDriver: number; guideStay: number; reserve: number; profit: number; commission: number;
 };
 export type ActivityChoice = { enabled?: boolean; count?: number; place?: string };
 export type BudgetInput = {
-  mode?: "self" | "guided"; currency?: "USD" | "KGS";
+  mode?: "self" | "guided"; currency?: "USD" | "KGS"; travelers?: number;
   start?: string; end?: string; days?: number; stopNights?: number[];
   car?: "sedan" | "crossover" | "suv" | "custom"; daily?: number;
   insurance?: number; delivery?: number; limit?: number; excess?: number;
@@ -27,6 +27,7 @@ export type BudgetInput = {
 export type BudgetItem = Activity & { enabled: boolean; count: number; place: string; amount: number };
 export type Estimate = {
   rates: PublicRates; days: number; nights: number;
+  travelers: number; guidedCars: 1 | 2 | null; guidedTransport: number | null;
   roadKm: number | null; driveKm: number | null; guidedKm: number | null;
   items: BudgetItem[]; uazDays: number;
   lodging: number; meals: number; activities: number; tickets: number;
@@ -41,5 +42,5 @@ export type SavedBudget = {
   id: string; revision: number; route: BudgetRoute; snapshot: EstimateSnapshot; updated: number;
 };
 export type BudgetSummary = Pick<SavedBudget, "id" | "revision" | "updated"> & {
-  title: Copy; amount: number | null; guided: boolean; start?: string; stale: boolean;
+  title: Copy; amount: number | null; guided: boolean; travelers: number; start?: string; stale: boolean;
 };

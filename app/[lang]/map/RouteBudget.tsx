@@ -52,6 +52,7 @@ export default function RouteBudget({lang,owner,route,name,days,source,resume,lo
   function tell(message:string,link=""){setNotice({route:signature,message,link});}
   function options(input:BudgetInput,estimate:Estimate){
     const guided=input.mode==="guided";
+    const onRequest=guided && estimate.guidedCars===null;
     const amount=guided?estimate.guided:estimate.budget;
     async function act(action:"save"|"copy"|"share"|"rent"|"assist"|"private"|"book"){
       if(busy)return;
@@ -86,7 +87,7 @@ export default function RouteBudget({lang,owner,route,name,days,source,resume,lo
       }catch{tell(t("Connection lost. Please try again.","Проверьте связь и повторите попытку."));}
       finally{setBusy(false);}
     }
-    return <div className="budget-actions">
+    return <div className="budget-actions" data-request={onRequest || undefined}>
       <div className="budget-manage">
         <button type="button" disabled={busy} onClick={()=>act("save")}>{saved?.id?t("Update","Обновить"):t("Save trip","Сохранить")}</button>
         {saved?.id&&<button type="button" disabled={busy} onClick={()=>act("copy")}>{t("Save a copy","Создать копию")}</button>}
@@ -96,9 +97,10 @@ export default function RouteBudget({lang,owner,route,name,days,source,resume,lo
       {link&&<label>{t("Read-only copy with dates and prices. Sign-in required. Valid for 30 days.","Копия с датами и ценами. Для просмотра нужен вход. Ссылка действует 30 дней.")}
         <input readOnly value={link} onFocus={e=>e.target.select()}/></label>}
       <button className="km-primary" type="button" disabled={busy} onClick={()=>act(guided?"private":"rent")}>
-        {guided?t("Request a private tour","Запросить индивидуальный тур"):t("Rent a car","Арендовать автомобиль")} →</button>
-      <button className="km-soft" type="button" disabled={busy} onClick={()=>act(guided?"book":"assist")}>
-        {guided?t("Book this adventure","Забронировать тур"):t("Request assistance","Попросить помощи")}</button>
+        {onRequest?t("Request a jeep tour quote","Запросить стоимость джип-тура"):
+          guided?t("Request a private jeep tour","Запросить индивидуальный джип-тур"):t("Rent a car","Арендовать автомобиль")} →</button>
+      {!onRequest && <button className="km-soft" type="button" disabled={busy} onClick={()=>act(guided?"book":"assist")}>
+        {guided?t("Book this adventure","Забронировать тур"):t("Request assistance","Попросить помощи")}</button>}
       <small>{t("We’ll save this estimate for you to review before sending.","Сохраним расчёт и покажем заявку до отправки.")}</small>
     </div>;
   }
