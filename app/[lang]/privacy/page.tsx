@@ -1,4 +1,5 @@
 import { getTranslator } from "@/lib/server-translations";
+import { previewCrmProject } from "@/lib/email-leads/budget-crm";
 import LegalLayout from "../legal/LegalLayout";
 
 const sections = [
@@ -36,7 +37,11 @@ export default async function PrivacyPage({ params }: PageProps<"/[lang]/privacy
   const [analyticsTitle, analyticsBody] = analyticsPolicy[locale];
   return <LegalLayout eyebrow={translate("KYRGYZSTAN360 · LEGAL")} title={translate("Privacy")} accent={translate("")} intro={translate("How Kyrgyzstan360 handles the information you provide when contacting us.")}><section className="legal-content legal-document">{translate(sections.map(([title, body], index) => <article key={title}><span>{translate(String(index + 1).padStart(2, "0"))}</span><div><h2>{translate(title)}</h2><p>{translate(body)}</p></div></article>))}
       <article><span>{sections.length + 1}</span><div><h2>{locale==="ru"?"Личный кабинет":"Traveler account"}</h2><p>{locale==="ru"?"Для входа мы отправляем одноразовую ссылку через Resend. В закрытом хранилище Vercel сохраняются идентификатор на основе почты, маршруты, избранное и статус тестового доступа. Срок действия сеанса на устройстве — до 30 дней. Выход завершает этот сеанс. Для удаления данных свяжитесь с нами.":"We send a one-time sign-in link via Resend. Private Vercel storage holds an email-derived identifier, itineraries, favorites and test access status. A session lasts up to 30 days on a device. Sign out to end it or contact us to delete your data."}</p></div></article>
-      <article><span>{sections.length + 2}</span><div><h2>{requestTitle}</h2><p>{requestBody}</p></div></article>
+      <article><span>{sections.length + 2}</span><div><h2>{requestTitle}</h2><p>{requestBody}</p>
+        {previewCrmProject() && <p>{locale === "ru"
+          ? "В тестовой версии заявки со сметой KyrgyzMap также поступают в отдельную CRM на Supabase. Для обработки заявки сохраняются имя, контакты, идентификатор аккаунта, пожелания, даты, маршрут и расчёт стоимости. Используйте только тестовые данные."
+          : "In this preview, requests with a KyrgyzMap estimate also go to a separate test CRM on Supabase. We store your name, contact details, account ID, preferences, dates, itinerary and estimate to handle your request. Please use test data only."}</p>}
+      </div></article>
       <article><span>{sections.length + 3}</span><div><h2>{analyticsTitle}</h2><p>{analyticsBody}</p></div></article>
       <article id="mini-guide"><span>{sections.length + 4}</span><div>
         <h2>{locale === "ru" ? "Мини-гид и спецпредложения" : "Mini-guide and special offers"}</h2>

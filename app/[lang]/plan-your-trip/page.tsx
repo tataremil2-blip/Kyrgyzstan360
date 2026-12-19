@@ -71,6 +71,9 @@ export default async function PlanYourTrip({ params, searchParams }: PageProps<"
             <dl>{review.rows.map(([label, value], i) => <div key={i}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
           </details>
           <a href={review.href}>{ru ? "Изменить на карте" : "Edit on map"} →</a>
+          {review.crmProject && <p className="trip-privacy">{ru
+            ? "После отправки мы сохраним ваше имя, контакты, идентификатор аккаунта, маршрут и смету в тестовой CRM для обработки заявки. Используйте тестовые данные."
+            : "When you submit, we’ll save your name, contact details, account ID, route and estimate in our test CRM to handle the enquiry. Please use test data."}</p>}
         </section>
       </header>
       <TripRequestForm key={review.ref.fingerprint} locale={lang} budgetRef={review.ref}

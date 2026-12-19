@@ -4,6 +4,7 @@ import { travelSession } from "@/lib/travel/session";
 import { reviewBudget } from "@/lib/trip-budget/service";
 import catalog from "@/lib/trip-pdf/catalog.json";
 import type { Lead } from "./validation";
+import { previewCrmProject } from "./budget-crm";
 
 const actions = {
   rent: { en: "Rent a car", ru: "Аренда автомобиля" },
@@ -88,9 +89,20 @@ export async function budgetReview(id: unknown, intent: unknown, lang: Lang) {
     money((input.ticket ?? 0) * 4 + (input.entry ?? 0))]);
 
   // Confirmation detects changes between the page view and POST. Ownership is checked independently on each request.
-  const fingerprint = createHash("sha256").update(JSON.stringify([account.id, id, intent, lang, saved])).digest("hex");
+  const crmProject = previewCrmProject();
+  const check = [account.id, id, intent, lang, saved];
+  // Require a fresh review if the storage notice or destination changes.
+  if (crmProject) check.push("kyrgyzmap-preview-v1/" + crmProject);
+  const fingerprint = createHash("sha256").update(JSON.stringify(check)).digest("hex");
   const ref: BudgetReference = {id, intent, fingerprint};
   return {state: "ready", href, ref, title: actions[intent][lang], rows, total, depositNote, itinerary,
+    crmProject, start: input.start, end: input.end,
+    tripDetails: {
+      stops: route.ids, mode: guided ? "guided" : "self", vehicle: guided ? "guide" : input.car ?? "suv",
+      drivingKm: guided ? q.guidedKm : q.driveKm, nights: q.nights, stopNights: input.stopNights,
+      accommodation: input.lodging !== false, meals: input.food !== false,
+      activities: q.items.filter(a => a.enabled).map(({id, place, count}) => ({id, place, count})),
+    },
     dates, days:q.days, owner:account.id, version:q.rates.version, currency} as const;
 }
 
@@ -102,11 +114,12 @@ export async function verifyBudgetLead(raw: unknown, data: Lead) {
   const review = await budgetReview(raw.id, raw.intent, data.locale);
   if (review.state !== "ready" || review.ref.fingerprint !== raw.fingerprint ||
       data.durationDays !== review.days || (review.dates && data.travelDates !== review.dates)) return null;
-  return [
+  const lines = [
     "KyrgyzMap · " + review.title, "Account ID: " + review.owner, "Saved estimate: " + review.ref.id,
     "Rate version: " + review.version, "Route: " + review.itinerary,
     ...review.rows.map(([key, value]) => key + ": " + value),
     "Estimated total (" + review.currency + "): " + review.total,
     ...(review.depositNote ? [review.depositNote] : []),
   ];
+  return { review, lines };
 }

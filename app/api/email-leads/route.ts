@@ -1,5 +1,6 @@
 import { createHmac } from "node:crypto";
 import { isIP } from "node:net";
+import { after } from "next/server";
 import { checkRateLimit } from "@vercel/firewall";
 import { validateLead } from "@/lib/email-leads/validation";
 
@@ -39,7 +40,7 @@ async function readBody(request: Request, signal: AbortSignal): Promise<Record<s
 export async function POST(request: Request) {
   const deadline = AbortSignal.timeout(22_000);
   try {
-    // Delivery stays email-only. Ordinary enquiries never load account or route storage.
+    // Ordinary enquiries never load account or route storage.
     const env = process.env;
     if (env.VERCEL !== "1" || env.NODE_ENV !== "production" ||
         !["preview", "production"].includes(env.VERCEL_ENV ?? "")) return failure("unavailable");
@@ -83,7 +84,8 @@ export async function POST(request: Request) {
     const challenge = await check.json();
     if (challenge.success !== true || challenge.hostname !== origin.hostname || challenge.action !== "trip_request") return failure("challenge", 400);
 
-    const review = hasBudget ? await (await import("@/lib/email-leads/budget-review")).verifyBudgetLead(input.budgetRef, data) : null;
+    const verified = hasBudget ? await (await import("@/lib/email-leads/budget-review")).verifyBudgetLead(input.budgetRef, data) : null;
+    const review = verified?.lines;
     if (hasBudget && !review) return failure("estimate", 409);
     deadline.throwIfAborted();
 
@@ -107,7 +109,8 @@ export async function POST(request: Request) {
         ...legacyBudget, "Language: " + data.locale,
         ...(review ? ["", ...review] : []),
         "", "Travel wishes:", data.preferences || "Not specified",
-        "", "This enquiry was delivered by email. It is not stored in CRM.",
+        "", verified?.review.crmProject ? "Preview CRM sync follows email delivery. Check the inbox before following up." :
+          "This enquiry was delivered by email. It is not stored in CRM.",
       ].join("\n"),
     };
     const sent = await fetch("https://api.resend.com/emails", {
@@ -118,7 +121,19 @@ export async function POST(request: Request) {
     if (!sent.ok) return failure("unavailable");
     const receipt = await sent.json();
     if (typeof receipt.id !== "string" || !/^[a-f0-9-]{36}$/i.test(receipt.id)) return failure("unavailable");
-    return result({ reference, replayed: sent.headers.get("idempotent-replayed") === "true" }, 201);
+    const replayed = sent.headers.get("idempotent-replayed") === "true";
+    if (verified?.review.crmProject && !replayed) {
+      // Email acceptance is final. Neither scheduling nor CRM errors should trigger a resubmission.
+      try {
+        after(async () => {
+          try {
+            const { recordBudgetLead } = await import("@/lib/email-leads/budget-crm");
+            await recordBudgetLead(data, verified.review, receipt.id, fingerprint, reference);
+          } catch { console.warn("preview_budget_crm_failed"); }
+        });
+      } catch { console.warn("preview_budget_crm_not_scheduled"); }
+    }
+    return result({ reference, replayed }, 201);
   } catch {
     // Provider errors may contain personal data or credentials; never log their bodies/messages.
     return failure("unavailable");

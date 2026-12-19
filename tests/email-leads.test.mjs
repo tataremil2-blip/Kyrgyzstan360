@@ -11,15 +11,20 @@ function compile(s) { return ts.transpileModule(s, { compilerOptions: { module: 
 const validation = {};
 vm.runInNewContext(compile(source("lib/email-leads/validation.ts")), { exports: validation });
 const compiledReview = compile(source("lib/email-leads/budget-review.ts"));
+const compiledCrm = compile(source("lib/email-leads/budget-crm.ts"));
+const records = {};
+vm.runInNewContext(compile(source("lib/email-leads/budget-record.ts")), {exports:records});
 function load(options = {}) {
-  const calls = { rate: [], fetch: [] };
+  const calls = { rate: [], fetch: [], after: [], crm: [], warnings: [] };
   const exports = {};
   const reviews = {};
+  const crm = {};
   vm.runInNewContext(compiledReview, {
     exports: reviews,
     require(name) {
       if (name === "server-only") return {};
       if (name === "node:crypto") return require(name);
+      if (name === "./budget-crm") return crm;
       if (name === "@/lib/trip-pdf/catalog.json") return { default: require("../lib/trip-pdf/catalog.json") };
       if (name === "@/lib/travel/session") return { travelSession: options.session };
       if (name === "@/lib/trip-budget/service") return { reviewBudget: options.reviewBudget };
@@ -27,12 +32,30 @@ function load(options = {}) {
     },
   });
   const env = { NODE_ENV:"production", VERCEL:"1", VERCEL_ENV:"preview", APP_BASE_URL:"https://test.vercel.app", RESEND_API_KEY:"re_test", TURNSTILE_SECRET_KEY:"test", TRIP_REQUEST_RATE_LIMIT_SECRET:"test-secret-only-01234567890123456789", RESEND_FROM_EMAIL:"Kyrgyzstan360 <travel@kyrgyzstan360.com>", TRIP_REQUEST_OPERATOR_EMAIL:"tataremil2@gmail.com", ...options.env };
+  vm.runInNewContext(compiledCrm, {
+    exports:crm, process:{env}, AbortSignal,
+    require(name) {
+      if(name==="server-only") return {};
+      if(name==="./budget-record") return records;
+      throw Error("Unexpected CRM dependency " + name);
+    },
+    fetch: async (url,init) => {
+      calls.crm.push({url,init});
+      if(options.crmThrow) throw Error("private provider error");
+      return new Response(null,{status:options.crmStatus ?? 201});
+    },
+  });
   vm.runInNewContext(compile(source("app/api/email-leads/route.ts")), {
     exports, process:{env}, URL, URLSearchParams, Headers, Response, Request, AbortSignal, TextDecoder, Uint8Array,
     require(name) {
       if(name.startsWith("node:")) return require(name);
       if(name === "@/lib/email-leads/validation") return validation;
       if(name === "@/lib/email-leads/budget-review") return reviews;
+      if(name === "@/lib/email-leads/budget-crm") return crm;
+      if(name === "next/server") return {after:fn=>{
+        if(options.afterThrow) throw Error("private scheduling error");
+        calls.after.push(fn);
+      }};
       if(name === "@vercel/firewall") return {checkRateLimit:async(id,args)=>{calls.rate.push({id,args});if(options.rateThrow)throw Error("private");return options.rate ?? {rateLimited:false};}};
       throw Error("Forbidden dependency: " + name);
     },
@@ -45,9 +68,13 @@ function load(options = {}) {
       if(options.sendThrow)throw Error("private");
       return Response.json(options.receipt ?? {id:"00000000-0000-4000-8000-000000000001"}, {status:options.sendStatus??200,headers:options.replayed?{"idempotent-replayed":"true"}:{}});
     },
-    console: new Proxy({}, {get(){return ()=>{throw Error("Must not log personal information");};}})
+    console: new Proxy({}, {get(_,key){return (...args)=>{
+      if(key!=="warn" || args.length!==1 || !/^preview_budget_crm_(failed|not_scheduled)$/.test(args[0]))
+        throw Error("Must not log personal information");
+      calls.warnings.push(args[0]);
+    };}})
   });
-  return {post:exports.POST,calls,reviews};
+  return {post:exports.POST,calls,reviews,env};
 }
 const input = extra => ({name:"TEST Traveler",email:"guest@example.com",token:"test-token",...extra});
 const req = (body, overrides={}) => new Request("https://test.vercel.app/api/email-leads", {method:"POST",headers:{"content-type":"application/json",origin:"https://test.vercel.app","x-vercel-forwarded-for":"192.0.2.1",...overrides},body:typeof body==="string"?body:JSON.stringify(body)});
@@ -229,6 +256,84 @@ test("each estimate intent emails the reviewed private route and current prices 
     }
     await post(req({...request, token:"fresh"}));
     assert.equal(calls.fetch[1].init.headers["Idempotency-Key"], calls.fetch[3].init.headers["Idempotency-Key"]);
+    assert.equal(calls.after.length,0);
+  }
+});
+
+const crmPreview = {
+  ...livePreview, VERCEL_GIT_COMMIT_REF:"codex/travel-space-preview",
+  K360_PREVIEW_CRM_PROJECT:"t".repeat(20), K360_PREVIEW_CRM_SECRET:"sb_secret_synthetic",
+};
+async function crmFixture(opts={}, env={}) {
+  const fixture = load({env:{...crmPreview,...env}, session:async()=>active,
+    reviewBudget:async()=>savedEstimate(), ...opts});
+  const review = await fixture.reviews.budgetReview(estimateId,"rent","en");
+  const request = input({budgetRef:review.ref, travelDates:review.dates, durationDays:review.days,
+    phone:"@traveler", adults:2, owner:"forged", route:["forged"], total:"forged"});
+  return {...fixture,review,request};
+}
+
+test("isolated Preview CRM receives only the reviewed trip after confirmed delivery",async()=>{
+  const {post,calls,request,review}=await crmFixture();
+  const res=await post(req(request));
+  assert.equal(res.status,201);
+  assert.equal(calls.fetch.length,2);
+  assert.equal(calls.after.length,1);
+  assert.equal(calls.crm.length,0);
+  await calls.after[0]();
+  assert.equal(calls.crm.length,1);
+  const {url,init}=calls.crm[0];
+  assert.equal(url,"https://"+crmPreview.K360_PREVIEW_CRM_PROJECT+".supabase.co/rest/v1/travel_requests?on_conflict=request_key");
+  assert.equal(init.headers.Prefer,"resolution=ignore-duplicates,return=minimal");
+  assert.equal(init.redirect,"error");
+  const row=JSON.parse(init.body);
+  assert.equal(row.request_key,"00000000-0000-4000-8000-000000000001");
+  assert.equal(row.details.reference,(await res.json()).reference);
+  assert.equal(row.details.accountId,"owner-test");
+  assert.deepEqual(row.details.stops,["bishkek","burana","bishkek"]);
+  assert.equal(row.details.vehicle,"crossover");
+  assert.equal(row.details.drivingKm,160);
+  assert.equal(row.details.mode,"self");
+  assert.equal(row.start_date,"2027-07-01");
+  assert.equal(row.end_date,"2027-07-02");
+  assert.equal(row.flexible_dates,false);
+  assert.equal(row.details.estimate,review.total);
+  assert.deepEqual(row.details.activities,[{id:"visit",place:"burana",count:2}]);
+  assert.doesNotMatch(init.body,/forged|test-token|secret|commission|guideStay|profit|unused/);
+  assert.deepEqual(calls.warnings,[]);
+});
+
+test("CRM never accepts an ordinary, failed, replayed or stale request",async()=>{
+  for(const [opts,expected] of [[{sendStatus:503},503],[{receipt:{}},503],[{replayed:true},201],
+    [{challenge:{success:false}},400],[{rate:{rateLimited:true}},429]]){
+    const {post,calls,request}=await crmFixture(opts);
+    assert.equal((await post(req(request))).status,expected);
+    assert.equal(calls.after.length,0);
+  }
+  const {post,calls,request,env}=await crmFixture();
+  assert.equal((await post(req(input()))).status,201);
+  env.K360_PREVIEW_CRM_PROJECT="z".repeat(20);
+  assert.equal((await post(req(request))).status,409);
+  assert.equal(calls.after.length,0);
+});
+
+test("storage stays off outside the configured Preview branch and rejects shared credentials",async()=>{
+  for(const env of [{VERCEL_ENV:"production"},{VERCEL_GIT_COMMIT_REF:"main"},{K360_PREVIEW_CRM_SECRET:""},
+    {K360_PREVIEW_CRM_PROJECT:"not-a-project.example"},{K360_PREVIEW_LIVE_FORM:"0"},
+    {SUPABASE_SECRET_KEY:crmPreview.K360_PREVIEW_CRM_SECRET},
+    {NEXT_PUBLIC_SUPABASE_URL:"https://"+crmPreview.K360_PREVIEW_CRM_PROJECT+".supabase.co"}]){
+    const {review}=await crmFixture({},env);
+    assert.equal(review.crmProject,null);
+  }
+});
+
+test("CRM transport and scheduling failures never turn accepted mail into a failed lead",async()=>{
+  for(const opts of [{crmStatus:500},{crmThrow:true},{afterThrow:true}]){
+    const {post,calls,request}=await crmFixture(opts);
+    assert.equal((await post(req(request))).status,201);
+    for(const job of calls.after)await job();
+    assert.deepEqual(calls.warnings,[opts.afterThrow?"preview_budget_crm_not_scheduled":"preview_budget_crm_failed"]);
+    assert.equal(calls.fetch.length,2);
   }
 });
 
