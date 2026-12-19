@@ -92,7 +92,7 @@ export default function Workspace({lang,options,initialData,emil,directory,initi
   const advice=<GuideAdvice ids={adviceIds} lang={lang}/>;
   const name=(id:string)=>tourPoints[id][lang];
   const calculator=(panel==="trip" || (panel==="tours" && tour && day===-1)) && ids.length>1 &&
-    <RouteBudget key={tour?.id??guide?.id??route.preset??route.key??"custom"} lang={lang} owner={initialData.owner} name={name}
+    <RouteBudget key={tour?.id??guide?.id??route.preset??route.key??"custom"} lang={lang} owner={initialData.owner} name={(id,locale)=>tourPoints[id][locale]}
       route={{ids,tour:tour?.id,guide:guide?.id}} days={tour?.days??guide?.days} source={source}
       resume={initialTool==="budget" && !!tour} drafts={drafts} onExport={onExport}
       remember={(key,draft)=>setDrafts(prev=>({...prev,[key]:draft}))}/>;

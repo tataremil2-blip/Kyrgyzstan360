@@ -1,13 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import type { ActivityChoice, BudgetInput, BudgetItem, BudgetRoute, Estimate, EstimateSnapshot, ViaNight } from "@/lib/trip-budget/types";
+import type { ActivityChoice, BudgetInput, BudgetItem, BudgetRoute, Estimate, EstimateSnapshot, StayDay, ViaNight } from "@/lib/trip-budget/types";
+import { bookingSearch } from "@/lib/trip-budget/booking";
+import { matchesProgramme } from "@/lib/trip-budget/schedule";
 import "./trip-budget.css";
 
 type Props = {
   lang: "en" | "ru";
   route: BudgetRoute;
-  name: (id: string) => string;
+  programme?: StayDay[];
+  name: (id: string, locale?: "en" | "ru") => string;
   owner: string;
   initial?: EstimateSnapshot;
   initialIds?: string[];
@@ -163,7 +166,7 @@ type PanelProps = Props & {
   quote?: Estimate; pending?: boolean; error?: number; retry: () => void;
 };
 
-export function BudgetPanel({ lang, route, name, initial, input, patch, quote, pending, error, retry, children, onExport }: PanelProps) {
+export function BudgetPanel({ lang, route, name, programme, initial, input, patch, quote, pending, error, retry, children, onExport }: PanelProps) {
   const t: Translate = (en, ru) => lang === "ru" ? ru : en;
   const editor = useRef<HTMLDetailsElement>(null);
   const stays = quote?.stays;
@@ -173,6 +176,23 @@ export function BudgetPanel({ lang, route, name, initial, input, patch, quote, p
   const { days, assigned, dated } = schedule({ ...input, stopNights:pins, viaNights:via });
   const { valid } = schedule(input);
   const waiting = auto && !stays;
+  const published = programme && matchesProgramme(route.ids, input, days - 1, programme) ? programme : undefined;
+  function accommodation(key: string, place: string, englishName: string, index?: number) {
+    const links = new Map<string, string>();
+    if (published && pins && index !== undefined) {
+      const start = pins.slice(0, index).reduce((total, n) => total + n, 0);
+      for (const day of published.slice(start, start + pins[index])) {
+        if (day.booking?.startsWith("https://www.booking.com/")) links.set(day.booking, day.overnight?.[lang] ?? place);
+      }
+    }
+    if (!links.size) links.set(bookingSearch(key, englishName), place);
+    const title = t("Find stays on Booking.com", "Жильё на Booking.com");
+    return Array.from(links, ([href, location]) =>
+      <a key={href} className="tb-booking" href={href} target="_blank" rel="noopener noreferrer"
+        aria-label={title + " · " + location}>
+        {links.size > 1 ? location + " · Booking.com" : title} <span aria-hidden="true">↗</span>
+      </a>);
+  }
   const manualStay = (index: number, value: number, between = false, town?: string) => {
     const stopNights = route.ids.map((_,i) => !between && index === i ? value : pins?.[i] ?? 0);
     const viaNights = via.map(([after,key,count],i): ViaNight => between && index === i
@@ -383,12 +403,14 @@ export function BudgetPanel({ lang, route, name, initial, input, patch, quote, p
           {!waiting && route.ids.map((id,i) => {
             const maxMore = (dated || input.days ? days : 365) - 1 - assigned;
             const count = pins?.[i] ?? 0;
+            const place = stays?.stopLabels?.[i]?.[lang] ?? name(id);
             return <div key={i + id} className="tb-visit">
               <div data-overnight={count > 0 || undefined}>
                 <Numeric report={report} t={t} field={"stopNights." + i}
-                  label={(i + 1) + ". " + (stays?.stopLabels?.[i]?.[lang] ?? name(id))} value={count} decimals={0}
+                  label={(i + 1) + ". " + place} value={count} decimals={0}
                   max={Math.max(0, maxMore + count)} onValue={n => manualStay(i,n)} />
                 {progress("stop"+i,stays?.stopKm?.[i])}
+                {count > 0 && accommodation(id, place, name(id, "en"), i)}
                 {i === route.ids.length-1 && stages.has("end") && <small>{t("Last drive · ", "До финиша · ")}{km(stages.get("end"))}</small>}
               </div>
               {via.map(([after,key,nights],j) => {
@@ -407,6 +429,7 @@ export function BudgetPanel({ lang, route, name, initial, input, patch, quote, p
                     label={s?.label?.[lang] ?? t("Choose a place", "Место нужно уточнить")}
                     value={nights} decimals={0} max={Math.max(0,maxMore+nights)} onValue={n => manualStay(j,n,true)} />
                   {progress(i+":"+key,s?.km) ?? (!!s?.km && <small>{t("On the way · ", "По пути · ")}{km(s.km)}{t(" from the start", " от старта")}</small>)}
+                  {nights > 0 && s?.label && accommodation(key, s.label[lang], s.label.en)}
                 </div>;
               })}
             </div>;

@@ -2,7 +2,7 @@
 
 import {useEffect, useRef, useState} from "react";
 import {useRouter} from "next/navigation";
-import type {BudgetInput, BudgetRoute, Estimate, EstimateSnapshot, SavedBudget} from "@/lib/trip-budget/types";
+import type {BudgetInput, BudgetRoute, Estimate, EstimateSnapshot, SavedBudget, StayDay} from "@/lib/trip-budget/types";
 import {scheduleFor} from "@/lib/trip-budget/schedule";
 import TripBudget from "./TripBudget";
 import "./budget-actions.css";
@@ -10,8 +10,8 @@ import "./budget-actions.css";
 type Draft = {ids:string[];input:BudgetInput;saved?:SavedBudget};
 export type BudgetCache = Record<string,Draft>;
 type Props = {
-  lang:"ru"|"en"; owner?:string; route:BudgetRoute; name:(id:string)=>string;
-  days?:{ids:string[]}[]; source?:SavedBudget; resume?:boolean; login?:string;
+  lang:"ru"|"en"; owner?:string; route:BudgetRoute; name:(id:string,locale:"ru"|"en")=>string;
+  days?:StayDay[]; source?:SavedBudget; resume?:boolean; login?:string;
   drafts:BudgetCache; remember:(key:string,draft:Draft)=>void;
   onExport?:(snapshot:EstimateSnapshot|null|undefined)=>void;
 };
@@ -106,8 +106,8 @@ export default function RouteBudget({lang,owner,route,name,days,source,resume,lo
   }
 
   return <div ref={root} className="route-budget">
-    <TripBudget key={key} lang={lang} owner={owner} route={route} onExport={onExport}
-      name={id=>id==="issyk-kul-hot-springs"?t("Ak-Suu area · ","Район Ак-Суу · ")+name(id):name(id)} initial={initial}
+    <TripBudget key={key} lang={lang} owner={owner} route={route} onExport={onExport} programme={days}
+      name={(id,locale=lang)=>id==="issyk-kul-hot-springs"?(locale==="ru"?"Район Ак-Суу · ":"Ak-Suu area · ")+name(id,locale):name(id,locale)} initial={initial}
       initialIds={draft?.ids??saved?.route.ids} onInput={(trip,input)=>{tell("");remember(key,{ids:trip.ids,input,saved});}}>
       {options}
     </TripBudget>

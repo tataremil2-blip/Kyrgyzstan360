@@ -12,9 +12,10 @@ function load(file,stub={},globals={}){
 }
 const tourGeometry=load('lib/trip-pdf/tour-routes.ts');
 const schedule=load('lib/trip-budget/schedule.ts');
-const nights=load('lib/trip-budget/overnights.ts',{'./schedule':schedule});
+const booking=load('lib/trip-budget/booking.ts');
+const nights=load('lib/trip-budget/overnights.ts',{'./schedule':schedule,'./booking':booking});
 const labels=load('lib/trip-budget/stay-labels.ts');
-const costs=load('lib/trip-pdf/budget.ts',{'../trip-budget/overnights':nights,'../trip-budget/stay-labels':labels});
+const costs=load('lib/trip-pdf/budget.ts',{'../trip-budget/overnights':nights,'../trip-budget/stay-labels':labels,'../trip-budget/booking':booking});
 const render=load('lib/trip-pdf/render.ts',{'./tour-routes':tourGeometry,'./budget':costs});
 const catalog=require('../lib/trip-pdf/catalog.json');
 const {calculateBudget}=load('lib/trip-budget/engine.ts');
@@ -36,7 +37,7 @@ test('The traveller PDF itemises the selected trip and reconciles nights, daily 
  const legs=await travelRoads(ids);
  const estimate=calculateBudget(ids,legs.reduce((n,s)=>n+s.meters,0),input,defaultRates);
  const pdf=await PDFDocument.load(await render.renderTrip(plan,legs,undefined,{input,estimate}));
- checkStopLinks(pdf,ids);
+ checkStopLinks(pdf,ids,tourGeometry.getTourRoute('highland-loop').days.slice(0,-1).map(d=>d.booking));
  assert.ok(printed.includes('7 ноч. × 4 чел. × 30 USD'));
  assert.ok(printed.includes('8 дн. × 4 чел. × 25 USD'));
  assert.equal(printed.filter(s=>s==='Погранпропуск').length,1);
@@ -52,7 +53,10 @@ test('The traveller PDF itemises the selected trip and reconciles nights, daily 
 
 function budgetPages(ids,rates){
  const headers=[],pages=[];
- const layout={font:{widthOfTextAtSize:(s,size)=>s.length*size*.59},heading:h=>{
+ const layout={font:{widthOfTextAtSize:(s,size)=>s.length*size*.59},link:(uri,x,y,w,h)=>{
+   assert.equal(new URL(uri).origin,'https://www.booking.com');
+   assert.ok(y>=40 && y+h<=670 && x>=34 && x+w<=246);
+ },heading:h=>{
    headers.push(h);
    const entries=[];pages.push(entries);
    return {drawRectangle(){},drawText(str,{x,y,size}){
@@ -85,8 +89,8 @@ test('PDF orders measured and unconfirmed stays between visits and keeps fixed-d
    const title=ru?'Где ночуем · км от старта':'Overnight · km from start';
    assert.ok(text.includes(title));
    const daily=text.slice(text.indexOf(title));
-   const a=ru?'По пути · Село А · 222 км':'On the way · Village A · 222 km';
-   const b=ru?'По пути · Село Б · 800 км':'On the way · Village B · 800 km';
+   const a=ru?'Село А · 222 км':'Village A · 222 km';
+   const b=ru?'Село Б · 800 км':'Village B · 800 km';
    const unknown=ru?'По пути · Место уточняется · 440 км':'On the way · To be confirmed · 440 km';
    const expected=[a,a,unknown,catalog.points.osh[lang],b,catalog.points.bishkek[lang],
      ru?'Место не выбрано':'To be chosen',ru?'Конец поездки':'End of trip'];
@@ -97,6 +101,25 @@ test('PDF orders measured and unconfirmed stays between visits and keeps fixed-d
      pos=found+label.length;
    }
    assert.doesNotMatch(text,/private-|Removed|Удалено|undefined|NaN/);
+ }
+});
+
+test('Daily PDF links use actual place names for each assigned night and skip missing and removed stays', async()=>{
+ const ids=['bishkek','osh','bishkek'];
+ const input={days:7,stopNights:[0,1,0]};
+ const estimate=calculateBudget(ids,1100000,input,defaultRates);
+ estimate.stays={stopNights:input.stopNights,via:[
+   {after:0,key:'1527322',km:210,label:{en:'Suusamyr',ru:'Суусамыр'},count:2},
+   {after:0,key:'gap-99',km:420,label:null,count:1},
+   {after:1,key:'1528005',km:730,label:{en:'Kazarman',ru:'Казарман'},count:1},
+   {after:1,key:'1527592',km:990,label:{en:'Naryn',ru:'Нарын'},count:0},
+ ]};
+ for(const lang of ['en','ru']){
+   const plan=render.resolveTrip({lang,stops:ids});
+   const pdf=await PDFDocument.load(await render.renderTrip(plan,[],undefined,{input,estimate}));
+   const places=['Suusamyr','Suusamyr','Osh','Kazarman'];
+   checkStopLinks(pdf,ids,places.map(name=>'https://www.booking.com/searchresults.html?ss='+
+     encodeURIComponent(name+', Kyrgyzstan')));
  }
 });
 
@@ -232,7 +255,7 @@ test('Map PDF prints the guide advice once per area in RU and EN with the origin
  for(const lang of ['ru','en']){
    const plan=render.resolveTrip({lang,tour:'group'});
    const pdf=await PDFDocument.load(await render.renderTrip(plan,tourGeometry.tourRoadSegments(plan.ids)));
-   checkStopLinks(pdf,plan.ids);
+   checkStopLinks(pdf,plan.ids,plan.tour.days.slice(0,-1).map(d=>d.booking));
    const copy=printed.join(' ');
    assert.match(copy,lang==='ru'?/40 €/:/€40/);
    assert.match(copy,lang==='ru'?/лето.*4×4/:/summer.*4×4/);
@@ -305,7 +328,7 @@ test('Offline itineraries keep up to 60 distinct cover markers and restore only 
    const photos=pdf.getPage(0).node.Resources().lookup(PDFName.of('XObject'),PDFDict).entries();
    assert.equal(photos.length,1);
    assert.equal(pdf.context.lookup(photos[0][1]).dict.get(PDFName.of('Filter')).toString(),'/DCTDecode');
-   checkStopLinks(pdf,plan.ids);
+   checkStopLinks(pdf,plan.ids,plan.tour?.days.slice(0,-1).map(d=>d.booking));
  }
  const plan=render.resolveTrip({lang:'ru',stops:['bishkek']});
  const pdf=await PDFDocument.load(await render.renderTrip(plan,[],origin+'/?login=private'));

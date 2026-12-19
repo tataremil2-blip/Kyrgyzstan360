@@ -269,6 +269,23 @@
   position: absolute; overflow: hidden; width: 1px; height: 1px; clip-path: inset(50%);
 }
 .km .trip-budget .tb-via small { grid-column: 1 / -1; }
+.km .trip-budget .tb-stops .tb-booking {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 40px;
+  margin-top: 5px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: var(--k360-surface);
+  color: var(--k360-pine);
+  font: 650 13px/1.35 var(--k360-font);
+  text-decoration: none;
+}
+.km .trip-budget .tb-booking span { font-size: 16px; }
+.km .trip-budget .tb-booking:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: 3px; }
 .km .trip-budget .tb-stops select { font-size: 14px; font-weight: 650; }
 .km .trip-budget .km-budget .tb-unplaced { color: #793915; }
 .km .trip-budget .km-budget small a { color:var(--k360-pine); text-decoration:underline; }

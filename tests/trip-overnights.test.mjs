@@ -15,8 +15,11 @@ function load(file, modules = {}) {
   new Function("exports", "require", outputText)(out, name => modules[name] ?? local(name));
   return out;
 }
-const { scheduleFor } = load("schedule");
-const { overnightNames } = load("overnights", { "./schedule": { scheduleFor } });
+const schedule = load("schedule");
+const { scheduleFor } = schedule;
+const booking = load("booking");
+const { overnightStops } = load("overnights", { "./schedule": schedule, "./booking": booking });
+const overnightNames = (...args) => overnightStops(...args).map(stop => stop?.label ?? null);
 const tours = createRequire(import.meta.url)("../lib/trip-pdf/tour-routes.json");
 const loop = ["bishkek", "burana", "chong-kemin", "kochkor", "kalmak-ashuu-pass", "sonkol",
   "mels-pass", "tashrabat", "kel-suu", "tosor-pass", "altyn-arashan", "bishkek"];
@@ -37,7 +40,28 @@ test("The PDF uses the actual overnight of every published tour and excludes the
     assert.equal(input.stopNights.reduce((a, b) => a + b), days.length - 1);
     for (const lang of ["ru", "en"]) assert.deepEqual(overnightNames(ids, input, days.length - 1, lang, days),
       days.slice(0, -1).map(day => day.overnight[lang]));
+    assert.deepEqual(overnightStops(ids, input, days.length - 1, "ru", days).map(stop => stop.booking),
+      days.slice(0, -1).map(day => day.booking));
   }
+});
+
+test("Booking searches distinguish the two countries, landmarks and towns without sharing the trip", () => {
+  const towns = createRequire(import.meta.url)("../lib/trip-budget/towns.json");
+  function query(key, name) {
+    const url = new URL(booking.bookingSearch(key, name));
+    assert.equal(url.origin + url.pathname, "https://www.booking.com/searchresults.html");
+    assert.deepEqual([...url.searchParams.keys()], ["ss"]);
+    return url.searchParams.get("ss");
+  }
+  assert.equal(towns.filter(t => query(t.id, t.en).endsWith(", Kazakhstan")).length, 18);
+  assert.equal(query("1528238", "Kaindy"), "Kaindy, Kyrgyzstan");
+  assert.equal(query("kaindy", "Lake Kaindy"), "Lake Kaindy, Kazakhstan");
+  assert.equal(query("1526384", "Almaty"), "Almaty, Kazakhstan");
+  assert.equal(query("1527715", "Kyzyl-Oi"), "Kyzyloy, Kyrgyzstan");
+  assert.equal(query("kyzyl-oi", "Kyzyl-Oi"), "Kyzyloy, Kyrgyzstan");
+  assert.equal(query("kel-suu", "Кёль-Суу"), "Kok-Kiya, Kel-Suu, Kyrgyzstan");
+  assert.equal(query("osh-bazaar", "Osh Bazaar"), "Bishkek, Kyrgyzstan");
+  assert.equal(query("test", "A & B #2"), "A & B #2, Kyrgyzstan");
 });
 
 test("Edits override the programme and extra nights remain unnamed", () => {

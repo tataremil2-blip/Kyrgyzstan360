@@ -1,4 +1,6 @@
 export type Copy = { ru: string; en: string };
+export type StayDay = { ids: string[]; overnight?: Copy; booking?: string };
+export type OvernightStop = { label: string; booking?: string };
 export type Activity = {
   id: string; label: Copy; places: string[]; unit: "person" | "group";
   price: number; selected: boolean; kind: "activity" | "ticket";

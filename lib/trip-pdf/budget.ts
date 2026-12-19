@@ -1,23 +1,24 @@
 import type { PDFFont, PDFPage, RGB } from "pdf-lib";
-import type { BudgetInput, Copy, Estimate } from "../trip-budget/types";
-import { overnightNames } from "../trip-budget/overnights";
+import type { BudgetInput, Copy, Estimate, OvernightStop, StayDay } from "../trip-budget/types";
+import { overnightStops } from "../trip-budget/overnights";
+import { bookingSearch } from "../trip-budget/booking";
 import { stayLabels } from "../trip-budget/stay-labels";
 import catalog from "./catalog.json";
 
 export type TripBudget = { input: BudgetInput; estimate: Estimate };
 type Layout = {
   font: PDFFont; heading: (title: string) => PDFPage;
+  link: (uri: string, x: number, y: number, w: number, h: number) => void;
   ink: RGB; pine: RGB; soft: RGB; muted: RGB; white: RGB; paper: RGB;
 };
 type Line = { label: string; calculation: string; amount: number | null };
-type ProgramDay = { ids: string[]; overnight?: Copy };
 const places: Record<string, Copy> = catalog.points;
 const cents = (amount: number) => Math.round(amount * 100);
 const round = (amount: number) => cents(amount) / 100;
 
 // Only public quote data reaches the renderer. The calculator remains the
 // authority for every subtotal, including mileage, exemptions and the deposit.
-export function renderBudget(layout: Layout, budget: TripBudget, lang: "ru" | "en", ids: string[], days?: ProgramDay[]) {
+export function renderBudget(layout: Layout, budget: TripBudget, lang: "ru" | "en", ids: string[], days?: StayDay[]) {
   const { font, heading, ink, pine, soft, muted, white, paper } = layout;
   const { input, estimate: q } = budget;
   const { rates } = q;
@@ -193,8 +194,11 @@ export function renderBudget(layout: Layout, budget: TripBudget, lang: "ru" | "e
   // over arbitrary dates, especially when a location is visited more than once.
   if (q.days === 1) return;
   const stops = q.stays
-    ? stayLabels(ids, q.stays, lang, id => places[id][lang]).visits.flatMap(({label, nights}) => Array<string>(nights).fill(label))
-    : overnightNames(ids, input, q.nights, lang, days);
+    ? stayLabels(ids, q.stays, lang, id => places[id][lang], "table").visits.flatMap(({label, nights, key, town}) => {
+      const place = town ?? places[key]?.en;
+      return Array<OvernightStop>(nights).fill({label, booking: place ? bookingSearch(key, place) : undefined});
+    })
+    : overnightStops(ids, input, q.nights, lang, days);
   // Allocate a single bundled price evenly for planning. Taking the difference
   // of cumulative cents ensures even a fractional daily average sums exactly.
   const vehicleThrough = (day: number) => Math.round(cents(vehicle ?? 0) * day / q.days);
@@ -226,15 +230,25 @@ export function renderBudget(layout: Layout, budget: TripBudget, lang: "ru" | "e
   dailyPage();
   for (let i = 0; i < q.days; i++) {
     const last = i === q.nights;
-    const stay = last ? t("End of trip", "Конец поездки") : stops[i] ?? t("To be chosen", "Место не выбрано");
-    const labels = lines(stay, 10.5, stopWidth);
-    const height = Math.max(input.start ? 43 : 35, 18 + labels.length * 14);
+    const stop = last ? null : stops[i];
+    const stay = last ? t("End of trip", "Конец поездки") : stop?.label ?? t("To be chosen", "Место не выбрано");
+    const labels = lines(stay.replace(/ (km|км)$/, "\u00a0$1"), 10.5, stopWidth);
+    const booking = stop?.booking?.startsWith("https://www.booking.com/") ? stop.booking : undefined;
+    const content = labels.length + (booking ? 1 : 0);
+    const height = Math.max(input.start ? 43 : 35, 12 + content * 14);
     if (y < 55 + height + (last ? 216 : 0)) dailyPage();
     if (i % 2) bar(y, height, paper);
     const mid = y - height / 2 - 3;
     text(String(i + 1).padStart(2, "0"), 44, mid + (input.start ? 6 : 0), 11.5, pine);
     if (input.start) text(date(i), 44, mid - 8, 9, muted, 53);
-    labels.forEach((line, j) => text(line, 101, mid + (labels.length - 1) * 7 - j * 14, 10.5, ink, stopWidth));
+    const first = mid + (content - 1) * 7;
+    labels.forEach((line, j) => text(line, 101, first - j * 14, 10.5, ink, stopWidth));
+    if (booking) {
+      const caption = t("Find stays on Booking.com ↗", "Жильё на Booking.com ↗");
+      const baseline = first - labels.length * 14;
+      text(caption, 101, baseline, 9.5, pine, stopWidth);
+      layout.link(booking, 99, baseline - 5, stopWidth + 3, 16);
+    }
     text(last || input.lodging === false ? "—" : amount(stayDay), 304, mid, 10.5, ink, 55, true);
     text(input.food === false ? "—" : amount(foodDay), 376, mid, 10.5, ink, 64, true);
     const carDay = (vehicleThrough(i + 1) - vehicleThrough(i)) / 100;

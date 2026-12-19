@@ -1,5 +1,13 @@
 import type { BudgetInput } from "./types";
 
+// A tour can have two different overnight locations at the same road pin.
+// Its published stays apply only while the original schedule is intact.
+export function matchesProgramme(ids: string[], input: BudgetInput, nights: number, days?: {ids: string[]}[]) {
+  if (!input.stopNights || input.autoNights || input.viaNights?.some(([, , count]) => count)) return false;
+  const defaults = scheduleFor(ids, days);
+  return defaults.days === nights + 1 && defaults.stopNights?.join() === input.stopNights.join();
+}
+
 // Shared by the map and the PDF. Keep consecutive stays together and
 // distinguish separate visits to the same town in a loop.
 export function scheduleFor(ids: string[], days?: { ids: string[] }[]): BudgetInput {

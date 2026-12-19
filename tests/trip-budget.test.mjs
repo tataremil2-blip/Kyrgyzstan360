@@ -13,7 +13,8 @@ function load(file) {
     compilerOptions: {module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX},
   });
   const out = {};
-  new Function("exports", "require", outputText)(out, key => key.endsWith(".css") ? {} : require(key));
+  new Function("exports", "require", outputText)(out, key => key.endsWith(".css") ? {} :
+    key.startsWith("@/lib/trip-budget/") ? load(key.slice(2) + ".ts") : require(key));
   return out;
 }
 const {default: TripBudget, BudgetPanel, schedule, matchStops, parseEntry, resizeParty} = load("app/[lang]/map/TripBudget.tsx");
@@ -23,6 +24,8 @@ const route = {ids: ["bishkek", "sonkol", "kel-suu", "karakol", "altyn-arashan",
 const input = {start: "2027-06-26", end: "2027-07-05", stopNights: [1, 1, 1, 2, 1, 2, 1]};
 const props = {lang: "en", route, owner: "test", name: id => id};
 const estimate = calculateBudget(route.ids, 2_000_000, input, defaultRates);
+const bookingLinks = html => Array.from(html.matchAll(/<a class="tb-booking" href="([^"]+)" target="_blank" rel="noopener noreferrer"/g),
+  match => new URL(match[1]).searchParams.get("ss"));
 const render = (options = {}) => renderToStaticMarkup(createElement(BudgetPanel, {
   ...props, input, quote: estimate, patch() {}, retry() {}, ...options,
 }, () => createElement("span", null, "Save this estimate"))).replaceAll(/[^\S\n\r]/g, " ");
@@ -79,9 +82,23 @@ test("Automatic stops and intermediate towns are editable, including the number 
     assert.match(html,lang==="ru"?/До финиша · 245 км/:/Last drive · 245 km/);
     assert.ok(html.includes("GeoNames"));
     assert.ok(html.includes("tb-unplaced"));
+    assert.deepEqual(bookingLinks(html), ["Naryn, Kyrgyzstan", "Song-Kul Lake, Kyrgyzstan"]);
+    const edited = {...stays, via: [{...stays.via[0], label: {ru:"Кочкор",en:"Kochkor"}, key:"456", count:2}]};
+    const manual = render({lang, input:{stopNights:stays.stopNights,viaNights:[[0,"456",2]]}, quote:{...estimate,stays:edited}});
+    assert.deepEqual(bookingLinks(manual), ["Kochkor, Kyrgyzstan", "Song-Kul Lake, Kyrgyzstan"]);
+    assert.deepEqual(bookingLinks(render({lang,input:{stopNights:route.ids.map(()=>0)}})), []);
     assert.doesNotMatch(html,/tb-restore/);
     assert.match(render({lang,input:{stopNights:stays.stopNights}}),/tb-restore/);
   }
+});
+
+test("The budget links each published overnight even when two different stays share a driving pin", () => {
+  const {days} = require("../lib/trip-pdf/tour-routes.json").find(tour => tour.id === "individual");
+  const ids = require("../lib/trip-pdf/tour-program.mjs").tourStopIds({days});
+  const planned = load("lib/trip-budget/schedule.ts").scheduleFor(ids, days);
+  const show = input => bookingLinks(render({route:{ids,tour:"individual"},programme:days,input}));
+  assert.deepEqual(show(planned), days.slice(0,-1).map(day => new URL(day.booking).searchParams.get("ss")));
+  assert.deepEqual(show({stopNights: ids.map((_,i)=>i===0?1:0)}), ["bishkek, Kyrgyzstan"]);
 });
 
 test("The reference estimate shows the refundable deposit and both variable comparisons in EN and RU", () => {

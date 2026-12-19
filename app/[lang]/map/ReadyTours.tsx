@@ -123,7 +123,7 @@ export default function ReadyTours({lang,tour,day,selectDay,choose,close,custom,
         <RoadTip lang={lang} tip={highland?tour.notes[0]?.[lang]:undefined}/>
         {tour.days.map((d,i)=>day<0||day===i?<article className="ready-tour-day" key={i}>
           <h4>{t("Day ","День ")+(i+1)} · {dayHeading(d.title[lang])}</h4><p>{d.description[lang]}</p>
-          {highland && <Overnight day={d} lang={lang}/>}
+          {(d.booking || highland) && <Overnight day={d} lang={lang}/>}
         </article>:null)}
         {navigation}
         <div className="ready-tour-notes">{tour.notes.slice(highland?1:0).map((n,i)=><p key={i}>{n[lang]}</p>)}</div>

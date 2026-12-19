@@ -267,7 +267,7 @@ export async function renderTrip(plan:Plan,travel?:TravelLeg[],mapOrigin?:string
   text(en?'Travel questions · Emil Zakirov':'Вопросы о поездке · Эмиль Закиров',contactX,81,11,muted);
   text('WhatsApp   +996 557 444 225',contactX,61,13,pine);
   link('https://wa.me/996557444225',contactX,53,239,40);
-  if(budget)renderBudget({font,heading,ink,pine,soft,muted,white,paper},budget,lang,ids,tour?.days??guide?.days);
+  if(budget)renderBudget({font,heading,link,ink,pine,soft,muted,white,paper},budget,lang,ids,tour?.days??guide?.days);
   let y=0;
   if(guide){
     guide.days.forEach((d,i)=>{

@@ -40,6 +40,13 @@ function checkStays(html, days) {
   }
 }
 
+test("Overnight searches follow the camp and village named by the programme", () => {
+  const destination = (id, day) => new URL(tours.find(tour => tour.id === id).days[day - 1].booking).searchParams.get("ss");
+  assert.equal(destination("individual", 4), "Issyk-Kul Lake, Kyrgyzstan");
+  assert.equal(destination("winter-freeride", 5), "Jyrgalan, Kyrgyzstan");
+  assert.equal(destination("group", 4), "Kok-Kiya, Kel-Suu, Kyrgyzstan");
+});
+
 for (const lang of ["ru", "en"]) {
   test(lang + " shows optional nights only for the two exact loops, preserving the traveller's stops", () => {
     const render = ids => renderToStaticMarkup(createElement(out.TripPlanning, {ids, lang, name:id=>points[id][lang]}));
@@ -137,6 +144,20 @@ for (const lang of ["ru", "en"]) for (const member of [false, true]) {
       assert.equal((html.match(/km-road-tip/g) ?? []).length, 1);
       assert.equal((html.match(/200 (км|km)/g) ?? []).length, 1);
       checkStays(html, day < 0 ? loop.days : [loop.days[day]]);
+    }
+  });
+
+  test(label + " shows accommodation searches for every overnight, excluding the final arrival", () => {
+    for (const tour of tours) {
+      const html = renderToStaticMarkup(createElement(ReadyTours, {...props, tour}));
+      checkStays(html, tour.days);
+      assert.ok(!tour.days.at(-1).booking, tour.id);
+      for (const day of tour.days.slice(0, -1)) {
+        const url = new URL(day.booking);
+        assert.equal(url.pathname, "/searchresults.html");
+        assert.match(url.searchParams.get("ss"), /^.+, Kyrgyzstan$/);
+        assert.ok(html.includes(day.overnight[lang]), tour.id);
+      }
     }
   });
 
