@@ -65,10 +65,12 @@ test('Map PDF prints the guide advice once per area in RU and EN with the origin
    printed.length=0;
  }
 });
-function checkStopLinks(pdf,ids){
- const uris=pdf.getPages().slice(1).flatMap(page=>
+function checkStopLinks(pdf,ids,bookings=[]){
+ const links=pdf.getPages().slice(1).flatMap(page=>
   (page.node.Annots()?.asArray()??[]).map(ref=>pdf.context.lookup(ref,PDFDict)
    .lookup(PDFName.of('A'),PDFDict).get(PDFName.of('URI')).decodeText()));
+ assert.deepEqual(links.slice(0,bookings.length),bookings);
+ const uris=links.slice(bookings.length);
  assert.deepEqual(uris,ids.map(id=>{
   const {lat,lng}=catalog.points[id];
   return 'https://www.google.com/maps/search/?api=1&query='+lat+'%2C'+lng;
@@ -190,9 +192,9 @@ test('Day headings keep place names and avoid repeating the adjacent day label',
   }
  }
 });
-test('All seven commercial tours have verified catalogue stops and full bilingual programs',async()=>{
+test('All commercial tours have verified catalogue stops and full bilingual programs',async()=>{
  const tours=require('../lib/trip-pdf/tour-routes.json');
- assert.deepEqual(tours.map(r=>r.days.length),[3,3,3,3,8,6,8]);
+ assert.deepEqual(tours.map(r=>r.days.length),[3,3,3,3,8,6,8,8]);
  for(const tour of tours){
   for(const lang of ['ru','en']){
    const plan=render.resolveTrip({lang,tour:tour.id});
@@ -203,11 +205,67 @@ test('All seven commercial tours have verified catalogue stops and full bilingua
   }
   const route=render.resolveTrip({lang:'ru',tour:tour.id});
   const pdf=await PDFDocument.load(await render.renderTrip(route));
-  checkStopLinks(pdf,route.ids);
+  checkStopLinks(pdf,route.ids,tour.days.map(d=>d.booking).filter(Boolean));
   assert.ok(pdf.getPageCount()>=3);
  }
  assert.equal(render.resolveTrip({lang:'ru',tour:'unknown'}),null);
  assert.equal(render.resolveTrip({lang:'ru',tour:tours[0].id,stops:['bishkek']}),null);
+});
+
+test('Highland loop retains all road legs, daily distances, lodging links and GPS cards in both languages',async t=>{
+ const tour=tourGeometry.getTourRoute('highland-loop');
+ const ids=tourGeometry.tourStopIds(tour);
+ assert.deepEqual(ids,[
+  'bishkek','burana','chong-kemin','kochkor','kalmak-ashuu-pass','sonkol','mels-pass','tashrabat',
+  'kel-suu','naryn','tosor-pass','tosor','kadji-sai','karakol','altyn-arashan','karakol','bishkek'
+ ]);
+ let requests=0;
+ const {travelRoads}=load('lib/travel/roads.ts',{'../trip-pdf/tour-routes':tourGeometry},
+  {fetch:async()=>{requests++;throw Error('Expected stored roads')}});
+ const legs=await travelRoads(ids);
+ assert.equal(requests,0);
+ for(const [i,{road,gaps}] of tourGeometry.tourRoadSegments(ids).entries()){
+   assert.ok(road.length>10&&legs[i].meters>0);
+   assert.deepEqual(road[0],legs[i].road[0]);
+   assert.deepEqual(road.at(-1),legs[i].road.at(-1));
+   assert.deepEqual(gaps,legs[i].gaps);
+   // Each simplified vertex must be a real point from the ordered driving path.
+   let cursor=0;
+   for(const [lng,lat] of road){
+     const full=legs[i].road;
+     while(cursor<full.length&&(full[cursor][0]!==lng||full[cursor][1]!==lat))cursor++;
+     assert.ok(cursor<full.length,legs[i].from+'/'+legs[i].to);
+     cursor++;
+   }
+ }
+ const bookings=tour.days.map(d=>d.booking).filter(Boolean);
+ assert.equal(bookings.length,7);
+ assert.ok(!tour.days.at(-1).booking);
+ assert.ok(bookings.every(url=>new URL(url).origin==='https://www.booking.com'));
+ let start=0;
+ for(const day of tour.days){
+   const end=start+day.ids.length-1;
+   assert.equal(day.km,Math.round(legs.slice(start,end).reduce((n,leg)=>n+leg.meters,0)/1000));
+   start=end;
+ }
+ const {PDFPage}=require('pdf-lib');
+ const draw=PDFPage.prototype.drawText,printed=[];
+ t.mock.method(PDFPage.prototype,'drawText',function(str,options){
+   printed.push(str);
+   assert.ok(options.y>=20&&options.y<=810);
+   return draw.call(this,str,options);
+ });
+ const origin='https://preview.example.org';
+ for(const lang of ['ru','en']){
+   printed.length=0;
+   const plan=render.resolveTrip({lang,tour:tour.id});
+   const pdf=await PDFDocument.load(await render.renderTrip(plan,legs,origin));
+   assert.ok(coverLinks(pdf).includes(origin+'/'+lang+'/map?tour='+tour.id));
+   assert.equal(printed.filter(s=>s.includes('Booking.com')).length,7);
+   for(const day of tour.days)assert.ok(printed.includes('≈ '+day.km+(lang==='ru'?' км':' km')));
+   assert.ok(printed.includes(tour.days.at(-1).overnight[lang]));
+   checkStopLinks(pdf,ids,bookings);
+ }
 });
 
 test('Commercial maps and PDFs reuse the complete KyrgyzMap road network with real approach gaps',()=>{
@@ -225,7 +283,7 @@ test('Commercial maps and PDFs reuse the complete KyrgyzMap road network with re
  assert.ok(tourRoadSegments(['naryn','kel-suu'])[0].gaps.length>0);
  assert.ok(tourRoadSegments(['bishkek','ak-sai-canyons'])[0].gaps.length>0);
  assert.deepEqual(tourRoad('bishkek','karakol'),tourRoad('karakol','bishkek').slice().reverse());
- assert.equal(tourRoadSegments(['bishkek','burana'])[0].road,undefined);
+ assert.equal(tourRoadSegments(['bishkek','osh'])[0].road,undefined);
 });
 
 test('Paid PDF exports fail closed for both download and email until purchase verification exists',async()=>{

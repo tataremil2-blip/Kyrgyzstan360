@@ -12,6 +12,30 @@
 .ready-tours-own{display:block;width:100%;margin-top:22px}.ready-tours-header .ready-tours-back{display:flex;align-items:center;gap:7px;margin:0;padding:0 8px 0 0;border:none;font-size:15px}.ready-tours-back span{font-size:24px}.ready-tour-title{font-size:25px!important;line-height:1.2;margin:0;color:#193832;letter-spacing:-.025em}.ready-tour-meta{font-size:14px;color:#496660;margin:10px 0 18px}
 .ready-tour-actions{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:16px}.ready-tour-cta,.ready-tour-actions .trip-pdf{min-height:46px;border:0;border-radius:10px;padding:13px 15px;display:flex;align-items:center;justify-content:center;text-align:center;background:#b65c20;color:white!important;font-weight:750;font-size:15px;text-decoration:none;cursor:pointer;margin:0;width:100%}.ready-tour-actions .trip-pdf{background:#14594e}
 .ready-tour-days{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 12px}.ready-tour-days button{padding:9px 12px}.ready-tour-days button[aria-pressed=true]{background:#14594e;color:white;border-color:#14594e}
+.km-body p.km-road-tip, .ready-tours-body p.km-road-tip, .km-body .km-stays p {
+  margin: 0 0 10px; font-size: 13px; line-height: 1.45; color: var(--secondary);
+}
+.km-stays {
+  border: 1px solid var(--line); border-radius: 13px; color: var(--pine);
+  background: var(--k360-surface); font-size: 14px; padding-inline: 12px; overflow-wrap: anywhere;
+}
+.km-stays summary { padding-block: 12px; min-height: 44px; }
+.km-stays summary:hover { text-decoration: underline; }
+.km-stays ol { margin: 0; padding: 0; list-style: none; }
+.km-stays li { border-top: 1px solid var(--line); padding: 10px 0; color: var(--text); }
+.km-stay-link {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 8px;
+  margin-top: 6px; min-height: 44px; padding: 8px 10px; border-radius: 10px;
+  font-weight: 650; font-size: 14px; color: var(--pine); background: var(--mist);
+}
+.km-stay-link small { font-size: 12px; white-space: nowrap; }
+.km-stay-link:is(:hover,:focus-visible) { text-decoration: underline; text-underline-offset: 3px; }
+.km-stay-end { display: block; margin-top: 4px; font-size: 14px; color: var(--secondary); }
+.km-stays .km-stay-program {
+  display: flex; align-items: center; min-height: 44px; font-weight: 700;
+  color: var(--pine); border-top: 1px solid var(--line); padding: 10px 0;
+}
+.km-stay-program:is(:hover,:focus-visible) { text-decoration: underline; text-underline-offset: 3px; }
 .ready-tour-day{padding:15px 0;border-top:1px solid #d8e5de}.ready-tour-day h4{font-size:15px;margin:0 0 5px;color:#b65c20}.ready-tour-day p,.ready-tour-notes p{font-size:14px;line-height:1.6;margin:0;color:#193832}.ready-tour-notes p{font-size:13px;color:#496660;margin:10px 0}.ready-tour-error{color:#9b372b}
 
 @media(max-width:760px){.ready-tours{inset:auto 0 0;width:100%;height: min(57dvh,560px);border-left:0;border-top:1px solid #d8e5de;border-radius:18px 18px 0 0;box-shadow:0 -8px 25px #12332b26}.ready-tours-header{padding:10px 16px}.ready-tours-header h2{font-size:20px}.ready-tours-body{padding:12px 16px max(20px,env(safe-area-inset-bottom))}.ready-tour-title{font-size:21px!important}.ready-tour-actions{grid-template-columns:1fr 1fr}.ready-tour-cta,.ready-tour-actions .trip-pdf{font-size:13px;padding:11px 8px}}

@@ -1,0 +1,54 @@
+body:has(.highland) > :is(.mobile-site-header, .language-switcher, .back-button) { display: none; }
+.highland .hl-back { display:inline-flex; align-items:center; min-height:44px; margin:12px 0; font-size:14px; }
+.highland :is(.hl-back, .hl-links a:not(.k360-primary-button), .tour-stay) { color:var(--k360-pine); font-weight:700; }
+.highland :is(.hl-back, .hl-links a:not(.k360-primary-button), .tour-stay):hover { text-decoration:underline; text-underline-offset:4px; }
+.highland .hl-intro, .highland .hl-booking { display:grid; grid-template-columns:1fr 1.06fr; align-items:center; gap:clamp(24px,4vw,56px); }
+.highland .hl-intro h1 { font-size:clamp(34px,3.7vw,54px); letter-spacing:-.045em; line-height:1.05; margin:12px 0 18px; text-wrap:balance; }
+.highland :is(.hl-intro, .hl-booking, .hl-tip) p:not(.k360-kicker), .highland .hl-extras li {
+  font-size:16px; line-height:1.55; color:var(--k360-muted);
+}
+.highland .hl-facts, .highland .hl-links { display:flex; gap:12px 20px; flex-wrap:wrap; align-items:center; font-size:15px; margin-top:22px; }
+.highland .hl-facts { font-weight:700; gap:0; padding:0; list-style:none; }
+.highland .hl-facts li+li { padding-left:14px; margin-left:14px; border-left:1px solid var(--k360-line); }
+.highland .hl-album { display:grid; grid-template-columns:1.55fr 1fr; grid-template-rows:1fr 1fr; gap:10px; height:clamp(360px,34vw,460px); }
+.highland .hl-album img { display:block; object-fit:cover; width:100%; height:100%; min-height:0; border-radius:var(--k360-radius); }
+.highland .hl-album img:first-child { grid-row:span 2; }
+.highland .hl-tip { display:flex; gap:24px; align-items:center; background:var(--k360-mist); padding:20px 24px; border-radius:var(--k360-radius); margin-top:32px; }
+.highland .hl-tip h2 { flex:none; font-size:20px; }
+.highland .tour-map-section { margin-block:32px var(--section-space); width:min(var(--k360-content),calc(100% - var(--k360-gutter) * 2)); }
+.highland .tour-map-days button { min-height:44px; }
+.highland .tour-pdf-download { background:var(--k360-pine); color:var(--k360-surface); font-size:14px; text-align:center; }
+.highland .tour-map-program { gap:16px; }
+.highland .tour-map-program article { display:flex; flex-direction:column; padding:20px; border-radius:16px; }
+.highland .tour-map-program article:only-child { grid-column:1/-1; }
+.highland .tour-map-program article p { font-size:15px; color:var(--k360-muted); }
+.highland .tour-map-program article :is(a,strong) { display:flex; min-height:44px; align-items:center; width:fit-content; font-size:14px; margin-top:auto; }
+.highland .tour-stay { background:var(--k360-mist); padding:10px 14px; border-radius:12px; }
+.highland .tour-map-note { font-size:15px; margin-top:16px; }
+.highland .hl-booking { scroll-margin-top:100px; margin-bottom:var(--section-space); }
+.highland .hl-booking h2 { margin:12px 0; font-size:clamp(28px,3vw,40px); line-height:1.12; letter-spacing:-.035em; }
+.highland .hl-album img:last-child { object-position:center 80%; }
+.highland .tour-map-stops h3, .highland .tour-map-program h3, .highland .hl-extras h3 { font-weight:700; line-height:1.25; }
+.highland .hl-booking .tour-payment-note { display:block; margin-top:18px; }
+.highland .hl-extras { border:1px solid var(--k360-line); background:var(--k360-surface); border-radius:var(--k360-radius); padding:24px; }
+.highland .hl-extras h3 { font-size:22px; }
+.highland .hl-extras li { padding-top:14px; margin-top:14px; border-top:1px solid var(--k360-line); font-size:15px; }
+@media (max-width:800px) {
+  .highland .hl-intro, .highland .hl-booking { grid-template-columns:1fr; }
+  .highland .hl-album { height:clamp(210px,62vw,360px); gap:7px; }
+  .highland .hl-album img { border-radius:14px; }
+  .highland .hl-tip { display:grid; gap:6px; margin-top:20px; padding:16px; }
+  .highland .tour-map-section { margin-block:20px 32px; }
+  .highland .hl-links { margin-top:16px; gap:8px 16px; }
+  .highland .hl-links a { min-height:44px; display:inline-flex; align-items:center; }
+  .highland .hl-facts { margin-top:16px; font-size:14px; }
+  .highland .hl-facts li+li { margin-left:10px; padding-left:10px; }
+  .highland .hl-back { margin:6px 0; }
+  .highland .tour-map-program article, .highland .hl-extras { padding:15px; }
+  .highland .tour-map-days { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+  .highland .tour-map-days button { font-size:14px; padding:6px; }
+}
+@media (max-width:480px) {
+  .highland .hl-links a.k360-primary-button { width:100%; }
+  .highland .hl-links { justify-content:center; }
+}

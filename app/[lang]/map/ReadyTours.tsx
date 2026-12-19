@@ -1,6 +1,6 @@
 import type {ReactNode, SyntheticEvent} from "react";
 import type {TourRoute} from "@/lib/trip-pdf/tour-routes";
-import {dayHeading} from "@/lib/trip-pdf/tour-program.mjs";
+import {dayHeading,tourStopIds} from "@/lib/trip-pdf/tour-program.mjs";
 import tourRoutes from "@/lib/trip-pdf/tour-routes.json";
 import presets from "@/lib/travel/guest-routes.json";
 import pricing from "@/lib/travel/tour-offers.json";
@@ -15,8 +15,56 @@ const labels:Record<string,{ru:string;en:string}>={
   "kel-suu-winter-expedition":{ru:"Зимняя экспедиция на Кель-Суу",en:"Frozen Lake Kel-Suu"},
   "enilchek-winter-expedition":{ru:"Энильчек и горячие источники",en:"Enilchek and the hot springs"},
   individual:{ru:"Горы и озёра · индивидуальный тур",en:"Mountains and lakes · private tour"},
-  group:{ru:"Групповая экспедиция 4×4",en:"Group 4×4 expedition"}
+  group:{ru:"Групповая экспедиция 4×4",en:"Group 4×4 expedition"},
+  "highland-loop":{ru:"Сон-Куль и Кёль-Суу на 4×4",en:"Song-Kul and Kel-Suu by 4×4"}
 };
+
+const highlandLoop:TourRoute|undefined=tourRoutes.find(tour=>tour.id==="highland-loop");
+const fullLoop=highlandLoop && tourStopIds(highlandLoop).join(",");
+const originalLoop="bishkek,burana,chong-kemin,kochkor,kalmak-ashuu-pass,sonkol,mels-pass,tashrabat,kel-suu,tosor-pass,altyn-arashan,bishkek";
+
+type Lang="ru"|"en";
+function RoadTip({lang,tip}:{lang:Lang;tip?:string}){
+  return <p className="km-road-tip">{tip ?? (lang==="ru"
+    ?"По грунтовым дорогам советуем проезжать не больше 200 км в день."
+    :"On unpaved roads, we recommend driving no more than 200 km a day.")}</p>;
+}
+
+function Overnight({day,lang}:{day:TourRoute["days"][number];lang:Lang}){
+  if(!day.booking)return <span className="km-stay-end">{day.overnight[lang]}</span>;
+  return <a className="km-stay-link" href={day.booking} target="_blank" rel="noopener noreferrer">
+    <span>{lang==="ru"?"Ночёвка":"Stay"} · {day.overnight[lang]}</span>
+    <small>Booking.com <span aria-hidden="true">↗</span></small>
+  </a>;
+}
+
+// The suggested nights never replace the traveller's stops, mileage or saved route.
+export function TripPlanning({ids,lang,name}:{ids:string[];lang:Lang;name:(id:string)=>string}){
+  if(ids.length<2)return null;
+  const signature=ids.join(",");
+  const original=signature===originalLoop;
+  const ru=lang==="ru";
+  // Match the Russian spellings used in the overnight destinations.
+  const stopName=(id:string)=>ru && id==="kadji-sai"?"Каджи-Сай":ru && id==="kel-suu"?"Кёль-Суу":name(id);
+  return <>
+    <RoadTip lang={lang}/>
+    {highlandLoop && (original||signature===fullLoop) && <details className="km-stays">
+      <summary>{ru?"Где ночевать · 8 дней":"Where to stay · 8 days"}</summary>
+      {original && <p>{ru
+        ?"Предлагаем добавить Нарын, Тосор и Каджи-Сай, а из Каракола съездить в Алтын-Арашан и обратно. Расстояния ниже учитывают эти заезды. Ваш маршрут на карте не изменится."
+        :"We suggest adding Naryn, Tosor and Kaji-Sai, then taking a round trip to Altyn Arashan from Karakol. The distances below include these stops. Your map route stays unchanged."}</p>}
+      <ol>{highlandLoop.days.map((d,i)=><li key={i}>
+        <strong>{ru?"День ":"Day "}{i+1} · {d.km}{ru?" км":" km"}</strong>
+        {/* The vehicle stops at Kok-Kiya. The lake itself is visited the next day. */}
+        <div>{d.ids.at(-1)==="kel-suu"?d.title[lang]:d.ids.map(stopName).join(" → ")}</div>
+        <Overnight day={d} lang={lang}/>
+      </li>)}</ol>
+      <a className="km-stay-program" href={`/${lang}/tours/${highlandLoop.id}`} target="_blank" rel="noopener noreferrer">
+        {ru?"Программа с ночёвками и картой":"Full itinerary with stays and map"} ↗
+      </a>
+    </details>}
+  </>;
+}
 // On short screens the last heading can sit at the very bottom of the sheet.
 function revealPrograms({currentTarget}:SyntheticEvent<HTMLDetailsElement>){
   if(currentTarget.open)currentTarget.scrollIntoView({block:"nearest",inline:"nearest"});
@@ -28,9 +76,10 @@ type Props={lang:"ru"|"en";tour?:TourRoute;day:number;selectDay:(n:number)=>void
 export default function ReadyTours({lang,tour,day,selectDay,choose,close,custom,guidebook,pdf,status,navigation,applyPreset,name}:Props){
   const t=(en:string,ru:string)=>lang==="ru"?ru:en;
   const season=(summer:boolean)=>summer?t("Summer tours","Летние туры"):t("Winter tours","Зимние туры");
-  const summer=(r:TourRoute)=>["individual","group"].includes(r.id);
+  const summer=(r:TourRoute)=>["individual","group","highland-loop"].includes(r.id);
   const days=(n:number)=>new Intl.NumberFormat(lang,{style:"unit",unit:"day",unitDisplay:"long"}).format(n);
   const offer=tour?pricing[tour.id as keyof typeof pricing]?.[lang]:null;
+  const highland=tour?.id==="highland-loop";
   const book=new URLSearchParams({trip:tour?.title[lang]||"",duration:String(tour?.days.length||0)});
   if(offer&&"source" in offer&&typeof offer.source==="string")book.set("source",offer.source);
   const title=routesTitle[lang];
@@ -71,11 +120,13 @@ export default function ReadyTours({lang,tour,day,selectDay,choose,close,custom,
           {[-1,...tour.days.map((_,i)=>i)].map(i=><button key={i} aria-pressed={i===day} onClick={()=>selectDay(i)}>{i<0?t("Full route","Весь маршрут"):t("Day ","День ")+(i+1)}</button>)}
         </div>
         {status}
+        <RoadTip lang={lang} tip={highland?tour.notes[0]?.[lang]:undefined}/>
         {tour.days.map((d,i)=>day<0||day===i?<article className="ready-tour-day" key={i}>
           <h4>{t("Day ","День ")+(i+1)} · {dayHeading(d.title[lang])}</h4><p>{d.description[lang]}</p>
+          {highland && <Overnight day={d} lang={lang}/>}
         </article>:null)}
         {navigation}
-        <div className="ready-tour-notes">{tour.notes.map((n,i)=><p key={i}>{n[lang]}</p>)}</div>
+        <div className="ready-tour-notes">{tour.notes.slice(highland?1:0).map((n,i)=><p key={i}>{n[lang]}</p>)}</div>
       </>}
     </div>
     {pdf&&offer&&<div className="ready-tour-booking">

@@ -4,7 +4,7 @@ import catalog from './catalog.json';
 import roads from './commercial-roads.json';
 import type { Locale } from '../i18n';
 export type RouteCopy = Record<Locale,string>;
-export type TourDay = {title:RouteCopy;description:RouteCopy;ids:string[];overnight:RouteCopy;guidanceVia?:string[]};
+export type TourDay = {title:RouteCopy;description:RouteCopy;ids:string[];overnight:RouteCopy;guidanceVia?:string[];booking?:string;km?:number};
 export type TourRoute = {id:string;title:RouteCopy;days:TourDay[];notes:RouteCopy[]};
 export const tourRoutes:TourRoute[] = data;
 export const tourPoints:Record<string,{en:string;ru:string;lat:number;lng:number}> = catalog.points;

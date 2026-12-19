@@ -11,8 +11,9 @@ import {GuestBenefits, GuestUpgrade} from "./GuestBenefits";
 import GuideAdvice from "./GuideAdvice";
 import {MapBrand,MapLocation,PanelHeader,TripHeader} from "./MapControls";
 import {NextChoices,TripStop} from "./TripControls";
-import ReadyTours from "./ReadyTours";
+import ReadyTours,{TripPlanning} from "./ReadyTours";
 import tourRoutes from "@/lib/trip-pdf/tour-routes.json";
+import type { TourRoute } from "@/lib/trip-pdf/tour-routes";
 import {tourStopIds, transitStops} from "@/lib/trip-pdf/tour-program.mjs";
 import routes from "@/lib/travel/guest-routes.json";
 import "./guest-map.css";
@@ -90,7 +91,7 @@ export default function GuestMap({lang, options, price, destination, title, tota
   });
   // Looking at a commercial route never replaces the visitor's own stops.
   const [tourId,setTourId] = useState(params.get("tour")??"");
-  const tour = tourRoutes.find(route=>route.id===tourId);
+  const tour: TourRoute | undefined = tourRoutes.find(route=>route.id===tourId);
   const [day,setDay] = useState(-1);
   const [highlight,highlightPin] = useState("");
   const visible = useMemo(()=>tour ? (tour.days[day]?.ids ?? tourStopIds(tour)) : stops,[tour,day,stops]);
@@ -241,6 +242,7 @@ export default function GuestMap({lang, options, price, destination, title, tota
         </div> : <>
           {stops.length > 1 && <GuestRouteTools lang={lang} route={next}/>}
           {summary}
+          <TripPlanning ids={stops} lang={lang} name={id=>tourPins[id][lang]}/>
           <NextChoices lang={lang} options={options} ids={stops} expanded={expanded} toggle={()=>expand(value=>!value)}
             suggestions={suggestions} name={name} choose={choosePlace} quickAdd={id=>edit([...stops,id])}>
             <button className="km-soft" onClick={overviewMap}>{t("Choose on the map","Выбрать на карте")}</button>

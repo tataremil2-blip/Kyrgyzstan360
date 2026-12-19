@@ -5,6 +5,7 @@ import TourRouteMap from "../../TourRouteMap";
 import {getTourRoute} from "@/lib/trip-pdf/tour-routes";
 import type {Locale} from "@/lib/i18n";
 import EnilchekWinter from "../EnilchekWinter";
+import HighlandLoop from "../HighlandLoop";
 import { enilchekWinterSlug } from "@/lib/enilchek-winter";
 import KelSuuWinter from "../KelSuuWinter";
 import { kelSuuWinterSlug } from "@/lib/kel-suu-winter";
@@ -123,7 +124,7 @@ const tours = {
 type TourSlug = keyof typeof tours;
 
 export function generateStaticParams() {
-  return [...Object.keys(tours), ...weekendSlugs, kelSuuWinterSlug, enilchekWinterSlug].map((slug) => ({ slug }));
+  return [...Object.keys(tours), ...weekendSlugs, kelSuuWinterSlug, enilchekWinterSlug, "highland-loop"].map((slug) => ({ slug }));
 }
 
 async function GroupTourPage({ tour, lang }: { tour: typeof tours.group; lang:Locale }) {
@@ -161,6 +162,7 @@ export default async function TourDetailPage({ params }: PageProps<"/[lang]/tour
   const translate = await getTranslator();
   const { lang, slug } = await params;
   if (!isLocale(lang)) notFound();
+  if (slug === "highland-loop") return <HighlandLoop lang={lang} />;
   if (slug === enilchekWinterSlug) return <EnilchekWinter lang={lang} />;
   if (slug === kelSuuWinterSlug) return <KelSuuWinter lang={lang} />;
   if (isWeekendSlug(slug)) return <SkiWeekend lang={lang} slug={slug} />;

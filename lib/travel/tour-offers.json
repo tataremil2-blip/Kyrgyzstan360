@@ -69,6 +69,16 @@
    "unit": "private program · quote on request"
   }
  },
+ "highland-loop": {
+  "ru": {
+   "amount": "Цена по запросу",
+   "unit": "за машину · до 4 гостей"
+  },
+  "en": {
+   "amount": "Price on request",
+   "unit": "per vehicle · up to 4 guests"
+  }
+ },
  "group": {
   "ru": {
    "amount": "от 164 400 сом",

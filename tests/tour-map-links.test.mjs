@@ -35,6 +35,8 @@ test("Place notes show the guide contact, distinguish the two permits and keep v
     assert.match(card("kegen-border"),/17:00.*16:00/);assert.match(card("kegen-border"),/digitalborder\.gps\.gov\.kg/);
     assert.match(card("sonkol"),lang==="ru"?/мая по ноябрь/:/May through November/);
     assert.equal(card("tosor"),"");assert.match(card("tosor-pass"),/4×4/);
+    assert.match(card("tosor-pass"),lang==="ru"?/с мая по август/:/May to August/);
+    assert.doesNotMatch(card("tosor-pass"),/ноябрь|November/);
     assert.equal(card("bishkek"),"");
   }
 });

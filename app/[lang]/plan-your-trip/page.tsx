@@ -38,9 +38,9 @@ export default async function PlanYourTrip({ params, searchParams }: PageProps<"
   const context = typeof query.trip === "string" ? query.trip.slice(0, 1500) : "";
   const journeySources = { "journey-12-days-kyrgyzstan": "12", "journey-25-days-central-asia": "25", "journey-colors-and-traditions": "", "winter-freeride-8-days": "8", "ski-weekend-bishkek": "3", "ski-weekend-almaty": "3", "kel-suu-winter-expedition": "3", "enilchek-winter-expedition": "3" } as const;
   const source = typeof query.source === "string" && Object.hasOwn(journeySources, query.source) ? query.source as keyof typeof journeySources : "";
-  // The map sends the localized title and duration for the two summer tours without a source.
+  // The map sends the localized title and duration for summer tours without a source.
   const mapTour = !query.source && routes.find(route =>
-    (route.id === "individual" || route.id === "group") && (route.title.en === context || route.title.ru === context));
+    ["individual", "group", "highland-loop"].includes(route.id) && (route.title.en === context || route.title.ru === context));
   const duration = source ? journeySources[source] : mapTour ? String(mapTour.days.length) : "";
   const initialDuration = query.duration === duration ? duration : "";
   const initialTravelers = typeof query.travelers === "string" && /^([1-9]\d?|100)$/.test(query.travelers) ? query.travelers : "";

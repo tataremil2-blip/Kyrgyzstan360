@@ -4,8 +4,7 @@ import fontkit from '@pdf-lib/fontkit';
 import QRCode from 'qrcode';
 import catalog from './catalog.json';
 import guideRoads from './guide-roads.json';
-import tourRoutes from './tour-routes.json';
-import {dayHeading,tourRoadSegments,almatyCorridorNote,withTransit,type TourRoadSegment} from './tour-routes';
+import {tourRoutes,dayHeading,tourRoadSegments,almatyCorridorNote,withTransit,type TourRoadSegment} from './tour-routes';
 import {guideAdvice} from '../travel/guide-access.mjs';
 import placeDetails from '../travel/place-details.json';
 const roadByPair:Record<string,number[][]>=guideRoads;
@@ -241,7 +240,7 @@ export async function renderTrip(plan:Plan,travel?:TravelLeg[],mapOrigin?:string
   const incomplete=travel?.some(s=>!s.road);
   const missingRoad=commercial?.some(s=>s.gaps.length);
   const notes=[
-    travel?(en?'Numbers mark first visits. Lines end at the nearest mapped road access.':'Номер отмечает первый визит. Линия дороги заканчивается у ближайшего подъезда.'):
+    commercial?(en?'Numbers mark first visits. Lines end at the nearest mapped road access.':'Номер отмечает первый визит. Линия дороги заканчивается у ближайшего подъезда.'):
       (en?'Numbers mark first visits. Dashes show stop order only.':'Номер отмечает первый визит. Пунктир показывает порядок остановок.'),
     ...(incomplete?[en?'Sections with no known road are left blank.':'Если дорогу определить не удалось, на карте оставлен разрыв.']:[]),
     ...(missingRoad?[en?'Orange dashes mark unverified approaches.':'Оранжевый пунктир отмечает неподтверждённые подъезды.']:[]),
@@ -273,14 +272,24 @@ export async function renderTrip(plan:Plan,travel?:TravelLeg[],mapOrigin?:string
       const block=headingLines.length*18+lines.length*16+(overnight?22:0);
       if(y<53+block){heading(en?'Day by day':'План по дням');y=706}
       text((en?'Day ':'День ')+(i+1),34,y,12,orange);
+      if(day?.km)text('≈ '+day.km+(en?' km':' км'),34,y-18,10,muted);
       headingLines.forEach((s,j)=>text(s,114,y-j*18,13,pine));
       if(headingLines.length)y-=headingLines.length*18+4;
       lines.forEach((s,j)=>text(s,114,y-j*16,11.5));
       y-=lines.length*16;
       if(overnight){
-        const summary=day.overnight.en==='No overnight stay'||day.overnight.en.startsWith('Evening arrival');
+        const summary=day.overnight.en==='No overnight stay'||day.overnight.en.startsWith('Evening arrival')||
+          day.overnight.en.startsWith('Finish in ');
         const night=summary?overnight:(en?'Overnight · ':'Ночёвка · ')+overnight;
-        text(night,114,y-5,Math.min(11,446/width(night,1)),muted);y-=22;
+        let space=446;
+        if(day.booking?.startsWith('https://www.booking.com/')){
+          const label=en?'Find stays on Booking.com ↗':'Жильё на Booking.com ↗';
+          const w=width(label,11);
+          space-=w+14;
+          text(label,560-w,y-5,11,pine);
+          link(day.booking,558-w,y-10,w+4,18);
+        }
+        text(night,114,y-5,Math.min(11,space/width(night,1)),muted);y-=22;
       }
       page.drawRectangle({x:34,y:y-4,width:527,height:1,color:soft});y-=27;
     });

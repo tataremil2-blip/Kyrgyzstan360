@@ -9,16 +9,16 @@
       "id": "private-page",
       "file": "app/[lang]/tours/[slug]/page.tsx",
       "locator": "recommendedRoute and recommended-route price",
-      "capturedAt": "2026-12-18",
-      "sha256": "dbb44644cae2c56ba31602d749f244e1e3a0d1b302c936a2401da3f7870ccba8",
+      "capturedAt": "2026-12-19",
+      "sha256": "4a4353d58b2f92bf7389010fc45bf9769c5ceb0fdb15be29973ab1d9f9e42863",
       "kind": "repository-content"
     },
     {
       "id": "group-page",
       "file": "app/[lang]/tours/[slug]/page.tsx",
       "locator": "groupTourRoute, groupIncluded, groupNotIncluded, group-pricing",
-      "capturedAt": "2026-12-18",
-      "sha256": "dbb44644cae2c56ba31602d749f244e1e3a0d1b302c936a2401da3f7870ccba8",
+      "capturedAt": "2026-12-19",
+      "sha256": "4a4353d58b2f92bf7389010fc45bf9769c5ceb0fdb15be29973ab1d9f9e42863",
       "kind": "repository-content"
     },
     {
@@ -33,16 +33,16 @@
       "id": "tour-map",
       "file": "lib/trip-pdf/tour-routes.json",
       "locator": "individual, group, winter-freeride",
-      "capturedAt": "2026-12-17",
-      "sha256": "2ed5683d46b029d02fdec845249254e455a684e44ddb7673e6b4bca096623f8c",
+      "capturedAt": "2026-12-19",
+      "sha256": "c26e1a776ff5afb652c58335e39d420eefb1fd93d6fcdd5fbd531160547cf3ba",
       "kind": "repository-content"
     },
     {
       "id": "guide-notes",
       "file": "lib/travel/guide-access.mjs",
       "locator": "permit, kelSuu, tosor",
-      "capturedAt": "2026-12-18",
-      "sha256": "40b81270149d472060b684880a5df7c87936674fc52f95a78cbbe03174a7e149",
+      "capturedAt": "2026-12-19",
+      "sha256": "33296b52bb412e81c8a9b8bf57804adeabfb6e715ae81ab18f7eb86666f4d92a",
       "kind": "repository-content"
     }
   ],

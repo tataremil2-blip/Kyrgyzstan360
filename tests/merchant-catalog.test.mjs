@@ -37,7 +37,10 @@ for (const lang of ["ru", "en"]) {
       individual: 157400,
       group: 164400,
     };
-    assert.deepEqual(Object.keys(offers).sort(), Object.keys(prices).sort());
+    assert.deepEqual(Object.keys(offers).sort(), [...Object.keys(prices), "highland-loop"].sort());
+    const privateTrip = offers["highland-loop"][lang];
+    assert.equal(privateTrip.amount, lang === "ru" ? "Цена по запросу" : "Price on request");
+    assert.match(privateTrip.unit, lang === "ru" ? /за машину.*до 4 гостей/ : /per vehicle.*up to 4 guests/);
     for (const [id, amount] of Object.entries(prices)) {
       assert.equal(som(offers[id][lang].amount), amount, id);
     }

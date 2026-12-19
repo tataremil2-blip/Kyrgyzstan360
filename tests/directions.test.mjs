@@ -123,6 +123,11 @@ test("All authored and commercial trips preserve every visit using local road ge
     const segments = legs(ids);
     const plan = drivingPlan(ids,segments);
     assert.deepEqual(plan.missing,[],route.id);
+    if(route.id==="highland-loop"){
+      assert.ok(plan.complete);
+      assert.equal(plan.parts.length,4);
+      assert.equal(decode(plan.parts[0].href)[0],decode(plan.parts.at(-1).href).at(-1));
+    }
     assert.equal(plan.legs.length,ids.length-1);
     for(const part of plan.parts) {
       // Shared boundaries use the exact arrival coordinate of the preceding

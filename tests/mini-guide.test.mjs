@@ -103,6 +103,8 @@ test("a guide without opt-in includes both concrete routes and attachment, never
     const mail = calls.mail[0];
     assert.deepEqual(mail.to, ["guest@example.com"]);
     assert.doesNotMatch(mail.text, /offer=|leave=|unsubscribe|спецпредлож/i);
+    assert.ok(mail.text.includes(base + "/" + locale + "/map?tour=highland-loop"));
+    assert.ok(mail.text.includes(base + "/" + locale + "/tours/highland-loop"));
     assert.match(mail.text, /preset=issyk-north/);
     assert.match(mail.text, /preset=alay/);
     assert.match(mail.text, locale === "ru" ? /Бурана.*Каракол/ : /Burana.*Karakol/);
@@ -173,4 +175,30 @@ test("scanner GET cannot activate, POST confirmation checks origin and validity,
   const preview = fixture({ env: { VERCEL_ENV: "preview" } });
   assert.equal((await preview.action.POST(confirm())).status, 400);
   assert.equal(preview.calls.rpc.length, 0);
+});
+
+test("each free PDF links all eight days, seven overnight searches, the tour and previous booklet", async () => {
+  const { PDFDocument, PDFName } = require("pdf-lib");
+  const route = require("../lib/trip-pdf/tour-routes.json").find(item => item.id === "highland-loop");
+  assert.equal(route.days.length, 8);
+  for (const lang of ["ru", "en"]) {
+    const { api } = fixture({ env: { VERCEL_ENV: "preview" } });
+    const response = await api.GET(new Request(base + "/api/guide/request?lang=" + lang));
+    const pdf = await PDFDocument.load(await response.arrayBuffer());
+    assert.equal(pdf.getPageCount(), 21);
+    const pages = pdf.getPages();
+    const annotations = i => pages[i].node.Annots().asArray().map(ref => pdf.context.lookup(ref));
+    const links = i => annotations(i).map(item => item.lookup(PDFName.of("A"))?.lookup(PDFName.of("URI"))?.decodeText()).filter(Boolean);
+    const jumps = i => annotations(i).map(item => item.lookup(PDFName.of("Dest"))?.get(0)).filter(Boolean);
+    assert.ok(jumps(0).includes(pages[12].ref));
+    assert.ok(links(1).includes(base + "/" + lang + "/map?tour=" + route.id));
+    assert.ok(links(9).includes(base + "/" + lang + "/tours/" + route.id));
+    for (const [index, day] of route.days.entries()) {
+      assert.ok(jumps(1).includes(pages[2 + index].ref));
+      assert.ok(jumps(2 + index).includes(pages[1].ref));
+      const booking = links(2 + index).filter(href => new URL(href).hostname === "www.booking.com");
+      assert.deepEqual(booking, index < 7 ? [day.booking] : []);
+      if (index < 7) assert.ok(new URL(booking[0]).searchParams.get("ss"));
+    }
+  }
 });

@@ -294,8 +294,18 @@ async function check(lang,width,height){
     await item(".km-lang").click();
     await page.waitForURL("**/"+(lang==="ru"?"en":"ru")+"/map?stops=bishkek,issyk");
     await verify(["bishkek","issyk"]);
+    const highlandStops="bishkek,burana,chong-kemin,kochkor,kalmak-ashuu-pass,sonkol,mels-pass,tashrabat,kel-suu,tosor-pass,altyn-arashan,bishkek";
+    await open("?stops="+highlandStops);
+    const stays=item(".km-stays");
+    assert.equal(await stays.getAttribute("open"),null);
+    await stays.locator("summary").click();
+    assert.equal(await stays.locator("li").count(),8);
+    assert.equal(await stays.locator("a:visible").count(),7);
+    assert.equal(new URL(page.url()).searchParams.get("stops"),highlandStops);
+    assert.ok(await stays.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
     await open("?stops=naryn,kel-suu");
     await verify(["naryn","kel-suu"]);
+    assert.equal(await stays.count(),0);
     await item(".tour-road-gap").first().waitFor({state:"attached"});
     assert.ok(await item(".tour-road-gap").first().getAttribute("stroke-dasharray"));
     assert.equal(await item(".km-gap-list").count(),0);
@@ -329,7 +339,9 @@ async function check(lang,width,height){
     assert.equal(await routesButton.getAttribute("aria-pressed"),"true");
     await shot("routes");
     await headings.first().press("Enter");
-    assert.equal(await item(".ready-commercial:visible").count(),2);
+    const summerCount=await groups.first().locator(".ready-commercial").count();
+    assert.equal(summerCount,3);
+    assert.equal(await item(".ready-commercial:visible").count(),summerCount);
     await shot("routes-summer");
     await headings.first().press("Space");
     assert.equal(await item(".ready-tour-row:visible").count(),0);
@@ -343,13 +355,14 @@ async function check(lang,width,height){
       assert.ok(await item(".ready-tours-body").evaluate(el=>el.clientWidth+1>=el.scrollWidth));
     };
     for(const i of width===1360||width===390?tours.keys():[0]){
-      await expandGroup(i<2?0:1);
+      await expandGroup(i<summerCount?0:1);
       await commercial.nth(i).click();
       await item(".ready-tour-title").waitFor();
       const id=new URL(page.url()).searchParams.get("tour");
       const tour=tours.find(t=>t.id===id);
       assert.ok(tour);
       await checkTour(tourStopIds(tour));
+      assert.equal(await item(".ready-tour-day .km-stay-link").count(),tour.id==="highland-loop"?7:0);
       if(!i)await shot("tour");
       assert.equal(new URL(await item(".ready-request").getAttribute("href"),origin).searchParams.get("trip"),tour.title[lang]);
       const days=item(".ready-tour-days button");
@@ -357,6 +370,7 @@ async function check(lang,width,height){
       await days.nth(2).click();
       await checkTour(tour.days[1].ids);
       assert.equal(await item(".ready-tour-day").count(),1);
+      assert.equal(await item(".ready-tour-day .km-stay-link").count(),tour.id==="highland-loop"?1:0);
       await item(".ready-tours-back").click();
       assert.equal(new URL(page.url()).searchParams.get("stops"),"naryn,kel-suu");
     }

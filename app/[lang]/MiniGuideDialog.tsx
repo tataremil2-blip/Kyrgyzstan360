@@ -13,10 +13,10 @@ const shownKey = "k360-mini-guide-shown";
 const copy = {
   ru: {
     title: "Бесплатный мини-гид по Кыргызстану",
-    offer: "Мини-гид и два маршрута от Эмиля",
+    offer: "Мини-гид Эмиля «Кыргызстан за 8 дней»",
     open: "Получить бесплатно",
     close: "Закрыть",
-    intro: "Два дня в Бишкеке и Ала-Арче в одном PDF. А ещё два маршрута с остановками по пути.",
+    intro: "В PDF — 8 дней от Бишкека до Кёль-Суу и обратно, карта и места для ночёвок. В конце — план на два дня в Бишкеке и Ала-Арче. Ещё два маршрута ниже.",
     optIn: "Хочу получать спецпредложения Kyrgyzstan360 по почте. Подтвержу подписку отдельно.",
     email: "Электронная почта",
     send: "Получить гид и маршруты на почту",
@@ -38,10 +38,10 @@ const copy = {
   },
   en: {
     title: "Free Kyrgyzstan mini-guide",
-    offer: "A mini-guide and two routes by Emil",
+    offer: "Emil’s eight-day guide to Kyrgyzstan",
     open: "Get it free",
     close: "Close",
-    intro: "Two days in Bishkek and Ala-Archa in one PDF, plus two routes with favourite stops along the way.",
+    intro: "Emil’s eight-day loop to Kel-Suu includes a map and overnight stops. The PDF also covers two days in Bishkek and Ala-Archa. Explore two more routes below.",
     optIn: "Email me special offers from Kyrgyzstan360. I’ll confirm my subscription separately.",
     email: "Email address",
     send: "Email me the guide and routes",
@@ -178,6 +178,11 @@ export default function MiniGuideDialog({ mode }: { mode: MiniGuideMode }) {
         {showMaterials ? <>
           {live && result !== "direct" && <p role="status">{result === "partial" ? text.partial : text.sent} {result === "confirm" && text.confirm}</p>}
           <a ref={download} className={"k360-primary-button " + styles.submit} href={pdf} download>{text.pdf} ↓</a>
+          <div className={styles.route}>
+            <strong>{locale === "ru" ? "Маршрут Эмиля на 8 дней" : "Emil’s eight-day itinerary"}</strong>
+            <a href={"/" + locale + "/map?tour=highland-loop"}>{locale === "ru" ? "Открыть на карте" : "Open on the map"} →</a>
+            <a href={"/" + locale + "/tours/highland-loop"}>{locale === "ru" ? "Посмотреть программу тура" : "View the tour itinerary"} →</a>
+          </div>
           {routes.map(route => <div key={route.path} className={styles.route}>
             <a href={route.path}>{route.name} →</a>
             <strong>{route.stops}</strong>

@@ -70,8 +70,11 @@ async function offerTicket(email: string, lang: Locale) {
 function message(locale: Locale, ticket: Awaited<ReturnType<typeof offerTicket>>) {
   const ru = locale === "ru";
   const text = [
-    ru ? "Мини-гид «Два дня в Бишкеке и Ала-Арче» во вложении. Сохраните PDF на телефоне." :
-      "Your two-day guide to Bishkek and Ala-Archa is attached. Save the PDF on your phone before your trip.",
+    ru ? "В приложенном PDF вы найдёте восьмидневный маршрут Эмиля с картой и ночёвками. В конце — отдельный план на два дня в Бишкеке и Ала-Арче. Сохраните мини-гид на телефоне." :
+      "The attached PDF includes Emil’s eight-day route with a map and overnight stops, plus two days in Bishkek and Ala-Archa. Save the mini-guide on your phone before your trip.",
+    (ru ? "Карта маршрута на 8 дней" : "Eight-day route map") + " — " + guideOrigin + "/" + locale + "/map?tour=highland-loop",
+    (ru ? "Программа тура" : "Tour itinerary") + " — " + guideOrigin + "/" + locale + "/tours/highland-loop",
+    ru ? "Ещё два маршрута" : "Two more routes",
     ...miniGuideRoutes(locale).map(({ name, stops, note, path }, index) =>
       [(index + 1) + ". " + name, stops, note, guideOrigin + path].join("\n")),
   ];

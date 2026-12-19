@@ -37,6 +37,13 @@ function summerPrograms(lang: Locale): Program[] {
       description: ru ? "От Бишкека к Сон-Кулю и караван-сараю Таш-Рабат. Дальше едем к Кель-Суу и через перевал выходим на южный берег Иссык-Куля." :
         "Travel from Bishkek to Song-Kul and the Tash Rabat caravanserai, then on to Kel-Suu and over the pass to Issyk-Kul’s south shore.",
     },
+    {
+      href: "/tours/highland-loop", image: "/journeys/12-days/son-kul-lake.jpeg", alt: ru ? "Берег Сон-Куля" : "The shore of Song-Kul",
+      title: ru ? "К Сон-Кулю и Кёль-Суу на внедорожнике" : "Song-Kul and Kel-Suu by 4×4",
+      duration: ru ? "8 дней" : "8 days", format: ru ? "До 4 гостей" : "Up to 4 guests",
+      description: ru ? "Ваша компания и один внедорожник. Ночуем в Кок-Кие, выходим на катере к скалам Кёль-Суу и едем к горячим источникам Алтын-Арашана." :
+        "One vehicle just for your group. Sleep in Kok-Kiya, explore the cliffs of Kel-Suu by boat when weather allows and visit the hot springs at Altyn Arashan.",
+    },
   ];
 }
 

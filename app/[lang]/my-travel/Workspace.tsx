@@ -12,7 +12,7 @@ import {MapBrand,MapLocation,PanelHeader,TripHeader} from "../map/MapControls";
 import {NextChoices,TripStop} from "../map/TripControls";
 import TripBudget from "../map/TripBudget";
 import type {PreviewData} from "../map/PlaceGallery";
-import ReadyTours from "../map/ReadyTours";
+import ReadyTours,{TripPlanning} from "../map/ReadyTours";
 import BishkekList,{collectionOf,collectionTitle,type Collection} from "../map/BishkekList";
 import MapCanvas from "../map/MapCanvas";
 import MapDock,{RouteStartHint} from "../map/MapDock";
@@ -258,6 +258,7 @@ export default function Workspace({lang,options,initialData,emil,directory,initi
           </div>:<>
             {summary}
             {ids.length>1&&<TripBudget lang={lang} meters={roadMeters}/>}
+            <TripPlanning ids={ids} lang={lang} name={name}/>
             <NextChoices lang={lang} options={options} ids={ids} expanded={expanded} toggle={()=>expand(value=>!value)}
               suggestions={suggestions} name={name} choose={onPlace}>
               <div className="km-other">

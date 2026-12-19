@@ -24,6 +24,50 @@ const modules = {
 const out = {};
 new Function("exports", "require", code)(out, key => modules[key] ?? load(key.replace(/^@\//, "../")));
 const ReadyTours = out.default;
+const loop = tours.find(tour => tour.id === "highland-loop");
+const original = "bishkek,burana,chong-kemin,kochkor,kalmak-ashuu-pass,sonkol,mels-pass,tashrabat,kel-suu,tosor-pass,altyn-arashan,bishkek".split(",");
+const expanded = "bishkek,burana,chong-kemin,kochkor,kalmak-ashuu-pass,sonkol,mels-pass,tashrabat,kel-suu,naryn,tosor-pass,tosor,kadji-sai,karakol,altyn-arashan,karakol,bishkek".split(",");
+
+function checkStays(html, days) {
+  const links = Array.from(html.matchAll(/<a class="km-stay-link"[^>]+>/g), match => match[0]);
+  const stays = days.filter(day => day.booking);
+  assert.equal(links.length, stays.length);
+  for (const [i, link] of links.entries()) {
+    const href = link.match(/href="([^"]+)"/)[1].replaceAll("&amp;", "&");
+    assert.equal(href, stays[i].booking);
+    assert.equal(new URL(href).origin, "https://www.booking.com");
+    assert.match(link, /target="_blank" rel="noopener noreferrer"/);
+  }
+}
+
+for (const lang of ["ru", "en"]) {
+  test(lang + " shows optional nights only for the two exact loops, preserving the traveller's stops", () => {
+    const render = ids => renderToStaticMarkup(createElement(out.TripPlanning, {ids, lang, name:id=>points[id][lang]}));
+    assert.equal(render([]), "");
+    assert.equal(render(["bishkek"]), "");
+    const unrelated = render(["bishkek", "burana"]);
+    assert.match(unrelated, lang === "ru" ? /грунтовым.*200 км/ : /unpaved.*200 km/);
+    assert.doesNotMatch(unrelated, /km-stays/);
+    assert.doesNotMatch(render(original.slice(0, -1)), /km-stays/);
+    assert.doesNotMatch(render(expanded.slice().reverse()), /km-stays/);
+    assert.equal(loop.days.filter(day => day.booking).length, 7);
+    assert.ok(!loop.days[7].booking);
+    for (const ids of [original, expanded]) {
+      const html = render(Object.freeze([...ids]));
+      assert.match(html, /<details class="km-stays"><summary>/);
+      assert.ok(html.includes(lang === "ru" ? "Где ночевать · 8 дней" : "Where to stay · 8 days"));
+      assert.equal(html.includes(lang === "ru" ? "Предлагаем добавить" : "We suggest adding"), ids === original);
+      assert.equal((html.match(/<li>/g) ?? []).length, 8);
+      assert.ok(html.includes(`href="/${lang}/tours/highland-loop"`));
+      for (const [i, day] of loop.days.entries()) {
+        const route = i === 3 ? day.title[lang] : day.ids.map(id=>points[id][lang]).join(" → ")
+          .replaceAll("Кажы-Сай", "Каджи-Сай").replaceAll("Кель-Суу", "Кёль-Суу");
+        assert.ok(html.includes(route), route);
+      }
+      checkStays(html, loop.days);
+    }
+  });
+}
 
 function elements(tree, type) {
   const result = [];
@@ -57,7 +101,7 @@ for (const lang of ["ru", "en"]) for (const member of [false, true]) {
       for (const button of elements(group, "button")) button.props.onClick();
       return selected.splice(0);
     });
-    assert.deepEqual(routes[0], ["individual", "group"]);
+    assert.deepEqual(routes[0], ["individual", "group", "highland-loop"]);
     assert.deepEqual(routes[1], [
       "ski-weekend-bishkek", "ski-weekend-almaty", "kel-suu-winter-expedition",
       "enilchek-winter-expedition", "winter-freeride",
@@ -84,6 +128,16 @@ for (const lang of ["ru", "en"]) for (const member of [false, true]) {
     const guides = controls.filter(b => b.props["aria-haspopup"] === "dialog");
     assert.equal(guides.length, member ? 1 : 0);
     if (member) assert.ok(controls.indexOf(guides[0]) > controls.indexOf(rows[tours.length - 1]));
+  });
+
+  test(label + " embeds lodging in the selected days of the eight-day tour", () => {
+    for (const day of [-1, 0, 4, 7]) {
+      const html = renderToStaticMarkup(createElement(ReadyTours, {...props, tour:loop, day}));
+      assert.doesNotMatch(html, /km-stays/);
+      assert.equal((html.match(/km-road-tip/g) ?? []).length, 1);
+      assert.equal((html.match(/200 (км|km)/g) ?? []).length, 1);
+      checkStays(html, day < 0 ? loop.days : [loop.days[day]]);
+    }
   });
 
   test(label + " links each tour to its own programme and booking form", () => {
