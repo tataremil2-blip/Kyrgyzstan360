@@ -33,13 +33,31 @@ function parseRoute(raw: unknown, active: boolean): BudgetRoute | null {
   return (active ? mapIntent("itinerary="+ids.join()) : guestStops(ids)) ? {ids} : null;
 }
 
+type Legs = Awaited<ReturnType<typeof travelRoads>>;
+function measuredDistance(ids:string[],legs:Legs) {
+  // travelRoads reports only drivable sections. Its gaps are never billed.
+  const complete = legs.length === ids.length-1 &&
+    legs.every(s=>s.road?.length && typeof s.meters==="number" && s.meters>=0 && Number.isFinite(s.meters));
+  return complete ? legs.reduce((sum,s)=>sum+s.meters!,0) : null;
+}
+
 async function quote(route:BudgetRoute,input:BudgetInput) {
   const [legs,rates] = await Promise.all([travelRoads(route.ids),loadRates()]);
-  // travelRoads reports only drivable sections. Its gaps are never billed.
-  const complete = legs.length === route.ids.length-1 &&
-    legs.every(s=>s.road?.length && typeof s.meters==="number" && s.meters>=0 && Number.isFinite(s.meters));
-  const meters = complete ? legs.reduce((sum,s)=>sum+s.meters!,0) : null;
-  return calculateBudget(route.ids,meters,input,rates);
+  return calculateBudget(route.ids,measuredDistance(route.ids,legs),input,rates);
+}
+
+// Reprice the current (possibly unsaved) selection against the roads that
+// will actually be printed. Never accept line items or rates from the browser.
+export async function pdfEstimate(ids:string[],legs:Legs,raw:unknown) {
+  if (ids.length<2 || !raw || typeof raw!=="object" ||
+      Object.keys(raw).some(key=>!["input","version","amount"].includes(key)) ||
+      !("input" in raw) || !("version" in raw) || !("amount" in raw) ||
+      !validBudget(raw.input,ids)) throw new Reject(400);
+  const {input,version,amount}=raw;
+  const estimate=calculateBudget(ids,measuredDistance(ids,legs),input,await loadRates());
+  if(version!==estimate.rates.version || amount!==(input.mode==="guided"?estimate.guided:estimate.budget))
+    throw new Reject(412);
+  return {input,estimate};
 }
 
 export async function getBudget(owner:string,id:string,active:boolean,shared=false):Promise<SavedBudget|null> {

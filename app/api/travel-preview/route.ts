@@ -108,6 +108,10 @@ export async function POST(req:NextRequest){
     if(action==="session"&&json)return body.owner===user.account.id&&canExplore(user.account)?ok():deny(403);
     if(action==="download"||action==="roads"){
       if(!canExplore(user.account))return deny(403);
+      if(body.budget!==undefined){
+        if(action!=="download")return deny(400);
+        if(body.owner!==user.account.id)return deny(403);
+      }
       if(!json||body.email!==undefined||(body.tour!==undefined&&(body.guide!==undefined||body.stops!==undefined))||
         (body.stops!==undefined&&(!Array.isArray(body.stops)||body.stops.length>24)))return deny(400);
       const author=emil.find(g=>g.id===body.guide);
@@ -120,9 +124,11 @@ export async function POST(req:NextRequest){
       const mapOrigin=process.env.VERCEL_ENV==="preview"?
         (process.env.VERCEL_BRANCH_URL?"https://"+process.env.VERCEL_BRANCH_URL:
         req.nextUrl.host===process.env.VERCEL_URL?origin:undefined):origin;
-      const pdf=await renderTrip(plan,segments,mapOrigin);
+      const budget=body.budget===undefined ? undefined :
+        await (await import("@/lib/trip-budget/service")).pdfEstimate(plan.ids,segments,body.budget);
+      const pdf=await renderTrip(plan,segments,mapOrigin,budget);
       return new Response(new Uint8Array(pdf),{headers:{...headers,"Content-Type":"application/pdf",
-        "Content-Disposition":'attachment; filename="KyrgyzMap.pdf"'}});
+        "X-Content-Type-Options":"nosniff","Content-Disposition":'attachment; filename="KyrgyzMap.pdf"'}});
     }
     // Public preview accounts never self-approve access. The old fixture stays local.
     if(action==="pay"||action==="fail")return deny(403);

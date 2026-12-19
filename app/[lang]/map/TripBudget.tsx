@@ -12,6 +12,7 @@ type Props = {
   initial?: EstimateSnapshot;
   initialIds?: string[];
   onInput?: (route: BudgetRoute, input: BudgetInput) => void;
+  onExport?: (snapshot: EstimateSnapshot | null | undefined) => void;
   children?: (input: BudgetInput, estimate: Estimate) => ReactNode;
 };
 type Translate = (en: string, ru: string) => string;
@@ -136,7 +137,7 @@ type PanelProps = Props & {
   quote?: Estimate; pending?: boolean; error?: number; retry: () => void;
 };
 
-export function BudgetPanel({ lang, route, name, initial, input, patch, quote, pending, error, retry, children }: PanelProps) {
+export function BudgetPanel({ lang, route, name, initial, input, patch, quote, pending, error, retry, children, onExport }: PanelProps) {
   const t: Translate = (en, ru) => lang === "ru" ? ru : en;
   const editor = useRef<HTMLDetailsElement>(null);
   const { days, assigned, dated, valid } = schedule(input);
@@ -161,6 +162,12 @@ export function BudgetPanel({ lang, route, name, initial, input, patch, quote, p
     days + " дн. · " + (days - 1) + " ноч.") : "—";
   const title = guided ? t("Private Guided Tour", "Индивидуальный тур с гидом") : t("Estimated trip budget", "Бюджет поездки");
   const total = guided ? current?.guided : current?.budget;
+  // A pending quote invalidates the previous PDF even while old rates are
+  // still visible in the form. An invalid form can only export the map.
+  useEffect(() => {
+    onExport?.(current ? { input, version: current.rates.version, amount: total ?? null } :
+      pending ? undefined : null);
+  }, [onExport, input, current, pending, total]);
   const distance = guided ? current?.guidedKm : current?.driveKm;
   const tripCar = input.car ?? "suv";
   const counts = (field: string, label: string, value: number, onValue: (count: number) => void) =>

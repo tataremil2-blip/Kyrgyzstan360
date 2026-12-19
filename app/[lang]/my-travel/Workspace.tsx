@@ -11,7 +11,7 @@ import PlaceCard from "../map/PlaceCard";
 import {MapBrand,MapLocation,PanelHeader,TripHeader} from "../map/MapControls";
 import {NextChoices,TripStop} from "../map/TripControls";
 import RouteBudget,{type BudgetCache} from "../map/RouteBudget";
-import type {SavedBudget} from "@/lib/trip-budget/types";
+import type {EstimateSnapshot,SavedBudget} from "@/lib/trip-budget/types";
 import type {PreviewData} from "../map/PlaceGallery";
 import ReadyTours,{TripPlanning} from "../map/ReadyTours";
 import BishkekList,{collectionOf,collectionTitle,type Collection} from "../map/BishkekList";
@@ -80,6 +80,11 @@ export default function Workspace({lang,options,initialData,emil,directory,initi
   const routeOnly=!!tour||!!(visible.length&&(route.guide||route.preset)&&!exploring);
   const suggestions=useMemo(()=>((panel==="trip"&&expanded)||choosing)&&!tour?nextStops(route.ids,options):empty,[panel,expanded,choosing,tour,route.ids,options]);
   const guide=!tour?guides.find(g=>g.id===route.guide):undefined;
+  const budgetKey=tour?"tour:"+tour.id:guide?"guide:"+guide.id:ids.join();
+  const [exportState,setExportState]=useState<{key:string;budget?:EstimateSnapshot|null}>();
+  const onExport=useCallback((budget:EstimateSnapshot|null|undefined)=>{
+    setExportState({key:budgetKey,budget});
+  },[budgetKey]);
   const {segments,status:roads,directions,summary,approach,resetApproach}=useTravelRoads(visible,lang,tourPoints,"account",withTransit(visible));
   // A day with an unpinned overnight camp can still cross a pass.
   const adviceIds=[...withTransit(ids),...(tour?.days[day]?.guidanceVia??[])];
@@ -88,7 +93,7 @@ export default function Workspace({lang,options,initialData,emil,directory,initi
   const calculator=(panel==="trip" || (panel==="tours" && tour && day===-1)) && ids.length>1 &&
     <RouteBudget key={tour?.id??guide?.id??route.preset??route.key??"custom"} lang={lang} owner={initialData.owner} name={name}
       route={{ids,tour:tour?.id,guide:guide?.id}} days={tour?.days??guide?.days} source={source}
-      resume={initialTool==="budget" && !!tour} drafts={drafts}
+      resume={initialTool==="budget" && !!tour} drafts={drafts} onExport={onExport}
       remember={(key,draft)=>setDrafts(prev=>({...prev,[key]:draft}))}/>;
 
   const filtered=useMemo(()=>{
@@ -165,11 +170,17 @@ export default function Workspace({lang,options,initialData,emil,directory,initi
     if(collection||panel==="trip"||panel==="places"||(!panel&&draw))url.searchParams.set("view",panel||"trip");
     location.replace(url);
   }
-  async function download(guideId?:string){
+  async function download(guideId?:string,budget?:EstimateSnapshot|null){
     loading(true);notify("");
     try{
       const res=await fetch("/api/travel-preview",{method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({action:"download",lang,...(guideId?{guide:guideId}:tour?{tour:tour.id}:guide?{guide:guide.id}:{stops:ids})})});
+        body:JSON.stringify({action:"download",lang,...(budget?{owner:initialData.owner,budget}:{}),
+          ...(guideId?{guide:guideId}:tour?{tour:tour.id}:guide?{guide:guide.id}:{stops:ids})})});
+      if(res.status===412){
+        notify(t("The estimate changed. Recalculate in the budget panel, then download again.",
+          "Сумма или тарифы изменились. Нажми «Пересчитать» в калькуляторе и скачай PDF ещё раз."));
+        return;
+      }
       if(!res.ok)throw Error();
       const a=document.createElement("a");
       const slug=guideId||tour?.id||guide?.id||ids.slice(0,3).join("-")||"trip";
@@ -182,7 +193,16 @@ export default function Workspace({lang,options,initialData,emil,directory,initi
   const labels={sights:collectionTitle.sights[lang],bars:collectionTitle.bars[lang],menu:t("Menu","Меню"),trip:t("My route","Мой маршрут"),places:t("Search places","Поиск мест"),place:t("Selected place","Выбранное место"),contacts:t("Contacts","Контакты")};
   const toggleFavourite=(id:string)=>change({action:"star",id,selected:!stars.includes(id)});
   const starLabel=(id:string)=>t("Favourite ","В избранное ")+name(id);
-  const pdf=(guideId?:string)=><button className="km-primary km-pdf" disabled={busy||(!guideId&&!tour&&!ids.length)} onClick={()=>download(guideId)}>{busy?t("Preparing…","Готовим…"):t("Download PDF","Скачать PDF")}</button>;
+  const pdf=(guideId?:string)=>{
+    const key=guideId?"guide:"+guideId:budgetKey;
+    const budget=key===exportState?.key ? exportState.budget : undefined;
+    const calculating=key===budgetKey && !!calculator && budget===undefined;
+    const label=budget ? budget.amount===null ? t("PDF with partial costs","PDF с неполной сметой") :
+      t("Download PDF with costs","Скачать PDF со сметой") : calculator && key===budgetKey ?
+      t("PDF without costs","PDF без сметы") : t("Download PDF","Скачать PDF");
+    return <button className="km-primary km-pdf" disabled={busy||calculating||(!guideId&&!tour&&!ids.length)}
+      onClick={()=>download(guideId,budget)}>{busy?t("Preparing…","Готовим…"):calculating?t("Calculating…","Считаем…"):label}</button>;
+  };
   const count=new Intl.PluralRules(lang).select(ids.length);
   const stops=ru?(count==="one"?"место":count==="few"?"места":"мест"):(ids.length===1?"stop":"stops");
   const floating=panel==="menu"||panel==="place";

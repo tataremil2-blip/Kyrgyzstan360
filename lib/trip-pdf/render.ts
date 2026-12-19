@@ -7,6 +7,7 @@ import guideRoads from './guide-roads.json';
 import {tourRoutes,dayHeading,tourRoadSegments,almatyCorridorNote,withTransit,type TourRoadSegment} from './tour-routes';
 import {guideAdvice} from '../travel/guide-access.mjs';
 import placeDetails from '../travel/place-details.json';
+import {renderBudget,type TripBudget} from './budget';
 const roadByPair:Record<string,number[][]>=guideRoads;
 
 type Lang='en'|'ru';
@@ -91,7 +92,7 @@ export function drivingSummary(lang:Lang,ids:string[],legs?:TravelLeg[]){
   return distance+'    /    ≈ '+duration+(en?' without stops':' без остановок');
 }
 
-export async function renderTrip(plan:Plan,travel?:TravelLeg[],mapOrigin?:string){
+export async function renderTrip(plan:Plan,travel?:TravelLeg[],mapOrigin?:string,budget?:TripBudget){
   const {lang,guide,tour,ids}=plan;
   const en=lang==='en',title=guide?.[lang]??(en?'My trip':'Мой маршрут');
   const back=returnToMap(plan,mapOrigin);
@@ -125,6 +126,7 @@ export async function renderTrip(plan:Plan,travel?:TravelLeg[],mapOrigin?:string
     const size=Math.min(10,410/width(title,1));
     text(title,561-width(title,size),797,size,muted);
     text(s,34,746,26);
+    return page;
   }
   const winter=/ski-weekend|winter/.test(tour?.id??'')||['emil-snow','emil-ice'].includes(guide?.id??'')||
     ids.some(id=>id.endsWith('-ski-base'));
@@ -136,7 +138,7 @@ export async function renderTrip(plan:Plan,travel?:TravelLeg[],mapOrigin?:string
   page.pushOperators(popGraphicsState());
   page.drawRectangle({x:0,y:625,width:595,height:38,color:ink});
   text('KyrgyzMap',34,638,15,white);
-  const category=en?'TRIP ITINERARY':'МАРШРУТ ПОЕЗДКИ';
+  const category=budget?(en?'ITINERARY & COSTS':'МАРШРУТ И СМЕТА'):(en?'TRIP ITINERARY':'МАРШРУТ ПОЕЗДКИ');
   text(category,561-width(category,10),639,10,white);
   let titleSize=28;
   while(wrap(title,titleSize,527).length>2 && titleSize>18)titleSize--;
@@ -260,6 +262,7 @@ export async function renderTrip(plan:Plan,travel?:TravelLeg[],mapOrigin?:string
   text(en?'Travel questions · Emil Zakirov':'Вопросы о поездке · Эмиль Закиров',contactX,81,11,muted);
   text('WhatsApp   +996 557 444 225',contactX,61,13,pine);
   link('https://wa.me/996557444225',contactX,53,239,40);
+  if(budget)renderBudget({font,heading,ink,pine,soft,muted,white,paper},budget,lang,ids,tour?.days??guide?.days);
   let y=0;
   if(guide){
     guide.days.forEach((d,i)=>{

@@ -2,7 +2,8 @@
 
 import {useEffect, useRef, useState} from "react";
 import {useRouter} from "next/navigation";
-import type {BudgetInput, BudgetRoute, Estimate, SavedBudget} from "@/lib/trip-budget/types";
+import type {BudgetInput, BudgetRoute, Estimate, EstimateSnapshot, SavedBudget} from "@/lib/trip-budget/types";
+import {scheduleFor} from "@/lib/trip-budget/schedule";
 import TripBudget from "./TripBudget";
 import "./budget-actions.css";
 
@@ -12,27 +13,11 @@ type Props = {
   lang:"ru"|"en"; owner?:string; route:BudgetRoute; name:(id:string)=>string;
   days?:{ids:string[]}[]; source?:SavedBudget; resume?:boolean; login?:string;
   drafts:BudgetCache; remember:(key:string,draft:Draft)=>void;
+  onExport?:(snapshot:EstimateSnapshot|null|undefined)=>void;
 };
 const slot = (route:BudgetRoute)=>route.tour?"tour-"+route.tour:route.guide?"guide-"+route.guide:"custom";
 
-// The programme already determines each overnight. Keep consecutive stays
-// together and distinguish separate visits to the same town in a loop.
-export function scheduleFor(ids:string[],days?:{ids:string[]}[]):BudgetInput {
-  if(!days?.length) {
-    if(ids.join()==="bishkek,burana,chong-kemin,kochkor,kalmak-ashuu-pass,sonkol,mels-pass,tashrabat,kel-suu,tosor-pass,altyn-arashan,bishkek")
-      return {days:8,stopNights:[0,0,1,0,0,1,0,1,1,0,0,0]};
-    return {};
-  }
-  let index=-1;
-  const stopNights=ids.map(()=>0);
-  days.forEach((day,i)=>{
-    day.ids.forEach(id=>{if(ids[index]!==id)index++});
-    if(i<days.length-1 && index>=0 && index<ids.length)stopNights[index]++;
-  });
-  return {days:days.length,stopNights};
-}
-
-export default function RouteBudget({lang,owner,route,name,days,source,resume,login,drafts,remember}:Props) {
+export default function RouteBudget({lang,owner,route,name,days,source,resume,login,drafts,remember,onExport}:Props) {
   const ru=lang==="ru";
   const t=(en:string,ruText:string)=>ru?ruText:en;
   const key=slot(route);
@@ -119,7 +104,7 @@ export default function RouteBudget({lang,owner,route,name,days,source,resume,lo
   }
 
   return <div ref={root} className="route-budget">
-    <TripBudget key={key} lang={lang} owner={owner} route={route}
+    <TripBudget key={key} lang={lang} owner={owner} route={route} onExport={onExport}
       name={id=>id==="issyk-kul-hot-springs"?t("Ak-Suu area · ","Район Ак-Суу · ")+name(id):name(id)} initial={initial}
       initialIds={draft?.ids??saved?.route.ids} onInput={(trip,input)=>{tell("");remember(key,{ids:trip.ids,input,saved});}}>
       {options}

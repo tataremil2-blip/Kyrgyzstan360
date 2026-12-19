@@ -1,0 +1,237 @@
+import type { PDFFont, PDFPage, RGB } from "pdf-lib";
+import type { BudgetInput, Copy, Estimate } from "../trip-budget/types";
+import { overnightNames } from "../trip-budget/overnights";
+import catalog from "./catalog.json";
+
+export type TripBudget = { input: BudgetInput; estimate: Estimate };
+type Layout = {
+  font: PDFFont; heading: (title: string) => PDFPage;
+  ink: RGB; pine: RGB; soft: RGB; muted: RGB; white: RGB; paper: RGB;
+};
+type Line = { label: string; calculation: string; amount: number | null };
+type ProgramDay = { ids: string[]; overnight?: Copy };
+const places: Record<string, Copy> = catalog.points;
+const cents = (amount: number) => Math.round(amount * 100);
+const round = (amount: number) => cents(amount) / 100;
+
+// Only public quote data reaches the renderer. The calculator remains the
+// authority for every subtotal, including mileage, exemptions and the deposit.
+export function renderBudget(layout: Layout, budget: TripBudget, lang: "ru" | "en", ids: string[], days?: ProgramDay[]) {
+  const { font, heading, ink, pine, soft, muted, white, paper } = layout;
+  const { input, estimate: q } = budget;
+  const { rates } = q;
+  const guided = input.mode === "guided";
+  const kgs = input.currency === "KGS";
+  const t = (en: string, ru: string) => lang === "ru" ? ru : en;
+  const unit = kgs ? t("KGS", "сом") : "USD";
+  const fmt = new Intl.NumberFormat(lang, { maximumFractionDigits: 2 });
+  const km = (n: number) => new Intl.NumberFormat(lang, { maximumFractionDigits: 3 }).format(n) + t(" km", " км");
+  const display = (usd: number) => kgs ? usd * rates.fx : usd;
+  const money = (usd: number) => fmt.format(display(usd)) + " " + unit;
+  const travellers = (n: number) => n + t(n === 1 ? " person" : " people", " чел.");
+  const perPerson = (n: number, price: number) => travellers(n) + " × " + money(price);
+  const duration = q.days + t(q.days === 1 ? " day" : " days", " дн.");
+  const nights = q.nights + t(q.nights === 1 ? " night" : " nights", " ноч.");
+  const durationText = [duration, nights, [input.start, input.end].filter(Boolean).join(" – ")].filter(Boolean).join("   /   ");
+  const total = guided ? q.guided : q.budget;
+  const costs = guided ? q.guided : q.self;
+  const room = input.room ?? rates.lodging;
+  const meal = input.meal ?? rates.meal;
+  const guests = input.stayCount ?? 4, diners = input.foodCount ?? 4;
+  const rows: Line[] = [];
+  const add = (label: string, calculation: string, amount: number | null) =>
+    rows.push({ label, calculation, amount });
+  const common = round(q.lodging + q.meals + q.activities + q.tickets);
+  const drive = guided ? q.guidedKm : q.driveKm;
+  const distance = drive === null ? t("Mileage pending", "Пробег уточняется") : km(drive);
+  const excluded = t("Excluded", "Не включено");
+  const group = t("Per group", "За группу");
+  const vehicle = guided ? q.guided === null ? null : round(q.guided - common) : round(q.rent + q.insurance);
+  if (guided) {
+    // Quote the bundled service. Never itemise the operator's staff expenses.
+    add(t("Car with driver-guide", "Авто с водителем-гидом"),
+      duration + " · " + distance + t(" incl. fuel", " с топливом"),
+      vehicle);
+  } else {
+    const car = { sedan: t("sedan","легковая"), crossover: t("crossover","кроссовер"),
+      suv: "4×4", custom: t("custom rate","свой тариф") }[input.car ?? "suv"];
+    add(t("Rental","Аренда") + " · " + car, duration + " × " + money(round(q.rent / q.days)), q.rent);
+    if (q.insurance) add(t("Insurance", "Страховка"), duration + " × " + money(input.insurance!), q.insurance);
+    if (q.delivery) add(t("Delivery & return", "Выдача и возврат"), t("Once per trip","Один раз за поездку"), q.delivery);
+    add(t("Fuel", "Топливо"), distance + " × " + fmt.format(rates.perKm) + t(" KGS/km", " сом/км") +
+      (kgs ? "" : " ÷ " + fmt.format(rates.fx)), q.fuel);
+    if (input.limit) {
+      const over = q.excessKm === null ? distance : km(q.excessKm) + " × " + money(input.excess ?? 0);
+      add(t("Excess mileage", "Сверх лимита"), over + t(" · allowance ", " · лимит ") + km(input.limit * q.days), q.excess);
+    }
+  }
+  if (q.nights) add(t("Accommodation", "Проживание"),
+    input.lodging === false ? excluded : nights + " × " + perPerson(guests, room), q.lodging);
+  add(t("Meals", "Питание"), input.food === false ? excluded : duration + " × " + perPerson(diners, meal), q.meals);
+  for (const item of q.items) {
+    if (!item.enabled) continue;
+    const venue = item.id === "permit" ? t("Whole route", "Весь маршрут") : places[item.place][lang];
+    const charge = item.unit === "person" ? perPerson(item.count, item.price) : money(item.price) + t(" per group", " за группу");
+    add(item.label[lang], venue + " · " + charge, item.amount);
+  }
+  if (input.arashan === "walk" && ids.includes("altyn-arashan"))
+    add(places["altyn-arashan"][lang], t("On foot", "Пешком"), 0);
+  if (input.ticket) add(t("Extra tickets", "Доп. билеты"), perPerson(4, input.ticket), round(input.ticket * 4));
+  if (input.entry) add(t("Group fees", "Сборы на группу"), group, input.entry);
+
+  let page: PDFPage, y = 0;
+  const width = (s: string, size: number) => font.widthOfTextAtSize(s, size);
+  function text(s: string, x: number, baseline: number, size = 11, color = ink, space = 527, right = false) {
+    const fit = Math.min(size, space / Math.max(width(s, 1), 1));
+    page.drawText(s, { x: right ? x - width(s, fit) : x, y: baseline, font, size: fit, color });
+  }
+  function bar(top: number, height: number, color: RGB) {
+    page.drawRectangle({ x: 34, y: top - height, width: 527, height, color });
+  }
+  function lines(s: string, size: number, space: number) {
+    if (width(s, size) <= space) return [s];
+    const result: string[] = [];
+    let line = "";
+    for (const word of s.split(" ")) {
+      if (line && width(line + " " + word, size) > space) { result.push(line); line = ""; }
+      if (width(word, size) <= space) {
+        line += (line ? " " : "") + word;
+        continue;
+      }
+      for (const char of word) {
+        if (line && width(line + char, size) > space) { result.push(line); line = ""; }
+        line += char;
+      }
+    }
+    if (line) result.push(line);
+    return result;
+  }
+  const quoted = t("Trip estimate", "Смета поездки");
+  const kind = guided ? t("Private guided trip", "Индивидуальный тур с гидом") : t("Self-drive", "Самостоятельная поездка");
+  const pending = t("To confirm", "Уточняется");
+  const fxNote = t("Calculator exchange rate", "Курс калькулятора") + " · 1 USD = " +
+    fmt.format(rates.fx) + t(" KGS", " сом");
+  const headingText = guided ? t("Group total", "Всего за группу") : t("Budget incl. deposit", "Бюджет с залогом");
+  function summaryPage(first: boolean) {
+    page = heading(quoted);
+    y = 727;
+    if (first) {
+      bar(y, 73, pine);
+      text(kind, 48, y - 26, 14, white, 267);
+      text(durationText, 48, y - 51, 10.5, white, 267);
+      text(headingText, 547, y - 24, 11, soft, 213, true);
+      text(total === null ? pending : money(total), 547, y - 53, 20, white, 213, true);
+      y -= 93;
+    }
+    bar(y, 27, soft);
+    text(t("Expense", "Расходы"), 44, y - 18, 10, pine);
+    text(t("How it’s calculated", "Как считаем"), 211, y - 18, 10, pine);
+    text(t("Amount", "Сумма") + " · " + unit, 551, y - 18, 10, pine, 113, true);
+    y -= 27;
+  }
+  summaryPage(true);
+  for (const [i, row] of rows.entries()) {
+    const label = lines(row.label, 11, 154);
+    const calculation = lines(row.calculation, 10.5, 213);
+    const height = 17 + 14 * Math.max(label.length, calculation.length);
+    if (y < 54 + height + (i === rows.length - 1 ? (guided ? 145 : 210) : 0)) summaryPage(false);
+    if (i % 2) bar(y, height, paper);
+    label.forEach((line, j) => text(line, 44, y - 19 - j * 14, 11, ink, 154));
+    calculation.forEach((line, j) => text(line, 211, y - 19 - j * 14, 10.5, muted, 213));
+    text(row.amount === null ? pending : fmt.format(display(row.amount)), 551, y - 19, 11, ink, 115, true);
+    y -= height;
+    bar(y, 0.7, soft);
+  }
+  function subtotal(label: string, value: number | null, highlighted = false) {
+    if (highlighted) bar(y, 33, soft);
+    text(label, 44, y - 21, 11.5, pine, 305);
+    text(value === null ? pending : money(value), 551, y - 21, 12, pine, 185, true);
+    y -= 33;
+  }
+  if (!guided) {
+    subtotal(t("Trip expenses after refund", "Расходы после возврата залога"), costs);
+    subtotal(t("Refundable deposit", "Возвратный залог"), q.deposit);
+  }
+  subtotal(headingText, total, true);
+  y -= 19;
+  function note(s: string) {
+    const copy = lines(s, 10.5, 525);
+    if (y < 47 + copy.length * 14) { page = heading(quoted); y = 711; }
+    copy.forEach(line => { text(line, 34, y, 10.5, muted); y -= 14; });
+    y -= 6;
+  }
+  if (total === null) note(t("Some road distances are missing. We can confirm the total once all driving sections are measured.",
+    "Пробег известен не для всех участков. Итоговую стоимость сможем уточнить после расчёта всех дорог."));
+  if (q.roadKm !== null && (input.detourKm || (guided && (input.pickupKm || input.returnKm)))) {
+    const distances = [t("Route", "Маршрут") + " " + km(q.roadKm)];
+    if (input.detourKm) distances.push(t("detours", "заезды") + " " + km(input.detourKm));
+    if (guided && input.pickupKm) distances.push(t("pickup", "подача") + " " + km(input.pickupKm));
+    if (guided && input.returnKm) distances.push(t("return", "возврат") + " " + km(input.returnKm));
+    note(distances.join(" + ") + " = " + distance);
+  }
+  note(fxNote + ". " + t("Amounts are estimates. Conversion and rounding can cause small differences.",
+    "Суммы ориентировочные. При пересчёте валют возможна небольшая разница из-за округления."));
+
+  // Recurring costs only. Mileage and once-per-trip fees are not distributed
+  // over arbitrary dates, especially when a location is visited more than once.
+  if (q.days === 1) return;
+  const stops = overnightNames(ids, input, q.nights, lang, days);
+  // Allocate a single bundled price evenly for planning. Taking the difference
+  // of cumulative cents ensures even a fractional daily average sums exactly.
+  const vehicleThrough = (day: number) => Math.round(cents(vehicle ?? 0) * day / q.days);
+  const stayDay = input.lodging === false ? 0 : round(room * guests);
+  const foodDay = input.food === false ? 0 : round(meal * diners);
+  const dailyTotal = vehicle === null ? null : round(q.lodging + q.meals + vehicle);
+  const dates = new Intl.DateTimeFormat(lang, { timeZone: "UTC", day: "2-digit", month: "short" });
+  const date = (day: number) => input.start ? dates.format(Date.parse(input.start) + day * 86400000) : "";
+  const amount = (usd: number) => fmt.format(display(usd));
+  const stopWidth = 141;
+  const title = t("Daily expenses", "Расходы по дням");
+  function dailyPage() {
+    page = heading(title);
+    text(durationText, 34, 718, 11, muted, 343);
+    text(t("Group costs in ", "На группу, ") + unit, 561, 718, 11, pine, 175, true);
+    y = 698;
+    bar(y, 29, soft);
+    text(t("Day", "День"), 44, y - 19, 10, pine);
+    text(t("Overnight stop", "Где ночуем"), 101, y - 19, 10, pine);
+    text(t("Stay", "Жильё"), 304, y - 19, 10, pine, 56, true);
+    text(t("Meals", "Питание"), 376, y - 19, 10, pine, 65, true);
+    text(guided ? t("Car + guide", "Авто с гидом") : t("Car", "Авто"), 451, y - 19, 10, pine, 65, true);
+    text(t("Subtotal", "За день"), 551, y - 19, 10, pine, 89, true);
+    y -= 29;
+  }
+  dailyPage();
+  for (let i = 0; i < q.days; i++) {
+    const last = i === q.nights;
+    const stay = last ? t("End of trip", "Конец поездки") : stops[i] ?? t("To be chosen", "Место не выбрано");
+    const labels = lines(stay, 10.5, stopWidth);
+    const height = Math.max(input.start ? 43 : 35, 18 + labels.length * 14);
+    if (y < 55 + height + (last ? 216 : 0)) dailyPage();
+    if (i % 2) bar(y, height, paper);
+    const mid = y - height / 2 - 3;
+    text(String(i + 1).padStart(2, "0"), 44, mid + (input.start ? 6 : 0), 11.5, pine);
+    if (input.start) text(date(i), 44, mid - 8, 9, muted, 53);
+    labels.forEach((line, j) => text(line, 101, mid + (labels.length - 1) * 7 - j * 14, 10.5, ink, stopWidth));
+    text(last || input.lodging === false ? "—" : amount(stayDay), 304, mid, 10.5, ink, 55, true);
+    text(input.food === false ? "—" : amount(foodDay), 376, mid, 10.5, ink, 64, true);
+    const carDay = (vehicleThrough(i + 1) - vehicleThrough(i)) / 100;
+    text(vehicle === null ? pending : amount(carDay), 451, mid, 10.5, ink, 66, true);
+    text(vehicle === null ? pending : amount(round((last ? 0 : stayDay) + foodDay + carDay)), 551, mid, 11, pine, 90, true);
+    y -= height;
+    bar(y, 0.7, soft);
+  }
+  subtotal(t("Daily costs for the whole trip", "Ежедневные расходы за всю поездку"), dailyTotal, true);
+  subtotal(t("Other trip expenses", "Остальные расходы по смете"),
+    costs === null || dailyTotal === null ? null : round(costs - dailyTotal));
+  if (!guided) subtotal(t("Refundable deposit", "Возвратный залог"), q.deposit);
+  subtotal(headingText, total, true);
+  y -= 20;
+  if (input.lodging !== false)
+    note(t("Each overnight stay", "Каждая ночёвка") + " · " + perPerson(guests, room) + " = " + money(stayDay) +
+      ". " + t("The same rate applies at every stop.", "Для всех остановок использована одна ставка."));
+  note(guided ? t("For planning, the total for the car, driver-guide and fuel is spread evenly across the trip.",
+    "Для планирования бюджета стоимость машины с гидом и топливом распределена поровну по дням.") :
+    t("The car column covers rental and any insurance. Mileage and one-off costs are listed in the estimate.",
+      "В графе «Авто» учтены аренда и выбранная страховка. Расходы на пробег и разовые услуги указаны в смете."));
+}

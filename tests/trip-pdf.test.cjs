@@ -11,8 +11,83 @@ function load(file,stub={},globals={}){
  return exports;
 }
 const tourGeometry=load('lib/trip-pdf/tour-routes.ts');
-const render=load('lib/trip-pdf/render.ts',{'./tour-routes':tourGeometry});
+const schedule=load('lib/trip-budget/schedule.ts');
+const nights=load('lib/trip-budget/overnights.ts',{'./schedule':schedule});
+const costs=load('lib/trip-pdf/budget.ts',{'../trip-budget/overnights':nights});
+const render=load('lib/trip-pdf/render.ts',{'./tour-routes':tourGeometry,'./budget':costs});
 const catalog=require('../lib/trip-pdf/catalog.json');
+const {calculateBudget}=load('lib/trip-budget/engine.ts');
+const {defaultRates}=load('lib/trip-budget/default-rates.ts');
+
+test('The traveller PDF itemises the selected trip and reconciles nights, daily costs and deposit',async t=>{
+ const {PDFPage}=require('pdf-lib');
+ const draw=PDFPage.prototype.drawText,printed=[];
+ t.mock.method(PDFPage.prototype,'drawText',function(str,options){
+   printed.push(str.replaceAll('\u00a0',' '));
+   assert.ok(options.y>=20 && options.y<=810);
+   return draw.call(this,str,options);
+ });
+ const ids='bishkek,burana,chong-kemin,kochkor,kalmak-ashuu-pass,sonkol,mels-pass,tashrabat,kel-suu,tosor-pass,altyn-arashan,bishkek'.split(',');
+ const plan=render.resolveTrip({lang:'ru',stops:ids});
+ const input=schedule.scheduleFor(ids);
+ const {travelRoads}=load('lib/travel/roads.ts',{'../trip-pdf/tour-routes':tourGeometry},
+   {fetch:async()=>{throw Error('Roads must be local')}});
+ const legs=await travelRoads(ids);
+ const estimate=calculateBudget(ids,legs.reduce((n,s)=>n+s.meters,0),input,defaultRates);
+ const pdf=await PDFDocument.load(await render.renderTrip(plan,legs,undefined,{input,estimate}));
+ checkStopLinks(pdf,ids);
+ assert.ok(printed.includes('7 ноч. × 4 чел. × 30 USD'));
+ assert.ok(printed.includes('8 дн. × 4 чел. × 25 USD'));
+ assert.equal(printed.filter(s=>s==='Погранпропуск').length,1);
+ const daily=printed.slice(printed.indexOf('Расходы по дням'),printed.indexOf('Ежедневные расходы за всю поездку'));
+ assert.deepEqual(daily.filter(s=>['Чон-Кемин','Сон-Куль','Таш-Рабат','Кок-Кия у Кёль-Суу','Нарын','Каджи-Сай','Каракол'].includes(s)),
+   ['Чон-Кемин','Сон-Куль','Таш-Рабат','Кок-Кия у Кёль-Суу','Нарын','Каджи-Сай','Каракол']);
+ assert.equal(daily.filter(s=>s==='120').length,7);
+ assert.equal(daily.filter(s=>s==='360').length,7);
+ assert.deepEqual(daily.slice(-6),['08','Конец поездки','—','100','140','240']);
+ for(const usd of [estimate.self,estimate.budget,estimate.deposit,2760])
+   assert.ok(printed.includes(usd.toLocaleString('ru-RU').replaceAll('\u00a0',' ')+' USD'));
+});
+
+test('Guided PDFs, currency, missing roads and long custom service names stay inside the printable area',()=>{
+ const ids=['bishkek','burana'],headers=[],pages=[];
+ const rates={...defaultRates,guide:213.21,guideStay:79.09,reserve:3333,profit:4444,commission:5555};
+ const layout={font:{widthOfTextAtSize:(s,size)=>s.length*size*.59},heading:h=>{
+   headers.push(h);
+   const entries=[];pages.push(entries);
+   return {drawRectangle(){},drawText(str,{x,y,size}){
+     assert.ok(y>=40 && y<=730 && x>=33.9 && x+str.length*size*.59<=561.01,str);
+     entries.push(str.replaceAll('\u00a0',' '));
+   }};
+ }};
+ const run=(input,meters)=>{
+   headers.length=pages.length=0;
+   const estimate=calculateBudget(ids,meters,input,rates);
+   costs.renderBudget(layout,{input,estimate},'en',ids);
+   return pages.flat().join(' ');
+ };
+ const guided={mode:'guided',days:3,stopNights:[0,1],stayCount:2,room:35,food:false,pickupKm:10,returnKm:15};
+ const en=run(guided,150000);
+ assert.match(en,/Car with driver-guide/);
+ assert.match(en,/2 nights × 2 people × 35 USD/);
+ assert.match(en,/1,056.9 USD/);
+ assert.match(en,/To be chosen/);
+ assert.doesNotMatch(en,/213\.21|79\.09|profit|commission|deposit|rental/i);
+ assert.ok(en.includes('305.63') && en.includes('305.64'));
+ const ruMoney=run({currency:'KGS',days:2,food:false,lodging:false,ticket:5,entry:10,insurance:2,delivery:4},87500);
+ assert.match(ruMoney,/90,825 KGS/);
+ assert.match(ruMoney,/4 people × 437.5 KGS/);
+ assert.match(ruMoney,/Delivery & return/);
+ const unknown=run(guided,null);
+ assert.match(unknown,/Some road distances are missing/);
+ assert.doesNotMatch(unknown,/Group total 0 KGS|Group total 0 USD|NaN|undefined/);
+ rates.activities=Array.from({length:64},(_,i)=>({id:'long-'+i,kind:'ticket',unit:'group',price:1,places:['burana'],
+   label:{ru:'Билет',en:'Ticket '+i+' '+'X'.repeat(78)},selected:true}));
+ const long=run({days:365,start:'2028-01-01',stopNights:[3,2]},10000);
+ assert.equal((long.match(/Ticket \d+ /g)??[]).length,64);
+ assert.equal((long.match(/End of trip/g)??[]).length,1);
+ assert.ok(headers.filter(s=>s==='Daily expenses').length>10);
+});
 test('Almaty ski weekends allow for checkpoint hours on both legs across the tour page, map and PDF',()=>{
  const {weekendCopy}=load('lib/winter-weekends.ts');
  const tour=tourGeometry.getTourRoute('ski-weekend-almaty');
