@@ -95,27 +95,23 @@ export function useTravelRoads(ids: string[], lang: "ru"|"en", points:typeof tou
         <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6"/>{!zoomed&&<path d="M10 7v6"/>}
       </svg>
     </button>}
-    {!sharedParking && !!plan?.parts.length && <nav aria-label={t("Driving directions", "Навигация по маршруту")}>
-      {plan.complete && plan.parts.length === 1 ?
-        <a className="km-google" href={plan.parts[0].href} target="_blank" rel="noopener noreferrer">
-          {t("Open in Google Maps", "Открыть в Google Maps")} <span aria-hidden="true">↗</span>
-        </a> :
-        <details className="km-route-parts">
-          <summary>{t("Google Maps · Route sections", "Google Maps · По участкам")} ({plan.parts.length})</summary>
-          <p>{plan.complete
-            ? t("Open each section in order. The next starts where the last ends.", "Открывайте части по очереди. Последняя остановка одной части будет первой в следующей.")
-            : t("Only the calculated sections are available.", "Доступны только рассчитанные участки.")}</p>
-          {links(plan.parts)}
-        </details>}
-      <small>{t("Google Maps recalculates the drive between access points. Check roads and permits before departure.",
-        "Google Maps пересчитает путь между точками подъезда. Уточните проезд и пропуска перед выездом.")}
-        {crossings.length > 0 && <> {t("Check the route via ", "Сверьте путь через ")}{crossings.map(name).join(", ")}.</>}
-      </small>
-      {plan.legs.length > plan.parts.length && <details className="km-leg-links">
-        <summary>{t("Directions to each stop", "Отдельно до каждой остановки")}</summary>
-        {links(plan.legs)}
-      </details>}
-    </nav>}
+    {!sharedParking && !!plan?.parts.length && <details className="km-route-parts">
+      <summary>{t("Open in Google Maps", "Открыть в Google Maps")}</summary>
+      <nav aria-label={t("Driving directions", "Навигация по маршруту")}>
+        {(!plan.complete || plan.parts.length > 1) && <p>{plan.complete
+          ? t("Open each section in order. The next starts where the last ends.", "Открывайте участки по очереди. Каждый следующий начинается там, где закончился предыдущий.")
+          : t("Only the calculated sections are available.", "Доступны только рассчитанные участки.")}</p>}
+        {links(plan.parts)}
+        <small>{t("Google Maps recalculates the drive between access points. Check roads and permits before departure.",
+          "Google Maps пересчитает путь между точками подъезда. Уточните проезд и пропуска перед выездом.")}
+          {crossings.length > 0 && <> {t("Check the route via ", "Сверьте путь через ")}{crossings.map(name).join(", ")}.</>}
+        </small>
+        {plan.legs.length > plan.parts.length && <div className="km-leg-links">
+          <strong>{t("Directions to each stop", "Отдельно до каждой остановки")}</strong>
+          {links(plan.legs)}
+        </div>}
+      </nav>
+    </details>}
   </div> : null;
   const minutes=plan?.minutes ?? 0;
   const distance=plan?.meters?format(plan.meters):"";

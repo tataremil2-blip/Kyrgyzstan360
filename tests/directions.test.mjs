@@ -142,7 +142,7 @@ function render(ids,segments,lang) {
   }).outputText;
   const out = {};
   const modules = {
-    react:{useEffect:()=>{},useMemo:fn=>fn(),useState:()=>[{ids,segments}]},
+    react:{useEffect:()=>{},useMemo:fn=>fn(),useCallback:fn=>fn,useState:()=>[{ids,segments}]},
     "@/lib/trip-pdf/tour-routes":{tourPoints:points,pointCoordinates:id=>[points[id].lng,points[id].lat]},
     "@/lib/trip-pdf/commercial-roads.json":commercial,
     "@/lib/travel/directions.mjs":{drivingPlan},
@@ -156,6 +156,7 @@ function render(ids,segments,lang) {
 test("Bilingual map notices label missing visits and access gaps, with separate directions for mapped legs",()=>{
   const ids = ["bishkek","burana","osh"];
   const segments = legs(ids);
+  segments[0].gaps=[[segments[0].road.at(-1),[points.burana.lng,points.burana.lat]]];
   segments[1].road=undefined;
   for(const lang of ["ru","en"]){
     const {html,complete,minutes,roadMeters}=render(ids,segments,lang);
@@ -164,10 +165,34 @@ test("Bilingual map notices label missing visits and access gaps, with separate 
     assert.equal(minutes,0);
     assert.match(html,lang==="ru"?/Не удалось проложить путь/:/No route found/);
     assert.ok(html.includes("2. "+points.burana[lang]+" → 3. "+points.osh[lang]));
-    assert.match(html,/≈ 180/);
+    assert.match(html,lang==="ru"?/Пунктир — бездорожье/:/Dashed line — off-road/);
+    assert.doesNotMatch(html,/km-gap-list|≈ 180/);
+    assert.ok(html.indexOf("km-road-warning")<html.indexOf("km-route-parts"));
     assert.match(html,/rel="noopener noreferrer"/);
     assert.equal((html.match(/maps\/dir\//g)??[]).length,1);
   }
+});
+
+test("One closed Google Maps control contains the whole route, all legs and guidance",()=>{
+  const roundTrip=["bishkek","burana","chong-kemin","kochkor","kalmak-ashuu-pass","sonkol",
+    "mels-pass","tashrabat","kel-suu","tosor-pass","altyn-arashan","bishkek"];
+  const point=id=>[points[id].lng,points[id].lat];
+  for(const lang of ["ru","en"])for(const ids of [roundTrip.slice(0,2),roundTrip.slice(0,4),roundTrip]){
+    const segments=legs(ids,(a,b)=>[point(a),point(b)]);
+    const {html}=render(ids,segments,lang);
+    const label=lang==="ru"?"Открыть в Google Maps":"Open in Google Maps";
+    assert.equal((html.match(/<details/g)??[]).length,1);
+    assert.ok(html.includes('<details class="km-route-parts"><summary>'+label+'</summary><nav'));
+    assert.ok(html.endsWith('</nav></details></div>'));
+    assert.match(html,lang==="ru"?/Google Maps пересчитает/:/Google Maps recalculates/);
+    assert.doesNotMatch(html,/km-gap-zoom/);
+    const {parts,legs:visits}=drivingPlan(ids,segments);
+    const expected=visits.length>parts.length?[...parts,...visits]:parts;
+    const links=[...html.matchAll(/href="([^"]+)"/g)].map(m=>m[1].replaceAll("&amp;","&"));
+    assert.deepEqual(links,expected.map(link=>link.href));
+  }
+  const ids=roundTrip.slice(0,2);
+  assert.doesNotMatch(render(ids,[],"ru").html,/km-route-parts/);
 });
 
 test("A complete driving plan supplies unrounded road metres to the budget, including the return leg",()=>{
