@@ -298,7 +298,8 @@ async function check(lang,width,height){
     await verify(["naryn","kel-suu"]);
     await item(".tour-road-gap").first().waitFor({state:"attached"});
     assert.ok(await item(".tour-road-gap").first().getAttribute("stroke-dasharray"));
-    assert.ok((await item(".km-gap-zoom").textContent()).includes("≈"));
+    assert.equal(await item(".km-gap-list").count(),0);
+    assert.equal(await item(".km-gap-zoom").textContent(),lang==="ru"?"Пунктир — бездорожье":"Dashed line — off-road");
     await item(".km-gap-zoom").click();
     await page.waitForFunction(()=>document.querySelector(".tour-road-gap")?.getTotalLength()>45);
     await shot("gap");

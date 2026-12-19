@@ -113,8 +113,8 @@ export default function GuestMap({lang, options, price, destination, title, tota
   const lastVisit = stops.lastIndexOf(selected);
   const full = stops.length >= stopLimit;
   const suggestions = useMemo(()=>reviewing && expanded ? nextStops(stops,options) : empty,[reviewing, expanded, stops, options]);
-  const {segments,summary,status,directions,approach,approachButton,resetApproach} = useTravelRoads(
-    visible,lang,mapPoints,"guest",transit,tour?{id:tour.id,day}:undefined
+  const {segments,summary,status,directions,approach,resetApproach} = useTravelRoads(
+    visible,lang,mapPoints,"guest",transit,tour?{id:tour.id,day,clearHighlight:()=>highlightPin("")}:undefined
   );
   const labels = {
     trip:t("My route","Мой маршрут"), places:t("Explore Kyrgyzstan","Карта Кыргызстана"),
@@ -128,9 +128,10 @@ export default function GuestMap({lang, options, price, destination, title, tota
   }, []);
 
   const focusTourPin = useCallback((id:string)=>{
+    resetApproach();
     highlightPin(prev=>prev===id?"":id);
     setAccessOpen(false);
-  },[highlightPin]);
+  },[highlightPin,resetApproach]);
 
   function chooseDay(index:number){
     setDay(index);
@@ -239,7 +240,7 @@ export default function GuestMap({lang, options, price, destination, title, tota
           <div className="guest-access">{offer}</div>
         </div> : <>
           {stops.length > 1 && <GuestRouteTools lang={lang} route={next}/>}
-          {summary}{approachButton}
+          {summary}
           <NextChoices lang={lang} options={options} ids={stops} expanded={expanded} toggle={()=>expand(value=>!value)}
             suggestions={suggestions} name={name} choose={choosePlace} quickAdd={id=>edit([...stops,id])}>
             <button className="km-soft" onClick={overviewMap}>{t("Choose on the map","Выбрать на карте")}</button>

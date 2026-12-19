@@ -3,18 +3,15 @@
   padding: 10px 12px; margin-bottom: 10px; font-size: 14px; line-height: 1.4;
   font-variant-numeric: tabular-nums;
 }
-.km .km-directions .km-approach::before,
 .km button.km-gap-zoom::before {
-  content: ""; display: inline-block; width: 22px; margin: 0 6px 4px 0;
+  content: ""; width: 22px;
   border-top: 2px dashed var(--k360-orange);
 }
 .km button.km-gap-zoom {
-  width: 100%; text-align: left; padding: 6px 2px; margin: -6px 0 6px;
+  display: flex; align-items: center; gap: 7px; padding: 6px 2px;
   color: var(--pine); font-size: 13px; line-height: 1.35;
 }
 .km button.km-gap-zoom:hover { text-decoration: underline; }
-.km .km-gap-list { display: grid; gap: 6px; margin-bottom: 12px; }
-.km .km-gap-list button { font-size: 13px; text-align: left; }
 .km .km-directions { margin: 0 0 12px; overflow-wrap: anywhere; }
 .km .km-directions nav { display: grid; gap: 6px; }
 .km .km-directions a,
