@@ -74,6 +74,35 @@ test("Only the approach to a remote pin is dashed, in both directions and outsid
   assert.deepEqual([out.meters,out.seconds],require("../lib/travel/road-metrics.json")["naryn/kel-suu"]);
 });
 
+test("Kara-Kamysh Waterfall uses the Yaryk-Tash track up to the guide's access point in both directions",async()=>{
+  let requests=0;
+  const roads=router(async()=>{requests++;throw Error("Offline")});
+  const waterfall="kara-kamysh-waterfall";
+  const access=[72.05825275834988,41.8318216552772];
+  const pin=tours.pointCoordinates(waterfall);
+  const lakeParking=stored["sarychelek/kara-kamysh-lake"].at(-1);
+  assert.deepEqual(pin,[72.0390981,41.8935061]);
+  for(const from of ["sarychelek","kara-kamysh-lake","kuturma-pass","arslanbob","osh"]){
+    const [out,back]=await roads([from,waterfall,from]);
+    assert.deepEqual(out.road.at(-1),access);
+    assert.deepEqual(out.gaps.at(-1),[access,pin]);
+    assert.deepEqual(back.road[0],access);
+    assert.deepEqual(back.gaps[0],[pin,access]);
+    assert.deepEqual(back.road,out.road.slice().reverse());
+    assert.ok(out.road.some(([x,y])=>x===72.0600225 && y===41.8233647));
+    assert.ok(out.meters>54000 && out.seconds>0);
+    assert.equal(out.meters,back.meters);
+    if(from==="sarychelek"){
+      // OSRM to Yaryk-Tash plus 2.17 km of track. Exclude the final gap.
+      assert.ok(Math.abs(out.meters-54748)<1);
+      assert.ok(Math.abs(out.seconds-15459)<1);
+    }
+    if(from==="kara-kamysh-lake") assert.deepEqual(out.road[0],lakeParking);
+    if(from==="osh") assert.ok(out.road.some(([x])=>x>73.24));
+  }
+  assert.equal(requests,0);
+});
+
 test("All ordered guest pairs have local roads and matching driving measurements",async()=>{
   const {guestOverview}=await import("../lib/travel/place-categories.mjs");
   let requests=0;

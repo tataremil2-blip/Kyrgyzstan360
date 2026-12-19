@@ -979,14 +979,6 @@
   1059.4,
   631.5
  ],
- "kara-kamysh-lake/kara-kamysh-waterfall": [
-  0,
-  0
- ],
- "kara-kamysh-waterfall/kuturma-pass": [
-  143.9,
-  103.6
- ],
  "kuturma-pass/sarychelek": [
   915.5,
   527.8
@@ -1478,5 +1470,45 @@
  "alaarcha/korday-border": [
   60922.4,
   5235.7
+ ],
+ "kara-kamysh-lake/kuturma-pass": [
+  143.9,
+  103.6
+ ],
+ "sarychelek/kara-kamysh-waterfall": [
+  54748.3,
+  15458.6
+ ],
+ "arslanbob/kara-kamysh-waterfall": [
+  213093.5,
+  15593.1
+ ],
+ "padysha-ata-yurt-camp/kara-kamysh-waterfall": [
+  81894.4,
+  8615.6
+ ],
+ "padysha-ata-mausoleum/kara-kamysh-waterfall": [
+  83128.7,
+  8783.3
+ ],
+ "osh/kara-kamysh-waterfall": [
+  286764,
+  19774
+ ],
+ "sulaiman-too/kara-kamysh-waterfall": [
+  287283.3,
+  19893.8
+ ],
+ "manas-ordo/kara-kamysh-waterfall": [
+  426889.8,
+  26084.6
+ ],
+ "manas-gumbez/kara-kamysh-waterfall": [
+  426889.8,
+  26084.6
+ ],
+ "too-ashuu-pass/kara-kamysh-waterfall": [
+  399589.8,
+  24137.1
  ]
 }
