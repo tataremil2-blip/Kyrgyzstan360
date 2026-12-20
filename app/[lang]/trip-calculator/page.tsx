@@ -10,6 +10,7 @@ import Comparison from "./Comparison";
 import "../phase4-home.css";
 import "../landing.css";
 import "../guides/guides.css";
+import "../guides/guide-cards.css";
 import "../road-trip-planner/planning.css";
 
 type Props = PageProps<"/[lang]/trip-calculator">;
