@@ -1,4 +1,3 @@
-import Image from "next/image";
 import {notFound} from "next/navigation";
 import {isLocale} from "@/lib/i18n";
 import {metadataFor,pageSchema} from "@/lib/seo";
@@ -49,13 +48,19 @@ export default async function KyrgyzMapPage({params,searchParams}:Props) {
       <section className="ky-hero">
         <div>
           <h1>{t("Ваш маршрут по Кыргызстану","Your own route through Kyrgyzstan")}</h1>
-          <p>{t("Выберите остановки из "+total+" мест, наметьте ночёвки и скачайте маршрут со сметой в PDF.",
-            "Choose from "+total+" places, plan overnight stops and download your route and budget as a PDF.")}</p>
+          <p>{t("Выбирайте из "+total+" мест с советами Эмиля. Карта подскажет, где переночевать и сколько будет стоить поездка для вашей группы.",
+            "Choose from "+total+" places with tips from Emil. Get suggestions for overnight stops and see what the trip will cost your group.")}</p>
           <div className="ky-actions">
             <a className="k360-primary-button" href={go}>{action} <span aria-hidden="true">→</span></a>
             <a className="ky-jump" href="#example">{t("Пример поездки","Sample trip")} <span aria-hidden="true">↓</span></a>
           </div>
           {!account&&<small>{t("Месяц бесплатно · Без автопродления","One month free · No auto-renewal")}</small>}
+          <a className="ky-included" href="#updates">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
+              <path d="M3 8h18v4H3zM5 12v9h14v-9M12 8v13M12 8C4 8 4 3 7.5 3 10 3 12 8 12 8ZM12 8C20 8 20 3 16.5 3 14 3 12 8 12 8Z"/>
+            </svg>
+            {t("Что вы получите при покупке карты","What you get when you buy the map")} <span aria-hidden="true">↓</span>
+          </a>
         </div>
         <div>
           <CompareMaps lang={lang} open={open} total={total}/>
@@ -110,12 +115,13 @@ export default async function KyrgyzMapPage({params,searchParams}:Props) {
           <Example lang={lang} id="pdf-costs" alt={t("Страница PDF со сметой","Detailed budget PDF page")}/>
         </div>
       </section>
+      <MapUpdates ru={ru} places={total}/>
       <section id="access" className="ky-access">
         <div>
           <span className="ky-label">KyrgyzMap</span>
           <h2>{active?t("Карта уже открыта","Your map is unlocked"):account?t("Бесплатный доступ закончился","Your free access has ended"):t("Откройте карту на месяц","Try the full map for a month")}</h2>
-          {!account&&<p>{t("Бесплатный доступ на один календарный месяц начнётся, когда вы впервые подтвердите почту. Повторный вход не продлевает срок. Автоматических списаний нет.",
-            "Your free trial lasts one calendar month from the first time you verify your email. Signing in again won’t restart it. There’s no automatic charge.")}</p>}
+          {!account&&<p>{t("Попробуйте все функции карты бесплатно в течение одного календарного месяца с первого подтверждения почты. Повторный вход не продлевает срок. Автоматических списаний нет.",
+            "Try every map feature free for one calendar month from your first email verification. Signing in again won’t restart the trial. There’s no automatic charge.")}</p>}
           {account&&active&&<p>{t("Бесплатный доступ до ","Free access until ")}{new Date(account.mapAccessUntil).toLocaleDateString(ru?"ru-RU":"en-GB",{dateStyle:"long",timeZone:"Asia/Bishkek"})}</p>}
           {hasTrip&&!account&&<p><strong>{t("Откройте письмо в этом браузере, чтобы вернуться к выбранному маршруту.","Open the email in this browser to resume your route.")}</strong></p>}
           <p>{t("Маршруты и сметы хранятся только в вашем браузере. На другом устройстве откроется карта, а в дорогу можно взять скачанный PDF.",
@@ -126,13 +132,10 @@ export default async function KyrgyzMapPage({params,searchParams}:Props) {
           :<div><p role="status">{t("Вход по почте сейчас недоступен. Пока можно собрать маршрут на гостевой карте.","Email sign-in is currently unavailable. You can still plan a guest route.")}</p>
             <a className="k360-text-link" href={route}>{t("К карте","Go to map")} →</a></div>}
       </section>
-      <MapUpdates ru={ru}/>
       <a className="ky-book" href={"/"+lang+"/guide-book"}>
-        <Image width={100} height={132} src="/guide-2027.webp" alt=""/>
-        <div><span className="ky-label">{t("Отдельно · Только гайдбук","Sold separately · Guidebook only")}</span>
-          <h3>{t("Гайдбук по Кыргызстану ","Kyrgyzstan guidebook ")}{guideBookProduct.updateYear}</h3>
-          <p>{t("В книге на английском — 9 готовых маршрутов. Покупка книги отдельно не открывает карту. PDF своего маршрута можно скачать уже в пробный период.",
-            "The English guidebook has 9 itineraries. Buying the book alone doesn’t unlock the map. You can download your own trip PDF during the trial.")}</p></div>
+        <div><h3>{t("Гайдбук по Кыргызстану ","Kyrgyzstan guidebook ")}{guideBookProduct.updateYear}</h3>
+          <p>{t("Книгу можно купить отдельно, без доступа к карте.",
+            "You can buy the book separately without map access.")}</p></div>
         <strong>{ru?guideBookProduct.priceRu:guideBookProduct.price} →</strong>
       </a>
     </div>

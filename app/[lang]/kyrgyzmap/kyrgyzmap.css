@@ -31,6 +31,13 @@ html body .ky-page h3 { font-size:clamp(19px,2vw,24px); line-height:1.22; }
 .ky-page .ky-hero > :last-child { width:min(100%,clamp(440px,72svh,540px)); justify-self:end; }
 .ky-hero p,.ky-export p { font-size:clamp(16px,1.37vw,18px); margin:12px 0 16px; max-width:48ch; }
 .ky-hero small { display:block; font-size:13px; color:var(--k360-muted); margin-top:7px; }
+.ky-hero .ky-included {
+  display:inline-flex; align-items:center; gap:7px; min-height:44px;
+  font-size:14px; font-weight:650; color:var(--k360-pine);
+}
+.ky-included svg { width:19px; height:19px; flex:none; color:var(--k360-orange); }
+.ky-included:hover { text-decoration:underline; text-underline-offset:3px; }
+.ky-page #updates { margin-top:0; padding-top:var(--ky-space); border-top:1px solid var(--k360-line); }
 .ky-actions { display:flex; align-items:center; gap:8px 20px; flex-wrap:wrap; }
 .ky-jump {
   display:inline-flex; align-items:center; gap:6px; min-height:44px; color:var(--k360-pine);
@@ -118,9 +125,7 @@ html body .ky-page h3 { font-size:clamp(19px,2vw,24px); line-height:1.22; }
 }
 .ky-access .mt-email > button:hover { background:var(--k360-forest); }
 .ky-access .mt-email > button:disabled { opacity:.6; }
-.ky-book { display:grid; align-items:center; grid-template-columns:84px 1fr auto; gap:18px; padding-block:var(--ky-space); }
-.ky-book img { border-radius:12px; width:100%; height:auto; }
-.ky-book .ky-label { margin-bottom:5px; }
+.ky-book { display:grid; align-items:center; grid-template-columns:1fr auto; gap:18px; padding-block:var(--ky-space); }
 .ky-book p { margin:6px 0 0; max-width:62ch; font-size:15px; }
 .ky-book strong { color:var(--k360-pine); }
 @media(max-width:900px) {
@@ -154,8 +159,8 @@ html body .ky-page h3 { font-size:clamp(19px,2vw,24px); line-height:1.22; }
   .ky-pages .ky-shot { border-radius:10px; }
   .ky-access { padding:18px; gap:0; }
   .ky-access .mt-email { padding:14px; }
-  .ky-book { grid-template-columns:72px 1fr; gap:10px 15px; }
-  .ky-book strong { grid-column:2; font-size:14px; }
+  .ky-book { grid-template-columns:1fr; gap:10px; }
+  .ky-book strong { font-size:14px; }
 }
 @media(max-width:680px) {
   .ky-page .ky-hero { grid-template-columns:minmax(0,1fr); gap:12px; padding-bottom:14px; }

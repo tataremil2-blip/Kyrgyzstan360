@@ -124,6 +124,6 @@ export default async function MyTravel({params,searchParams}:{
         placeLabels={Object.fromEntries(Object.entries(catalog.points).map(([key,place])=>[key,place[lang]]))}
         guideLabels={Object.fromEntries([...emil,...catalog.guides].map(guide=>[guide.id,guide[lang]]))}/>
     </>}
-    <MapUpdates ru={ru}/>
+    <MapUpdates ru={ru} places={count}/>
   </main>;
 }
