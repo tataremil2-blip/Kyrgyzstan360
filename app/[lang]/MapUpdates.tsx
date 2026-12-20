@@ -1,26 +1,27 @@
+import { guideBookProduct } from "./guide-book/product";
 import styles from "./MapUpdates.module.css";
 
 export default function MapUpdates({ ru }: { ru: boolean }) {
   return (
     <section id="updates" className={styles.updates} aria-labelledby="updates-heading">
       <div>
-        <p className={styles.label}>KyrgyzMap Full Access</p>
+        <p className={styles.label}>{ru ? "После пробного периода" : "After your trial"}</p>
         <h2 id="updates-heading">
-          {ru ? "Год доступа к карте и обновлениям" : "One year of maps and updates"}
+          {ru ? "Полная версия KyrgyzMap" : "Full access to KyrgyzMap"}
         </h2>
         <p>
           {ru
-            ? "Платите один раз. В течение года с момента оплаты все обновления KyrgyzMap включены. Автопродления нет. Новые маршруты, дороги и места появятся на вашей карте сразу после публикации."
-            : "Pay once for one year of KyrgyzMap access and updates. There is no automatic renewal. New itineraries, roads and places will appear on your map as soon as we publish them."}
+            ? <>Когда откроем продажи, вы сможете купить доступ к карте за <strong>{guideBookProduct.priceRu}</strong>. После покупки пришлём вам на почту гайдбук по Кыргызстану на английском <strong>в подарок</strong>.</>
+            : <>Once sales open, you’ll be able to buy full map access for <strong>{guideBookProduct.price}</strong>. We’ll email you our English guidebook to Kyrgyzstan <strong>at no extra cost</strong>.</>}
         </p>
       </div>
       <div>
-        <p className={styles.label}>{ru ? "В планах" : "On the horizon"}</p>
-        <h3>{ru ? "Узбекистан и Таджикистан" : "Uzbekistan and Tajikistan"}</h3>
+        <p className={styles.label}>{ru ? "Обновления" : "Map updates"}</p>
+        <h3>{ru ? "Новые места и маршруты" : "New places and routes"}</h3>
         <p>
           {ru
-            ? "Планируем добавить в KyrgyzMap карты обеих стран. Для каждой соберём свою подборку мест, от известных достопримечательностей до уголков, которые редко попадают в путеводители."
-            : "We plan to add maps of both countries to KyrgyzMap. Each will feature a handpicked collection of places, from familiar landmarks to spots that rarely make it into guidebooks."}
+            ? <>Мы постоянно добавляем точки на карту Кыргызстана и обновляем советы по маршрутам. Скоро появятся карты <strong>Узбекистана, Таджикистана и Казахстана</strong>.</>
+            : <>We keep adding places to the Kyrgyzstan map and updating our route tips. Maps of <strong>Uzbekistan, Tajikistan and Kazakhstan</strong> are coming soon.</>}
         </p>
       </div>
     </section>

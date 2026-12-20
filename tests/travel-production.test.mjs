@@ -9,7 +9,7 @@ const customer="guest@example.com", operator="reviewer@example.com";
 const denied=status=>error=>error.status===status;
 const travel=new URL("../lib/travel/",import.meta.url);
 const real=createRequire(new URL("cloud.ts",travel));
-const compiled=Object.fromEntries(["access.mjs","production","map-intent","cloud","session"].map(name=>{
+const compiled=Object.fromEntries(["access.mjs","production","map-intent","trial","cloud","session","map-reminder","deliver-reminders"].map(name=>{
   const file=name.endsWith(".mjs")?name:name+".ts";
   const result=ts.transpileModule(readFileSync(new URL(file,travel),"utf8"),{
     fileName:name+".ts",compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,esModuleInterop:true}
@@ -43,6 +43,12 @@ function fixture(preview=false){
     "@vercel/oidc":{getVercelOidcToken:async()=>clock.oidc},
     "@vercel/blob":{
       BlobPreconditionFailedError:Conflict,
+      async list(opts){
+        assert.equal(opts.access,"private");
+        assert.ok(opts.prefix.startsWith("accounts/v1/trial-mail/"));
+        const blobsForDate=[...blobs.keys()].filter(path=>path.startsWith(opts.prefix));
+        return {blobs:blobsForDate.map(pathname=>({pathname})),hasMore:false};
+      },
       async get(path,opts){
         check(path,opts);assert.equal(opts.useCache,false);
         const prev=blobs.get(path);
@@ -55,6 +61,7 @@ function fixture(preview=false){
         if(path.includes("/sessions/"))assert.ok([1,30].includes(opts.ttlDays));
         if(path.includes("/links/"))assert.equal(opts.ttlDays,1);
         if(path.includes("/map-years/"))assert.equal(opts.ttlDays,undefined);
+        if(path.includes("/trial-mail/"))assert.ok(opts.ttlDays>=1&&opts.ttlDays<=32);
         blobs.set(path,{data,etag:String(Number(prev?.etag||0)+1)});
       }
     },
@@ -193,7 +200,7 @@ test("mail delivery failures do not create sessions",async()=>{
   assert.ok(!Array.from(blobs.keys()).some(path=>path.includes("/map-years/")));
 });
 
-test("year of map access starts on confirmation, is shared between devices and never restarts",async()=>{
+test("one calendar month starts on confirmation, is shared between devices and never restarts",async()=>{
   const {api,clock,blobs,ticket,login}=fixture();
   const first=await ticket();
   clock.now+=60000;
@@ -201,7 +208,7 @@ test("year of map access starts on confirmation, is shared between devices and n
   assert.ok(![...blobs.keys()].some(path=>path.includes("/map-years/")));
   clock.now+=60000;
   const confirmedAt=clock.now;
-  const end=Date.UTC(2027,11,19,0,2);
+  const end=Date.UTC(2027,0,19,0,2);
   const sessions=await Promise.all([api.confirmLink(first),api.confirmLink(second)]);
   assert.notEqual(sessions[0],sessions[1]);
   for(const session of sessions){
@@ -212,7 +219,7 @@ test("year of map access starts on confirmation, is shared between devices and n
   }
   const grants=[...blobs].filter(([path])=>path.includes("/map-years/"));
   assert.equal(grants.length,1);
-  assert.deepEqual(JSON.parse(grants[0][1].data),{firstVerifiedAt:confirmedAt});
+  assert.deepEqual(JSON.parse(grants[0][1].data),{firstVerifiedAt:confirmedAt,term:"month"});
   clock.now=end-60000;
   assert.equal(await api.identify(sessions[0]),null);
   const active=await login(customer);
@@ -230,11 +237,39 @@ test("year of map access starts on confirmation, is shared between devices and n
   assert.equal(api.canExplore((await login("another@example.com")).user.account),true);
 });
 
-test("leap day starts end on 28 February, with corrupt grants rejected",async()=>{
+test("a month ends on the last valid day at the same time in Bishkek",async()=>{
+  const {api,clock}=fixture();
+  for(const [start,end] of [
+    [Date.UTC(2027,0,31,5),Date.UTC(2027,1,28,5)],
+    [Date.UTC(2028,0,31,5),Date.UTC(2028,1,29,5)],
+    [Date.UTC(2028,1,29,12,30),Date.UTC(2028,2,29,12,30)],
+    [Date.UTC(2027,0,31,20),Date.UTC(2027,1,28,20)],
+    [Date.UTC(2028,1,29,20),Date.UTC(2028,2,31,20)],
+    [Date.UTC(2027,11,31,4),Date.UTC(2028,0,31,4)]
+  ]){
+    clock.now=start;
+    assert.equal(api.grantEnd({firstVerifiedAt:start,term:"month"}),end);
+  }
+});
+
+test("previous annual grants keep their UTC anniversary and cannot be enrolled into a new trial",async()=>{
+  const {api,clock,blobs,login,ticket}=fixture();
+  clock.now=Date.UTC(2028,1,29,12,30);
+  const {user}=await login(customer);
+  const grant=[...blobs.values()].find(entry=>JSON.parse(entry.data).firstVerifiedAt);
+  grant.data=JSON.stringify({firstVerifiedAt:clock.now});
+  clock.now+=60000;
+  const session=await api.confirmLink(await ticket(),"ru");
+  assert.equal((await api.identify(session)).account.mapAccessUntil,Date.UTC(2029,1,28,12,30));
+  assert.equal((await api.identify(session)).account.id,user.uid);
+  assert.ok(![...blobs.keys()].some(p=>p.includes("/trial-mail/")));
+});
+
+test("a corrupt grant cannot give extra access",async()=>{
   const {clock,blobs,login}=fixture();
   clock.now=Date.UTC(2028,1,29,12,30);
   const first=(await login(customer)).user.account;
-  assert.equal(first.mapAccessUntil,Date.UTC(2029,1,28,12,30));
+  assert.equal(first.mapAccessUntil,Date.UTC(2028,2,29,12,30));
   const grant=[...blobs.values()].find(entry=>JSON.parse(entry.data).firstVerifiedAt);
   grant.data=JSON.stringify({firstVerifiedAt:clock.now+86400000});
   clock.now+=60000;
@@ -379,22 +414,87 @@ test("POST /api/travel verifies login challenge and sets a revocable host-only s
   assert.equal((await post({owner,action:"budget"})).status,401);
 });
 
-test("expired yearly access denies every private API including PDF, even with a current session",async()=>{
+test("expired monthly access denies every private API including PDF, even with a current session",async()=>{
   const {api,login,post,signIn,clock,effects}=routeFixture();
   const owner=await signIn();
-  clock.now=Date.UTC(2027,11,18);
+  clock.now=Date.UTC(2027,0,18);
   // A renewed session established just before expiry is still bounded by the grant.
   const recent=await login(customer);
   clock.cookie=recent.session;
   assert.equal(owner,recent.user.uid);
   assert.equal(api.canExplore(recent.user.account),true);
   assert.equal((await post({action:"session",owner})).status,200);
-  clock.now=Date.UTC(2027,11,19);
+  clock.now=Date.UTC(2027,0,19);
   for(const action of ["budget","roads","session","download"]){
     const result=await post({action,owner,stops:["bishkek","burana"],freeAccess:true});
     assert.equal(result.status,403);
   }
   assert.equal(effects.budget+effects.render,0);
+});
+
+test("an optional reminder needs verified consent and never accepts a replacement address",async()=>{
+  const {api,post,ticket,clock,blobs,messages}=routeFixture();
+  const key=await ticket(customer);
+  assert.equal((await post({action:"confirm",key,reminder:"true",lang:"ru"})).status,200);
+  assert.equal((await post({action:"confirm",key,reminder:true,lang:"ru"})).status,410);
+  assert.ok(![...blobs.keys()].some(p=>p.includes("/trial-mail/")));
+  clock.now+=60000;
+  const signed=await post({action:"confirm",key:await ticket(customer),reminder:true,lang:"ru",email:operator});
+  assert.equal(signed.status,200);
+  clock.cookie=signed.cookies.get(api.sessionName).value;
+  const {account}=await api.travelSession();
+  assert.equal(await api.reminderPending(account.id,account.mapAccessUntil),true);
+  assert.ok(!JSON.stringify([...blobs]).includes(customer));
+  assert.equal([...blobs].filter(([p])=>p.includes("/trial-mail/")).length,1);
+  assert.ok([...blobs].filter(([p])=>p.includes("/links/")).every(([,item])=>!JSON.parse(item.data).sealed));
+  clock.now=account.mapAccessUntil-1;
+  assert.deepEqual(await api.deliverReminders(),{sent:0,failed:0});
+  clock.now++;
+  const results=await Promise.all([api.deliverReminders(),api.deliverReminders()]);
+  assert.equal(results.reduce((n,r)=>n+r.sent,0),1);
+  const reminders=messages.filter(m=>m.opts?.idempotencyKey);
+  assert.equal(reminders.length,1);
+  assert.equal(reminders[0].message.to,customer);
+  assert.match(reminders[0].message.text,/ru\/kyrgyzmap#updates/);
+  assert.equal(await api.reminderPending(account.id,account.mapAccessUntil),false);
+  assert.ok(!JSON.stringify([...blobs]).includes("sealed"));
+  clock.now+=7200000;
+  assert.deepEqual(await api.deliverReminders(),{sent:0,failed:0});
+  await api.confirmLink(await ticket(customer),"en");
+  assert.equal(await api.reminderPending(account.id,account.mapAccessUntil),false);
+});
+
+test("a reminder can be cancelled by the signed-in owner and sends nothing",async()=>{
+  const {api,clock,blobs,ticket,post}=routeFixture();
+  clock.cookie=await api.confirmLink(await ticket(),"en");
+  const {account}=await api.travelSession();
+  assert.equal((await post({action:"cancel-reminder",owner:"bad"})).status,403);
+  assert.equal(await api.reminderPending(account.id,account.mapAccessUntil),true);
+  assert.equal((await post({action:"cancel-reminder",owner:account.id,lang:"en"})).status,303);
+  assert.ok(!JSON.stringify([...blobs]).includes("sealed"));
+  clock.now=account.mapAccessUntil+1;
+  assert.deepEqual(await api.deliverReminders(),{sent:0,failed:0});
+});
+
+test("reminder retries after a temporary failure, stops on stale jobs and never runs in Preview",async()=>{
+  const {api,clock,ticket,messages}=fixture();
+  clock.cookie=await api.confirmLink(await ticket(),"en");
+  clock.now=(await api.travelSession()).account.mapAccessUntil;
+  clock.failMail=true;
+  assert.deepEqual(await api.deliverReminders(),{sent:0,failed:1});
+  clock.failMail=false;
+  clock.now+=3600000;
+  assert.deepEqual(await api.deliverReminders(),{sent:1,failed:0});
+  assert.match(messages.at(-1).message.text,/en\/kyrgyzmap#updates/);
+  const second=fixture();
+  second.clock.cookie=await second.api.confirmLink(await second.ticket(),"ru");
+  second.clock.now=(await second.api.travelSession()).account.mapAccessUntil+86400000;
+  assert.deepEqual(await second.api.deliverReminders(),{sent:0,failed:0});
+  const preview=fixture(true);
+  preview.clock.cookie=await preview.api.confirmLink(await preview.ticket(),"ru");
+  preview.clock.now=(await preview.api.travelSession()).account.mapAccessUntil;
+  await assert.rejects(preview.api.deliverReminders(),denied(503));
+  assert.equal(preview.messages.length,1);
 });
 
 test("allowlisted Preview has isolated storage, origin, user IDs, mail key and session",async()=>{

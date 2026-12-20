@@ -65,7 +65,7 @@ export default function EmailLogin({ru,next,previewLogin=false}:{ru:boolean;next
       return;
     }
     const flow=key?fragment.get("flow")||"":remember(next);
-    const payload=key?{action:"confirm",key,lang}
+    const payload=key?{action:"confirm",key,lang,reminder:new FormData(event.currentTarget).has("reminder")}
       :{action:"request",email:new FormData(event.currentTarget).get("email"),
         next:publicNext.test(next)?next:"",flow,lang,token};
     setBusy(true);
@@ -105,6 +105,11 @@ export default function EmailLogin({ru,next,previewLogin=false}:{ru:boolean;next
       {previewLogin&&<p>{t("Preview sign-in is limited to approved test email addresses.","В предпросмотре вход доступен только для разрешённых тестовых адресов.")}</p>}
       {key!==null&&<Turnstile action="travel_login" previewLogin={previewLogin} locale={lang} reset={reset} onToken={setToken}/>}
     </>}
+    {key&&<label className="mt-reminder">
+      <input type="checkbox" name="reminder" disabled={busy}/>
+      <span>{t("Email me once when my trial month ends with an offer for full map access and a complimentary guidebook. I can cancel in my account.",
+        "Хочу получить одно письмо в конце пробного месяца с предложением купить полную карту и получить гайдбук в подарок. Отменить напоминание можно в кабинете.")}</span>
+    </label>}
     {!sent&&<button type="submit" className="mt-primary" disabled={busy||key===null}>
       {busy?t("Please wait…","Подождите…"):key?t("Confirm sign-in","Подтвердить вход"):t("Email me a sign-in link","Получить ссылку для входа")}
     </button>}

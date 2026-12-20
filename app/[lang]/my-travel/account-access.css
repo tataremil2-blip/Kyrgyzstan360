@@ -3,6 +3,18 @@
 .mt-account .mt-illustration img { display: block; }
 .mt-account .mt-access > div, .mt-account .mt-email { min-width: 0; overflow-wrap: anywhere; }
 .mt-account .mt-email input { width: 100%; font-size: 16px; }
+.mt-account .mt-email .mt-reminder, .ky-page .mt-email .mt-reminder {
+  display:flex; gap:10px; align-items:flex-start; font-size:14px; font-weight:450; line-height:1.45; cursor:pointer;
+}
+.mt-account .mt-reminder input[type=checkbox], .ky-page .mt-reminder input[type=checkbox] {
+  appearance:auto; accent-color:var(--k360-pine); margin:2px 0; width:18px; height:18px; min-height:0; flex:none; padding:0;
+}
+.mt-account .mt-reminder-status {
+  display:flex; align-items:center; flex-wrap:wrap; gap:8px 18px; margin-bottom:16px;
+  background:var(--k360-mist); border-radius:16px; padding:12px 18px;
+}
+.mt-account .mt-reminder-status p { margin:0; font-size:14px; }
+.mt-account .mt-reminder-status button { min-height:44px; }
 .mt-account .mt-email > button { margin-top: var(--k360-space-2); }
 .mt-account .mt-snapshot-link { display: block; width: fit-content; }
 .mt-account .mt-access .mt-selection { font-size: 15px; }

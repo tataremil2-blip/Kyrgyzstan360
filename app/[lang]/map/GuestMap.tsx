@@ -47,7 +47,7 @@ function withoutNeighbours(ids: string[]) {
 function GuestRouteTools({lang, route, freeAccess}: Pick<Props,"lang"> & {route:string;freeAccess:boolean}) {
   const ru = lang === "ru";
   const access = freeAccess
-    ? (ru ? "Бесплатно на год после входа по почте" : "Free for a year with email sign-in")
+    ? (ru ? "Первый месяц бесплатно после входа по почте" : "First month free with email sign-in")
     : (ru ? "Срок доступа истёк" : "Your access has expired");
   const tools = [
     {
@@ -190,8 +190,8 @@ export default function GuestMap({lang, enabled, signedIn, showAccess, options, 
   const accountLabel=signedIn?t("My account","Личный кабинет"):t("Sign in","Войти");
   const accessLabel=t("Full map","Полная карта");
   const terms=offer
-    ? t("Confirm your email for one free year of KyrgyzMap. The guidebook is sold separately.","Подтвердите почту и получите год доступа к KyrgyzMap бесплатно. Гайдбук продаётся отдельно.")
-    : t("Your free year has ended. Your trips are still in this browser.","Бесплатный год завершился. Ваши маршруты остались в этом браузере.");
+    ? t("Verify your email to try KyrgyzMap free for one month. Your own trip PDF is included. The guidebook comes with paid access.","Подтвердите почту и пользуйтесь KyrgyzMap бесплатно один месяц. PDF вашего маршрута входит в пробный период. Гайдбук получат в подарок покупатели полной карты.")
+    : t("Your free access has ended. Your trips are still in this browser.","Бесплатный доступ закончился. Ваши маршруты остались в этом браузере.");
   const view = accessOpen ? "access" : selected ? "place" : browsing ? "" : panel;
   return <main className={"km km-guest km-with-access"+(view?" km-open km-"+view+"-open":" km-overview")} aria-label={labels.places}>
     <h1 className="sr-only">{t("Map of Kyrgyzstan","Карта Кыргызстана")}</h1>

@@ -1,20 +1,21 @@
 import "server-only";
-import {get,put,BlobPreconditionFailedError} from "@vercel/blob";
+import {get,put,list,BlobPreconditionFailedError} from "@vercel/blob";
 import {getVercelOidcToken} from "@vercel/oidc";
 import {createHash,createHmac,randomBytes} from "node:crypto";
 import {Resend} from "resend";
 import {accountsEnabled,accountStore,loginMailKey,normaliseEmail,operatorEmail,previewChallenge,previewRecipients,trustedOrigin} from "./production";
 import {plannerMode} from "./access.mjs";
 import {accountPath} from "./map-intent";
+import {day,grantEnd,openAddress,reminderPath,sealAddress,type MapGrant,type Reminder} from "./trial";
 
 export const sessionName=plannerMode()==="preview"?"__Host-k360_preview_account":"__Host-k360_account";
 export const lifetime=30*86400;
 const digest=(s:string)=>createHash("sha256").update(s).digest("hex");
 
-// This pseudonymous ID ties the annual grant to the same local browser library.
+// This pseudonymous ID ties the access grant to the same local browser library.
 // It is never a login token.
 // Derive a separate key so IDs cannot be correlated with lead rate limits.
-function keyedDigest(namespace:"identity"|"limits",value:string){
+function keyedDigest(namespace:"identity"|"limits"|"trial-mail",value:string){
   const secret=process.env.TRIP_REQUEST_RATE_LIMIT_SECRET;
   if(!secret||!accountsEnabled())throw new Reject(503);
   const key=createHmac("sha256",secret).update("kyrgyzstan360:"+plannerMode()+":planner:"+namespace+":v1").digest();
@@ -39,11 +40,13 @@ async function storage(){
   return {access:"private" as const,storeId,oidcToken};
 }
 // No profiles, trip data, budget snapshots or favourites in server storage.
+const root=()=>plannerMode()==="preview"?"preview-accounts/v1/":"accounts/v1/";
 function storagePath(path:string){
   if(path!=="trip-rates/active.json" &&
       !/^(?:links|sessions|map-years)\/[a-f0-9]{64}\.json$/.test(path) &&
+      !/^trial-mail\/\d{4}-\d{2}-\d{2}\/\d{13}-[a-f0-9]{64}\.json$/.test(path) &&
       !/^limits\/[a-f0-9]{64}\/\d+\.json$/.test(path))throw new Reject(400);
-  return (plannerMode()==="preview"?"preview-accounts/v1/":"accounts/v1/")+path;
+  return root()+path;
 }
 export async function read<T>(path:string):Promise<Entry<T>|null>{
   const result=await get(storagePath(path),{...await storage(),useCache:false});
@@ -70,27 +73,21 @@ export async function limit(id:string,window:number,max:number){
     return n+1;
   },1);
 }
-type Login={uid:string,until:number,used:boolean};
+type Login={uid:string,until:number,used:boolean,sealed?:string};
 type Session={uid:string,expires:number,mapAccessUntil?:number};
 const sessionPath=(key:string)=>"sessions/"+digest(key)+".json";
 const ticketPath=(key:string)=>"links/"+digest(key)+".json";
 
-// This one small record must outlive expired sessions and the free year.
-// Removing it after a year would grant a fresh year on the next sign-in.
-type MapYear={firstVerifiedAt:number};
-async function mapYear(uid:string,verifiedAt:number) {
+// Keep the original path so the shorter offer never resets a previous grant.
+async function mapGrant(uid:string,verifiedAt:number,legacy=false) {
   if(!Number.isSafeInteger(verifiedAt)||verifiedAt<=0||verifiedAt>Date.now())throw new Reject(503);
   const path="map-years/"+uid+".json";
-  const existing=await read<MapYear>(path);
+  const existing=await read<MapGrant>(path);
   // Conditional creation + conflict retry keeps concurrent links from renewing access.
-  const grant=existing?existing.value:await change<MapYear>(path,old=>old===undefined?{firstVerifiedAt:verifiedAt}:old);
-  if(!Number.isSafeInteger(grant?.firstVerifiedAt)||grant.firstVerifiedAt<=0||grant.firstVerifiedAt>Date.now())throw new Reject(503);
-  const end=new Date(grant.firstVerifiedAt);
-  const month=end.getUTCMonth();
-  end.setUTCFullYear(end.getUTCFullYear()+1);
-  // A 29 February anniversary falls on the last day of February.
-  if(end.getUTCMonth()!==month)end.setUTCDate(0);
-  return end.getTime();
+  const first:MapGrant=legacy?{firstVerifiedAt:verifiedAt}:{firstVerifiedAt:verifiedAt,term:"month"};
+  const grant=existing?existing.value:await change<MapGrant>(path,old=>old===undefined?first:old);
+  try{return {until:grantEnd(grant),monthly:grant.term==="month"}}
+  catch{throw new Reject(503)}
 }
 
 export async function requestLink(input:unknown,ip:string,origin:string,ru:boolean,next?:unknown,flow?:unknown){
@@ -112,7 +109,7 @@ export async function requestLink(input:unknown,ip:string,origin:string,ru:boole
     throw error;
   }
   const key=token();
-  await write(ticketPath(key),{uid,until:Date.now()+900000,used:false},undefined,1);
+  await write(ticketPath(key),{uid,until:Date.now()+900000,used:false,sealed:sealAddress(email,key,uid)},undefined,1);
   // Custom routes live only in this browser. The fragment can reference a
   // local pending intent, but email and Blob never receive its stops or cost.
   const selection=typeof next==="string"&&/^(tour|preset|view)=/.test(next)?next:"";
@@ -125,16 +122,62 @@ export async function requestLink(input:unknown,ip:string,origin:string,ru:boole
     html:'<div style="font:16px/1.6 Arial;color:#193832"><h2>'+subject+'</h2><p>'+text+'</p><a style="display:inline-block;padding:12px 18px;background:#14594e;color:white;border-radius:12px" href="'+htmlLink+'">'+(ru?"Открыть кабинет":"Open my account")+'</a></div>'});
   if(error||!data?.id)throw new Reject(502);
 }
-export async function confirmLink(key:unknown){
+export async function confirmLink(key:unknown,reminder?:"ru"|"en"){
   if(!valid(key))throw new Reject(400);
+  let sealed:string|undefined;
   const {uid}=await change<Login>(ticketPath(key),old=>{
     if(!old||old.used||!valid(old.uid)||!Number.isSafeInteger(old.until)||old.until<=Date.now())throw new Reject(410);
-    return {...old,used:true};
+    sealed=old.sealed;
+    return {uid:old.uid,until:old.until,used:true};
   },1);
-  const mapAccessUntil=await mapYear(uid,Date.now());
+  const {until:mapAccessUntil,monthly}=await mapGrant(uid,Date.now());
   const session=token();
   await write(sessionPath(session),{uid,expires:Date.now()+lifetime*1000,mapAccessUntil},undefined,30);
+  if(monthly && mapAccessUntil>Date.now() && sealed && (reminder==="ru"||reminder==="en")){
+    // A queue outage must never break login. No trip or address in logs.
+    try{
+      const email=openAddress(sealed,key,uid);
+      if(uidFor(email)!==uid)throw new Reject(400);
+      const path=reminderPath(uid,mapAccessUntil);
+      const job:Reminder={state:"pending",lang:reminder,consentAt:Date.now(),consentVersion:1,
+        sealed:sealAddress(email,keyedDigest("trial-mail",uid),path)};
+      await change<Reminder>(path,old=>old?.state==="pending"?old:job,Math.ceil((mapAccessUntil-Date.now())/day)+1);
+    }catch{console.warn("Map reminder could not be scheduled")}
+  }
   return session;
+}
+export async function reminderPending(uid:string,due:number){
+  return (await read<Reminder>(reminderPath(uid,due)))?.value.state==="pending";
+}
+export async function cancelReminder(uid:string,due:number){
+  await change<Reminder>(reminderPath(uid,due),old=>{
+    if(!old||old.state!=="pending"||(old.leaseUntil??0)>Date.now())throw new Reject(409);
+    return {state:"cancelled"};
+  },1);
+}
+
+export async function* dueReminders(now:number){
+  // Look up just two UTC days. Future addresses and trip data never enter the worker.
+  for(const date of [now-day,now]){
+    const prefix=root()+"trial-mail/"+new Date(date).toISOString().slice(0,10)+"/";
+    let cursor:string|undefined;
+    do{
+      const page=await list({...await storage(),prefix,cursor,limit:250});
+      for(const {pathname} of page.blobs){
+        if(!pathname.startsWith(prefix))continue;
+        const match=/^(\d{13})-([a-f0-9]{64})\.json$/.exec(pathname.slice(prefix.length));
+        if(match && Number(match[1])<=now)yield {due:Number(match[1]),uid:match[2]};
+      }
+      cursor=page.hasMore?page.cursor:undefined;
+    }while(cursor);
+  }
+}
+export async function reminderRecipient(uid:string,due:number,job:Extract<Reminder,{state:"pending"}>){
+  const grant=(await read<MapGrant>("map-years/"+uid+".json"))?.value;
+  if(grant?.term!=="month" || grantEnd(grant)!==due || due>Date.now() || job.consentVersion!==1 ||
+     !Number.isSafeInteger(job.consentAt) || job.consentAt<grant.firstVerifiedAt || job.consentAt>=due)return null;
+  const email=openAddress(job.sealed,keyedDigest("trial-mail",uid),reminderPath(uid,due));
+  return normaliseEmail(email)===email&&uidFor(email)===uid?email:null;
 }
 export async function logout(key?:string){
   if(!valid(key))return;
@@ -150,7 +193,7 @@ export async function identify(key?:string){
   if(!s||!Number.isSafeInteger(s.expires)||s.expires<=Date.now()||!valid(s.uid))return null;
   // Existing verified sessions predate the annual offer. Their 30-day expiry
   // gives us the original session start without retaining any email address.
-  const mapAccessUntil=s.mapAccessUntil===undefined?await mapYear(s.uid,s.expires-lifetime*1000):s.mapAccessUntil;
+  const mapAccessUntil=s.mapAccessUntil===undefined?(await mapGrant(s.uid,s.expires-lifetime*1000,true)).until:s.mapAccessUntil;
   if(!Number.isSafeInteger(mapAccessUntil)||mapAccessUntil<=0)throw new Reject(503);
   return {uid:s.uid,account:{id:s.uid,mode:plannerMode(),expires:Math.min(s.expires,mapAccessUntil),mapAccessUntil,
     freeAccess:mapAccessUntil>Date.now(),operator:isAccountOperator(s.uid),

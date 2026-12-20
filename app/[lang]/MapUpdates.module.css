@@ -1,24 +1,33 @@
 .updates {
   display: grid;
   grid-template-columns: 1.1fr 1fr;
-  gap: clamp(24px, 4vw, 56px);
+  gap: clamp(16px, 2.5vw, 32px);
   align-items: center;
-  margin-top: 32px;
+  margin-block: clamp(20px, 2.5vw, 32px);
   scroll-margin-top: 80px;
 }
 .updates > div:last-child {
-  padding: clamp(20px, 3vw, 32px);
-  border-left: 3px solid var(--k360-orange);
+  padding: clamp(14px, 1.7vw, 22px);
+  border: 1px solid var(--k360-line);
   background: var(--k360-surface);
-  border-radius: 0 var(--k360-radius) var(--k360-radius) 0;
+  border-radius: var(--k360-radius);
 }
 .updates p.label {
-  margin: 0 0 10px;
-  color: var(--k360-orange);
+  margin: 0 0 6px;
+  color: var(--k360-pine);
   text-transform: uppercase;
   font-size: 13px;
   font-weight: 750;
   letter-spacing: .07em;
+}
+.updates div p:last-child {
+  margin: 8px 0 0;
+  font-size: 15px;
+  line-height: 1.48;
+  color: var(--k360-muted);
+}
+.updates strong {
+  color: var(--k360-forest);
 }
 .updates div h3 {
   margin: 0;

@@ -7,6 +7,7 @@ import {travelSession} from "@/lib/travel/session";
 import {previewChallenge} from "@/lib/travel/production";
 import catalog from "@/lib/trip-pdf/catalog.json";
 import {guideBookProduct} from "../guide-book/product";
+import MapUpdates from "../MapUpdates";
 import LandingHeader from "../LandingHeader";
 import SeoJsonLd from "../SeoJsonLd";
 import EmailLogin from "../my-travel/EmailLogin";
@@ -22,7 +23,7 @@ export async function generateMetadata({params}:Props) {
   return metadataFor(lang,"/kyrgyzmap");
 }
 
-export default async function Year({params,searchParams}:Props) {
+export default async function KyrgyzMapPage({params,searchParams}:Props) {
   const {lang}=await params;
   if(!isLocale(lang))notFound();
   const ru=lang==="ru";
@@ -54,7 +55,7 @@ export default async function Year({params,searchParams}:Props) {
             <a className="k360-primary-button" href={go}>{action} <span aria-hidden="true">→</span></a>
             <a className="ky-jump" href="#example">{t("Пример поездки","Sample trip")} <span aria-hidden="true">↓</span></a>
           </div>
-          {!account&&<small>{t("Год бесплатно · Без автопродления","One year free · No auto-renewal")}</small>}
+          {!account&&<small>{t("Месяц бесплатно · Без автопродления","One month free · No auto-renewal")}</small>}
         </div>
         <div>
           <CompareMaps lang={lang} open={open} total={total}/>
@@ -68,8 +69,8 @@ export default async function Year({params,searchParams}:Props) {
         <div className="ky-pair">
           <article>
             <h3>{t("01. Выберите места","01. Pick your stops")}</h3>
-            <p>{t("Начните маршрут без входа. Подтвердите почту, чтобы открыть ещё "+(total-open)+" мест с фото и советами Эмиля.",
-              "Start planning as a guest. Verify your email for "+(total-open)+" more places with photos and Emil’s tips.")}</p>
+            <p>{t("Начните маршрут без входа. На полной карте ещё "+(total-open)+" мест с фото и советами Эмиля.",
+              "Start planning as a guest. The full map adds "+(total-open)+" places with photos and Emil’s tips.")}</p>
             <Example lang={lang} id="place" alt={t("Карточка озера Кёль-Суу","Kel-Suu Lake place card")}/>
           </article>
           <article>
@@ -112,9 +113,10 @@ export default async function Year({params,searchParams}:Props) {
       <section id="access" className="ky-access">
         <div>
           <span className="ky-label">KyrgyzMap</span>
-          <h2>{active?t("Карта уже открыта","Your map is unlocked"):account?t("Бесплатный год завершился","Your free year has ended"):t("Подтвердите почту и откройте карту на год","Verify your email for a free year")}</h2>
-          {!account&&<p>{t("Для первых пользователей год начинается с первого подтверждения адреса. Повторный вход не меняет дату окончания. Списаний не будет.",
-            "For early users, the year starts when you first verify your email. Signing in again won’t restart it. There’s no charge.")}</p>}
+          <h2>{active?t("Карта уже открыта","Your map is unlocked"):account?t("Бесплатный доступ закончился","Your free access has ended"):t("Откройте карту на месяц","Try the full map for a month")}</h2>
+          {!account&&<p>{t("Бесплатный доступ на один календарный месяц начнётся, когда вы впервые подтвердите почту. Повторный вход не продлевает срок. Автоматических списаний нет.",
+            "Your free trial lasts one calendar month from the first time you verify your email. Signing in again won’t restart it. There’s no automatic charge.")}</p>}
+          {account&&active&&<p>{t("Бесплатный доступ до ","Free access until ")}{new Date(account.mapAccessUntil).toLocaleDateString(ru?"ru-RU":"en-GB",{dateStyle:"long",timeZone:"Asia/Bishkek"})}</p>}
           {hasTrip&&!account&&<p><strong>{t("Откройте письмо в этом браузере, чтобы вернуться к выбранному маршруту.","Open the email in this browser to resume your route.")}</strong></p>}
           <p>{t("Маршруты и сметы хранятся только в вашем браузере. На другом устройстве откроется карта, а в дорогу можно взять скачанный PDF.",
             "Your routes and estimates stay in this browser. Sign in on another device to use the map and take your trip with you as a downloaded PDF.")}</p>
@@ -124,12 +126,13 @@ export default async function Year({params,searchParams}:Props) {
           :<div><p role="status">{t("Вход по почте сейчас недоступен. Пока можно собрать маршрут на гостевой карте.","Email sign-in is currently unavailable. You can still plan a guest route.")}</p>
             <a className="k360-text-link" href={route}>{t("К карте","Go to map")} →</a></div>}
       </section>
+      <MapUpdates ru={ru}/>
       <a className="ky-book" href={"/"+lang+"/guide-book"}>
         <Image width={100} height={132} src="/guide-2027.webp" alt=""/>
-        <div><span className="ky-label">{t("Продаётся отдельно","Sold separately")}</span>
-          <h3>{t("Гайдбук по Кыргызстану 2027","Kyrgyzstan guidebook 2027")}</h3>
-          <p>{t("В книге на английском — 9 готовых маршрутов. PDF с вашим собственным маршрутом входит в бесплатный год KyrgyzMap.",
-            "The English guidebook has 9 ready-made itineraries. Your free year of KyrgyzMap includes a PDF of your own trip.")}</p></div>
+        <div><span className="ky-label">{t("Отдельно · Только гайдбук","Sold separately · Guidebook only")}</span>
+          <h3>{t("Гайдбук по Кыргызстану ","Kyrgyzstan guidebook ")}{guideBookProduct.updateYear}</h3>
+          <p>{t("В книге на английском — 9 готовых маршрутов. Покупка книги отдельно не открывает карту. PDF своего маршрута можно скачать уже в пробный период.",
+            "The English guidebook has 9 itineraries. Buying the book alone doesn’t unlock the map. You can download your own trip PDF during the trial.")}</p></div>
         <strong>{ru?guideBookProduct.priceRu:guideBookProduct.price} →</strong>
       </a>
     </div>

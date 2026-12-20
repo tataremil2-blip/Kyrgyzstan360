@@ -1,7 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { accountsEnabled, previewChallenge, trustedOrigin } from "@/lib/travel/production";
 import { canExplore } from "@/lib/travel/access.mjs";
-import { sessionName, lifetime, identify, logout, confirmLink, requestLink, Reject, limit } from "@/lib/travel/cloud";
+import { sessionName, lifetime, identify, logout, confirmLink, requestLink, cancelReminder, Reject, limit } from "@/lib/travel/cloud";
 import { stopLimit } from "@/lib/travel/map-intent";
 import { travelRoads } from "@/lib/travel/roads";
 import itineraries from "@/lib/travel/emil.json";
@@ -50,6 +50,12 @@ export async function POST(req: NextRequest) {
       result.cookies.set(sessionName, "", {...cookie, maxAge:0});
       return result;
     }
+    if (action === "cancel-reminder") {
+      const user = await identify(key);
+      if (!user || user.uid !== body.owner) return deny(403);
+      await cancelReminder(user.uid, user.account.mapAccessUntil);
+      return NextResponse.redirect(new URL(lang === "ru" ? "/ru/my-travel" : "/en/my-travel", origin), {status:303, headers});
+    }
     if (type !== "application/json") return deny(415);
     if (action === "request") {
       const ip = req.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim() || "";
@@ -58,7 +64,7 @@ export async function POST(req: NextRequest) {
       return json({ok:true});
     }
     if (action === "confirm") {
-      const session = await confirmLink(body.key);
+      const session = await confirmLink(body.key, body.reminder === true && (lang === "ru" || lang === "en") ? lang : undefined);
       const result = json({ok:true});
       result.cookies.set(sessionName, session, {...cookie, maxAge:lifetime});
       return result;
