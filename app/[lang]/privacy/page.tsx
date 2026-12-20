@@ -36,6 +36,9 @@ export default async function PrivacyPage({ params }: PageProps<"/[lang]/privacy
       ? "Для входа мы отправляем одноразовую ссылку через Resend. Cloudflare Turnstile защищает форму входа. В закрытом хранилище Vercel находятся временные данные для проверки ссылки, входа и защиты от слишком частых запросов."
       : "Resend delivers your one-time sign-in link. Cloudflare Turnstile protects the sign-in form. Private Vercel storage holds temporary verification, session and rate-limit records."}</p>
     <p>{locale === "ru"
+      ? "Для учёта бесплатного года KyrgyzMap в закрытом хранилище остаются псевдонимный идентификатор аккаунта и дата первой активации. Повторный вход не продлевает срок. Вход по почте сам по себе не оформляет подписку на рассылку."
+      : "To apply the one-year KyrgyzMap offer once, we retain a pseudonymous account identifier and the first activation date in private storage. Signing in again does not extend the year or subscribe you to marketing emails."}</p>
+    <p>{locale === "ru"
       ? "Маршруты, избранное и сметы сохраняются в этом браузере. Сервер обрабатывает выбранные точки для расчёта пути, сметы и создания PDF. Мы не ведём на сервере архив ваших поездок. Если вы сами отправите маршрут с заявкой, он станет частью заявки."
       : "Routes, favourites and estimates are saved in this browser. The server processes your stops to calculate directions, estimate costs and generate PDFs. We keep no server-side trip library. If you send a route with an enquiry, it becomes part of that enquiry."}</p>
   </div></article><article><div><h2>{analyticsTitle}</h2><p>{analyticsBody}</p></div></article></section></LegalLayout>; }

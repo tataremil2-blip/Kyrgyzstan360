@@ -1,5 +1,5 @@
 const publicSections = new Set([
-  "about-emil", "cookies", "guide-book", "guides", "journeys", "legal", "plan-your-trip",
+  "about-emil", "cookies", "guide-book", "guides", "journeys", "kyrgyzmap", "legal", "plan-your-trip",
   "privacy", "rent", "route-pdf", "tours", "experiences", "trips", "terms", "winter-freeride",
 ]);
 const utmKeys = ["utm_source", "utm_medium", "utm_campaign", "utm_id", "utm_content", "utm_term", "utm_source_platform"] as const;

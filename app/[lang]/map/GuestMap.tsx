@@ -3,6 +3,7 @@
 import {useCallback, useMemo, useState} from "react";
 import {nextStops,type RoadOptions} from "@/lib/travel/next-stops";
 import {stopLimit} from "@/lib/travel/route-stops.mjs";
+import {nearRoute} from "@/lib/travel/near-route.mjs";
 import {useTravelRoads} from "../my-travel/TravelMap";
 import MapCanvas from "./MapCanvas";
 import MapDock,{RouteStartHint,routesTitle} from "./MapDock";
@@ -19,6 +20,7 @@ import routes from "@/lib/travel/guest-routes.json";
 import "./guest-map.css";
 
 type Props = {
+  lockedPins: [number,number][];
   options: RoadOptions;
   tourPins: Props["points"];
   tourVia: Record<string,string[]>;
@@ -28,7 +30,6 @@ type Props = {
   destination: string;
   enabled:boolean;
   signedIn:boolean;
-  freeAccess:boolean;
   showAccess:boolean;
 };
 
@@ -43,11 +44,11 @@ function withoutNeighbours(ids: string[]) {
   return ids.filter((id, i) => id !== ids[i - 1]);
 }
 
-function GuestRouteTools({lang, route, freeAccess}: Pick<Props,"lang"|"freeAccess"> & {route:string}) {
+function GuestRouteTools({lang, route, freeAccess}: Pick<Props,"lang"> & {route:string;freeAccess:boolean}) {
   const ru = lang === "ru";
   const access = freeAccess
-    ? (ru ? "Бесплатно после входа по почте" : "Free with email sign-in")
-    : (ru ? "Доступно после подтверждения Эмилем" : "Requires approval from Emil");
+    ? (ru ? "Бесплатно на год после входа по почте" : "Free for a year with email sign-in")
+    : (ru ? "Срок доступа истёк" : "Your access has expired");
   const tools = [
     {
       id: "pdf",
@@ -68,7 +69,7 @@ function GuestRouteTools({lang, route, freeAccess}: Pick<Props,"lang"|"freeAcces
       {access}
     </div>
     {tools.map(tool => <a key={tool.id} aria-describedby="guest-tools-access"
-      href={"/" + lang + "/my-travel?next=" + encodeURIComponent(route + "&tool=" + tool.id)}>
+      href={"/" + lang + (freeAccess?"/kyrgyzmap":"/my-travel")+"?next=" + encodeURIComponent(route + "&tool=" + tool.id)}>
       <svg viewBox="0 0 24 24" aria-hidden="true">{tool.icon}</svg>
       <span>{tool.title}<small>{tool.detail}</small></span>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
@@ -76,7 +77,7 @@ function GuestRouteTools({lang, route, freeAccess}: Pick<Props,"lang"|"freeAcces
   </div>;
 }
 
-export default function GuestMap({lang, enabled, signedIn, freeAccess, showAccess, options, destination, points, tourPins, tourVia, previews}: Props) {
+export default function GuestMap({lang, enabled, signedIn, showAccess, options, destination, points, tourPins, tourVia, previews,lockedPins}: Props) {
   const ru = lang === "ru";
   const t = (en: string, russian: string) => ru ? russian : en;
   const name = (id:string) => points[id][lang];
@@ -181,17 +182,22 @@ export default function GuestMap({lang, enabled, signedIn, freeAccess, showAcces
   const overviewMap=()=>openPanel("places",true);
   const showTrip=()=>openPanel("trip");
   const accountUrl="/"+lang+"/my-travel?next="+encodeURIComponent(next||"view=places");
+  const offer=!signedIn;
+  const unlockHref=offer?"/"+lang+"/kyrgyzmap?next="+encodeURIComponent(next||"view=places"):accountUrl;
+  const open=Object.keys(points).length, total=open+lockedPins.length;
+  const nearbyCount=useMemo(()=>reviewing && !preset && stops.length>1
+    ? nearRoute(lockedPins,segments):0,[reviewing,preset,stops,lockedPins,segments]);
   const accountLabel=signedIn?t("My account","Личный кабинет"):t("Sign in","Войти");
   const accessLabel=t("Full map","Полная карта");
-  const terms=freeAccess
-    ? t("Sign in with your email for free access to the full map.","Войдите по почте, чтобы бесплатно открыть полную карту.")
-    : signedIn ? t("Emil needs to approve access for this account.","Доступ для этого аккаунта открывает Эмиль после подтверждения.")
-      : t("Sign in with your email. Emil approves full map access separately.","Войдите по почте. Доступ к полной карте Эмиль подтверждает отдельно.");
+  const terms=offer
+    ? t("Confirm your email for one free year of KyrgyzMap. The guidebook is sold separately.","Подтвердите почту и получите год доступа к KyrgyzMap бесплатно. Гайдбук продаётся отдельно.")
+    : t("Your free year has ended. Your trips are still in this browser.","Бесплатный год завершился. Ваши маршруты остались в этом браузере.");
   const view = accessOpen ? "access" : selected ? "place" : browsing ? "" : panel;
-  return <main className={"km km-guest"+(enabled?" km-with-access":"")+(view?" km-open km-"+view+"-open":" km-overview")} aria-label={labels.places}>
+  return <main className={"km km-guest km-with-access"+(view?" km-open km-"+view+"-open":" km-overview")} aria-label={labels.places}>
     <h1 className="sr-only">{t("Map of Kyrgyzstan","Карта Кыргызстана")}</h1>
     <div className="km-stage">
       <MapCanvas guest routeOnly={!!tour || (!!preset && panel!=="places")} lang={lang} points={mapPoints} selected={tour?highlight:selected} overview={overview} approach={approach}
+        lockedPins={lockedPins} unlockHref={offer?unlockHref:undefined}
         ids={visible} suggestions={suggestions} segments={segments} choosing={browsing} collection={null}
         showOverview={wide && browsing} onPlace={tour?focusTourPin:choosePlace}/>
       <MapBrand lang={lang} href={"/"+other+"/map"+(next?"?"+next:"")}/>
@@ -200,6 +206,11 @@ export default function GuestMap({lang, enabled, signedIn, freeAccess, showAcces
         {signedIn?t("Account","Кабинет"):accountLabel}
       </a>}
       {view!=="trip"&&<MapLocation lang={lang} current={tour&&highlight?tourPins[highlight][lang]:selected?name(selected):undefined} overview={overviewMap}/>}
+      {!view && !tour && offer && lockedPins.length>0 && <a className="guest-progress" href={unlockHref}>
+        <strong>{ru?"Открыто "+open+" из "+total+" мест":open+" of "+total+" places unlocked"}</strong>
+        <span aria-hidden="true"><i style={{width:open/total*100+"%"}}/></span>
+        <small>{ru?"Открыть ещё "+lockedPins.length:"Unlock "+lockedPins.length+" more"} →</small>
+      </a>}
     </div>
     {accessOpen ? <MapSheet className="km-sheet km-access" lang={lang} label={accessLabel} key="access">
       <PanelHeader lang={lang} title={accessLabel} close={()=>setAccessOpen(false)}/>
@@ -215,7 +226,7 @@ export default function GuestMap({lang, enabled, signedIn, freeAccess, showAcces
               <dd>{t("Stops and estimates stay in this browser on this device. Download a PDF for the road.","Маршруты и сметы сохраняются в этом браузере на этом устройстве. Скачайте PDF в дорогу.")}</dd></div>
           </dl>
         </div>
-        <div className="guest-access"><a href={accountUrl}>{accountLabel} →</a></div>
+        <div className="guest-access"><a href={unlockHref}>{offer?t("Unlock for free","Открыть бесплатно"):accountLabel} →</a></div>
       </div>
     </MapSheet> : selected ? <MapSheet className="km-sheet km-floating" lang={lang} label={heading} key={selected}>
       <PanelHeader lang={lang} title={heading} count={stops.length} trip={showTrip} back={()=>select("")} close={overviewMap}/>
@@ -232,12 +243,12 @@ export default function GuestMap({lang, enabled, signedIn, freeAccess, showAcces
           </div>
           {full&&<p>{t(`Remove a stop to add another. Limit of ${stopLimit}.`,`Чтобы добавить место, уберите одну из ${stopLimit} остановок.`)}</p>}
           <GuideAdvice ids={[selected]} lang={lang} place/>
-          {enabled&&<button className="km-soft" onClick={()=>setAccessOpen(true)}>{t("Explore full map features","Что есть на полной карте")} →</button>}
+          {offer&&<a className="guest-quote" href={unlockHref}>{t("See the full map features","Что есть на полной карте")} →</a>}
         </div>
       </div>
     </MapSheet> : panel==="tours" ? <ReadyTours lang={lang} tour={tour} day={day} selectDay={chooseDay}
       choose={chooseTour} close={overviewMap} custom={showTrip} name={name} applyPreset={applyRoute}
-      status={<>{summary}{enabled && tour && day===-1 && <GuestRouteTools lang={lang} route={next} freeAccess={freeAccess}/>}<GuideAdvice ids={[...transit,...(tour?.days[day]?.guidanceVia??[])]} lang={lang}/></>}
+      status={<>{summary}{tour && day===-1 && <GuestRouteTools lang={lang} route={next} freeAccess={offer}/>}<GuideAdvice ids={[...transit,...(tour?.days[day]?.guidanceVia??[])]} lang={lang}/></>}
       navigation={<>{directions}{status}</>}/> : reviewing ? <MapSheet className={"km-sheet"+(!stops.length?" km-empty-trip":"")} lang={lang} label={heading} key={"trip"+overview}>
       <PanelHeader lang={lang} title={heading} close={overviewMap}/>
       <div className="km-body guest-body">
@@ -245,8 +256,12 @@ export default function GuestMap({lang, enabled, signedIn, freeAccess, showAcces
           <RouteStartHint lang={lang}/>
           <button className="km-primary" onClick={overviewMap}>{t("Choose on the map","Выбрать на карте")}</button>
         </div> : <>
-          {enabled && stops.length>1&&<GuestRouteTools lang={lang} route={next} freeAccess={freeAccess}/>}
+          {stops.length>1&&<GuestRouteTools lang={lang} route={next} freeAccess={offer}/>}
           {summary}
+          {offer && nearbyCount>0 && <a className="guest-nearby" href={unlockHref}>
+            <strong>{t("More places near your drive","Ещё места вдоль маршрута")} · ≈ {nearbyCount}</strong>
+            <span>{t("Within about 15 km of the road. See the full map for free","В пределах 15 км от дороги. Открыть бесплатно")} →</span>
+          </a>}
           {stops.length>1&&<a className="guest-quote" href={"/"+lang+"/plan-your-trip?stops="+stops.join(",")}>
             {t("Ask Emil for a quote","Узнать стоимость у Эмиля")} →</a>}
           <TripPlanning ids={stops} lang={lang} name={id=>tourPins[id][lang]}/>
@@ -272,6 +287,6 @@ export default function GuestMap({lang, enabled, signedIn, freeAccess, showAcces
         </>}
       </div>
     </MapSheet> : null}
-    <MapDock onAccess={enabled?()=>setAccessOpen(v=>!v):undefined} lang={lang} active={view||null} count={stops.length} open={openPanel}/>
+    <MapDock offer={offer} onAccess={()=>window.location.assign(unlockHref)} lang={lang} active={view||null} count={stops.length} open={openPanel}/>
   </main>;
 }

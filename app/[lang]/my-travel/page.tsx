@@ -78,15 +78,18 @@ export default async function MyTravel({params,searchParams}:{
         {selected&&<p className="mt-selection">{t("Your selection","Вы выбрали")} · <strong>{selected}</strong></p>}
         <p>{t("The full map includes "+count+" places. Save your stops, estimate costs and download your route as a PDF.",
           "На полной карте "+count+" мест. Сохраняйте остановки, рассчитывайте стоимость поездки и скачивайте маршрут в PDF.")}</p>
-        <p>{t("Confirm your email to unlock the full map for free.","Подтвердите почту, чтобы бесплатно открыть полную карту.")}</p>
-        <div className="mt-actions"><EmailLogin ru={ru} next={next}/></div>
+        {account?<p>{t("Your free year has ended. Signing in again does not extend your access.","Бесплатный год закончился. Повторный вход не продлевает доступ.")}</p>:<>
+          <p>{t("Your free year starts when you first confirm your email. The guidebook is sold separately.","Бесплатный год начинается с первого подтверждения почты. Гайдбук продаётся отдельно.")}</p>
+          <div className="mt-actions"><EmailLogin ru={ru} next={next}/></div>
+          <a className="mt-link" href={"/"+lang+"/kyrgyzmap"+(next?"?next="+encodeURIComponent(next):"")}>{t("See what’s included","Что откроется после входа")} →</a>
+        </>}
         <MapSnapshot ru={ru} count={count}/>
       </div>
     </section>:<>
       <section className="mt-welcome">
         {picture}
         <div>
-          <p className="mt-kicker">{t("Full access","Полный доступ")}</p>
+          <p className="mt-kicker">{t("Free access until ","Бесплатный доступ до ")}{new Date(account.mapAccessUntil).toLocaleDateString(ru?"ru-RU":"en-GB",{dateStyle:"long",timeZone:"Asia/Bishkek"})}</p>
           <h2>{t("Your travel map","Ваша карта путешествий")}</h2>
           <p>{t("Explore "+count+" places, plan your route, estimate trip costs and download a PDF.",
             "Мест на карте — "+count+". Соберите маршрут, рассчитайте стоимость поездки и скачайте план в PDF.")}</p>

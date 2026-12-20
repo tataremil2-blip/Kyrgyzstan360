@@ -9,7 +9,7 @@ const customer="guest@example.com", operator="reviewer@example.com";
 const denied=status=>error=>error.status===status;
 const travel=new URL("../lib/travel/",import.meta.url);
 const real=createRequire(new URL("cloud.ts",travel));
-const compiled=Object.fromEntries(["production","map-intent","access.mjs","cloud","session"].map(name=>{
+const compiled=Object.fromEntries(["access.mjs","production","map-intent","cloud","session"].map(name=>{
   const file=name.endsWith(".mjs")?name:name+".ts";
   const result=ts.transpileModule(readFileSync(new URL(file,travel),"utf8"),{
     fileName:name+".ts",compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,esModuleInterop:true}
@@ -17,25 +17,29 @@ const compiled=Object.fromEntries(["production","map-intent","access.mjs","cloud
   return [name,new Function("exports","require","process","Date",result.outputText)];
 }));
 
-function fixture(){
+function fixture(preview=false){
   const env={VERCEL_ENV:"production",APP_BASE_URL:origin+"/",K360_ACCOUNT_STORE_ID:"unit-only",
     K360_OPEN_PLANNER:"1",TRIP_REQUEST_RATE_LIMIT_SECRET:"A".repeat(48),
     NEXT_PUBLIC_TURNSTILE_SITE_KEY:"unit-public",TURNSTILE_SECRET_KEY:"unit-private",
     RESEND_API_KEY:"mock-key",RESEND_FROM_EMAIL:"sender@example.com",TRIP_REQUEST_OPERATOR_EMAIL:operator};
+  if(preview)Object.assign(env,{VERCEL:"1",VERCEL_ENV:"preview",VERCEL_GIT_COMMIT_REF:"codex/kyrgyzmap-year",
+    VERCEL_URL:"map-preview.vercel.app",VERCEL_BRANCH_URL:"map-branch.vercel.app",
+    TRAVEL_STORE_ID:"unit-preview",TRAVEL_RESEND_KEY:"mock-preview"});
+  const site=preview?"https://"+env.VERCEL_URL:origin;
   const blobs=new Map(),messages=[];
   const clock={now:Date.UTC(2026,11,19),cookie:undefined,oidc:"mock-oidc",failMail:false};
   class Time extends Date {static now(){return clock.now}}
   class Conflict extends Error{}
   function check(path,opts){
-    assert.ok(path.startsWith("accounts/v1/"));
+    assert.ok(path.startsWith(preview?"preview-accounts/v1/":"accounts/v1/"));
     assert.equal(opts.access,"private");
-    assert.equal(opts.storeId,"unit-only");
+    assert.equal(opts.storeId,preview?"unit-preview":"unit-only");
     assert.equal(opts.oidcToken,"mock-oidc");
     assert.equal(opts.token,undefined);
   }
   const mocks={
     "server-only":{},
-    "next/headers":{cookies:async()=>({get:name=>name==="__Host-k360_account"?{value:clock.cookie}:undefined})},
+    "next/headers":{cookies:async()=>({get:name=>name===(preview?"__Host-k360_preview_account":"__Host-k360_account")?{value:clock.cookie}:undefined})},
     "@vercel/oidc":{getVercelOidcToken:async()=>clock.oidc},
     "@vercel/blob":{
       BlobPreconditionFailedError:Conflict,
@@ -50,11 +54,12 @@ function fixture(){
         if(prev?.etag!==opts.ifMatch)throw new Conflict();
         if(path.includes("/sessions/"))assert.ok([1,30].includes(opts.ttlDays));
         if(path.includes("/links/"))assert.equal(opts.ttlDays,1);
+        if(path.includes("/map-years/"))assert.equal(opts.ttlDays,undefined);
         blobs.set(path,{data,etag:String(Number(prev?.etag||0)+1)});
       }
     },
     resend:{Resend:class {
-      constructor(key){assert.equal(key,"mock-key")}
+      constructor(key){assert.equal(key,preview?"mock-preview":"mock-key")}
       emails={send:async(message,opts)=>{
         if(clock.failMail)return {error:{name:"unavailable"}};
         messages.push({message,opts});return {data:{id:"mock-sent"}};
@@ -72,14 +77,14 @@ function fixture(){
   }
   const api=Object.assign({},...Object.keys(compiled).map(name=>mocks["./"+name]));
   async function ticket(email=customer,next="tour=group"){
-    await api.requestLink(email,"127.0.0.1",origin,true,next);
+    await api.requestLink(email,"127.0.0.1",site,true,next);
     return messages.at(-1).message.text.split("#login=")[1];
   }
   async function login(email){
     const session=await api.confirmLink(await ticket(email));
     return {session,user:await api.identify(session)};
   }
-  return {api,login,ticket,blobs,clock,messages,env};
+  return {api,login,ticket,blobs,clock,messages,env,site};
 }
 
 test("production only, approved origins and one operator email, no fallback credentials",async()=>{
@@ -159,7 +164,7 @@ test("verified email selects a stable, keyed local namespace and session data ex
   for(const path of ["profiles/"+owner+".json","budgets/"+owner+".json","trip-rates/../profiles/example.json"]){
     await assert.rejects(api.change(path,()=>({})),denied(400));
   }
-  for(const path of blobs.keys())assert.match(path,/^accounts\/v1\/(sessions|links|limits)\//);
+  for(const path of blobs.keys())assert.match(path,/^accounts\/v1\/(sessions|links|limits|map-years)\//);
   clock.now+=30*86400000;
   assert.equal(await api.identify(session),null);
 });
@@ -185,6 +190,72 @@ test("mail delivery failures do not create sessions",async()=>{
   clock.failMail=true;
   await assert.rejects(api.requestLink(customer,"ip",origin,true),denied(502));
   assert.ok(!Array.from(blobs.keys()).some(path=>path.includes("/sessions/")));
+  assert.ok(!Array.from(blobs.keys()).some(path=>path.includes("/map-years/")));
+});
+
+test("year of map access starts on confirmation, is shared between devices and never restarts",async()=>{
+  const {api,clock,blobs,ticket,login}=fixture();
+  const first=await ticket();
+  clock.now+=60000;
+  const second=await ticket("Guest@Example.com");
+  assert.ok(![...blobs.keys()].some(path=>path.includes("/map-years/")));
+  clock.now+=60000;
+  const confirmedAt=clock.now;
+  const end=Date.UTC(2027,11,19,0,2);
+  const sessions=await Promise.all([api.confirmLink(first),api.confirmLink(second)]);
+  assert.notEqual(sessions[0],sessions[1]);
+  for(const session of sessions){
+    const {account}=await api.identify(session);
+    assert.equal(account.mapAccessUntil,end);
+    assert.equal(account.expires,confirmedAt+30*86400000);
+    assert.equal(api.canExplore(account),true);
+  }
+  const grants=[...blobs].filter(([path])=>path.includes("/map-years/"));
+  assert.equal(grants.length,1);
+  assert.deepEqual(JSON.parse(grants[0][1].data),{firstVerifiedAt:confirmedAt});
+  clock.now=end-60000;
+  assert.equal(await api.identify(sessions[0]),null);
+  const active=await login(customer);
+  clock.cookie=active.session;
+  assert.equal(active.user.account.mapAccessUntil,end);
+  assert.equal(active.user.account.expires,end);
+  assert.equal((await api.travelSession()).active,true);
+  clock.now=end;
+  assert.equal((await api.travelSession()).active,false);
+  assert.equal(api.canExplore(active.user.account),false);
+  const expired=(await login(customer)).user.account;
+  assert.equal(expired.freeAccess,false);
+  assert.equal(expired.mapAccessUntil,end);
+  assert.equal(api.canExplore(expired),false);
+  assert.equal(api.canExplore((await login("another@example.com")).user.account),true);
+});
+
+test("leap day starts end on 28 February, with corrupt grants rejected",async()=>{
+  const {clock,blobs,login}=fixture();
+  clock.now=Date.UTC(2028,1,29,12,30);
+  const first=(await login(customer)).user.account;
+  assert.equal(first.mapAccessUntil,Date.UTC(2029,1,28,12,30));
+  const grant=[...blobs.values()].find(entry=>JSON.parse(entry.data).firstVerifiedAt);
+  grant.data=JSON.stringify({firstVerifiedAt:clock.now+86400000});
+  clock.now+=60000;
+  await assert.rejects(login(customer),denied(503));
+});
+
+test("an existing verified session migrates once using its trusted start time",async()=>{
+  const {api,clock,blobs,login}=fixture();
+  const {session}=await login(customer);
+  for(const [path,item] of blobs){
+    if(path.includes("/map-years/"))blobs.delete(path);
+    if(path.includes("/sessions/")){
+      const data=JSON.parse(item.data);
+      delete data.mapAccessUntil;
+      item.data=JSON.stringify(data);
+    }
+  }
+  clock.now+=86400000;
+  const legacy=await api.identify(session);
+  assert.equal(legacy.account.mapAccessUntil,Date.UTC(2027,11,19));
+  assert.equal((await login(customer)).user.account.mapAccessUntil,legacy.account.mapAccessUntil);
 });
 
 test("testing Turnstile credentials, inactive environments and old purchase data cannot unlock the planner",()=>{
@@ -216,9 +287,9 @@ test("storage unavailable leaves guest pages usable without authorizing a stale 
   await assert.rejects(api.identify(clock.cookie),denied(503));
 });
 
-function routeFixture(){
-  const ctx=fixture();
-  const {api,env,messages,clock}=ctx;
+function routeFixture(preview=false){
+  const ctx=fixture(preview);
+  const {api,env,messages,clock,site}=ctx;
   const effects={budget:0,render:0,estimate:0,challenge:0};
   const services={
     "next/server":real("next/server"),
@@ -247,8 +318,9 @@ function routeFixture(){
     assert.equal(options.body.get("secret"),env.TURNSTILE_SECRET_KEY);
     assert.equal(options.body.get("remoteip"),"192.0.2.1");
     const token=options.body.get("response");
+    if(token==="dummy")return Response.json({success:true,hostname:"example.com"});
     return Response.json({success:token!=="failed",
-      hostname:token==="mismatch"?"preview.example.org":"www.kyrgyzstan360.com",
+      hostname:token==="mismatch"?"preview.example.org":new URL(site).hostname,
       action:token==="wrong-action"?"trip_request":"travel_login"});
   }
   new Function("exports","require","process","fetch",outputText)(handler,id=>{
@@ -257,10 +329,10 @@ function routeFixture(){
   },{env},verify);
   async function post(body,extra={}){
     const json=JSON.stringify(body);
-    const headers={origin,"content-type":"application/json","content-length":String(Buffer.byteLength(json)),
+    const headers={origin:site,"content-type":"application/json","content-length":String(Buffer.byteLength(json)),
       "x-vercel-forwarded-for":"192.0.2.1",...extra};
     if(clock.cookie)headers.cookie=api.sessionName+"="+clock.cookie;
-    return handler.POST(new services["next/server"].NextRequest(origin+"/api/travel",{method:"POST",headers,body:json}));
+    return handler.POST(new services["next/server"].NextRequest(site+"/api/travel",{method:"POST",headers,body:json}));
   }
   async function signIn(){
     const requested=await post({action:"request",lang:"en",email:customer,token:"ok",next:"tour=group"});
@@ -293,7 +365,7 @@ test("POST /api/travel verifies login challenge and sets a revocable host-only s
   env.VERCEL_ENV="production";
   assert.equal((await post(input,{origin:"https://other.example.org"})).status,403);
   assert.equal(effects.challenge,0);
-  for(const token of [undefined,"failed","mismatch","wrong-action"]){
+  for(const token of [undefined,"failed","mismatch","wrong-action","dummy"]){
     assert.equal((await post({...input,token})).status,400);
   }
   assert.equal(messages.length,0);
@@ -304,6 +376,80 @@ test("POST /api/travel verifies login challenge and sets a revocable host-only s
   assert.equal(logout.cookies.get(api.sessionName).maxAge,0);
   assert.equal(await api.identify(clock.cookie),null);
   assert.equal((await post({owner,action:"budget"})).status,401);
+});
+
+test("expired yearly access denies every private API including PDF, even with a current session",async()=>{
+  const {api,login,post,signIn,clock,effects}=routeFixture();
+  const owner=await signIn();
+  clock.now=Date.UTC(2027,11,18);
+  // A renewed session established just before expiry is still bounded by the grant.
+  const recent=await login(customer);
+  clock.cookie=recent.session;
+  assert.equal(owner,recent.user.uid);
+  assert.equal(api.canExplore(recent.user.account),true);
+  assert.equal((await post({action:"session",owner})).status,200);
+  clock.now=Date.UTC(2027,11,19);
+  for(const action of ["budget","roads","session","download"]){
+    const result=await post({action,owner,stops:["bishkek","burana"],freeAccess:true});
+    assert.equal(result.status,403);
+  }
+  assert.equal(effects.budget+effects.render,0);
+});
+
+test("allowlisted Preview has isolated storage, origin, user IDs, mail key and session",async()=>{
+  const {api,env,site,post,signIn,messages,blobs,clock}=routeFixture(true);
+  assert.equal(api.accountsEnabled(),true);
+  assert.equal(api.trustedOrigin(site),true);
+  assert.equal(api.trustedOrigin("https://"+env.VERCEL_BRANCH_URL),true);
+  for(const host of [origin,"https://someone-else.vercel.app",site+".example.org"]){
+    assert.equal(api.trustedOrigin(host),false);
+    assert.equal((await post({action:"request"},{origin:host})).status,403);
+  }
+  env.VERCEL_GIT_COMMIT_REF="codex/untrusted";
+  assert.equal(api.accountsEnabled(),false);
+  env.VERCEL_GIT_COMMIT_REF="codex/travel-space-preview";
+  assert.equal(api.accountsEnabled(),true);
+  for(const name of ["TRAVEL_STORE_ID","TRAVEL_RESEND_KEY","VERCEL_URL"]){
+    const saved=env[name];delete env[name];
+    assert.equal(api.accountsEnabled(),false);
+    env[name]=saved;
+  }
+  env.TRAVEL_STORE_ID=env.K360_ACCOUNT_STORE_ID;
+  assert.equal(api.accountsEnabled(),false);
+  env.TRAVEL_STORE_ID="unit-preview";
+  const owner=await signIn();
+  assert.ok(messages[0].message.text.includes(site+"/en/my-travel"));
+  assert.ok([...blobs.keys()].every(key=>key.startsWith("preview-accounts/v1/")));
+  assert.equal(api.sessionName,"__Host-k360_preview_account");
+  assert.equal((await api.travelSession()).active,true);
+  assert.equal((await post({owner,action:"budget"})).status,200);
+  const live=fixture();
+  const previewUser=await api.identify(clock.cookie);
+  assert.equal(live.api.canExplore(previewUser.account),false);
+  assert.notEqual((await live.login(customer)).user.uid,owner);
+});
+
+test("Cloudflare test keys only work together for designated Preview mailboxes and cannot confer rate admin",async()=>{
+  const {api,env,post,messages,clock}=routeFixture(true);
+  env.NEXT_PUBLIC_TURNSTILE_SITE_KEY="1x00000000000000000000AA";
+  assert.equal(api.accountsEnabled(),false);
+  env.TURNSTILE_SECRET_KEY="1x0000000000000000000000000000000AA";
+  assert.equal(api.accountsEnabled(),true);
+  const request={action:"request",lang:"ru",email:operator,token:"dummy"};
+  assert.equal((await post({...request,token:"failed"})).status,400);
+  assert.equal((await post({...request,email:customer})).status,403);
+  assert.equal(messages.length,0);
+  assert.equal((await post(request)).status,200);
+  assert.equal((await api.travelSession()).active,false);
+  const key=messages[0].message.text.split("#login=")[1];
+  const confirmed=await post({action:"confirm",key});
+  assert.equal(confirmed.status,200);
+  clock.cookie=confirmed.cookies.get(api.sessionName).value;
+  const account=await api.travelSession();
+  assert.equal(account.active,true);
+  assert.equal(account.rateOperator,false);
+  env.VERCEL_ENV="production";
+  assert.equal(api.accountsEnabled(),false);
 });
 
 test("POST /api/travel requires verified owner for quotes, never saves them, and rejects obsolete write APIs",async()=>{

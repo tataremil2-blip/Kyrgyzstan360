@@ -1,9 +1,13 @@
 import type {Locale} from "@/lib/i18n";
-import type {TourRoute} from "@/lib/trip-pdf/tour-routes";
+import {tourStopIds,tourRoadSegments,tourPoints,routeRegions,roadPlanningNote,almatyCorridorNote,type TourRoute} from "@/lib/trip-pdf/tour-routes";
 import TourRouteContent from "./TourRouteContent";
 
 export default function TourRouteMap({route,lang}:{route:TourRoute;lang:Locale}){
   const ru=lang==="ru";
+  // Keep the full catalogue out of public JavaScript. Only this published
+  // programme and the legs needed to switch between its days go to Leaflet.
+  const ids=tourStopIds(route);
+  const points=Object.fromEntries(ids.map(id=>[id,tourPoints[id]]));
   const mapUrl = `/${lang}/map?tour=${encodeURIComponent(route.id)}`;
   return <section className="tour-map-section" id="tour-map">
     <header className="tour-map-heading">
@@ -13,6 +17,7 @@ export default function TourRouteMap({route,lang}:{route:TourRoute;lang:Locale})
       </div>
       <a className="tour-map-open" href={mapUrl} target="_blank" rel="noreferrer">{ru?"Открыть в KyrgyzMap":"Open in KyrgyzMap"}</a>
     </header>
-    <TourRouteContent route={route} lang={lang}/>
+    <TourRouteContent route={route} lang={lang} tourPoints={points} routeRegions={routeRegions}
+      segments={tourRoadSegments(ids)} planningNote={roadPlanningNote[lang]} corridorNote={almatyCorridorNote[lang]}/>
   </section>;
 }

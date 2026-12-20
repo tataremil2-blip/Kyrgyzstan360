@@ -143,6 +143,9 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       <div className="atlas-copy">
         <h2 id="atlas-title">{lang === "ru" ? "Соберите свой маршрут по Кыргызстану" : "Map your own trip through Kyrgyzstan"}</h2>
         <a className="k360-primary-button" href={mapUrl}>{lang === "ru" ? "Открыть карту" : "Explore the map"}<span aria-hidden="true">→</span></a>
+        <div><a className="k360-text-link" href={"/"+lang+"/kyrgyzmap"}>
+          {lang === "ru" ? "Как получить год доступа бесплатно" : "Get a free year of KyrgyzMap"} →
+        </a></div>
         {accountsEnabled() && <a className="k360-text-link" href={"/"+lang+"/my-travel"}>
           {lang === "ru" ? "Личный кабинет" : "My account"} →
         </a>}

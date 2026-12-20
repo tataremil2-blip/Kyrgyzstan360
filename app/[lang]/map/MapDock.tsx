@@ -7,8 +7,8 @@ export function RouteStartHint({lang}:{lang:"ru"|"en"}) {
     : "Choose where you want to start your route on the map."}</p>;
 }
 
-export default function MapDock({lang,active,open,count,onAccess}:{
-  lang:"ru"|"en";active:string|null;open:(tab:Tab)=>void;count:number;onAccess?:()=>void;
+export default function MapDock({lang,active,open,count,onAccess,offer}:{
+  lang:"ru"|"en";active:string|null;open:(tab:Tab)=>void;count:number;onAccess?:()=>void;offer?:boolean;
 }) {
   const ru=lang==="ru";
   const names={tours:routesTitle[lang],trip:ru?"Мой маршрут":"My route"};
@@ -18,7 +18,7 @@ export default function MapDock({lang,active,open,count,onAccess}:{
       {names[target]}{target==="trip" && count>0 && <b>{count}</b>}
     </button>)}
     {onAccess && <button className="km-primary" aria-pressed={active==="access"} onClick={onAccess}>
-      <span>{ru?"Полная карта":"Full map"}</span>
+      <span>{offer ? (ru?"Открыть всё бесплатно":"Unlock all for free") : (ru?"Полная карта":"Full map")}</span>
     </button>}
   </nav>;
 }

@@ -3,19 +3,21 @@ import {get,put,BlobPreconditionFailedError} from "@vercel/blob";
 import {getVercelOidcToken} from "@vercel/oidc";
 import {createHash,createHmac,randomBytes} from "node:crypto";
 import {Resend} from "resend";
-import {accountsEnabled,normaliseEmail,operatorEmail,trustedOrigin} from "./production";
+import {accountsEnabled,accountStore,loginMailKey,normaliseEmail,operatorEmail,previewChallenge,previewRecipients,trustedOrigin} from "./production";
+import {plannerMode} from "./access.mjs";
 import {accountPath} from "./map-intent";
 
-export const sessionName="__Host-k360_account";
+export const sessionName=plannerMode()==="preview"?"__Host-k360_preview_account":"__Host-k360_account";
 export const lifetime=30*86400;
 const digest=(s:string)=>createHash("sha256").update(s).digest("hex");
 
-// This ID only separates local browser libraries. It is never a login token.
+// This pseudonymous ID ties the annual grant to the same local browser library.
+// It is never a login token.
 // Derive a separate key so IDs cannot be correlated with lead rate limits.
 function keyedDigest(namespace:"identity"|"limits",value:string){
   const secret=process.env.TRIP_REQUEST_RATE_LIMIT_SECRET;
   if(!secret||!accountsEnabled())throw new Reject(503);
-  const key=createHmac("sha256",secret).update("kyrgyzstan360:production:planner:"+namespace+":v1").digest();
+  const key=createHmac("sha256",secret).update("kyrgyzstan360:"+plannerMode()+":planner:"+namespace+":v1").digest();
   return createHmac("sha256",key).update(value).digest("hex");
 }
 const uidFor=(email:string)=>keyedDigest("identity",email);
@@ -28,7 +30,7 @@ export class Reject extends Error{constructor(public status:number){super("Reque
 const token=()=>randomBytes(32).toString("hex");
 const valid=(s:unknown):s is string=>typeof s==="string"&&/^[a-f0-9]{64}$/.test(s);
 async function storage(){
-  const storeId=process.env.K360_ACCOUNT_STORE_ID?.trim();
+  const storeId=accountStore();
   if(!accountsEnabled()||!storeId)throw new Reject(503);
   // Explicit credentials prevent an ambient read/write token from selecting
   // a different store if this deployment lacks production OIDC permissions.
@@ -39,9 +41,9 @@ async function storage(){
 // No profiles, trip data, budget snapshots or favourites in server storage.
 function storagePath(path:string){
   if(path!=="trip-rates/active.json" &&
-      !/^(?:links|sessions)\/[a-f0-9]{64}\.json$/.test(path) &&
+      !/^(?:links|sessions|map-years)\/[a-f0-9]{64}\.json$/.test(path) &&
       !/^limits\/[a-f0-9]{64}\/\d+\.json$/.test(path))throw new Reject(400);
-  return "accounts/v1/"+path;
+  return (plannerMode()==="preview"?"preview-accounts/v1/":"accounts/v1/")+path;
 }
 export async function read<T>(path:string):Promise<Entry<T>|null>{
   const result=await get(storagePath(path),{...await storage(),useCache:false});
@@ -69,19 +71,38 @@ export async function limit(id:string,window:number,max:number){
   },1);
 }
 type Login={uid:string,until:number,used:boolean};
-type Session={uid:string,expires:number};
+type Session={uid:string,expires:number,mapAccessUntil?:number};
 const sessionPath=(key:string)=>"sessions/"+digest(key)+".json";
 const ticketPath=(key:string)=>"links/"+digest(key)+".json";
+
+// This one small record must outlive expired sessions and the free year.
+// Removing it after a year would grant a fresh year on the next sign-in.
+type MapYear={firstVerifiedAt:number};
+async function mapYear(uid:string,verifiedAt:number) {
+  if(!Number.isSafeInteger(verifiedAt)||verifiedAt<=0||verifiedAt>Date.now())throw new Reject(503);
+  const path="map-years/"+uid+".json";
+  const existing=await read<MapYear>(path);
+  // Conditional creation + conflict retry keeps concurrent links from renewing access.
+  const grant=existing?existing.value:await change<MapYear>(path,old=>old===undefined?{firstVerifiedAt:verifiedAt}:old);
+  if(!Number.isSafeInteger(grant?.firstVerifiedAt)||grant.firstVerifiedAt<=0||grant.firstVerifiedAt>Date.now())throw new Reject(503);
+  const end=new Date(grant.firstVerifiedAt);
+  const month=end.getUTCMonth();
+  end.setUTCFullYear(end.getUTCFullYear()+1);
+  // A 29 February anniversary falls on the last day of February.
+  if(end.getUTCMonth()!==month)end.setUTCDate(0);
+  return end.getTime();
+}
 
 export async function requestLink(input:unknown,ip:string,origin:string,ru:boolean,next?:unknown,flow?:unknown){
   if(!accountsEnabled())throw new Reject(503);
   if(!trustedOrigin(origin))throw new Reject(403);
   const email=normaliseEmail(input);
   if(!email)throw new Reject(400);
-  const apiKey=process.env.RESEND_API_KEY,from=process.env.RESEND_FROM_EMAIL;
+  const apiKey=loginMailKey(),from=process.env.RESEND_FROM_EMAIL;
   if(!apiKey||!from)throw new Reject(503);
   const uid=uidFor(email);
   await limit("ip:"+ip,600000,10);
+  if(previewChallenge()&&!previewRecipients().includes(email))throw new Reject(403);
   // Do not reveal whether another browser has recently asked for a link.
   try{
     await limit("email:"+uid,60000,1);
@@ -110,8 +131,9 @@ export async function confirmLink(key:unknown){
     if(!old||old.used||!valid(old.uid)||!Number.isSafeInteger(old.until)||old.until<=Date.now())throw new Reject(410);
     return {...old,used:true};
   },1);
+  const mapAccessUntil=await mapYear(uid,Date.now());
   const session=token();
-  await write(sessionPath(session),{uid,expires:Date.now()+lifetime*1000},undefined,30);
+  await write(sessionPath(session),{uid,expires:Date.now()+lifetime*1000,mapAccessUntil},undefined,30);
   return session;
 }
 export async function logout(key?:string){
@@ -126,7 +148,11 @@ export async function identify(key?:string){
   if(!valid(key)||!accountsEnabled())return null;
   const s=(await read<Session>(sessionPath(key)))?.value;
   if(!s||!Number.isSafeInteger(s.expires)||s.expires<=Date.now()||!valid(s.uid))return null;
-  return {uid:s.uid,account:{id:s.uid,mode:"production" as const,expires:s.expires,
-    freeAccess:true,operator:isAccountOperator(s.uid),
+  // Existing verified sessions predate the annual offer. Their 30-day expiry
+  // gives us the original session start without retaining any email address.
+  const mapAccessUntil=s.mapAccessUntil===undefined?await mapYear(s.uid,s.expires-lifetime*1000):s.mapAccessUntil;
+  if(!Number.isSafeInteger(mapAccessUntil)||mapAccessUntil<=0)throw new Reject(503);
+  return {uid:s.uid,account:{id:s.uid,mode:plannerMode(),expires:Math.min(s.expires,mapAccessUntil),mapAccessUntil,
+    freeAccess:mapAccessUntil>Date.now(),operator:isAccountOperator(s.uid),
     route:{ids:[] as string[]},revision:0,stars:[] as string[],saved:[],trash:[]}};
 }

@@ -1,5 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { accountsEnabled, trustedOrigin } from "@/lib/travel/production";
+import { accountsEnabled, previewChallenge, trustedOrigin } from "@/lib/travel/production";
 import { canExplore } from "@/lib/travel/access.mjs";
 import { sessionName, lifetime, identify, logout, confirmLink, requestLink, Reject, limit } from "@/lib/travel/cloud";
 import { stopLimit } from "@/lib/travel/map-intent";
@@ -25,6 +25,9 @@ async function verifyLogin(token: unknown, hostname: string, ip: string) {
   });
   if (!check.ok) throw new Reject(503);
   const result = await check.json();
+  // Cloudflare test widgets report example.com and omit action. Only
+  // allowlisted preview mailboxes can use that challenge in requestLink.
+  if (previewChallenge()) return result.success === true && result.hostname === "example.com" && !result.action;
   return result.success === true && result.action === "travel_login" && result.hostname === hostname;
 }
 

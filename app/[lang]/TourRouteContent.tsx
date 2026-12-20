@@ -1,11 +1,17 @@
 "use client";
 import {useMemo,useState} from 'react';
 import type {Locale} from '@/lib/i18n';
-import {dayHeading,tourPoints,routeRegions,tourRoadSegments,tourStopIds,pointCoordinates,roadPlanningNote,almatyCorridorNote,type TourRoute} from '@/lib/trip-pdf/tour-routes';
+import {dayHeading,tourStopIds} from '@/lib/trip-pdf/tour-program.mjs';
+import type {RoadPoint,TourRoute,TourRoadSegment} from '@/lib/trip-pdf/tour-routes';
 import TourStreetMap from './TourStreetMap';
 import './tour-route-map.css';
 
-export default function TourRouteContent({route,lang}:{route:TourRoute;lang:Locale}){
+type Props={
+  route:TourRoute; lang:Locale; segments:TourRoadSegment[];
+  tourPoints:Record<string, {lat:number;lng:number;ru:string;en:string}>;
+  routeRegions:number[][][]; planningNote:string; corridorNote:string;
+};
+export default function TourRouteContent({route,lang,tourPoints,segments,routeRegions,planningNote,corridorNote}:Props){
   const ru=lang==='ru';
   const [day,setDay]=useState<number|null>(null);
   const [zoom,setZoom]=useState(false);
@@ -13,8 +19,11 @@ export default function TourRouteContent({route,lang}:{route:TourRoute;lang:Loca
   const ids=day===null?full:route.days[day].ids;
   const unique=[...new Set(ids)];
   const fitIds=zoom?ids:full;
-  const roads=useMemo(()=>tourRoadSegments(ids),[ids]);
-  const fitRoads=useMemo(()=>tourRoadSegments(fitIds),[fitIds]);
+  const roads=useMemo(()=>day===null ? segments : ids.slice(1).map((to,i)=>
+    segments.find(segment=>segment.from===ids[i]&&segment.to===to)!
+  ),[day,ids,segments]);
+  const fitRoads=zoom?roads:segments;
+  const pointCoordinates=(id:string):RoadPoint=>[tourPoints[id].lng,tourPoints[id].lat];
   const allPoints=[...fitIds.map(pointCoordinates),...fitRoads.flatMap(s=>s.road??[])];
   const lngs=allPoints.map(p=>p[0]),lats=allPoints.map(p=>p[1]);
   const centerX=(Math.min(...lngs)+Math.max(...lngs))/2,centerY=(Math.min(...lats)+Math.max(...lats))/2;
@@ -32,7 +41,7 @@ export default function TourRouteContent({route,lang}:{route:TourRoute;lang:Loca
         {unique.map((id)=>{const p=tourPoints[id],[x,y]=xy(p.lng,p.lat);return <g key={id} transform={`translate(${x} ${y})`}><title>{p[lang]}</title><circle r="10" fill="#14594e" stroke="white" strokeWidth="2"/><text y="4" textAnchor="middle" fill="white" fontSize="11" fontWeight="700">{ids.indexOf(id)+1}</text></g>})}
       </svg>}/>
       <div className="tour-map-caption"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a>{day!==null&&<button aria-pressed={zoom} onClick={()=>setZoom(!zoom)}>{zoom?(ru?'Общий масштаб':'Full extent'):(ru?'Приблизить день':'Zoom to day')}</button>}</div>
-      <div className="tour-road-legend"><span className="tour-road-key"><i/>{ru?'Маршрут по дорогам':'Road route'}</span><span className="tour-road-key"><i className="is-gap"/>{ru?'Подъезд / участок без дорожных данных':'Approach / road not mapped'}</span></div><small>{roadPlanningNote[lang]}</small>
+      <div className="tour-road-legend"><span className="tour-road-key"><i/>{ru?'Маршрут по дорогам':'Road route'}</span><span className="tour-road-key"><i className="is-gap"/>{ru?'Подъезд / участок без дорожных данных':'Approach / road not mapped'}</span></div><small>{planningNote}</small>
     </div><div className="tour-map-stops"><h3>{ru?'Остановки на карте':'Map stops'}</h3><ol>{ids.map((id,i)=><li key={id+"-"+i}><a href={'https://www.google.com/maps/search/?api=1&query='+tourPoints[id].lat+'%2C'+tourPoints[id].lng} target="_blank" rel="noreferrer">{tourPoints[id][lang]}</a></li>)}</ol></div></div>
     <div className="tour-map-program">{(day===null?route.days:route.days.slice(day,day+1)).map((d,i)=><article key={d.title[lang]}>
       <span>{ru?'День':'Day'} {day===null?i+1:day+1}{d.km ? ' · ≈ '+d.km+(ru?' км':' km') : ''}</span>
@@ -42,7 +51,7 @@ export default function TourRouteContent({route,lang}:{route:TourRoute;lang:Loca
         {d.overnight[lang]} · Booking.com ↗
       </a> : <strong>{d.km ? '' : ru?'Ночёвка · ':'Overnight · '}{d.overnight[lang]}</strong>}
     </article>)}</div>
-    {route.id==='ski-weekend-almaty'&&<p className="tour-map-note">{almatyCorridorNote[lang]}</p>}
+    {route.id==='ski-weekend-almaty'&&<p className="tour-map-note">{corridorNote}</p>}
     {route.notes.map(n=><p className="tour-map-note" key={n.en}>{n[lang]}</p>)}
   </>
 }

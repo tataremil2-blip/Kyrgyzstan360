@@ -1,6 +1,7 @@
 import {notFound, redirect} from "next/navigation";
 import {roadOptions} from "@/lib/travel/roads";
 import {travelSession} from "@/lib/travel/session";
+import {lockedPins} from "@/lib/travel/locked-pins";
 import {activeCatalog} from "./active-catalog";
 import emil from "@/lib/travel/emil.json";
 import {accountPath,guestPoints,guestPreset,tourPins,guides,mapIntent,selection} from "@/lib/travel/map-intent";
@@ -32,7 +33,7 @@ function placePreviews(points:object,lang:"ru"|"en"):Record<string,PreviewData>{
 export default async function MapPage({params,searchParams}:PageProps<"/[lang]/map">){
   const {lang}=await params;
   if(lang!=="ru"&&lang!=="en")notFound();
-  const {enabled,active,account,freeAccess}=await travelSession();
+  const {enabled,active,account}=await travelSession();
   const query=await searchParams;
   const destination=selection(query);
   const savedKey=typeof query.saved==="string"&&/^(?:[0-9]{1,6}|[a-f0-9]{32})$/.test(query.saved)?query.saved:undefined;
@@ -45,9 +46,9 @@ export default async function MapPage({params,searchParams}:PageProps<"/[lang]/m
     const openPlace=typeof query.place==="string" && Object.hasOwn(guestPoints,query.place);
     const publicSelection=selection({tour:query.tour,preset:query.preset,stops:query.stops,
       place:openPlace?query.place:undefined,view:query.view==="trip"||query.view==="tours"?query.view:undefined});
-    return <GuestMap lang={lang} points={guestPoints} tourPins={tourPins} tourVia={tourVia}
+    return <GuestMap lang={lang} points={guestPoints} lockedPins={lockedPins} tourPins={tourPins} tourVia={tourVia}
       options={roadOptions(guestPoints)} previews={placePreviews(guestPoints,lang)}
-      destination={publicSelection} enabled={enabled} signedIn={!!account} freeAccess={freeAccess}
+      destination={publicSelection} enabled={enabled} signedIn={!!account}
       showAccess={!!(query.saved||query.guide||query.itinerary||(query.place&&!openPlace))}/>;
   }
   const author=guides.find(g=>g.id===query.guide);

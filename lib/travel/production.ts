@@ -1,9 +1,14 @@
 import "server-only";
+import {plannerMode} from "./access.mjs";
 
 const origins = new Set(["https://www.kyrgyzstan360.com", "https://kyrgyzstan360.com"]);
 
-/** Restrict both deployed links and incoming browser origins to the real site. */
+/** Never construct a sign-in link using arbitrary Host/Origin values. */
 export function trustedOrigin(origin: string) {
+  if (plannerMode() === "preview") {
+    return [process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL].some(host =>
+      !!host && /^[a-z0-9-]+\.vercel\.app$/.test(host) && origin === "https://" + host);
+  }
   if (process.env.VERCEL_ENV !== "production" || !origins.has(origin)) return false;
   try {
     const base = new URL(process.env.APP_BASE_URL ?? "");
@@ -24,21 +29,47 @@ export function normaliseEmail(input: unknown) {
 }
 
 export function operatorEmail() {
+  if (plannerMode() !== "production") return "";
   // An invalid explicit setting must not silently delegate to another mailbox.
   return normaliseEmail(process.env.K360_ACCOUNT_OPERATOR_EMAIL?.trim() || process.env.TRIP_REQUEST_OPERATOR_EMAIL);
 }
 
-// Never enable sign-in with a known Turnstile testing credential.
+// Never enable Production sign-in with a known Turnstile testing credential.
 function productionChallengeKey(value?: string) {
   return !!value && !/\s/.test(value) && !/^[123]x0{5}/i.test(value);
 }
 
+// Cloudflare's dummy keys do not perform a real challenge. In this mode
+// only nominated testers can receive an email, and it must still be verified.
+export function previewChallenge() {
+  return plannerMode() === "preview" &&
+    /^1x0{20}(AA|BB)$/.test(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "") &&
+    /^1x0{31}AA$/.test(process.env.TURNSTILE_SECRET_KEY ?? "");
+}
+
+export function previewRecipients() {
+  return (process.env.K360_PREVIEW_LOGIN_EMAILS || process.env.TRIP_REQUEST_OPERATOR_EMAIL || "")
+    .split(",").map(normaliseEmail).filter(Boolean);
+}
+
+export function accountStore() {
+  return (plannerMode() === "preview" ? process.env.TRAVEL_STORE_ID : process.env.K360_ACCOUNT_STORE_ID)?.trim();
+}
+
+export function loginMailKey() {
+  return plannerMode() === "preview" ? process.env.TRAVEL_RESEND_KEY : process.env.RESEND_API_KEY;
+}
+
 export function accountsEnabled() {
-  return trustedOrigin("https://www.kyrgyzstan360.com") &&
-    productionChallengeKey(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY) &&
-    productionChallengeKey(process.env.TURNSTILE_SECRET_KEY) &&
-    process.env.K360_OPEN_PLANNER === "1" && (process.env.TRIP_REQUEST_RATE_LIMIT_SECRET?.trim().length ?? 0) >= 32 &&
-    !!process.env.K360_ACCOUNT_STORE_ID?.trim() && !!process.env.RESEND_API_KEY?.trim() &&
+  const mode = plannerMode();
+  if (!mode) return false;
+  if (mode === "preview" && accountStore() === process.env.K360_ACCOUNT_STORE_ID?.trim()) return false;
+  const validKeys = productionChallengeKey(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY) &&
+    productionChallengeKey(process.env.TURNSTILE_SECRET_KEY);
+  return trustedOrigin(mode === "preview" ? "https://" + process.env.VERCEL_URL : "https://www.kyrgyzstan360.com") &&
+    (validKeys || (previewChallenge() && previewRecipients().length > 0)) &&
+    (process.env.TRIP_REQUEST_RATE_LIMIT_SECRET?.trim().length ?? 0) >= 32 &&
+    !!accountStore() && !!loginMailKey()?.trim() &&
     !!process.env.RESEND_FROM_EMAIL?.trim();
 }
 

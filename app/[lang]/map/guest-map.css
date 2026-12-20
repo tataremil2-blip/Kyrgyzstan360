@@ -1,4 +1,24 @@
 .km .guest-account { font-weight: 630; letter-spacing: -.015em; }
+.km .guest-progress {
+  position:absolute; z-index:2; left:14px; top:calc(var(--edge) + 97px);
+  display:grid; gap:7px; padding:12px 14px; border-radius:16px;
+  color:var(--text); background:#ffffffef; backdrop-filter:blur(14px);
+  box-shadow:var(--lift); font-size:13px; line-height:1.2; letter-spacing:-.02em;
+}
+.guest-progress span { background:var(--mist); height:5px; border-radius:6px; }
+.guest-progress i { display:block; background:var(--pine); height:100%; border-radius:inherit; }
+.guest-progress small { color:var(--pine); font-size:12px; font-weight:650; }
+.km .guest-nearby { display:grid; gap:4px; background:var(--mist); color:var(--pine);
+  font-size:14px; border-radius:14px; padding:12px 14px; margin-top:12px; line-height:1.4; }
+.km .guest-nearby span { font-size:13px; }
+.km .guest-nearby:hover, .km .guest-progress:hover { box-shadow:0 0 0 1px var(--pine); }
+@container (max-width: 600px) {
+  .km .guest-progress { font-size:12px; gap:5px; padding:9px 11px; }
+}
+@container (max-height: 440px) {
+  .km .guest-progress { top:calc(var(--edge) + 55px); left:132px; gap:4px; padding:7px 9px; }
+  .km .guest-progress small { display:none; }
+}
 .km-guest .guest-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .km-guest .guest-actions button { flex: 1 1 auto; }
 .km-guest .guest-access {
