@@ -1,32 +1,46 @@
 "use client";
-import { formatDepartureLabel } from "@/lib/formatting";
+
+import { useRef, useState } from "react";
 import { useLocale, useTranslator } from "@/app/LocaleProvider";
-
-
-import { useState } from "react";
+import { formatDepartureLabel } from "@/lib/formatting";
 import InquiryForm from "./InquiryForm";
-import "./tour-inquiry-modal.css";
-import "./tour-inquiry-modal-compact.css";
 
 type Departure = { month: string; dates: string[] };
 
 export default function GroupDepartureCalendar({ departures }: { departures: Departure[] }) {
   const translate = useTranslator();
   const { locale } = useLocale();
-  const [selectedDate, setSelectedDate] = useState<string | null>(null);
+  const ru = locale === "ru";
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [selectedDate, setSelectedDate] = useState("");
 
-  return <>
-    <section className="group-departures" aria-labelledby="group-departures-title">
-      <div className="group-departures-heading"><p>{translate("2027 GROUP DEPARTURES")}</p><h2 id="group-departures-title">{translate("Pick your")}<br />{translate("week in the wild")}</h2><span>{translate("Every departure is an eight-day journey: arrival day, seven days on the road and one unforgettable group.")}</span></div>
-      <div className="group-departures-list">{translate(departures.map((departure) => <div className="departure-month" key={departure.month}><h3>{translate(departure.month)}</h3><div>{translate(departure.dates.map((date) => <button type="button" key={date} onClick={() => setSelectedDate(`${date}${/[A-Za-z]/.test(date) ? "" : ` ${departure.month}`} 2027`)}><span>{translate(date)}</span><small>{translate("8 DAYS · GROUP EXPEDITION")}</small><b>↗</b></button>))}</div></div>))}</div>
-    </section>
-    {translate(selectedDate && <div className="tour-modal-backdrop" role="presentation" onMouseDown={() => setSelectedDate(null)}>
-      <section className="tour-modal" role="dialog" aria-modal="true" aria-labelledby="group-booking-title" onMouseDown={(event) => event.stopPropagation()}>
-        <button className="tour-modal-close" type="button" onClick={() => setSelectedDate(null)} aria-label={translate("Close booking form")}>×</button>
-        <p className="tour-modal-kicker">{translate("GROUP EXPEDITION · ")}{formatDepartureLabel(selectedDate, locale)}</p>
-        <h2 id="group-booking-title">{translate("Book this")}<br /><em>{translate("departure.")}</em></h2>
-        <InquiryForm compact tour="Group expedition" preferredDates={selectedDate} groupBooking />
-      </section>
-    </div>)}
-  </>;
+  return <section className="k360-container gt-section" id="departures" aria-labelledby="group-departures-title">
+    <h2 id="group-departures-title">{ru ? "Даты выездов в 2027 году" : "2027 departures"}</h2>
+    <p>{ru ? "Выберите даты, чтобы уточнить наличие мест. Первый день — встреча в Бишкеке, затем семь дней в пути."
+      : "Pick your dates to check availability. You’ll spend the first day in Bishkek and the next seven on the road."}</p>
+    <div className="gt-months">
+      {departures.map(({ month, dates }) => <div key={month}>
+        <h3>{translate(month)}</h3>
+        {dates.map(date => {
+          const range = /[A-Za-z]/.test(date) ? date : date + " " + month;
+          const label = formatDepartureLabel(range + " 2027", locale);
+          return <button key={date} type="button" aria-label={label} aria-haspopup="dialog"
+            onClick={() => { setSelectedDate(label); dialog.current?.showModal(); }}>
+            {formatDepartureLabel(date, locale)} <span aria-hidden="true">↗</span>
+          </button>;
+        })}
+      </div>)}
+    </div>
+    <dialog ref={dialog} className="gt-dialog" aria-labelledby="group-booking-title"
+      onClick={event => { if (event.target === event.currentTarget) dialog.current?.close(); }}>
+      <div>
+        <button type="button" className="gt-close" aria-label={translate("Close booking form")}
+          onClick={() => dialog.current?.close()}>×</button>
+        <p className="k360-kicker">{ru ? "Групповой тур · 8 дней" : "Group tour · 8 days"}</p>
+        <h2 id="group-booking-title">{selectedDate}</h2>
+        {selectedDate && <InquiryForm compact groupBooking tour="Group expedition" preferredDates={selectedDate}
+          submitLabel={ru ? "Уточнить наличие мест" : "Check availability"} />}
+      </div>
+    </dialog>
+  </section>;
 }

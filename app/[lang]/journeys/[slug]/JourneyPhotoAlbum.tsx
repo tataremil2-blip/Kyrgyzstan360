@@ -10,9 +10,10 @@ type JourneyPhotoAlbumProps = {
   heading: string;
   images: JourneyArticleImage[];
   locale: Locale;
+  cover?: boolean;
 };
 
-export default function JourneyPhotoAlbum({ heading, images, locale }: JourneyPhotoAlbumProps) {
+export default function JourneyPhotoAlbum({ heading, images, locale, cover = false }: JourneyPhotoAlbumProps) {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const returnFocusRef = useRef<HTMLButtonElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
@@ -51,12 +52,14 @@ export default function JourneyPhotoAlbum({ heading, images, locale }: JourneyPh
   const activeIndex = selectedIndex ?? 0;
   const selected = selectedIndex === null ? null : images[activeIndex];
 
-  return <section className="journey-photo-album" aria-labelledby="journey-photo-album-heading">
+  return <section className={cover ? "journey-photo-album album-cover" : "journey-photo-album"} aria-labelledby="journey-photo-album-heading">
     <div className="journey-article-shell">
-      <h2 id="journey-photo-album-heading">{heading}</h2>
+      <h2 className={cover ? "journey-photo-album-sr-only" : undefined} id="journey-photo-album-heading">{heading}</h2>
       <div className="journey-photo-album-grid">
-        {images.map((image, index) => <button key={image.src} type="button" className="journey-photo-album-thumb" aria-haspopup="dialog" aria-label={`${copy.view}: ${index + 1} / ${images.length}`} onClick={(event) => { returnFocusRef.current = event.currentTarget; setSelectedIndex(index); }}>
-          <Image src={image.src} alt={image.alt[locale]} fill sizes="(max-width: 700px) 30vw, (max-width: 1050px) 22vw, 180px" />
+        {(cover ? images.slice(0, 3) : images).map((image, index) => <button key={image.src} type="button" className="journey-photo-album-thumb" aria-haspopup="dialog" aria-label={`${copy.view}: ${index + 1} / ${images.length}`} onClick={(event) => { returnFocusRef.current = event.currentTarget; setSelectedIndex(index); }}>
+          <Image src={image.src} alt={image.alt[locale]} fill preload={cover && index === 0}
+            sizes={cover ? (index === 0 ? "(max-width: 800px) 58vw, 360px" : "(max-width: 800px) 36vw, 240px") : "(max-width: 700px) 30vw, (max-width: 1050px) 22vw, 180px"} />
+          {cover && index === 2 && images.length > 3 && <span aria-hidden="true">+{images.length - 3}</span>}
         </button>)}
       </div>
     </div>

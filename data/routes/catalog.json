@@ -9,16 +9,16 @@
       "id": "private-page",
       "file": "app/[lang]/tours/[slug]/page.tsx",
       "locator": "recommendedRoute and recommended-route price",
-      "capturedAt": "2026-12-20",
-      "sha256": "e1feb28b1c926e0e58e92070065205d3a64c6e70b717d5bcedf0d8f55382b51a",
+      "capturedAt": "2026-12-21",
+      "sha256": "a1ff1b55e74e7d108929b69df46105b8d25c2d3b69e584cbdb75687775dfdd61",
       "kind": "repository-content"
     },
     {
       "id": "group-page",
-      "file": "app/[lang]/tours/[slug]/page.tsx",
-      "locator": "groupTourRoute, groupIncluded, groupNotIncluded, group-pricing",
-      "capturedAt": "2026-12-20",
-      "sha256": "e1feb28b1c926e0e58e92070065205d3a64c6e70b717d5bcedf0d8f55382b51a",
+      "file": "app/[lang]/tours/GroupTour.tsx",
+      "locator": "getTourRoute('group'), groupDepartures, groupIncluded, groupNotIncluded, price-tier",
+      "capturedAt": "2026-12-21",
+      "sha256": "7291f645e0feaac5a32c9b2bfbb7fa3e809422bb23f25a947006edae9f3542da",
       "kind": "repository-content"
     },
     {
