@@ -51,10 +51,9 @@ export async function POST(request: Request) {
         (env.VERCEL_ENV === "preview" && !origin.hostname.endsWith(".vercel.app"))) return failure("unavailable");
     if (new URL(request.url).origin !== origin.origin || request.headers.get("origin") !== origin.origin) return failure("invalid", 403);
     if (request.headers.get("content-type")?.split(";")[0].trim() !== "application/json") return failure("invalid", 415);
-    const key = env.RESEND_API_KEY;
     const hashKey = env.TRIP_REQUEST_RATE_LIMIT_SECRET;
     const turnstileKey = env.TURNSTILE_SECRET_KEY;
-    if (!key || !/^re_[A-Za-z0-9_-]+$/.test(key) || !hashKey || hashKey.length < 32 ||
+    if (!hashKey || hashKey.length < 32 ||
         !turnstileKey || /\s/.test(turnstileKey) ||
         env.RESEND_FROM_EMAIL !== sender || env.TRIP_REQUEST_OPERATOR_EMAIL !== recipient) return failure("unavailable");
 
@@ -62,6 +61,11 @@ export async function POST(request: Request) {
     if (!input) return failure("invalid", 400);
     const { data, errors } = validateLead(input);
     if (errors.length) return result({ code: "validation", errors }, 400);
+    // Only the guidebook waitlist on this preview branch can share the account mail sender.
+    const mapPreviewWaitlist = env.VERCEL_ENV === "preview" &&
+      env.VERCEL_GIT_COMMIT_REF === "codex/travel-space-preview" && data.kind === "waitlist";
+    const key = env.RESEND_API_KEY ?? (mapPreviewWaitlist ? env.TRAVEL_RESEND_KEY : undefined);
+    if (!key || !/^re_[A-Za-z0-9_-]+$/.test(key)) return failure("unavailable");
     if (typeof input.token !== "string" || !input.token || input.token.length > 2048) return failure("challenge", 400);
     const ip = request.headers.get("x-vercel-forwarded-for")?.trim();
     if (!ip || !isIP(ip)) return failure("unavailable");

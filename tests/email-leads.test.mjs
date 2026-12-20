@@ -173,6 +173,64 @@ test("guide launch notification requires email and is separate from travel reque
   assert.equal((await post(req(input({kind:"waitlist",email:"",phone:"@traveler"})))).status,400);
 });
 
+const mapPreviewMail = {
+  VERCEL_GIT_COMMIT_REF: "codex/travel-space-preview",
+  RESEND_API_KEY: undefined,
+  TRAVEL_RESEND_KEY: "re_mock_preview",
+};
+const waitlistRequest = () => req(input({ kind:"waitlist", name:"", locale:"en" }));
+
+test("guide waitlist can use the map Preview sender and still checks the real challenge and rate limits", async () => {
+  const {post, calls} = load({env:mapPreviewMail});
+  const res = await post(waitlistRequest());
+  assert.equal(res.status, 201);
+  const {reference, replayed} = await res.json();
+  assert.equal(replayed, false);
+  assert.equal(calls.rate.length, 2);
+  assert.equal(calls.fetch.length, 2);
+  assert.match(calls.fetch[0].url, /turnstile\/v0\/siteverify$/);
+  const send = calls.fetch[1];
+  assert.equal(send.url, "https://api.resend.com/emails");
+  assert.equal(send.init.headers.Authorization, "Bearer re_mock_preview");
+  const message = JSON.parse(send.init.body);
+  assert.equal(message.subject, "[PREVIEW TEST] Kyrgyzstan360 guide waitlist " + reference);
+  assert.equal(message.to.length, 1);
+  assert.equal(message.reply_to, "guest@example.com");
+  assert.ok(!message.to.includes(message.reply_to));
+  for (const [options, status, count] of [
+    [{rate:{rateLimited:true}},429,0],
+    [{challenge:{success:false}},400,1],
+    [{challenge:{action:"travel_login"}},400,1],
+    [{challenge:{hostname:"other.vercel.app"}},400,1],
+    [{sendStatus:403},503,2],
+  ]) {
+    const blocked = load({env:mapPreviewMail, ...options});
+    assert.equal((await blocked.post(waitlistRequest())).status, status);
+    assert.equal(blocked.calls.fetch.length, count);
+  }
+});
+
+test("the map mail fallback cannot send for other forms, branches or Production", async () => {
+  for (const [kind, override] of [
+    ["trip", {}], ["mini-guide", {}],
+    ["waitlist", {VERCEL_GIT_COMMIT_REF:"codex/another-preview"}],
+    ["waitlist", {VERCEL_GIT_COMMIT_REF:undefined}],
+    ["waitlist", {TRAVEL_RESEND_KEY:"invalid"}],
+    ["waitlist", {VERCEL_ENV:"production", APP_BASE_URL:"https://www.kyrgyzstan360.com"}],
+  ]) {
+    const {post, calls} = load({env:{...mapPreviewMail, ...override}});
+    const origin = override.APP_BASE_URL ?? "https://test.vercel.app";
+    const request = req(input({kind}), {origin});
+    const res = await post(new Request(origin+"/api/email-leads", {method:"POST",headers:request.headers,body:await request.text()}));
+    assert.equal(res.status, 503);
+    assert.equal(calls.rate.length, 0);
+    assert.equal(calls.fetch.length, 0);
+  }
+  const normal = load({env:{...mapPreviewMail, RESEND_API_KEY:"re_standard"}});
+  assert.equal((await normal.post(waitlistRequest())).status, 201);
+  assert.equal(normal.calls.fetch[1].init.headers.Authorization, "Bearer re_standard");
+});
+
 test("mini-guide request is separate from the sales waitlist and has no marketing consent",async()=>{
   const {post,calls}=load();
   assert.equal((await post(req(input({kind:"mini-guide",name:"",page:"/en/guide-book"})))).status,201);
