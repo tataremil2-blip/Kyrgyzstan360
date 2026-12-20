@@ -4,7 +4,7 @@
   gap: 16px clamp(20px, 3vw, 40px);
   align-items: center;
   margin-block: clamp(20px, 2.5vw, 32px);
-  scroll-margin-top: 88px;
+  scroll-margin-top: 64px;
   color: var(--k360-muted);
   font-size: 15px;
   line-height: 1.48;
@@ -91,7 +91,7 @@
 .price strong { font-size: 18px; }
 .updates p.soon { grid-column: 1 / -1; margin: 0; font-size: 14px; }
 @media (max-width: 760px) {
-  .updates { grid-template-columns: minmax(0, 1fr); }
+  .updates { grid-template-columns: minmax(0, 1fr); scroll-margin-top: 12px; }
   .benefits { margin-top: 12px; gap: 8px; }
 }
 @media (max-width: 520px), (min-width: 761px) and (max-width: 960px) {
