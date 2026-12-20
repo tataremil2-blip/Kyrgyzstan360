@@ -24,6 +24,7 @@ html body .page h2 {
 .page .lead { max-width:51ch; font-size:clamp(16px,1.35vw,18px); margin-top:14px; }
 .page .nav {
   display:flex;
+  flex-wrap:wrap;
   align-items:center;
   gap:clamp(14px,2vw,28px);
   padding-block:4px;
@@ -31,9 +32,17 @@ html body .page h2 {
   font-size:14px;
   font-weight:650;
 }
-.nav a { display:inline-flex; align-items:center; min-height:44px; }
-.nav a:first-child { margin-right:auto; gap:7px; text-transform:lowercase; }
-.nav a:first-child::first-letter { text-transform:uppercase; }
+.page .nav a {
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+  font:inherit;
+  letter-spacing:normal;
+  text-transform:none;
+  color:inherit;
+  opacity:1;
+}
+.page .nav a:first-child { margin-right:auto; gap:6px; font-size:.9em; }
 .page :is(.nav a,.terms,.author a,.original,.samples a):hover { text-decoration:underline; text-underline-offset:4px; }
 .hero {
   display:grid;
