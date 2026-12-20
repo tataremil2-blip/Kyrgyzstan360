@@ -1,4 +1,10 @@
 .experience-page { background:#f6f3ec; color:#142d25; min-height:100vh; }
+.experience-page .journey-article-shell {
+  width: min(var(--k360-content), calc(100% - 2 * var(--k360-gutter)));
+  margin-inline: auto;
+}
+.experience-page:has(.journey-photo-album) .experience-copy { padding-block: var(--k360-space-4) 0; }
+
 .experience-hero { align-items:end; color:#fff; display:grid; min-height:min(620px,72vw); overflow:hidden; position:relative; }
 .experience-hero > img { object-fit:cover; z-index:0; }
 .experience-hero::after { background:linear-gradient(90deg,rgba(9,27,22,.74),rgba(9,27,22,.08)); content:""; inset:0; position:absolute; z-index:1; }

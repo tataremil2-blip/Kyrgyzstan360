@@ -1,3 +1,5 @@
+import FieldClips from "../FieldClips";
+import { tourClips } from "@/lib/field-clips";
 import ReadingLinks from "../guides/ReadingLinks";
 import Image from "next/image";
 import { notFound } from "next/navigation";
@@ -9,6 +11,7 @@ import pricing from "@/lib/travel/tour-offers.json";
 import { winterOffers } from "@/lib/winter-offers";
 import LandingHeader from "../LandingHeader";
 import SeoJsonLd from "../SeoJsonLd";
+import { tourPhotos } from "./TourPhotos";
 import "../phase4-home.css";
 import "../landing.css";
 import "./catalog.css";
@@ -25,21 +28,21 @@ function summerPrograms(lang: Locale): Program[] {
   const ru = lang === "ru";
   return [
     {
-      href: "/tours/individual", image: "/journeys/12-days/winding-mountain-road.jpeg", alt: ru ? "Горная дорога в Кыргызстане" : "A mountain road in Kyrgyzstan",
+      href: "/tours/individual", image: tourPhotos.songKul.src, imagePosition: tourPhotos.songKul.position, alt: tourPhotos.songKul.alt[lang],
       title: ru ? "Горы и озёра Кыргызстана" : "Mountains and lakes of Kyrgyzstan",
       duration: ru ? "6 дней" : "6 days", format: ru ? "Индивидуальный тур" : "Private tour",
       description: ru ? "Ночь в юрте у Сон-Куля, прогулка к Кель-Суу и водопады Барскоона. Меняем остановки и темп поездки под вас." :
         "Sleep in a yurt by Song-Kul, walk to Kel-Suu and visit the Barskoon waterfalls. We can adapt the stops and pace to suit you.",
     },
     {
-      href: "/tours/group", image: "/journeys/25-days/central-asia-river-crossing.jpg", alt: ru ? "Внедорожник пересекает горную реку" : "A 4×4 crossing a mountain river",
+      href: "/tours/group", image: tourPhotos.jeep.src, imagePosition: tourPhotos.jeep.position, alt: tourPhotos.jeep.alt[lang],
       title: ru ? "Экспедиция на внедорожниках" : "Kyrgyzstan by 4×4",
       duration: ru ? "8 дней" : "8 days", format: ru ? "Групповой тур" : "Group tour",
       description: ru ? "От Бишкека к Сон-Кулю и караван-сараю Таш-Рабат. Дальше едем к Кель-Суу и через перевал выходим на южный берег Иссык-Куля." :
         "Travel from Bishkek to Song-Kul and the Tash Rabat caravanserai, then on to Kel-Suu and over the pass to Issyk-Kul’s south shore.",
     },
     {
-      href: "/tours/highland-loop", image: "/journeys/12-days/son-kul-lake.jpeg", alt: ru ? "Берег Сон-Куля" : "The shore of Song-Kul",
+      href: "/tours/highland-loop", image: tourPhotos.cliffs.src, imagePosition: tourPhotos.cliffs.position, alt: ru ? "Скалы у воды на озере Кёль-Суу" : tourPhotos.cliffs.alt.en,
       title: ru ? "К Сон-Кулю и Кёль-Суу на внедорожнике" : "Song-Kul and Kel-Suu by 4×4",
       duration: ru ? "8 дней" : "8 days", format: ru ? "До 4 гостей" : "Up to 4 guests",
       description: ru ? "Ваша компания и один внедорожник. Ночуем в Кок-Кие, выходим на катере к скалам Кёль-Суу и едем к горячим источникам Алтын-Арашана." :
@@ -116,8 +119,8 @@ export default async function ToursPage({ params }: PageProps<"/[lang]/tours">) 
         </div>
       </section>
       <section id="custom" className="k360-section catalog-custom">
-        <Image src="/journeys/25-days/central-asia-river-road-4x4.jpg" width={560} height={350} sizes="(max-width: 700px) 100vw, 42vw"
-          alt={t("Внедорожник у горной реки", "A 4×4 by a mountain river")} />
+        <Image src={tourPhotos.camp.src} width={560} height={350} sizes="(max-width: 700px) 100vw, 42vw"
+          alt={tourPhotos.camp.alt[lang]} />
         <div>
           <p className="k360-kicker">{t("Для своей группы · от 3 гостей", "Custom groups · 3 or more guests")}</p>
           <h2>{t("Экспедиция по бездорожью", "Off-road expedition")}</h2>
@@ -127,6 +130,7 @@ export default async function ToursPage({ params }: PageProps<"/[lang]/tours">) 
         </div>
       </section>
     </div>
+    <FieldClips lang={lang} clips={tourClips} title={t("Летние остановки на маршрутах", "Summer stops along the way")} />
     <ReadingLinks lang={lang} items={["seasons", "week", "length", "budget", "snow"]} />
   </main>;
 }

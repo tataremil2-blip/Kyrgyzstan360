@@ -7,8 +7,8 @@ export const arashanGuide: TravelGuide = {
     en: { label: "Plan my trip to Altyn Arashan", context: "I’d like to visit Altyn Arashan from Karakol. Please help me choose between hiking and a mountain taxi." },
   },
   slug: "altyn-arashan-from-karakol",
-  image: "/map-photos/116041570.jpg",
-  credit: { name: "Aidar Em", url: "https://commons.wikimedia.org/wiki/File:Altyn_Arashan.jpg", license: "CC BY-SA 4.0", terms: "https://creativecommons.org/licenses/by-sa/4.0/" },
+  image: "/field/arashan-valley.webp",
+  imagePosition: "50% 57%",
   map: "/map?stops=karakol,altyn-arashan",
   related: "/tours/highland-loop",
   sources: [{ label: "Karakol.kg", href: "https://karakol.kg/en/places/valley/" }],
@@ -16,7 +16,7 @@ export const arashanGuide: TravelGuide = {
     title: "В Алтын-Арашан из Каракола пешком или на горном такси?",
     category: "Пешие маршруты",
     description: "Как спланировать выход из Ак-Суу к горячим источникам Алтын-Арашана, где оставить вещи и сколько времени отвести на подъём и возвращение в Каракол.",
-    alt: "Горная река между лесистыми склонами ущелья Алтын-Арашан",
+    alt: "Река извивается между еловыми склонами в долине Алтын-Арашан",
     lead: "На карте до горячих источников остаётся всего около десяти километров, когда обычная дорога заканчивается. На этот отрезок я закладываю примерно четыре часа пешком или два на горном такси. Оба ориентира — только на подъём.",
     tableTitle: "Сколько времени заложить",
     rows: [
@@ -30,7 +30,13 @@ export const arashanGuide: TravelGuide = {
         "Если идёте пешком, удобнее сначала заселиться в Караколе. Договоритесь с гостевым домом о хранении вещей и возьмите на день небольшой рюкзак. После спуска можно сразу вернуться в знакомое место, забрать вещи и поужинать.",
         "Ещё в городе попросите водителя отметить на карте точку высадки у Ак-Суу. Уточните, до какого места он довезёт и откуда заберёт. От этого зависит длина пешей части. У разных групп маршрут может начинаться в нескольких километрах друг от друга.",
       ] },
-      { heading: "Как выбрать способ подъёма", paragraphs: [
+      { heading: "Как выбрать способ подъёма",
+        photo: {
+          src: "/field/arashan-hike.webp", position: "50% 62%",
+          alt: "Путешественник на каменистой тропе у реки Арашан",
+          caption: "На пешем подъёме можно свернуть к реке и устроить привал.",
+        },
+        paragraphs: [
         "Если вам хочется провести день у реки, по пути останавливаться для фотографий и наблюдать, как за поворотами раскрывается долина, выходите пешком с утра. До старта решите, во сколько пора поворачивать назад. Время на спуск и обратный трансфер нужно оставить, даже если вы задержались у источников.",
         "Если едете после длинного переезда с южного берега Иссык-Куля, я бы заранее заказал местное горное такси. Уточните, где заканчивается поездка, сколько водитель ждёт и за что указана цена — за место, за машину или за весь рейс туда и обратно.",
       ] },
@@ -46,7 +52,7 @@ export const arashanGuide: TravelGuide = {
     title: "Altyn Arashan from Karakol — hike or mountain taxi?",
     category: "Day hikes",
     description: "Plan the climb from Ak-Suu to the Altyn Arashan hot springs, compare hiking and local transfers, and leave time for the return to Karakol.",
-    alt: "A mountain stream between forested slopes in the Altyn Arashan Valley",
+    alt: "The river winding between spruce-covered slopes in Altyn Arashan",
     lead: "When the regular road ends, the hot springs look tantalisingly close on the map. I allow about four hours on foot or two in a local mountain taxi for the last ten kilometres from our drop-off. Both estimates are for the climb alone.",
     tableTitle: "Time to allow for each part of the day",
     rows: [
@@ -60,7 +66,13 @@ export const arashanGuide: TravelGuide = {
         "If you plan to hike, check into your accommodation in Karakol first. Ask your guesthouse to store your bags and take a daypack up the valley. After the descent you can head straight back to a familiar place, pick up your gear and have dinner.",
         "Before you leave town, ask your driver to mark the drop-off near Ak-Suu on your map. Find out exactly how far they’ll drive and where they’ll collect you. People quote different walking distances because their starting points can be several kilometres apart.",
       ] },
-      { heading: "Choose how to go up the valley", paragraphs: [
+      { heading: "Choose how to go up the valley",
+        photo: {
+          src: "/field/arashan-hike.webp", position: "50% 62%",
+          alt: "A walker on the rocky trail beside the Arashan River",
+          caption: "On foot you can stop for a break beside the river.",
+        },
+        paragraphs: [
         "If the appeal is a long walk by the river, with time to stop for photos as the valley opens up, start on foot in the morning. Decide when you’ll turn back before you set off. Allow time to walk down and catch your ride even if you linger at the springs.",
         "After a long drive from Issyk-Kul’s southern shore, I’d book a local mountain taxi ahead of time. Ask where the ride ends, how long the driver will wait and whether the price covers a seat, a whole vehicle or a return trip.",
       ] },

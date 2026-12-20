@@ -1,0 +1,17 @@
+const lift = { id: "karakol-lift", portrait: true, ru: "Подъёмник среди елей в Караколе", en: "Through the spruce forest on the Karakol chairlift" };
+const ridge = { id: "jyrgalan-ridge", portrait: true, ru: "На гребне над Жыргаланом", en: "On the ridge above Jyrgalan" };
+const powder = { id: "jyrgalan-powder", portrait: true, ru: "Спуск по свежему снегу в Жыргалане", en: "Riding fresh snow in Jyrgalan" };
+const yurts = { id: "song-kul-yurts", portrait: true, ru: "Между юртами на берегу Сон-Куля", en: "A glimpse of Song-Kul between the yurts" };
+const lake = { id: "kel-suu-boat", portrait: true, ru: "Скалы Кёль-Суу с воды", en: "Kel-Suu’s cliffs from the water" };
+const rocks = { id: "jeti-oguz-rocks", portrait: true, ru: "Красные скалы Джети-Огуза", en: "The red cliffs of Jeti-Oguz" };
+const stream = { id: "arashan-stream", portrait: true, ru: "У реки в Алтын-Арашане", en: "By the river in Altyn Arashan" };
+const gorge = { id: "barskoon", portrait: true, ru: "В ущелье Барскоон", en: "Inside Barskoon Gorge" };
+
+export const homeClips = [yurts, stream, powder];
+export const winterClips = [lift, ridge, powder];
+export const tourClips = [lake, yurts, rocks];
+export const eastClips = [rocks, gorge, stream];
+export const jeepClips = [
+  { id: "foothill-track", ru: "По грунтовой дороге к югу от Бишкека", en: "A dirt track south of Bishkek" },
+  { id: "red-ridge", ru: "Остановка над красными скалами", en: "A stop above the red cliffs" },
+];

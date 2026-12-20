@@ -1,3 +1,5 @@
+import FieldClips from "../../FieldClips";
+import { winterClips } from "@/lib/field-clips";
 import TripCallout from "@/app/[lang]/TripCallout";
 import Image from "next/image";
 import Link from "@/app/LocalizedLink";
@@ -21,6 +23,7 @@ export default function WinterExperiences({lang}:{lang:Locale}){
       <section id="ski"><h2>{ru?"Горнолыжные туры и фрирайд":"Ski tours & freeride"}</h2><div className="winter-offer-grid">{offers.filter(o=>o.category==="ski").map(o=><WinterCard key={o.href} offer={o} lang={lang}/>)}</div></section>
       <section id="expeditions"><h2>{ru?"Зимние джип-экспедиции":"Winter 4×4 expeditions"}</h2><div className="winter-offer-grid">{offers.filter(o=>o.category==="expedition").map(o=><WinterCard key={o.href} offer={o} lang={lang}/>)}</div><p className="winter-expedition-note">{ru?"Для Кель-Суу и Энильчека требуется пограничный пропуск. Бронируйте минимум за две недели; маршрут зависит от погоды и дорожных условий.":"Kel-Suu and Enilchek require border permits. Book at least two weeks ahead; travel depends on weather and road conditions."}</p></section>
     </div>
+    <FieldClips lang={lang} clips={winterClips} title={ru ? "Каракол и Жыргалан зимой" : "Winter in Karakol and Jyrgalan"} />
     <TripCallout
       heading={ru?"Хотите выехать в другие даты?":"Travelling on different dates?"}
       links={[{ label: ru?"Спланировать свой тур":"Plan my winter trip", href: "/plan-your-trip" }]}

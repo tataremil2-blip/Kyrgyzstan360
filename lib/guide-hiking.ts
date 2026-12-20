@@ -49,6 +49,11 @@ export const hikingGuide: TravelGuide = {
     sections: [
       {
         heading: "1. Из Каракола к скалам «Семь Быков»",
+        photo: {
+          src: "/field/seven-bulls.webp", position: "50% 47%",
+          alt: "Красная гряда «Семь Быков» в Джети-Огузе",
+          caption: "С противоположного склона видно, как одна за другой тянутся красные скалы.",
+        },
         paragraphs: [
           "Попросите водителя довезти вас до скал у курорта Джети-Огуз. Одноимённое село встретится раньше. По пути к курорту остановитесь у «Разбитого сердца» и найдите трещину, которая делит скалу надвое.",
           "У «Семи Быков» перейдите к тропе на противоположном склоне. Снизу красные выступы заслоняют друг друга. Чуть подниметесь, и весь гребень поместится в кадр. Подъём короткий, местами крутой. Если после дождя скользко, полюбуйтесь скалами снизу.",
@@ -106,6 +111,11 @@ export const hikingGuide: TravelGuide = {
     sections: [
       {
         heading: "1. The Seven Bulls viewpoint from Karakol",
+        photo: {
+          src: "/field/seven-bulls.webp", position: "50% 47%",
+          alt: "The Seven Bulls ridge at Jeti-Oguz",
+          caption: "Look back from the opposite slope to see the line of red cliffs.",
+        },
         paragraphs: [
           "Ask your driver for the cliffs near Jeti-Oguz Resort. You’ll pass through a village of the same name first. On the approach to the resort, stop at Broken Heart rock and look for the cleft splitting it in two.",
           "At the Seven Bulls, take the path up the opposite hillside. From below, the red outcrops overlap. A short way up, you can fit the whole ridge into one photo. The path is steep in places. If rain has left it slippery, enjoy the view from below.",

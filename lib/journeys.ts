@@ -84,6 +84,36 @@ export type Journey = {
 };
 
 
+export const freerideFieldPhotos: JourneyArticleImage[] = [
+  {
+    src: "/field/ski-forest.webp",
+    alt: { en: "A skier in an orange jacket beside the spruce trees at Karakol", ru: "Лыжник в оранжевой куртке у елей на склоне в Караколе" },
+  },
+  {
+    src: "/field/jyrgalan-valley.webp",
+    alt: { en: "A small group crossing the snow below the forest in Jyrgalan Valley", ru: "Группа идёт по снегу у кромки леса в долине Жыргалан" },
+  },
+  {
+    src: "/field/jyrgalan-approach.webp",
+    alt: { en: "Riders carrying snowboards up a narrow track through deep snow in Jyrgalan", ru: "Райдеры со сноубордами поднимаются по узкой тропе в глубоком снегу в Жыргалане" },
+  },
+];
+
+export const winterHorsebackPhotos: JourneyArticleImage[] = [
+  {
+    src: "/field/mountain-riders.webp",
+    alt: { en: "A rider on a black and white horse between tall spruce trees near Karakol", ru: "Всадник на чёрно-белой лошади среди высоких елей под Караколом" },
+  },
+  {
+    src: "/field/snowy-trail.webp",
+    alt: { en: "A rider follows the bends of a partly frozen river in a snowy valley", ru: "Всадник едет по заснеженной долине вдоль извилистой реки с полыньями" },
+  },
+  {
+    src: "/field/horses-in-snow.webp",
+    alt: { en: "A horse and rider cast a long shadow on the snowy trail to the forest", ru: "Длинная тень всадника на заснеженной тропе к лесу" },
+  },
+];
+
 const birthdayArticleImages: JourneyArticleImage[] = [
   { src: "/journeys/birthday-45/arrival-transport.jpeg", alt: { en: "Transport welcoming the group in Kyrgyzstan", ru: "Транспорт для встречи группы в Кыргызстане" } },
   { src: "/journeys/birthday-45/skazka-canyon.jpeg", alt: { en: "Guests exploring Skazka Canyon", ru: "Гости в каньоне Сказка" } },
@@ -731,8 +761,8 @@ export const journeys: Journey[] = [
   { slug: "private-adventure-with-friends", title: "A PRIVATE ADVENTURE WITH FRIENDS", season: "summer", coverImage: "/journeys/25-days/central-asia-highland-road.jpg", galleryImages: ["/journeys/25-days/central-asia-highland-road.jpg", "/hero-kyrgyzstan.jpg"], countries: ["Kyrgyzstan"], featured: true },
   { slug: "4x4-adventure-with-friends", title: "4×4 ADVENTURE WITH FRIENDS", season: "summer", coverImage: "/journeys/25-days/central-asia-river-crossing.jpg", galleryImages: ["/journeys/25-days/central-asia-river-crossing.jpg", "/journeys/12-days/winding-mountain-road.jpeg"], countries: ["Kyrgyzstan"], featured: true },
   { slug: "summer-festival-adventure", title: "SUMMER FESTIVAL ADVENTURE", season: "summer", coverImage: "/journeys/12-days/highland-sky.jpeg", galleryImages: ["/journeys/12-days/highland-sky.jpeg", "/hero-kyrgyzstan.jpg"], countries: ["Kyrgyzstan"] },
-  { slug: "freeride-in-jyrgalan", title: "FREERIDE IN JYRGALAN", season: "winter", coverImage: "/winter/expedition/group-ski-tour.jpg", galleryImages: ["/winter/expedition/group-ski-tour.jpg", "/winter/expedition/powder-rider.jpg"], countries: ["Kyrgyzstan"], locations: ["Jyrgalan"], featured: true },
-  { slug: "winter-adventures-kyrgyzstan", title: "WINTER ADVENTURES IN KYRGYZSTAN", season: "winter", coverImage: "/winter/expedition/winter-panorama.jpg", galleryImages: ["/winter/expedition/winter-panorama.jpg", "/winter/expedition/horseback-trail.jpg"], countries: ["Kyrgyzstan"], featured: true },
+  { slug: "freeride-in-jyrgalan", title: "FREERIDE IN JYRGALAN", season: "winter", coverImage: "/winter/expedition/group-ski-tour.jpg", galleryImages: ["/winter/expedition/group-ski-tour.jpg", "/winter/expedition/powder-rider.jpg", ...freerideFieldPhotos.map(photo => photo.src)], countries: ["Kyrgyzstan"], locations: ["Jyrgalan"], featured: true },
+  { slug: "winter-adventures-kyrgyzstan", title: "WINTER ADVENTURES IN KYRGYZSTAN", season: "winter", coverImage: "/winter/expedition/winter-panorama.jpg", galleryImages: ["/winter/expedition/winter-panorama.jpg", "/winter/expedition/horseback-trail.jpg", ...winterHorsebackPhotos.map(photo => photo.src)], countries: ["Kyrgyzstan"], featured: true },
   { slug: "fwtq-kyrgyzstan", title: "FWTQ KYRGYZSTAN", season: "winter", coverImage: "/winter/expedition/ski-descent.jpg", galleryImages: ["/winter/expedition/ski-descent.jpg", "/winter/expedition/powder-rider.jpg"], countries: ["Kyrgyzstan"], featured: true },
 ];
 

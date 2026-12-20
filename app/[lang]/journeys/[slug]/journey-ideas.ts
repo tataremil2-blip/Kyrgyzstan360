@@ -1,9 +1,9 @@
 import type { Locale } from "@/lib/i18n";
-import type { Journey } from "@/lib/journeys";
+import { freerideFieldPhotos, winterHorsebackPhotos, type Journey } from "@/lib/journeys";
 
 type Article = NonNullable<Journey["article"]>[Locale];
 type Idea = Pick<Article, "title" | "subtitle" | "sections" | "ctaHeading" | "ctaLabel"> & {
-  photos: [string, string];
+  photos: [string, string, ...string[]];
   prompt: string;
 };
 
@@ -128,7 +128,7 @@ const ideas: Record<string, Record<Locale, Idea>> = {
     ru: {
       title: "Фрирайд в Жыргалане с выездом из Каракола",
       subtitle: "До выезда в Жыргалан стоит провести день вместе на трассах Каракола. За несколько спусков станет понятнее, какой ритм подходит всей группе.",
-      photos: ["Лыжники пересекают заснеженную горную долину", "Сноубордист делает поворот в свежем снегу"],
+      photos: ["Лыжники пересекают заснеженную горную долину", "Сноубордист делает поворот в свежем снегу", ...freerideFieldPhotos.map(photo => photo.alt.ru)],
       sections: [
         { heading: "Четыре дня на снегу", paragraphs: [
           "В нашей восьмидневной зимней программе первый день катания проходит на базе Каракол. Следом планируем два выезда с ратраком. Один день отводим на Каракольское ущелье, другой — на долину Жыргалан.",
@@ -146,7 +146,7 @@ const ideas: Record<string, Record<Locale, Idea>> = {
     en: {
       title: "Freeriding in Jyrgalan from Karakol",
       subtitle: "Before heading to Jyrgalan, I’d spend a day together on the pistes at Karakol. A few runs give the group a chance to find a pace that works for everyone.",
-      photos: ["Skiers crossing a snowy mountain valley", "A snowboarder turning in fresh powder"],
+      photos: ["Skiers crossing a snowy mountain valley", "A snowboarder turning in fresh powder", ...freerideFieldPhotos.map(photo => photo.alt.en)],
       sections: [
         { heading: "Four days on snow", paragraphs: [
           "Our eight-day winter itinerary starts the riding at Karakol Ski Resort. Next come two planned snowcat days, one in Karakol Gorge and one in the Jyrgalan Valley.",
@@ -166,7 +166,7 @@ const ideas: Record<string, Record<Locale, Idea>> = {
     ru: {
       title: "Зимний Кыргызстан для тех, кто не катается на лыжах",
       subtitle: "Что делать в Караколе, пока друзья на склоне? Один день можно провести в седле, а ещё по дороге к городу остановиться у красных скал над снегом.",
-      photos: ["Заснеженные горы и сноуборд на переднем плане", "Всадники на заснеженной лесной тропе"],
+      photos: ["Заснеженные горы и сноуборд на переднем плане", "Всадники на заснеженной лесной тропе", ...winterHorsebackPhotos.map(photo => photo.alt.ru)],
       sections: [
         { heading: "По южному берегу Иссык-Куля", paragraphs: [
           "По пути из Бишкека в Каракол можно свернуть в каньоны Ак-Сая. Если хочется больше времени для фотографий, я бы выбрал одну прогулку и оставил запас на светлое время у скал Джети-Огуза.",
@@ -184,7 +184,7 @@ const ideas: Record<string, Record<Locale, Idea>> = {
     en: {
       title: "Winter in Kyrgyzstan for non-skiers",
       subtitle: "What can you do while your friends are on the slopes in Karakol? Spend a morning on horseback and look for red rocks rising above the snow on the drive into town.",
-      photos: ["Snowy mountain panorama with a snowboard in the foreground", "Riders following a snow-covered forest trail"],
+      photos: ["Snowy mountain panorama with a snowboard in the foreground", "Riders following a snow-covered forest trail", ...winterHorsebackPhotos.map(photo => photo.alt.en)],
       sections: [
         { heading: "Along the south shore of Issyk-Kul", paragraphs: [
           "On the drive from Bishkek to Karakol, take a detour into the Ak-Sai canyons. If photography is a priority, I’d pick one walk there and save some daylight for the red cliffs at Jeti-Oguz.",

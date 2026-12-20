@@ -76,6 +76,11 @@ export const placesGuide: TravelGuide = {
       },
       {
         heading: "Два пути из Кочкора по Нарынской области",
+        photo: {
+          src: "/field/song-kul-sunset.webp", position: "50% 53%",
+          alt: "Оранжевое небо над Сон-Кулем на закате",
+          caption: "Если остаться в юрте на ночь, после ужина можно застать последний свет на озере.",
+        },
         map: naryn, mapLabel: "Из Кочкора на Сон-Куль и через Нарын к Таш-Рабату",
         paragraphs: [
           "8. Кочкор. За яркими красками загляните в войлочную мастерскую. На ковре шырдак найдите два фрагмента с одинаковым орнаментом, где фон и узор поменялись цветами. Если хотите увидеть, как мастерицы вырезают рисунок, договоритесь о показе заранее.",
@@ -145,6 +150,11 @@ export const placesGuide: TravelGuide = {
       },
       {
         heading: "Two routes from Kochkor in Naryn Region",
+        photo: {
+          src: "/field/song-kul-sunset.webp", position: "50% 53%",
+          alt: "Orange skies over Song-Kul at sunset",
+          caption: "Spend the night in a yurt to catch the last light on the lake.",
+        },
         map: naryn, mapLabel: "Kochkor to Song-Kul and via Naryn to Tash Rabat",
         paragraphs: [
           "8. Kochkor. For a splash of colour, visit a felt workshop. Look for two panels on a shyrdak rug where the pattern and background swap colours. Arrange a demonstration in advance if you’d like to see the craftswomen cut out the design.",

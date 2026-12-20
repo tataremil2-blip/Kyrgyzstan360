@@ -1,11 +1,7 @@
 import type { TravelGuide } from "./travel-guides";
 
 const arashan = {
-  src: "/map-photos/97383972.jpg", position: "50% 72%",
-  credit: {
-    name: "Adam Harangozó", url: "https://commons.wikimedia.org/wiki/File:Arashan_River_in_Altyn_Arashan,_Kyrgyzstan.jpg",
-    license: "CC BY-SA 4.0", terms: "https://creativecommons.org/licenses/by-sa/4.0/",
-  },
+  src: "/field/arashan-river.webp", position: "50% 62%",
 };
 
 export const rentalGuide: TravelGuide = {
@@ -15,8 +11,8 @@ export const rentalGuide: TravelGuide = {
     ru: { label: "Подобрать машину для маршрута", context: "Планирую взять машину в Бишкеке и поехать через Чолпон-Ату в Каракол и обратно. Подскажите условия аренды, страховку, залог и лимит пробега. Отдельно интересует трансфер в Алтын-Арашан." },
     en: { label: "Find a car for my route", context: "I’d like to rent a car in Bishkek for a return trip to Karakol via Cholpon-Ata. Please confirm rental terms, insurance, deposit and mileage allowance, and quote a separate transfer to Altyn Arashan." },
   },
-  image: "/journeys/25-days/central-asia-highland-road.jpg",
-  imagePosition: "60% 58%",
+  image: "/field/jeep-road.webp",
+  imagePosition: "50% 59%",
   map: "/map?stops=bishkek,cholpon-ata,karakol,cholpon-ata,bishkek",
   related: "/trip-calculator",
   sources: [
@@ -29,7 +25,7 @@ export const rentalGuide: TravelGuide = {
     title: "Аренда авто в Кыргызстане — цены, страховка и дороги",
     description: "Сколько стоит взять машину в Бишкеке на четыре дня? Сравните три класса авто, проверьте залог, франшизу и ограничения на горных дорогах у Каракола.",
     category: "Прокат авто",
-    alt: "Внедорожник на грунтовой дороге среди гор",
+    alt: "Внедорожник на грунтовой дороге в предгорьях к югу от Бишкека",
     lead: "До Каракола вы хотите ехать вдоль Иссык-Куля, а потом подняться к горячим источникам Алтын-Арашана. Стоит ли ради одного ущелья брать внедорожник на всю поездку? Я бы сначала открыл в договоре список дорог, куда прокат запрещает заезжать даже на полном приводе.",
     tableTitle: "Аренда в Бишкеке на четыре дня",
     rows: [
@@ -56,7 +52,7 @@ export const rentalGuide: TravelGuide = {
           "Для поездки к источникам добавьте пятый день и вторую ночь в Караколе. Оставьте машину на согласованной с хозяевами парковке и закажите местный внедорожник с водителем туда и обратно. К смете прибавьте ещё сутки аренды, ночлег, питание и трансфер. Уточните, заберут ли вас в Караколе или придётся отдельно ехать до Ак-Суу.",
         ],
         photo: {
-          ...arashan, alt: "Река Арашан течёт по зелёной долине между еловыми склонами",
+          ...arashan, alt: "Бурная река в долине Алтын-Арашан под летними облаками",
           caption: "В Алтын-Арашане договоритесь о встрече у конкретного моста или гостевого дома. Сохраните точку на телефоне до выезда из Каракола.",
         },
       },
@@ -85,7 +81,7 @@ export const rentalGuide: TravelGuide = {
     title: "Car rental in Kyrgyzstan — prices, insurance and roads",
     description: "Price a four-day rental from Bishkek to Karakol, compare three vehicle classes and check your deposit, insurance excess and mountain road restrictions.",
     category: "Car rental",
-    alt: "A four-wheel drive on an unpaved road high in the mountains",
+    alt: "A 4×4 on a dirt road in the foothills south of Bishkek",
     lead: "You want to drive along Lake Issyk-Kul to Karakol, then head up to the hot springs at Altyn Arashan. Is it worth hiring a 4×4 for the whole trip just for that one valley? I’d start with the list of roads the rental company rules out even for four-wheel drives.",
     tableTitle: "A four-day rental from Bishkek",
     rows: [
@@ -112,7 +108,7 @@ export const rentalGuide: TravelGuide = {
           "To visit the springs, add a fifth day and a second night in Karakol. Arrange parking with your hosts and book a local 4×4 and driver for the return trip. Add another day’s rental, accommodation, food and the transfer to your budget. Ask whether the driver will collect you in Karakol or meet you in Ak-Suu.",
         ],
         photo: {
-          ...arashan, alt: "The Arashan River winding through a green valley between spruce forests",
+          ...arashan, alt: "The fast-flowing Arashan River under summer clouds",
           caption: "Pick a specific bridge or guesthouse in Altyn Arashan for the return journey. Save the meeting point on your phone before leaving Karakol.",
         },
       },

@@ -66,6 +66,11 @@ export const horsesGuide: TravelGuide = {
       },
       {
         heading: "Что надеть и проверить перед стартом",
+        photo: {
+          src: "/field/horses-in-snow.webp", position: "50% 55%",
+          alt: "Всадник едет по заснеженной тропе вдоль леса",
+          caption: "Зимой в седле холоднее, чем на прогулке пешком. Положите в рюкзак запасные варежки.",
+        },
         paragraphs: [
           "Уточните размеры шлемов ещё до поездки. На месте попросите инструктора проверить посадку шлема для верховой езды и застегните подбородочный ремень. Если подходящего шлема нет, отложите прогулку.",
           "Наденьте длинные удобные брюки и ботинки для верховой езды с небольшим каблуком и гладкой подошвой. Глубокий протектор походных ботинок может зацепиться за стремя. Если берёте в горы только треккинговую обувь, спросите заранее, есть ли подходящие ботинки напрокат.",
@@ -128,6 +133,11 @@ export const horsesGuide: TravelGuide = {
       },
       {
         heading: "What to wear and check before you ride",
+        photo: {
+          src: "/field/horses-in-snow.webp", position: "50% 55%",
+          alt: "A rider follows a snow-covered trail along the forest",
+          caption: "A winter ride can feel colder than a walk. Pack a spare pair of warm gloves.",
+        },
         paragraphs: [
           "Ask about helmet sizes before travelling. On arrival, have the instructor check the fit of your riding helmet and fasten the chin strap. If there’s no helmet that fits, postpone the ride.",
           "Wear comfortable long trousers and riding boots with a small heel and a smooth sole. The deep tread on hiking boots can catch in a stirrup. If hiking boots are all you’re packing for the mountains, check in advance whether you can borrow or hire riding boots.",

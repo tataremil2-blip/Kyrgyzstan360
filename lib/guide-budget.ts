@@ -7,14 +7,15 @@ export const budgetGuide: TravelGuide = {
     en: { label: "Get a quote for the 8-day trip", context: "Please quote the 8-day 4×4 trip via Song-Kul and Kel-Suu with a driver for our group." },
   },
   slug: "kyrgyzstan-road-trip-cost",
-  image: "/journeys/12-days/winding-mountain-road.jpeg",
+  image: "/field/mountain-bend.webp",
+  imagePosition: "50% 58%",
   map: "/map?tour=highland-loop&tool=budget",
   related: "/tours/highland-loop",
   ru: {
     title: "Сколько стоит поездка по Кыргызстану на машине на 8 дней",
     description: "Сколько потратят четверо на маршруте из Бишкека через Сон-Куль и Кёль-Суу? Считаем расходы за восемь дней, семь ночёвок и залог за машину.",
     category: "Бюджет поездки",
-    alt: "Повороты горной дороги над речной долиной в Кыргызстане",
+    alt: "Внедорожники на повороте горной дороги среди снега",
     lead: "Если ехать вчетвером на одном арендованном внедорожнике, в нашем примере на человека выходит около 909 долларов за восемь дней. При получении машины группе ещё понадобятся 700 долларов на возвратный залог.",
     tableTitle: "Пример расчёта на четверых в KyrgyzMap",
     rows: [
@@ -62,7 +63,7 @@ export const budgetGuide: TravelGuide = {
     title: "How much does an 8-day road trip in Kyrgyzstan cost?",
     description: "How four travellers split the cost of a rental 4×4, seven nights and a refundable deposit on a road trip from Bishkek to Song-Kul and Kel-Suu.",
     category: "Trip budget",
-    alt: "Hairpin bends on a mountain road above a river valley in Kyrgyzstan",
+    alt: "Two 4×4s rounding a bend on a snowy mountainside",
     lead: "Four people sharing one rental 4×4 would spend about $909 each on this eight-day loop. In our example, the group also needs $700 for a refundable deposit when picking up the car.",
     tableTitle: "A KyrgyzMap estimate for four travellers",
     rows: [

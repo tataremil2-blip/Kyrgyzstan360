@@ -11,11 +11,8 @@ export const weekGuide: TravelGuide = {
     ru: { label: "Подобрать маршрут на 7 или 10 дней", context: "Хочу поехать из Бишкека через Чон-Кемин и Иссык-Куль в Каракол. Помогите выбрать между неделей в пути и поездкой на 10 дней с двумя ночами в Жыргалане и рассчитать стоимость для нашей группы." },
     en: { label: "Plan my 7 or 10 days in Kyrgyzstan", context: "I’d like to travel from Bishkek to Karakol via Chong-Kemin and Issyk-Kul. Could you help our group choose between a week on the road and a 10-day trip with two nights in Jyrgalan, and give us a quote?" },
   },
-  image: "/map-photos/149572650.jpg",
-  credit: {
-    name: "Jiří Komárek", url: "https://commons.wikimedia.org/wiki/File:Jeti-%C3%96g%C3%BCz_Rocks_-_Issyk-Kul_Region,_Jeti-Oguz_District.jpg",
-    license: "CC BY-SA 4.0", terms: "https://creativecommons.org/licenses/by-sa/4.0/",
-  },
+  image: "/field/seven-bulls.webp",
+  imagePosition: "50% 52%",
   map: "/map?stops=bishkek,burana,chong-kemin,cholpon-ata,karakol,seven-bulls,karakol,cholpon-ata,bishkek",
   related: "/tours/individual",
   sources: [
@@ -27,7 +24,7 @@ export const weekGuide: TravelGuide = {
     title: "Путешествие по Кыргызстану на машине за 7 или 10 дней",
     description: "Два летних маршрута через Чон-Кемин, Иссык-Куль и Каракол. Сравните ночёвки по дням, время за рулём и расходы на двоих с заездом в Жыргалан и без него.",
     category: "Автопутешествия",
-    alt: "Красные скалы Джети-Огуза над зелёной долиной у Каракола",
+    alt: "Панорама красных скал Джети-Огуза со смотровой площадки",
     lead: "Представьте утро шестого дня в Караколе. Если у вас неделя, пора возвращаться к пляжам Иссык-Куля. Если есть ещё три дня, я бы повернул на восток, в Жыргалан. Две ночи в селе дают целый день для прогулки по горным пастбищам, пока машина стоит у гостевого дома.",
     tableTitle: "Два варианта на лето",
     rows: [
@@ -92,7 +89,7 @@ export const weekGuide: TravelGuide = {
     title: "Kyrgyzstan itinerary for 7 or 10 days by car from Bishkek",
     description: "Compare two summer road trips via Chong-Kemin, Issyk-Kul and Karakol, with overnight stops, driving times and a budget for two with or without Jyrgalan.",
     category: "Road trips",
-    alt: "The red rocks of Jeti-Oguz rising above a green valley near Karakol",
+    alt: "The red cliffs of Jeti-Oguz seen from the lookout",
     lead: "Picture your sixth morning in Karakol. With a week to spend in Kyrgyzstan, it’s time to head back to the beaches of Issyk-Kul. With three days to spare, I’d turn east for Jyrgalan. Stay two nights in the village and you get a whole day to walk through the summer pastures while the car stays at the guesthouse.",
     tableTitle: "Two summer itineraries",
     rows: [

@@ -7,8 +7,8 @@ export const issykKulGuide: TravelGuide = {
     en: { label: "Plan my Issyk-Kul trip", context: "I’d like to travel from Bishkek to Issyk-Kul and Karakol. Please help me choose a shore, stops and overnight stays for our dates and budget." },
   },
   slug: "issyk-kul-north-or-south",
-  image: "/map-photos/74267097.jpg",
-  credit: { name: "Ninara from Helsinki, Finland", url: "https://commons.wikimedia.org/wiki/File:Issyk-Kul,_Kyrgyzstan_(43943254394).jpg", license: "CC BY 2.0", terms: "https://creativecommons.org/licenses/by/2.0/" },
+  image: "/field/issyk-kul-evening.webp",
+  imagePosition: "50% 54%",
   map: "/map?stops=bishkek,cholpon-ata,karakol",
   related: "/tours/group",
   sources: [
@@ -19,7 +19,7 @@ export const issykKulGuide: TravelGuide = {
     title: "Иссык-Куль — какой берег выбрать, северный или южный?",
     category: "Маршруты у озера",
     description: "Два пути из Бишкека в Каракол. Сравниваем пляжи Чолпон-Аты и каньоны южного берега Иссык-Куля, считаем километры и выбираем место для ночёвки.",
-    alt: "Юрты у песчаной бухты Иссык-Куля, за озером видны горы",
+    alt: "Дорожка закатного солнца на воде у южного берега Иссык-Куля",
     lead: "Представьте первое утро у озера. Хочется после завтрака дойти до пляжа и оставить машину у гостиницы? Я бы поселился в Чолпон-Ате на севере. Если к завтраку вы уже готовы ехать за фотографиями красных скал, присмотритесь к южному берегу и ночёвке в Каджи-Сае.",
     tableTitle: "Из Бишкека в Каракол",
     rows: [
@@ -61,7 +61,7 @@ export const issykKulGuide: TravelGuide = {
     title: "Issyk-Kul Lake — north or south shore?",
     category: "Lakeside routes",
     description: "Compare two drives from Bishkek to Karakol, from the beaches of Cholpon-Ata to the red cliffs of Jeti-Oguz. Pick a base and plan your stops around Issyk-Kul.",
-    alt: "Yurts beside a sandy bay on Lake Issyk-Kul with mountains across the water",
+    alt: "Sunset reflected in the water on the south shore of Issyk-Kul",
     lead: "Picture your first morning at the lake. Would you walk down to the beach after breakfast and leave the car at the hotel? I’d stay in Cholpon-Ata on the north shore. If you’d have your camera packed and be ready to head for the red cliffs, try a night in Kadji-Sai on the south shore.",
     tableTitle: "Bishkek to Karakol",
     rows: [

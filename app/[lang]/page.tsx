@@ -1,3 +1,5 @@
+import FieldClips from "./FieldClips";
+import { homeClips } from "@/lib/field-clips";
 import LandingHeader from "./LandingHeader";
 import GuideCards from "./guides/GuideCards";
 import { travelGuides } from "@/lib/travel-guides";
@@ -187,7 +189,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         <LocalizedAnchor className="k360-primary-button" href="/tours">{text.seeTours} <span aria-hidden="true">→</span></LocalizedAnchor>
         <small>{text.countries}</small>
       </div>
-      <Image src="/hero-kyrgyzstan.jpg" width={740} height={480} sizes="(max-width: 760px) 100vw, 50vw" alt={lang === "ru" ? "Горная долина Кыргызстана" : "Mountain valley in Kyrgyzstan"} />
+      <Image src="/field/arashan-valley.webp" width={740} height={480} sizes="(max-width: 760px) 100vw, 50vw" alt={lang === "ru" ? "Река и еловый лес в долине Алтын-Арашан" : "River and spruce forest in Altyn Arashan"} />
     </section>
     <section className="k360-section k360-container home-activities" id="styles">
       <h2>{text.experiences}</h2>
@@ -215,6 +217,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         </LocalizedAnchor>)}
       </div>
     </section>
+    <FieldClips lang={lang} clips={homeClips} title={lang === "ru" ? "Из моих поездок по Кыргызстану" : "From my trips across Kyrgyzstan"} />
     <section className="k360-section k360-container" id="trips">
       <p className="k360-kicker">{text.picks}</p>
       <div className="home-heading">

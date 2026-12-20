@@ -1,0 +1,115 @@
+.gallery {
+  --portrait-width: clamp(220px, 39svh, 334px);
+  width: min(var(--k360-content), calc(100% - 2 * var(--k360-gutter)));
+  margin: var(--k360-space-5) auto;
+  color: var(--k360-forest);
+  font-family: var(--k360-font);
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--k360-space-1) var(--k360-space-3);
+  margin-bottom: var(--k360-space-3);
+}
+
+.gallery .heading h2 {
+  margin: 0;
+  font-size: clamp(23px, 2.5vw, 30px);
+  line-height: 1.15;
+  letter-spacing: -.035em;
+  font-weight: 750;
+  text-wrap: balance;
+}
+
+.silent {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--k360-muted);
+  font-size: 14px;
+  font-weight: 550;
+}
+
+.clips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--k360-space-4) var(--k360-space-3);
+}
+
+.clips figure {
+  margin: 0;
+  width: 100%;
+}
+
+/* Proportional widths give 16:9 and 9:16 clips the same height in a mixed row. */
+.landscape {
+  flex: 256 1 0;
+  min-width: min(100%, 284px);
+  max-width: 896px;
+}
+
+.portrait {
+  flex: 81 1 0;
+  min-width: min(100%, 196px);
+  max-width: var(--portrait-width);
+}
+
+.clips video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  background: var(--k360-forest);
+  border-radius: var(--k360-radius);
+}
+
+.portrait video { aspect-ratio: 9 / 16; }
+
+.clips video:focus-visible {
+  outline: 3px solid var(--k360-orange);
+  outline-offset: 3px;
+}
+
+.clips figcaption {
+  margin-top: var(--k360-space-1);
+  font-size: 15px;
+  line-height: 1.45;
+  font-weight: 650;
+  text-wrap: pretty;
+}
+
+.gallery:has(.landscape:only-child) { max-width: 896px; }
+.gallery:has(.portrait):not(:has(.landscape)) {
+  max-width: calc(3 * var(--portrait-width) + 2 * var(--k360-space-3));
+}
+.gallery:has(.portrait:only-child) { max-width: var(--portrait-width); }
+.gallery:has(.portrait:first-child + .portrait:last-child) {
+  max-width: calc(2 * var(--portrait-width) + var(--k360-space-3));
+}
+
+@media (max-width: 600px) {
+  .clips { flex-direction: column; align-items: center; }
+  .clips figure { flex: none; }
+}
+
+@media (max-width: 740px) {
+  .clips:has(.portrait + .portrait) {
+    flex-flow: row nowrap;
+    justify-content: flex-start;
+    align-items: flex-start;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding: 4px 4px 12px;
+    margin: -4px;
+  }
+  .clips:has(.portrait + .portrait) .portrait {
+    flex: 0 0 min(73%, var(--portrait-width));
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+}

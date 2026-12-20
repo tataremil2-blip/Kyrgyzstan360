@@ -1,0 +1,54 @@
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
+import test from "node:test";
+import vm from "node:vm";
+import sharp from "sharp";
+import ts from "typescript";
+
+const media = new URL("../public/field/", import.meta.url);
+function collections(name) {
+  const source = readFileSync(new URL("../lib/" + name + ".ts", import.meta.url), "utf8");
+  const { outputText } = ts.transpileModule(source, {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+  });
+  const exports = {};
+  vm.runInNewContext(outputText, { exports });
+  return exports;
+}
+
+test("field photos and posters are web-ready and carry no private EXIF or XMP", async () => {
+  const files = readdirSync(media);
+  for (const file of files) {
+    assert.match(file, /^[a-z-]+\.(webp|mp4)$/);
+    if (!file.endsWith(".webp")) continue;
+    const info = await sharp(readFileSync(new URL(file, media))).metadata();
+    assert.equal(info.format, "webp", file);
+    assert.ok(!info.exif && !info.xmp && !info.iptc, file);
+  }
+  for (const group of Object.values(collections("activity-photos").activityPhotos)) {
+    for (const { src, alt } of group) {
+      assert.ok(files.includes(src.replace(/^\/field\//, "")), src);
+      assert.ok(alt.en && alt.ru, src);
+    }
+  }
+});
+
+test("every field video has a matching poster, localized description and fast start", async () => {
+  const ids = new Set();
+  for (const clips of Object.values(collections("field-clips"))) {
+    for (const { id, ru, en, portrait } of clips) {
+      assert.ok(ru && en, id);
+      if (ids.has(id)) continue;
+      ids.add(id);
+      const image = await sharp(readFileSync(new URL(id + "-poster.webp", media))).metadata();
+      assert.equal(image.height > image.width, !!portrait, id);
+      const bytes = readFileSync(new URL(id + ".mp4", media));
+      const moov = bytes.indexOf("moov");
+      assert.ok(moov > 0 && moov < bytes.indexOf("mdat"), id);
+      const metadata = bytes.subarray(moov, bytes.indexOf("mdat")).toString("latin1");
+      assert.match(metadata, /avc1/, id);
+      assert.doesNotMatch(metadata, /soun|ISO6709|©xyz|com\.apple\.quicktime\.location/i, id);
+    }
+  }
+  assert.deepEqual([...ids].sort(), readdirSync(media).filter(f => f.endsWith(".mp4")).map(f => f.slice(0, -4)).sort());
+});

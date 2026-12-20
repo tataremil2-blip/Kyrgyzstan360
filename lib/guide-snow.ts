@@ -7,7 +7,8 @@ export const snowGuide: TravelGuide = {
     en: { label: "Plan a ski trip to Karakol and Jyrgalan", context: "I’d like to plan a ski trip to Karakol or Jyrgalan that suits our group’s experience." },
   },
   slug: "karakol-jyrgalan-skiing",
-  image: "/winter/expedition/chairlift-riders.jpg",
+  image: "/field/ski-forest.webp",
+  imagePosition: "50% 60%",
   map: "/map?tour=winter-freeride",
   related: "/winter-freeride",
   sources: [
@@ -19,7 +20,7 @@ export const snowGuide: TravelGuide = {
     title: "Где кататься зимой в Кыргызстане — Каракол или Жыргалан?",
     category: "Лыжи и сноуборд",
     description: "Как выбрать между трассами Каракола и фрирайдом в Жыргалане. Сколько дней уйдёт на катание, где ночевать и что обсудить с гидом до поездки.",
-    alt: "Два райдера на красном подъёмнике среди заснеженных елей",
+    alt: "Лыжник в оранжевой куртке у елового леса в Караколе",
     lead: "Если у вас два дня на склоне и компания с разным уровнем катания, я бы выбрал Каракол. Если все уверенно катаются по целине, оставил бы в программе и день в Жыргалане. Вот как я решаю, сколько времени отвести каждому месту.",
     tableTitle: "Как выбрать базу для поездки",
     rows: [
@@ -48,7 +49,7 @@ export const snowGuide: TravelGuide = {
     title: "Skiing in Kyrgyzstan — Karakol or Jyrgalan?",
     category: "Skiing and snowboarding",
     description: "Compare lift-served skiing in Karakol with guided freeriding in Jyrgalan. Count actual days on snow, decide where to sleep and plan what to ask your guide.",
-    alt: "Two riders on a red chairlift between snow-covered fir trees",
+    alt: "A skier in an orange jacket beside the spruce forest in Karakol",
     lead: "With two days on snow and friends who ski at different speeds, I’d base the trip in Karakol. If everyone is comfortable in deep, ungroomed snow, I’d make room for a day in Jyrgalan too. Here’s how I divide the week.",
     tableTitle: "Which area fits your group?",
     rows: [

@@ -1,3 +1,5 @@
+import { eastClips, winterClips } from "@/lib/field-clips";
+import FieldClips from "../../FieldClips";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { LocalizedAnchor } from "@/app/LocalizedLink";
@@ -111,6 +113,10 @@ export default async function GuidePage({ params }: Props) {
           </div>
         </div>
       </article>
+      {slug === "karakol-jyrgalan-skiing" && <FieldClips lang={lang} clips={winterClips}
+        title={ru ? "От подъёмника до целины" : "From the chairlift to fresh snow"} />}
+      {slug === "kyrgyzstan-itinerary-7-or-10-days" && <FieldClips lang={lang} clips={eastClips}
+        title={ru ? "Остановки у Иссык-Куля" : "Stops around Issyk-Kul"} />}
       <section className="k360-section advice-next">
         <div className="home-heading">
           <h2>{ru ? "Читайте дальше" : "Keep reading"}</h2>

@@ -10,7 +10,7 @@ import "./rent.css";
 const categories = [
   { number: "01", title: "4×4 vehicles", copy: "Prepared Land Cruiser 100 and Lexus LX 470 for mountain passes, remote valleys and long road days.", image: "/journeys/25-days/central-asia-river-crossing.jpg", alt: "A 4×4 crossing a mountain river" },
   { number: "02", title: "Motorcycles", copy: "Motorcycles for riders who want more freedom on Kyrgyzstan’s mountain roads and open trails.", image: "https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=1200&q=85", alt: "Motorcycle on an open road" },
-  { number: "03", title: "Hiking gear", copy: "Tents, sleeping systems, cooking equipment and the essentials for multi-day walks in the mountains.", image: "https://images.unsplash.com/photo-1504851149312-7a075b496cc7?auto=format&fit=crop&w=1200&q=85", alt: "Hiking tent in the mountains" },
+  { number: "03", title: "Hiking gear", copy: "Tents, sleeping systems, cooking equipment and the essentials for multi-day walks in the mountains.", image: "/field/ala-archa-camp.webp", alt: "Hiking tent in the mountains" },
 ];
 
 export default async function RentPage() {

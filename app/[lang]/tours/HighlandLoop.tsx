@@ -6,6 +6,7 @@ import LandingHeader from "../LandingHeader";
 import ReadingLinks from "../guides/ReadingLinks";
 import TourPaymentNote from "../TourPaymentNote";
 import TourRouteMap from "../TourRouteMap";
+import { tourPhotos } from "./TourPhotos";
 import "../phase4-home.css";
 import "../landing.css";
 import "./highland-loop.css";
@@ -35,9 +36,9 @@ export default function HighlandLoop({ lang }: { lang: Locale }) {
           </div>
         </div>
         <div className="hl-album">
-          <Image src="/journeys/12-days/son-kul-lake.jpeg" alt={t("Юрты у берега Сон-Куля", "Yurts on the shore of Song-Kul")} width={540} height={665} sizes="(max-width: 800px) 58vw, 360px" preload />
-          <Image src="/journeys/12-days/hero-mountain-road.jpeg" alt={t("Извилистая дорога в горах Кыргызстана", "A mountain road in Kyrgyzstan")} width={360} height={300} sizes="(max-width: 800px) 36vw, 240px" />
-          <Image src="/journeys/12-days/yurt-sunset.jpeg" alt={t("Юрточный лагерь на закате", "Yurt camp at sunset")} width={360} height={300} sizes="(max-width: 800px) 36vw, 240px" />
+          <Image src={tourPhotos.cliffs.src} alt={t("Скалы у воды на озере Кёль-Суу", tourPhotos.cliffs.alt.en)} style={{ objectPosition: tourPhotos.cliffs.position }} width={1440} height={1920} sizes="(max-width: 800px) 58vw, 360px" preload />
+          <Image src="/field/arashan-valley.webp" alt={t("Изгибы реки в долине Алтын-Арашан", "A winding river in the Altyn Arashan valley")} width={1440} height={1920} sizes="(max-width: 800px) 36vw, 240px" />
+          <Image src={tourPhotos.songKul.src} alt={tourPhotos.songKul.alt[lang]} style={{ objectPosition: tourPhotos.songKul.position }} width={1440} height={1920} sizes="(max-width: 800px) 36vw, 240px" />
         </div>
       </section>
       <aside className="hl-tip">

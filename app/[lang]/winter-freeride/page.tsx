@@ -15,13 +15,16 @@ import LanguageSwitcher from "@/app/LanguageSwitcher";
 import HomeNavLinks from "@/app/[lang]/HomeNavLinks";
 import MobileNav from "@/app/[lang]/MobileNav";
 import { isLocale } from "@/lib/i18n";
-import type { JourneyArticleImage } from "@/lib/journeys";
+import { freerideFieldPhotos, type JourneyArticleImage } from "@/lib/journeys";
+import { winterClips } from "@/lib/field-clips";
+import FieldClips from "../FieldClips";
 import JourneyPhotoAlbum from "../journeys/[slug]/JourneyPhotoAlbum";
 import WinterMedia from "./WinterMedia";
 import "../phase4-home.css";
 import "./winter-tour.css";
 
 const photoAlbum: JourneyArticleImage[] = [
+  ...freerideFieldPhotos,
   {
     src: "/winter/expedition/snowboard-group.jpg",
     alt: { en: "Snowboarders preparing for a descent in the Kyrgyz mountains", ru: "Сноубордисты готовятся к спуску в горах Кыргызстана" },
@@ -45,6 +48,10 @@ const photoAlbum: JourneyArticleImage[] = [
   {
     src: "/winter/expedition/winter-panorama.jpg",
     alt: { en: "Snowy mountain panorama with a snowboard in the foreground", ru: "Зимняя панорама гор со сноубордом на переднем плане" },
+  },
+  {
+    src: "/field/snowmobile.webp",
+    alt: { en: "Two snowmobiles approach through low cloud in Jyrgalan", ru: "Два снегохода выезжают из тумана в Жыргалане" },
   },
   {
     src: "/winter/expedition/snowboards-by-lake.jpg",
@@ -173,6 +180,7 @@ export default async function WinterFreeride({ params }: PageProps<"/[lang]/wint
       </section>
       <section className="winter-availability" aria-labelledby="winter-availability-title"><div className="winter-availability-heading"><div><span className="winter-section-kicker">{lang === "ru" ? "СТАРТЫ · ЗИМА 2026/27" : "START DATES · WINTER 2026/27"}</span><h2 id="winter-availability-title">{t.availabilityTitle}</h2><p>{t.availabilityIntro}</p></div><span className="winter-availability-note">{t.availabilityNote}</span></div><details className="winter-availability-details"><summary><span>{t.viewDates}</span><i aria-hidden="true" /></summary><div className="winter-calendar" role="list">{expeditionDates.map((date) => <Link key={date.start} className="winter-calendar-card" role="listitem" href={plan(undefined, false, `${date.start} — ${date.end}`)}><strong>{date[lang]}</strong><small>{lang === "ru" ? "8 дней" : "8 days"}</small><span className="winter-calendar-cta">{t.chooseDate}</span></Link>)}</div></details></section>
     </article>
+    <FieldClips lang={lang} clips={winterClips} title={lang === "ru" ? "Зима в горах" : "Winter in the mountains"} />
     <WinterMedia heading={t.video} videos={videos} reelUrl="https://www.instagram.com/reel/DVX-Z75CIWX/?utm_source=ig_embed&utm_campaign=loading" reelLabel={lang === "ru" ? "Смотреть Reel в Instagram" : "Watch the Reel on Instagram"} />
     <JourneyPhotoAlbum heading={t.gallery} images={photoAlbum} locale={lang} />
     <section className="winter-inclusions"><div className="winter-shell winter-inclusion-grid"><div><h2>{t.included}</h2><ul>{t.includes.map((item) => <li key={item}>{item}</li>)}</ul></div><div><h2>{t.excluded}</h2><ul>{t.excludes.map((item) => <li key={item}>{item}</li>)}</ul></div></div></section>
