@@ -26,8 +26,8 @@ export function CompareMaps({lang,open,total}:{lang:Language;open:number;total:n
     </div>
     <figcaption>
       <div><button type="button" onClick={()=>change(100)}>{before}</button>
+        <span>{ru?"Сдвиньте ползунок":"Slide to compare"}</span>
         <button type="button" onClick={()=>change(0)}>{after}</button></div>
-      {ru?"Двигайте ползунок, чтобы сравнить карты":"Slide to compare maps"}
     </figcaption>
   </figure>;
 }

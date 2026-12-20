@@ -1,5 +1,5 @@
 .km .km-locked-pin {
-  display: grid; place-items: center; border-radius: 50%; touch-action: manipulation;
+  display: grid; place-items: center; border-radius: 50%; pointer-events: none;
 }
 .km .km-locked-pin svg {
   box-sizing: border-box; display: block; pointer-events: none;
@@ -8,35 +8,10 @@
   padding: 12%; border-radius: 50%; border: 1px solid white;
   background: #805331; opacity: .43; box-shadow: 0 1px 4px #19383245;
 }
-.km .km-locked-pin:is(:hover,:focus-visible,[aria-expanded=true]) svg {
-  opacity: .9; background: var(--pine);
-}
 .km .km-locked-pin:has(b) svg { width: 19px; margin: 5px 5px 0 0; opacity: .55; }
 .km .km-locked-pin b {
   position: absolute; z-index: 1; top: -1px; right: -1px; pointer-events: none;
   display: grid; place-items: center; min-width: 15px; height: 15px; padding: 0 2px;
   border-radius: 8px; color: white; background: #634833df; border: 1px solid white;
   font: 700 10px/1 var(--k360-font);
-}
-.km .km-locked-tip:not([hidden]) {
-  position: absolute; z-index: 4; background: var(--k360-surface); box-shadow: var(--k360-lift);
-  border: 1px solid var(--line); border-radius: 16px; padding: 15px;
-  width: min(274px, 100% - 16px); max-height: calc(100% - 16px); overflow-y: auto;
-  color: var(--text); font-size: 15px; line-height: 1.35;
-}
-.km .km-locked-tip strong { display: block; margin-right: 30px; }
-.km .km-locked-tip p { font-size: 14px; color: var(--secondary); margin: 6px 0 12px; }
-.km .km-locked-tip a {
-  display: flex; justify-content: center; align-items: center; min-height: 44px;
-  color: white; background: var(--pine); font-size: 14px; font-weight: 670;
-  text-align: center; border-radius: 12px; padding: 6px;
-}
-.km .km-locked-tip a:hover { background: var(--k360-forest); }
-.km .km-locked-tip button {
-  position: absolute; right: 2px; top: 2px; line-height: 1; width: 44px; height: 44px;
-  font-size: 21px; border-radius: 50%;
-}
-@container (max-height: 225px) {
-  .km .km-locked-tip:not([hidden]) { padding: 10px 12px; }
-  .km .km-locked-tip p { font-size: 13px; margin: 6px 0; }
 }

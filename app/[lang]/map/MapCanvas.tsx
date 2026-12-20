@@ -8,25 +8,26 @@ import extent from "@/lib/travel/kyrgyzmap-area.json";
 import "leaflet/dist/leaflet.css";
 import {groupPins,separatePins} from "./pin-groups.mjs";
 import {layoutLockedPins} from "./locked-layout.mjs";
-import LockedTip,{lockIcon} from "./LockedPins";
+import "./locked-pins.css";
 import {numberedStops,arrangeStops} from "@/lib/travel/route-stops.mjs";
 import {useMapViewport} from "./MapSheet";
 import "./pin-groups.css";
 
 const bounds=extent.bounds as [LatLngTuple,LatLngTuple];
 const noSuggestions:string[]=[];
+const lockIcon='<svg aria-hidden="true" viewBox="0 0 16 16"><rect x="3" y="7" width="10" height="7" rx="2"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg>';
 const noCity:ActiveCatalog["city"]={sights:[],bars:[]};
 type Leaflet=typeof import("leaflet");
 type MapState={map:LeafletMap;L:Leaflet};
 type Props={city?:ActiveCatalog["city"];approach?:[number,number][];guest?:boolean;routeOnly:boolean;showOverview?:boolean;suggestions:string[];choosing:boolean;collection:Collection|null;lang:"ru"|"en";ids:string[];segments:TourRoadSegment[];selected:string;onPlace:(id:string)=>void;overview:number};
 const leader=(dx:number,dy:number)=>dx||dy?'<i style="width:'+Math.hypot(dx,dy)+'px;transform:rotate('+Math.atan2(-dy,-dx)+'rad)"></i>':"";
 const latLng=([lng,lat]:[number,number]):LatLngTuple=>[lat,lng];
-export default function MapCanvas({city=noCity,approach,guest=false,routeOnly,showOverview=false,points,matches,suggestions:nearby,choosing,collection,lang,ids,segments,selected,onPlace,overview,lockedPins,unlockHref}:Props & {
+export default function MapCanvas({city=noCity,approach,guest=false,routeOnly,showOverview=false,points,matches,suggestions:nearby,choosing,collection,lang,ids,segments,selected,onPlace,overview,lockedPins}:Props & {
   matches?:string[];points:Record<string,{lat:number;lng:number;ru:string;en:string}>;
-  lockedPins?:[number,number][];unlockHref?:string;
+  lockedPins?:[number,number][];
 }){
   useMapViewport();
-  const hints=guest&&!routeOnly&&unlockHref?lockedPins:undefined;
+  const hints=guest&&!routeOnly?lockedPins:undefined;
   const inCity=useCallback((id:string)=>city.sights.includes(id)||city.bars.includes(id),[city]);
   // Suggestions in the editing panel should not pull a ready-made trip out of frame.
   const suggestions=routeOnly?noSuggestions:nearby;
@@ -227,31 +228,21 @@ export default function MapCanvas({city=noCity,approach,guest=false,routeOnly,sh
       }
       if(!guest)for(const id of singles)pin(id).addTo(ordinary);
       if(hints){
-        // Every lock opens the same invitation. One tab stop avoids dozens
-        // of identical actions between the current map and route controls.
-        let keyboard=true;
+        // Decorative only. The guest counter links to the full map.
         for(const {cell,dx,dy,count} of layoutLockedPins(hints,p=>map.project(p),reserved,zoom)){
-          const focusable=keyboard&&map.getBounds().contains(cell);
-          const label=count>1 ? (ru?"Мест на полной карте — "+count:count+" places on the full map")
-            : (ru?"Место на полной карте":"Place on the full map");
           const marker=L.marker(cell,{
-            keyboard:focusable, autoPanOnFocus:false, zIndexOffset:-10000,
+            interactive:false, keyboard:false, autoPanOnFocus:false, zIndexOffset:-10000,
             icon:L.divIcon({className:"km-locked-pin",iconSize:[24,24],iconAnchor:[12-dx,12-dy],
               html:lockIcon+(count>1?"<b>"+count+"</b>":"")})
           }).addTo(ordinary);
-          const el=marker.getElement()!;
-          el.setAttribute("aria-label",label);
-          el.setAttribute("aria-expanded","false");
-          el.setAttribute("aria-haspopup","dialog");
-          if(focusable)keyboard=false;
-          else el.setAttribute("aria-hidden","true");
+          marker.getElement()?.setAttribute("aria-hidden","true");
         }
       }
     };
     drawPins();
     map.on("zoomend resize",drawPins);
     return ()=>{map.off("zoomend resize",drawPins);ordinary.remove();cityOnly.remove()};
-  },[instance,ids,lang,selected,onPlace,collection,suggestions,choosing,point,points,matches,guest,routeOnly,overview,city,inCity,hints,ru]);
+  },[instance,ids,lang,selected,onPlace,collection,suggestions,choosing,point,points,matches,guest,routeOnly,overview,city,inCity,hints]);
   // Resize only automatically fitted views. Keep manual zoom on the free map and selected place.
   const tripLayout=!selected&&(ids.length||collection||matches?.length)?layout:0;
   useEffect(()=>{
@@ -320,7 +311,6 @@ export default function MapCanvas({city=noCity,approach,guest=false,routeOnly,sh
   },[instance,ids,segments,selected,overview,showOverview,tripLayout,collection,suggestions,choosing,point,matches,approach,city,inCity]);
   return <>
     <div className="km-canvas" ref={node} aria-label={ru?"Карта Кыргызстана и юго-востока Казахстана":"Kyrgyzstan and south-eastern Kazakhstan"}/>
-    {instance&&hints&&unlockHref&&<LockedTip map={instance.map} href={unlockHref} ru={ru}/>}
     {(!instance||error)&&<div className="km-hint" role="status">{error?(ru?"Не удалось загрузить часть карты. Обновите страницу.":"Some map data could not load. Reload the page."):(ru?"Загружаем карту…":"Loading map…")}</div>}
   </>;
 }

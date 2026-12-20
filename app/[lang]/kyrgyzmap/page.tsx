@@ -34,43 +34,48 @@ export default async function Year({params,searchParams}:Props) {
   const hasTrip=/^(stops|tour|preset)=/.test(next);
   const open=Object.keys(guestPoints).length, total=Object.keys(catalog.points).length;
   const example="bishkek,burana,chong-kemin,kochkor,kalmak-ashuu-pass,sonkol,mels-pass,tashrabat,kel-suu,tosor-pass,altyn-arashan,bishkek";
-  const action=active?t("Открыть полную карту","Open full map"):account?t("Мой кабинет","My account"):t("Открыть бесплатно на год","Get a free year");
+  const action=active?t("Открыть карту","Open map"):account?t("Мой кабинет","My account"):t("Войти по почте","Sign in by email");
   const go=active?route:account?"/"+lang+"/my-travel":"#access";
   const credit=<a className="ky-credit" href="https://www.openstreetmap.org/copyright" rel="noopener noreferrer" target="_blank">© OpenStreetMap contributors · geoBoundaries</a>;
   return <main className="k360-home k360-landing ky-page">
     <SeoJsonLd data={pageSchema(lang,"/kyrgyzmap")}/>
     <LandingHeader lang={lang} guides/>
     <div className="k360-container">
-      <a className="ky-return" href={route}>← {hasTrip?t("Вернуться к маршруту","Back to my route"):t("К карте","Back to the map")}</a>
+      <div className="ky-topline">
+        <a className="ky-return" href={route}>← {hasTrip?t("К маршруту","Back to my route"):t("К карте","Back to the map")}</a>
+        <span className="ky-label">KyrgyzMap · {t("Карта Эмиля","Emil’s map")}</span>
+      </div>
       <section className="ky-hero">
         <div>
-          <span className="ky-label">KyrgyzMap · {t("Карта Эмиля","Emil’s map")}</span>
           <h1>{t("Ваш маршрут по Кыргызстану","Your own route through Kyrgyzstan")}</h1>
-          <p>{t("Выбирайте из "+total+" мест, планируйте ночёвки и считайте расходы на всю компанию. В дорогу возьмите PDF с остановками и сметой.",
-            "Pick from "+total+" places, plan overnight stops and estimate costs for your group. Take a PDF of the route and budget with you.")}</p>
-          <a className="k360-primary-button" href={go}>{action} <span aria-hidden="true">→</span></a>
-          {!account&&<small>{t("Банковская карта не нужна. Без автопродления.","No payment card or auto-renewal.")}</small>}
+          <p>{t("Выберите остановки из "+total+" мест, наметьте ночёвки и скачайте маршрут со сметой в PDF.",
+            "Choose from "+total+" places, plan overnight stops and download your route and budget as a PDF.")}</p>
+          <div className="ky-actions">
+            <a className="k360-primary-button" href={go}>{action} <span aria-hidden="true">→</span></a>
+            <a className="ky-jump" href="#example">{t("Пример поездки","Sample trip")} <span aria-hidden="true">↓</span></a>
+          </div>
+          {!account&&<small>{t("Год бесплатно · Без автопродления","One year free · No auto-renewal")}</small>}
         </div>
         <div>
           <CompareMaps lang={lang} open={open} total={total}/>
           {credit}
         </div>
       </section>
-      <section className="ky-plan">
+      <section className="ky-plan" id="example" aria-labelledby="example-heading">
         <span className="ky-label">{t("Пример поездки · 4 человека","Sample trip · 4 travellers")}</span>
-        <h2>{t("Из Бишкека к Кёль-Суу и обратно","From Bishkek to Kel-Suu and back")}</h2>
+        <h2 id="example-heading">{t("Из Бишкека к Кёль-Суу и обратно","From Bishkek to Kel-Suu and back")}</h2>
         <ul>{[t("8 дней","8 days"),t("7 ночей","7 nights"),t("12 остановок","12 stops"),t("1 668 км","1,668 km")].map(item=><li key={item}>{item}</li>)}</ul>
         <div className="ky-pair">
           <article>
             <h3>{t("01. Выберите места","01. Pick your stops")}</h3>
-            <p>{t("На гостевой карте уже можно собрать маршрут. После входа откроются ещё "+(total-open)+" мест с фотографиями и подсказками. Посмотрите, как выглядит карточка Кёль-Суу.",
-              "Build a route as a guest. Sign in for "+(total-open)+" more places with photos and local tips. Here’s a sample place card for Kel-Suu.")}</p>
+            <p>{t("Начните маршрут без входа. Подтвердите почту, чтобы открыть ещё "+(total-open)+" мест с фото и советами Эмиля.",
+              "Start planning as a guest. Verify your email for "+(total-open)+" more places with photos and Emil’s tips.")}</p>
             <Example lang={lang} id="place" alt={t("Карточка озера Кёль-Суу","Kel-Suu Lake place card")}/>
           </article>
           <article>
             <h3>{t("02. Проверьте дорогу","02. Check the drive")}</h3>
-            <p>{t("Расстояние и время в пути пересчитаются, если переставить остановки. Пунктир отмечает участок между дорогой и меткой.",
-              "Reorder stops to compare driving distances and times. Dashed lines show the gap from the road to the pin.")}</p>
+            <p>{t("Меняйте порядок остановок и сравнивайте расстояние и время в пути. Пунктир ведёт от дороги до метки.",
+              "Reorder stops to compare driving distances and times. Dashes mark the gap from road to pin.")}</p>
             <Example lang={lang} id="trip" alt={t("Карта маршрута с двенадцатью остановками","Map showing the 12 stops")}/>
             {credit}
             <a className="k360-text-link" href={"/"+lang+"/map?stops="+example} target="_blank" rel="noopener noreferrer">{t("Разобрать маршрут на карте","Explore the sample route")} ↗</a>
@@ -80,14 +85,14 @@ export default async function Year({params,searchParams}:Props) {
       <section className="ky-tools">
         <article>
           <h3>{t("03. Сравните расходы","03. Compare costs")}</h3>
-          <p>{t("Переключите вариант поездки. В самостоятельном путешествии отдельно показан возвратный залог, в джип-туре учтены услуги водителя. Это пример расчёта для четверых.",
-            "Switch between travel styles for a group of four. Self-drive shows the refundable deposit separately. The guided estimate includes the driver.")}</p>
+          <p>{t("В смете на аренду машины отдельно виден возвратный залог. В цену джип-тура входит работа водителя.",
+            "The self-drive estimate lists the refundable deposit separately. The jeep tour includes the driver’s fee.")}</p>
           <Costs lang={lang}/>
         </article>
         <article>
           <h3>{t("04. Распределите ночёвки","04. Plan each night")}</h3>
-          <p>{t("Карта предлагает места для ночлега по пути. Оставьте ещё одну ночь у озера или перенесите её в город. Из каждой остановки можно перейти к поиску жилья на Booking.com.",
-            "The planner suggests overnight stops. Add a night by a lake or move it to town. Follow the Booking.com links to find a place to stay.")}</p>
+          <p>{t("Карта подскажет, где переночевать. Меняйте число ночей и смотрите жильё на Booking.com у каждой остановки.",
+            "Adjust the suggested overnight stops and check Booking.com for accommodation at each one.")}</p>
           <Example lang={lang} id="stays" alt={t("Ночёвки по точкам и поиск жилья","Overnight stops and accommodation search")}/>
         </article>
       </section>

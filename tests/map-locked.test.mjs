@@ -59,6 +59,20 @@ test("guest lock hints yield to public hit areas and disappear at close zoom", (
   assert.deepEqual(layoutLockedPins(cells,project,reserved,17),[]);
 });
 
+test("locked pins are decorative and leave gestures, keyboard and popups to the map", () => {
+  const canvas = read("app/[lang]/map/MapCanvas.tsx");
+  const css = read("app/[lang]/map/locked-pins.css");
+  const lock = canvas.match(/L\.marker\(cell,\s*\{[\s\S]*?\.addTo\(ordinary\);/)?.[0];
+  assert.ok(lock?.includes("km-locked-pin"));
+  for (const option of ["interactive", "keyboard", "autoPanOnFocus"]) {
+    assert.match(lock, new RegExp(option + "\\s*:\\s*false"));
+  }
+  assert.doesNotMatch(lock, /title:|\.on\(|\.bindTooltip\(|\.bindPopup\(/);
+  assert.doesNotMatch(canvas, /LockedTip|km-locked-tip|unlockHref/);
+  assert.match(css, /\.km-locked-pin\s*\{[^}]*pointer-events:\s*none/);
+  assert.doesNotMatch(css, /:hover|:focus|:active|km-locked-tip/);
+});
+
 test("public tour components never import the catalogue on the client and each day has matching legs", () => {
   const client = read("app/[lang]/TourRouteContent.tsx");
   const imports = ts.transpileModule(client, {fileName:"TourRouteContent.tsx",compilerOptions:{

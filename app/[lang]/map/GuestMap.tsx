@@ -197,7 +197,7 @@ export default function GuestMap({lang, enabled, signedIn, showAccess, options, 
     <h1 className="sr-only">{t("Map of Kyrgyzstan","Карта Кыргызстана")}</h1>
     <div className="km-stage">
       <MapCanvas guest routeOnly={!!tour || (!!preset && panel!=="places")} lang={lang} points={mapPoints} selected={tour?highlight:selected} overview={overview} approach={approach}
-        lockedPins={lockedPins} unlockHref={offer?unlockHref:undefined}
+        lockedPins={offer?lockedPins:undefined}
         ids={visible} suggestions={suggestions} segments={segments} choosing={browsing} collection={null}
         showOverview={wide && browsing} onPlace={tour?focusTourPin:choosePlace}/>
       <MapBrand lang={lang} href={"/"+other+"/map"+(next?"?"+next:"")}/>
@@ -226,7 +226,7 @@ export default function GuestMap({lang, enabled, signedIn, showAccess, options, 
               <dd>{t("Stops and estimates stay in this browser on this device. Download a PDF for the road.","Маршруты и сметы сохраняются в этом браузере на этом устройстве. Скачайте PDF в дорогу.")}</dd></div>
           </dl>
         </div>
-        <div className="guest-access"><a href={unlockHref}>{offer?t("Unlock for free","Открыть бесплатно"):accountLabel} →</a></div>
+        <div className="guest-access"><a href={unlockHref}>{offer?t("Explore the full map","О полной карте"):accountLabel} →</a></div>
       </div>
     </MapSheet> : selected ? <MapSheet className="km-sheet km-floating" lang={lang} label={heading} key={selected}>
       <PanelHeader lang={lang} title={heading} count={stops.length} trip={showTrip} back={()=>select("")} close={overviewMap}/>
@@ -260,7 +260,7 @@ export default function GuestMap({lang, enabled, signedIn, showAccess, options, 
           {summary}
           {offer && nearbyCount>0 && <a className="guest-nearby" href={unlockHref}>
             <strong>{t("More places near your drive","Ещё места вдоль маршрута")} · ≈ {nearbyCount}</strong>
-            <span>{t("Within about 15 km of the road. See the full map for free","В пределах 15 км от дороги. Открыть бесплатно")} →</span>
+            <span>{t("Within about 15 km of the road. Explore the full map","В пределах 15 км от дороги. О полной карте")} →</span>
           </a>}
           {stops.length>1&&<a className="guest-quote" href={"/"+lang+"/plan-your-trip?stops="+stops.join(",")}>
             {t("Ask Emil for a quote","Узнать стоимость у Эмиля")} →</a>}
@@ -287,6 +287,6 @@ export default function GuestMap({lang, enabled, signedIn, showAccess, options, 
         </>}
       </div>
     </MapSheet> : null}
-    <MapDock offer={offer} onAccess={()=>window.location.assign(unlockHref)} lang={lang} active={view||null} count={stops.length} open={openPanel}/>
+    <MapDock onAccess={()=>window.location.assign(unlockHref)} lang={lang} active={view||null} count={stops.length} open={openPanel}/>
   </main>;
 }
