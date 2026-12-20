@@ -486,7 +486,8 @@ test("dynamic URLs and later referrers cannot disclose arbitrary path segments",
 
 test("only approved public guides get distinct consented views and landing paths", () => {
   for (const id of ["altyn-arashan-from-karakol", "central-asia-itinerary", "karakol-jyrgalan-skiing",
-    "kel-suu-kok-kiya", "kyrgyzstan-road-trip-cost"]) {
+    "kel-suu-kok-kiya", "kyrgyzstan-road-trip-cost", "song-kul-lake", "issyk-kul-north-or-south",
+    "day-trips-from-bishkek", "best-time-to-visit-kyrgyzstan", "kyrgyzstan-itinerary-7-or-10-days"]) {
     const a = setup();
     a.navigate(`/en/guides/${id}?email=private@example.org#secret-fragment`);
     a.syncPublicAnalytics();

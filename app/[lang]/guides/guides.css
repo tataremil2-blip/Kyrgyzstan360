@@ -46,6 +46,29 @@ html body .advice .advice-feature h2 {
 .advice-read > aside { grid-column: 2; grid-row: 1; }
 .advice-body { grid-column: 1; grid-row: 1; min-width: 0; }
 .advice-body section + section, .advice-note { margin-top: 34px; }
+.advice-body section { scroll-margin-top: 6rem; }
+.advice-contents { margin-top: 24px; border-block: 1px solid var(--k360-line); color: var(--k360-pine); }
+.advice-contents summary {
+  cursor: pointer; list-style: none; font-weight: 680; min-height: 52px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.advice-contents summary::-webkit-details-marker { display: none; }
+.advice-contents summary span { font-size: 23px; line-height: 1; }
+.advice-contents[open] summary span { transform: rotate(45deg); }
+.advice-contents nav { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; padding-bottom: 12px; }
+.advice-contents nav a { display: flex; align-items: center; min-height: 44px; padding: 7px 0; font-size: 15px; line-height: 1.45; }
+.advice-contents a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.advice-contents + .advice-read { border: 0; padding-top: 0; margin-top: 28px; }
+.advice-map {
+  margin-top: 16px; display: inline-flex; align-items: center; gap: 10px;
+  min-height: 46px; padding: 12px 16px; background: var(--k360-mist); color: var(--k360-pine);
+  border-radius: 14px; font-size: 15px; font-weight: 670; line-height: 1.4;
+}
+.advice-map svg { flex-shrink: 0; }
+.advice-map:hover { color: white; background: var(--k360-pine); }
+.advice-scene { margin: 20px 0 0; }
+.advice-scene img { width: 100%; height: auto; aspect-ratio: 1.85; object-fit: cover; border-radius: var(--k360-radius); }
+.advice-scene figcaption { font-size: 14px; color: var(--k360-muted); line-height: 1.5; margin-top: 8px; }
 html body .advice .advice-body h2 { margin: 0; font-size: clamp(23px, 2vw, 29px); line-height: 1.2; }
 .advice-body p { font-size: clamp(16px, 1.3vw, 18px); line-height: 1.7; margin: 14px 0 0; }
 .advice-facts {
@@ -71,6 +94,9 @@ html body .advice .advice-facts h2 { font-size: 22px; line-height: 1.22; margin:
 .advice .k360-container > .advice-links { margin-bottom: var(--section-space); }
 .advice-next { border-top: 1px solid var(--k360-line); }
 @media (max-width: 760px) {
+  .advice-contents nav { grid-template-columns: 1fr; }
+  .advice-scene img { aspect-ratio: 1.55; }
+  .advice-contents + .advice-read { margin-top: 18px; }
   .advice-split, .advice-read, .advice-feature .advice-split { grid-template-columns: 1fr; gap: 20px; }
   .advice-split img { aspect-ratio: 1.8; }
   .advice-feature .advice-split > div { padding: 0 19px 20px; }

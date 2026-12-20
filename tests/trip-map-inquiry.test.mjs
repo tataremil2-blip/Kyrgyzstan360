@@ -20,7 +20,7 @@ function load(fileName, mocks = {}) {
 const tours = createRequire(import.meta.url)("../lib/trip-pdf/tour-routes.json");
 const map = load("lib/travel/map-intent.ts");
 const guides = load("lib/travel-guides.ts", Object.fromEntries(
-  ["arashan", "budget", "central-asia", "kel-suu", "snow"].map(id =>
+  ["arashan", "budget", "central-asia", "kel-suu", "snow", "seasons", "bishkek", "issyk-kul", "son-kul", "week"].map(id =>
     ["./guide-" + id, load("lib/guide-" + id + ".ts")]),
 ));
 const { validateLead } = load("lib/email-leads/validation.ts");

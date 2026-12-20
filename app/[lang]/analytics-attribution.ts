@@ -19,6 +19,8 @@ const safeClickId = /^(?=[A-Za-z0-9_-]*[A-Za-z])[A-Za-z0-9_-]{20,150}$/;
 const guideIds = new Set([
   "altyn-arashan-from-karakol", "central-asia-itinerary", "karakol-jyrgalan-skiing",
   "kel-suu-kok-kiya", "kyrgyzstan-road-trip-cost",
+  "song-kul-lake", "issyk-kul-north-or-south", "day-trips-from-bishkek",
+  "best-time-to-visit-kyrgyzstan", "kyrgyzstan-itinerary-7-or-10-days",
 ]);
 
 export function publicArticleId(path: string) {

@@ -7,6 +7,9 @@ const topics = {
   lake: ["kel-suu-kok-kiya", "Кёль-Суу и ночёвка в Кок-Кие", "Kel-Suu and a night in Kok-Kiya"],
   springs: ["altyn-arashan-from-karakol", "Алтын-Арашан из Каракола", "Altyn Arashan from Karakol"],
   length: ["central-asia-itinerary", "Как выбрать между 12 и 25 днями", "Choosing between 12 and 25 days"],
+  seasons: ["best-time-to-visit-kyrgyzstan", "Когда ехать в Кыргызстан", "When to visit Kyrgyzstan"],
+  songKul: ["song-kul-lake", "Ночёвка на Сон-Куле", "A night at Song-Kul"],
+  week: ["kyrgyzstan-itinerary-7-or-10-days", "На машине за 7 или 10 дней", "7 or 10 days by car"],
 } as const;
 
 export default function ReadingLinks({lang, items}: {lang: Locale; items: (keyof typeof topics)[]}) {

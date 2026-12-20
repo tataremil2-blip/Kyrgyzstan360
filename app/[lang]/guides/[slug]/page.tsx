@@ -2,7 +2,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { LocalizedAnchor } from "@/app/LocalizedLink";
 import { isLocale } from "@/lib/i18n";
-import { findGuide, travelGuides } from "@/lib/travel-guides";
+import { findGuide, relatedGuides, travelGuides } from "@/lib/travel-guides";
 import { metadataFor, pageSchema } from "@/lib/seo";
 import LandingHeader from "../../LandingHeader";
 import SeoJsonLd from "../../SeoJsonLd";
@@ -30,7 +30,7 @@ export default async function GuidePage({ params }: Props) {
   const ru = lang === "ru";
   const text = guide[lang];
   const formatDate = new Intl.DateTimeFormat(ru ? "ru-RU" : "en-GB", { dateStyle: "long", timeZone: "UTC" });
-  const more = [...travelGuides, ...travelGuides].slice(travelGuides.indexOf(guide) + 1, travelGuides.indexOf(guide) + 3);
+  const more = relatedGuides(guide);
   return <main className="k360-home k360-landing advice">
     <SeoJsonLd data={pageSchema(lang, "/guides/" + slug)} />
     <LandingHeader lang={lang} guides />
@@ -57,10 +57,17 @@ export default async function GuidePage({ params }: Props) {
             </div>
           </div>
           <figure>
-            <Image src={guide.image} alt={text.alt} sizes="(max-width: 760px) 100vw, 540px" width={720} height={500} preload />
+            <Image src={guide.image} alt={text.alt} sizes="(max-width: 760px) 100vw, 540px" width={720} height={500}
+              style={{ objectPosition: guide.imagePosition }} preload />
             <PhotoCredit guide={guide} />
           </figure>
         </header>
+        {text.sections.length >= 4 && <details className="advice-contents">
+          <summary>{ru ? "В этой статье" : "In this guide"} <span aria-hidden="true">+</span></summary>
+          <nav aria-label={ru ? "Разделы статьи" : "Guide sections"}>
+            {text.sections.map(({ heading }, i) => <a key={heading} href={"#part-" + (i + 1)}>{heading}</a>)}
+          </nav>
+        </details>}
         <div className="advice-read">
           <aside>
             <div className="advice-facts">
@@ -73,9 +80,21 @@ export default async function GuidePage({ params }: Props) {
             </div>
           </aside>
           <div className="advice-body">
-            {text.sections.map(({ heading, paragraphs }) => <section key={heading}>
+            {text.sections.map(({ heading, paragraphs, map, mapLabel, photo }, i) => <section key={heading} id={"part-" + (i + 1)}>
               <h2>{heading}</h2>
               {paragraphs.map(p => <p key={p}>{p}</p>)}
+              {photo && <figure className="advice-scene">
+                <Image src={photo.src} alt={photo.alt} width={720} height={440} sizes="(max-width: 760px) 100vw, 660px"
+                  style={{ objectPosition: photo.position }} />
+                <figcaption>{photo.caption}</figcaption>
+                <PhotoCredit guide={photo} />
+              </figure>}
+              {map && <LocalizedAnchor className="advice-map" href={map}>
+                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
+                  <path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16"/>
+                </svg>
+                {mapLabel} <span aria-hidden="true">→</span>
+              </LocalizedAnchor>}
             </section>)}
             <aside className="advice-note">
               <strong>{ru ? "Совет Эмиля" : "Emil’s tip"}</strong>

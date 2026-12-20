@@ -266,14 +266,16 @@ const routes = { href: "/guides/central-asia-itinerary", en: "Compare the 12-day
 const winter = { href: "/winter-freeride", en: "Eight-day winter itinerary and prices", ru: "Зимняя экспедиция на восемь дней и цены" };
 
 export const journeyReading: Record<string, Reading[]> = {
-  "12-days-kyrgyzstan": [lakes, routes],
+  "12-days-kyrgyzstan": [lakes, routes, { href: "/guides/song-kul-lake", ru: "Как доехать до Сон-Куля", en: "Getting to Song-Kul" }],
   "25-days-central-asia": [routes],
-  "private-adventure-with-friends": [lakes, { href: "/tours/individual", en: "Six-day private tour and prices", ru: "Индивидуальный тур на шесть дней и цены" }],
+  "private-adventure-with-friends": [lakes, { href: "/guides/day-trips-from-bishkek", ru: "Куда поехать из Бишкека на день", en: "Day trips from Bishkek" },
+    { href: "/tours/individual", en: "Six-day private tour and prices", ru: "Индивидуальный тур на шесть дней и цены" }],
   "4x4-adventure-with-friends": [
     { href: "/guides/kyrgyzstan-road-trip-cost", en: "An eight-day budget for four friends", ru: "Смета поездки на восемь дней для четверых" },
     { href: "/tours/highland-loop", en: "Highland loop day by day", ru: "Программа горного кольца по дням" },
   ],
   "summer-festival-adventure": [
+    { href: "/guides/issyk-kul-north-or-south", ru: "Какой берег Иссык-Куля выбрать", en: "Choosing a shore of Issyk-Kul" },
     { href: "/journeys/birthday-in-kyrgyzstan", en: "A birthday by Issyk-Kul for 45 guests", ru: "День рождения на Иссык-Куле для 45 гостей" },
     { href: "/journeys/colors-and-traditions", en: "Yurt stays and traditional games", ru: "Ночёвки в юртах и национальные игры" },
   ],

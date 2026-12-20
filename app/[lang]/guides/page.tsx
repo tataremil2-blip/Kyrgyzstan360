@@ -32,11 +32,12 @@ export default async function Guides({ params }: PageProps<"/[lang]/guides">) {
       </nav>
       <h1>{ru ? "Советы Эмиля" : "Travel tips from Emil"}</h1>
       <p className="advice-intro">{ru
-        ? "Сколько стоит неделя в горах, где оставить машину и как выбрать маршрут по Кыргызстану. Делюсь тем, что проверил в поездках с гостями."
-        : "What a week in the mountains costs, where to leave the car and how to choose a route through Kyrgyzstan. Lessons from trips with my guests."}</p>
+        ? "Что успеть за день из Бишкека, какой берег Иссык-Куля выбрать и где заночевать по дороге. Откройте маршрут из статьи на карте и меняйте остановки под свои планы."
+        : "Where to go for a day from Bishkek, which shore of Issyk-Kul to take and where to spend the night. Open a route on the map and adjust the stops to fit your trip."}</p>
       <article className="advice-feature">
         <LocalizedAnchor className="advice-split" href={"/guides/" + feature.slug}>
-          <Image width={720} height={440} sizes="(max-width: 760px) 100vw, 570px" src={feature.image} alt={story.alt} preload />
+          <Image width={720} height={440} sizes="(max-width: 760px) 100vw, 570px" src={feature.image} alt={story.alt}
+            style={{ objectPosition: feature.imagePosition }} preload />
           <div>
             <span className="advice-tag">{story.category}</span>
             <h2>{story.title}</h2>

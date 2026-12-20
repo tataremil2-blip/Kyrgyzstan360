@@ -4,7 +4,7 @@ import type { Locale } from "@/lib/i18n";
 import type { TravelGuide } from "@/lib/travel-guides";
 import "./guide-cards.css";
 
-export function PhotoCredit({ guide }: { guide: TravelGuide }) {
+export function PhotoCredit({ guide }: { guide: Pick<TravelGuide, "credit"> }) {
   const credit = guide.credit;
   return credit && <small className="advice-credit">
     <a href={credit.url}>{credit.name}</a> · <a href={credit.terms}>{credit.license}</a>
@@ -22,7 +22,8 @@ export default function GuideCards({ lang, items, compact = false }: {
       const Heading = compact ? "h3" : "h2";
       return <article key={guide.slug}>
         <LocalizedAnchor className="advice-card" href={"/guides/" + guide.slug}>
-          <Image width={460} height={340} sizes="(max-width: 600px) 110px, 200px" src={guide.image} alt={copy.alt} />
+          <Image width={460} height={340} sizes="(max-width: 600px) 110px, 200px" src={guide.image} alt={copy.alt}
+            style={{ objectPosition: guide.imagePosition }} />
           <div>
             <span className="advice-tag">{copy.category}</span>
             <Heading>{copy.title}</Heading>

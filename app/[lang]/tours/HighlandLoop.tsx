@@ -47,7 +47,7 @@ export default function HighlandLoop({ lang }: { lang: Locale }) {
       </aside>
     </div>
     <TourRouteMap route={route} lang={lang} />
-    <ReadingLinks lang={lang} items={["budget", "lake", "springs"]} />
+    <ReadingLinks lang={lang} items={["budget", "songKul", "lake", "springs"]} />
     <section id="booking" className="k360-container hl-booking">
       <div>
         <p className="k360-kicker">{t("Один внедорожник на вашу группу", "One 4×4 for your group")}</p>

@@ -127,6 +127,6 @@ export default async function ToursPage({ params }: PageProps<"/[lang]/tours">) 
         </div>
       </section>
     </div>
-    <ReadingLinks lang={lang} items={["length", "budget", "snow"]} />
+    <ReadingLinks lang={lang} items={["seasons", "week", "length", "budget", "snow"]} />
   </main>;
 }

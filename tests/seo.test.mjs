@@ -4,6 +4,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import vm from 'node:vm';
 import ts from 'typescript';
+import { guestOverview } from '../lib/travel/place-categories.mjs';
 
 const cache = new Map();
 function load(file) {
@@ -84,7 +85,7 @@ test("guide index, article metadata and real map destinations agree in both lang
   const points = JSON.parse(readFileSync("lib/trip-pdf/catalog.json", "utf8")).points;
   assert.equal(findGuide("missing"), undefined);
   assert.equal(new Set(travelGuides.map(g => g.slug)).size, travelGuides.length);
-  assert.ok(travelGuides.length > 2);
+  assert.ok(travelGuides.length >= 10);
   for (const lang of ["en", "ru"]) {
     const index = seo.pageSchema(lang, "/guides")["@graph"];
     assert.ok(index.some(x => x["@type"] === "CollectionPage"));
@@ -106,12 +107,40 @@ test("guide index, article metadata and real map destinations agree in both lang
       assert.equal(crumbs[1].item, seo.canonical(lang, "/guides"));
       assert.equal(crumbs[2].item, url);
       assert.ok(text.rows.length && text.sections.length && text.alt && text.tip);
-      for (const href of [guide.map, guide.related]) {
+      for (const href of [guide.map, guide.related, ...text.sections.flatMap(s => s.map ? [s.map] : [])]) {
         const u = new URL(href, seo.siteOrigin);
         assert.equal(u.origin, seo.siteOrigin);
         if (u.pathname !== "/map") assert.ok(entries[u.pathname], href);
         else if (u.searchParams.has("tour")) assert.ok(tours.some(t => t.id === u.searchParams.get("tour")));
-        else for (const id of (u.searchParams.get("stops") || u.searchParams.get("place")).split(",")) assert.ok(Object.hasOwn(points, id));
+        else {
+          const ids = (u.searchParams.get("stops") || u.searchParams.get("place")).split(",");
+          for (const [i, id] of ids.entries()) {
+            assert.ok(Object.hasOwn(points, id) && guestOverview.some(([key]) => key === id), id);
+            assert.notEqual(id, ids[i-1]);
+          }
+        }
+      }
+    }
+  }
+});
+
+test("guide maps, real photos and further reading work across languages", () => {
+  const { travelGuides, relatedGuides } = load("lib/travel-guides.ts");
+  const routes = copy => copy.sections.map(s => s.map);
+  for (const guide of travelGuides) {
+    assert.deepEqual(routes(guide.en), routes(guide.ru), guide.slug);
+    const more = relatedGuides(guide);
+    assert.equal(new Set(more).size, 2);
+    assert.ok(more.every(item => item !== guide && travelGuides.includes(item)));
+    for (const lang of ["ru", "en"]) {
+      for (const section of guide[lang].sections) {
+        assert.ok(section.heading && section.paragraphs.length);
+        if (section.map) assert.ok(section.mapLabel && section.map.startsWith("/map?"));
+        const photo = section.photo;
+        if (photo) {
+          assert.ok(photo.alt && photo.caption && existsSync("public" + photo.src), photo.src);
+          if (photo.src.startsWith("/map-photos/")) assert.ok(photo.credit?.url && photo.credit?.license);
+        }
       }
     }
   }
