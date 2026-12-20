@@ -22,9 +22,11 @@ export default function GroupDepartureCalendar({ departures }: { departures: Dep
       {departures.map(({ month, dates }) => <div key={month}>
         <h3>{translate(month)}</h3>
         {dates.map(date => {
-          const range = /[A-Za-z]/.test(date) ? date : date + " " + month;
+          const crossMonth = /[A-Za-z]/.test(date);
+          const range = crossMonth ? date : date + " " + month;
           const label = formatDepartureLabel(range + " 2027", locale);
-          return <button key={date} type="button" aria-label={label} aria-haspopup="dialog"
+          return <button key={date} type="button" className={crossMonth ? "gt-cross-month" : undefined}
+            aria-label={label} aria-haspopup="dialog"
             onClick={() => { setSelectedDate(label); dialog.current?.showModal(); }}>
             {formatDepartureLabel(date, locale)} <span aria-hidden="true">↗</span>
           </button>;

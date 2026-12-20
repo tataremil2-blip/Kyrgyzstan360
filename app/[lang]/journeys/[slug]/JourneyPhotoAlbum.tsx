@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { JourneyArticleImage } from "@/lib/journeys";
 import type { Locale } from "@/lib/i18n";
 import "./journey-photo-album.css";
@@ -27,9 +27,9 @@ export default function JourneyPhotoAlbum({ heading, images, locale, cover = fal
     requestAnimationFrame(() => returnFocusRef.current?.focus());
   };
 
-  const move = (offset: number) => {
+  const move = useCallback((offset: number) => {
     setSelectedIndex((current) => current === null ? null : (current + offset + images.length) % images.length);
-  };
+  }, [images.length]);
 
   useEffect(() => {
     if (selectedIndex === null) return;
@@ -46,7 +46,7 @@ export default function JourneyPhotoAlbum({ heading, images, locale, cover = fal
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [selectedIndex]);
+  }, [selectedIndex, move]);
 
   if (images.length === 0) return null;
   const activeIndex = selectedIndex ?? 0;
