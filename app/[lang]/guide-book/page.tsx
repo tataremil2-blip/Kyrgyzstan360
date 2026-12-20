@@ -138,6 +138,10 @@ export default async function GuideBookPage({ params }: PageProps<"/[lang]/guide
           </div>
         </section>
         <Itineraries lang={lang} />
+        <div className={styles.tools}>
+          <a className="k360-text-link" href={"/" + lang + "/guides/best-places-in-kyrgyzstan"}>{t("Explore 15 places before you choose", "15 мест, которые стоит увидеть")} →</a>
+          <a className="k360-text-link" href={"/" + lang + "/guides/kyrgyzstan-itinerary-7-or-10-days"}>{t("Compare 7 and 10 days", "Сравнить 7 и 10 дней в пути")} →</a>
+        </div>
         <section className={styles.section} id="sample" aria-labelledby="sample-title">
           <p className="k360-kicker">{t("Six sample pages", "Шесть страниц из PDF")}</p>
           <h2 id="sample-title">{t("Inside the guidebook", "Загляните в гайдбук")}</h2>
@@ -191,6 +195,10 @@ export default async function GuideBookPage({ params }: PageProps<"/[lang]/guide
             <p className={styles.bundle}>{t("When full map sales open, the guidebook comes with it as a gift.",
               "Когда откроем продажи полной карты, при её покупке вы получите гайдбук в подарок.")}</p>
             <a className="k360-text-link" href={"/" + lang + "/kyrgyzmap"}>{t("Explore KyrgyzMap", "Возможности KyrgyzMap")} <span aria-hidden="true">→</span></a>
+            <div className={styles.tools}>
+              <a className="k360-text-link" href={"/" + lang + "/road-trip-planner"}>{t("Try a 5-day itinerary", "Маршрут на пять дней")} →</a>
+              <a className="k360-text-link" href={"/" + lang + "/trip-calculator"}>{t("Estimate the cost", "Пример расчёта поездки")} →</a>
+            </div>
           </div>
           <div className={styles.mapImage}>
             <a href={"/" + lang + "/map"}><Image src="/kyrgyzstan-map.png" width={1290} height={710}

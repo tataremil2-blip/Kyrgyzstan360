@@ -2,7 +2,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { isLocale } from "@/lib/i18n";
 import { metadataFor, pageSchema } from "@/lib/seo";
-import { travelGuides } from "@/lib/travel-guides";
+import { guideTopics, travelGuides } from "@/lib/travel-guides";
 import { LocalizedAnchor } from "@/app/LocalizedLink";
 import SeoJsonLd from "../SeoJsonLd";
 import LandingHeader from "../LandingHeader";
@@ -21,7 +21,7 @@ export default async function Guides({ params }: PageProps<"/[lang]/guides">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const ru = lang === "ru";
-  const [feature, ...more] = travelGuides;
+  const [feature] = travelGuides;
   const story = feature[lang];
   return <main className="k360-home k360-landing advice">
     <SeoJsonLd data={pageSchema(lang, "/guides")} />
@@ -34,6 +34,9 @@ export default async function Guides({ params }: PageProps<"/[lang]/guides">) {
       <p className="advice-intro">{ru
         ? "Что успеть за день из Бишкека, какой берег Иссык-Куля выбрать и где заночевать по дороге. Откройте маршрут из статьи на карте и меняйте остановки под свои планы."
         : "Where to go for a day from Bishkek, which shore of Issyk-Kul to take and where to spend the night. Open a route on the map and adjust the stops to fit your trip."}</p>
+      <nav className="advice-topics" aria-label={ru ? "Темы статей" : "Browse by topic"}>
+        {guideTopics.map(topic => <a key={topic.id} href={"#" + topic.id}>{topic[lang]} <span aria-hidden="true">↓</span></a>)}
+      </nav>
       <article className="advice-feature">
         <LocalizedAnchor className="advice-split" href={"/guides/" + feature.slug}>
           <Image width={720} height={440} sizes="(max-width: 760px) 100vw, 570px" src={feature.image} alt={story.alt}
@@ -47,9 +50,16 @@ export default async function Guides({ params }: PageProps<"/[lang]/guides">) {
         </LocalizedAnchor>
         <PhotoCredit guide={feature} />
       </article>
-      <GuideCards lang={lang} items={more} />
+      {guideTopics.map(topic => <section className="advice-topic" key={topic.id} id={topic.id}>
+        <div className="home-heading">
+          <h2>{topic[lang]}</h2>
+          <a className="k360-text-link" href="#top">{ru ? "Наверх" : "Top"} ↑</a>
+        </div>
+        <GuideCards lang={lang} items={topic.guides} compact />
+      </section>)}
       <div className="advice-links">
-        <LocalizedAnchor href="/map" className="k360-primary-button">{ru ? "Собрать маршрут на карте" : "Build a route on the map"} →</LocalizedAnchor>
+        <LocalizedAnchor href="/road-trip-planner" className="k360-primary-button">{ru ? "Выбрать маршрут" : "Plan a road trip"} →</LocalizedAnchor>
+        <LocalizedAnchor href="/trip-calculator" className="k360-text-link">{ru ? "Калькулятор поездки" : "Trip cost calculator"} →</LocalizedAnchor>
         <LocalizedAnchor href="/guide-book" className="k360-text-link">{ru ? "Гайдбук по Кыргызстану" : "Kyrgyzstan guidebook"} →</LocalizedAnchor>
       </div>
     </div>

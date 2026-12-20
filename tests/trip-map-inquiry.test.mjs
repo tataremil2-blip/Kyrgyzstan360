@@ -20,10 +20,50 @@ function load(fileName, mocks = {}) {
 const tours = createRequire(import.meta.url)("../lib/trip-pdf/tour-routes.json");
 const map = load("lib/travel/map-intent.ts");
 const guides = load("lib/travel-guides.ts", Object.fromEntries(
-  ["arashan", "budget", "central-asia", "kel-suu", "snow", "seasons", "bishkek", "issyk-kul", "son-kul", "week"].map(id =>
+  ["arashan", "budget", "central-asia", "kel-suu", "snow", "seasons", "bishkek", "issyk-kul", "son-kul", "week",
+    "rental", "comparison", "jeep", "places", "alay", "horses", "essentials", "hiking", "karakol", "bishkek-city"].map(id =>
     ["./guide-" + id, load("lib/guide-" + id + ".ts")]),
 ));
 const { validateLead } = load("lib/email-leads/validation.ts");
+const examples = load("lib/road-trip-examples.ts", {
+  "./trip-budget/engine": load("lib/trip-budget/engine.ts"),
+  "./trip-budget/default-rates": load("lib/trip-budget/default-rates.ts"),
+});
+
+test("all planner drives use connected public road legs and link to published guides", () => {
+  for (const { route, guide } of examples.sampleDrives) {
+    assert.equal(map.mapIntent(route.intent), "stops=" + route.ids.join(","));
+    assert.ok(guides.findGuide(guide), guide);
+    assert.ok(route.legs.every(day => day.seconds > 0 && day.meters > 0));
+    assert.equal(route.ids[0], "bishkek");
+    assert.equal(route.ids.at(-1), "bishkek");
+  }
+  const lake = examples.lakeDrive;
+  assert.equal(guides.findGuide("kyrgyzstan-self-drive-or-guided").map, "/map?" + lake.intent);
+  assert.equal(lake.legs.length, 5);
+  assert.equal(Math.round(lake.meters / 1000), 860);
+  for (const lang of ["ru", "en"]) {
+    const next = lake.intent + "&tool=budget";
+    assert.equal(map.accountPath(lang, next), "/" + lang + "/my-travel?next=" + encodeURIComponent(next));
+  }
+});
+
+test("calculator examples agree with article totals, count people and keep the deposit separate", () => {
+  for (const [party, self, guided] of [[2, 1386.63, 2036.63], [4, 1876.63, 2526.63]]) {
+    const quote = examples.exampleBudget(party);
+    assert.equal(quote.self, self);
+    assert.equal(quote.guided, guided);
+    assert.equal(quote.lodging, 4 * party * 30);
+    assert.equal(quote.meals, 5 * party * 25);
+    assert.equal(quote.budget, self + 700);
+    assert.ok(!("rates" in quote || "guide" in quote || "guideStay" in quote));
+    const article = guides.findGuide("kyrgyzstan-self-drive-or-guided");
+    for (const total of [self, guided]) {
+      assert.ok(article.en.rows.some(row => row.join(" ").includes(total.toLocaleString("en-US"))));
+      assert.ok(article.ru.rows.some(row => row.join(" ").replaceAll(/\s/g, "").includes(String(total).replace(".", ","))));
+    }
+  }
+});
 let selection;
 const empty = () => null;
 const page = load("app/[lang]/plan-your-trip/page.tsx", {

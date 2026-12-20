@@ -487,7 +487,11 @@ test("dynamic URLs and later referrers cannot disclose arbitrary path segments",
 test("only approved public guides get distinct consented views and landing paths", () => {
   for (const id of ["altyn-arashan-from-karakol", "central-asia-itinerary", "karakol-jyrgalan-skiing",
     "kel-suu-kok-kiya", "kyrgyzstan-road-trip-cost", "song-kul-lake", "issyk-kul-north-or-south",
-    "day-trips-from-bishkek", "best-time-to-visit-kyrgyzstan", "kyrgyzstan-itinerary-7-or-10-days"]) {
+    "day-trips-from-bishkek", "best-time-to-visit-kyrgyzstan", "kyrgyzstan-itinerary-7-or-10-days",
+    "kyrgyzstan-car-rental", "kyrgyzstan-self-drive-or-guided", "kyrgyzstan-4x4-routes",
+    "best-places-in-kyrgyzstan", "osh-to-alay-valley", "horse-riding-in-kyrgyzstan",
+    "kyrgyzstan-travel-tips", "hiking-in-kyrgyzstan", "karakol-things-to-do",
+    "bishkek-one-day-itinerary"]) {
     const a = setup();
     a.navigate(`/en/guides/${id}?email=private@example.org#secret-fragment`);
     a.syncPublicAnalytics();
@@ -641,4 +645,19 @@ test("book receipt reports one purchase for a confirmed transaction with consent
  const e=a.events("purchase")[0];
  assert.equal(e.value,1300);assert.equal(e.currency,"KGS");assert.equal(e.transaction_id,id);
  assert.doesNotMatch(JSON.stringify(a.window.dataLayer),/never-send/);
+});
+test("public planning pages record only consented paths without private route or email parameters", () => {
+  for (const path of ["/ru/road-trip-planner", "/en/trip-calculator"]) {
+    const a = setup();
+    a.navigate(path + "?email=private@example.org&stops=secret-location#secret-fragment");
+    a.syncPublicAnalytics();
+    assert.equal(a.scripts.length, 0);
+    a.consent("accepted");
+    a.syncPublicAnalytics();
+    a.syncPublicAnalytics();
+    const views = a.events("page_view");
+    assert.equal(views.length, 1);
+    assert.equal(views[0].page_location, origin + path);
+    assert.doesNotMatch(JSON.stringify(a.window.dataLayer), /private@example|secret-location|secret-fragment/);
+  }
 });

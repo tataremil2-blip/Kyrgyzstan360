@@ -1,0 +1,79 @@
+.planning { padding-bottom: 12px; }
+.planning :is(.drive-note, .cost-fine) {
+  color: var(--k360-muted); font-size: 14px; line-height: 1.55; margin: 14px 0 0;
+}
+.drive-note { max-width: 86ch; }
+.drive-choice, .cost-intro, .cost-info {
+  display: grid; align-items: start;
+  grid-template-columns: minmax(0, .72fr) minmax(0, 1.28fr);
+  gap: clamp(28px, 4vw, 60px);
+}
+.drive-choice, .cost-info {
+  border-top: 1px solid var(--k360-line); margin-top: 30px; padding-top: 30px;
+  scroll-margin-top: 12px;
+}
+.drive-choice figure { margin: 0; }
+.drive-choice img {
+  display: block; width: 100%; height: auto; aspect-ratio: 1.42;
+  border-radius: var(--k360-radius); object-fit: cover;
+}
+html body .planning .drive-choice h2, html body .planning .cost-intro h1 { margin: 10px 0 0; }
+.drive-choice p, .plan-end p, .cost-info p:not(.cost-fine) {
+  margin: 12px 0 0; color: var(--k360-muted); font-size: 16px; line-height: 1.6;
+}
+.drive-days { list-style: none; padding: 0; margin: 16px 0 0; }
+.drive-days li {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; gap: 12px;
+  color: var(--k360-muted); font-size: 14px; line-height: 1.5;
+  border-top: 1px solid var(--k360-line); padding: 11px 0;
+}
+.drive-days strong { color: var(--k360-forest); font-size: 15px; font-weight: 650; }
+.drive-days li > span { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.planning .drive-reading {
+  color: var(--k360-pine); font-size: 15px; line-height: 1.5; font-weight: 660;
+  display: inline-block; margin-top: 16px; text-wrap: pretty;
+}
+.drive-reading:hover { text-decoration: underline; }
+.planning .advice-links { margin-top: 18px; }
+.planning .plan-end { padding: clamp(18px, 3vw, 36px); margin-block: var(--section-space); }
+.plan-end p { max-width: 76ch; }
+.cost-intro, .cost-info { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cost-intro { align-items: center; }
+.cost-trip { font-weight: 720; margin: 18px 0 8px; }
+.cost-card {
+  border: 1px solid var(--k360-line); border-radius: var(--k360-radius); box-shadow: var(--k360-lift);
+  background: var(--k360-surface); padding: clamp(18px, 2vw, 28px);
+}
+.cost-select { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+html body .planning .cost-select h2 { font-size: 21px; margin: 0; }
+.cost-select div { display: flex; gap: 4px; border-radius: 14px; background: var(--k360-mist); padding: 4px; }
+.cost-select button {
+  border-radius: 11px; font-size: 14px; padding: 8px 14px; min-height: 42px;
+  background: transparent; color: var(--k360-pine); font-weight: 700; cursor: pointer;
+}
+.cost-select [aria-pressed=true] { color: white; background: var(--k360-pine); }
+.cost-card table { margin-top: 16px; width: 100%; font-size: 15px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.cost-card :is(td, th) { padding: 8px 0 8px 6px; text-align: right; line-height: 1.4; }
+.cost-card th[scope=row], .cost-card th:first-child { text-align: left; padding-left: 0; }
+.cost-card tr { border-bottom: 1px solid var(--k360-line); }
+.cost-card tbody th { font-weight: 500; color: var(--k360-muted); }
+.cost-card tfoot { font-weight: 700; color: var(--k360-pine); }
+.cost-card tfoot tr:last-child { border-bottom: 0; }
+.cost-delta {
+  padding: 12px 14px; margin-top: 12px; font-size: 15px; line-height: 1.45;
+  border-radius: 12px; background: var(--k360-mist); font-weight: 670; color: var(--k360-pine);
+}
+@media (max-width: 860px) {
+  .drive-choice, .cost-intro, .cost-info { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .drive-choice img { aspect-ratio: 2; }
+}
+@media (max-width: 580px) {
+  .drive-days li { grid-template-columns: auto 1fr; gap: 3px 12px; }
+  .drive-days span:last-child { grid-column: 2; }
+  .cost-card { padding: 16px 12px; }
+  .cost-select div { width: 100%; }
+  .cost-select button { flex: 1; padding-inline: 6px; }
+  .cost-card table { font-size: clamp(12px, 3.6vw, 15px); }
+  .cost-card td { white-space: nowrap; }
+  .planning .k360-text-link { white-space: normal; }
+}

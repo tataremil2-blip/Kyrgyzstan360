@@ -9,6 +9,16 @@ import { issykKulGuide } from "./guide-issyk-kul";
 import { seasonGuide } from "./guide-seasons";
 import { weekGuide } from "./guide-week";
 import { bishkekGuide } from "./guide-bishkek";
+import { rentalGuide } from "./guide-rental";
+import { comparisonGuide } from "./guide-comparison";
+import { jeepGuide } from "./guide-jeep";
+import { placesGuide } from "./guide-places";
+import { alayGuide } from "./guide-alay";
+import { horsesGuide } from "./guide-horses";
+import { essentialsGuide } from "./guide-essentials";
+import { hikingGuide } from "./guide-hiking";
+import { karakolGuide } from "./guide-karakol";
+import { cityGuide } from "./guide-bishkek-city";
 
 type PhotoCredit = { name: string; url: string; license: string; terms: string };
 type GuideSection = {
@@ -46,23 +56,40 @@ export type TravelGuide = Record<Locale, GuideText> & {
   sources?: { label: string; href: string }[];
 };
 
-export const travelGuides = [
-  weekGuide, seasonGuide, sonKulGuide, bishkekGuide, issykKulGuide,
-  snowGuide, budgetGuide, kelSuuGuide, arashanGuide, centralAsiaGuide,
+export const guideTopics = [
+  { id: "start", ru: "Первая поездка", en: "Your first trip",
+    guides: [seasonGuide, essentialsGuide, placesGuide, centralAsiaGuide] },
+  { id: "drive", ru: "За рулём и с гидом", en: "Driving and costs",
+    guides: [rentalGuide, comparisonGuide, jeepGuide, budgetGuide] },
+  { id: "cities", ru: "Города и выезды на день", en: "Cities and day trips",
+    guides: [cityGuide, bishkekGuide, karakolGuide, alayGuide] },
+  { id: "mountains", ru: "Горы и озёра", en: "Mountains and lakes",
+    guides: [sonKulGuide, issykKulGuide, kelSuuGuide, arashanGuide, horsesGuide, hikingGuide, snowGuide] },
 ];
+export const travelGuides = [weekGuide, ...guideTopics.flatMap(topic => topic.guides)];
 export const findGuide = (slug: string) => travelGuides.find(guide => guide.slug === slug);
 
 // From each article offer a practical next step, independent of publication order.
 const furtherReading = new Map<TravelGuide, TravelGuide[]>([
-  [weekGuide, [issykKulGuide, budgetGuide]],
-  [seasonGuide, [sonKulGuide, snowGuide]],
-  [sonKulGuide, [kelSuuGuide, seasonGuide]],
-  [bishkekGuide, [weekGuide, issykKulGuide]],
-  [issykKulGuide, [arashanGuide, weekGuide]],
+  [weekGuide, [issykKulGuide, comparisonGuide]],
+  [seasonGuide, [essentialsGuide, snowGuide]],
+  [sonKulGuide, [horsesGuide, seasonGuide]],
+  [bishkekGuide, [cityGuide, hikingGuide]],
+  [issykKulGuide, [karakolGuide, weekGuide]],
   [snowGuide, [seasonGuide, bishkekGuide]],
-  [budgetGuide, [weekGuide, sonKulGuide]],
-  [kelSuuGuide, [sonKulGuide, budgetGuide]],
-  [arashanGuide, [issykKulGuide, snowGuide]],
-  [centralAsiaGuide, [weekGuide, bishkekGuide]],
+  [budgetGuide, [rentalGuide, comparisonGuide]],
+  [kelSuuGuide, [jeepGuide, budgetGuide]],
+  [arashanGuide, [karakolGuide, hikingGuide]],
+  [centralAsiaGuide, [weekGuide, alayGuide]],
+  [cityGuide, [bishkekGuide, essentialsGuide]],
+  [essentialsGuide, [placesGuide, seasonGuide]],
+  [placesGuide, [alayGuide, weekGuide]],
+  [comparisonGuide, [rentalGuide, budgetGuide]],
+  [rentalGuide, [comparisonGuide, jeepGuide]],
+  [jeepGuide, [kelSuuGuide, alayGuide]],
+  [alayGuide, [centralAsiaGuide, placesGuide]],
+  [karakolGuide, [issykKulGuide, arashanGuide]],
+  [horsesGuide, [sonKulGuide, hikingGuide]],
+  [hikingGuide, [arashanGuide, horsesGuide]],
 ]);
 export const relatedGuides = (guide: TravelGuide) => furtherReading.get(guide) ?? [];

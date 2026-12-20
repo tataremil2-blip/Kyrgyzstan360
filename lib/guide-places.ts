@@ -1,0 +1,177 @@
+import type { TravelGuide } from "./travel-guides";
+
+const chuy = "/map?stops=bishkek,alaarcha,bishkek,burana,chong-kemin";
+const east = "/map?stops=cholpon-ata,karakol,seven-bulls,karakol,jyrgalan";
+const naryn = "/map?stops=kochkor,kalmak-ashuu-pass,sonkol,kalmak-ashuu-pass,kochkor,naryn,tashrabat";
+const west = "/map?stops=arslanbob,sarychelek";
+const south = "/map?stops=osh,sulaiman-too,taldyk-pass,sary-tash,sary-mogol";
+const alaArcha = {
+  src: "/map-photos/165400145.jpg",
+  credit: {
+    name: "Maljunulo Respondas", url: "https://commons.wikimedia.org/wiki/File:%D0%9D%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%B0%D0%BB%D1%8C%D0%BD%D1%8B%D0%B9_%D0%BF%D0%B0%D1%80%D0%BA_%D0%90%D0%BB%D0%B0-%D0%90%D1%80%D1%87%D0%B0._%D0%92%D0%B8%D0%B4_%D0%BD%D0%B0_%D0%A3%D1%89%D0%B5%D0%BB%D1%8C%D0%B5,_%D0%B2%D0%B8%D0%B4_%D0%B2%D1%8B%D1%88%D0%B5.jpg",
+    license: "CC BY-SA 4.0", terms: "https://creativecommons.org/licenses/by-sa/4.0/",
+  },
+};
+
+export const placesGuide: TravelGuide = {
+  slug: "best-places-in-kyrgyzstan",
+  published: "2026-12-20", updated: "2026-12-20",
+  image: "/map-photos/149523012.jpg",
+  credit: {
+    name: "Panpanchik", url: "https://commons.wikimedia.org/wiki/File:%D0%9E%D0%B7%D0%B5%D1%80%D0%BE_%D0%A1%D0%B0%D1%80%D1%8B-%D0%A7%D0%B5%D0%BB%D0%B5%D0%BA_01.jpg",
+    license: "CC BY-SA 4.0", terms: "https://creativecommons.org/licenses/by-sa/4.0/",
+  },
+  map: "/map?stops=bishkek,burana,chong-kemin,cholpon-ata,karakol",
+  related: "/road-trip-planner",
+  inquiry: {
+    ru: { label: "Собрать маршрут по любимым местам", context: "Помогите выбрать несколько мест из подборки по Кыргызстану и соединить их в маршрут с удобными ночёвками. Хочу учесть время на прогулки, сезон и высоту перевалов." },
+    en: { label: "Plan a trip around my favourite places", context: "Help me turn a few favourites from the guide to 15 places in Kyrgyzstan into a route with overnight stops. Please allow for walks, seasonal access and the elevation of the passes." },
+  },
+  sources: [
+    { label: "Visit Silk Road · Ala-Archa", href: "https://visitsilkroad.org/destination/ala-archa/" },
+    { label: "Visit Kyrgyzstan · Burana & Issyk-Kul", href: "https://visitkyrgyzstan.kg/tour/around-issyk-kul-lake-2027/" },
+    { label: "Destination Karakol · Jeti-Oguz", href: "https://destinationkarakol.com/what-to-do/day-trips/" },
+    { label: "Destination Jyrgalan · Tulpar Tash", href: "https://jyrgalan.com/what-to-do/natural-attractions/" },
+    { label: "CBT Kyrgyzstan", href: "https://cbtkyrgyzstan.kg/useful/o-kyrgyzstane/" },
+    { label: "UNESCO · Sary-Chelek", href: "https://www.unesco.org/en/mab/sary-chelek" },
+    { label: "UNESCO · Sulaiman-Too", href: "https://whc.unesco.org/en/list/1230/" },
+  ],
+  ru: {
+    title: "15 красивых мест Кыргызстана на карте",
+    category: "Куда поехать",
+    description: "От ущелья Ала-Арча до Сары-Челека и Алайской долины. Выберите места для первой поездки по Кыргызстану и откройте на карте один из пяти маршрутов по регионам.",
+    alt: "Сары-Челек между крутыми лесистыми склонами на западе Кыргызстана",
+    lead: "На берегу Иссык-Куля можно проснуться в городе и дойти до пляжа. На Сон-Куле из юрты выходишь прямо на пастбище. А у Сары-Челека, как на фотографии, лес спускается к самой воде. Какое из трёх озёр хочется увидеть первым? Я бы начал с него и добавил две-три остановки по соседству.",
+    tableTitle: "С чего начать поездку",
+    rows: [
+      ["День из Бишкека", "Ущелье Ала-Арча с возвращением в город."],
+      ["По пути на Иссык-Куль", "Бурана и ночь в Чон-Кемине. Дальше по северному берегу до Каракола."],
+      ["Из Кочкора", "Летние пастбища Сон-Куля или дорога через Нарын к Таш-Рабату."],
+      ["Из Оша", "На север к ореховым лесам Арсланбоба или на юг в Алайскую долину."],
+    ],
+    sections: [
+      {
+        heading: "Из Бишкека по Чуйской области",
+        map: chuy, mapLabel: "Ала-Арча и дорога в Чон-Кемин",
+        photo: {
+          ...alaArcha,
+          alt: "Река огибает еловый лес в ущелье Ала-Арча, над горами низкие облака",
+          caption: "Ала-Арча находится к югу от Бишкека. После прогулки удобно вернуться в город и на следующий день выехать на восток.",
+        },
+        paragraphs: [
+          "1. Ала-Арча. На прогулке вдоль реки посмотрите, как по-разному выглядят склоны ущелья. С одной стороны видны густые ели, с другой — полосы осыпей. Если у вас всего полдня, выберите короткий участок у реки и возвращайтесь той же тропой.",
+          "2. Башня Бурана. От древнего города Баласагуна в Чуйской долине сохранился кирпичный минарет. Отойдите к каменным изваяниям в поле. Отсюда в один кадр попадут резные лица, башня и горы за ней.",
+          "3. Чон-Кемин. После Бураны до села Шабдан около 89 км. Остановитесь здесь на ночь. Утром попросите хозяев показать тропу к реке или заранее договоритесь о конной прогулке по лугам.",
+        ],
+      },
+      {
+        heading: "От северного берега Иссык-Куля в горы Каракола",
+        map: east, mapLabel: "Из Чолпон-Аты к скалам и в Жыргалан",
+        paragraphs: [
+          "4. Иссык-Куль у Чолпон-Аты. Проведите утро среди валунов с петроглифами в музее под открытым небом. Потом спуститесь к озеру. В ясную погоду с пляжа видно, как над противоположным берегом поднимаются снежные вершины.",
+          "5. Старый Каракол. Пройдитесь от Дунганской мечети до Свято-Троицкого собора. Оба здания деревянные. Сравните загнутые края крыши мечети и зелёные купола собора, а на обед загляните на рынок за холодным ашлян-фу.",
+          "6. «Семь Быков» в Джети-Огузе. Примерно в 32 км от Каракола над зелёной долиной поднимается гряда красных скал. Сначала рассмотрите её целиком издалека, а затем попробуйте сосчитать отдельные выступы. На карте выбирайте метку у скал, село останется позади.",
+          "7. Жыргалан. Из села можно выйти к скале Тулпар-Таш посреди летнего пастбища. Попросите местного гида показать след, который, по преданию, оставил конь Манаса. Две ночи в селе дадут целый день для прогулки по долине.",
+        ],
+      },
+      {
+        heading: "Два пути из Кочкора по Нарынской области",
+        map: naryn, mapLabel: "Из Кочкора на Сон-Куль и через Нарын к Таш-Рабату",
+        paragraphs: [
+          "8. Кочкор. За яркими красками загляните в войлочную мастерскую. На ковре шырдак найдите два фрагмента с одинаковым орнаментом, где фон и узор поменялись цветами. Если хотите увидеть, как мастерицы вырезают рисунок, договоритесь о показе заранее.",
+          "9. Сон-Куль. Летом между юртами и озером пасутся табуны. На карте дорога из Кочкора идёт через перевал Калмак-Ашуу. Узнайте у хозяев лагеря, открыт ли проезд, и попросите точку своей юрты. Метка озера может оказаться далеко от вашей ночёвки.",
+          "10. Таш-Рабат. В узкой горной долине за высоким каменным порталом караван-сарая видны небольшие купола. Ехать сюда удобно через Нарын, откуда остаётся около 114 км. На карте показаны обе поездки с возвращением в Кочкор между ними. На каждую выделите отдельные дни.",
+        ],
+      },
+      {
+        heading: "К ореховым лесам и озёрам Джалал-Абадской области",
+        map: west, mapLabel: "Дорога из Арсланбоба к Сары-Челеку",
+        paragraphs: [
+          "11. Арсланбоб. Здесь стоит провести утро под кронами старых ореховых деревьев. В селе спросите дорогу к Малому водопаду и узнайте, какой тропой вернуться через лес. Если хочется дойти и до Большого водопада, отдельно уточните длину и сложность пути.",
+          "12. Сары-Челек. На южном берегу видно, как лесистые склоны сходятся вдали, оставляя между собой узкую полоску воды. Для прогулки по заповеднику заранее уточните, какие тропы открыты. От Арсланбоба до озера около 227 км и свыше шести часов за рулём по расчёту KyrgyzMap. Я бы оставил на переезд целый день.",
+        ],
+      },
+      {
+        heading: "Из Оша через Алайскую долину к Памиру",
+        map: south, mapLabel: "Из Оша через Талдык в Сары-Могол",
+        paragraphs: [
+          "13. Сулайман-Тоо. С улиц Оша видны пять вершин священной горы. Поднимитесь по открытой для посетителей тропе и посмотрите теперь с высоты на город. Здесь по-прежнему молятся паломники. Спросите разрешения, прежде чем фотографировать людей.",
+          "14. Перевал Талдык. На пути из Оша дорога петляет по склону и выходит к широким просторам Алая. Лучше всего изгибы серпантина видны сверху. Фотографируйте с пассажирского места или попросите водителя остановиться там, где можно полностью съехать с дороги.",
+          "15. Сары-Могол. В Сары-Таше поверните на запад. Через 34 км вы окажетесь в селе, откуда в ясную погоду виден пик Ленина. Сары-Могол лежит примерно на 3 000 м. Как и перед ночёвкой на Сон-Куле, заранее предусмотрите время на постепенную акклиматизацию.",
+        ],
+      },
+    ],
+    tip: "На карте выберите место, где хотите встретить утро. Затем посмотрите, сколько займёт дорога туда накануне. Если до заката остаётся меньше времени, чем хочется провести на прогулке, перенесите одну остановку на обратный путь.",
+    mapLabel: "Из Бишкека в Каракол через Чон-Кемин",
+    relatedLabel: "Маршруты на машине из Бишкека",
+  },
+  en: {
+    title: "15 of the best places to visit in Kyrgyzstan",
+    category: "Where to go",
+    description: "From Ala-Archa to Sary-Chelek and the Alay Valley, choose places for a first trip to Kyrgyzstan and open five regional routes on the map.",
+    alt: "Lake Sary-Chelek between steep wooded slopes in western Kyrgyzstan",
+    lead: "At Issyk-Kul you can wake up in town and walk down to the beach. At Song-Kul you step out of a yurt onto open pasture. At Sary-Chelek, pictured here, the forest runs right down to the water. Which lake would you like to see first? I’d start there and pick two or three places nearby.",
+    tableTitle: "Where to start",
+    rows: [
+      ["A day from Bishkek", "Walk in Ala-Archa Gorge and come back to the city."],
+      ["On the way to Issyk-Kul", "Visit Burana and stay in Chong-Kemin. Follow the north shore to Karakol."],
+      ["From Kochkor", "Pick the summer pastures of Song-Kul or the road via Naryn to Tash Rabat."],
+      ["From Osh", "Head north for the walnut woods of Arslanbob or south to the Alay Valley."],
+    ],
+    sections: [
+      {
+        heading: "Chuy Region from Bishkek",
+        map: chuy, mapLabel: "Ala-Archa and the road to Chong-Kemin",
+        photo: {
+          ...alaArcha,
+          alt: "A river curling around a spruce forest below low clouds in Ala-Archa Gorge",
+          caption: "Ala-Archa lies south of Bishkek. Head back to town after your walk and set off east the next morning.",
+        },
+        paragraphs: [
+          "1. Ala-Archa. Follow the river and look up at the two sides of the gorge. Dense stands of spruce cover one slope while ribbons of loose rock run down the other. With half a day to spare, pick a short riverside walk and retrace your steps.",
+          "2. Burana Tower. A brick minaret still stands on the site of the old city of Balasagun in the Chuy Valley. Walk out to the carved stone figures in the field. From here you can frame the faces, the tower and the mountains beyond in a single photograph.",
+          "3. Chong-Kemin. From Burana it’s about 89 km to Shabdan village. Stay overnight and ask your hosts to point out the path to the river in the morning, or arrange a horse ride through the meadows ahead of time.",
+        ],
+      },
+      {
+        heading: "From the north shore of Issyk-Kul to the mountains around Karakol",
+        map: east, mapLabel: "Cholpon-Ata to the Seven Bulls and Jyrgalan",
+        paragraphs: [
+          "4. Lake Issyk-Kul at Cholpon-Ata. Spend the morning among the carved boulders at the open-air petroglyph museum, then make your way down to the water. On a clear day you can see snow peaks rising above the opposite shore from the beach.",
+          "5. Old Karakol. Walk from the Dungan Mosque to Holy Trinity Cathedral. Both are built of wood. Compare the upturned eaves of the mosque with the green domes of the cathedral, then head to the market for a bowl of ashlan-fu, the local cold noodle dish.",
+          "6. The Seven Bulls at Jeti-Oguz. A ridge of red cliffs rises over a green valley about 32 km from Karakol. Take in the whole ridge from a distance before trying to count the separate outcrops. Use the pin for the cliffs, a little beyond the village.",
+          "7. Jyrgalan. Walk out of the village to Tulpar Tash, a boulder standing on the summer pasture. Ask a local guide to show you the mark said to be the hoofprint of the hero Manas’s horse. Two nights in the village give you a full day to explore the valley.",
+        ],
+      },
+      {
+        heading: "Two routes from Kochkor in Naryn Region",
+        map: naryn, mapLabel: "Kochkor to Song-Kul and via Naryn to Tash Rabat",
+        paragraphs: [
+          "8. Kochkor. For a splash of colour, visit a felt workshop. Look for two panels on a shyrdak rug where the pattern and background swap colours. Arrange a demonstration in advance if you’d like to see the craftswomen cut out the design.",
+          "9. Song-Kul. Horses graze between the yurts and the water in summer. The map takes you from Kochkor over Kalmak-Ashuu Pass. Ask your hosts to confirm the road is open and send a pin for your yurt. The lake marker can be a long way from your camp.",
+          "10. Tash Rabat. In a narrow mountain valley, small domes peek out behind the tall stone portal of a caravanserai. Approach via Naryn, about 114 km away. The map shows both trips with a return to Kochkor in between. Allow separate days for each.",
+        ],
+      },
+      {
+        heading: "Walnut woods and Sary-Chelek in Jalal-Abad Region",
+        map: west, mapLabel: "Drive from Arslanbob to Sary-Chelek",
+        paragraphs: [
+          "11. Arslanbob. Spend a morning under the canopy of old walnut trees. Ask in the village for directions to the small waterfall and a path back through the forest. If you’d also like to see the big waterfall, check the length and difficulty of that walk separately.",
+          "12. Sary-Chelek. From the south shore, the wooded slopes seem to close in until only a sliver of water remains in the distance. Check which trails in the reserve are open before planning a walk. KyrgyzMap estimates 227 km and over six hours of driving from Arslanbob to the lake. I’d give the journey a full day.",
+        ],
+      },
+      {
+        heading: "From Osh through the Alay Valley to the Pamirs",
+        map: south, mapLabel: "Osh to Sary-Mogol over Taldyk Pass",
+        paragraphs: [
+          "13. Sulaiman-Too. Look for the five peaks of the sacred mountain from the streets of Osh. Follow a trail open to visitors for the reverse view over the city. Pilgrims still come here to pray, so ask before photographing people.",
+          "14. Taldyk Pass. On the drive from Osh, the road winds up the hillside before the Alay Valley opens out ahead. The switchbacks are easiest to see from above. Take photos from the passenger seat or ask your driver to stop where the car can pull completely off the road.",
+          "15. Sary-Mogol. Turn west at Sary-Tash. Another 34 km brings you to a village with a view of Lenin Peak on clear days. Sary-Mogol sits at around 3,000 m. As with an overnight stay at Song-Kul, allow time to acclimatise gradually before sleeping here.",
+        ],
+      },
+    ],
+    tip: "Pick the place where you’d like to wake up. Then check the drive to get there the day before. If that leaves too little daylight for your walk, save one stop for the return journey.",
+    mapLabel: "Bishkek to Karakol via Chong-Kemin",
+    relatedLabel: "Plan a drive from Bishkek",
+  },
+};

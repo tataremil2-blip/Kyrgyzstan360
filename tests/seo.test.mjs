@@ -85,7 +85,11 @@ test("guide index, article metadata and real map destinations agree in both lang
   const points = JSON.parse(readFileSync("lib/trip-pdf/catalog.json", "utf8")).points;
   assert.equal(findGuide("missing"), undefined);
   assert.equal(new Set(travelGuides.map(g => g.slug)).size, travelGuides.length);
-  assert.ok(travelGuides.length >= 10);
+  assert.ok(travelGuides.length >= 20);
+  const { guideTopics, relatedGuides } = load("lib/travel-guides.ts");
+  assert.deepEqual(guideTopics.flatMap(topic => topic.guides), travelGuides.slice(1));
+  assert.equal(new Set(guideTopics.map(t => t.id)).size, guideTopics.length);
+  assert.deepEqual(new Set(travelGuides.flatMap(relatedGuides)), new Set(travelGuides));
   for (const lang of ["en", "ru"]) {
     const index = seo.pageSchema(lang, "/guides")["@graph"];
     assert.ok(index.some(x => x["@type"] === "CollectionPage"));

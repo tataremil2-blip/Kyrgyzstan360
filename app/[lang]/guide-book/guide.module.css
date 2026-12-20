@@ -273,3 +273,5 @@ body:has(.reader[open]) { overflow:hidden; }
   .group ul { padding-inline:9px; }
   .group li { font-size:13px; }
 }
+.tools { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 10px; }
+.tools :global(.k360-text-link) { white-space: normal; }

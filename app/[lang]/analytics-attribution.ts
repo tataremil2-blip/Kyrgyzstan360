@@ -1,4 +1,5 @@
 const publicSections = new Set([
+  "road-trip-planner", "trip-calculator",
   "about-emil", "cookies", "guide-book", "guides", "journeys", "kyrgyzmap", "legal", "plan-your-trip",
   "privacy", "rent", "route-pdf", "tours", "experiences", "trips", "terms", "winter-freeride",
 ]);
@@ -21,6 +22,10 @@ const guideIds = new Set([
   "kel-suu-kok-kiya", "kyrgyzstan-road-trip-cost",
   "song-kul-lake", "issyk-kul-north-or-south", "day-trips-from-bishkek",
   "best-time-to-visit-kyrgyzstan", "kyrgyzstan-itinerary-7-or-10-days",
+  "kyrgyzstan-car-rental", "kyrgyzstan-self-drive-or-guided", "kyrgyzstan-4x4-routes",
+  "best-places-in-kyrgyzstan", "osh-to-alay-valley", "horse-riding-in-kyrgyzstan",
+  "kyrgyzstan-travel-tips", "hiking-in-kyrgyzstan", "karakol-things-to-do",
+  "bishkek-one-day-itinerary",
 ]);
 
 export function publicArticleId(path: string) {

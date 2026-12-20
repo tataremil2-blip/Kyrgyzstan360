@@ -47,7 +47,7 @@ export default async function KyrgyzMapPage({params,searchParams}:Props) {
       </div>
       <section className="ky-hero">
         <div>
-          <h1>{t("Ваш маршрут по Кыргызстану","Your own route through Kyrgyzstan")}</h1>
+          <h1>{t("Интерактивная карта Кыргызстана","Interactive travel map of Kyrgyzstan")}</h1>
           <p>{t("Выбирайте из "+total+" мест с советами Эмиля. Карта подскажет, где переночевать и сколько будет стоить поездка для вашей группы.",
             "Choose from "+total+" places with tips from Emil. Get suggestions for overnight stops and see what the trip will cost your group.")}</p>
           <div className="ky-actions">
@@ -94,12 +94,14 @@ export default async function KyrgyzMapPage({params,searchParams}:Props) {
           <p>{t("В смете на аренду машины отдельно виден возвратный залог. В цену джип-тура входит работа водителя.",
             "The self-drive estimate lists the refundable deposit separately. The jeep tour includes the driver’s fee.")}</p>
           <Costs lang={lang}/>
+          <a className="k360-text-link" href={"/"+lang+"/trip-calculator"}>{t("Сравнить сметы для двоих и четверых","Compare costs for two and four")} →</a>
         </article>
         <article>
           <h3>{t("04. Распределите ночёвки","04. Plan each night")}</h3>
           <p>{t("Карта подскажет, где переночевать. Меняйте число ночей и смотрите жильё на Booking.com у каждой остановки.",
             "Adjust the suggested overnight stops and check Booking.com for accommodation at each one.")}</p>
           <Example lang={lang} id="stays" alt={t("Ночёвки по точкам и поиск жилья","Overnight stops and accommodation search")}/>
+          <a className="k360-text-link" href={"/"+lang+"/road-trip-planner"}>{t("Выбрать маршрут по дням","Plan a drive day by day")} →</a>
         </article>
       </section>
       <section className="ky-export">
@@ -134,8 +136,8 @@ export default async function KyrgyzMapPage({params,searchParams}:Props) {
       </section>
       <a className="ky-book" href={"/"+lang+"/guide-book"}>
         <div><h3>{t("Гайдбук по Кыргызстану ","Kyrgyzstan guidebook ")}{guideBookProduct.updateYear}</h3>
-          <p>{t("Книгу можно купить отдельно, без доступа к карте.",
-            "You can buy the book separately without map access.")}</p></div>
+          <p>{t("Отдельный PDF на английском языке. Посмотрите примеры страниц и условия покупки.",
+            "A separate English PDF. See sample pages and purchase options.")}</p></div>
         <strong>{ru?guideBookProduct.priceRu:guideBookProduct.price} →</strong>
       </a>
     </div>
