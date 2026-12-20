@@ -17,7 +17,7 @@ const cookie = { httpOnly: true, secure: true, path: "/", sameSite: "lax" as con
 
 async function verifyLogin(token: unknown, hostname: string, ip: string) {
   if (typeof token !== "string" || !token || token.length > 2048) return false;
-  const secret = process.env.TURNSTILE_SECRET_KEY;
+  const secret = previewChallenge() ? "1x0000000000000000000000000000000AA" : process.env.TURNSTILE_SECRET_KEY;
   if (!secret || !ip) throw new Reject(503);
   const check = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
     method: "POST", body: new URLSearchParams({secret, response: token, remoteip: ip}),

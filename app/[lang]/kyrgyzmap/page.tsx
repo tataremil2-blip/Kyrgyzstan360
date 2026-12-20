@@ -4,6 +4,7 @@ import {isLocale} from "@/lib/i18n";
 import {metadataFor,pageSchema} from "@/lib/seo";
 import {accountIntent,guestPoints} from "@/lib/travel/map-intent";
 import {travelSession} from "@/lib/travel/session";
+import {previewChallenge} from "@/lib/travel/production";
 import catalog from "@/lib/trip-pdf/catalog.json";
 import {guideBookProduct} from "../guide-book/product";
 import LandingHeader from "../LandingHeader";
@@ -114,7 +115,7 @@ export default async function Year({params,searchParams}:Props) {
             "Your routes and estimates stay in this browser. Sign in on another device to use the map and take your trip with you as a downloaded PDF.")}</p>
         </div>
         {account?<a className="k360-primary-button" href={go}>{action} →</a>
-          :enabled?<EmailLogin ru={ru} next={next}/>
+          :enabled?<EmailLogin ru={ru} next={next} previewLogin={previewChallenge()}/>
           :<div><p role="status">{t("Вход по почте сейчас недоступен. Пока можно собрать маршрут на гостевой карте.","Email sign-in is currently unavailable. You can still plan a guest route.")}</p>
             <a className="k360-text-link" href={route}>{t("К карте","Go to map")} →</a></div>}
       </section>

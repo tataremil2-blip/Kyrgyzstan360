@@ -41,7 +41,7 @@ function takeRoute(flow:string){
   }catch{return ""}
 }
 
-export default function EmailLogin({ru,next}:{ru:boolean;next:string}){
+export default function EmailLogin({ru,next,previewLogin=false}:{ru:boolean;next:string;previewLogin?:boolean}){
   const lang=ru?"ru":"en";
   const t=(en:string,russian:string)=>ru?russian:en;
   const [token,setToken]=useState("");
@@ -102,7 +102,8 @@ export default function EmailLogin({ru,next}:{ru:boolean;next:string}){
       <label>{t("Email address","Электронная почта")}
         <input type="email" name="email" autoComplete="email" autoCapitalize="none" required maxLength={254} placeholder="name@example.com"/>
       </label>
-      {key!==null&&<Turnstile action="travel_login" locale={lang} reset={reset} onToken={setToken}/>}
+      {previewLogin&&<p>{t("Preview sign-in is limited to approved test email addresses.","В предпросмотре вход доступен только для разрешённых тестовых адресов.")}</p>}
+      {key!==null&&<Turnstile action="travel_login" previewLogin={previewLogin} locale={lang} reset={reset} onToken={setToken}/>}
     </>}
     {!sent&&<button type="submit" className="mt-primary" disabled={busy||key===null}>
       {busy?t("Please wait…","Подождите…"):key?t("Confirm sign-in","Подтвердить вход"):t("Email me a sign-in link","Получить ссылку для входа")}

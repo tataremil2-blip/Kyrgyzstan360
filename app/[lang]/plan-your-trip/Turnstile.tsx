@@ -7,7 +7,6 @@ type Widget = {
   render: (node: HTMLElement, options: Record<string, unknown>) => string;
   remove: (id: string) => void;
 };
-const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 const scriptUrl = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 let scriptLoad: Promise<Widget> | undefined;
 
@@ -60,9 +59,12 @@ const copy = {
 };
 type Failure = "unavailable" | "expired";
 
-export default function Turnstile({ locale, reset, onToken, action = "trip_request" }: {
+export default function Turnstile({ locale, reset, onToken, action = "trip_request", previewLogin = false }: {
+  previewLogin?: boolean;
   action?: "trip_request" | "trip_pdf" | "book_checkout" | "travel_login"; locale: "en" | "ru"; reset: number; onToken: (token: string) => void;
 }) {
+  const siteKey = action === "travel_login" && previewLogin
+    ? "1x00000000000000000000AA" : process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
   const host = useRef<HTMLDivElement>(null);
   const reportedFailure = useRef<Failure | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -149,7 +151,7 @@ export default function Turnstile({ locale, reset, onToken, action = "trip_reque
       else window.removeEventListener("resize", renderWidget);
       if (widgetId !== undefined) widget?.remove(widgetId);
     };
-  }, [action, attempt, locale, onToken, reset]);
+  }, [action, attempt, locale, onToken, reset, siteKey]);
 
   const text = copy[locale];
   const problem = failure?.reset === reset ? failure.reason : null;

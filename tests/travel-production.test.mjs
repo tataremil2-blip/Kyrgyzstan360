@@ -315,7 +315,8 @@ function routeFixture(preview=false){
   async function verify(url,options){
     assert.equal(url,"https://challenges.cloudflare.com/turnstile/v0/siteverify");
     effects.challenge++;
-    assert.equal(options.body.get("secret"),env.TURNSTILE_SECRET_KEY);
+    assert.equal(options.body.get("secret"),env.VERCEL_ENV==="preview" && env.VERCEL_GIT_COMMIT_REF==="codex/travel-space-preview"
+      ?"1x0000000000000000000000000000000AA":env.TURNSTILE_SECRET_KEY);
     assert.equal(options.body.get("remoteip"),"192.0.2.1");
     const token=options.body.get("response");
     if(token==="dummy")return Response.json({success:true,hostname:"example.com"});
@@ -409,6 +410,7 @@ test("allowlisted Preview has isolated storage, origin, user IDs, mail key and s
   assert.equal(api.accountsEnabled(),false);
   env.VERCEL_GIT_COMMIT_REF="codex/travel-space-preview";
   assert.equal(api.accountsEnabled(),true);
+  env.VERCEL_GIT_COMMIT_REF="codex/kyrgyzmap-year";
   for(const name of ["TRAVEL_STORE_ID","TRAVEL_RESEND_KEY","VERCEL_URL"]){
     const saved=env[name];delete env[name];
     assert.equal(api.accountsEnabled(),false);
@@ -427,6 +429,23 @@ test("allowlisted Preview has isolated storage, origin, user IDs, mail key and s
   const previewUser=await api.identify(clock.cookie);
   assert.equal(live.api.canExplore(previewUser.account),false);
   assert.notEqual((await live.login(customer)).user.uid,owner);
+});
+
+test("protected travel Preview uses only the approved mailbox and still requires email confirmation",async()=>{
+  const {api,env,post,messages}=routeFixture(true);
+  env.VERCEL_GIT_COMMIT_REF="codex/travel-space-preview";
+  assert.equal(api.previewChallenge(),true);
+  assert.equal(api.accountsEnabled(),true);
+  const form={action:"request",lang:"ru",token:"dummy",email:operator};
+  assert.equal((await post({...form,token:"wrong-action"})).status,400);
+  assert.equal((await post({...form,email:customer})).status,403);
+  assert.equal(messages.length,0);
+  assert.equal((await post(form)).status,200);
+  assert.equal((await api.travelSession()).active,false);
+  delete env.TRIP_REQUEST_OPERATOR_EMAIL;
+  assert.equal(api.accountsEnabled(),false);
+  env.VERCEL_ENV="production";
+  assert.equal(api.previewChallenge(),false);
 });
 
 test("Cloudflare test keys only work together for designated Preview mailboxes and cannot confer rate admin",async()=>{

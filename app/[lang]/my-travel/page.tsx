@@ -5,6 +5,7 @@ import catalog from "@/lib/trip-pdf/catalog.json";
 import emil from "@/lib/travel/emil.json";
 import {accountIntent,accountPath,guestPoints,selectionTitle} from "@/lib/travel/map-intent";
 import {travelSession} from "@/lib/travel/session";
+import {previewChallenge} from "@/lib/travel/production";
 import AccountTrips from "./AccountTrips";
 import Directory from "./Directory";
 import EmailLogin from "./EmailLogin";
@@ -80,7 +81,7 @@ export default async function MyTravel({params,searchParams}:{
           "На полной карте "+count+" мест. Сохраняйте остановки, рассчитывайте стоимость поездки и скачивайте маршрут в PDF.")}</p>
         {account?<p>{t("Your free year has ended. Signing in again does not extend your access.","Бесплатный год закончился. Повторный вход не продлевает доступ.")}</p>:<>
           <p>{t("Your free year starts when you first confirm your email. The guidebook is sold separately.","Бесплатный год начинается с первого подтверждения почты. Гайдбук продаётся отдельно.")}</p>
-          <div className="mt-actions"><EmailLogin ru={ru} next={next}/></div>
+          <div className="mt-actions"><EmailLogin ru={ru} next={next} previewLogin={previewChallenge()}/></div>
           <a className="mt-link" href={"/"+lang+"/kyrgyzmap"+(next?"?next="+encodeURIComponent(next):"")}>{t("See what’s included","Что откроется после входа")} →</a>
         </>}
         <MapSnapshot ru={ru} count={count}/>
