@@ -1,78 +1,215 @@
+import Image from "next/image";
+import { notFound } from "next/navigation";
+import { isLocale, type Locale } from "@/lib/i18n";
+import { available } from "@/lib/payments/book";
 import { guideKgs, guideUsd } from "@/lib/payments/guide.mjs";
-import Checkout from "./Checkout";
-import {available} from "@/lib/payments/book";
+import catalog from "@/lib/trip-pdf/catalog.json";
+import LandingHeader from "../LandingHeader";
+import BackButton from "../BackButton";
 import MiniGuide from "../MiniGuide";
 import GuideEstimate from "../GuideEstimate";
 import TripRequestForm from "../plan-your-trip/TripRequestForm";
-import "../plan-your-trip/trip-request.css";
-import { lang } from "next/root-params";
-import { getTranslator } from "@/lib/server-translations";
-import { LocalizedAnchor } from "@/app/LocalizedLink";
-import Image from "next/image";
-import Link from "@/app/LocalizedLink";
-import SectionPageNav from "../SectionPageNav";
 import { guideBookProduct as product } from "./product";
-import "./guide-book.css";
-import "./guide-book-typography.css";
+import Checkout from "./Checkout";
+import SamplePages from "./SamplePages";
+import "../phase4-home.css";
+import "../landing.css";
+import "../plan-your-trip/trip-request.css";
+import styles from "./guide.module.css";
 
-const highlights=[["01","PLAN WITH CONFIDENCE","Start an independent journey with practical context shaped by real time on the road."],["02","GO BEYOND THE OBVIOUS","Find places, roads and mountain atmosphere that make a self-led route feel personal."],["03","TRAVEL YOUR OWN WAY","Keep the freedom to choose your pace with better local knowledge."]];
-async function Title({eyebrow,children,accent}:{eyebrow:string;children:React.ReactNode;accent:string}){
-  const translate = await getTranslator();return <div className="guide-title"><p className="eyebrow">{translate(eyebrow)}</p><h2>{translate(children)}<br/>{translate(accent)}</h2></div>}
-export default async function GuideBookPage(){
-  const translate = await getTranslator();
-  const live=await available();
-  const ru = (await lang()) === "ru";
-  const copy = (english: string, russian: string) => ru ? russian : english;
-  const route = ru ? ["Бишкек", "Чуйская область", "Нарынская область", "Иссык-Кульская область"] : ["Bishkek", "Chuy", "Naryn", "Issyk-Kul"];
-  const faqs = [
-    [copy("What do I get?", "Что я получу?"), copy("A 72-page PDF in English by Emil Zakirov. Save it on your phone for offline reading.", "PDF на английском языке, 72 страницы. Автор — Эмиль Закиров. Файл можно сохранить на телефон и читать без интернета.")],
-    [copy("Is this a guided tour?", "Это тур с гидом?"), copy("This guide is for independent travel. Pick one of nine itineraries or combine stops to build your own.", "Это путеводитель для самостоятельного путешествия. Выберите один из девяти маршрутов или составьте свой из отдельных остановок.")],
-    live ? [copy("How do I get the PDF?", "Как получить PDF?"),copy("Pay in KGS on Freedom Pay. We email a private download link valid for 7 days after payment confirmation.", "Оплатите в сомах на странице Freedom Pay. После подтверждения оплаты пришлём на почту личную ссылку на 7 дней.")] :
-    [copy("Can I buy it now?", "Можно купить книгу сейчас?"), copy("Leave your email above to hear when sales open. If you need help with a previous purchase, contact us with your order number.", "Оставьте email выше, и мы сообщим о начале продаж. Если нужна помощь с прежней покупкой, напишите нам и укажите номер заказа.")],
+const landscapes = [
+  { photo: "yurt-sunset", position: "50% 82%" },
+  { photo: "son-kul-lake", position: "50% 37%" },
+  { photo: "hero-mountain-road", position: "50% 76%" },
+];
+
+function Itineraries({ lang }: { lang: Locale }) {
+  const ru = lang === "ru";
+  const plurals = new Intl.PluralRules(lang);
+  function duration(days: number) {
+    const unit = plurals.select(days);
+    return days + " " + (ru ? unit === "one" ? "день" : unit === "few" ? "дня" : "дней" : "days");
+  }
+  return (
+    <section id="inside" className={styles.section} aria-labelledby="edition">
+      <p className="k360-kicker">{ru ? "Маршруты из книги" : "Itineraries in the book"}</p>
+      <h2 id="edition">{ru ? "Сколько дней у вас есть?" : "How long is your trip?"}</h2>
+      <p className={styles.intro}>{ru
+        ? "Начните с Бишкека и Чуйской долины или поезжайте дальше, к пастбищам Нарына и обоим берегам Иссык-Куля."
+        : "Start in Bishkek and the Chuy Valley, or go further into the Naryn highlands and around both shores of Issyk-Kul."}</p>
+      <div className={styles.routes}>
+        {landscapes.map(({ photo, position }, index) => (
+          <div key={photo} className={styles.group}>
+            <Image src={"/journeys/12-days/" + photo + ".jpeg"} alt="" width={960} height={1280}
+              sizes="(max-width: 720px) 25vw, (max-width: 1200px) 32vw, 375px"
+              style={{ objectPosition: position }} />
+            <ul>
+              {catalog.guides.slice(index * 3, index * 3 + 3).map(guide => (
+                <li key={guide.id}><strong>{duration(guide.days.length)}</strong>{guide[lang]}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function Cover({ ru }: { ru: boolean }) {
+  return (
+    <a className={styles.art} href="#sample" aria-label={ru ? "Посмотреть страницы гайдбука" : "See sample pages"}>
+      <svg viewBox="0 0 600 376" preserveAspectRatio="xMidYMid slice" aria-hidden="true" fill="none" stroke="currentColor">
+        {Array.from({ length: 15 }, (_, i) => (
+          <path key={i} transform={"translate(" + (-i * 8) + " " + (-i * 9) + ")"}
+            d="M-30 352C78 340 134 287 123 219S181 119 251 131 317 42 385-26" />
+        ))}
+        {Array.from({ length: 13 }, (_, i) => (
+          <path key={i} transform={"translate(" + (i * 9) + " " + (i * 9) + ")"}
+            d="M138 396C224 290 325 425 378 303S459 284 493 159 577 114 623 37" />
+        ))}
+      </svg>
+      <Image className={styles.leaf} src="/guidebook-sample/regions.png" alt="" width={778} height={1100}
+        sizes="(max-width: 720px) 34vw, 220px" />
+      <Image className={styles.cover} src="/guide-2027.webp" alt={product.name}
+        width={1254} height={1254} sizes="(max-width: 720px) 52vw, 320px" preload />
+    </a>
+  );
+}
+
+export default async function GuideBookPage({ params }: PageProps<"/[lang]/guide-book">) {
+  const { lang } = await params;
+  if (!isLocale(lang)) notFound();
+  const ru = lang === "ru";
+  const t = (en: string, russian: string) => ru ? russian : en;
+  const live = await available();
+  const price = <strong className={styles.price}>{guideKgs(ru)} <span>{guideUsd}</span></strong>;
+  const faq = [
+    [t("Can I read the guide offline?", "Можно читать без интернета?"),
+      t("Yes. Save the English PDF on your phone before you leave. You can read all 72 pages offline. You’ll need a connection to open links and use KyrgyzMap.",
+        "Да. Сохраните английский PDF на телефон до выезда. Все 72 страницы можно читать без связи. Для перехода по ссылкам и работы с KyrgyzMap нужен интернет.")],
+    [t("What should I check before a mountain drive?", "Что проверить перед поездкой в горы?"),
+      t("The book covers road conditions, seasons, transport, permits and fuel stops. Check current pass conditions and permit requirements for your dates before you set off.",
+        "В книге есть разделы о дорогах, сезонах, транспорте, пропусках и заправках. Перед выездом уточните состояние перевалов и условия оформления пропусков на ваши даты.")],
+    [t("Does the guidebook include KyrgyzMap?", "Входит ли полная карта в стоимость книги?"),
+      t("The standalone purchase covers the English PDF only. You can try the full map separately for one month after verifying your email. When full map sales open, the map purchase will include the guidebook as a gift.",
+        "При отдельной покупке книги вы получаете только PDF на английском. Полную карту можно попробовать бесплатно в течение месяца после подтверждения почты. Когда откроем продажи полной карты, к ней будет прилагаться гайдбук в подарок.")],
+    [t("How will I get my copy?", "Как я получу книгу?"),
+      t("After payment is confirmed, we’ll email you a private download link. It works for seven days. The file you save is yours to keep for personal use. If the link expires, contact us with your order number.",
+        "После подтверждения оплаты мы пришлём личную ссылку на почту. Она действует семь дней. Скачанный файл останется у вас для личного пользования. Если ссылка истекла, напишите нам и укажите номер заказа.")],
   ];
-  const inside=[["01","PLACES","Major destinations plus lesser-known locations worth adding to your route."],["02","ROADS & ACCESS","How to get there, what to expect from the road and where additional preparation may be required."],["03",copy("ITINERARIES","МАРШРУТЫ"),copy("Adapt nine suggested itineraries to your schedule.","Подстройте девять предложенных маршрутов под свои даты.")],["04","WHERE TO STAY","Yurt camps, guesthouses, camping options and practical accommodation recommendations."],["05","LOCAL KNOWLEDGE","Practical information about permits, fuel, cash, connectivity and seasonal access."],["06","EMIL RECOMMENDS","Personal routes, viewpoints, stops and places I would recommend to friends."]];
-  const practical=[["ROAD CONDITIONS","Practical notes about mountain roads and difficult sections."],["BORDER PERMITS","Information about destinations where border-zone permits may be required."],["WHERE TO STAY","Local accommodation, yurt camps and camping information."],["LOCAL TIPS","When to arrive, what not to miss and personal recommendations."],[copy("SEASONS","СЕЗОНЫ"),copy("When to visit and how weather affects your plans.","Когда ехать и как погода влияет на ваши планы.")],["TRAVEL PRACTICALITIES","Fuel, cash, weather, clothing and connectivity considerations."]];
-  return <main className="guide-page">
-<header className="guide-header"><Link className="brand" href="/">KYRGYZSTAN<span>360</span></Link><Link href="/#explore">{translate("← ALL ADVENTURES")}</Link></header>
-<section className="guide-hero" id="overview"><Image src="/guide-book-hiker-map.png" alt={translate("Traveller looking at a map in the mountains of Kyrgyzstan")} fill priority sizes="100vw"/><div/><div className="guide-hero-copy"><p>{translate("KYRGYZSTAN GUIDE BOOK")}</p><h1>{translate("Make the")}<br/><em>{translate("route yours.")}</em></h1><span>{translate("A personal guide book for travellers who want to explore Kyrgyzstan independently, with local perspective before the journey begins.")}</span><LocalizedAnchor href="#purchase">{live ? copy("BUY FOR " + product.price + " ↓","КУПИТЬ ЗА " + product.priceRu + " ↓") : copy("NOTIFY ME WHEN AVAILABLE ↓","СООБЩИТЬ О СТАРТЕ ПРОДАЖ ↓")}</LocalizedAnchor></div></section>
-<SectionPageNav label={translate("Guide book sections")} items={[{href:"#why",label:"Why this guide"},{href:"#inside",label:"Inside"},{href:"#edition",label:"Edition"},{href:"#purchase",label:copy("Availability","Доступность")}]}/>
-<section className="guide-story" id="why"><div className="guide-photo"><Image src="/founder-kyrgyzstan.jpg" alt={translate("Kyrgyzstan360 founder travelling in Kyrgyzstan")} fill sizes="(max-width:800px) calc(100vw - 34px),42vw"/></div><div><Title eyebrow={translate("WHY THIS GUIDE")} accent={translate("Written from here")}>{translate("Not written")}<br/>{translate("after a trip")}</Title><div className="guide-copy"><p>{translate("Many travel guides are written by travellers who spend a few weeks or months in Kyrgyzstan, collect their notes and move on.")}</p><p>{translate("I live here.")}</p><p>{translate("I travel these roads, explore new routes and return to these places throughout the year. I see when roads change, when new places open, when access becomes difficult and when destinations that were once unknown begin appearing on the tourist map.")}</p><p>{translate("This guide is built from local experience — and it keeps evolving with it.")}</p></div></div></section>
-<section className="guide-route-intro"><Title eyebrow={translate("GO WITH A PLAN")} accent={translate("Your pace")}>{translate("Your route")}</Title><p>{translate("Created for curious travellers who want the space to make Kyrgyzstan their own, while starting with a guide shaped by real time on the road.")}</p></section><section className="guide-highlights">{translate(highlights.map(([n,t,c])=><article key={n}><b>{translate(n)}</b><h3>{translate(t)}</h3><p>{translate(c)}</p></article>))}</section>
-<section className="guide-updated"><div><Title eyebrow={translate("BUILT TO STAY CURRENT")} accent={translate("Updated from the road")}>{translate("A guide that")}<br/>{translate("doesn't get old")}</Title><div className="guide-copy"><p>{translate("Kyrgyzstan changes quickly.")}</p><p>{translate("Roads improve. Mountain routes close and reopen. New guesthouses, yurt camps and experiences appear every season.")}</p><p>{translate("That's why this isn't a guide I wrote once and forgot about.")}</p><p>{translate("I keep improving it with new roads, places, practical information and discoveries from my own travels across Kyrgyzstan.")}</p></div></div><div className="guide-status"><span>{translate("CURRENT EDITION")}</span><strong>{translate(product.updateYear)}</strong><small>{translate("UPDATED REGULARLY")}</small></div></section>
-<section className="guide-inside" id="inside"><Title eyebrow={translate("INSIDE THE GUIDE")} accent={translate("Nothing you don't")}>{translate("Everything you need")}</Title><div className="guide-grid">{translate(inside.map(([n,t,c])=><article key={n}><span>{translate(n)}</span><h3>{translate(t)}</h3><p>{translate(c)}</p></article>))}</div></section>
-<section className="guide-edition" id="edition">
-  <div>
-    <Title eyebrow={translate("CURRENT EDITION")} accent={copy("Nine itineraries", "Девять маршрутов")}>{copy("Four areas", "Четыре направления")}</Title>
-    <div className="guide-copy"><p>{copy("From Osh Bazaar in Bishkek to the shores of Issyk-Kul, choose your stops and compare routes for 12, 14 or 21 days.", "От Ошского рынка в Бишкеке до берегов Иссык-Куля. Выберите остановки и сравните варианты поездок на 12, 14 или 21 день.")}</p></div>
-  </div><ol>{translate(route.map((place,i)=><li key={place}><span>{translate(String(i+1).padStart(2,"0"))}</span>{translate(place)}</li>))}</ol></section>
-<section className="guide-practical"><Title eyebrow={translate("MORE THAN A MAP")} accent={translate("The details matter")}>{translate("Know before")}<br/>{translate("you go")}</Title><div className="guide-grid">{translate(practical.map(([t,c])=><article key={t}><h3>{translate(t)}</h3><p>{translate(c)}</p></article>))}</div></section>
-<section className="book-excerpt" id="sample">
-  <Title eyebrow={copy("SAMPLE PAGES","ФРАГМЕНТ КНИГИ")} accent={copy("inside","внутри")}>{copy("Take a look","Что")}</Title>
-  <div>{[
-    ["contents", copy("Contents","Содержание")],
-    ["regions", copy("Regions","Регионы")],
-    ["p7", copy("Seasons and altitude","Сезоны и высота")],
-    ["p8", copy("Getting around","Транспорт")],
-    ["p13", copy("Bishkek","Бишкек")],
-    ["itinerary", copy("Sample itinerary","Пример маршрута")],
-  ].map(([id, label]) => <a key={id} href={"/guidebook-sample/" + id + ".png"} target="_blank" rel="noopener noreferrer">
-    <Image src={"/guidebook-sample/" + id + ".png"} width={778} height={1100} alt="" sizes="(max-width: 700px) 70vw, 260px" />
-    {label} ↗
-  </a>)}</div>
-</section>
-<section className="guide-purchase" id="purchase">
-  <Image src="/guide-2027.webp" alt={product.name} width={1024} height={1024} sizes="(max-width:800px) 90vw, 500px" style={{width:"100%",height:"auto"}}/>
-  <div className="guide-product">
-    <span>Emil Zakirov</span>
-    <strong>{product.name}</strong>
-    <p>{copy("72 pages · PDF in English", "72 страницы · PDF на английском языке")}</p>
-    <b>{guideKgs(ru)} <span className="book-usd">{guideUsd}</span></b>
-    <div className="book-estimate"><GuideEstimate /></div>
-    <p>{copy("For personal use. After full payment, save the PDF from your private email link within 7 days. Contact us for a replacement link.", "Для личного использования. После оплаты скачайте PDF по ссылке из письма в течение 7 дней. Если срок истёк, напишите нам.")}</p>
-    {live ? <Checkout lang={ru?"ru":"en"}/> : <TripRequestForm locale={ru ? "ru" : "en"} waitlist />}
-    <LocalizedAnchor className="guide-terms" href="/terms#guide">{copy("Payment and refunds", "Оплата и возврат")}</LocalizedAnchor>
-  </div>
-</section>
-    <MiniGuide />
-<section className="guide-faq"><Title eyebrow={translate("QUESTIONS")} accent={translate("Good to know")}>{translate("Before you go")}</Title><div>{translate(faqs.map(([q,a])=><details key={q}><summary>{translate(q)}<span>+</span></summary><p>{translate(a)}</p></details>))}</div></section>
-</main>}
+
+  return (
+    <main className={"k360-home k360-landing " + styles.page}>
+      <LandingHeader lang={lang} guides guidebook />
+      <div className="k360-container">
+        <nav className={styles.nav} aria-label={t("Guidebook sections", "Разделы гайдбука")}>
+          <BackButton inline />
+          <a href="#inside">{t("Routes", "Маршруты")}</a>
+          <a href="#sample">{t("Sample pages", "Страницы")}</a>
+          <a href="#faq">{t("FAQ", "Вопросы")}</a>
+        </nav>
+        <section className={styles.hero} id="overview">
+          <div className={styles.title}>
+            <p className="k360-kicker">{t("By Emil Zakirov · English PDF", "Эмиль Закиров · PDF на английском")}</p>
+            <h1>{t("Kyrgyzstan travel guide", "Гайдбук по Кыргызстану")} {product.updateYear}</h1>
+            <p className={styles.lead}>{t(
+              "From the markets of Bishkek to the yurts of Song-Kul, choose a route for 2 to 21 days. Find out when to go, where to sleep and how much time to leave for the road.",
+              "От рынков Бишкека до юрт на Сон-Куле. Выберите маршрут на срок от 2 до 21 дня и узнайте, когда ехать, где ночевать и сколько времени оставить на дорогу."
+            )}</p>
+          </div>
+          <Cover ru={ru} />
+          <div className={styles.offer}>
+            <ul className={styles.facts}>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></svg>{t("70 places", "70 мест")}</li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="3"/><circle cx="19" cy="18" r="3"/><path d="M8 6h10a3 3 0 0 1 0 6H6a3 3 0 0 0 0 6h10"/></svg>{t("9 routes", "9 маршрутов")}</li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-3-2-6-2-10-2v15c4 0 7 0 10 2 3-2 6-2 10-2V4c-4 0-7 0-10 2v15"/></svg>{t("72 pages", "72 страницы")}</li>
+            </ul>
+            <div className={styles.priceLine}>{price}
+              {!live && <span>{t("Coming soon", "Скоро в продаже")}</span>}
+            </div>
+            <div className={styles.actions}>
+              <a className="k360-primary-button" href={live ? "#purchase" : "#sample"}>
+                {live ? t("Buy the guidebook", "Купить гайдбук") : t("Look inside", "Полистать книгу")} <span aria-hidden="true">↓</span>
+              </a>
+              <a className="k360-text-link" href={live ? "#sample" : "#purchase"}>
+                {live ? t("Look inside", "Полистать книгу") : t("Notify me at launch", "Узнать о старте продаж")} <span aria-hidden="true">→</span>
+              </a>
+            </div>
+          </div>
+        </section>
+        <Itineraries lang={lang} />
+        <section className={styles.section} id="sample" aria-labelledby="sample-title">
+          <p className="k360-kicker">{t("Six sample pages", "Шесть страниц из PDF")}</p>
+          <h2 id="sample-title">{t("Inside the guidebook", "Загляните в гайдбук")}</h2>
+          <p className={styles.intro}>{t("Open a page to read it in English. Flip through the samples to see how a day on the road comes together.",
+            "Нажмите на страницу, чтобы прочитать её в оригинале. В конце подборки есть план поездки на два дня.")}</p>
+          <SamplePages ru={ru} />
+        </section>
+        <section id="why" className={styles.author}>
+          <Image src="/journeys/12-days/guide-map-bishkek.jpeg" width={811} height={1280}
+            alt={t("Emil and a traveller planning their route in Bishkek", "Эмиль и путешественник разбирают маршрут в Бишкеке")}
+            sizes="(max-width: 720px) 100vw, (max-width: 1200px) 39vw, 450px" />
+          <div>
+            <a href={"/" + lang + "/about-emil"} className="k360-kicker">{t("Emil Zakirov · Local guide", "Эмиль Закиров · Местный гид")} →</a>
+            <h2>{t("Two days in Bishkek and Ala-Archa", "Два дня в Бишкеке и Ала-Арче")}</h2>
+            <p>{t(
+              "I’ve been guiding trips across Central Asia since 2020. With just a weekend to spare, I suggest staying in Bishkek so you can leave your bags behind for a day in the mountains.",
+              "С 2020 года я вожу гостей по Центральной Азии. Если на поездку есть только выходные, я предлагаю остановиться в Бишкеке, чтобы не тратить время на переезды с вещами."
+            )}</p>
+            <p>{t(
+              "On page 54, day one takes you from Ala-Too Square through Oak Park to a meal at the market. The next morning, head into Ala-Archa and return to the city before dark.",
+              "На странице 54 — мой план на два дня. В первый день пройдитесь от площади Ала-Тоо до Дубового парка и пообедайте на рынке. Утром отправляйтесь в Ала-Арчу, чтобы вернуться в город засветло."
+            )}</p>
+            <a className="k360-text-link" href={"/" + lang + "/map?stops=bishkek,alaarcha,bishkek"}>
+              {t("See the drive on KyrgyzMap", "Посмотреть дорогу в KyrgyzMap")} <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        </section>
+        <section id="purchase" className={styles.purchase}>
+          <div>
+            <p className="k360-kicker">{t("Guidebook only · English PDF", "Только гайдбук · PDF на английском")}</p>
+            <h2>{live ? t("Get the guidebook", "Купить гайдбук") : t("Get a note when sales open", "Узнайте о начале продаж")}</h2>
+            <div className={styles.priceLine}>{price}<GuideEstimate /></div>
+            <p className={styles.intro}>{t(
+              "The book is sold separately from the map. After payment you’ll have seven days to download your personal copy from the email link.",
+              "Книга продаётся отдельно от карты. После оплаты у вас будет семь дней, чтобы скачать свой экземпляр по ссылке из письма."
+            )}</p>
+            <a className={styles.terms} href={"/" + lang + "/terms#guide"}>{t("Payment and refunds", "Оплата и возврат")}</a>
+          </div>
+          <div className={"guide-product " + styles.form}>
+            {live ? <Checkout lang={lang} /> : <TripRequestForm locale={lang} waitlist />}
+          </div>
+        </section>
+        <section className={styles.map}>
+          <div>
+            <p className="k360-kicker">KyrgyzMap</p>
+            <h2>{t("Make the route your own", "Соберите свой маршрут")}</h2>
+            <p className={styles.intro}>{t(
+              "Pick stops from the book, compare self-drive and guided trip costs, then download a PDF with your overnight stops and budget. Verify your email for one free month on the full map.",
+              "Выберите точки из книги, сравните расходы на аренду авто и джип-тур с гидом. Скачайте маршрут с ночёвками и сметой в PDF. После первого подтверждения почты полная карта доступна бесплатно на месяц."
+            )}</p>
+            <p className={styles.bundle}>{t("When full map sales open, the guidebook comes with it as a gift.",
+              "Когда откроем продажи полной карты, при её покупке вы получите гайдбук в подарок.")}</p>
+            <a className="k360-text-link" href={"/" + lang + "/kyrgyzmap"}>{t("Explore KyrgyzMap", "Возможности KyrgyzMap")} <span aria-hidden="true">→</span></a>
+          </div>
+          <div className={styles.mapImage}>
+            <a href={"/" + lang + "/map"}><Image src="/kyrgyzstan-map.png" width={1290} height={710}
+              alt={t("Open the interactive Kyrgyzstan map", "Открыть интерактивную карту Кыргызстана")}
+              sizes="(max-width: 720px) 100vw, 540px" /></a>
+            <a className="atlas-credit" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
+          </div>
+        </section>
+      </div>
+      <MiniGuide />
+      <section className={"k360-container " + styles.faq} id="faq">
+        <h2>{t("Frequently asked questions", "Частые вопросы")}</h2>
+        <div>{faq.map(([question, answer]) => (
+          <details key={question}>
+            <summary>{question}<span aria-hidden="true">+</span></summary>
+            <p>{answer}</p>
+          </details>
+        ))}</div>
+      </section>
+    </main>
+  );
+}

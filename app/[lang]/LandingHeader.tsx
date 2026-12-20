@@ -5,12 +5,12 @@ import MobileNav from "./MobileNav";
 import Messengers from "./Messengers";
 import SiteMark from "./SiteMark";
 
-export default function LandingHeader({ lang, catalog = false, guides = false }: { lang: Locale; catalog?: boolean; guides?: boolean }) {
+export default function LandingHeader({ lang, catalog = false, guides = false, guidebook = false }: { lang: Locale; catalog?: boolean; guides?: boolean; guidebook?: boolean }) {
   const ru = lang === "ru";
   const home = catalog || guides ? "/" : "";
   const links = <>
     <LocalizedAnchor href={home + "#map"}>{ru ? "Карта" : "Map"}</LocalizedAnchor>
-    <LocalizedAnchor href="/guide-book">{ru ? "Гайдбук" : "Guidebook"}</LocalizedAnchor>
+    <LocalizedAnchor href="/guide-book" aria-current={guidebook ? "page" : undefined}>{ru ? "Гайдбук" : "Guidebook"}</LocalizedAnchor>
     <LocalizedAnchor href="/tours" aria-current={catalog ? "page" : undefined}>{ru ? "Туры" : "Tours"}</LocalizedAnchor>
     <LocalizedAnchor href={home + "#styles"}>{ru ? "Впечатления" : "Experiences"}</LocalizedAnchor>
     <LocalizedAnchor href={home + "#how-it-works"}>{ru ? "Наши гости" : "Our guests"}</LocalizedAnchor>
