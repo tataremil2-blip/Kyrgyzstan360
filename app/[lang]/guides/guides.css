@@ -23,6 +23,8 @@ body:has(.advice) > :is(.mobile-site-header, .language-switcher, .back-button) {
 }
 html body .advice .advice-split :is(h1,h2) { margin: 12px 0 0; text-wrap: pretty; }
 .advice-by { display: inline-block; margin-top: 16px; font-weight: 680; color: var(--k360-pine); }
+.advice-dates { margin-top: 6px; font-size: 14px; line-height: 1.5; color: var(--k360-muted); }
+.advice-links .k360-primary-button { white-space: normal; text-align: center; text-wrap: balance; }
 .advice-feature { margin: 28px 0 22px; }
 .advice-feature .advice-split {
   grid-template-columns: 1.05fr 1fr; border: 1px solid var(--k360-line);

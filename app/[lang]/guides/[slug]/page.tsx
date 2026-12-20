@@ -29,6 +29,7 @@ export default async function GuidePage({ params }: Props) {
   if (!isLocale(lang) || !guide) notFound();
   const ru = lang === "ru";
   const text = guide[lang];
+  const formatDate = new Intl.DateTimeFormat(ru ? "ru-RU" : "en-GB", { dateStyle: "long", timeZone: "UTC" });
   const more = [...travelGuides, ...travelGuides].slice(travelGuides.indexOf(guide) + 1, travelGuides.indexOf(guide) + 3);
   return <main className="k360-home k360-landing advice">
     <SeoJsonLd data={pageSchema(lang, "/guides/" + slug)} />
@@ -48,6 +49,12 @@ export default async function GuidePage({ params }: Props) {
             <LocalizedAnchor className="advice-by" href="/about-emil">
               {ru ? "Эмиль Закиров" : "Emil Zakirov"} <span aria-hidden="true">↗</span>
             </LocalizedAnchor>
+            <div className="advice-dates">
+              {guide.published === guide.updated ? (ru ? "Опубликовано и обновлено " : "Published and updated ") : (ru ? "Опубликовано " : "Published ")}
+              <time dateTime={guide.published}>{formatDate.format(new Date(guide.published))}</time>
+              {guide.updated !== guide.published && <> · {ru ? "Обновлено " : "Updated "}
+                <time dateTime={guide.updated}>{formatDate.format(new Date(guide.updated))}</time></>}
+            </div>
           </div>
           <figure>
             <Image src={guide.image} alt={text.alt} sizes="(max-width: 760px) 100vw, 540px" width={720} height={500} preload />
@@ -79,7 +86,7 @@ export default async function GuidePage({ params }: Props) {
               {guide.sources.map(s => <a href={s.href} key={s.href}>{s.label} ↗</a>)}
             </div>}
             <div className="advice-links">
-              <LocalizedAnchor className="k360-primary-button" href="/plan-your-trip">{ru ? "Обсудить поездку с Эмилем" : "Plan a trip with Emil"} →</LocalizedAnchor>
+              <LocalizedAnchor className="k360-primary-button" data-build-adventure href={`/plan-your-trip?guide=${guide.slug}`}>{guide.inquiry[lang].label} →</LocalizedAnchor>
               <LocalizedAnchor className="k360-text-link" href="/tours">{ru ? "Готовые туры" : "Browse tours"} →</LocalizedAnchor>
             </div>
           </div>

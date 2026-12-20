@@ -1,6 +1,11 @@
 import type { TravelGuide } from "./travel-guides";
 
 export const kelSuuGuide: TravelGuide = {
+  published: "2026-12-20", updated: "2026-12-20",
+  inquiry: {
+    ru: { label: "Спланировать поездку на Кёль-Суу", context: "Хочу поехать на Кёль-Суу с ночёвкой в Кок-Кие. Подскажите, как организовать пропуск и дорогу к озеру." },
+    en: { label: "Plan my trip to Kel-Suu", context: "I’d like to visit Kel-Suu and stay in Kok-Kiya. Please advise on permits and getting to the lake." },
+  },
   slug: "kel-suu-kok-kiya",
   image: "/map-photos/153049669.jpg",
   credit: { name: "Mamatkazy", url: "https://commons.wikimedia.org/wiki/File:Кел-Суу.jpg", license: "CC0", terms: "https://creativecommons.org/publicdomain/zero/1.0/" },

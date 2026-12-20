@@ -19,10 +19,15 @@ function load(fileName, mocks = {}) {
 
 const tours = createRequire(import.meta.url)("../lib/trip-pdf/tour-routes.json");
 const map = load("lib/travel/map-intent.ts");
+const guides = load("lib/travel-guides.ts", Object.fromEntries(
+  ["arashan", "budget", "central-asia", "kel-suu", "snow"].map(id =>
+    ["./guide-" + id, load("lib/guide-" + id + ".ts")]),
+));
 const { validateLead } = load("lib/email-leads/validation.ts");
 let selection;
 const empty = () => null;
 const page = load("app/[lang]/plan-your-trip/page.tsx", {
+  "@/lib/travel-guides": guides,
   "@/lib/travel/map-intent": map, "@/lib/trip-pdf/tour-routes.json": tours,
   "@/lib/i18n": { isLocale: lang => ["ru", "en"].includes(lang) }, "@/lib/seo": {},
   "./TripRequestForm": props => { selection = props; return null; },
@@ -40,6 +45,20 @@ async function inspect(lang, query) {
 }
 
 for (const lang of ["ru", "en"]) {
+  test(lang + " only prefills known guide enquiries and preserves explicit trip choices", async () => {
+    for (const guide of guides.travelGuides) {
+      const form = await inspect(lang, { guide: guide.slug });
+      assert.equal(form.context, guide.inquiry[lang].context);
+      assert.equal(form.source, "");
+      assert.equal((await inspect(lang, { guide: guide.slug, trip: "Custom" })).context, "Custom");
+      assert.equal((await inspect(lang, { guide: guide.slug, source: "individual" })).context, "");
+      assert.ok((await inspect(lang, { guide: guide.slug, stops: "bishkek,burana" })).routeHref.endsWith("?stops=bishkek,burana"));
+    }
+    for (const guide of ["other", "constructor", ["kel-suu-kok-kiya"]]) {
+      assert.equal((await inspect(lang, { guide })).context, "");
+    }
+  });
+
   test(lang + " preserves guest stops in order and only accepts routes from the public map", async () => {
     const valid = await inspect(lang, { stops: "bishkek,burana,bishkek" });
     assert.ok(valid.context.includes(["bishkek", "burana", "bishkek"].map(id => map.guestPoints[id][lang]).join(" → ")));

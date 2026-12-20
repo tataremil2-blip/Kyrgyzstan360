@@ -1,4 +1,5 @@
 import routes from "@/lib/trip-pdf/tour-routes.json";
+import { findGuide } from "@/lib/travel-guides";
 import MiniGuide from "../MiniGuide";
 import SiteMark from "../SiteMark";
 import TripBackLink from "./TripBackLink";
@@ -42,7 +43,9 @@ export default async function PlanYourTrip({ params, searchParams }: PageProps<"
   if (!isLocale(lang)) notFound();
   const text = copy[lang];
   const query = await searchParams;
-  let context = typeof query.trip === "string" ? query.trip.slice(0, 1500) : "";
+  const guide = typeof query.guide === "string" && !query.source && !query.trip && !query.stops
+    ? findGuide(query.guide) : undefined;
+  let context = guide?.inquiry[lang].context ?? (typeof query.trip === "string" ? query.trip.slice(0, 1500) : "");
   let routeHref = "";
   if (typeof query.stops === "string" && !query.source && !query.trip) {
     const { guestPoints, guestStops } = await import("@/lib/travel/map-intent");

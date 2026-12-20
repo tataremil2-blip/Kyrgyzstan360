@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { locales, type Locale } from "./i18n";
 import { activities } from "./activities";
 import { journeys } from "./journeys";
-import { travelGuides } from "./travel-guides";
+import { findGuide, travelGuides } from "./travel-guides";
 import { enilchekWinterImage, enilchekWinterSlug } from "./enilchek-winter";
 import { kelSuuWinterImages, kelSuuWinterSlug } from "./kel-suu-winter";
 import { weekendImages } from "./winter-weekends";
@@ -16,7 +16,7 @@ const entry = (enTitle: string, enDescription: string, ruTitle: string, ruDescri
 });
 
 export const staticSeo: Record<string, Entry> = {
-  "/kyrgyzmap": entry("KyrgyzMap | Interactive Kyrgyzstan trip planner", "Explore places on KyrgyzMap, compare self-drive and guided trips, choose overnight stays and download your route and costs as a PDF.", "KyrgyzMap — карта Кыргызстана и планировщик поездки", "Выберите места на карте Кыргызстана, сравните бюджет самостоятельной поездки и джип-тура, подберите ночёвки и скачайте маршрут со сметой в PDF.", "/kyrgyzmap-full.png"),
+  "/kyrgyzmap": entry("KyrgyzMap — Kyrgyzstan road trip planner with costs and PDF", "Plan a route with KyrgyzMap by Kyrgyzstan360. Compare self-drive and guided trips, choose overnight stays and download your itinerary and costs as a PDF.", "KyrgyzMap — карта Кыргызстана и планировщик поездки", "Выберите места на карте Кыргызстана, сравните бюджет самостоятельной поездки и джип-тура, подберите ночёвки и скачайте маршрут со сметой в PDF.", "/kyrgyzmap-full.png"),
   "/guides": entry("Kyrgyzstan Travel Tips from a Local Guide", "Plan your trip with Emil’s guides to ski areas, mountain lakes, hiking transfers, road trip costs and itineraries across Central Asia.", "Советы гида по путешествиям в Кыргызстане", "Эмиль Закиров объясняет, как спланировать поездку по Кыргызстану, рассчитать расходы, добраться до горных озёр и выбрать место для катания.", "/journeys/12-days/hero-mountain-road.jpeg"),
   "": entry("Kyrgyzstan Tours & Private Adventures", "Explore Kyrgyzstan and Central Asia with local guides: private road trips, mountain experiences and tailor-made itineraries.", "Туры по Кыргызстану и Центральной Азии", "Авторские путешествия с местными гидами: индивидуальные маршруты, горные приключения и джип-туры.", "/hero-kyrgyzstan.jpg"),
   "/about-emil": entry("Emil Zakirov — Local Adventure Guide", "Meet Emil Zakirov, founder of Kyrgyzstan360, and discover his journey into mountain travel and guiding across Central Asia.", "Эмиль Закиров — гид по Кыргызстану", "Познакомьтесь с основателем Kyrgyzstan360, его историей и подходом к путешествиям по горам и дорогам Центральной Азии.", "/founder-kyrgyzstan.jpg"),
@@ -45,12 +45,12 @@ export const tourSeo: Record<string, Entry> = {
 };
 
 const journeyFallback: Record<string, Entry> = {
-  "private-adventure-with-friends": entry("Private Adventure with Friends in Kyrgyzstan", "A travel story about a private adventure with friends across Kyrgyzstan.", "Индивидуальное путешествие с друзьями по Кыргызстану", "История личного путешествия по Кыргызстану в компании друзей."),
-  "4x4-adventure-with-friends": entry("4x4 Adventure with Friends in Kyrgyzstan", "A journey with friends along the roads and mountain landscapes of Kyrgyzstan.", "Джип-путешествие с друзьями по Кыргызстану", "История поездки с друзьями по дорогам и горным пейзажам Кыргызстана."),
-  "summer-festival-adventure": entry("Summer Festival Adventure in Kyrgyzstan", "A summer travel story from the Kyrgyzstan360 journey archive.", "Летнее фестивальное путешествие в Кыргызстане", "Летняя история путешествия из архива Kyrgyzstan360."),
-  "freeride-in-jyrgalan": entry("Freeride in Jyrgalan", "A winter journey featuring the mountains of Jyrgalan in Kyrgyzstan.", "Фрирайд в Джыргалане", "История зимнего путешествия в горы Джыргалана в Кыргызстане."),
-  "winter-adventures-kyrgyzstan": entry("Winter Adventures in Kyrgyzstan", "Discover a winter travel story from the Kyrgyzstan360 archive.", "Зимние приключения в Кыргызстане", "История зимнего путешествия из архива Kyrgyzstan360."),
-  "fwtq-kyrgyzstan": entry("FWTQ Kyrgyzstan — Journey Story", "A mountain journey from Kyrgyzstan360's winter travel archive.", "FWTQ Кыргызстан — история путешествия", "Горная история из архива зимних путешествий Kyrgyzstan360."),
+  "private-adventure-with-friends": entry("A Private Trip to Song-Kul and Kel-Suu with Friends", "Plan a trip to Kyrgyzstan’s lakes with friends. Combine riding and hiking, spend a night in a yurt and decide where to add an extra day.", "С друзьями на Сон-Куль и Кёль-Суу", "Идея поездки по Кыргызстану для компании друзей. Где переночевать в юрте, прокатиться верхом и провести целый день у озера."),
+  "4x4-adventure-with-friends": entry("Kyrgyzstan by 4×4 with Friends", "Plan an eight-day highland loop from Bishkek. See where to spend the night, allow time for mountain passes and split the costs of a 4×4.", "Джип-путешествие с друзьями по Кыргызстану", "Как распределить восемь дней в горах, где ночевать по дороге к Кёль-Суу и как разделить расходы на внедорожник между друзьями."),
+  "summer-festival-adventure": entry("Planning a Summer Festival Trip in Kyrgyzstan", "Build a summer itinerary around a festival. Choose a nearby guesthouse and consider adding a felt workshop or a visit with local hosts.", "Поездка на летний фестиваль в Кыргызстане", "Как подобрать ночёвку рядом с фестивалем и дополнить поездку встречей с местными жителями или визитом в войлочную мастерскую Кочкора."),
+  "freeride-in-jyrgalan": entry("Freeriding in Jyrgalan from Karakol", "Fit a day in Jyrgalan into a winter trip from Karakol. See when to plan resort runs, where to stay and what to discuss with your guide.", "Фрирайд в Жыргалане с выездом из Каракола", "Как совместить катание на трассах Каракола с выездом в Жыргалан, где переночевать и что обсудить с гидом до поездки."),
+  "winter-adventures-kyrgyzstan": entry("Winter in Kyrgyzstan for Non-Skiers", "Explore the south shore of Issyk-Kul, plan a guided horse ride in Karakol Gorge and see how skiers and non-skiers can share a winter trip.", "Зима в Кыргызстане для тех, кто не катается на лыжах", "Каньоны Ак-Сая, скалы Джети-Огуза и прогулка верхом в Каракольском ущелье. Идеи для зимней поездки в компании лыжников."),
+  "fwtq-kyrgyzstan": entry("Planning Travel Around FWTQ in Kyrgyzstan", "Plan transfers, accommodation and free days around your FWTQ schedule. Check dates, event registration and venue access with the organisers.", "Как спланировать поездку на FWTQ в Кыргызстане", "Что уточнить у организаторов соревнований, как выбрать ночёвки и трансфер и где покататься в свободные дни рядом с Караколом."),
 };
 
 export function publicSeoEntries(): Record<string, Entry> {
@@ -97,7 +97,7 @@ export function siteSchema() {
 }
 export function pageSchema(locale: Locale, path: string) {
   const data = publicSeoEntries()[path], copy = data[locale], url = canonical(locale, path);
-  const guide = path.startsWith("/guides/");
+  const guide = path.startsWith("/guides/") ? findGuide(path.slice("/guides/".length)) : undefined;
   const collection = ["/tours", "/guides", "/journeys"].includes(path);
   const graph: Record<string, unknown>[] = [
     { "@type": collection ? "CollectionPage" : "WebPage", "@id": url + "#webpage", url, name: copy.title, description: copy.description, inLanguage: locale, isPartOf: { "@id": siteOrigin + "/#website" } },
@@ -119,7 +119,7 @@ export function pageSchema(locale: Locale, path: string) {
     "@type": "Article", headline: copy.title, description: copy.description, url,
     mainEntityOfPage: { "@id": url + "#webpage" }, inLanguage: locale,
     publisher: { "@id": siteOrigin + "/#organization" },
-    ...(guide ? { author: { "@id": siteOrigin + "/#emil" } } : {}),
+    ...(guide ? { author: { "@id": siteOrigin + "/#emil" }, datePublished: guide.published, dateModified: guide.updated } : {}),
     ...(data.image ? { image: new URL(data.image, siteOrigin).href } : {}),
   });
   return { "@context": "https://schema.org", "@graph": graph };

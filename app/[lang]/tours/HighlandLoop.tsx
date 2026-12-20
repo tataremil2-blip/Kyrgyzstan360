@@ -3,6 +3,7 @@ import type { Locale } from "@/lib/i18n";
 import { getTourRoute } from "@/lib/trip-pdf/tour-routes";
 import offers from "@/lib/travel/tour-offers.json";
 import LandingHeader from "../LandingHeader";
+import ReadingLinks from "../guides/ReadingLinks";
 import TourPaymentNote from "../TourPaymentNote";
 import TourRouteMap from "../TourRouteMap";
 import "../phase4-home.css";
@@ -46,6 +47,7 @@ export default function HighlandLoop({ lang }: { lang: Locale }) {
       </aside>
     </div>
     <TourRouteMap route={route} lang={lang} />
+    <ReadingLinks lang={lang} items={["budget", "lake", "springs"]} />
     <section id="booking" className="k360-container hl-booking">
       <div>
         <p className="k360-kicker">{t("Один внедорожник на вашу группу", "One 4×4 for your group")}</p>

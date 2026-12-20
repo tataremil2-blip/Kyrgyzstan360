@@ -22,6 +22,62 @@ const robots = load('app/robots.ts').default;
 const sitemap = load('app/sitemap.ts').default;
 const entries = seo.publicSeoEntries();
 
+test("article dates, public IDs and bilingual enquiry contexts match published guides only", () => {
+  const { travelGuides, findGuide } = load("lib/travel-guides.ts");
+  const { publicArticleId } = load("app/[lang]/analytics-attribution.ts");
+  for (const lang of ["en", "ru"]) {
+    const prompts = new Set();
+    for (const guide of travelGuides) {
+      const path = "/guides/" + guide.slug;
+      const article = seo.pageSchema(lang, path)["@graph"].find(x => x["@type"] === "Article");
+      assert.equal(article.datePublished, guide.published);
+      assert.equal(article.dateModified, guide.updated);
+      assert.ok(Date.parse(guide.updated) >= Date.parse(guide.published));
+      assert.equal(publicArticleId("/" + lang + path), guide.slug);
+      const { label, context } = findGuide(guide.slug).inquiry[lang];
+      assert.ok(label && context && context.length <= 1500 && !prompts.has(context));
+      assert.equal(/[А-Яа-яЁё]/.test(context), lang === "ru");
+      prompts.add(context);
+    }
+  }
+  for (const input of ["unpublished", "__proto__", "foo@example.com"]) {
+    assert.equal(findGuide(input), undefined);
+    assert.equal(publicArticleId("/en/guides/" + input), undefined);
+  }
+});
+
+test("each short journey has its own bilingual trip idea, original gallery and relevant public links", () => {
+  const { journeys } = load("lib/journeys.ts");
+  const { journeyIdea, journeyReading } = load("app/[lang]/journeys/[slug]/journey-ideas.ts");
+  const headings = new Set();
+  for (const journey of journeys.filter(j => !j.article)) {
+    assert.ok(journeyReading[journey.slug]?.length, journey.slug);
+    for (const lang of ["ru", "en"]) {
+      const article = journeyIdea(journey, lang);
+      assert.ok(article?.title && article.subtitle && article.ctaLabel && article.ctaParagraphs.length, journey.slug);
+      assert.ok(article.sections.length >= 2);
+      assert.ok(!headings.has(article.title));
+      headings.add(article.title);
+      for (const section of article.sections) {
+        assert.ok(section.heading && section.paragraphs.length);
+        assert.equal(/[А-Яа-яЁё]/.test(section.paragraphs.join(" ")), lang === "ru");
+      }
+      assert.equal(article.photoAlbum.images.length, journey.galleryImages.length);
+      for (const [i, photo] of article.photoAlbum.images.entries()) {
+        assert.equal(photo.src, journey.galleryImages[i]);
+        assert.ok(photo.alt[lang] && existsSync("public" + photo.src), photo.src);
+      }
+    }
+  }
+  for (const [slug, links] of Object.entries(journeyReading)) {
+    assert.ok(entries["/journeys/" + slug]);
+    for (const { href, en, ru } of links) assert.ok(entries[href] && en && ru && en !== ru, href);
+  }
+  for (const slug of ["12-days-kyrgyzstan", "25-days-central-asia"]) {
+    assert.ok(journeyReading[slug].some(link => link.href === "/guides/central-asia-itinerary"));
+  }
+});
+
 test("guide index, article metadata and real map destinations agree in both languages", () => {
   const { travelGuides, findGuide } = load("lib/travel-guides.ts");
   const tours = JSON.parse(readFileSync("lib/trip-pdf/tour-routes.json", "utf8"));

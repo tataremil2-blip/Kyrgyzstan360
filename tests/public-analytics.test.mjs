@@ -41,12 +41,14 @@ function storage() {
   };
 }
 
-function setup({ search = "", measurementId = "G-TESTANALYTICS", session = storage() } = {}) {
+function setup({ search = "", measurementId = "G-TESTANALYTICS", session = storage(),
+  referrer = "https://www.google.com/search?q=private+search",
+} = {}) {
   const local = storage();
   const scripts = [];
   const window = Object.assign(new EventTarget(), { location: new URL(`${origin}/en${search}`) });
   const document = {
-    referrer: "https://www.google.com/search?q=private+search",
+    referrer,
     title: "Private browser title",
     createElement: () => ({}),
     head: { append: (element) => scripts.push(element) },
@@ -76,10 +78,11 @@ function setup({ search = "", measurementId = "G-TESTANALYTICS", session = stora
 }
 
 function setupForm({ locale = "en", consent, visible = true, abortSignal = AbortSignal,
+  session, referrer, search = "?trip=Private%20query%20note&utm_source=google",
   respond = () => Response.json({ reference, replayed: false }, { status: 201 }),
 } = {}) {
-  const analytics = setup();
-  analytics.navigate(`/${locale}/plan-your-trip?trip=Private%20query%20note&utm_source=google`);
+  const analytics = setup({ session, referrer });
+  analytics.navigate(`/${locale}/plan-your-trip${search}`);
   const chooseConsent = (choice) => {
     analytics.consent(choice);
     analytics.syncPublicAnalytics();
@@ -479,6 +482,107 @@ test("dynamic URLs and later referrers cannot disclose arbitrary path segments",
   a.navigate("/en/account");
   a.syncPublicAnalytics();
   assert.equal(a.events("page_view").length, 2);
+});
+
+test("only approved public guides get distinct consented views and landing paths", () => {
+  for (const id of ["altyn-arashan-from-karakol", "central-asia-itinerary", "karakol-jyrgalan-skiing",
+    "kel-suu-kok-kiya", "kyrgyzstan-road-trip-cost"]) {
+    const a = setup();
+    a.navigate(`/en/guides/${id}?email=private@example.org#secret-fragment`);
+    a.syncPublicAnalytics();
+    assert.equal(a.scripts.length, 0);
+    assert.equal(a.session.getItem("k360-article-trail-v1"), null);
+    a.consent("accepted");
+    a.syncPublicAnalytics();
+    a.syncPublicAnalytics();
+    const views = a.events("page_view");
+    assert.equal(views.length, 1);
+    assert.equal(views[0].article_id, id);
+    assert.equal(views[0].page_location, origin + "/en/guides/" + id);
+    assert.equal(views[0].landing_path, "/en/guides/" + id);
+    assert.equal(a.events("trip_request_conversion").length, 0);
+    a.navigate("/en/guides/private-name?article=" + id);
+    a.syncPublicAnalytics();
+    const unknown = a.events("page_view").at(-1);
+    assert.equal(unknown.article_id, undefined);
+    assert.equal(unknown.page_location, origin + "/en/guides/detail");
+    assert.doesNotMatch(JSON.stringify(a.window.dataLayer), /private|secret-fragment|article=/);
+  }
+});
+
+test("a guide and its linked tour carry a safe ID into one successful form submission across reloads", async () => {
+  const id = "kel-suu-kok-kiya";
+  const article = setup();
+  article.navigate("/ru/guides/" + id);
+  article.consent("accepted");
+  article.syncPublicAnalytics();
+  const tour = setup({ session: article.session, referrer: origin + "/ru/guides/" + id + "?comment=private" });
+  tour.navigate("/ru/tours/highland-loop");
+  tour.consent("accepted");
+  tour.syncPublicAnalytics();
+  assert.equal(tour.events("tour_view")[0].article_id, id);
+  assert.equal(tour.events("tour_view")[0].tour_id, "highland-loop");
+  const form = setupForm({ locale: "ru", consent: "accepted", session: tour.session,
+    referrer: origin + "/ru/tours/highland-loop", search: "?trip=secret-note&article=private" });
+  fillRequired(form);
+  form.token();
+  await form.submit();
+  form.trackAcceptedTripRequest(201, { reference, replayed: false }, "ru");
+  form.trackAcceptedTripRequest(201, { reference: "WEB-0123456789ABCDEF", replayed: true }, "ru");
+  for (const name of ["page_view", "trip_request_viewed", "trip_request_started",
+    "trip_request_submit_attempted", "trip_request_conversion"]) {
+    assert.equal(form.events(name).length, 1);
+    assert.equal(form.events(name)[0].article_id, id);
+    assert.equal(form.events(name)[0].landing_path, "/ru/guides/" + id);
+  }
+  assert.doesNotMatch(JSON.stringify(form.window.dataLayer), /private|secret-note|Synthetic|synthetic@|WEB-/);
+  assert.equal(form.session.getItem("k360-article-trail-v1"), null);
+});
+
+test("article attribution ends on consent withdrawal, unrelated pages, or a new campaign", () => {
+  const a = setup();
+  a.consent("accepted");
+  const guide = "/en/guides/central-asia-itinerary";
+  const form = "/en/plan-your-trip";
+  const visit = path => { a.navigate(path); a.syncPublicAnalytics(); };
+  visit(guide);
+  visit(form);
+  a.trackPublicEvent("trip_request_started", "en");
+  assert.equal(a.events("trip_request_started")[0].article_id, "central-asia-itinerary");
+  visit(guide);
+  a.consent("rejected");
+  a.syncPublicAnalytics();
+  assert.equal(a.session.getItem("k360-article-trail-v1"), null);
+  visit(form);
+  a.consent("accepted");
+  a.syncPublicAnalytics();
+  assert.equal(a.events("page_view").at(-1).article_id, undefined);
+  visit(guide);
+  visit("/en/about-emil");
+  visit(form);
+  assert.equal(a.events("page_view").at(-1).article_id, undefined);
+  visit(guide);
+  visit(form + "?utm_source=ig");
+  assert.equal(a.events("page_view").at(-1).article_id, undefined);
+});
+
+test("a stale, forged, or external article source cannot populate form analytics", () => {
+  const guide = "/en/guides/kel-suu-kok-kiya";
+  const key = "k360-article-trail-v1";
+  for (const [referrer, article, at] of [
+    [origin + guide, guide, Date.now() - 31 * 60_000],
+    [origin + guide, "/en/guides/private-name", Date.now()],
+    [origin + "/en/about-emil", guide, Date.now()],
+    ["https://external.example" + guide, guide, Date.now()],
+  ]) {
+    const a = setup({ referrer });
+    a.session.setItem(key, JSON.stringify({ via: guide, article, at }));
+    a.consent("accepted");
+    a.navigate("/en/plan-your-trip?article=kel-suu-kok-kiya");
+    a.trackPublicEvent("trip_request_viewed", "en");
+    assert.equal(a.events("trip_request_viewed")[0].article_id, undefined);
+    assert.doesNotMatch(JSON.stringify(a.window.dataLayer), /private-name|kel-suu-kok-kiya/);
+  }
 });
 
 test("KyrgyzMap referrals carry only approved labels into opted-in inquiries",()=>{

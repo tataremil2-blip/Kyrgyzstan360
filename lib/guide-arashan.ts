@@ -1,6 +1,11 @@
 import type { TravelGuide } from "./travel-guides";
 
 export const arashanGuide: TravelGuide = {
+  published: "2026-12-20", updated: "2026-12-20",
+  inquiry: {
+    ru: { label: "Спланировать выезд в Алтын-Арашан", context: "Хочу попасть из Каракола в Алтын-Арашан. Помогите выбрать между пешим подъёмом и горным такси." },
+    en: { label: "Plan my trip to Altyn Arashan", context: "I’d like to visit Altyn Arashan from Karakol. Please help me choose between hiking and a mountain taxi." },
+  },
   slug: "altyn-arashan-from-karakol",
   image: "/map-photos/116041570.jpg",
   credit: { name: "Aidar Em", url: "https://commons.wikimedia.org/wiki/File:Altyn_Arashan.jpg", license: "CC BY-SA 4.0", terms: "https://creativecommons.org/licenses/by-sa/4.0/" },

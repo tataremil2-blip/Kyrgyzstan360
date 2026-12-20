@@ -1,6 +1,11 @@
 import type { TravelGuide } from './travel-guides';
 
 export const centralAsiaGuide: TravelGuide = {
+  published: "2026-12-20", updated: "2026-12-20",
+  inquiry: {
+    ru: { label: "Подобрать маршрут по Центральной Азии", context: "Помогите выбрать между поездкой по Кыргызстану на 12 дней и экспедицией по Центральной Азии на 25 дней." },
+    en: { label: "Plan my Central Asia itinerary", context: "Please help me choose between 12 days in Kyrgyzstan and the 25-day Central Asia expedition." },
+  },
   slug: 'central-asia-itinerary',
   image: '/journeys/25-days/central-asia-aral-ship-desert.jpg',
   map: '/journeys/25-days-central-asia#program',

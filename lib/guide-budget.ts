@@ -1,6 +1,11 @@
 import type { TravelGuide } from "./travel-guides";
 
 export const budgetGuide: TravelGuide = {
+  published: "2026-12-20", updated: "2026-12-20",
+  inquiry: {
+    ru: { label: "Узнать стоимость тура на 8 дней", context: "Прошу рассчитать 8-дневную поездку на внедорожнике через Сон-Куль и Кёль-Суу с водителем для нашей группы." },
+    en: { label: "Get a quote for the 8-day trip", context: "Please quote the 8-day 4×4 trip via Song-Kul and Kel-Suu with a driver for our group." },
+  },
   slug: "kyrgyzstan-road-trip-cost",
   image: "/journeys/12-days/winding-mountain-road.jpeg",
   map: "/map?tour=highland-loop&tool=budget",

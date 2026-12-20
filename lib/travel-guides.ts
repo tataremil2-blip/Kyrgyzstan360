@@ -21,6 +21,9 @@ type GuideText = {
 
 export type TravelGuide = Record<Locale, GuideText> & {
   slug: string;
+  published: string;
+  updated: string;
+  inquiry: Record<Locale, { label: string; context: string }>;
   image: string;
   map: string;
   related: string;

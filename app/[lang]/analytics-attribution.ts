@@ -15,6 +15,17 @@ const standardValues: UtmAllowlist = {
 const safeLabel = /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/;
 const safeClickId = /^(?=[A-Za-z0-9_-]*[A-Za-z])[A-Za-z0-9_-]{20,150}$/;
 
+// Keep the client allowlist independent of article copy, user-supplied URLs and query strings.
+const guideIds = new Set([
+  "altyn-arashan-from-karakol", "central-asia-itinerary", "karakol-jyrgalan-skiing",
+  "kel-suu-kok-kiya", "kyrgyzstan-road-trip-cost",
+]);
+
+export function publicArticleId(path: string) {
+  const slug = /^\/(?:en|ru)\/guides\/([a-z0-9-]+)\/?$/.exec(path)?.[1];
+  return slug && guideIds.has(slug) ? slug : undefined;
+}
+
 export type Attribution = {
   landingPath: string;
   referrer: string;
@@ -27,6 +38,7 @@ export function publicAnalyticsPath(pathname: string) {
   if (!section) return `/${language}`;
   if (section==="payment" && (slug==="pending" || slug==="failed")) return `/${language}/payment/${slug}`;
   if (!slug && publicSections.has(section)) return `/${language}/${section}`;
+  if (section === "guides" && publicArticleId(pathname)) return `/${language}/guides/${slug}`;
   // Group dynamic pages by route. Arbitrary or mistyped slugs can contain private information.
   if (["journeys", "tours", "experiences", "guides"].includes(section) && slug) return `/${language}/${section}/detail`;
 }

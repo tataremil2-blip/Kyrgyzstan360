@@ -1,6 +1,11 @@
 import type { TravelGuide } from "./travel-guides";
 
 export const snowGuide: TravelGuide = {
+  published: "2026-12-20", updated: "2026-12-20",
+  inquiry: {
+    ru: { label: "Обсудить катание в Караколе и Жыргалане", context: "Хочу подобрать зимнюю программу в Караколе или Жыргалане с учётом уровня катания нашей группы." },
+    en: { label: "Plan a ski trip to Karakol and Jyrgalan", context: "I’d like to plan a ski trip to Karakol or Jyrgalan that suits our group’s experience." },
+  },
   slug: "karakol-jyrgalan-skiing",
   image: "/winter/expedition/chairlift-riders.jpg",
   map: "/map?tour=winter-freeride",

@@ -36,7 +36,7 @@ export default async function TermsPage() {
       <div><p>{translate("BOOKING YOUR TRIP")}</p><h2 id="booking-summary-title">{translate("Simple payment")}<br /><em>{translate("options.")}</em></h2></div>
       <div className="policy-summary-items"><article><strong>20%</strong><span>{translate("Deposit at booking")}</span><small>{translate("80% payable upon arrival in Kyrgyzstan before the tour begins.")}</small></article><b>{translate("OR")}</b><article><strong>100%</strong><span>{translate("Pay the full tour price at booking")}</span><small>{translate("Choose full payment when booking your tour.")}</small></article></div>
     </section>
-    <section className="legal-content legal-document">
+    <section id="delivery" className="legal-content legal-document" style={{scrollMarginTop:"6rem"}}>
       <article id="guide" style={{scrollMarginTop:"6rem"}}><span>PDF</span><div>
         <h2>{ru?"Гайдбук 2027":"Guidebook 2027"}</h2>
         {!live&&<p>{ru?"Продажи пока закрыты. Оставить email можно бесплатно.":"Sales are not open yet. The notification list is free."}</p>}

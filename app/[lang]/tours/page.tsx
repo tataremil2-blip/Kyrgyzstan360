@@ -1,3 +1,4 @@
+import ReadingLinks from "../guides/ReadingLinks";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { LocalizedAnchor } from "@/app/LocalizedLink";
@@ -126,5 +127,6 @@ export default async function ToursPage({ params }: PageProps<"/[lang]/tours">) 
         </div>
       </section>
     </div>
+    <ReadingLinks lang={lang} items={["length", "budget", "snow"]} />
   </main>;
 }
