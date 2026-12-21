@@ -22,7 +22,7 @@ export const activityPhotos: Partial<Record<string, JourneyArticleImage[]>> = {
   "horse-riding-nomadic-life": [
     { src: "/field/mounted-archer.webp", alt: { ru: "Лучница верхом на фоне зелёных гор", en: "A mounted archer against green mountains" } },
     { src: "/field/standing-in-the-saddle.webp", alt: { ru: "Наездник стоит в седле на скаку", en: "A rider standing in the saddle at a gallop" } },
-    { src: "/field/rider-in-kalpak.webp", alt: { ru: "Всадник в белом калпаке с колчаном за спиной", en: "A rider wearing a white kalpak and carrying a quiver" } },
+    { src: "/field/rider-in-kalpak.webp", thumbnailPosition: "50% 32%", alt: { ru: "Всадник в белом калпаке с колчаном за спиной", en: "A rider wearing a white kalpak and carrying a quiver" } },
     { src: "/field/galloping-horse.webp", alt: { ru: "Наездник тянется к земле на полном скаку", en: "A trick rider reaching towards the ground at full gallop" } },
   ],
   "nature-photography": [

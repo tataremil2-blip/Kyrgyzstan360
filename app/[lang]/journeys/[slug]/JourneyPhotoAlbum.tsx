@@ -77,6 +77,7 @@ export default function JourneyPhotoAlbum({ heading, images, locale, cover = fal
           const index = thumbnailIndex ?? offset;
           return <button key={image.src} type="button" className="journey-photo-album-thumb" aria-haspopup="dialog" aria-label={`${copy.view}: ${index + 1} / ${images.length}`} onClick={(event) => { returnFocusRef.current = event.currentTarget; setSelectedIndex(index); }}>
             <Image src={image.src} alt={image.alt[locale]} fill preload={cover && index === 0}
+              style={{ objectPosition: image.thumbnailPosition }}
               sizes={thumbnailSizes(index)} />
             {cover && index === 2 && images.length > 3 && <span aria-hidden="true">+{images.length - 3}</span>}
           </button>;

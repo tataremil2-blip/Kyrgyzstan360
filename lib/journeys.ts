@@ -61,6 +61,7 @@ export type JourneyPhotoAlbum = {
 
 export type JourneyArticleImage = {
   src: string;
+  thumbnailPosition?: string;
   alt: Record<Locale, string>;
 };
 
