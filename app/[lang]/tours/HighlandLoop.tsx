@@ -19,7 +19,7 @@ const dayPhotos = [
   { src: "/map-photos/143150939.jpg", alt: { ru: "Башня Бурана и каменные балбалы", en: "Burana Tower and carved stone figures" } },
   { src: "/journeys/12-days/son-kul-lake.jpeg", alt: { ru: "Юрты на берегу Сон-Куля", en: "Yurts by Song-Kul" } },
   { src: "/map-photos/28372706.jpg", alt: { ru: "Каменный караван-сарай Таш-Рабат", en: "The stone caravanserai of Tash Rabat" } },
-  { src: "/field/chatyr-kul.jpg", alt: { ru: "Облака над озером Чатыр-Куль", en: "Clouds above Lake Chatyr-Kul" } },
+  { src: "/field/chatyr-kul.webp", alt: { ru: "Облака над озером Чатыр-Куль", en: "Clouds above Lake Chatyr-Kul" } },
   tourPhotos.cliffs,
   tourPhotos.issykKul,
   { src: "/journeys/25-days/central-asia-eagle-hunter.jpg", alt: { ru: "Встреча с беркутчи на Иссык-Куле", en: "Meeting a golden eagle hunter at Issyk-Kul" } },
@@ -92,7 +92,7 @@ export default function HighlandLoop({ lang }: { lang: Locale }) {
     <TourRouteMap route={route} lang={lang} dayMedia={route.days.map((day, i) =>
       <JourneyPhotoAlbum key={day.title.en} images={dayPhotos} thumbnailIndex={i} locale={lang} heading={day.title[lang]} />
     )} />
-    <div id="video"><FieldClips lang={lang} clips={tourClips} title={t("Сон-Куль, Кель-Суу и Джеты-Огуз", "Song-Kul, Kel-Suu and Jeti-Oguz")} /></div>
+    <div id="video"><FieldClips lang={lang} clips={tourClips} title={t("Кель-Суу, Сон-Куль и Джеты-Огуз", "Kel-Suu, Song-Kul and Jeti-Oguz")} /></div>
     <section id="booking" className="k360-container hl-booking">
       <div>
         <p className="k360-kicker">{t("Индивидуальный тур · до 4 гостей", "Private 4×4 tour · up to 4 guests")}</p>
