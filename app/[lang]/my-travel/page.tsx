@@ -1,3 +1,4 @@
+import {AccountCleanup} from "../map/Premium";
 import Image from "next/image";
 import {notFound,redirect} from "next/navigation";
 import SiteMark from "../SiteMark";
@@ -27,7 +28,7 @@ export default async function MyTravel({params,searchParams}:{
   const map="/"+lang+"/map";
   const ru=lang==="ru";
   const t=(en:string,russian:string)=>ru?russian:en;
-  if(unavailable)return <main className="mt mt-account">
+  if(unavailable)return <main className="mt mt-account"><AccountCleanup/>
     <header><a href={"/"+lang}><SiteMark/></a></header>
     <div className="mt-title">
       <h1>{t("My account","Личный кабинет")}</h1>
@@ -58,7 +59,7 @@ export default async function MyTravel({params,searchParams}:{
     <Image src="/journeys/12-days/son-kul-lake.jpeg" width={540} height={420}
       alt={t("Song-Kul Lake","Озеро Сон-Куль")}/>
   </div>;
-  return <main className="mt mt-account">
+  return <main className="mt mt-account"><AccountCleanup/>
     <header>
       <a href={"/"+lang}><SiteMark/></a>
       <a href={accountPath(ru?"en":"ru",next)}>{ru?"EN":"RU"}</a>
@@ -110,7 +111,7 @@ export default async function MyTravel({params,searchParams}:{
       <section className="mt-welcome">
         {picture}
         <div>
-          <p className="mt-kicker">{t("Free access until ","Бесплатный доступ до ")}{new Date(account.mapAccessUntil).toLocaleDateString(ru?"ru-RU":"en-GB",{dateStyle:"long",timeZone:"Asia/Bishkek"})}</p>
+          <p className="mt-kicker">{account.premiumUntil?"Premium · ":t("Free access until ","Бесплатный доступ до ")}{new Date(account.premiumUntil||account.mapAccessUntil).toLocaleDateString(ru?"ru-RU":"en-GB",{dateStyle:"long",timeZone:"Asia/Bishkek"})}</p>
           <h2>{t("Your travel map","Ваша карта путешествий")}</h2>
           <p>{t("Explore "+count+" places, plan your route, estimate trip costs and download a PDF.",
             "Мест на карте — "+count+". Соберите маршрут, рассчитайте стоимость поездки и скачайте план в PDF.")}</p>

@@ -17,7 +17,11 @@ import Directory from "../my-travel/Directory";
 import "../my-travel/travel.css";
 import "./map.css";
 
-export const metadata={title:"KyrgyzMap · Kyrgyzstan360",robots:{index:false,follow:false}};
+export async function generateMetadata({params}:PageProps<"/[lang]/map">){
+  const {lang}=await params;
+  return {title:"KyrgyzMap · Kyrgyzstan360",robots:{index:false,follow:false},
+    manifest:"/km/"+(lang==="ru"?"ru":"en")+".webmanifest",icons:{apple:"/km/icon192.png"}};
+}
 
 // Only send the active catalogue and the requested language to the browser.
 function placePreviews(points:object,lang:"ru"|"en"):Record<string,PreviewData>{
@@ -63,7 +67,7 @@ export default async function MapPage({params,searchParams}:PageProps<"/[lang]/m
   const initialView=destination==="view=tours"?"tours":query.view==="sights"||query.view==="bars"?query.view:
     author||fromGuest||query.view==="trip"?"trip":null;
   const descriptions=Object.fromEntries(Object.entries(summaries).map(([id,copy])=>[id,copy[lang]]));
-  return <LocalWorkspace key={[account.id,estimateKey,savedKey,destination].join(":")} owner={account.id} until={account.expires}
+  return <LocalWorkspace key={[account.id,estimateKey,savedKey,destination].join(":")} owner={account.id} premiumUntil={Math.min(account.expires,account.premiumUntil)} until={account.expires}
     savedKey={savedKey} estimateKey={estimateKey} requested={route} catalog={activeCatalog} initialPlace={typeof query.place==="string"&&Object.hasOwn(summaries,query.place)?query.place:""} lang={lang} emil={emil} descriptions={descriptions} initialView={initialView} directory={<Directory lang={lang}/>}
     options={roadOptions(tourPoints)} previews={placePreviews(tourPoints,lang)}
     initialTour={preview?.id||tour?.id||""} initialTool={tour&&query.tool==="budget"?"budget":tool}/>;

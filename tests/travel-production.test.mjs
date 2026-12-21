@@ -616,3 +616,25 @@ test("login mail may refer to a local flow but never contains private stops, est
   await api.requestLink(customer,"ip",origin,false,"","bogus#fragment");
   assert.match(messages[0].message.text,/\/en\/my-travel#login=[a-f0-9]{64}$/);
 });
+
+test("only a matching paid annual map record enables Premium independently of the trial",async()=>{
+  const {api,login,blobs,clock}=fixture();
+  const {session,user}=await login(customer);
+  const owner=user.uid;
+  assert.equal(user.account.premiumUntil,0);
+  const path="accounts/v1/map-premium/"+owner+".json";
+  const start=clock.now,until=api.grantEnd({firstVerifiedAt:start});
+  const grant={owner,product:"kyrgyzmap-annual",start,until,status:"paid"};
+  for(const invalid of [{owner:"f".repeat(64)},{product:"guide-2027"},{until:until+1},{status:"cancelled"}]){
+    blobs.set(path,{data:JSON.stringify({...grant,...invalid}),etag:"1"});
+    assert.equal((await api.identify(session)).account.premiumUntil,0);
+  }
+  blobs.set(path,{data:JSON.stringify(grant),etag:"2"});
+  assert.equal((await api.identify(session)).account.premiumUntil,until);
+  clock.now+=40*86400000;
+  const paid=(await login(customer)).user.account;
+  assert.equal(paid.freeAccess,false);
+  assert.equal(api.canExplore(paid),true);
+  clock.now=until;
+  assert.equal(api.canExplore((await login(customer)).user.account),false);
+});
