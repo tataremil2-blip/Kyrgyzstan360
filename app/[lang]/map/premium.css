@@ -4,3 +4,4 @@
 .km .km-tools button{display:block;background:#e5eee9;border-radius:12px;margin:5px 0;text-align:left}
 .km-tools p{font-size:14px;margin:10px 0}
 .km-tools h2{margin:8px 0 16px;font-size:20px}
+.km button.km-offline{position:absolute;z-index:20;top:calc(var(--edge) + 56px);left:14px;background:#fffaf2;border-radius:12px;box-shadow:var(--lift)}

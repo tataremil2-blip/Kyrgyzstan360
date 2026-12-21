@@ -2,7 +2,6 @@
 const active="km:active",queue="km:edits";
 export function current(){return localStorage.getItem(active)}
 function access(mode,op){
-  /** @type {Promise<object>} */
   const result=new Promise((resolve,reject)=>{
     const open=indexedDB.open("km-pack",1);
     open.onupgradeneeded=()=>open.result.createObjectStore("packs");
@@ -34,13 +33,27 @@ export function savePack(data){
   if(data.owner!==current()||data.until<=Date.now())throw Error("Expired");
   return access("readwrite",store=>store.put(data,data.owner));
 }
-/** @returns {Promise<{owner:string,until:number,stars:string[]}|undefined>} */
+
 export async function pack(){
   const key=current();
   if(!key)return;
   const data=await access("readonly",store=>store.get(key));
   if(data && data.owner===current() && Date.now()<data.until)return data;
   if(data && current()===key)await removePack();
+}
+// Read and update within one transaction so a concurrent sync cannot resurrect
+// a deleted pack or overwrite a freshly downloaded route.
+export function updatePackStars(owner,stars){
+  return access("readwrite",store=>{
+    const read=store.get(owner);
+    read.onsuccess=()=>{
+      const data=read.result;
+      if(data&&owner===current()&&data.until>Date.now()&&data.stars.join()!==stars.join()){
+        store.put({...data,stars},owner);
+      }
+    };
+    return read;
+  });
 }
 export function pending(owner){
   return owner===current()?JSON.parse(localStorage.getItem(queue)||"{}"):{};
@@ -52,13 +65,16 @@ export function acknowledge(owner,sent){
   if(current()!==owner)return;
   const rest=pending(owner);
   for(const id in sent)if(rest[id]===sent[id])delete rest[id];
-  localStorage.setItem(queue,JSON.stringify(rest));
+  if(Object.keys(sent).length)localStorage.setItem(queue,JSON.stringify(rest));
 }
 /** @param {AbortSignal} [signal] */
 export async function request(owner,lang,body,signal=undefined){
   const res=await fetch("/api/map-premium",{method:"POST",cache:"no-store",headers:{"Content-Type":"application/json"},
     body:JSON.stringify({...body,owner,lang}),signal});
-  if([401,403].includes(res.status)&&current()===owner)await clearPremium();
+  if([401,403].includes(res.status)&&current()===owner){
+    await clearPremium();
+    window.dispatchEvent(new Event("km:revoke"));
+  }
   if(!res.ok||current()!==owner)throw Error(String(res.status));
   return res;
 }

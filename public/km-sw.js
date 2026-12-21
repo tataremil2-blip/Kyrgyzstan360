@@ -1,9 +1,9 @@
 // No runtime caching. Only allowlisted public shell resources enter Cache Storage.
-const version="km-shell-1";
+const version="km-shell-3";
 const files=["/km/offline.html","/km/offline.js","/km/store.mjs","/km/leaflet.js","/km/leaflet.css","/km/icon192.png","/km/icon512.png"];
 self.addEventListener("install",event=>event.waitUntil((async()=>{
   const cache=await caches.open(version);
-  await cache.addAll(files.map(file=>new Request(file,{credentials:"omit",redirect:"error",cache:"reload"})));
+  await cache.addAll(files.map(file=>new Request(file,{credentials:"same-origin",redirect:"error",cache:"reload"})));
   await self.skipWaiting();
 })()));
 self.addEventListener("activate",event=>event.waitUntil((async()=>{

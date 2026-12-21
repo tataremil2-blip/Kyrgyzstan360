@@ -22,7 +22,7 @@ export async function POST(req:NextRequest){
     const {account,active,unavailable}=await travelSession();
     if(unavailable)return deny(503);
     if(!account)return deny(401);
-    if(!active||account.premiumUntil<=Date.now())return deny(403);
+    if(!active||!Number.isSafeInteger(account.premiumUntil)||account.premiumUntil<=Date.now())return deny(403);
     const {origin}=req.nextUrl;
     if(!trustedOrigin(origin)||req.headers.get("origin")!==origin||req.headers.has("next-action"))return deny(403);
     if(req.headers.get("content-type")!=="application/json")return deny(415);
@@ -61,8 +61,11 @@ export async function POST(req:NextRequest){
       const routes:unknown=input.routes;
       if(!Array.isArray(routes)||routes.length>32||!routes.every(valid))return deny(400);
       const trips=[];
+      let vertices=0;
       for(const ids of routes){
         const legs=await travelRoads(ids,false);
+        vertices+=legs.reduce((n,leg)=>n+(leg.road?.length??0),0);
+        if(vertices>210000)return deny(413);
         trips.push({ids,roads:legs.map(l=>l.road??null),incomplete:legs.some(l=>!l.road||l.gaps.length)});
       }
       const data=JSON.stringify({atlas,places:all.map(place),trips,lang,owner:account.id,until});
@@ -83,7 +86,7 @@ export async function POST(req:NextRequest){
     }else if(input.scope!=="all")return deny(400);
     if(!ids.length)return deny(400);
     const places=ids.map(place);
-    const legs=input.scope==="trip"?await travelRoads(ids):[];
+    const legs=input.scope==="trip"?await travelRoads(ids,false):[];
     const file=action==="kml"?kml(places):gpx(places,legs,lang==="ru");
     return new Response(file,{headers:{...headers,
       "Content-Type":action==="kml"?"application/vnd.google-earth.kml+xml":"application/gpx+xml",

@@ -22,10 +22,11 @@ async function start(){
     try{
       await request(owner,lang,{action:"check"});
       location.replace("/"+lang+"/map");
-    }catch{if(current()!==owner)hide()}
+    }catch{if(current()!==owner||navigator.onLine)hide()}
   };
   addEventListener("online",reconnect);
-  if(navigator.onLine)await reconnect();
+  addEventListener("pageshow",e=>{if(e.persisted&&navigator.onLine)void reconnect()});
+  if(navigator.onLine){await reconnect();if(navigator.onLine)return hide()}
   if(owner!==current()||until<=Date.now())return hide();
   section.hidden=false;
   el("status").textContent=t("Offline until ","Без сети до ")+new Date(until).toLocaleString(lang);
@@ -34,7 +35,7 @@ async function start(){
   el("delete").onclick=async()=>{await removePack();hide()};
   const L=window.L;
   const map=L.map("map",{minZoom:4,maxZoom:12}).fitBounds([[39,69],[43.3,80.4]]);
-  L.geoJSON(atlas,{attribution:"Natural Earth",interactive:false,
+  L.geoJSON(atlas,{attribution:'Natural Earth · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>',interactive:false,
     style:f=>({color:({country:"#64896e",roads:"#c18044"})[f.properties.kind]||"#4088ac",weight:1.5,fillOpacity:.28}),
     pointToLayer:(f,ll)=>L.circleMarker(ll,{radius:2,color:"#193832"}).bindTooltip(f.properties.name||"",{permanent:true})
   }).addTo(map);

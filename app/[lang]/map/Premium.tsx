@@ -1,17 +1,23 @@
 "use client";
 import {useEffectEvent,useEffect,useRef,useState} from "react";
-import {activate,current,clearPremium,pack,removePack,savePack,request,pending,acknowledge} from "@/public/km/store.mjs";
+import {activate,current,clearPremium,pack,removePack,savePack,request,pending,acknowledge,enqueue,updatePackStars} from "@/public/km/store.mjs";
 import {readLocalTrips,writeLocalTrips} from "../my-travel/local-trips";
 import "./premium.css";
 
 type Prompt=Event & {prompt:()=>Promise<void>};
 type Props={owner:string;lang:"en"|"ru";until:number;ids:string[];tour?:string;day:number;
-  saved:{ids:string[]}[];stars:string[];showFavorites:()=>void;visible:boolean};
+  saved:{ids:string[]}[];stars:string[];showFavorites:()=>void};
 
 export function AccountCleanup(){
   useEffect(()=>{
     function logout(event:SubmitEvent){
-      if(event.submitter instanceof HTMLButtonElement&&event.submitter.value==="logout")void clearPremium();
+      if(event.submitter instanceof HTMLButtonElement&&event.submitter.value==="logout"){
+        const form=event.target,button=event.submitter;
+        if(!(form instanceof HTMLFormElement)||form.dataset.cleared)return;
+        event.preventDefault();
+        const submit=()=>{form.dataset.cleared="1";form.requestSubmit(button)};
+        try{void clearPremium().then(submit,submit)}catch{submit()}
+      }
     }
     document.addEventListener("submit",logout);
     return ()=>document.removeEventListener("submit",logout);
@@ -19,7 +25,7 @@ export function AccountCleanup(){
   return null;
 }
 
-export default function Premium({owner,lang,until,ids,tour,day,saved,stars,showFavorites,visible}:Props){
+export default function Premium({owner,lang,until,ids,tour,day,saved,stars,showFavorites}:Props){
   const dialog=useRef<HTMLDialogElement>(null);
   const prompt=useRef<Prompt|null>(null);
   const transfer=useRef<AbortController|null>(null);
@@ -27,12 +33,17 @@ export default function Premium({owner,lang,until,ids,tour,day,saved,stars,showF
   const [message,say]=useState("");
   const [size,measure]=useState(0);
   const [stored,record]=useState(0);
+  const [offline,setOffline]=useState(false);
   const [expired,expire]=useState(false);
   const t=(en:string,ru:string)=>lang==="ru"?ru:en;
   const failure=t("Check your connection, storage and access. Try again.","Проверьте сеть, память и доступ. Повторите попытку.");
-  const routes=[...saved.map(r=>r.ids),...(!tour&&ids.length?[ids]:[])];
+  const routes=[...saved.map(r=>r.ids),...(!tour&&ids.length?[ids]:[])].filter((r,i,all)=>all.findIndex(other=>other.join()===r.join())===i);
   useEffect(()=>{
     let stopped=false,busy=false;
+    const connectivity=()=>setOffline(!navigator.onLine);
+    window.addEventListener("online",connectivity);
+    window.addEventListener("offline",connectivity);
+    queueMicrotask(connectivity);
     const install=(e:Event)=>{e.preventDefault();prompt.current=e as Prompt};
     window.addEventListener("beforeinstallprompt",install);
     async function sync(){
@@ -53,8 +64,7 @@ export default function Premium({owner,lang,until,ids,tour,day,saved,stars,showF
         const merged=new Set<string>(result.stars);
         for(const [id,on] of Object.entries(pending(owner)))if(on)merged.add(id);else merged.delete(id);
         if(latest.stars.join()!==[...merged].join())writeLocalTrips(owner,{...latest,stars:[...merged]});
-        const data=await pack();
-        if(data&&current()===owner&&data.stars.join()!==[...merged].join())await savePack({...data,stars:[...merged]});
+        await updatePackStars(owner,[...merged]);
       }catch{if(current()!==owner)expire(true)}
       finally{busy=false}
     }
@@ -63,8 +73,7 @@ export default function Premium({owner,lang,until,ids,tour,day,saved,stars,showF
       await activate(owner);
       const local=readLocalTrips(owner);
       const key="km:import:"+owner;
-      if(!localStorage.getItem(key)&&local){
-        const {enqueue}=await import("@/public/km/store.mjs");
+      if(!localStorage.getItem(key)&&local&&current()===owner){
         for(const id of local.stars)if(!(id in pending(owner)))enqueue(owner,id,true);
         localStorage.setItem(key,"1");
       }
@@ -72,18 +81,29 @@ export default function Premium({owner,lang,until,ids,tour,day,saved,stars,showF
       await sync();
     }
     void start().catch(()=>say(failure));
-    const timer=setInterval(sync,30000);
+    const timer=setInterval(sync,60000);
+    const recheck=()=>{if(!document.hidden)void sync()};
+    document.addEventListener("visibilitychange",recheck);
+    window.addEventListener("pageshow",recheck);
+    const storage=(e:StorageEvent)=>{if(e.key==="km:active"&&current()!==owner)expire(true)};
+    const revoked=()=>expire(true);
+    window.addEventListener("km:revoke",revoked);
     window.addEventListener("online",sync);
     window.addEventListener("focus",sync);
     window.addEventListener("km:sync",sync);
-    window.addEventListener("storage",sync);
+    window.addEventListener("storage",storage);
     return ()=>{
       stopped=true;clearInterval(timer);
+      document.removeEventListener("visibilitychange",recheck);
+      window.removeEventListener("pageshow",recheck);
+      window.removeEventListener("online",connectivity);
+      window.removeEventListener("offline",connectivity);
       window.removeEventListener("beforeinstallprompt",install);
       window.removeEventListener("online",sync);
       window.removeEventListener("focus",sync);
       window.removeEventListener("km:sync",sync);
-      window.removeEventListener("storage",sync);
+      window.removeEventListener("storage",storage);
+      window.removeEventListener("km:revoke",revoked);
     };
   },[owner,until,lang,failure]);
   const launch=useEffectEvent(()=>void open());
@@ -105,6 +125,10 @@ export default function Premium({owner,lang,until,ids,tour,day,saved,stars,showF
     transfer.current=controller;
     say("");setProgress(0);
     try{
+      const estimate=await navigator.storage?.estimate?.();
+      if(estimate?.quota&&estimate.usage!==undefined&&estimate.quota-estimate.usage<size){
+        say(t("Free up storage and retry.","Освободите память и повторите загрузку."));return;
+      }
       if(!("serviceWorker" in navigator))throw Error();
       const registration=await navigator.serviceWorker.getRegistration(location.href);
       if(!registration?.active)throw Error();
@@ -139,7 +163,9 @@ export default function Premium({owner,lang,until,ids,tour,day,saved,stars,showF
   }
   if(expired)return null;
   return <>
-    {visible&&<button className="km-premium" onClick={open}>KyrgyzMap Premium ↓</button>}
+    {offline&&<button className="km-offline" onClick={()=>location.reload()}>
+      {stored?t("Offline · Open saved map","Без сети · Открыть карту"):t("Offline · No map saved","Без сети · Карта не скачана")}
+    </button>}
     <dialog ref={dialog} className="km-tools" aria-label="KyrgyzMap Premium">
       <button style={{float:"right"}} onClick={()=>dialog.current?.close()} aria-label={t("Close","Закрыть")}>×</button>
       <h2>KyrgyzMap Premium</h2>
@@ -152,7 +178,7 @@ export default function Premium({owner,lang,until,ids,tour,day,saved,stars,showF
       {progress!==null&&<><progress value={progress} max={100}/><button onClick={()=>transfer.current?.abort()}>{t("Cancel","Отмена")}</button></>}
       {!!stored&&<><p>{t("Available offline until ","Доступно без сети до ")+new Date(stored).toLocaleString(lang)}</p>
         <button disabled={progress!==null} onClick={async()=>{await removePack();record(0);say("")}}>{t("Delete map","Удалить карту")}</button></>}
-      <p>{t("Natural Earth overview and saved trips. Refresh after edits. New routing needs internet. iOS may reclaim storage. Reopen the map offline before leaving.","Обзорная карта Natural Earth и сохранённые поездки. Обновляйте после изменений. Новые маршруты требуют сети. iOS может очистить память. Перед поездкой откройте карту без сети.")}</p>
+      <p>{t("Natural Earth overview and saved trips (© OpenStreetMap contributors). Refresh after edits. New routing needs internet. iOS may reclaim storage. Reopen the map offline before leaving.","Обзорная карта Natural Earth и поездки (© OpenStreetMap contributors). Обновляйте после изменений. Новые маршруты требуют сети. iOS может очистить память. Перед поездкой откройте карту без сети.")}</p>
       <button onClick={()=>file("kml","all")}>{t("Export all places to Google Maps","Все локации в Google Maps")} · KML</button>
       <p>{t("On a computer, create a Google My Maps map and import the KML into a layer. On your phone open Google Maps → You → Maps. Internet required.","На компьютере создайте карту в Google My Maps и импортируйте KML в слой. На телефоне откройте Google Maps → Вы → Карты. Нужна сеть.")}</p>
       <button onClick={()=>file("gpx","all")}>{t("All places","Все места")} · GPX</button>

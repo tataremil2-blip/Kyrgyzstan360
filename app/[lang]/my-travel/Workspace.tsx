@@ -266,7 +266,7 @@ export default function Workspace({premiumUntil,catalog,lang,options,initialData
   const blocked=phase==="conflict";
   return <main className={"km"+(panel?" km-open km-"+panel+"-open":"")}>
     {!!premiumUntil&&<Premium owner={initialData.owner} until={premiumUntil} lang={lang} ids={ids}
-      tour={tour?.id} day={day} saved={saved} stars={stars} visible={false}
+      tour={tour?.id} day={day} saved={saved} stars={stars}
       showFavorites={()=>{open("places");search("");filter(true)}}/>}
     <h1 className="sr-only">{t("Map of Kyrgyzstan","Карта Кыргызстана")}</h1>
     {(blocked||phase==="error"||phase==="full")&&<div className={blocked?"km-sync-block":"km-sync-warning"}>

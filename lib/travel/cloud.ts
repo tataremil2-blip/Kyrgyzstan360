@@ -99,7 +99,7 @@ export async function requestLink(input:unknown,ip:string,origin:string,ru:boole
   if(!apiKey||!from)throw new Reject(503);
   const uid=uidFor(email);
   await limit("ip:"+ip,600000,10);
-  if(previewChallenge()&&!previewRecipients().includes(email))throw new Reject(403);
+  if((previewChallenge()||(plannerMode()==="preview"&&process.env.VERCEL_GIT_COMMIT_REF==="feature/kyrgyzmap-premium-offline"))&&!previewRecipients().includes(email))throw new Reject(403);
   // Do not reveal whether another browser has recently asked for a link.
   try{
     await limit("email:"+uid,60000,1);
