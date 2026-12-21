@@ -29,9 +29,9 @@ export default async function KyrgyzMapPage({params,searchParams}:Props) {
   const t=(ruText:string,enText:string)=>ru?ruText:enText;
   const {enabled,active,account}=await travelSession();
   const intent=accountIntent((await searchParams).next);
-  const next=/^(stops|preset|place|tour|view)=/.test(intent)?intent:"view=places";
-  const route="/"+lang+"/map?"+next;
-  const hasTrip=/^(stops|tour|preset)=/.test(next);
+  const next=/^(stops|preset|place|tour|view|guide)=/.test(intent)?intent:"view=places";
+  const route="/"+lang+"/map?"+next+(next.startsWith("guide=")?"&view=tours":"");
+  const hasTrip=/^(stops|tour|preset|guide)=/.test(next);
   const open=Object.keys(guestPoints).length, total=Object.keys(catalog.points).length;
   const example="bishkek,burana,chong-kemin,kochkor,kalmak-ashuu-pass,sonkol,mels-pass,tashrabat,kel-suu,tosor-pass,altyn-arashan,bishkek";
   const action=active?t("Открыть карту","Open map"):account?t("Мой кабинет","My account"):t("Войти по почте","Sign in by email");

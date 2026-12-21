@@ -12,6 +12,7 @@ import "./experience.css";
 import WinterExperiences from "./WinterExperiences";
 import ExperienceArticle from "./ExperienceArticle";
 import { experienceArticle } from "@/lib/experience-articles";
+import { fieldEdition } from "@/lib/guide-edition";
 
 export function generateStaticParams() { return activities.map(activity => ({slug:activity.slug})); }
 
@@ -23,7 +24,7 @@ export default async function ExperiencePage({ params }: { params: Promise<{ lan
   if (slug === "skiing-freeride") return <WinterExperiences lang={lang} />;
   const copy = activityContent(activity, lang);
   const photos = activityPhotos[slug];
-  const article = experienceArticle(slug, lang);
+  const article = experienceArticle(slug, lang, fieldEdition);
   if (article) return <ExperienceArticle activity={activity} lang={lang} article={article} photos={photos} />;
   const ru = lang === "ru";
   return <main className="experience-page">

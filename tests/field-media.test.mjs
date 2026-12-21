@@ -40,6 +40,10 @@ test("experience covers, companion photos and inline scenes exist and have local
     for (const locale of ["ru", "en"]) {
       const article = experienceArticle(slug, locale);
       if (!article) continue;
+      const preview = experienceArticle(slug, locale, true);
+      assert.notEqual(preview.guidebook, article.guidebook);
+      assert.doesNotMatch(preview.guidebook, /\+996|wa\.me\/|t\.me\/|следующ\w* издани|next edition/i);
+      assert.deepEqual({ ...preview, guidebook: article.guidebook }, { ...article });
       const photos = [{ src: image, alt: article.alt }];
       if (article.companion) photos.push(article.companion);
       for (const { scene } of article.sections) {

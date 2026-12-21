@@ -1,3 +1,4 @@
+import { fieldEdition, guidePages, guideRoutes } from "@/lib/guide-edition";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { isLocale, type Locale } from "@/lib/i18n";
@@ -139,8 +140,8 @@ export default async function GuideBookPage({ params }: PageProps<"/[lang]/guide
   const price = <strong className={styles.price}>{guideKgs(ru)} <span>{guideUsd}</span></strong>;
   const faq = [
     [t("Can I read the guide offline?", "Можно читать без интернета?"),
-      t("Yes. Save the English PDF on your phone before you leave. You can read all 72 pages offline. You’ll need a connection to open links and use KyrgyzMap.",
-        "Да. Сохраните английский PDF на телефон до выезда. Все 72 страницы можно читать без связи. Для перехода по ссылкам и работы с KyrgyzMap нужен интернет.")],
+      t(`Yes. Save the English PDF on your phone before you leave. You can read all ${guidePages} pages offline. You’ll need a connection to open links and use KyrgyzMap.`,
+        `Да. Сохраните английский PDF на телефон до выезда. Все ${guidePages} страницы можно читать без связи. Для перехода по ссылкам и работы с KyrgyzMap нужен интернет.`)],
     [t("What should I check before a mountain drive?", "Что проверить перед поездкой в горы?"),
       t("The book covers road conditions, seasons, transport, permits and fuel stops. Check current pass conditions and permit requirements for your dates before you set off.",
         "В книге есть разделы о дорогах, сезонах, транспорте, пропусках и заправках. Перед выездом уточните состояние перевалов и условия оформления пропусков на ваши даты.")],
@@ -166,7 +167,10 @@ export default async function GuideBookPage({ params }: PageProps<"/[lang]/guide
           <div className={styles.title}>
             <p className="k360-kicker">{t("By Emil Zakirov · English PDF", "Эмиль Закиров · PDF на английском")}</p>
             <h1>{t("Kyrgyzstan travel guide", "Гайдбук по Кыргызстану")} {product.updateYear}</h1>
-            <p className={styles.lead}>{t(
+            <p className={styles.lead}>{fieldEdition ? t(
+              "Plan 2 to 21 days in Kyrgyzstan. Compare local group fares with driving yourself, choose a hike and find the people who can take you to the trailhead.",
+              "Соберите поездку по Кыргызстану на срок от 2 до 21 дня. Сравните стоимость сборного тура и аренды джипа, выберите тропу и найдите водителя для заброски."
+            ) : t(
               "From the markets of Bishkek to the yurts of Song-Kul, choose a route for 2 to 21 days. Find out when to go, where to sleep and how much time to leave for the road.",
               "От рынков Бишкека до юрт на Сон-Куле. Выберите маршрут на срок от 2 до 21 дня и узнайте, когда ехать, где ночевать и сколько времени оставить на дорогу."
             )}</p>
@@ -175,8 +179,8 @@ export default async function GuideBookPage({ params }: PageProps<"/[lang]/guide
           <div className={styles.offer}>
             <ul className={styles.facts}>
               <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></svg>{t("70 places", "70 мест")}</li>
-              <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="3"/><circle cx="19" cy="18" r="3"/><path d="M8 6h10a3 3 0 0 1 0 6H6a3 3 0 0 0 0 6h10"/></svg>{t("9 routes", "9 маршрутов")}</li>
-              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-3-2-6-2-10-2v15c4 0 7 0 10 2 3-2 6-2 10-2V4c-4 0-7 0-10 2v15"/></svg>{t("72 pages", "72 страницы")}</li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="3"/><circle cx="19" cy="18" r="3"/><path d="M8 6h10a3 3 0 0 1 0 6H6a3 3 0 0 0 0 6h10"/></svg>{t(`${guideRoutes} routes`, `${guideRoutes} маршрутов`)}</li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-3-2-6-2-10-2v15c4 0 7 0 10 2 3-2 6-2 10-2V4c-4 0-7 0-10 2v15"/></svg>{t(`${guidePages} pages`, `${guidePages} страницы`)}</li>
             </ul>
             <div className={styles.priceLine}>{price}
               {!live && <span>{t("Coming soon", "Скоро в продаже")}</span>}
@@ -196,12 +200,30 @@ export default async function GuideBookPage({ params }: PageProps<"/[lang]/guide
           <a className="k360-text-link" href={"/" + lang + "/guides/best-places-in-kyrgyzstan"}>{t("Explore 15 places before you choose", "15 мест, которые стоит увидеть")} →</a>
           <a className="k360-text-link" href={"/" + lang + "/guides/kyrgyzstan-itinerary-7-or-10-days"}>{t("Compare 7 and 10 days", "Сравнить 7 и 10 дней в пути")} →</a>
         </div>
+        {fieldEdition && (
+          <section className={styles.section} aria-labelledby="contacts-title">
+            <p className="k360-kicker">{t("Pages 77–94", "Страницы 77–94")}</p>
+            <h2 id="contacts-title">{t("Who to call before you go", "С кем договориться до выезда")}</h2>
+            <div className={styles.choices}>
+              <article>
+                <h3>{t("Compare the full cost", "Как сэкономить на дороге")}</h3>
+                <p>{t("Check five local operators for shared trips from Bishkek. Compare what the fare covers and which roads five rental companies will let you drive.",
+                  "В книге есть контакты пяти организаторов сборных туров из Бишкека и пяти автопрокатов. Сравните, что входит в цену поездки и какие дороги разрешены для арендованного джипа.")}</p>
+              </article>
+              <article>
+                <h3>{t("Arrange a day with a local", "Как устроить день с местным гидом")}</h3>
+                <p>{t("Find trail transfers for Ala-Kul, riding lessons near Bishkek, felt and yurt workshops, eagle demonstrations and water sports on Issyk-Kul.",
+                  "Найдите заброску к тропе на Ала-Куль, урок верховой езды под Бишкеком, мастер-класс по войлоку или сборке юрты, встречу с беркутчи и отдых на воде на Иссык-Куле.")}</p>
+              </article>
+            </div>
+          </section>
+        )}
         <section className={styles.section} id="sample" aria-labelledby="sample-title">
           <p className="k360-kicker">{t("Six sample pages", "Шесть страниц из PDF")}</p>
           <h2 id="sample-title">{t("Inside the guidebook", "Загляните в гайдбук")}</h2>
           <p className={styles.intro}>{t("Open a page to read it in English. Flip through the samples to see how a day on the road comes together.",
             "Нажмите на страницу, чтобы прочитать её в оригинале. В конце подборки есть план поездки на два дня.")}</p>
-          <SamplePages ru={ru} />
+          <SamplePages ru={ru} fieldEdition={fieldEdition} />
         </section>
         <section id="why" className={styles.author}>
           <Image src="/journeys/12-days/guide-map-bishkek.jpeg" width={811} height={1280}
@@ -215,8 +237,8 @@ export default async function GuideBookPage({ params }: PageProps<"/[lang]/guide
               "В первый день начните с площади Ала-Тоо и загляните на Ошский базар. За национальной кухней я иду в «Нават». Если хочется пообедать подешевле, советую «Восточку» или «Вкус Востока». Ночуйте в Бишкеке."
             )}</p>
             <p>{t(
-              "Spend the next morning walking by the river in Ala-Archa. Bus No. 1 costs 40 KGS each way and adult admission is 250 KGS. That’s 330 KGS per adult for the return trip and entry.",
-              "Второе утро оставьте для прогулки вдоль реки в Ала-Арче. Автобус № 1 стоит 40 сомов в одну сторону, вход для взрослого — 250 сомов. Всего с дорогой туда и обратно — 330 сомов на человека."
+              "Spend the next morning walking by the river in Ala-Archa. Bus 1 leaves from Old Square. The card fare is 40 KGS each way and adult admission is 250 KGS. That’s 330 KGS per adult for the return trip and entry.",
+              "Второе утро оставьте для прогулки вдоль реки в Ала-Арче. Автобус № 1 отправляется со Старой площади. По карте проезд стоит 40 сомов в одну сторону, вход для взрослого — 250 сомов. Всего с дорогой туда и обратно — 330 сомов на человека."
             )}</p>
             <a className="k360-text-link" href={"/" + lang + "/map?guide=capital-foothills&view=tours"}>
               {t("See both days on KyrgyzMap", "Открыть оба дня в KyrgyzMap")} <span aria-hidden="true">→</span>

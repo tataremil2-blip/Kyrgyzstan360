@@ -39,7 +39,8 @@ export default async function MyTravel({params,searchParams}:{
   if(!enabled)notFound();
   const intent=accountIntent((await searchParams).next);
   const next=/^(kg12|expedition|shared)=/.test(intent)?"":intent;
-  if(account&&active&&next)redirect(map+"?"+next);
+  // Preview the guidebook programme without replacing the traveller's draft.
+  if(account&&active&&next)redirect(map+"?"+next+(next.startsWith("guide=")?"&view=tours":""));
   const reminder=account?await reminderPending(account.id,account.mapAccessUntil).catch(()=>null):false;
 
   const [selection,tool]=next.split("&tool=");

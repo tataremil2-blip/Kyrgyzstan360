@@ -42,10 +42,9 @@ export default async function MapPage({params,searchParams}:PageProps<"/[lang]/m
     redirect(accountPath(lang,estimateKey?"estimate="+estimateKey:"saved="+savedKey));
   }
   if(!enabled || !active || !account){
-    // Carry the book sample ID through login without exposing the private stops.
-    const bookSample=activeCatalog.guides.some(g=>g.days.length<=3 && destination==="guide="+g.id);
+    // selection() validated the guide ID. Carry only that ID through sign-in.
     const openPlace=typeof query.place==="string" && Object.hasOwn(guestPoints,query.place);
-    const publicSelection=bookSample?destination:selection({tour:query.tour,preset:query.preset,stops:query.stops,
+    const publicSelection=destination.startsWith("guide=")?destination:selection({tour:query.tour,preset:query.preset,stops:query.stops,
       place:openPlace?query.place:undefined,view:query.view==="trip"||query.view==="tours"?query.view:undefined});
     return <GuestMap lang={lang} points={guestPoints} lockedPins={lockedPins} tourPins={tourPins} tourVia={tourVia}
       options={roadOptions(guestPoints)} previews={placePreviews(guestPoints,lang)}

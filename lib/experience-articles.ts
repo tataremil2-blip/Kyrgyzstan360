@@ -26,7 +26,7 @@ export type Article = {
   sources?: ArticleLink[];
 };
 
-export function experienceArticle(slug: string, lang: Locale): Article | undefined {
+export function experienceArticle(slug: string, lang: Locale, previewGuidebook = false): Article | undefined {
   const t = (ru: string, en: string) => lang === "ru" ? ru : en;
 
   if (slug === "mountains-hiking") return {
@@ -37,7 +37,10 @@ export function experienceArticle(slug: string, lang: Locale): Article | undefin
       "Tell me how many days you have and how much climbing you’re used to. I can plan a route or suggest a local trekking operator. I also rent out hiking poles, backpacks and tents. Send me your dates and group size.",
     ),
     message: t("поход в Кыргызстане и аренда снаряжения", "a hike in Kyrgyzstan and gear rental"),
-    guidebook: t(
+    guidebook: previewGuidebook ? t(
+      "В гайдбуке есть маршрут через Ала-Куль на четыре дня с местами для ночёвок и контактами водителей для заброски. Для тех, кто едет один, я собрал и недорогие групповые поездки из Бишкека на 2–4 дня.",
+      "My guidebook includes a four-day trek via Ala-Kul, with overnight stops and contacts for trailhead transfers. If you’re travelling solo, you’ll also find affordable group trips from Bishkek lasting two to four days.",
+    ) : t(
       "Если едете один, сравните стоимость отдельной машины с местом в сборной группе из Бишкека. В гайдбуке я собрал контакты организаторов недорогих поездок на 2–4 дня. Для следующего издания готовлю описания троп и контакты водителей для заброски.",
       "Travelling solo? Compare a private transfer with a seat on a shared trip from Bishkek. My guidebook lists operators running affordable two to four-day trips. I’m preparing trail notes and mountain transfer contacts for the next edition.",
     ),
@@ -105,7 +108,13 @@ export function experienceArticle(slug: string, lang: Locale): Article | undefin
     position: "72% 50%",
     action: t("Запланировать прогулку", "Plan a horse ride"),
     contact: t("Напишите, когда приедете, кто в группе уже ездил верхом и сколько времени хотите провести в седле. Подберём лошадей, проводника и маршрут под ваш опыт.", "Tell me when you’re coming, who has ridden before and how long you’d like to spend in the saddle. We’ll match the horses, guide and trail to your experience."),
-    guidebook: t("В гайдбуке можно подобрать маршрут и ночёвки рядом с горами. Для следующего издания я собираю контакты конных школ под Бишкеком и проводников для прогулок.", "Use my guidebook to plan your route and where to stay near the mountains. I’m collecting contacts for riding schools outside Bishkek and local trail guides for the next edition."),
+    guidebook: previewGuidebook ? t(
+      "Хотите освоиться в седле до поездки в горы? В гайдбуке я собрал четыре варианта занятий в Бишкеке и окрестностях. По контактам из книги можно напрямую договориться об уроке с тренером.",
+      "Want to feel comfortable in the saddle before heading into the mountains? My guidebook lists four options for lessons in and around Bishkek, with contact details for riding schools and instructors.",
+    ) : t(
+      "В гайдбуке можно подобрать маршрут и ночёвки рядом с горами. Для следующего издания я собираю контакты конных школ под Бишкеком и проводников для прогулок.",
+      "Use my guidebook to plan your route and where to stay near the mountains. I’m collecting contacts for riding schools outside Bishkek and local trail guides for the next edition.",
+    ),
     sections: [
       {
         heading: t("Лошадь в кыргызской семье", "Horses in Kyrgyz families"),
@@ -146,7 +155,13 @@ export function experienceArticle(slug: string, lang: Locale): Article | undefin
     alt: t("Внедорожник на грунтовой дороге среди заснеженных склонов", "A 4×4 on a dirt road between snow-dusted hills"),
     action: t("Обсудить джип-тур", "Plan a jeep tour"),
     contact: t("Напишите, сколько вас, в каком месяце хотите поехать и где мечтаете побывать. Подскажу, какой перевал выбрать, где ночевать и что оставить на случай непогоды.", "Tell me your group size, month of travel and must-see places. I’ll suggest a pass, overnight stops and a backup route for bad weather."),
-    guidebook: t("В гайдбуке я разбил поездки по дням, чтобы вы могли оценить расходы на машину и ночёвки. В следующем издании добавлю контакты прокатов и вопросы, которые стоит задать до внесения залога.", "My guidebook breaks down each itinerary by day so you can budget for the vehicle and overnight stays. The next edition will include rental contacts and questions to ask before putting down a deposit."),
+    guidebook: previewGuidebook ? t(
+      "В гайдбуке есть контакты пяти прокатов и список вопросов перед внесением залога. Проверьте, по каким дорогам можно ехать, что покрывает страховка и кто поможет в случае поломки в горах.",
+      "My guidebook lists five rental companies and the questions I’d ask before paying a deposit. Check which roads you can take, what the insurance covers and who can help if you break down in the mountains.",
+    ) : t(
+      "В гайдбуке я разбил поездки по дням, чтобы вы могли оценить расходы на машину и ночёвки. В следующем издании добавлю контакты прокатов и вопросы, которые стоит задать до внесения залога.",
+      "My guidebook breaks down each itinerary by day so you can budget for the vehicle and overnight stays. The next edition will include rental contacts and questions to ask before putting down a deposit.",
+    ),
     sections: [
       {
         heading: t("Где пригодится полный привод", "When a 4×4 makes a difference"),
@@ -194,7 +209,13 @@ export function experienceArticle(slug: string, lang: Locale): Article | undefin
     },
     action: t("Спланировать поездку", "Plan a cultural trip"),
     contact: t("Хотите увидеть, как собирают юрту, или попробовать вырезать узор для шырдака? Напишите, что интересно вашей семье. Я уточню, когда мастера смогут нас принять.", "Would you like to help put up a yurt or cut a felt pattern for a shyrdak? Tell me what your family is curious about and I’ll check when the makers can welcome us."),
-    guidebook: t("В гайдбуке я собрал места, которые удобно объединить в одну поездку. В полной версии KyrgyzMap ищите маршрут «Как рождается юрта» и музей войлока в Кочкоре. О встрече с мастерами договоритесь заранее.", "My guidebook helps you combine places in one trip. In the full version of KyrgyzMap, look for “Inside a yurt maker’s workshop” and the felt museum in Kochkor. Arrange a visit with the makers in advance."),
+    guidebook: previewGuidebook ? t(
+      "Хотите увидеть, как собирают юрту, или попробовать свои силы в работе с войлоком? В гайдбуке я объясняю, с кем договориться о встрече с мастерами и что уточнить перед поездкой.",
+      "Would you like to see how a yurt goes up or try your hand at felting? My guidebook explains who to contact to arrange a visit with the makers and what to ask before you go.",
+    ) : t(
+      "В гайдбуке я собрал места, которые удобно объединить в одну поездку. В полной версии KyrgyzMap ищите маршрут «Как рождается юрта» и музей войлока в Кочкоре. О встрече с мастерами договоритесь заранее.",
+      "My guidebook helps you combine places in one trip. In the full version of KyrgyzMap, look for “Inside a yurt maker’s workshop” and the felt museum in Kochkor. Arrange a visit with the makers in advance.",
+    ),
     sections: [
       {
         heading: t("Почему дом переезжал вместе с семьёй", "Why the family home moved too"),
@@ -278,7 +299,10 @@ export function experienceArticle(slug: string, lang: Locale): Article | undefin
       "Напишите, где и когда остановитесь, сколько вас и будут ли с вами дети. Если хотите попробовать JetSurf или eFoil, расскажите, катались ли раньше. Я уточню, свободны ли доска и инструктор на ваши даты.",
       "Tell me where you’re staying, your dates, your group size and whether you’re bringing children. If you’d like to try JetSurf or eFoil, let me know if you’ve ridden before. I’ll check board and instructor availability.",
     ),
-    guidebook: t(
+    guidebook: previewGuidebook ? t(
+      "В гайдбуке я собрал шесть идей для отдыха на Иссык-Куле. Сравните прогулку на каяке и утро на сапе. Если хотите попробовать JetSurf или eFoil, о занятии можно договориться со мной.",
+      "My guidebook covers six ways to spend time on the water at Issyk-Kul, from kayaking to a morning on a paddleboard. You can arrange a JetSurf or eFoil lesson through me.",
+    ) : t(
       "В гайдбуке я собрал маршруты и советы по ночёвкам. Выберите, где остановиться у озера, и посмотрите, какие ущелья и каньоны удобно посетить по пути.",
       "My guidebook includes itineraries and tips on where to spend the night. Pick a lakeside base and see which gorges and canyons you can visit on the way.",
     ),
@@ -347,7 +371,13 @@ export function experienceArticle(slug: string, lang: Locale): Article | undefin
     position: "50% 28%",
     action: t("Запланировать встречу", "Plan a visit"),
     contact: t("Напишите, в какой день вы будете на Иссык-Куле. Я уточню у беркутчи, сможем ли мы приехать на показ, и помогу встроить встречу в поездку.", "Tell me when you’ll be at Issyk-Kul. I’ll check availability with an eagle hunter and help fit a demonstration into your trip."),
-    guidebook: t("В гайдбуке можно выбрать маршрут по Иссык-Кулю. Для следующего издания я собираю места показов и прямые контакты, чтобы вы могли сами согласовать встречу с беркутчи.", "My guidebook helps you plan a route around Issyk-Kul. I’m collecting demonstration locations and booking contacts for the next edition so you can arrange a visit yourself."),
+    guidebook: previewGuidebook ? t(
+      "В гайдбуке есть контакты организаторов встреч с беркутчи на южном берегу Иссык-Куля. Перед поездкой уточните, на каком языке пройдёт встреча и что вам смогут показать, если поднимется ветер.",
+      "My guidebook lists people who arrange visits with eagle hunters on Issyk-Kul’s south shore. Ask which language the hunter will speak and what you can still see if the wind picks up.",
+    ) : t(
+      "В гайдбуке можно выбрать маршрут по Иссык-Кулю. Для следующего издания я собираю места показов и прямые контакты, чтобы вы могли сами согласовать встречу с беркутчи.",
+      "My guidebook helps you plan a route around Issyk-Kul. I’m collecting demonstration locations and booking contacts for the next edition so you can arrange a visit yourself.",
+    ),
     sections: [
       {
         heading: t("От охоты в горах к семейному ремеслу", "From hunting in the mountains to a family craft"),

@@ -1,3 +1,4 @@
+import { fieldEdition, guidePages, guideRoutes } from "@/lib/guide-edition";
 import FieldClips from "./FieldClips";
 import { homeClips } from "@/lib/field-clips";
 import LandingHeader from "./LandingHeader";
@@ -46,7 +47,7 @@ const copy = {
     team: "Привет, я Эмиль Закиров",
     role: "Гид по Центральной Азии · Основатель Kyrgyzstan360",
     teamText: "С 2020 года я провожу туры по Центральной Азии. Сотни путешественников доверили мне свои поездки. Для каждой группы я подбираю маршрут под её интересы и темп.",
-    guideText: "В гайдбуке я собрал 9 маршрутов и советы по ночлегу. На моей карте можно выбрать остановки и узнать время в пути.",
+    guideText: fieldEdition ? `В гайдбуке я собрал ${guideRoutes} маршрутов и контакты местных организаторов. На карте можно выбрать остановки, ночёвки и рассчитать бюджет.` : "В гайдбуке я собрал 9 маршрутов и советы по ночлегу. На моей карте можно выбрать остановки и узнать время в пути.",
     teamLink: "Обо мне и поездках",
   },
   en: {
@@ -64,7 +65,7 @@ const copy = {
     team: "Hi, I’m Emil Zakirov",
     role: "Central Asia guide · Founder of Kyrgyzstan360",
     teamText: "Since 2020, hundreds of travellers have trusted me to plan and guide their trips across Central Asia. I tailor each route to the group’s interests and pace.",
-    guideText: "My guidebook includes nine routes and tips on where to stay. Use my map to pick your stops and check driving times.",
+    guideText: fieldEdition ? `My guidebook includes ${guideRoutes} itineraries and local contacts. Use my map to choose stops, plan overnight stays and estimate costs.` : "My guidebook includes nine routes and tips on where to stay. Use my map to pick your stops and check driving times.",
     teamLink: "My story and trip options",
   },
 };
@@ -154,9 +155,9 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
             {lang === "ru" ? "Гайдбук по Кыргызстану" : "Kyrgyzstan guidebook"} {guideBookProduct.updateYear}
           </h2>
           <p>{lang === "ru"
-            ? "70 мест и 9 маршрутов от 2 до 21 дня. Когда ехать, где остановиться и сколько времени оставить на прогулки."
-            : "70 places and 9 itineraries from 2 to 21 days. Find out when to go, where to stay and how much time to allow for walks."}</p>
-          <small>{lang === "ru" ? "72 страницы · PDF на английском языке" : "72 pages · PDF in English"}</small>
+            ? `70 мест и ${guideRoutes} маршрутов от 2 до 21 дня. Когда ехать, где остановиться и сколько времени оставить на прогулки.`
+            : `70 places and ${guideRoutes} itineraries from 2 to 21 days. Find out when to go, where to stay and how much time to allow for walks.`}</p>
+          <small>{lang === "ru" ? `${guidePages} страницы · PDF на английском языке` : `${guidePages} pages · PDF in English`}</small>
         </div>
         <span className="home-guide-action">
           <span>

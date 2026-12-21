@@ -1,3 +1,4 @@
+import { guideRoutes } from "@/lib/guide-edition";
 import Image from "next/image";
 import { guideBookProduct } from "./guide-book/product";
 import styles from "./MapUpdates.module.css";
@@ -31,8 +32,8 @@ export default function MapUpdates({ ru, places }: { ru: boolean; places: number
           <p className={styles.label}>{ru ? "При покупке карты" : "With your map purchase"}</p>
           <h3>{ru ? "Гайдбук в подарок" : "A complimentary guidebook"}</h3>
           <p>{ru
-            ? <>Внутри <strong>9 готовых маршрутов от 2 до 21 дня</strong>. После оплаты пришлём на почту PDF на английском языке.</>
-            : <>Choose from <strong>9 itineraries from 2 to 21 days</strong>. We’ll email you the English PDF after payment.</>}</p>
+            ? <>Внутри <strong>{guideRoutes} готовых маршрутов от 2 до 21 дня</strong>. После оплаты пришлём на почту PDF на английском языке.</>
+            : <>Choose from <strong>{guideRoutes} itineraries from 2 to 21 days</strong>. We’ll email you the English PDF after payment.</>}</p>
         </div>
         <div className={styles.price}>
           <strong>{ru ? guideBookProduct.priceRu : guideBookProduct.price}</strong>

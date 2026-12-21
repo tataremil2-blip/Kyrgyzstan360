@@ -112,6 +112,62 @@ async function inspect(lang, query) {
   return selection;
 }
 
+test("guidebook links keep only a validated ID through sign-in and resume in preview, preserving the draft", async () => {
+  let account, login;
+  const shared = {
+    "next/navigation": { redirect: url => { throw new Error(url); } },
+    "@/lib/travel/map-intent": map, "@/lib/trip-pdf/catalog.json": catalog,
+    "@/lib/travel/session": { travelSession: async () => ({ enabled: true, active: !!account, account }) },
+    "@/lib/travel/production": { previewChallenge: () => false }, "../MapUpdates": empty,
+    "@/lib/travel/emil.json": createRequire(import.meta.url)("../lib/travel/emil.json"),
+  };
+  const mapPage = load("app/[lang]/map/page.tsx", {
+    ...shared, "@/lib/travel/roads": { roadOptions: empty }, "@/lib/travel/locked-pins": {},
+    "./active-catalog": { activeCatalog: catalog }, "./GuestMap": empty, "../my-travel/LocalWorkspace": empty,
+    "@/lib/trip-pdf/tour-routes": { getTourRoute: empty, tourPoints: {} }, "../my-travel/Directory": empty,
+    "../my-travel/travel.css": {}, "./map.css": {},
+    ...Object.fromEntries(["place-summaries","place-details","map-intros","place-photos"].map(name =>
+      ["@/lib/travel/"+name+".json", createRequire(import.meta.url)("../lib/travel/"+name+".json")])),
+  }).default;
+  const offer = load("app/[lang]/kyrgyzmap/page.tsx", {
+    ...shared, "@/lib/i18n": { isLocale: () => true }, "@/lib/seo": { pageSchema: empty },
+    "../guide-book/product": { guideBookProduct: {} }, "../LandingHeader": empty, "../SeoJsonLd": empty,
+    "./Examples": { CompareMaps: empty, Costs: empty, Example: empty },
+    "../my-travel/EmailLogin": props => { login = props.next; return null; },
+    "../phase4-home.css": {}, "../landing.css": {}, "./kyrgyzmap.css": {},
+  }).default;
+  const travel = load("app/[lang]/my-travel/page.tsx", {
+    ...shared, "next/image": empty, "../SiteMark": empty, "@/lib/travel/cloud": {}, "./AccountTrips": empty,
+    "./Directory": empty, "./EmailLogin": empty, "./MapSnapshot": empty, "./travel.css": {}, "./account-access.css": {},
+  }).default;
+  for (const lang of ["ru","en"]) {
+    const props = query => ({ params: Promise.resolve({ lang }), searchParams: Promise.resolve(query) });
+    for (const { id } of map.guides) {
+      account = undefined;
+      const query = { guide: id, view: "tours" };
+      const guest = await mapPage(props(query));
+      assert.equal(guest.props.destination, "guide="+id);
+      assert.equal(guest.props.points, map.guestPoints);
+      assert.ok(!guest.props.catalog);
+      const html = renderToStaticMarkup(await offer(props({ next: guest.props.destination })));
+      assert.equal(login, "guide="+id);
+      assert.ok(html.includes('/'+lang+'/map?guide='+id+'&amp;view=tours'));
+      account = { id: "member" };
+      await assert.rejects(travel(props({ next: login })), { message: "/"+lang+"/map?guide="+id+"&view=tours" });
+      const member = await mapPage(props(query));
+      assert.equal(member.props.initialTour, id);
+      assert.equal(member.props.requested, undefined);
+    }
+    await assert.rejects(travel(props({ next: "tour=individual&tool=budget" })), { message: "/"+lang+"/map?tour=individual&tool=budget" });
+    account = undefined;
+    for (const guide of ["unknown", "emil-yurt&view=tours", ["emil-yurt"]]) {
+      assert.equal((await mapPage(props({ guide }))).props.destination, "");
+      renderToStaticMarkup(await offer(props({ next: "guide="+String(guide)+"&tool=pdf" })));
+      assert.equal(login, "view=places");
+    }
+  }
+});
+
 for (const lang of ["ru", "en"]) {
   test(lang + " identifies each three-day programme in the existing booking form", async () => {
     for(const route of catalog.guides.filter(g=>g.days.length===3)) {

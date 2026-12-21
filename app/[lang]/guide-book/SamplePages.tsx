@@ -12,9 +12,11 @@ const pages = [
   { id: "p13", number: 13, en: "Bishkek", ru: "Бишкек" },
   { id: "itinerary", number: 54, en: "Two-day itinerary", ru: "На два дня" },
 ];
-const file = (id: string) => "/guidebook-sample/" + id + ".png";
-
-export default function SamplePages({ ru }: { ru: boolean }) {
+export default function SamplePages({ ru, fieldEdition }: { ru: boolean; fieldEdition: boolean }) {
+  const file = (id: string) => {
+    const prefix = fieldEdition && (id === "contents" || id === "itinerary") ? "field-" : "";
+    return "/guidebook-sample/" + prefix + id + ".png";
+  };
   const lang = ru ? "ru" : "en";
   const [index, setIndex] = useState(0);
   const [zoom, setZoom] = useState(false);
