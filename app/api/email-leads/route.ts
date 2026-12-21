@@ -1,4 +1,4 @@
-import { enqueueGuide, dispatchGuide, guideAttachment } from "@/lib/email-leads/guide";
+import { enqueueGuide, dispatchGuide, guideAttachment, deliverOwnerPreview } from "@/lib/email-leads/guide";
 import { after } from "next/server";
 import { recordTrip } from "@/lib/email-leads/crm";
 import { createHmac } from "node:crypto";
@@ -94,6 +94,11 @@ export async function POST(request: Request) {
     const fingerprint = digest("email-lead-v1:" + env.VERCEL_ENV + ":" + JSON.stringify(data));
     const reference = "WEB-" + fingerprint.slice(0, 16).toUpperCase();
     if (previewGift) {
+      if (env.VERCEL_GIT_COMMIT_REF === "codex/travel-space-preview" && data.email.toLowerCase() === recipient &&
+          input.marketing === false && input.ownerCheck === true && data.locale === "ru" && data.page === "/ru/guide-book" &&
+          Date.now() < Date.parse("2026-12-21T13:00:00Z")) {
+        return result(await deliverOwnerPreview(data, reference, deadline), 201);
+      }
       const pdf = await guideAttachment(data.locale);
       return result({ reference, replayed: true, previewPdf: pdf.content }, 201);
     }

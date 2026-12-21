@@ -42,6 +42,7 @@ async function storage(){
 // No profiles, trip data, budget snapshots or favourites in server storage.
 const root=()=>plannerMode()==="preview"?"preview-accounts/v1/":"accounts/v1/";
 function storagePath(path:string){
+  if(plannerMode()==="preview" && /^guide-subscribers\/[a-f0-9]{64}\.json$/.test(path))return "preview-"+path;
   if(path!=="trip-rates/active.json" &&
       !/^(?:links|sessions|map-years)\/[a-f0-9]{64}\.json$/.test(path) &&
       !/^trial-mail\/\d{4}-\d{2}-\d{2}\/\d{13}-[a-f0-9]{64}\.json$/.test(path) &&
