@@ -27,6 +27,11 @@ test("series requires confirmation, expiry and revocation prevent sending",()=>{
 test("both languages have one-click unsubscribe, only confirmation contains activation, no offers in standalone PDF",()=>{
  for(const locale of ["ru","en"]) for(const step of [-1,0,1,2,3,4]){
    const m=mod.message({...job,step,locale},reader);
+   if (step === -1 || step === 1) {
+     assert.match(m.subject,/2–3/);
+     assert.match(m.text,locale === "ru" ? /пять маршрутов/ : /five itineraries/);
+     assert.doesNotMatch(m.text,/USD|KGS|сомов|Oak Park|Дубовый парк/);
+   }
    assert.ok(m.headers["List-Unsubscribe"].includes("stop=unsubscribe-id"));
    assert.match(m.text,/stop=unsubscribe-id/);
    assert.match(m.html,/stop=unsubscribe-id/);
@@ -49,6 +54,7 @@ test("mail worker packages real PDF only for guide jobs and records accepted rec
    if(i<2)assert.equal(Buffer.from(m.attachments[0].content,"base64").subarray(0,5).toString(),"%PDF-");
    else assert.equal(m.attachments,undefined);
  }
+ assert.match(messages[0].attachments[0].filename,/EN.pdf$/);
  assert.match(messages[1].attachments[0].filename,/RU.pdf$/);
  assert.equal(records.length,5);
 });

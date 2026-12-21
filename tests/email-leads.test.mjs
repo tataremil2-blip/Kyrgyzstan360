@@ -18,7 +18,7 @@ function load(options = {}) {
     exports, process:{env}, URL, URLSearchParams, Headers, Response, Request, AbortSignal, TextDecoder, Uint8Array,
     require(name) {
       if(name === "next/server") return {after:callback=>options.tasks.push(callback)};
-      if(name === "@/lib/email-leads/guide") return {enqueueGuide:async(data,optIn)=>{calls.guide={data,optIn};return "mock-job";},dispatchGuide:async id=>{calls.dispatched=id;}};
+      if(name === "@/lib/email-leads/guide") return {guideAttachment:async locale=>({content:"mock-"+locale}),enqueueGuide:async(data,optIn)=>{calls.guide={data,optIn};return "mock-job";},dispatchGuide:async id=>{calls.dispatched=id;}};
       if(name === "@/lib/email-leads/crm") return {recordTrip:options.recordTrip};
       if(name.startsWith("node:")) return require(name);
       if(name === "@/lib/email-leads/validation") return validation;
@@ -212,7 +212,7 @@ test("guide waitlist can use the map Preview sender and still checks the real ch
 
 test("the map mail fallback cannot send for other forms, branches or Production", async () => {
   for (const [kind, override] of [
-    ["trip", {}], ["mini-guide", {}],
+    ["trip", {}],
     ["waitlist", {VERCEL_GIT_COMMIT_REF:"codex/another-preview"}],
     ["waitlist", {VERCEL_GIT_COMMIT_REF:undefined}],
     ["waitlist", {TRAVEL_RESEND_KEY:"invalid"}],
@@ -231,13 +231,45 @@ test("the map mail fallback cannot send for other forms, branches or Production"
   assert.equal(normal.calls.fetch[1].init.headers.Authorization, "Bearer re_standard");
 });
 
-test("mini-guide request is separate from the sales waitlist and has no marketing consent",async()=>{
-  const {post,calls}=load();
-  assert.equal((await post(req(input({kind:"mini-guide",name:"",page:"/en/guide-book"})))).status,201);
-  const mail=JSON.parse(calls.fetch.at(-1).init.body);
-  assert.match(mail.subject,/mini-guide delivery/);
-  assert.match(mail.text,/No marketing consent/);
-  assert.match(mail.text,/guest@example.com/);
+test("preview gift validates the visitor, returns a localised PDF and never sends mail or stores leads",async()=>{
+  for(const locale of ["ru","en"]) for(const marketing of [false,true]){
+    const {post,calls}=load({env:mapPreviewMail});
+    const body=input({kind:"mini-guide",name:"",locale,marketing,page:"/"+locale+"/guide-book"});
+    const response=await post(req(body));
+    assert.equal(response.status,201);
+    const data=await response.json();
+    assert.equal(data.previewPdf,"mock-"+locale);
+    assert.equal(data.replayed,true);
+    assert.equal(calls.fetch.length,1);
+    assert.match(calls.fetch[0].url,/siteverify/);
+    assert.equal(calls.rate.length,2);
+    assert.equal(calls.guide,undefined);
+  }
+  for(const [options,extra,status] of [
+    [{},{email:"invalid"},400], [{challenge:{success:false}},{},400], [{rate:{rateLimited:true}},{},429],
+  ]) {
+    const {post,calls}=load(options);
+    const response=await post(req(input({kind:"mini-guide", ...extra})));
+    assert.equal(response.status,status);
+    assert.equal((await response.json()).previewPdf,undefined);
+    assert.equal(calls.guide,undefined);
+  }
+});
+
+test("the production mini-guide queues the right consent, locale and source without disclosing the PDF",async()=>{
+  const origin="https://www.kyrgyzstan360.com";
+  for(const marketing of [false,true]){
+    const tasks=[];
+    const {post,calls}=load({env:{VERCEL_ENV:"production",APP_BASE_URL:origin},tasks,challenge:{hostname:"www.kyrgyzstan360.com"}});
+    const request=req(input({kind:"mini-guide",name:"",page:"/ru/guide-book",locale:"ru",marketing}),{origin});
+    const response=await post(new Request(origin+"/api/email-leads",{method:"POST",headers:request.headers,body:await request.text()}));
+    assert.equal(response.status,201);
+    assert.equal((await response.json()).previewPdf,undefined);
+    assert.equal(calls.guide.data.locale,"ru");
+    assert.equal(calls.guide.data.page,"/ru/guide-book");
+    assert.equal(calls.guide.optIn,marketing);
+    assert.equal(tasks.length,1);
+  }
 });
 
 test("map referral identifies the route separately from its related site page",async()=>{

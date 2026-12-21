@@ -5,7 +5,6 @@ import { isLocale, type Locale } from "@/lib/i18n";
 import { available } from "@/lib/payments/book";
 import { guideKgs, guideUsd } from "@/lib/payments/guide.mjs";
 import catalog from "@/lib/trip-pdf/catalog.json";
-import { privateTourExample } from "@/lib/road-trip-examples";
 import LandingHeader from "../LandingHeader";
 import BackButton from "../BackButton";
 import MiniGuide from "../MiniGuide";
@@ -48,64 +47,14 @@ function Itineraries({ lang }: { lang: Locale }) {
               style={{ objectPosition: position }} />
             <ul>
               {durations.slice(index * 3, index * 3 + 3).map(guide => (
-                <li key={guide.id}><strong>{duration(guide.days.length)}</strong>{guide.days.length === 3
-                  ? <a href="#three-days">{ru ? "4 варианта от Эмиля" : "4 picks from Emil"} ↓</a>
+                <li key={guide.id}><strong>{duration(guide.days.length)}</strong>{guide.days.length <= 3
+                  ? <a href="#mini-guide">{guide.days.length === 2 ? guide[lang] : ru ? "4 варианта от Эмиля" : "4 picks from Emil"} ↑</a>
                   : guide[lang]}</li>
               ))}
             </ul>
           </div>
         ))}
       </div>
-    </section>
-  );
-}
-
-function ThreeDays({ lang }: { lang: Locale }) {
-  const ru = lang === "ru";
-  const money = new Intl.NumberFormat(ru ? "ru-RU" : "en-US", {maximumFractionDigits: 0});
-  const choices = catalog.guides.filter(guide => guide.days.length === 3);
-  return (
-    <section className={styles.section} id="three-days" aria-labelledby="three-title">
-      <p className="k360-kicker">{ru ? "Советы Эмиля" : "Emil’s picks"}</p>
-      <h2 id="three-title">{ru ? "Четыре маршрута на три дня" : "Four ways to spend three days"}</h2>
-      <p className={styles.intro}>{ru
-        ? "Если хочется провести ночь в горах, я бы начал с прогулки по Бишкеку, а утром второго дня выехал за город. Для круга вокруг Иссык-Куля нужны все три дня. Это четыре моих любимых варианта. На ваши даты можно собрать и другой маршрут."
-        : "For a night in the mountains, I’d explore Bishkek first and head out of town the next morning. For a full loop of Issyk-Kul, start at dawn on day one. These are four of my favourites. We can plan other trips around your dates."}</p>
-      <div className={styles.choices}>
-        {choices.map(guide => {
-          const example = privateTourExample(guide.days);
-          const lake = guide.id === "three-issyk-kul";
-          return <article key={guide.id}>
-            <div className={styles.distance}>{example.km}{ru ? " км" : " km"} · {lake
-              ? (ru ? "Ранний выезд в первый день" : "Dawn start on day one")
-              : (ru ? "Первый день в Бишкеке" : "Day one in Bishkek")}</div>
-            <h3>{guide[lang]}</h3>
-            <ol>
-              {guide.days.map((day, i) => <li key={i}>
-                <strong>{ru ? "День " : "Day "}{i+1}</strong>
-                <span>{day.ids.map(id => catalog.points[id as keyof typeof catalog.points][lang]).join(" → ")}</span>
-              </li>)}
-            </ol>
-            {lake && <p>{ru ? "Через Кырчын в последний день предстоит почти 11 часов за рулём без остановок."
-              : "Allow nearly 11 hours of driving before stops on the last day via Kyrchyn."}</p>}
-            <div className={styles.figures}>
-              <p>{ru ? "За двоих на три дня" : "Three days for two people"}</p>
-              <div>{ru ? "Самостоятельно" : "Self-drive"} <b>≈ {money.format(example.self)} USD</b></div>
-              <div>{ru ? "Джип-тур с гидом" : "Guided jeep tour"} <b>≈ {money.format(example.guided)} USD</b></div>
-            </div>
-            <div className={styles.choiceLinks}>
-              <a className="k360-primary-button" href={`/${lang}/map?guide=${guide.id}&view=tours`}>{ru ? "Карта и смета" : "Map and costs"} →</a>
-              <a className="k360-text-link" href={`/${lang}/plan-your-trip?bookRoute=${guide.id}`}>{ru ? "Забронировать тур" : "Book this tour"} →</a>
-            </div>
-          </article>;
-        })}
-      </div>
-      <p className={styles.intro}>{ru
-        ? "В примере учтены машина на три дня, топливо, две ночи и питание по базовым ставкам. Залог за аренду возвращается и в расходы не входит. Отели из программы, автобус, такси, билеты и развлечения проверяйте отдельно. Войдите в KyrgyzMap, чтобы изменить расчёт и скачать PDF."
-        : "Estimates cover a vehicle for three days, fuel, two nights and meals at standard rates. They exclude the refundable rental deposit. Check specific hotel prices, bus and taxi fares, entry fees and activities separately. Sign in to KyrgyzMap to adjust costs and download a PDF."}</p>
-      <a className="k360-text-link" href="https://wa.me/996557444225" target="_blank" rel="noopener noreferrer">
-        {ru ? "Обсудить маршрут с Эмилем в WhatsApp" : "Discuss your trip with Emil on WhatsApp"} ↗
-      </a>
     </section>
   );
 }
@@ -168,8 +117,8 @@ export default async function GuideBookPage({ params }: PageProps<"/[lang]/guide
             <p className="k360-kicker">{t("By Emil Zakirov · English PDF", "Эмиль Закиров · PDF на английском")}</p>
             <h1>{t("Kyrgyzstan travel guide", "Гайдбук по Кыргызстану")} {product.updateYear}</h1>
             <p className={styles.lead}>{fieldEdition ? t(
-              "Plan 2 to 21 days in Kyrgyzstan. Compare local group fares with driving yourself, choose a hike and find the people who can take you to the trailhead.",
-              "Соберите поездку по Кыргызстану на срок от 2 до 21 дня. Сравните стоимость сборного тура и аренды джипа, выберите тропу и найдите водителя для заброски."
+              "Plan 2 to 21 days in Kyrgyzstan. Choose a hike, find a ride to the trailhead and pick places to stay along the way.",
+              "Соберите поездку по Кыргызстану на срок от 2 до 21 дня. Выберите места для ночёвки, найдите тропу и договоритесь с водителем для заброски."
             ) : t(
               "From the markets of Bishkek to the yurts of Song-Kul, choose a route for 2 to 21 days. Find out when to go, where to sleep and how much time to leave for the road.",
               "От рынков Бишкека до юрт на Сон-Куле. Выберите маршрут на срок от 2 до 21 дня и узнайте, когда ехать, где ночевать и сколько времени оставить на дорогу."
@@ -182,7 +131,7 @@ export default async function GuideBookPage({ params }: PageProps<"/[lang]/guide
               <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="3"/><circle cx="19" cy="18" r="3"/><path d="M8 6h10a3 3 0 0 1 0 6H6a3 3 0 0 0 0 6h10"/></svg>{t(`${guideRoutes} routes`, `${guideRoutes} маршрутов`)}</li>
               <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-3-2-6-2-10-2v15c4 0 7 0 10 2 3-2 6-2 10-2V4c-4 0-7 0-10 2v15"/></svg>{t(`${guidePages} pages`, `${guidePages} страницы`)}</li>
             </ul>
-            <div className={styles.priceLine}>{price}
+            <div className={styles.priceLine}>{live && price}
               {!live && <span>{t("Coming soon", "Скоро в продаже")}</span>}
             </div>
             <div className={styles.actions}>
@@ -195,6 +144,7 @@ export default async function GuideBookPage({ params }: PageProps<"/[lang]/guide
             </div>
           </div>
         </section>
+        <div id="three-days"><MiniGuide /></div>
         <Itineraries lang={lang} />
         <div className={styles.tools}>
           <a className="k360-text-link" href={"/" + lang + "/guides/best-places-in-kyrgyzstan"}>{t("Explore 15 places before you choose", "15 мест, которые стоит увидеть")} →</a>
@@ -222,35 +172,14 @@ export default async function GuideBookPage({ params }: PageProps<"/[lang]/guide
           <p className="k360-kicker">{t("Six sample pages", "Шесть страниц из PDF")}</p>
           <h2 id="sample-title">{t("Inside the guidebook", "Загляните в гайдбук")}</h2>
           <p className={styles.intro}>{t("Open a page to read it in English. Flip through the samples to see how a day on the road comes together.",
-            "Нажмите на страницу, чтобы прочитать её в оригинале. В конце подборки есть план поездки на два дня.")}</p>
+            "Нажмите на страницу, чтобы прочитать её в оригинале. Здесь можно посмотреть, как устроена книга и с чего начать выбор маршрута.")}</p>
           <SamplePages ru={ru} fieldEdition={fieldEdition} />
         </section>
-        <section id="why" className={styles.author}>
-          <Image src="/journeys/12-days/guide-map-bishkek.jpeg" width={811} height={1280}
-            alt={t("Emil and a traveller planning their route in Bishkek", "Эмиль и путешественник разбирают маршрут в Бишкеке")}
-            sizes="(max-width: 720px) 100vw, (max-width: 1200px) 39vw, 450px" />
-          <div>
-            <a href={"/" + lang + "/about-emil"} className="k360-kicker">{t("Emil Zakirov · Local guide", "Эмиль Закиров · Местный гид")} →</a>
-            <h2>{t("Two days in Bishkek and Ala-Archa", "Два дня в Бишкеке и Ала-Арче")}</h2>
-            <p>{t(
-              "On the first morning, start at Ala-Too Square and visit Osh Bazaar. For Kyrgyz food, I like Navat. For a more affordable lunch, try Vostochka or Vkus Vostoka. Stay in Bishkek overnight.",
-              "В первый день начните с площади Ала-Тоо и загляните на Ошский базар. За национальной кухней я иду в «Нават». Если хочется пообедать подешевле, советую «Восточку» или «Вкус Востока». Ночуйте в Бишкеке."
-            )}</p>
-            <p>{t(
-              "Spend the next morning walking by the river in Ala-Archa. Bus 1 leaves from Old Square. The card fare is 40 KGS each way and adult admission is 250 KGS. That’s 330 KGS per adult for the return trip and entry.",
-              "Второе утро оставьте для прогулки вдоль реки в Ала-Арче. Автобус № 1 отправляется со Старой площади. По карте проезд стоит 40 сомов в одну сторону, вход для взрослого — 250 сомов. Всего с дорогой туда и обратно — 330 сомов на человека."
-            )}</p>
-            <a className="k360-text-link" href={"/" + lang + "/map?guide=capital-foothills&view=tours"}>
-              {t("See both days on KyrgyzMap", "Открыть оба дня в KyrgyzMap")} <span aria-hidden="true">→</span>
-            </a>
-          </div>
-        </section>
-        <ThreeDays lang={lang} />
         <section id="purchase" className={styles.purchase}>
           <div>
             <p className="k360-kicker">{t("Guidebook only · English PDF", "Только гайдбук · PDF на английском")}</p>
             <h2>{live ? t("Get the guidebook", "Купить гайдбук") : t("Get a note when sales open", "Узнайте о начале продаж")}</h2>
-            <div className={styles.priceLine}>{price}<GuideEstimate /></div>
+            {live && <div className={styles.priceLine}>{price}<GuideEstimate /></div>}
             <p className={styles.intro}>{t(
               "The book is sold separately from the map. After payment you’ll have seven days to download your personal copy from the email link.",
               "Книга продаётся отдельно от карты. После оплаты у вас будет семь дней, чтобы скачать свой экземпляр по ссылке из письма."
@@ -285,7 +214,6 @@ export default async function GuideBookPage({ params }: PageProps<"/[lang]/guide
           </div>
         </section>
       </div>
-      <MiniGuide />
       <section className={"k360-container " + styles.faq} id="faq">
         <h2>{t("Frequently asked questions", "Частые вопросы")}</h2>
         <div>{faq.map(([question, answer]) => (

@@ -34,6 +34,7 @@ export default function TripRequestForm({
   const ru = locale === "ru";
   const [form, setForm] = useState({ ...initial,  durationDays: initialDuration, travelers: initialTravelers, travelDates: initialTravelDates });
   const [errors, setErrors] = useState<string[]>([]);
+  const [previewPdf, setPreviewPdf] = useState("");
   const [marketing, setMarketing] = useState(false);
   const [reference, setReference] = useState("");
   const [token, setToken] = useState("");
@@ -141,6 +142,7 @@ export default function TripRequestForm({
         if (!waitlist) trackPublicEvent("trip_request_failed", locale, reason, "api");
         return;
       }
+      if (mini && typeof result.previewPdf === "string") setPreviewPdf(result.previewPdf);
       setReference(result.reference);
       if (!waitlist) trackAcceptedTripRequest(response.status, result, locale, source);
       else if (!result.replayed) {
@@ -158,13 +160,21 @@ export default function TripRequestForm({
   const generalErrors = visibleErrors.filter((code) => !["name", "email", "contact", "duration", "travelers", "preferences"].includes(code));
   const describedBy = (code: FieldError) => errorFor(code) ? `${idPrefix}-${code}-error` : undefined;
 
-  if (reference && mini) return <p role="status">{ru ? "Проверьте почту и папку «Спам». Если вы выбрали рассылку, подтвердите подписку по ссылке в письме в течение 48 часов." : "Check your inbox and spam folder. If you opted in, confirm your subscription using the email link within 48 hours."}</p>;
+  if (reference && mini) return <div className="mini-result" role="status">
+    {previewPdf ? <>
+      {ru ? "Предпросмотр. Проверьте PDF ниже. Письмо не отправлено, адрес не добавлен в базу." : "Preview only. Check the PDF below. No email was sent and no contact was saved."}
+      <a className="mini-download" href={`data:application/pdf;base64,${previewPdf}`} download={`Kyrgyzstan360-Mini-Guide-${locale.toUpperCase()}.pdf`}>
+        {ru ? "Скачать мини-гид" : "Download the mini-guide"} ↓
+      </a>
+    </> : marketing
+      ? (ru ? "Проверьте почту. Если пришёл запрос на подтверждение подписки, откройте ссылку в течение 48 часов, чтобы получить PDF." : "Check your inbox. If we ask you to confirm your subscription, follow the link within 48 hours to receive the PDF.")
+      : (ru ? "Мини-гид придёт на почту. Если через несколько минут письма нет, проверьте папку «Спам»." : "Your mini-guide is on its way. If it hasn’t arrived in a few minutes, check your spam folder.")}
+  </div>;
   if (reference && waitlist) return <p role="status">{ru ? "Спасибо! Сообщим по почте, когда гайдбук поступит в продажу." : "Thank you! We’ll email you when the guidebook goes on sale."}</p>;
   if (reference) return <TripRequestSuccess locale={locale} context={context} />;
-  return <section ref={formShell} className="trip-form-shell" id={mini ? "mini-form" : "trip-form"} aria-labelledby={mini ? "mini-title" : waitlist ? "waitlist-title" : "trip-form-heading"}>
+  return <section ref={formShell} className="trip-form-shell" id={mini ? "mini-form" : "trip-form"} aria-labelledby={mini ? "mini-heading" : waitlist ? "waitlist-title" : "trip-form-heading"}>
     <form onSubmit={submit} onChange={startedOnce} noValidate aria-describedby={generalErrors.length ? idPrefix + "-errors" : undefined}>
       <fieldset disabled={sending} className="trip-fields">
-        {mini && <p id="mini-title">{ru ? "Пришлём PDF на русском. Подписываться на рассылку необязательно." : "We’ll email you the English PDF. The newsletter is optional."}</p>}
         {launch && <p id="waitlist-title">{ru ? "Пришлём одно письмо о начале продаж. Без подписки на рассылку." : "Get one email when sales open. No newsletter signup."}</p>}
         {!waitlist && (context || initialTravelDates || initialDuration || initialTravelers) && <div className="trip-choice">
           <strong>{ru ? "Выбранная поездка" : "Your trip"}</strong>
@@ -189,11 +199,11 @@ export default function TripRequestForm({
         </label>}
         {mini && <label className="mini-consent">
           <input type="checkbox" checked={marketing} onChange={event => setMarketing(event.target.checked)} />
-          <span>{ru ? "Согласен получать от Kyrgyzstan360 мини-гид и ещё три письма с историей поездки, предложением гайдбука и тура. Подтвержу подписку по email. В каждом письме есть ссылка для отписки." : "I agree to receive the mini-guide and three more emails from Kyrgyzstan360 with a travel story, guidebook and tour offers. I’ll confirm by email. I can unsubscribe in every email."}</span>
+          <span>{ru ? "Хочу ещё три письма от Эмиля с рассказом о поездке и предложениями гайдбука и тура. Подтвержу по email. Могу отписаться в любой момент." : "I’d like three more emails from Emil with a travel story and offers for the guidebook and a tour. I’ll confirm by email and can unsubscribe anytime."}</span>
         </label>}
         <div className="trip-verification"><p className="trip-privacy">{text.privacy} <a href={`/${locale}/privacy`} target="_blank" rel="noopener">{text.policy}</a>.</p><Turnstile locale={locale} reset={reset} onToken={setToken} /></div>
         {generalErrors.length > 0 && <ul id={idPrefix + "-errors"} className="trip-errors" role="alert">{generalErrors.map((code) => <li key={code}>{text.errors[code as keyof typeof text.errors] ?? text.errors.unavailable}</li>)}</ul>}
-        <button className="trip-submit" type="submit" disabled={sending}>{sending ? text.sending : mini ? (ru ? "Получить мини-гид" : "Get the mini-guide") : waitlist ? (ru ? "Сообщить о старте продаж" : "Notify me when sales open") : text.send}</button>
+        <button className="trip-submit" type="submit" disabled={sending}>{sending ? text.sending : mini ? (ru ? "Получить PDF бесплатно" : "Email me the free PDF") : waitlist ? (ru ? "Сообщить о старте продаж" : "Notify me when sales open") : text.send}</button>
       </fieldset>
       {visibleErrors.length > 0 && <p className="trip-privacy">{locale === "ru" ? "Нужна помощь? Напишите нам: " : "Need help? Contact us: "}<a href="mailto:travel@kyrgyzstan360.com">travel@kyrgyzstan360.com</a> · <a href="https://wa.me/996557444225" target="_blank" rel="noopener noreferrer">WhatsApp</a>.</p>}
     </form>

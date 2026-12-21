@@ -1,4 +1,4 @@
-import { enqueueGuide, dispatchGuide } from "@/lib/email-leads/guide";
+import { enqueueGuide, dispatchGuide, guideAttachment } from "@/lib/email-leads/guide";
 import { after } from "next/server";
 import { recordTrip } from "@/lib/email-leads/crm";
 import { createHmac } from "node:crypto";
@@ -65,7 +65,9 @@ export async function POST(request: Request) {
     const mapPreviewWaitlist = env.VERCEL_ENV === "preview" &&
       env.VERCEL_GIT_COMMIT_REF === "codex/travel-space-preview" && data.kind === "waitlist";
     const key = env.RESEND_API_KEY ?? (mapPreviewWaitlist ? env.TRAVEL_RESEND_KEY : undefined);
-    if (!key || !/^re_[A-Za-z0-9_-]+$/.test(key)) return failure("unavailable");
+    // Preview exercises the form and the exact attachment without writing leads or sending mail.
+    const previewGift = data.kind === "mini-guide" && env.VERCEL_ENV === "preview";
+    if (!previewGift && (!key || !/^re_[A-Za-z0-9_-]+$/.test(key))) return failure("unavailable");
     if (typeof input.token !== "string" || !input.token || input.token.length > 2048) return failure("challenge", 400);
     const ip = request.headers.get("x-vercel-forwarded-for")?.trim();
     if (!ip || !isIP(ip)) return failure("unavailable");
@@ -91,7 +93,11 @@ export async function POST(request: Request) {
     // Resend guarantees idempotency for 24 hours; changing payload creates a new request.
     const fingerprint = digest("email-lead-v1:" + env.VERCEL_ENV + ":" + JSON.stringify(data));
     const reference = "WEB-" + fingerprint.slice(0, 16).toUpperCase();
-    if (data.kind === "mini-guide" && env.VERCEL_ENV === "production") {
+    if (previewGift) {
+      const pdf = await guideAttachment(data.locale);
+      return result({ reference, replayed: true, previewPdf: pdf.content }, 201);
+    }
+    if (data.kind === "mini-guide") {
       const job = await enqueueGuide(data, input.marketing === true);
       if (job) after(() => dispatchGuide(job));
       return result({ reference, replayed: !job }, 201);
@@ -104,12 +110,9 @@ export async function POST(request: Request) {
       data.campaign.includes("utm_campaign=ready_tours") && data.campaign.includes("utm_medium=referral");
     const email = {
       from: sender, to: [recipient], reply_to: data.email || undefined,
-      subject: (env.VERCEL_ENV === "preview" ? "[PREVIEW TEST] " : "") + (data.kind === "mini-guide" ? "Kyrgyzstan360 mini-guide delivery " : data.kind === "waitlist" ? "Kyrgyzstan360 guide waitlist " : "Kyrgyzstan360 travel request ") + reference,
+      subject: (env.VERCEL_ENV === "preview" ? "[PREVIEW TEST] " : "") + (data.kind === "waitlist" ? "Kyrgyzstan360 guide waitlist " : "Kyrgyzstan360 travel request ") + reference,
       // Plain text only. User input cannot create HTML, headers or additional recipients.
-      text: data.kind === "mini-guide" ? [
-        "Preview only. Do not deliver. No marketing consent.",
-        "Email: " + data.email, data.locale, data.page, reference,
-      ].join("\n") : data.kind === "waitlist" ? [
+      text: data.kind === "waitlist" ? [
         "Guidebook 2027 — one launch notification requested", data.email, data.locale, reference,
       ].join("\n") : [
         "Kyrgyzstan360 — new travel enquiry", "Reference: " + reference,

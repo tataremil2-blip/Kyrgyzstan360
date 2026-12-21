@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useRef, useState } from "react";
 import styles from "./guide.module.css";
 
-const pages = [
+const samples = [
   { id: "contents", number: 2, en: "Contents", ru: "Содержание" },
   { id: "regions", number: 3, en: "Regions", ru: "Регионы" },
   { id: "p7", number: 7, en: "Seasons and altitude", ru: "Сезоны и высота" },
@@ -13,8 +13,11 @@ const pages = [
   { id: "itinerary", number: 54, en: "Two-day itinerary", ru: "На два дня" },
 ];
 export default function SamplePages({ ru, fieldEdition }: { ru: boolean; fieldEdition: boolean }) {
+  const pages = fieldEdition
+    ? [...samples.slice(0, -1), { id: "three-days", number: 55, en: "Three-day itineraries", ru: "На три дня" }]
+    : samples;
   const file = (id: string) => {
-    const prefix = fieldEdition && (id === "contents" || id === "itinerary") ? "field-" : "";
+    const prefix = fieldEdition && (id === "contents" || id === "three-days") ? "field-" : "";
     return "/guidebook-sample/" + prefix + id + ".png";
   };
   const lang = ru ? "ru" : "en";

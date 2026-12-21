@@ -21,6 +21,11 @@ export default async function CookiePolicyPage({ params }: PageProps<"/[lang]/co
   return <LegalLayout eyebrow={translate("KYRGYZSTAN360 · LEGAL")} title={translate("Cookie")} accent={translate("policy")} intro={translate("A clear explanation of the cookies and local browser storage currently used by this website.")}>
     <section className="legal-content legal-document">
       {translate(sections.map(([title, content], index) => <article key={title}><span>0{translate(index + 1)}</span><div><h2>{translate(title)}</h2><p>{translate(content)}</p></div></article>))}
+      <article><div><h2>{ru ? "Окно с мини-гидом" : "Mini-guide offer"}</h2>
+        <p>{ru
+          ? "Чтобы показать подарок только один раз, сайт сохраняет в браузере отметку kyrgyzstan360-mini-guide-seen-v1. Она не содержит email и остаётся до очистки данных сайта. Кнопка получения PDF доступна в любое время."
+          : "We store the flag kyrgyzstan360-mini-guide-seen-v1 in your browser to show the gift just once. It contains no email address and lasts until you clear site data. You can still request the PDF using the button."}</p>
+      </div></article>
       <article><div><h2>{ru ? "Аналитика" : "Analytics"}</h2><p>{optional}</p></div></article>
       <article><div><h2>{ru ? "Вход и сохранённые поездки" : "Sign-in and saved trips"}</h2>
         <p>{ru

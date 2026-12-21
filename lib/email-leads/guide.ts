@@ -32,15 +32,15 @@ export function message(job:Job, reader:Reader) {
   const guide = job.step===-1 || job.step===1;
   const [subject,body,cta,link] = (ru ? [
     ["Подтвердите подписку на Kyrgyzstan360", "Вы запросили мини-гид и три письма о путешествиях с предложениями Kyrgyzstan360. Подтвердите выбор в течение 48 часов. Если это были не вы, просто проигнорируйте письмо.", "Подтвердить подписку", manage+"&confirm="+job.id],
-    ["Два дня в Бишкеке и Ала-Арче", "Ваш мини-гид на русском во вложении. Сохраните PDF на телефоне. На первый день оставьте площадь Ала-Тоо и Дубовый парк, на второй — поездку в Ала-Арчу. Заранее договоритесь с водителем о месте и времени обратной встречи.", "", ""],
+    ["Ваш мини-гид «Кыргызстан за 2–3 дня»", "В приложенном PDF я собрал пять маршрутов из Бишкека. На два дня советую прогулку по городу и выезд к реке в Ала-Арче. Если есть третий день, выберите ночёвку в горах или поездку вокруг Иссык-Куля. Сохраните файл на телефоне, чтобы планы по дням были под рукой даже без связи. Хорошей поездки! Эмиль", "", ""],
     ["Из Оша к горным озёрам за 12 дней", "Даниэль из Швейцарии хотел засыпать на природе и проехать по горным перевалам. Мы встретились в Оше, загрузили снаряжение и отправились в путь. За 12 дней проехали около 3 000 км. В путевых заметках — фотографии стоянок и дорога к Сары-Челеку.", "Прочитать историю", url+"/journeys/12-days-kyrgyzstan"],
-    ["Как выбрать маршрут по Кыргызстану", "Сколько дней хочется провести у озера, а сколько в дороге? Начните с этого вопроса. В полном гайдбуке Эмиля Закирова собраны девять маршрутов на 72 страницах. Посмотрите примеры страниц на английском и выберите свой темп.", "Посмотреть гайдбук", url+"/guide-book"],
+    ["Как выбрать маршрут по Кыргызстану", "Сколько дней хочется провести у озера, а сколько в дороге? Начните с этого вопроса. В полном гайдбуке Эмиля Закирова собраны маршруты на срок от 2 до 21 дня. Посмотрите примеры страниц на английском и выберите свой темп.", "Посмотреть гайдбук", url+"/guide-book"],
     ["Обсудим вашу поездку?", "Если уже знаете примерные даты, расскажите, сколько вас будет и какое место вы особенно хотите увидеть. Команда Kyrgyzstan360 поможет оценить время на переезды и предложит маршрут. Заявка не обязывает бронировать тур. Это последнее письмо серии.", "Обсудить маршрут", url+"/plan-your-trip"]
   ] : [
     ["Confirm your Kyrgyzstan360 subscription", "You requested a mini-guide and three more emails with a travel story and offers from Kyrgyzstan360. Please confirm within 48 hours. If you didn’t request this, ignore this email.", "Confirm subscription", manage+"&confirm="+job.id],
-    ["Your two days in Bishkek and Ala-Archa", "Your nine-page PDF is attached. Save it to your phone before you leave. Spend day one walking from Ala-Too Square to Oak Park. For day two in Ala-Archa, agree on a return time and meeting point with your driver before you set out.", "", ""],
+    ["Your mini-guide to Kyrgyzstan in 2–3 days", "I’ve attached a PDF with five itineraries from Bishkek. For two days, I’d explore the city and walk along the river in Ala-Archa. With a third day, you could spend a night in the mountains or drive around Issyk-Kul. Save the PDF on your phone so you can read the daily plans offline. Enjoy your trip! Emil", "", ""],
     ["From Osh to the mountain lakes in 12 days", "Daniel came from Switzerland looking for mountain passes and nights under the stars. We met in Osh, loaded our gear and drove nearly 3,000 km in 12 days. Our journal follows the road to Sary-Chelek, with photos from camp along the way.", "Read the story", url+"/journeys/12-days-kyrgyzstan"],
-    ["How much time do you want by the lake?", "Before plotting stops, decide how many days you want by the water and how many on the road. Emil Zakirov’s 72-page guidebook includes nine itineraries. Preview a few pages to find a pace that suits you.", "Preview the guidebook", url+"/guide-book"],
+    ["How much time do you want by the lake?", "Before plotting stops, decide how many days you want by the water and how many on the road. Emil Zakirov’s guidebook covers trips from 2 to 21 days. Preview a few pages to find a pace that suits you.", "Preview the guidebook", url+"/guide-book"],
     ["Shall we plan your trip together?", "Tell us when you might visit, how many people are coming and one place you’d love to see. Our local team will help you estimate driving time and suggest a route. There’s no obligation to book. This is the last email in the series.", "Discuss a trip", url+"/plan-your-trip"]
   ])[guide ? 1 : job.step];
   const href=job.step>=2 ? link+"?utm_source=newsletter&utm_medium=email&utm_campaign=mini_guide&utm_content="+["story","guidebook","tour"][job.step-2] : link;
@@ -53,11 +53,16 @@ export function message(job:Job, reader:Reader) {
   };
 }
 
+export async function guideAttachment(locale: string) {
+  const filename = locale === "ru" ? "Kyrgyzstan360-Mini-Guide-RU.pdf" : "Kyrgyzstan360-Mini-Guide-EN.pdf";
+  const file = await readFile(join(process.cwd(), "lib/email-leads", filename));
+  return { filename, content: file.toString("base64") };
+}
+
 async function send(job:Job) {
   const db=database();
   const guide=job.step===-1 || job.step===1;
-  const filename=job.locale==="ru" ? "Kyrgyzstan360-Mini-Guide-RU.pdf" : "Kyrgyzstan360-Mini-Guide-EN.pdf";
-  const attachments=guide ? [{filename,content:(await readFile(join(process.cwd(),"lib/email-leads",filename))).toString("base64")}] : undefined;
+  const attachments = guide ? [await guideAttachment(job.locale)] : undefined;
   const live=await db.from("guide_mail").select("guide_subscribers!inner(email,status,stop_key,confirmation,requested_at)")
     .eq("id",job.id).eq("cancelled",false).is("sent_at",null).maybeSingle();
   if (live.error) throw Error("Queue read");
