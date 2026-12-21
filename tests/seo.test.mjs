@@ -80,26 +80,54 @@ test("each short journey has its own bilingual trip idea, original gallery and r
   }
 });
 
-test("Osh to Bishkek connects the story to a distinct summer tour with the same estimate and itinerary", () => {
-  const path = "/tours/osh-to-bishkek";
-  const { getJourney } = load("lib/journeys.ts");
-  const story = getJourney("12-days-kyrgyzstan");
-  const { kyrgyzstanDays, kyrgyzstanStages } = load("lib/kyrgyzstan-12-days.ts");
-  const offer = load("lib/travel/tour-offers.json").default["osh-to-bishkek"];
-  const route = load("lib/kyrgyzstan-12-route.json").default;
-  assert.equal(route.days.length, 12);
-  assert.equal(kyrgyzstanDays.length, route.days.length);
-  assert.deepEqual(kyrgyzstanStages.flatMap(s => kyrgyzstanDays.slice(s.start - 1, s.end)), kyrgyzstanDays);
-  assert.equal(route.days[0][0], "osh");
-  assert.equal(route.days.at(-1).at(-1), "bishkek");
+for (const [id, journey, data, count, start, end] of [
+  ["osh-to-bishkek", "12-days-kyrgyzstan", "kyrgyzstan-12", 12, "osh", "bishkek"],
+  ["central-asia-25-days", "25-days-central-asia", "central-asia", 25, "tas", "ala"],
+]) {
+  test(id + " connects its story to a summer tour with the same estimate and itinerary", () => {
+    const path = "/tours/" + id;
+    const story = load("lib/journeys.ts").getJourney(journey);
+    const programme = load("lib/" + data + "-days.ts");
+    const days = programme.expeditionDays ?? programme.kyrgyzstanDays;
+    const stages = programme.expeditionStages ?? programme.kyrgyzstanStages;
+    const offer = load("lib/travel/tour-offers.json").default[id];
+    const route = load("lib/" + data + "-route.json").default;
+    assert.equal(route.days.length, count);
+    assert.equal(days.length, count);
+    assert.deepEqual(stages.flatMap(s => days.slice(s.start - 1, s.end)), days);
+    assert.equal(route.days[0][0], start);
+    assert.equal(route.days.at(-1).at(-1), end);
+    for (const lang of ["ru", "en"]) {
+      const article = story.article[lang];
+      assert.equal(offer[lang].source, id);
+      assert.ok(article.ctaLinks.some(link => link.href === path));
+      assert.ok(article.pricingSummary.includes(offer[lang].amount));
+      assert.ok(article.photoAlbum.images.every(image => image.alt[lang] && existsSync("public" + image.src)));
+      assert.ok(days.every(day => day[lang].route && day[lang].description && day[lang].overnight));
+      assert.ok(seo.pageSchema(lang, path)["@graph"].some(x => x["@type"] === "TouristTrip"));
+      assert.ok(seo.pageSchema(lang, "/journeys/" + story.slug)["@graph"].some(x => x["@type"] === "Article"));
+    }
+  });
+}
+
+test("the summer edition retains all 25 days and leaves the autumn trip dates in the journal", () => {
+  const { centralAsiaSummerDays, expeditionDays } = load("lib/central-asia-days.ts");
   for (const lang of ["ru", "en"]) {
-    const article = story.article[lang];
-    assert.ok(article.ctaLinks.some(link => link.href === path));
-    assert.ok(article.pricingSummary.includes(offer[lang].amount));
-    assert.ok(article.photoAlbum.images.every(image => image.alt[lang] && existsSync("public" + image.src)));
-    assert.ok(kyrgyzstanDays.every(day => day[lang].route && day[lang].description && day[lang].overnight));
-    assert.ok(seo.pageSchema(lang, path)["@graph"].some(x => x["@type"] === "TouristTrip"));
-    assert.ok(seo.pageSchema(lang, "/journeys/" + story.slug)["@graph"].some(x => x["@type"] === "Article"));
+    const summer = centralAsiaSummerDays(lang);
+    assert.equal(summer.length, 25);
+    summer.forEach((day, index) => {
+      const original = expeditionDays[index];
+      assert.equal(day.day, original.day);
+      assert.equal(day.route, original[lang].route);
+      assert.equal(day.km, original.km);
+      assert.equal(day.date, "");
+      assert.ok(day.overnight && day.description);
+      assert.ok(original[lang].date);
+      assert.doesNotMatch(day.description, /октября|ноября|October|November/i);
+    });
+    assert.match(expeditionDays[0][lang].description, /8 (October|октября)/);
+    assert.match(summer[23].description, /reserve|запасе/);
+    assert.match(summer[24].overnight, /Airport|Аэропорт/);
   }
 });
 

@@ -25,7 +25,7 @@ export const staticSeo: Record<string, Entry> = {
   "/about-emil": entry("Emil Zakirov — Local Adventure Guide", "Meet Emil Zakirov, founder of Kyrgyzstan360, and discover his journey into mountain travel and guiding across Central Asia.", "Эмиль Закиров — гид по Кыргызстану", "Познакомьтесь с основателем Kyrgyzstan360, его историей и подходом к путешествиям по горам и дорогам Центральной Азии.", "/founder-kyrgyzstan.jpg"),
   "/guide-book": entry("Kyrgyzstan Travel Guide 2027", guideDescription.en, "Путеводитель по Кыргызстану 2027", guideDescription.ru, "/guide-2027.webp"),
   "/journeys": entry("Travel Stories from Kyrgyzstan & Central Asia", "Discover real journeys, expedition stories and ideas for exploring Kyrgyzstan and Central Asia.", "Истории путешествий по Кыргызстану и Центральной Азии", "Реальные экспедиции, истории с дороги и идеи для будущих путешествий по Кыргызстану и Центральной Азии."),
-  "/tours": entry("Summer and Winter Tours in Kyrgyzstan", "Compare private and group tours in Kyrgyzstan. Explore summer road trips, winter expeditions and ski weekends with dates, prices and daily itineraries.", "Летние и зимние туры по Кыргызстану", "Выберите индивидуальный или групповой тур по Кыргызстану. Сравните программы, даты и цены летних поездок, зимних экспедиций и горнолыжных выходных.", "/journeys/25-days/central-asia-river-crossing.jpg"),
+  "/tours": entry("Summer and Winter Tours in Kyrgyzstan & Central Asia", "Compare private and group trips, from a ski weekend in Kyrgyzstan to a 25-day summer expedition across four countries. See prices, dates and itineraries.", "Летние и зимние туры по Кыргызстану и Центральной Азии", "Сравните летние и зимние туры, от выходных в горах Кыргызстана до экспедиции на 25 дней по четырём странам. Программы, даты и цены.", "/journeys/25-days/central-asia-river-crossing.jpg"),
   "/trips": entry("Kyrgyzstan Trip Ideas & Itineraries", "Explore mountains, lakes and winter adventure formats; choose a starting point for your own Kyrgyzstan itinerary.", "Идеи путешествий и маршруты по Кыргызстану", "Горы, озёра и зимние приключения: выберите основу для индивидуального маршрута по Кыргызстану."),
   "/rent": entry("4x4, Motorcycle & Hiking Gear Rental in Kyrgyzstan", "Ask about availability of off-road vehicles, motorcycles and hiking equipment for independent travel.", "Аренда внедорожников, мотоциклов и снаряжения в Кыргызстане", "Узнайте о доступности внедорожников, мотоциклов и туристического снаряжения для самостоятельного путешествия.", "/journeys/25-days/central-asia-river-road-4x4.jpg"),
   "/plan-your-trip": entry("Plan Your Trip to Kyrgyzstan", "Tell us your dates, interests and group size. Our local team will help plan a journey around you.", "Спланируйте поездку по Кыргызстану", "Расскажите о датах, интересах и составе группы — местная команда поможет подобрать маршрут."),
@@ -37,6 +37,13 @@ export const staticSeo: Record<string, Entry> = {
 };
 
 export const tourSeo: Record<string, Entry> = {
+  "central-asia-25-days": entry(
+    "25-Day Central Asia Tour from Tashkent to Almaty",
+    "Explore Uzbekistan, Tajikistan, Kyrgyzstan and Kazakhstan with Emil. See the 25-day route, map, overnight stops and price for a private group of up to four.",
+    "Тур по Центральной Азии на 25 дней из Ташкента в Алматы",
+    "Узбекистан, Таджикистан, Кыргызстан и Казахстан с Эмилем. Карта, программа на 25 дней, ночёвки и стоимость индивидуальной экспедиции для группы до четырёх человек.",
+    "/journeys/25-days/central-asia-tiled-arch-orange.jpg", "trip",
+  ),
   "osh-to-bishkek": entry(
     "Osh to Bishkek in 12 Days by Private 4×4",
     "Camp by Sary-Chelek and cross the mountains to Song-Kul, Kel-Suu and Enilchek. Explore the route, all 11 overnight stops and a private group estimate.",

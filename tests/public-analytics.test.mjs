@@ -450,18 +450,19 @@ test("only a 201 fresh accepted lead counts once and its reference stays out of 
   assert(!JSON.stringify(a.window.dataLayer).includes(reference));
 });
 
-test("Osh to Bishkek views and accepted enquiries use the same tour ID", () => {
-  const a = setup();
-  const id = "osh-to-bishkek";
-  a.consent("accepted");
-  a.navigate("/ru/tours/" + id);
-  a.syncPublicAnalytics();
-  assert.equal(a.events("tour_view")[0].tour_id, id);
-  a.navigate("/ru/plan-your-trip?source=" + id + "&duration=12");
-  a.syncPublicAnalytics();
-  a.trackAcceptedTripRequest(201, { reference, replayed: false }, "ru", id);
-  assert.equal(a.events("trip_request_conversion")[0].tour_id, id);
-});
+for (const [id, duration] of [["osh-to-bishkek", "12"], ["central-asia-25-days", "25"]]) {
+  test(id + " views and accepted enquiries use the same tour ID", () => {
+    const a = setup();
+    a.consent("accepted");
+    a.navigate("/ru/tours/" + id);
+    a.syncPublicAnalytics();
+    assert.equal(a.events("tour_view")[0].tour_id, id);
+    a.navigate("/ru/plan-your-trip?source=" + id + "&duration=" + duration);
+    a.syncPublicAnalytics();
+    a.trackAcceptedTripRequest(201, { reference, replayed: false }, "ru", id);
+    assert.equal(a.events("trip_request_conversion")[0].tour_id, id);
+  });
+}
 
 test("page views and form lifecycle events never become lead conversions", () => {
   const a = setup();

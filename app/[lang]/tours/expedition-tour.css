@@ -1,0 +1,104 @@
+.expedition-tour[data-tour="osh-to-bishkek"] .album-cover .journey-photo-album-thumb:first-child img { object-position: center 65%; }
+.expedition-tour[data-tour="osh-to-bishkek"] .album-cover .journey-photo-album-thumb:nth-child(2) img { object-position: center 45%; }
+.expedition-tour[data-tour="osh-to-bishkek"] .album-cover .journey-photo-album-thumb:nth-child(3) img { object-position: center 73%; }
+.expedition-tour .exp-program { width: 100%; margin: 0; }
+.expedition-tour .exp-stages button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr;
+  gap: 4px;
+  padding: 5px 5px 14px;
+  text-align: left;
+}
+.expedition-tour .exp-stages img {
+  width: 100%;
+  aspect-ratio: 2.65;
+  height: auto;
+  border-radius: 10px;
+  object-fit: cover;
+  margin-bottom: 7px;
+}
+.expedition-tour[data-tour="osh-to-bishkek"] .exp-stages button:first-child img { object-position: center 37%; }
+.expedition-tour[data-tour="osh-to-bishkek"] .exp-stages button:nth-child(2) img { object-position: center 27%; }
+.expedition-tour[data-tour="osh-to-bishkek"] .exp-stages button:nth-child(3) img { object-position: 50% 86%; }
+.expedition-tour[data-tour="osh-to-bishkek"] .exp-stages button:nth-child(4) img { object-position: 50% 64%; }
+.expedition-tour .exp-stages button :is(span, strong) { padding-inline: 9px; }
+.expedition-tour .exp-stages button strong { font-size: 15px; letter-spacing: -.02em; }
+.expedition-tour .expedition-story {
+  display: grid;
+  grid-template-columns: minmax(230px, 30%) 1fr;
+  align-items: center;
+  gap: clamp(20px, 4vw, 52px);
+  background: var(--k360-mist);
+  border-radius: var(--k360-radius);
+  overflow: hidden;
+  scroll-margin-top: 92px;
+}
+.expedition-tour .expedition-story img { height: 100%; width: 100%; object-fit: cover; }
+.expedition-story > div { padding: 26px 32px 18px 0; }
+.expedition-tour .expedition-story h2 {
+  margin-block: 8px 12px;
+  font-size: clamp(24px, 2.5vw, 32px);
+  line-height: 1.14;
+  font-weight: 750;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+.expedition-story p:not(.k360-kicker) { max-width: 68ch; font-size: 16px; line-height: 1.55; color: var(--k360-muted); }
+.expedition-story a { display: inline-flex; align-items: center; min-height: 44px; margin-top: 6px; font-weight: 700; color: var(--k360-pine); font-size: 15px; }
+.expedition-story a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+@media (max-width: 900px) {
+  .expedition-tour .exp-stages { grid-auto-flow: row; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .expedition-tour .exp-stages button { padding-bottom: 10px; align-items: start; }
+  .expedition-tour .exp-stages img { aspect-ratio: 3.2; margin-bottom: 4px; }
+  .expedition-tour .exp-stages button span { text-align: left; }
+  .expedition-tour .exp-stages button span b { display: inline; }
+  .expedition-tour .exp-stages button strong { position: static; width: auto; height: auto; clip-path: none; font-size: 14px; }
+  .expedition-tour .exp-stages button :is(span, strong) { padding-inline: 5px; }
+}
+@media (max-width: 800px) {
+  .expedition-tour .hl-intro { gap: 0; }
+  .expedition-tour .hl-intro > div { display: contents; }
+  .expedition-tour .hl-intro .album-cover { grid-row: 3; margin-bottom: 18px; }
+}
+@media (max-width: 600px) {
+  .expedition-tour .expedition-story { grid-template-columns: 1fr; gap: 0; }
+  .expedition-tour .expedition-story img { height: auto; aspect-ratio: 1.75; object-position: center 15%; }
+  .expedition-story > div { padding: 20px 18px 12px; }
+  .expedition-tour .gt-nav a[href="#program"] { display: flex; }
+  .expedition-tour .gt-nav { padding-inline: 12px; }
+  .expedition-tour .gt-nav a { font-size: 13px; }
+  .expedition-tour .exp-stages img { aspect-ratio: 2.4; }
+}
+@media (max-width: 370px) {
+  .expedition-tour .gt-nav a[href="#story"] { display: none; }
+}
+
+.expedition-credit { font-size: 13px; padding-block: 10px; color: var(--k360-muted); }
+.expedition-credit a { color: var(--k360-pine); text-decoration: underline; text-underline-offset: 3px; }
+[data-tour="central-asia-25-days"] .album-cover .journey-photo-album-thumb:first-child img { object-position: 50% 51%; }
+[data-tour="central-asia-25-days"] .album-cover .journey-photo-album-thumb:nth-child(2) img { object-position: 50% 56%; }
+[data-tour="central-asia-25-days"] .album-cover .journey-photo-album-thumb:nth-child(3) img { object-position: 50% 58%; }
+[data-tour="central-asia-25-days"] .exp-stages img { aspect-ratio: 2.15; }
+[data-tour="central-asia-25-days"] .exp-stages button:nth-child(2) img { object-position: 50% 46%; }
+[data-tour="central-asia-25-days"] .exp-stages button:nth-child(3) img { object-position: 50% 42%; }
+[data-tour="central-asia-25-days"] .expedition-story img { aspect-ratio: 1.15; object-position: center 55%; }
+[data-tour="central-asia-25-days"] .hl-booking h2 { font-size: clamp(24px, 2.2vw, 32px); text-wrap: balance; }
+[data-tour="central-asia-25-days"] .gt-price strong { text-wrap: balance; }
+@media (min-width: 801px) and (max-width: 990px) {
+  [data-tour="central-asia-25-days"] .album-cover .journey-photo-album-grid { height: 41vw; }
+}
+@media (max-width: 900px) {
+  [data-tour="central-asia-25-days"] .exp-stages { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  [data-tour="central-asia-25-days"] .exp-stages button { grid-column: span 2; }
+  [data-tour="central-asia-25-days"] .exp-stages button:nth-child(n+4) { grid-column: span 3; }
+  [data-tour="central-asia-25-days"] .exp-stages img { height: clamp(52px, 13vw, 108px); aspect-ratio: auto; }
+}
+@media (max-width: 600px) {
+  [data-tour="central-asia-25-days"] .exp-stages { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  [data-tour="central-asia-25-days"] .exp-stages button:nth-child(n) { grid-column: auto; }
+  [data-tour="central-asia-25-days"] .exp-stages button:last-child { grid-column: 1 / -1; }
+  [data-tour="central-asia-25-days"] .expedition-story img { height: auto; aspect-ratio: 1.75; }
+  [data-tour="central-asia-25-days"] .gt-price strong { font-size: 20px; }
+}

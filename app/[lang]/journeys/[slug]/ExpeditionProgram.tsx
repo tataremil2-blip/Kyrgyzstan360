@@ -21,11 +21,12 @@ const KyrgyzstanMap = dynamic<MapProps>(async () => {
 
 type Day = Pick<ExpeditionDay, "day" | "km"> & ExpeditionDay[Locale];
 
-type Props = { lang: Locale; days: Day[]; stages: typeof expeditionStages; journey: Expedition; stagePhotos?: string[] };
-export default function ExpeditionProgram({ lang, days, stages, journey, stagePhotos }: Props) {
+type Props = { lang: Locale; days: Day[]; stages: typeof expeditionStages; journey: Expedition; stagePhotos?: string[]; summerTour?: boolean };
+export default function ExpeditionProgram({ lang, days, stages, journey, stagePhotos, summerTour = false }: Props) {
   const ru = lang === "ru";
   const kg = journey === "12-days-kyrgyzstan";
   const ExpeditionMap = kg ? KyrgyzstanMap : AsiaMap;
+  const summerAsia = !kg && summerTour;
   const [stage, setStage] = useState<number | null>(null);
   const [chosen, setChosen] = useState<number | null>(null);
   const [expanded, setExpanded] = useState(false);
@@ -57,6 +58,7 @@ export default function ExpeditionProgram({ lang, days, stages, journey, stagePh
     <header className="exp-heading">
       <div>
         <p>{kg ? (ru ? "Летняя экспедиция · Ош — Бишкек" : "Summer expedition · Osh to Bishkek")
+          : summerAsia ? (ru ? "Летняя экспедиция · Ташкент — Алматы" : "Summer expedition · Tashkent to Almaty")
           : (ru ? "Экспедиция · 8 октября — 2 ноября 2026" : "Expedition · 8 October – 2 November 2026")}</p>
         <h2 id="exp-heading">{ru ? "Программа по дням" : "Day-by-day itinerary"}</h2>
       </div>
@@ -69,7 +71,9 @@ export default function ExpeditionProgram({ lang, days, stages, journey, stagePh
       {stages.map((s, i) => <button type="button" key={s.start} aria-pressed={s === group}
         onClick={() => { setStage(i); setChosen(null); }}>
         {stagePhotos?.[i] && <Image src={stagePhotos[i]} alt="" width={280} height={110}
-          sizes="(max-width: 700px) 46vw, (max-width: 1150px) 24vw, 280px" />}
+          sizes={summerAsia && i === stages.length - 1
+            ? "(max-width: 600px) 92vw, (max-width: 900px) 46vw, 220px"
+            : "(max-width: 900px) 46vw, (max-width: 1150px) 24vw, 280px"} />}
         <span>{ru ? "Дни" : "Days"} <b>{s.start}–{s.end}</b></span><strong>{s[lang]}</strong>
       </button>)}
     </div>
@@ -82,7 +86,9 @@ export default function ExpeditionProgram({ lang, days, stages, journey, stagePh
         {dayMap}
         <p>{kg ? (ru
           ? "Вся экспедиция — около 3 000 км. На карте показан основной путь на машине, около 2 700 км. Расстояния по дням округлены, время в пути взято из путеводителя."
-          : "The full trip covered about 3,000 km. The main drive shown on the map is about 2,700 km. Daily distances are rounded and travel times come from the guidebook.") : ru
+          : "The full trip covered about 3,000 km. The main drive shown on the map is about 2,700 km. Daily distances are rounded and travel times come from the guidebook.") : summerAsia ? (ru
+          ? "На карте показан примерный путь. Километраж указан для переездов на машине. Даты старта и возвращения согласуем с вашей группой."
+          : "The map shows an approximate route. Distances cover driving only. We’ll agree on travel dates with your group.") : ru
           ? "Карта показывает примерный путь. Расстояния на машине указаны по программе, даты включают ночёвку."
           : "The route is approximate. Driving distances are from the itinerary. Dates include the overnight stay."}</p>
       </div>
@@ -124,7 +130,9 @@ export default function ExpeditionProgram({ lang, days, stages, journey, stagePh
       <h3>{ru ? "Перед поездкой" : "Before you go"}</h3>
       <p>{kg ? (ru
         ? "Для Кёль-Суу и Энылчека заранее уточните условия въезда в пограничные зоны и оформите пропуска. Перед выездом проверьте состояние перевалов. Возьмите паспорт, тёплую куртку, дождевик, обувь для троп и наличные. Сохраните маршрут на телефон, пока есть связь."
-        : "Check border zone requirements for Kel-Suu and Enilchek and arrange your permits in advance. Check the mountain passes before departure. Bring your passport, warm layers, rain gear, walking shoes and cash. Save the itinerary on your phone while you have reception.") : ru
+        : "Check border zone requirements for Kel-Suu and Enilchek and arrange your permits in advance. Check the mountain passes before departure. Bring your passport, warm layers, rain gear, walking shoes and cash. Save the itinerary on your phone while you have reception.") : summerAsia ? (ru
+          ? "Из Таджикистана мы возвращаемся в Узбекистан. До покупки билетов проверьте условия повторного въезда для вашего паспорта. Заранее обсудим пропуска для Кель-Суу и Сары-Джаза. Поездки в горы зависят от погоды и состояния перевалов."
+          : "We return to Uzbekistan from Tajikistan. Before booking flights, check re-entry requirements for your passport. We’ll discuss permits for Kel-Suu and Sary-Jaz in advance. Mountain excursions depend on the weather and pass conditions.") : ru
         ? "В горах осенью холодно и возможны дожди. Возьмите тёплые вещи, непромокаемые куртку и брюки. Поездки на Сон-Куль, Кель-Суу и в долину Сары-Джаз зависят от погоды и состояния дорог. В Алматы оставили день в запасе."
         : "Pack warm layers, a waterproof jacket and waterproof trousers for cold, wet mountain days. Visits to Song-Kul, Kel-Suu and Sary-Jaz depend on weather and road conditions. The schedule includes a reserve day in Almaty."}</p>
     </div>

@@ -19,6 +19,11 @@ const labels:Record<string,{ru:string;en:string}>={
   group:{ru:"Групповая экспедиция 4×4",en:"Group 4×4 expedition"}
 };
 
+const summerPrograms=[
+  {slug:"osh-to-bishkek",days:12,ru:"Из Оша в Бишкек",en:"Osh to Bishkek"},
+  {slug:"central-asia-25-days",days:25,ru:"Центральная Азия · 4 страны",en:"Central Asia · 4 countries"},
+];
+
 const fullLoop=tourStopIds(selfDrive).join(",");
 const originalLoop="bishkek,burana,chong-kemin,kochkor,kalmak-ashuu-pass,sonkol,mels-pass,tashrabat,kel-suu,tosor-pass,altyn-arashan,bishkek";
 
@@ -124,14 +129,14 @@ export default function ReadyTours({lang,tour,day,selectDay,choose,close,custom,
             <span className="ready-tour-row-name">{labels[r.id]?.[lang]??r.title[lang]}</span>
             <span className="ready-tour-row-duration">{days(r.days.length)}</span><span className="ready-tour-chevron" aria-hidden="true">›</span>
           </button>)}
-          {s && <a className="ready-tour-row ready-commercial" href={`/${lang}/tours/osh-to-bishkek#program`}
-            target="_blank" rel="noopener noreferrer">
+          {s && summerPrograms.map(program=><a key={program.slug} className="ready-tour-row ready-commercial"
+            href={`/${lang}/tours/${program.slug}#program`} target="_blank" rel="noopener noreferrer">
             <span>
-              <span className="ready-tour-row-name">{t("Osh to Bishkek","Из Оша в Бишкек")}</span><br/>
+              <span className="ready-tour-row-name">{program[lang]}</span><br/>
               <small>{t("Itinerary opens in a new tab","Программа откроется в новой вкладке")}</small>
             </span>
-            <span className="ready-tour-row-duration">{days(12)}</span><span className="ready-tour-chevron" aria-hidden="true">↗</span>
-          </a>}
+            <span className="ready-tour-row-duration">{days(program.days)}</span><span className="ready-tour-chevron" aria-hidden="true">↗</span>
+          </a>)}
         </details>)}
         <details className="ready-tours-group" onToggle={revealPrograms}>
           <summary><h3>{t("Our self-drive picks","Рекомендуем для самостоятельной поездки")}</h3></summary>

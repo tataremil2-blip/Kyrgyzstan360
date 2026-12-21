@@ -62,7 +62,12 @@ export default async function PlanYourTrip({ params, searchParams }: PageProps<"
       context = intro + (intro.length + title.length <= 1500 ? title : routeHref);
     }
   }
-  const journeySources = { individual: "6", group: "7", "highland-loop": "10", "osh-to-bishkek": "12", "journey-12-days-kyrgyzstan": "12", "journey-25-days-central-asia": "25", "journey-colors-and-traditions": "", "winter-freeride-8-days": "8", "ski-weekend-bishkek": "3", "ski-weekend-almaty": "3", "kel-suu-winter-expedition": "3", "enilchek-winter-expedition": "3" } as const;
+  const journeySources = {
+    individual: "6", group: "7", "highland-loop": "10", "osh-to-bishkek": "12", "central-asia-25-days": "25",
+    "journey-12-days-kyrgyzstan": "12", "journey-25-days-central-asia": "25", "journey-colors-and-traditions": "",
+    "winter-freeride-8-days": "8", "ski-weekend-bishkek": "3", "ski-weekend-almaty": "3",
+    "kel-suu-winter-expedition": "3", "enilchek-winter-expedition": "3",
+  } as const;
   // The public map links summer tours by their localized title. Older referrals include an introduction.
   const referral = query.utm_source === "kyrgyzcraft" && query.utm_campaign === "ready_tours" &&
     query.utm_medium === "referral";

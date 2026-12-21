@@ -90,7 +90,7 @@ body:has(.tour-index) > :is(.mobile-site-header, .language-switcher, .back-butto
   gap: 10px 14px;
   border-top: 1px solid var(--k360-line);
 }
-.tour-index .catalog-price strong { display: block; font-weight: 750; font-size: 19px; letter-spacing: -.025em; }
+.tour-index .catalog-price strong { display: block; text-wrap: balance; font-weight: 750; font-size: 19px; letter-spacing: -.025em; }
 .tour-index .catalog-price small { display: block; font-size: 13px; line-height: 1.4; color: var(--k360-muted); margin-top: 3px; }
 .tour-index .catalog-open { font-size: 15px; font-weight: 700; color: var(--k360-pine); white-space: nowrap; }
 .tour-index .catalog-open span { margin-left: 3px; font-size: 20px; vertical-align: middle; }
@@ -102,6 +102,15 @@ body:has(.tour-index) > :is(.mobile-site-header, .language-switcher, .back-butto
   .tour-index .catalog-winter .catalog-card:nth-child(-n+3) .catalog-image { aspect-ratio: 1.55; }
   .tour-index .catalog-winter .catalog-card:nth-child(-n+3) .catalog-price { align-items: flex-start; flex-direction: column; }
   .tour-index .catalog-winter .catalog-card:nth-child(-n+3) h3 { font-size: 22px; }
+}
+@media (min-width: 701px) {
+  .tour-index #summer .catalog-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 42% minmax(0, 1fr);
+  }
+  .tour-index #summer .catalog-card:last-child:nth-child(odd) .catalog-image { width: 100%; aspect-ratio: auto; min-height: 280px; }
+  .tour-index #summer .catalog-card:last-child:nth-child(odd) .catalog-copy { padding: clamp(20px, 2.5vw, 32px); }
 }
 @media (min-width: 701px) and (max-width: 1024px) {
   .tour-index .catalog-card:last-child:nth-child(odd) { grid-column: 1 / -1; flex-direction: row; }

@@ -56,6 +56,14 @@ function summerPrograms(lang: Locale): Program[] {
       description: ru ? "Разобьём лагерь у Сары-Челека, переночуем в юрте на Сон-Куле и оставим целый день на Кёль-Суу. Из Каракола поедем к горячим источникам Энылчека." :
         "Camp by Sary-Chelek, sleep in a yurt on Song-Kul and spend a full day at Kel-Suu. From Karakol, head into the mountains to the hot springs of Enilchek.",
     },
+    {
+      href: "/tours/central-asia-25-days", image: "/journeys/25-days/central-asia-tiled-arch-orange.jpg", imagePosition: "center 53%",
+      alt: ru ? "Путешественник под мозаичной аркой в Узбекистане" : "A traveller beneath a tiled arch in Uzbekistan",
+      title: ru ? "Из Ташкента в Алматы через четыре страны" : "Four countries from Tashkent to Almaty",
+      duration: ru ? "25 дней" : "25 days", format: ru ? "Индивидуальная экспедиция" : "Private expedition",
+      description: ru ? "От Семи озёр в Таджикистане до старых кварталов Самарканда и кораблей Муйнака. Через горы Кыргызстана поедем к Кольсайским озёрам и Чарынскому каньону в Казахстане." :
+        "Visit Tajikistan’s Seven Lakes, walk through Samarkand and see the ships at Muynak. Cross the mountains of Kyrgyzstan to the Kolsai Lakes and Charyn Canyon in Kazakhstan.",
+    },
   ];
 }
 
@@ -107,7 +115,7 @@ export default async function ToursPage({ params }: PageProps<"/[lang]/tours">) 
     <LandingHeader lang={lang} catalog />
     <div className="k360-container">
       <section className="catalog-intro">
-        <h1>{t("Готовые туры по Кыргызстану", "Tours in Kyrgyzstan")}</h1>
+        <h1>{t("Туры по Кыргызстану и Центральной Азии", "Tours in Kyrgyzstan and Central Asia")}</h1>
         <p>{t("Индивидуальные и групповые поездки с местными гидами. Откройте тур, чтобы увидеть маршрут по дням, условия и даты выезда.",
           "Private and group trips with local guides. Open a tour to see the daily itinerary, what’s included and departure options.")}</p>
         <nav aria-label={t("Выбрать тур", "Choose a tour")}>

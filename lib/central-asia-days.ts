@@ -426,6 +426,29 @@ export const expeditionDays: ExpeditionDay[] = [
   },
 ];
 
+// The travel story keeps the original dates and hotels. The summer tour can
+// start on another date, with accommodation confirmed for each group.
+export function centralAsiaSummerDays(lang: "ru" | "en") {
+  const ru = lang === "ru";
+  return expeditionDays.map(({ day, km, ...copy }) => {
+    const stop = { day, km, ...copy[lang], date: "" };
+    if (day === 1) {
+      stop.description = ru
+        ? "Встречаемся в аэропорту Ташкента и едем в отель. За ужином обсудим завтрашний выезд в Таджикистан. Впереди длинная дорога, поэтому на первый вечер оставим время отдохнуть."
+        : "We meet you at Tashkent Airport and drive to the hotel. Over dinner we’ll go over the next day’s drive to Tajikistan, then leave the evening free to rest.";
+      stop.overnight = ru ? "Отель в Ташкенте" : "Hotel in Tashkent";
+    }
+    if (day === 2) {
+      stop.description = ru
+        ? "После раннего завтрака едем через КПП «Айбек» в Таджикистан. За Худжандом дорога уходит в Фанские горы. По пути устроим пикник, а к ужину доберёмся до гостевого дома."
+        : "After an early breakfast we cross into Tajikistan at Aibek. Beyond Khujand the road climbs into the Fann Mountains. We stop for a picnic and reach our guesthouse in time for dinner.";
+      stop.overnight = ru ? "Гостевой дом в Фанских горах" : "Guesthouse in the Fann Mountains";
+    }
+    if (day === 25) stop.overnight = ru ? "Аэропорт Алматы" : "Almaty Airport";
+    return stop;
+  });
+}
+
 export const expeditionStages = [
   { start: 1, end: 4, ru: "Ташкент и Фанские горы", en: "Tashkent & the Fann Mountains" },
   { start: 5, end: 10, ru: "От Самарканда до Арала", en: "Samarkand to the Aral Sea" },

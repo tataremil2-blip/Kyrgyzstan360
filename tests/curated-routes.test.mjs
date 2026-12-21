@@ -132,20 +132,27 @@ for (const lang of ["ru", "en"]) for (const member of [false, true]) {
     }
   });
 
-  test(label + " ends only the summer list with the Osh to Bishkek itinerary in a new tab", () => {
+  test(label + " ends only the summer list with the 12- and 25-day itineraries in new tabs", () => {
     const menu = ReadyTours(props);
     const [summer] = elements(menu, "details");
-    const href = `/${lang}/tours/osh-to-bishkek#program`;
-    const link = Children.toArray(summer.props.children).at(-1);
-    assert.equal(link.type, "a");
-    assert.equal(link.props.href, href);
-    assert.equal(elements(menu, "a").filter(a => a.props.href === href).length, 1);
-    assert.equal(link.props.target, "_blank");
-    assert.equal(link.props.rel, "noopener noreferrer");
-    const html = renderToStaticMarkup(link);
-    assert.ok(html.includes(lang === "ru" ? "Из Оша в Бишкек" : "Osh to Bishkek"));
-    assert.ok(html.includes(lang === "ru" ? "12 дней" : "12 days"));
-    assert.ok(html.includes(lang === "ru" ? "в новой вкладке" : "in a new tab"));
+    const programs = [
+      ["osh-to-bishkek", 12, lang === "ru" ? "Из Оша в Бишкек" : "Osh to Bishkek"],
+      ["central-asia-25-days", 25, lang === "ru" ? "Центральная Азия · 4 страны" : "Central Asia · 4 countries"],
+    ];
+    const links = Children.toArray(summer.props.children).slice(-programs.length);
+    for (const [i, [slug, days, title]] of programs.entries()) {
+      const link = links[i];
+      const href = `/${lang}/tours/${slug}#program`;
+      assert.equal(link.type, "a");
+      assert.equal(link.props.href, href);
+      assert.equal(elements(menu, "a").filter(a => a.props.href === href).length, 1);
+      assert.equal(link.props.target, "_blank");
+      assert.equal(link.props.rel, "noopener noreferrer");
+      const html = renderToStaticMarkup(link);
+      assert.ok(html.includes(title));
+      assert.ok(html.includes(days + (lang === "ru" ? " дней" : " days")));
+      assert.ok(html.includes(lang === "ru" ? "в новой вкладке" : "in a new tab"));
+    }
   });
 
   test(label + " shows every tour before the two editable recommendations", () => {

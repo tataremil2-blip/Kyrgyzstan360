@@ -291,18 +291,29 @@ for (const lang of ["ru", "en"]) {
     }
   });
 
-  test(lang + " Osh to Bishkek enquiries use the explicit tour source and twelve-day duration", async () => {
-    const source = "osh-to-bishkek";
-    const trip = lang === "ru" ? "Из Оша в Бишкек" : "Osh to Bishkek";
-    const form = await inspect(lang, { source, trip, duration: "12" });
-    assert.equal(form.source, source);
-    assert.equal(form.page, "/" + lang + "/tours/" + source);
-    assert.equal(form.context, trip);
-    assert.equal(form.initialDuration, "12");
-    assert.equal(form.routeHref, "");
-    assert.equal((await inspect(lang, { source, trip, duration: "10" })).initialDuration, "");
-    assert.equal((await inspect(lang, { trip, duration: "12" })).source, "");
-  });
+  for (const [source, duration, story, title] of [
+    ["osh-to-bishkek", "12", "12-days-kyrgyzstan", { ru: "Из Оша в Бишкек через горные озёра", en: "Osh to Bishkek via the mountain lakes" }],
+    ["central-asia-25-days", "25", "25-days-central-asia", { ru: "Из Ташкента в Алматы через четыре страны", en: "Four countries from Tashkent to Almaty" }],
+  ]) {
+    test(lang + " " + source + " enquiries keep the tour and story sources distinct", async () => {
+      const trip = title[lang];
+      const from = "/" + lang + "/tours/" + source;
+      const form = await inspect(lang, { from, source, trip, duration });
+      assert.equal(form.source, source);
+      assert.equal(form.page, from);
+      assert.equal(form.context, trip);
+      assert.equal(form.initialDuration, duration);
+      assert.equal(form.routeHref, "");
+      assert.equal((await inspect(lang, { source, trip, duration })).page, from);
+      assert.equal((await inspect(lang, { source, trip, duration: "10" })).initialDuration, "");
+      assert.equal((await inspect(lang, { trip, duration })).source, "");
+
+      const journey = await inspect(lang, { source: "journey-" + story, trip, duration });
+      assert.equal(journey.source, "journey-" + story);
+      assert.equal(journey.page, "/" + lang + "/journeys/" + story);
+      assert.equal(journey.initialDuration, duration);
+    });
+  }
 
   test(lang + " summer map bookings preserve tour, duration, group and dates", async () => {
     for (const id of ["individual", "group", "highland-loop"]) {
