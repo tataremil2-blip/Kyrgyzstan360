@@ -257,6 +257,79 @@ export function experienceArticle(slug: string, lang: Locale): Article | undefin
     ],
   };
 
+  if (slug === "water-adventures") return {
+    alt: t("Солнце садится над водой у южного берега Иссык-Куля", "Sunset over the water on the south shore of Issyk-Kul"),
+    position: "50% 55%",
+    action: t("Спланировать день на озере", "Plan a day on the lake"),
+    message: t("отдых на Иссык-Куле и занятия на воде", "a day on the water at Issyk-Kul"),
+    contact: t(
+      "Напишите, где и когда остановитесь, сколько вас и будут ли с вами дети. Если хотите попробовать JetSurf или eFoil, расскажите, катались ли раньше. Я уточню, свободны ли доска и инструктор на ваши даты.",
+      "Tell me where you’re staying, your dates, your group size and whether you’re bringing children. If you’d like to try JetSurf or eFoil, let me know if you’ve ridden before. I’ll check board and instructor availability.",
+    ),
+    guidebook: t(
+      "В гайдбуке я собрал маршруты и советы по ночёвкам. Выберите, где остановиться у озера, и посмотрите, какие ущелья и каньоны удобно посетить по пути.",
+      "My guidebook includes itineraries and tips on where to spend the night. Pick a lakeside base and see which gorges and canyons you can visit on the way.",
+    ),
+    sections: [
+      {
+        heading: t("Чолпон-Ата и Бостери. Пляж и закат с палубы", "Cholpon-Ata and Bosteri. A beach day and a sunset cruise"),
+        paragraphs: [
+          t("Если вы с детьми, начните с оборудованного пляжа в Чолпон-Ате. До бронирования жилья спросите, как дойти до воды, какой там заход и есть ли на пляже спасатели. Бывает, что отель стоит у самой воды, а до входа на пляж приходится идти в обход.", "With children, I’d start at a designated beach in Cholpon-Ata. Before booking a room, ask how to walk to the beach, how gently the shore slopes into the water and whether lifeguards are on duty. A hotel can look close to the lake on a map even if the beach entrance is a long walk away."),
+          t("В Чолпон-Ате можно договориться о прогулке на катере или выйти под парусом с капитаном. Если хочется просто посидеть на палубе и посмотреть, как меняется цвет гор, я бы выбрал вечерний рейс из Бостери. Узнайте, продают ли билеты по одному или цена указана за всё судно.", "In Cholpon-Ata you can take a motorboat trip or go sailing with a skipper. For a quiet seat on deck as the mountains change colour, I’d choose an evening cruise from Bosteri. Check whether the price is for a seat or the whole boat."),
+        ],
+        scene: {
+          src: "/map-photos/70252062.jpg",
+          caption: t("Паруса у Чолпон-Аты на северном берегу Иссык-Куля.", "Sailboats off Cholpon-Ata on Issyk-Kul’s north shore."),
+          credit: { name: "Thomas Depenbusch (Depi)", url: "https://commons.wikimedia.org/wiki/File:Lake_Issyk-Kul,_Cholpon-Ata,_Kyrgyzstan_(6169500283).jpg", license: "CC BY 2.0", terms: "https://creativecommons.org/licenses/by/2.0/" },
+        },
+        links: [[t("Чолпон-Ата на карте", "Cholpon-Ata on the map"), "/map?place=cholpon-ata"]],
+      },
+      {
+        heading: t("Тосор. Утро на сапе и прогулка в каньоне", "Tosor. A paddle and a canyon walk"),
+        paragraphs: [
+          t("На южном берегу я бы заночевал в Каджи-Сае или Тосоре. Спросите у юрточного лагеря в Тосоре, можно ли взять сап на утро, даже если вы живёте в другом месте. Для первого раза договоритесь об уроке с инструктором.", "On the south shore I’d stay in Kadji-Sai or Tosor. Ask a yurt camp in Tosor if you can book a paddleboard for the morning, even if you’re staying elsewhere. For your first time, arrange a lesson with an instructor."),
+          t("В штиль с доски хорошо видно дно у берега. Если ветер дует от берега в озеро, отложите выход. Для такого дня у меня есть запасной план — пройтись среди рыжих гребней каньона Сказка рядом с Тосором.", "When the lake is still, you can see the stones underwater from your board. If the wind is blowing offshore, postpone the paddle. My backup plan is a walk among the rust-coloured ridges of Skazka Canyon near Tosor."),
+        ],
+        scene: {
+          src: "/map-photos/157039566.jpg",
+          caption: t("Южный берег Иссык-Куля у каньона Сказка, вид сверху.", "An aerial view of Issyk-Kul’s south shore near Skazka Canyon."),
+          credit: { name: "Coopypasted", url: "https://commons.wikimedia.org/wiki/File:Южный_берег_Иссык-Куля_возле_каньона_Сказка-2.jpg", license: "CC BY-SA 4.0", terms: "https://creativecommons.org/licenses/by-sa/4.0/" },
+        },
+      },
+      {
+        heading: t("Под Караколом. На каяке по заливу Пржевальского", "Near Karakol. Kayaking in Przhevalsk Bay"),
+        paragraphs: [
+          t("Между двумя походами из Каракола я бы оставил полдня на каяк. Один из маршрутов начинается у причала в Пристани-Пржевальске. С воды можно разглядеть те самые хребты, по которым вы вчера шли пешком.", "Between hikes from Karakol I’d set aside half a day for kayaking. One route starts by the pier at Pristan-Przhevalsk. Paddle along the shore and look back across the bay at the same ridges you were walking yesterday."),
+          t("Для первой прогулки попросите гида подобрать короткий маршрут по заливу. Заранее уточните, заберут ли вас из Каракола и сколько времени вы проведёте на воде. Зимой здесь тоже проводят организованные выходы с гидом и специальным снаряжением.", "For a first outing, ask the guide for a short route around the bay. Confirm whether pickup in Karakol is included and how long you’ll spend on the water. Guided winter trips with specialist equipment are available here too."),
+        ],
+        links: [[t("Что ещё посмотреть в Караколе", "More things to do in Karakol"), "/guides/karakol-things-to-do"]],
+      },
+      {
+        heading: t("Что попробовать, если хочется скорости", "If you’d like to pick up speed"),
+        paragraphs: [
+          t("На JetSurf доску разгоняет мотор, так что ждать волну не придётся. У eFoil под доской есть подводное крыло. Когда набираете скорость, доска поднимается над водой. Если вы пока выбираете, напишите мне до поездки в Каракол. Обсудим, с чего начать и где можно провести занятие.", "JetSurf is a motorised surfboard, so you can ride without waiting for a wave. An eFoil has a submerged wing that lifts the board above the water as you gain speed. If you’re deciding between the two, message me before you get to Karakol. We’ll talk through your first lesson and where it could take place."),
+          t("Ещё один вариант — водные лыжи или вейкборд за катером. Для первого занятия уточните, сколько попыток входит в стоимость и как проходит инструктаж. Для гидроциклов на Иссык-Куле действуют ограничения. Кататься можно только в специально отведённых зонах вдали от купающихся.", "You can also try water skiing or wakeboarding behind a boat. For a first lesson, ask how many attempts are included and what instruction you’ll get. Jet skiing on Issyk-Kul is restricted to designated areas away from swimmers."),
+        ],
+        links: [[t("Уточнить насчёт JetSurf и eFoil", "Ask about JetSurf and eFoil"), "#contact-emil"]],
+      },
+      {
+        heading: t("Перед выходом на воду", "Before heading out"),
+        paragraphs: [
+          t("Попросите прислать точку встречи у воды. Уточните прогноз у организатора и договоритесь о переносе на случай ветра. Для катера, сапа и каяка нужен отдельный выход за пределами пляжной зоны.", "Ask for the exact meeting point by the water. Check the forecast with the operator and agree on a backup date in case of wind. Boats, paddleboards and kayaks must launch outside the beach area."),
+          t("Наденьте спасательный жилет по размеру. Если с вами дети, заранее уточните, есть ли детские жилеты и с какого возраста можно участвовать в прогулке. Во время купания постоянно присматривайте за детьми. В экстренной ситуации звоните 112.", "Wear a properly fitted life jacket. If you’re bringing children, check the minimum age for the trip and whether child-sized jackets are available. Supervise children closely while they swim. In an emergency, call 112."),
+        ],
+      },
+    ],
+    more: [
+      [t("Какой берег выбрать", "North or south shore?"), "/guides/issyk-kul-north-or-south"],
+      [t("Из Бишкека через Чолпон-Ату в Каракол", "Bishkek to Karakol via Cholpon-Ata"), "/map?stops=bishkek,cholpon-ata,karakol"],
+    ],
+    sources: [
+      [t("Правила МЧС Кыргызстана", "Kyrgyz emergency services"), "https://www.mchs.gov.kg/ru/news/suu-koopsuzduk-erezhelerin-eske-alynyz4272/"],
+      [t("Безопасность на сапе", "Paddleboarding safety"), "https://rnli.org/water-safety/choose-your-activity/stand-up-paddle-boarding"],
+    ],
+  };
+
   if (slug === "eagle-hunting-traditions") return {
     alt: t("Беркутчи верхом с беркутом на руке", "A mounted eagle hunter carrying a golden eagle"),
     position: "73% 48%",
