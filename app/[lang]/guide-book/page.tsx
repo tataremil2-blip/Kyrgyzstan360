@@ -157,15 +157,15 @@ export default async function GuideBookPage({ params }: PageProps<"/[lang]/guide
             <a href={"/" + lang + "/about-emil"} className="k360-kicker">{t("Emil Zakirov · Local guide", "Эмиль Закиров · Местный гид")} →</a>
             <h2>{t("Two days in Bishkek and Ala-Archa", "Два дня в Бишкеке и Ала-Арче")}</h2>
             <p>{t(
-              "I’ve been guiding trips across Central Asia since 2020. With just a weekend to spare, I suggest staying in Bishkek so you can leave your bags behind for a day in the mountains.",
-              "С 2020 года я вожу гостей по Центральной Азии. Если на поездку есть только выходные, я предлагаю остановиться в Бишкеке, чтобы не тратить время на переезды с вещами."
+              "On the first morning, start at Ala-Too Square and visit Osh Bazaar. For Kyrgyz food, I like Navat. For a more affordable lunch, try Vostochka or Vkus Vostoka. Stay in Bishkek overnight.",
+              "В первый день начните с площади Ала-Тоо и загляните на Ошский базар. За национальной кухней я иду в «Нават». Если хочется пообедать подешевле, советую «Восточку» или «Вкус Востока». Ночуйте в Бишкеке."
             )}</p>
             <p>{t(
-              "On page 54, day one takes you from Ala-Too Square through Oak Park to a meal at the market. The next morning, head into Ala-Archa and return to the city before dark.",
-              "На странице 54 — мой план на два дня. В первый день пройдитесь от площади Ала-Тоо до Дубового парка и пообедайте на рынке. Утром отправляйтесь в Ала-Арчу, чтобы вернуться в город засветло."
+              "Spend the next morning walking by the river in Ala-Archa. Bus No. 1 costs 40 KGS each way and adult admission is 250 KGS. That’s 330 KGS per adult for the return trip and entry.",
+              "Второе утро оставьте для прогулки вдоль реки в Ала-Арче. Автобус № 1 стоит 40 сомов в одну сторону, вход для взрослого — 250 сомов. Всего с дорогой туда и обратно — 330 сомов на человека."
             )}</p>
-            <a className="k360-text-link" href={"/" + lang + "/map?stops=bishkek,alaarcha,bishkek"}>
-              {t("See the drive on KyrgyzMap", "Посмотреть дорогу в KyrgyzMap")} <span aria-hidden="true">→</span>
+            <a className="k360-text-link" href={"/" + lang + "/map?guide=capital-foothills&view=tours"}>
+              {t("See both days on KyrgyzMap", "Открыть оба дня в KyrgyzMap")} <span aria-hidden="true">→</span>
             </a>
           </div>
         </section>

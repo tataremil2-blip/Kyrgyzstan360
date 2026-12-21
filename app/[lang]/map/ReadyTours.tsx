@@ -66,8 +66,13 @@ function revealPrograms({currentTarget}:SyntheticEvent<HTMLDetailsElement>){
   if(currentTarget.open)currentTarget.scrollIntoView({block:"nearest",inline:"nearest"});
 }
 
+type Guide={id:string;ru:string;en:string;days:{ids:string[]}[]};
+type GuidebookMenu={
+  published:Guide[];emil:Guide[];
+  preview?:{route:Guide;programme:ReactNode;show:()=>void};
+};
 type Props={lang:"ru"|"en";tour?:TourRoute;day:number;selectDay:(n:number)=>void;
-  choose:(id:string)=>void;close:()=>void;custom:()=>void;guidebook?:()=>void;pdf?:ReactNode;status:ReactNode;navigation?:ReactNode;
+  choose:(id:string)=>void;close:()=>void;custom:()=>void;guidebook?:GuidebookMenu;pdf?:ReactNode;status:ReactNode;navigation?:ReactNode;
   applyPreset:(route:(typeof presets)[number])=>void;name:(id:string)=>string};
 export default function ReadyTours({lang,tour,day,selectDay,choose,close,custom,guidebook,pdf,status,navigation,applyPreset,name}:Props){
   const t=(en:string,ru:string)=>lang==="ru"?ru:en;
@@ -79,15 +84,32 @@ export default function ReadyTours({lang,tour,day,selectDay,choose,close,custom,
   const book=new URLSearchParams({trip:tour?.title[lang]||"",duration:String(tour?.days.length||0)});
   if(offer&&"source" in offer&&typeof offer.source==="string")book.set("source",offer.source);
   const title=routesTitle[lang];
-  return <MapSheet className="ready-tours" lang={lang} label={tour?.title[lang]||title}>
+  const preview=guidebook?.preview;
+  const guide=preview?.route;
+  const bookTitle=t("Guidebook routes","Маршруты из гайдбука");
+  const emilTitle=t("Emil’s routes","Маршруты Эмиля");
+  const guideGroups=guidebook?[
+    {title:bookTitle,routes:guidebook.published},
+    {title:emilTitle,routes:guidebook.emil}
+  ]:[];
+  return <MapSheet className="ready-tours" lang={lang} label={tour?.title[lang]||guide?.[lang]||title}>
     <div className="ready-tours-header">
-      {tour?<button className="ready-tours-back" onClick={()=>choose("")}>
+      {tour||guide?<button className="ready-tours-back" onClick={()=>choose("")}>
         <span aria-hidden="true">‹</span> {t("All routes","Все маршруты")}
       </button>:<h2 id="km-tour-title">{title}</h2>}
       <button className="ready-tours-close" onClick={close} aria-label={t("Close routes","Закрыть маршруты")}>×</button>
     </div>
-    <div className="ready-tours-body" key={tour?.id||"all"}>
-      {!tour?<>
+    <div className="ready-tours-body" key={tour?.id||guide?.id||"all"}>
+      {preview?<>
+        <h3 className="ready-tour-title">{preview.route[lang]}</h3>
+        <p className="ready-tour-meta">{guideGroups.find(group=>group.routes.some(g=>g.id===preview.route.id))?.title} · {days(preview.route.days.length)}</p>
+        <div className="ready-tour-actions">
+          <button className="ready-tour-cta" onClick={preview.show}>{t("Show on map","Показать на карте")}</button>
+          {pdf}
+        </div>
+        {preview.programme}
+        {status}
+      </>:!tour?<>
         {[true,false].map(s=><details className="ready-tours-group" onToggle={revealPrograms} key={String(s)}>
           <summary><h3>{season(s)}</h3></summary>
           {tourRoutes.filter(r=>summer(r)===s).map(r=><button className="ready-tour-row ready-commercial" key={r.id} onClick={()=>choose(r.id)}>
@@ -103,7 +125,13 @@ export default function ReadyTours({lang,tour,day,selectDay,choose,close,custom,
             <span className="ready-tour-chevron" aria-hidden="true">›</span>
           </button>)}
         </details>
-        {guidebook&&<button className="ready-tours-own" aria-haspopup="dialog" onClick={guidebook}>{t("Guidebook routes","Маршруты из гайдбука")} →</button>}
+        {guideGroups.map(group=>group.routes.length>0&&<details className="ready-tours-group" onToggle={revealPrograms} key={group.title}>
+          <summary><h3>{group.title}</h3></summary>
+          {group.routes.map(g=><button className="ready-tour-row ready-commercial" key={g.id} onClick={()=>choose(g.id)}>
+            <span className="ready-tour-row-name">{g[lang]}</span>
+            <span className="ready-tour-row-duration">{days(g.days.length)}</span><span className="ready-tour-chevron" aria-hidden="true">›</span>
+          </button>)}
+        </details>)}
         <button className="ready-tours-own" onClick={custom}>{t("Build my own route","Составить свой маршрут")}</button>
       </>:<>
         <h3 className="ready-tour-title">{tour.title[lang].replace(/ · \d+ (дней|days)$/u,"")}</h3>

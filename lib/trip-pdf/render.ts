@@ -11,6 +11,7 @@ import {renderBudget,type TripBudget} from './budget';
 const roadByPair:Record<string,number[][]>=guideRoads;
 
 type Lang='en'|'ru';
+type GuideDay={ids:string[];ru:string;en:string;links?:{url:string;ru:string;en:string}[]};
 export function resolveTrip(input:{lang?:unknown;guide?:unknown;stops?:unknown;tour?:unknown}){
   const lang=input.lang;
   if(lang!=='ru' && lang!=='en')return null;
@@ -252,7 +253,10 @@ export async function renderTrip(plan:Plan,travel?:TravelLeg[],mapOrigin?:string
     ...(missingRoad?[en?'Orange dashes mark unverified approaches.':'Оранжевый пунктир отмечает неподтверждённые подъезды.']:[]),
     en?'GPS coordinates are available offline. Tap a stop or scan its QR code to open Google Maps.':
       'Координаты доступны без сети. Нажмите на точку списка или сканируйте QR-код для Google Maps.',
-    en?'Confirm local access and road conditions before departure.':'Перед выездом уточните состояние дорог и сезонные ограничения.',
+    guide?.id==='capital-foothills' && budget
+      ? (en?'Day 2 by bus · 330 KGS per adult with admission. The detailed estimate covers the car option.':
+        'День 2 на автобусе · 330 сомов за взрослого со входом в парк. Подробная смета — для поездки на машине.')
+      : (en?'Confirm local access and road conditions before departure.':'Перед выездом уточните состояние дорог и сезонные ограничения.'),
   ];
   text(en?'Using this itinerary':'Как пользоваться маршрутом',34,195,17,pine);
   notes.forEach((s,i)=>text(s,34,170-i*17,Math.min(11,527/width(s,1)),muted));
@@ -269,14 +273,25 @@ export async function renderTrip(plan:Plan,travel?:TravelLeg[],mapOrigin?:string
   if(budget)renderBudget({font,heading,link,ink,pine,soft,muted,white,paper},budget,lang,ids,tour?.days??guide?.days);
   let y=0;
   if(guide){
-    guide.days.forEach((d,i)=>{
+    guide.days.forEach((d:GuideDay,i)=>{
       const day=tour?.days[i];
       const label=day?dayHeading(day.title[lang]):d.ids.map(id=>points[id][lang]).join(' → ');
       // A rest or permit day can have a description but no new GPS marker.
       const headingLines=label?wrap(label,13,446):[];
-      const lines=wrap(day?day.description[lang]:d[lang],11.5,446);
+      const lines=(day?day.description[lang]:d[lang]).split('\n\n').flatMap((p,j)=>
+        [...(j?['']:[]),...wrap(p,11.5,446)]);
+      const resources=d.links??[];
+      let left=114,row=0;
+      const links=resources.map(source=>{
+        const label=source[lang]+' ↗', w=width(label,10.5);
+        if(left+w>560){row++;left=114}
+        const item={x:left,row,w,label,url:source.url};
+        left+=w+18;
+        return item;
+      });
+      const linkHeight=links.length?(row+1)*20+5:0;
       const overnight=day?.overnight[lang];
-      const block=headingLines.length*18+lines.length*16+(overnight?22:0);
+      const block=headingLines.length*18+lines.length*16+(overnight?22:0)+linkHeight;
       if(y<53+block){heading(en?'Day by day':'План по дням');y=706}
       text((en?'Day ':'День ')+(i+1),34,y,12,orange);
       if(day?.km)text('≈ '+day.km+(en?' km':' км'),34,y-18,10,muted);
@@ -284,6 +299,12 @@ export async function renderTrip(plan:Plan,travel?:TravelLeg[],mapOrigin?:string
       if(headingLines.length)y-=headingLines.length*18+4;
       lines.forEach((s,j)=>text(s,114,y-j*16,11.5));
       y-=lines.length*16;
+      for(const item of links){
+        const baseline=y-item.row*20-4;
+        text(item.label,item.x,baseline,10.5,pine);
+        link(item.url,item.x,baseline-4,item.w,16);
+      }
+      y-=linkHeight;
       if(overnight){
         const summary=day.overnight.en==='No overnight stay'||day.overnight.en.startsWith('Evening arrival')||
           day.overnight.en.startsWith('Finish in ');
@@ -316,7 +337,7 @@ export async function renderTrip(plan:Plan,travel?:TravelLeg[],mapOrigin?:string
   }
   // Only the entitled travel-map export receives the directory recommendations.
   if(travel){
-    const tips=localTips(ids,lang);
+    const tips=guide?.id==='capital-foothills'?'':localTips(ids,lang);
     if(tips)noteBlock(tips,en?'Ideas along the way':'По пути');
     for(const note of guideAdvice(withTransit(ids))){
       noteBlock(note.text[lang].join(' '),note.place[lang]);

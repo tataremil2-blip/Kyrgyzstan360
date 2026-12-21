@@ -272,6 +272,9 @@ test('Map PDF prints the guide advice once per area in RU and EN with the origin
    printed.length=0;
  }
 });
+function guideLinks(plan){
+ return plan.guide?.days.flatMap(day=>day.links?.map(link=>link.url)??[])??[];
+}
 function checkStopLinks(pdf,ids,bookings=[]){
  const links=pdf.getPages().slice(1).flatMap(page=>
   (page.node.Annots()?.asArray()??[]).map(ref=>pdf.context.lookup(ref,PDFDict)
@@ -333,7 +336,7 @@ test('Offline itineraries keep up to 60 distinct cover markers and restore only 
    const photos=pdf.getPage(0).node.Resources().lookup(PDFName.of('XObject'),PDFDict).entries();
    assert.equal(photos.length,1);
    assert.equal(pdf.context.lookup(photos[0][1]).dict.get(PDFName.of('Filter')).toString(),'/DCTDecode');
-   checkStopLinks(pdf,plan.ids,plan.tour?.days.slice(0,-1).map(d=>d.booking));
+   checkStopLinks(pdf,plan.ids,plan.tour?.days.slice(0,-1).map(d=>d.booking)??guideLinks(plan));
  }
  const plan=render.resolveTrip({lang:'ru',stops:['bishkek']});
  const pdf=await PDFDocument.load(await render.renderTrip(plan,[],origin+'/?login=private'));
@@ -345,7 +348,40 @@ test('All guidebook stops and days export in order',async()=>{
   assert.deepEqual(plan.ids,guide.days.flatMap(day=>day.ids).filter((id,i,ids)=>id!==ids[i-1]));
   const pdf=await PDFDocument.load(await render.renderTrip(plan));
   assert.ok(pdf.getPageCount()>=2);
-  checkStopLinks(pdf,plan.ids);
+  checkStopLinks(pdf,plan.ids,guideLinks(plan));
+ }
+});
+test('Bishkek weekend exports two days, a city overnight, transport options and a verified cost breakdown',async t=>{
+ const {PDFPage}=require('pdf-lib');
+ const draw=PDFPage.prototype.drawText,printed=[];
+ t.mock.method(PDFPage.prototype,'drawText',function(str,opts){
+   assert.ok(opts.y>=20&&opts.y<=810);
+   printed.push(str);
+   return draw.call(this,str,opts);
+ });
+ const {travelRoads}=load('lib/travel/roads.ts',{'../trip-pdf/tour-routes':tourGeometry},
+   {fetch:async()=>{throw Error('Expected local roads')}});
+ for(const lang of ['en','ru']){
+   const plan=render.resolveTrip({lang,guide:'capital-foothills'});
+   const {ids,guide}=plan;
+   assert.deepEqual(ids,['ala-too','osh-bazaar','bishkek','alaarcha','bishkek']);
+   const input=schedule.scheduleFor(ids,guide.days);
+   assert.deepEqual(input,{days:2,stopNights:[0,0,1,0,0]});
+   const legs=await travelRoads(ids);
+   assert.ok(legs.length===4 && legs.every(l=>l.meters>0));
+   const estimate=calculateBudget(ids,legs.reduce((n,l)=>n+l.meters,0),input,defaultRates);
+   const pdf=await PDFDocument.load(await render.renderTrip(plan,legs,undefined,{input,estimate}));
+   const content=printed.join(' ');
+   for(const word of lang==='ru'?['Ошский базар','Нават','Восточку','Вкус Востока','Яндекс Go','Расходы по дням']:['Osh Bazaar','Navat','Vostochka','Vkus Vostoka','Yandex Go','Daily expenses'])
+     assert.ok(content.includes(word),word);
+   for(const price of ['40','250','330'])assert.ok(content.includes(price));
+   assert.match(content,lang==='ru'?/для поездки на машине/:/car option/);
+   const urls=guideLinks(plan);
+   assert.ok(urls.some(url=>url.includes('bishkek.gov.kg/ru/post/31338')));
+   assert.ok(urls.includes('https://go.yandex/ru_kg/'));
+   assert.ok(urls.every(url=>url.startsWith('https://')));
+   checkStopLinks(pdf,ids,[booking.bookingSearch('bishkek','Bishkek'),...urls]);
+   printed.length=0;
  }
 });
 test('Author routes keep their own ID on the cover, including trips with repeated stops',async()=>{

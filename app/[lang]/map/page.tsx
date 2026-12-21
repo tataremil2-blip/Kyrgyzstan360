@@ -42,9 +42,10 @@ export default async function MapPage({params,searchParams}:PageProps<"/[lang]/m
     redirect(accountPath(lang,estimateKey?"estimate="+estimateKey:"saved="+savedKey));
   }
   if(!enabled || !active || !account){
-    // Never send names or identifiers from the private catalogue in guest props.
+    // Retain the public book sample's return link through login. The guide,
+    // its private stop IDs and the other guide links stay out of guest props.
     const openPlace=typeof query.place==="string" && Object.hasOwn(guestPoints,query.place);
-    const publicSelection=selection({tour:query.tour,preset:query.preset,stops:query.stops,
+    const publicSelection=destination==="guide=capital-foothills"?destination:selection({tour:query.tour,preset:query.preset,stops:query.stops,
       place:openPlace?query.place:undefined,view:query.view==="trip"||query.view==="tours"?query.view:undefined});
     return <GuestMap lang={lang} points={guestPoints} lockedPins={lockedPins} tourPins={tourPins} tourVia={tourVia}
       options={roadOptions(guestPoints)} previews={placePreviews(guestPoints,lang)}
@@ -52,11 +53,12 @@ export default async function MapPage({params,searchParams}:PageProps<"/[lang]/m
       showAccess={!!(query.saved||query.guide||query.itinerary||(query.place&&!openPlace))}/>;
   }
   const author=guides.find(g=>g.id===query.guide);
+  const preview=author && query.view==="tours"?author:undefined;
   const tour=getTourRoute(query.tour);
   const preset=destination.startsWith("preset=")?guestPreset(query.preset):undefined;
   const fromGuest=preset?{ids:preset.ids,preset:preset.id}:destination.startsWith("itinerary=")?{ids:destination.slice(10).split(",")}:
     typeof query.stops==="string"&&mapIntent("stops="+query.stops)?{ids:query.stops.split(",")}:null;
-  const route=author?{guide:author.id,ids:author.days.flatMap(d=>d.ids).filter((id,i,a)=>a[i-1]!==id)}:fromGuest??undefined;
+  const route=preview?undefined:author?{guide:author.id,ids:author.days.flatMap(d=>d.ids).filter((id,i,a)=>a[i-1]!==id)}:fromGuest??undefined;
   const tool=fromGuest && !author && !tour && fromGuest.ids.length > 1 &&
     (query.tool==="budget" || query.tool==="pdf") ? query.tool : undefined;
   const initialView=destination==="view=tours"?"tours":query.view==="sights"||query.view==="bars"?query.view:
@@ -65,5 +67,5 @@ export default async function MapPage({params,searchParams}:PageProps<"/[lang]/m
   return <LocalWorkspace key={[account.id,estimateKey,savedKey,destination].join(":")} owner={account.id} until={account.expires}
     savedKey={savedKey} estimateKey={estimateKey} requested={route} catalog={activeCatalog} initialPlace={typeof query.place==="string"&&Object.hasOwn(summaries,query.place)?query.place:""} lang={lang} emil={emil} descriptions={descriptions} initialView={initialView} directory={<Directory lang={lang}/>}
     options={roadOptions(tourPoints)} previews={placePreviews(tourPoints,lang)}
-    initialTour={tour?.id||""} initialTool={tour&&query.tool==="budget"?"budget":tool}/>;
+    initialTour={preview?.id||tour?.id||""} initialTool={tour&&query.tool==="budget"?"budget":tool}/>;
 }

@@ -38,15 +38,14 @@ export default function Workspace({catalog,lang,options,initialData,emil,directo
   const {city,points,tourOnly,via}=catalog;
   const searchPlaces=useMemo(()=>createPlaceSearch(points),[points]);
   const [drafts,setDrafts]=useState<BudgetCache>({});
-  const guides=[...emil,...catalog.guides];
+  const guides=useMemo(()=>[...emil,...catalog.guides],[emil,catalog.guides]);
   const [panel,show]=useState<Panel>(initialPlace?"place":initialTour?"tours":initialView);
-  const [book,readBook]=useState(false);
   const [current,setCurrent]=useState(initialPlace||"bishkek");
   const [day,selectDay]=useState(-1);
   const [clearing,confirmClear]=useState(false);
   const [selected,pick]=useState(initialPlace);
   const [focus,reset]=useState(0);
-  const [tourId,setTour]=useState(initialTour);
+  const [programmeId,setProgramme]=useState(initialTour);
   const [draw,drawTrip]=useState(initialView==="trip"||!!initialTour);
   const ru=lang==="ru";
   const t=(en:string,russian:string)=>ru?russian:en;
@@ -76,15 +75,20 @@ export default function Workspace({catalog,lang,options,initialData,emil,directo
     window.history.replaceState(null,"","/"+lang+"/map?view=trip");
   }
 
-  const tour:TourRoute|undefined=tourRoutes.find(r=>r.id===tourId);
+  const tour:TourRoute|undefined=tourRoutes.find(r=>r.id===programmeId);
   const tourPoints=useMemo<typeof points>(()=>tour?{...points,...tourOnly}:points,[points,tourOnly,tour]);
-  const ids=useMemo(()=>tour?(tour.days[day]?.ids??tourStopIds(tour)):route.ids,[day,tour,route.ids]);
+  // Preview a published route without replacing the traveller’s editable draft.
+  const {preview,ids}=useMemo(()=>{
+    const preview=guides.find(g=>g.id===programmeId);
+    const ids=tour?(tour.days[day]?.ids??tourStopIds(tour)):preview?tourStopIds(preview):route.ids;
+    return {preview,ids};
+  },[day,tour,guides,programmeId,route.ids]);
   const collection=panel==="sights"||panel==="bars"?panel:null;
   const visible=draw&&!collection?ids:empty;
   const exploring=choosing||panel==="places"||backStack.some(entry=>entry.panel==="places")||!!selected&&!ids.includes(selected);
-  const routeOnly=!!tour||!!(visible.length&&(route.guide||route.preset)&&!exploring);
+  const routeOnly=!!tour||!!preview||!!(visible.length&&(route.guide||route.preset)&&!exploring);
   const suggestions=useMemo(()=>((panel==="trip"&&expanded)||choosing)&&!tour?nextStops(route.ids,options):empty,[panel,expanded,choosing,tour,route.ids,options]);
-  const guide=!tour?guides.find(g=>g.id===route.guide):undefined;
+  const guide=preview??(!tour?guides.find(g=>g.id===route.guide):undefined);
   const budgetKey=tour?"tour:"+tour.id:guide?"guide:"+guide.id:ids.join();
   const [exportState,setExportState]=useState<{key:string;budget?:EstimateSnapshot|null}>();
   const onExport=useCallback((budget:EstimateSnapshot|null|undefined)=>{
@@ -127,10 +131,10 @@ export default function Workspace({catalog,lang,options,initialData,emil,directo
   function open(next:Panel){
     resetApproach();
     setBackStack([]);chooseOnMap(false);
-    pick("");show(next);notify("");confirmClear(false);setTour("");selectDay(-1);
+    pick("");show(next);notify("");confirmClear(false);setProgramme("");selectDay(-1);
     if(next==="sights"||next==="bars")setCurrent("bishkek");
     if(next==="trip"){drawTrip(true);expand(!route.guide&&!route.preset);reset(n=>n+1)}
-    else if(next==="tours"||tour)drawTrip(false);
+    else if(next==="tours"||tour||preview)drawTrip(false);
   }
   function browseMap(){
     open(null);chooseOnMap(true);drawTrip(true);reset(n=>n+1);
@@ -139,17 +143,20 @@ export default function Workspace({catalog,lang,options,initialData,emil,directo
     open("places");search("");filter(false);
     setBackStack([{panel:"trip",place:current,selected:"",scroll:body.current?.scrollTop??0}]);
   }
-  function overview(){open(null);drawTrip(false);setTour("");reset(n=>n+1)}
+  function overview(){open(null);drawTrip(false);setProgramme("");reset(n=>n+1)}
   useEffect(()=>{
-    const esc=(event:KeyboardEvent)=>{if(!book&&event.key==="Escape"){pick("");show(null);setTour("");chooseOnMap(false);setBackStack([]);confirmClear(false)}};
+    const esc=(event:KeyboardEvent)=>{if(event.key==="Escape"){pick("");show(null);setProgramme("");chooseOnMap(false);setBackStack([]);confirmClear(false)}};
     window.addEventListener("keydown",esc);
     return ()=>window.removeEventListener("keydown",esc);
-  },[book]);
+  },[]);
   function edit(next:string[]){
     if(next.length>stopLimit)return;
     const added=next.length>route.ids.length;
     if(!next.length)setDrafts(prev=>({...prev,custom:{ids:[],input:{}}}));
-    else if(guide)setDrafts(prev=>({...prev,custom:prev["guide-"+guide.id]??{ids:route.ids,input:{days:guide.days.length}}}));
+    else if(route.guide){
+      const original=guides.find(g=>g.id===route.guide);
+      if(original)setDrafts(prev=>({...prev,custom:prev["guide-"+original.id]??{ids:route.ids,input:{days:original.days.length}}}));
+    }
     set({ids:next});open("trip");expand(true);
     if(added)setCurrent(next[next.length-1]);
   }
@@ -160,10 +167,10 @@ export default function Workspace({catalog,lang,options,initialData,emil,directo
     setRoute(next);open("trip");expand(!next.guide);
   }
   function choose(g:ActiveCatalog["guides"][number]){
-    const next={guide:g.id,ids:g.days.flatMap(d=>d.ids).filter((id,i,a)=>id!==a[i-1])};
+    const next={guide:g.id,ids:tourStopIds(g)};
     if(route.ids.length&&route.ids.join()!==next.ids.join()&&!window.confirm(t(
       "Replace all stops in My trip with this route?","Заменить все остановки в «Моём маршруте» выбранным маршрутом?")))return;
-    readBook(false);set(next);open("trip");expand(false);
+    set(next);open("trip");expand(false);
   }
   async function switchLanguage(){
     await flush();
@@ -173,18 +180,23 @@ export default function Workspace({catalog,lang,options,initialData,emil,directo
     url.searchParams.delete("place");
     url.searchParams.delete("view");
     url.searchParams.delete("tour");
-    if(tour)url.searchParams.set("tour",tour.id);
+    url.searchParams.delete("guide");
+    if(preview){
+      url.searchParams.set("guide",preview.id);
+      url.searchParams.set("view","tours");
+    }else if(tour)url.searchParams.set("tour",tour.id);
+    else if(route.guide && panel==="trip")url.searchParams.set("guide",route.guide);
     else if(panel==="tours")url.searchParams.set("view","tours");
     if(panel==="place")url.searchParams.set("place",selected);
     if(collection||panel==="trip"||panel==="places"||(!panel&&draw))url.searchParams.set("view",panel||"trip");
     location.replace(url);
   }
-  async function download(guideId?:string,budget?:EstimateSnapshot|null){
+  async function download(budget?:EstimateSnapshot|null){
     loading(true);notify("");
     try{
       const res=await fetch("/api/travel",{method:"POST",headers:{"Content-Type":"application/json"},
         body:JSON.stringify({action:"download",lang,...(budget?{owner:initialData.owner,budget}:{}),
-          ...(guideId?{guide:guideId}:tour?{tour:tour.id}:guide?{guide:guide.id}:{stops:ids})})});
+          ...(tour?{tour:tour.id}:guide?{guide:guide.id}:{stops:ids})})});
       if(res.status===412){
         notify(t("The estimate changed. Recalculate in the budget panel, then download again.",
           "Сумма или тарифы изменились. Нажми «Пересчитать» в калькуляторе и скачай PDF ещё раз."));
@@ -192,31 +204,34 @@ export default function Workspace({catalog,lang,options,initialData,emil,directo
       }
       if(!res.ok)throw Error();
       const a=document.createElement("a");
-      const slug=guideId||tour?.id||guide?.id||ids.slice(0,3).join("-")||"trip";
+      const slug=tour?.id||guide?.id||ids.slice(0,3).join("-")||"trip";
       a.href=URL.createObjectURL(await res.blob());a.download="KyrgyzMap-"+slug+"-"+lang+".pdf";a.click();
       setTimeout(()=>URL.revokeObjectURL(a.href),30000);
     }catch{notify(t("Download failed. Refresh and check your access.","Не удалось скачать PDF. Обновите страницу и проверьте доступ."));}
     finally{loading(false);}
   }
 
-  const calculator=(panel==="trip" || (panel==="tours" && tour && day===-1)) && ids.length>1 &&
+  const calculator=(panel==="trip" || (panel==="tours" && (tour||preview) && day===-1)) && ids.length>1 &&
     <RouteBudget key={tour?.id??guide?.id??route.preset??route.key??"custom"} lang={lang} owner={initialData.owner} name={(id,locale)=>tourPoints[id][locale]}
       route={{ids,tour:tour?.id,guide:guide?.id}} days={tour?.days??guide?.days} source={source}
-      resume={initialTool==="budget" && !!tour} drafts={drafts} onExport={onExport} busy={busy} download={snapshot=>download(undefined,snapshot)}
+      resume={initialTool==="budget" && !!tour} drafts={drafts} onExport={onExport} busy={busy} download={download}
       remember={(key,draft)=>setDrafts(prev=>({...prev,[key]:draft}))}/>;
 
+  const transportNote=guide?.id==="capital-foothills"&&<p className="km-guide-fare">{t(
+    "Bus and park entry on day 2 cost 330 KGS per adult. The calculator estimates the alternative by car.",
+    "Автобус и вход в парк во второй день — 330 сомов за взрослого. Калькулятор считает вариант поездки на машине."
+  )}</p>;
   const labels={sights:collectionTitle.sights[lang],bars:collectionTitle.bars[lang],menu:t("Menu","Меню"),trip:t("My route","Мой маршрут"),places:t("Search places","Поиск мест"),place:t("Selected place","Выбранное место"),contacts:t("Contacts","Контакты")};
   const toggleFavourite=(id:string)=>change({action:"star",id,selected:!stars.includes(id)});
   const starLabel=(id:string)=>t("Favourite ","В избранное ")+name(id);
-  const pdf=(guideId?:string)=>{
-    const key=guideId?"guide:"+guideId:budgetKey;
-    const budget=key===exportState?.key ? exportState.budget : undefined;
-    const calculating=key===budgetKey && !!calculator && budget===undefined;
+  const pdf=()=>{
+    const budget=budgetKey===exportState?.key ? exportState.budget : undefined;
+    const calculating=!!calculator && budget===undefined;
     const label=budget ? budget.amount===null ? t("PDF with partial costs","PDF с неполной сметой") :
-      t("Download PDF with costs","Скачать PDF со сметой") : calculator && key===budgetKey ?
+      t("Download PDF with costs","Скачать PDF со сметой") : calculator ?
       t("PDF without costs","PDF без сметы") : t("Download PDF","Скачать PDF");
-    return <button className="km-primary km-pdf" disabled={busy||calculating||(!guideId&&!tour&&!ids.length)}
-      onClick={()=>download(guideId,budget)}>{busy?t("Preparing…","Готовим…"):calculating?t("Calculating…","Считаем…"):label}</button>;
+    return <button className="km-primary km-pdf" disabled={busy||calculating||(!tour&&!ids.length)}
+      onClick={()=>download(budget)}>{busy?t("Preparing…","Готовим…"):calculating?t("Calculating…","Считаем…"):label}</button>;
   };
   const count=new Intl.PluralRules(lang).select(ids.length);
   const stops=ru?(count==="one"?"место":count==="few"?"места":"мест"):(ids.length===1?"stop":"stops");
@@ -266,9 +281,8 @@ export default function Workspace({catalog,lang,options,initialData,emil,directo
       </div>:panel!=="trip"&&<MapLocation lang={lang} current={tour&&selected?name(selected):name(collectionOf(current,city)?"bishkek":current)} overview={overview}/>}
     </div>
 
-    {book&&<Guidebook published={catalog.guides} lang={lang} emil={emil} current={route.guide} onClose={()=>readBook(false)} select={choose} pdf={pdf} message={message}/>}
     {panel==="tours"&&<ReadyTours lang={lang} tour={tour} day={day} selectDay={index=>{pick("");selectDay(index)}}
-      choose={id=>{pick("");setTour(id);selectDay(-1);drawTrip(!!id);notify("")}} close={overview} custom={()=>open("trip")}
+      choose={id=>{pick("");setProgramme(id);selectDay(-1);drawTrip(!!id);notify("")}} close={overview} custom={()=>open("trip")}
       name={name} applyPreset={preset=>{
         if(route.ids.length&&route.ids.join()!==preset.ids.join()&&!window.confirm(t(
           "Replace your current stops with this route?","Заменить текущие остановки выбранным маршрутом?")))return;
@@ -276,7 +290,10 @@ export default function Workspace({catalog,lang,options,initialData,emil,directo
         setDrafts(prev=>({...prev,custom:{ids:preset.ids,input:{}}}));
         setRoute({ids:preset.ids,preset:preset.id});open("trip");expand(false);
       }}
-      guidebook={()=>readBook(true)} pdf={pdf()} status={<>{summary}{calculator}{tour&&advice}{directions}{roads}{message&&<p role="alert">{message}</p>}</>}/>}
+      guidebook={{published:catalog.guides,emil,preview:preview?{
+        route:preview,show:()=>choose(preview),programme:<Guidebook guide={preview} lang={lang} name={name}/>
+      }:undefined}}
+      pdf={pdf()} status={<>{message&&<p role="alert">{message}</p>}{summary}{transportNote}{calculator}{(tour||preview)&&advice}{directions}{roads}</>}/>}
     {panel==="menu"&&<div className="km-shade" onClick={()=>open(null)}/>}
     {panel&&panel!=="tours"&&<MapSheet lang={lang} movable={panel!=="menu"} className={"km-sheet"+(floating?" km-floating":panel==="places"?" km-lookup":panel==="trip"&&!ids.length?" km-empty-trip":"")}
       key={panel+selected+(panel==="trip"&&!ids.length?"-start":"")} label={panel==="place"?name(current):labels[panel]}>
@@ -306,6 +323,7 @@ export default function Workspace({catalog,lang,options,initialData,emil,directo
             <button className="km-soft" onClick={browsePlaces}>{labels.places}</button>
           </div>:<>
             {summary}
+            {transportNote}
             {calculator}
             <TripPlanning ids={ids} lang={lang} name={name}/>
             <NextChoices lang={lang} options={options} ids={ids} expanded={expanded} toggle={()=>expand(value=>!value)}
@@ -334,7 +352,7 @@ export default function Workspace({catalog,lang,options,initialData,emil,directo
             </div>}
             {message&&<p role="alert">{message}</p>}
             {roads}
-            {guide&&<details><summary>{t("Day by day","Программа по дням")}</summary>{guide.days.map((d,i)=><p key={i}><b>{i+1}. </b>{d[lang]}</p>)}</details>}
+            {guide&&<details><summary>{t("Day by day","Программа по дням")}</summary><Guidebook guide={guide} lang={lang} name={name}/></details>}
             {ids.map((id,i)=><TripStop key={id+"-"+i} lang={lang} ids={ids} index={i} name={name(id)}
               description={descriptions[id]} preview={previews[id]} open={()=>onPlace(id)} edit={edit}/>)}
           </>}

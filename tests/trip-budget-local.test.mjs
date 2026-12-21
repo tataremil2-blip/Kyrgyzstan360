@@ -56,3 +56,39 @@ test("Only the archived sequence gets a personal route, with no access to remove
   assert.equal(open(current).props.initialTour, current.tour);
   assert.deepEqual(open(current).props.source.route, current);
 });
+
+test("The old Bishkek guide reopens as a personal trip in every local collection", () => {
+  const guide = "capital-foothills";
+  const old = { guide, ids: ["bishkek", "ala-too", "alaarcha", "bishkek"] };
+  const current = { guide, ids: ["bishkek", "ala-too", "osh-bazaar", "alaarcha", "bishkek"] };
+  const personal = { ids: old.ids };
+  const estimate = {
+    id: "c".repeat(32), revision: 3, updated: 10, route: old, travelers: 2,
+    title: { ru: "Выходные", en: "Weekend" },
+    snapshot: { input: { days: 2, travelers: 2, stopNights: [0, 1, 0, 0] }, version: "old", amount: 350 },
+  };
+  const data = {
+    route: old, stars: ["ala-too"], revision: 4,
+    saved: [{ ...old, key: "a".repeat(32), name: "My route" }, { ...current, key: "d".repeat(32) }],
+    trash: [{ ...old, key: "b".repeat(32) }],
+    estimates: [estimate, { ...estimate, id: "e".repeat(32), route: { ...old, tour: "other" } }],
+  };
+  const localStorage = { getItem: key => key === "k360:local-trips:v1:local" ? JSON.stringify(data) : null };
+  function localModule(path, modules = {}) {
+    const { outputText } = ts.transpileModule(readFileSync(path, "utf8"), {
+      compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS },
+    });
+    const out = {};
+    new Function("exports", "require", "localStorage", outputText)(out,
+      key => modules[key] ?? load(key.replace(/^@\//, "../")), localStorage);
+    return out;
+  }
+  const { readLocalTrips } = localModule("app/[lang]/my-travel/local-trips.ts", {
+    "@/lib/trip-budget/engine": localModule("lib/trip-budget/engine.ts"),
+  });
+  const local = readLocalTrips("local");
+  const expected = structuredClone(data);
+  for (const row of [expected.route, expected.saved[0], expected.trash[0], expected.estimates[0].route]) delete row.guide;
+  assert.deepEqual(local, expected);
+  assert.deepEqual(reopen(local.estimates[0]).props.source, { ...estimate, route: personal });
+});

@@ -11,6 +11,7 @@ const tours = load("../lib/trip-pdf/tour-routes.json");
 const presets = load("../lib/travel/guest-routes.json");
 const offers = load("../lib/travel/tour-offers.json");
 const catalog = load("../lib/trip-pdf/catalog.json");
+const emil = load("../lib/travel/emil.json");
 const points = {...catalog.points, ...catalog.tourOnly};
 const fileName = "app/[lang]/map/ReadyTours.tsx";
 const code = ts.transpileModule(readFileSync(fileName, "utf8"), {
@@ -99,7 +100,7 @@ function elements(tree, type) {
 for (const lang of ["ru", "en"]) for (const member of [false, true]) {
   const label = lang + (member ? " member" : " guest");
   const props = {lang, day: -1, name: id => points[id][lang]};
-  if (member) Object.assign(props, {guidebook: () => {}, pdf: createElement("button", null, "Export PDF")});
+  if (member) Object.assign(props, {guidebook: {published:catalog.guides,emil}, pdf: createElement("button", null, "Export PDF")});
 
   test(label + " starts with closed summer, winter and self-drive groups in that order", () => {
     const selected = [];
@@ -108,6 +109,7 @@ for (const lang of ["ru", "en"]) for (const member of [false, true]) {
     const headings = lang === "ru"
       ? ["Летние туры", "Зимние туры", "Рекомендуем для самостоятельной поездки"]
       : ["Summer tours", "Winter tours", "Our self-drive picks"];
+    if(member) headings.push(...(lang==="ru"?["Маршруты из гайдбука","Маршруты Эмиля"]:["Guidebook routes","Emil’s routes"]));
     assert.equal(groups.length, headings.length);
     const routes = groups.map((group, i) => {
       assert.ok(group.props.className.split(" ").includes("ready-tours-group"));
@@ -124,6 +126,10 @@ for (const lang of ["ru", "en"]) for (const member of [false, true]) {
       "enilchek-winter-expedition", "winter-freeride",
     ]);
     assert.deepEqual(routes[2], ["issyk-north", "alay"]);
+    if(member){
+      assert.deepEqual(routes[3],catalog.guides.map(g=>g.id));
+      assert.deepEqual(routes[4],emil.map(g=>g.id));
+    }
   });
 
   test(label + " shows every tour before the two editable recommendations", () => {
@@ -131,20 +137,38 @@ for (const lang of ["ru", "en"]) for (const member of [false, true]) {
     const menu = ReadyTours({...props, choose: id => selected.push(id), applyPreset: p => selected.push(p.id)});
     const controls = elements(menu, "button");
     const rows = controls.filter(b => b.props.className?.split(" ").includes("ready-tour-row"));
-    assert.equal(rows.length, tours.length + 2);
+    const memberIds=member?[...catalog.guides,...emil].map(g=>g.id):[];
+    assert.equal(rows.length, tours.length + 2 + memberIds.length);
     assert.equal(new Set(rows.map(b => renderToStaticMarkup(b.props.children))).size, rows.length);
     for (const row of rows) row.props.onClick();
     assert.deepEqual(selected.slice(0, tours.length).sort(), tours.map(t => t.id).sort());
-    assert.deepEqual(selected.slice(tours.length), ["issyk-north", "alay"]);
+    assert.deepEqual(selected.slice(tours.length), ["issyk-north", "alay", ...memberIds]);
     const recommendations = rows.filter(b => b.props.className.split(" ").includes("km-choice"));
-    assert.deepEqual(recommendations, rows.slice(-2));
+    assert.deepEqual(recommendations, rows.slice(tours.length,tours.length+2));
     for (const [i, row] of recommendations.entries()) {
       const preset = presets.find(p => p.id === selected[tours.length + i]);
       assert.ok(renderToStaticMarkup(row).includes(preset[lang]));
     }
-    const guides = controls.filter(b => b.props["aria-haspopup"] === "dialog");
-    assert.equal(guides.length, member ? 1 : 0);
-    if (member) assert.ok(controls.indexOf(guides[0]) > controls.indexOf(rows[tours.length - 1]));
+    assert.equal(controls.filter(b=>b.props["aria-haspopup"]==="dialog").length,0);
+    if(!member) for(const g of catalog.guides) assert.ok(!renderToStaticMarkup(menu).includes(g[lang]));
+  });
+
+  if(member) test(label+" opens each guide in the map panel, with a separate show action and costs PDF",()=>{
+    for(const route of [...catalog.guides,...emil]){
+      const actions=[];
+      const guidebook={...props.guidebook,preview:{route,programme:createElement("p",null,route.days[0][lang]),show:()=>actions.push("map")}};
+      const panel=ReadyTours({...props,guidebook,choose:id=>actions.push(id),pdf:createElement("button",{onClick:()=>actions.push("pdf")},"PDF")});
+      const html=renderToStaticMarkup(panel);
+      assert.ok(html.includes(route[lang]));
+      assert.ok(html.includes(lang==="ru"?"Показать на карте":"Show on map"));
+      assert.doesNotMatch(html,/dialog|<select|plan-your-trip/);
+      assert.deepEqual(actions,[]);
+      const [back,,show,pdf]=elements(panel,"button");
+      pdf.props.onClick();
+      show.props.onClick();
+      back.props.onClick();
+      assert.deepEqual(actions,["pdf","map",""]);
+    }
   });
 
   test(label + " embeds lodging in the selected days of the ten-day tour", () => {

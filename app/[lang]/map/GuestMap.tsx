@@ -107,7 +107,7 @@ export default function GuestMap({lang, enabled, signedIn, showAccess, options, 
   const [wide, setWide] = useState(false);
   const [expanded, expand] = useState(!preset);
   const requested = panel==="tours" ? "view=tours" : panel==="trip" ? "view=trip" : "";
-  const next = tour ? "tour="+tour.id : stops.length ? routeQuery(stops,preset) : selected ? "place="+selected : requested;
+  const next = accessOpen && params.has("guide") ? destination : tour ? "tour="+tour.id : stops.length ? routeQuery(stops,preset) : selected ? "place="+selected : requested;
   const reviewing = panel==="trip" && !selected && !accessOpen;
   const browsing = panel==="places" && !selected;
   const lastVisit = stops.lastIndexOf(selected);

@@ -85,7 +85,7 @@ body:has(.km) :is(.language-switcher,.mobile-site-header,.back-button,body>foote
 .km .km-clear,.km .km-buttons .km-clear{background:#faeeea;color:#913f32}
 .km .km-head h2{font-size:20px;line-height:1.15;letter-spacing:-.03em;font-weight:710;color:var(--text);margin:0;text-transform:none}
 .km .km-head{padding:16px;gap:10px}
-.km .km-close,.km .km-book .km-head button{height:44px;flex:none;font-size:26px;padding:0}
+.km .km-close{height:44px;flex:none;font-size:26px;padding:0}
 .km .km-body :is(button,a){line-height:1.35}
 .km .km-body .km-choice:hover{background:var(--mist)}
 .km .km-body p{letter-spacing:-.01em}
@@ -93,16 +93,6 @@ body:has(.km) :is(.language-switcher,.mobile-site-header,.back-button,body>foote
 .km .km-body .km-primary{margin:0}
 .km .km-body .km-pdf{margin:12px 0 8px}
 
-/* Guest guidebook dialog */
-.km .km-book{position:fixed;inset:0;width:min(540px,92vw);max-width:92vw;max-height:90dvh;padding:0;overflow:auto;margin:auto;background:var(--paper);color:var(--text);border:none;border-radius:24px;box-shadow:0 12px 48px #12372d24;font:inherit;overscroll-behavior:contain}
-.km .km-book::backdrop{background:#142d274d;backdrop-filter:blur(3px)}
-.km-book .km-head{position:sticky;top:0;background:var(--paper);z-index:1}
-.km-pages{padding:16px 20px 20px;line-height:1.3}
-.km-pages label{display:block;margin-bottom:8px;font-weight:700}
-.km .km-pages p{font-size:15px;color:var(--secondary);margin:10px 0;line-height:1.45}
-.km-pages ol{list-style:decimal;padding-left:24px;margin:18px 0 0}
-.km-pages li{padding-left:4px;margin-bottom:8px;line-height:1.45}
-.km-pages .km-primary:not(.km-pdf){min-height:51px}
 
 /* Floating explorer */
 .km-shade{position:absolute;inset:0;background:#143b310a;z-index:2}
@@ -203,7 +193,7 @@ body:has(.km) :is(.language-switcher,.mobile-site-header,.back-button,body>foote
   .km .km-floating{width:46%;margin:8px;max-height:calc(100dvh - 16px)}
   .km-place img{display:none}
 }
-@media(max-width:355px){.km .km-head h2{font-size:16px}.km-pages{padding:12px}}
+@media(max-width:355px){.km .km-head h2{font-size:16px}}
 
 /* City collections share the route catalogue and its real marker coordinates. */
 .km .km-city-entry{display:grid;grid-template-columns:20px 1fr 20px;align-items:center;gap:6px;padding:10px;font-size:14px}

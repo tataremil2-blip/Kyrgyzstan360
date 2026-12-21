@@ -48,7 +48,15 @@ export function readLocalTrips(owner:string):LocalTrips|null{
     const raw=localStorage.getItem(localTripsKey(owner));
     if(raw===null)return emptyLocalTrips();
     const data:unknown=JSON.parse(raw);
-    return valid(data)?data:null;
+    if(!valid(data))return null;
+    // The original two-day guide predates the Osh Bazaar stop. Reopen that
+    // exact version as a personal trip, including after a restore or tab sync.
+    // Only change the parsed copy so reading never writes to browser storage.
+    for(const trip of [data.route,...data.saved,...data.trash,...data.estimates.map(e=>e.route)]){
+      if(trip.guide==="capital-foothills" && !("tour" in trip) &&
+        trip.ids.join()==="bishkek,ala-too,alaarcha,bishkek")delete trip.guide;
+    }
+    return data;
   }catch{return null;}
 }
 export function writeLocalTrips(owner:string,data:LocalTrips):boolean{
