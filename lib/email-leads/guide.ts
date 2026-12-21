@@ -3,7 +3,6 @@ import { join } from "node:path";
 import { database } from "../travel-requests/database";
 import type { Lead } from "./validation";
 
-const giftRu = {"subject":"Ваш мини-гид «Кыргызстан за 2–3 дня»","body":"В приложенном PDF я собрал пять маршрутов из Бишкека. На два дня советую прогулку по городу и выезд к реке в Ала-Арче. Если есть третий день, выберите ночёвку в горах или поездку вокруг Иссык-Куля. Сохраните файл на телефоне, чтобы планы по дням были под рукой даже без связи. Хорошей поездки! Эмиль"};
 const base = "https://www.kyrgyzstan360.com";
 const sender = "Kyrgyzstan360 <travel@kyrgyzstan360.com>";
 type Job = { id:string; subscriber:string; step:number; locale:string; attempts:number };
@@ -33,7 +32,7 @@ export function message(job:Job, reader:Reader) {
   const guide = job.step===-1 || job.step===1;
   const [subject,body,cta,link] = (ru ? [
     ["Подтвердите подписку на Kyrgyzstan360", "Вы запросили мини-гид и три письма о путешествиях с предложениями Kyrgyzstan360. Подтвердите выбор в течение 48 часов. Если это были не вы, просто проигнорируйте письмо.", "Подтвердить подписку", manage+"&confirm="+job.id],
-    [giftRu.subject, giftRu.body, "", ""],
+    ["Ваш мини-гид «Кыргызстан за 2–3 дня»", "В приложенном PDF я собрал пять маршрутов из Бишкека. На два дня советую прогулку по городу и выезд к реке в Ала-Арче. Если есть третий день, выберите ночёвку в горах или поездку вокруг Иссык-Куля. Сохраните файл на телефоне, чтобы планы по дням были под рукой даже без связи. Хорошей поездки! Эмиль", "", ""],
     ["Из Оша к горным озёрам за 12 дней", "Даниэль из Швейцарии хотел засыпать на природе и проехать по горным перевалам. Мы встретились в Оше, загрузили снаряжение и отправились в путь. За 12 дней проехали около 3 000 км. В путевых заметках — фотографии стоянок и дорога к Сары-Челеку.", "Прочитать историю", url+"/journeys/12-days-kyrgyzstan"],
     ["Как выбрать маршрут по Кыргызстану", "Сколько дней хочется провести у озера, а сколько в дороге? Начните с этого вопроса. В полном гайдбуке Эмиля Закирова собраны маршруты на срок от 2 до 21 дня. Посмотрите примеры страниц на английском и выберите свой темп.", "Посмотреть гайдбук", url+"/guide-book"],
     ["Обсудим вашу поездку?", "Если уже знаете примерные даты, расскажите, сколько вас будет и какое место вы особенно хотите увидеть. Команда Kyrgyzstan360 поможет оценить время на переезды и предложит маршрут. Заявка не обязывает бронировать тур. Это последнее письмо серии.", "Обсудить маршрут", url+"/plan-your-trip"]
@@ -109,55 +108,4 @@ export async function deliverGuide(job:string|null) {
 }
 export async function dispatchGuide(id:string) {
   try { await deliverGuide(id); } catch { console.error("K360 guide queued"); }
-}
-
-// A single transaction for the site owner. Never connects the preview branch to live subscribers.
-export async function deliverOwnerPreview(data: Lead, reference: string, deadline: AbortSignal) {
-  const env = process.env;
-  const recipient = env.TRIP_REQUEST_OPERATOR_EMAIL;
-  const secret = env.TRIP_REQUEST_RATE_LIMIT_SECRET;
-  if (env.VERCEL_ENV !== "preview" || env.VERCEL_GIT_COMMIT_REF !== "codex/travel-space-preview" ||
-      Date.now() >= Date.parse("2026-12-21T13:00:00Z") || data.kind !== "mini-guide" ||
-      !recipient || data.email.toLowerCase() !== recipient || data.locale !== "ru" ||
-      data.page !== "/ru/guide-book" || !secret || !env.TRAVEL_RESEND_KEY || env.RESEND_FROM_EMAIL !== sender)
-    throw Error("Owner delivery disabled");
-
-  const { change, read } = await import("../travel/cloud");
-  const { openAddress, sealAddress } = await import("../travel/trial");
-  const { createHmac } = await import("node:crypto");
-  const derive = (name: string) => createHmac("sha256",secret).update("guide-preview:v1:"+name).digest("hex");
-  const id = derive("subscriber:"+recipient);
-  const key = derive("address:"+id);
-  const path = "guide-subscribers/"+id+".json";
-  type Reader = {
-    email: string; status: "guide_only"; locale: "ru"; source_page: string; created_at: string;
-    mail: { step: -1; reference: string; receipt?: string; sent_at?: string };
-  };
-  const saved = await change<Reader>(path, old => old ?? {
-    email: sealAddress(recipient,key,path), status:"guide_only", locale:"ru",
-    source_page:data.page, created_at:new Date().toISOString(), mail:{step:-1, reference},
-  }, 7);
-  if (openAddress(saved.email,key,path)!==recipient || saved.status!=="guide_only") throw Error("Invalid subscriber");
-  if (!saved.mail.receipt) {
-    const pdf = await guideAttachment("ru");
-    const sent = await fetch("https://api.resend.com/emails", {
-      method:"POST", redirect:"error", cache:"no-store", signal:AbortSignal.any([deadline,AbortSignal.timeout(11000)]),
-      headers:{"Content-Type":"application/json",Authorization:"Bearer "+env.TRAVEL_RESEND_KEY,
-        "Idempotency-Key":"owner-guide-preview/"+id},
-      body:JSON.stringify({from:sender,to:[recipient],subject:giftRu.subject,
-        text:giftRu.body+"\n\nKyrgyzstan360 · Предпросмотр · "+saved.mail.reference, attachments:[pdf]})
-    });
-    if (!sent.ok) throw Error("Preview delivery declined");
-    const { id:receipt } = await sent.json();
-    if (typeof receipt!=="string" || !/^[a-f0-9-]{36}$/i.test(receipt)) throw Error("Missing receipt");
-    await change<Reader>(path, old => {
-      if (!old || old.email!==saved.email) throw Error("Missing subscriber");
-      return {...old,mail:{...old.mail,receipt,sent_at:new Date().toISOString()}};
-    }, 7);
-  }
-  const row = (await read<Reader>(path))?.value;
-  if (!row?.mail.receipt || !row.mail.sent_at || openAddress(row.email,key,path)!==recipient ||
-      row.status!=="guide_only" || row.mail.step!==-1 || row.locale!=="ru" || row.source_page!==data.page)
-    throw Error("Subscriber verification failed");
-  return { reference:row.mail.reference, replayed:true, previewReceipt:row.mail.reference };
 }

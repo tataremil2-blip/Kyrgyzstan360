@@ -34,7 +34,6 @@ export default function TripRequestForm({
   const ru = locale === "ru";
   const [form, setForm] = useState({ ...initial,  durationDays: initialDuration, travelers: initialTravelers, travelDates: initialTravelDates });
   const [errors, setErrors] = useState<string[]>([]);
-  const [previewReceipt, setPreviewReceipt] = useState("");
   const [previewPdf, setPreviewPdf] = useState("");
   const [marketing, setMarketing] = useState(false);
   const [reference, setReference] = useState("");
@@ -119,7 +118,7 @@ export default function TripRequestForm({
         adults: form.travelers === "" ? null : Number(form.travelers), preferences: form.preferences,
         // Legacy date and budget fields remain explicit empty/null values for API compatibility.
         dateMode: "", startDate: "", endDate: "", preferredPeriod: "", budget: null, locale,
-        ...(mini ? { marketing, ownerCheck: location.hash === "#check-guide-delivery" } : {}),
+        ...(mini ? { marketing } : {}),
         source, trip: context, kind: mini ? "mini-guide" : waitlist ? "waitlist" : "trip",
         page: page || (referrer?.origin === location.origin ? referrer.pathname : ""),
         utm: inquiryCampaign(),
@@ -144,7 +143,6 @@ export default function TripRequestForm({
         return;
       }
       if (mini && typeof result.previewPdf === "string") setPreviewPdf(result.previewPdf);
-      if (mini && result.previewReceipt === result.reference) setPreviewReceipt(result.reference);
       setReference(result.reference);
       if (!waitlist) trackAcceptedTripRequest(response.status, result, locale, source);
       else if (!result.replayed) {
@@ -163,7 +161,7 @@ export default function TripRequestForm({
   const describedBy = (code: FieldError) => errorFor(code) ? `${idPrefix}-${code}-error` : undefined;
 
   if (reference && mini) return <div className="mini-result" role="status">
-    {previewReceipt ? <>Письмо отправлено. Адрес проверен в тестовой базе подписчиков. Только PDF, без рассылки. Номер заявки {previewReceipt}.</> : previewPdf ? <>
+    {previewPdf ? <>
       {ru ? "Предпросмотр. Проверьте PDF ниже. Письмо не отправлено, адрес не добавлен в базу." : "Preview only. Check the PDF below. No email was sent and no contact was saved."}
       <a className="mini-download" href={`data:application/pdf;base64,${previewPdf}`} download={`Kyrgyzstan360-Mini-Guide-${locale.toUpperCase()}.pdf`}>
         {ru ? "Скачать мини-гид" : "Download the mini-guide"} ↓

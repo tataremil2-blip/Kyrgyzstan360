@@ -18,7 +18,7 @@ function load(options = {}) {
     exports, process:{env}, URL, URLSearchParams, Headers, Response, Request, AbortSignal, TextDecoder, Uint8Array,
     require(name) {
       if(name === "next/server") return {after:callback=>options.tasks.push(callback)};
-      if(name === "@/lib/email-leads/guide") return {deliverOwnerPreview:async (data,reference)=>{calls.owner=data;return {reference,previewReceipt:reference};},guideAttachment:async locale=>({content:"mock-"+locale}),enqueueGuide:async(data,optIn)=>{calls.guide={data,optIn};return "mock-job";},dispatchGuide:async id=>{calls.dispatched=id;}};
+      if(name === "@/lib/email-leads/guide") return {guideAttachment:async locale=>({content:"mock-"+locale}),enqueueGuide:async(data,optIn)=>{calls.guide={data,optIn};return "mock-job";},dispatchGuide:async id=>{calls.dispatched=id;}};
       if(name === "@/lib/email-leads/crm") return {recordTrip:options.recordTrip};
       if(name.startsWith("node:")) return require(name);
       if(name === "@/lib/email-leads/validation") return validation;
@@ -303,19 +303,4 @@ test("production schedules only accepted travel requests for CRM",async()=>{
   assert.equal(rows[0][0].trip,"Bishkek");
   assert.equal(rows[0][1],"00000000-0000-4000-8000-000000000001");
   assert.match(rows[0][3],/^WEB-[A-F0-9]{16}$/);
-});
-
-test("only the explicit RU owner check on the preview branch can send a single gift",async()=>{
-  const expired = Date.now() >= Date.parse("2026-12-21T13:00:00Z");
-  for (const [extra,branchOK,requested] of [
-    [{},true,true],[{marketing:true},true,false],[{email:"guest@example.com"},true,false],
-    [{ownerCheck:false},true,false],[{locale:"en"},true,false],[{},false,false]
-  ]) {
-    const {post,calls}=load({env:branchOK?mapPreviewMail:{}});
-    const response=await post(req(input({kind:"mini-guide",locale:"ru",page:"/ru/guide-book",email:"tataremil2@gmail.com",marketing:false,ownerCheck:true,...extra})));
-    assert.equal(response.status,201);
-    assert.equal(!!calls.owner,requested&&!expired);
-    assert.equal(calls.guide,undefined);
-    assert.equal(calls.fetch.length,1);
-  }
 });
