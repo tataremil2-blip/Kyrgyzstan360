@@ -12,7 +12,8 @@ export const guestPoints = Object.fromEntries(guestOverview.map(([id]) => [id,ca
 // Stops already shown on the public tour pages. Never merge these into the
 // editable guest catalogue, its suggestions or the personal place previews.
 const publishedIds = new Set(tours.flatMap(tour => tourStopIds(tour)));
-export const tourPins = Object.fromEntries(Array.from(publishedIds, id => [id, catalog.points[id as keyof typeof catalog.points]]));
+const routePoints = {...catalog.points, ...catalog.tourOnly};
+export const tourPins = Object.fromEntries(Array.from(publishedIds, id => [id, routePoints[id as keyof typeof routePoints]]));
 
 export function publicTourStops(id: unknown, day: unknown): string[] | undefined {
   const tour = tours.find(route => route.id === id);

@@ -25,9 +25,35 @@ const guides = load("lib/travel-guides.ts", Object.fromEntries(
     ["./guide-" + id, load("lib/guide-" + id + ".ts")]),
 ));
 const { validateLead } = load("lib/email-leads/validation.ts");
+const schedule = load("lib/trip-budget/schedule.ts");
 const examples = load("lib/road-trip-examples.ts", {
+  "./trip-budget/schedule": schedule,
   "./trip-budget/engine": load("lib/trip-budget/engine.ts"),
   "./trip-budget/default-rates": load("lib/trip-budget/default-rates.ts"),
+});
+
+test("Private loop uses all six days, five stays and no jeep mileage for the lake walk", () => {
+  const { days } = tours.find(tour => tour.id === "individual");
+  const bill = examples.privateTourExample(days);
+  assert.deepEqual(Array.from(bill.dayKm), [318, 257, 142, 209, 183, 430]);
+  assert.deepEqual(Array.from(bill.dayKm), days.map(day => day.km));
+  assert.equal(bill.km, 1539);
+  const ids = map.publicTourStops("individual", -1);
+  const input = schedule.tourBudgetDefaults("individual", ids, days);
+  assert.equal(input.travelers, 2);
+  assert.equal(input.activities.horse.enabled, false);
+  assert.deepEqual(Array.from(ids.filter((_, i) => input.stopNights[i])), ["sonkol", "kok-kiya", "naryn", "tosor", "karakol"]);
+  assert.deepEqual(schedule.tourBudgetDefaults("other", ids, days), schedule.scheduleFor(ids, days));
+  assert.equal(bill.travelers, 2);
+  assert.equal(bill.lodging, 2 * 5 * 30);
+  assert.equal(bill.meals, 2 * 6 * 25);
+  assert.equal(bill.activities, 2 * 45);
+  const common = bill.lodging + bill.meals + bill.activities;
+  const cents = amount => Math.round(amount * 100);
+  assert.equal(cents(bill.guided), cents(bill.guidedTransport) + cents(common));
+  assert.equal(cents(bill.self), cents(bill.rent) + cents(bill.fuel) + cents(common));
+  assert.equal(bill.deposit, 700);
+  assert.equal(map.accountIntent("tour=individual&tool=budget"), "tour=individual&tool=budget");
 });
 
 test("all planner drives use connected public road legs and link to published guides", () => {

@@ -3,7 +3,7 @@
 import {useEffect, useRef, useState} from "react";
 import {useRouter} from "next/navigation";
 import type {BudgetInput, BudgetRoute, Estimate, EstimateSnapshot, SavedBudget, StayDay} from "@/lib/trip-budget/types";
-import {scheduleFor} from "@/lib/trip-budget/schedule";
+import {tourBudgetDefaults} from "@/lib/trip-budget/schedule";
 import TripBudget from "./TripBudget";
 import {readLocalTrips,writeLocalTrips,localTripId,type LocalEstimate} from "../my-travel/local-trips";
 import "./budget-actions.css";
@@ -28,7 +28,7 @@ export default function RouteBudget({lang,owner,route,name,days,source,resume,dr
   const saved=draft ? draft.saved : source && slot(source.route)===key ? source : undefined;
   const initial=draft || saved ? {
     input:draft?.input ?? saved!.snapshot.input, version:saved?.snapshot.version??"",amount:saved?.snapshot.amount??null
-  } : {input:days?.length?scheduleFor(route.ids,days):{},version:"",amount:null};
+  } : {input:days?.length?tourBudgetDefaults(route.tour,route.ids,days):{},version:"",amount:null};
   const root=useRef<HTMLDivElement>(null);
   const [notice,setNotice]=useState({route:"",message:""});
   const signature=route.ids.join();

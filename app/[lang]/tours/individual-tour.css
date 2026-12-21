@@ -1,0 +1,41 @@
+.private-expedition :is(#route, #video, #details) { scroll-margin-top: 88px; }
+.private-expedition .album-cover .journey-photo-album-thumb:first-child img { object-position: center 52%; }
+.private-expedition .tour-map-program article { background: var(--k360-surface); }
+.private-expedition .tour-map-program article p { white-space: pre-line; max-width: 78ch; margin-bottom: 18px; }
+.private-expedition .tour-map-program h3 { font-size: clamp(19px, 1.65vw, 23px); letter-spacing: -.025em; text-wrap: balance; margin-bottom: 10px; }
+.private-expedition .tour-map-program article :is(a, strong) { text-wrap: pretty; }
+.private-expedition .private-total {
+  color: var(--k360-pine); margin-top: 14px; font-weight: 750; font-size: clamp(24px, 2.3vw, 32px);
+  line-height: 1.2; letter-spacing: -.035em; text-wrap: balance;
+}
+.private-total span { display: inline-block; font-size: 16px; font-weight: 600; letter-spacing: -.01em; }
+.private-expedition .price-tier dl { margin: auto 0 20px; }
+.private-expedition .price-tier dl div {
+  display: flex; gap: 12px; justify-content: space-between; border-top: 1px solid var(--k360-line);
+  padding: 10px 0; font-size: 15px; line-height: 1.4;
+}
+.private-expedition .price-tier dd { font-weight: 650; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.private-expedition .price-tier .k360-primary-button { justify-content: center; text-align: center; }
+.private-expedition .gt-section > .k360-kicker { margin-bottom: 8px; }
+.private-expedition .private-terms {
+  display: grid; grid-template-columns: 1fr 1fr; gap: clamp(20px, 4vw, 52px);
+  margin: 22px 0; padding: clamp(18px, 2vw, 26px); background: var(--k360-mist); border-radius: var(--k360-radius);
+}
+.private-expedition .gt-section .private-terms p, .private-expedition .tour-payment-note,
+.private-expedition .gt-section p.private-agency { color: var(--k360-muted); font-size: 15px; line-height: 1.55; max-width: none; }
+.private-expedition .tour-payment-note { margin-top: 8px; display: block; }
+.private-expedition :is(.tour-payment-note, .private-agency) a { color: var(--k360-pine); font-weight: 700; text-underline-offset: 3px; }
+.private-expedition :is(.tour-payment-note, .private-agency) a:hover { text-decoration: underline; }
+@media (max-width: 800px) {
+  .private-expedition .private-terms { grid-template-columns: 1fr; }
+  .private-expedition .tour-map-days button:first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 480px) {
+  .private-expedition .gt-nav a { font-size: 13px; }
+  .private-expedition .gt-nav { justify-content: space-between; gap: 0 8px; }
+  .private-expedition .gt-nav a:last-child { margin-left: 0; }
+  .private-expedition .price-tier dl div { font-size: 14px; }
+}
+@media (max-width: 374px) {
+  .private-expedition .gt-nav a[href="#route"] { display: none; }
+}

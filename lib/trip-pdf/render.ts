@@ -4,15 +4,13 @@ import fontkit from '@pdf-lib/fontkit';
 import QRCode from 'qrcode';
 import catalog from './catalog.json';
 import guideRoads from './guide-roads.json';
-import {tourRoutes,dayHeading,tourRoadSegments,almatyCorridorNote,withTransit,type TourRoadSegment} from './tour-routes';
+import {tourRoutes,routePoints as points,dayHeading,tourRoadSegments,almatyCorridorNote,withTransit,type TourRoadSegment} from './tour-routes';
 import {guideAdvice} from '../travel/guide-access.mjs';
 import placeDetails from '../travel/place-details.json';
 import {renderBudget,type TripBudget} from './budget';
 const roadByPair:Record<string,number[][]>=guideRoads;
 
 type Lang='en'|'ru';
-type Point=typeof catalog.points.bishkek;
-const points:Record<string,Point>=catalog.points;
 export function resolveTrip(input:{lang?:unknown;guide?:unknown;stops?:unknown;tour?:unknown}){
   const lang=input.lang;
   if(lang!=='ru' && lang!=='en')return null;
@@ -23,8 +21,9 @@ export function resolveTrip(input:{lang?:unknown;guide?:unknown;stops?:unknown;t
     ru:dayHeading(d.title.ru)+' — '+d.description.ru+' Ночёвка: '+d.overnight.ru+'.'}))}:catalog.guides.find(g=>g.id===input.guide);
   if(input.guide!==undefined && (!guide || input.stops!==undefined))return null;
   const ids=guide?.days.flatMap(day=>day.ids).filter((id,i,all)=>id!==all[i-1])??input.stops;
-  if(!Array.isArray(ids)||!ids.length||ids.length>Object.keys(points).length||
-    ids.some(id=>typeof id!=='string'||!Object.hasOwn(points,id)))return null;
+  const allowed=tour?points:catalog.points;
+  if(!Array.isArray(ids)||!ids.length||ids.length>Object.keys(allowed).length||
+    ids.some(id=>typeof id!=='string'||!Object.hasOwn(allowed,id)))return null;
   return {lang:lang as Lang,guide,tour,ids:ids as string[]};
 }
 type Plan=NonNullable<ReturnType<typeof resolveTrip>>;

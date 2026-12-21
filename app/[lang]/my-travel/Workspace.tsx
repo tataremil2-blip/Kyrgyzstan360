@@ -35,8 +35,8 @@ function Favourite({active,label,toggle}:{active:boolean;label:string;toggle:()=
   return <button className="km-star" aria-label={label} aria-pressed={active} onClick={toggle}>{active?"★":"☆"}</button>;
 }
 export default function Workspace({catalog,lang,options,initialData,emil,directory,initialView,initialPlace,initialTour,initialTool,descriptions,previews,source}:Props){
-  const {city,points:tourPoints,via}=catalog;
-  const searchPlaces=useMemo(()=>createPlaceSearch(tourPoints),[tourPoints]);
+  const {city,points,tourOnly,via}=catalog;
+  const searchPlaces=useMemo(()=>createPlaceSearch(points),[points]);
   const [drafts,setDrafts]=useState<BudgetCache>({});
   const guides=[...emil,...catalog.guides];
   const [panel,show]=useState<Panel>(initialPlace?"place":initialTour?"tours":initialView);
@@ -64,7 +64,7 @@ export default function Workspace({catalog,lang,options,initialData,emil,directo
     control?.focus({preventScroll:true});
     control?.scrollIntoView({block:initialTool==="budget"?"start":"center"});
   },[initialTool]);
-  const {saved,stars,phase,change,flush,discard,dismiss,preserve,dirty}=useTripSync(initialData,tourPoints);
+  const {saved,stars,phase,change,flush,discard,dismiss,preserve,dirty}=useTripSync(initialData,points);
   const [query,search]=useState("");
   const [onlyStars,filter]=useState(false);
   const [busy,loading]=useState(false);
@@ -77,6 +77,7 @@ export default function Workspace({catalog,lang,options,initialData,emil,directo
   }
 
   const tour:TourRoute|undefined=tourRoutes.find(r=>r.id===tourId);
+  const tourPoints=useMemo<typeof points>(()=>tour?{...points,...tourOnly}:points,[points,tourOnly,tour]);
   const ids=useMemo(()=>tour?(tour.days[day]?.ids??tourStopIds(tour)):route.ids,[day,tour,route.ids]);
   const collection=panel==="sights"||panel==="bars"?panel:null;
   const visible=draw&&!collection?ids:empty;
@@ -103,11 +104,19 @@ export default function Workspace({catalog,lang,options,initialData,emil,directo
   const title=(r:Route)=>r.name||guides.find(g=>g.id===r.guide)?.[lang]||r.ids.map(name).join(" — ");
   const account="/"+lang+"/my-travel";
   const onPlace=useCallback((id:string)=>{
+    // A waypoint belongs to the programme. It has no personal place card.
+    if(tour && Object.hasOwn(tourOnly,id)){
+      resetApproach();
+      pick(previous=>previous===id?"":id);
+      setBackStack([]);
+      show("tours");
+      return;
+    }
     if(selected===id&&panel==="place")return;
     const previous={panel,place:current,selected,scroll:body.current?.scrollTop??0};
     setBackStack(stack=>[...stack,previous]);
     setCurrent(id);pick(id);show("place");notify("");confirmClear(false);
-  },[panel,current,selected]);
+  },[panel,current,selected,tour,tourOnly,resetApproach]);
   function back(){
     const previous=backStack.at(-1);
     if(!previous){open("trip");return}
@@ -254,12 +263,12 @@ export default function Workspace({catalog,lang,options,initialData,emil,directo
       {choosing&&!panel?<div className="km-locate km-picking">
         <button className="km-back" onClick={()=>open("trip")}>{t("Back","Назад")}</button>
         <span>{route.ids.length?t("Choose the next stop","Выберите следующую точку"):t("Choose a starting point","Выберите точку старта")}</span>
-      </div>:panel!=="trip"&&<MapLocation lang={lang} current={name(collectionOf(current,city)?"bishkek":current)} overview={overview}/>}
+      </div>:panel!=="trip"&&<MapLocation lang={lang} current={tour&&selected?name(selected):name(collectionOf(current,city)?"bishkek":current)} overview={overview}/>}
     </div>
 
     {book&&<Guidebook published={catalog.guides} lang={lang} emil={emil} current={route.guide} onClose={()=>readBook(false)} select={choose} pdf={pdf} message={message}/>}
-    {panel==="tours"&&<ReadyTours lang={lang} tour={tour} day={day} selectDay={selectDay}
-      choose={id=>{setTour(id);selectDay(-1);drawTrip(!!id);notify("")}} close={overview} custom={()=>open("trip")}
+    {panel==="tours"&&<ReadyTours lang={lang} tour={tour} day={day} selectDay={index=>{pick("");selectDay(index)}}
+      choose={id=>{pick("");setTour(id);selectDay(-1);drawTrip(!!id);notify("")}} close={overview} custom={()=>open("trip")}
       name={name} applyPreset={preset=>{
         if(route.ids.length&&route.ids.join()!==preset.ids.join()&&!window.confirm(t(
           "Replace your current stops with this route?","Заменить текущие остановки выбранным маршрутом?")))return;

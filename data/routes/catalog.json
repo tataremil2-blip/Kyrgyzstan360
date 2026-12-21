@@ -7,10 +7,10 @@
   "sources": [
     {
       "id": "private-page",
-      "file": "app/[lang]/tours/[slug]/page.tsx",
-      "locator": "recommendedRoute and recommended-route price",
+      "file": "app/[lang]/tours/IndividualTour.tsx",
+      "locator": "IndividualTour, guided and self-drive examples, route-price",
       "capturedAt": "2026-12-21",
-      "sha256": "a1ff1b55e74e7d108929b69df46105b8d25c2d3b69e584cbdb75687775dfdd61",
+      "sha256": "e8fae87b52c7e815697f0819f46128688d53491ef8e44003622fa89ba95a991b",
       "kind": "repository-content"
     },
     {
@@ -32,9 +32,9 @@
     {
       "id": "tour-map",
       "file": "lib/trip-pdf/tour-routes.json",
-      "locator": "individual, group, winter-freeride",
-      "capturedAt": "2026-12-19",
-      "sha256": "9a8ab4c03685839f5de4676f5475bf75bba5fa9fce767f545a5d634887f5b74a",
+      "locator": "individual (six days with Kok-Kyya and Tosor), group, winter-freeride",
+      "capturedAt": "2026-12-21",
+      "sha256": "510a7984dd159b47908cce91b70af3a5a96854c306f6b3f23664c5f25a3995dd",
       "kind": "repository-content"
     },
     {
@@ -64,7 +64,8 @@
       "sourceIds": [
         "private-page",
         "group-page",
-        "winter-page"
+        "winter-page",
+        "tour-map"
       ],
       "review": {
         "status": "draft",
@@ -89,7 +90,8 @@
       },
       "sourceIds": [
         "private-page",
-        "group-page"
+        "group-page",
+        "tour-map"
       ],
       "review": {
         "status": "draft",
@@ -114,7 +116,8 @@
       },
       "sourceIds": [
         "private-page",
-        "group-page"
+        "group-page",
+        "tour-map"
       ],
       "review": {
         "status": "draft",
@@ -139,7 +142,8 @@
       },
       "sourceIds": [
         "private-page",
-        "group-page"
+        "group-page",
+        "tour-map"
       ],
       "review": {
         "status": "draft",
@@ -165,31 +169,8 @@
       "sourceIds": [
         "private-page",
         "group-page",
-        "guide-notes"
-      ],
-      "review": {
-        "status": "draft",
-        "verifiedAt": null,
-        "validUntil": null,
-        "verifiedBy": null
-      }
-    },
-    {
-      "id": "issyk-kul-south",
-      "name": {
-        "en": "Southern Issyk-Kul",
-        "ru": "Южный Иссык-Куль"
-      },
-      "kind": "region",
-      "coordinates": null,
-      "visitMinutes": null,
-      "openMonths": null,
-      "permit": {
-        "requirement": "unknown",
-        "leadDays": null
-      },
-      "sourceIds": [
-        "private-page"
+        "guide-notes",
+        "tour-map"
       ],
       "review": {
         "status": "draft",
@@ -214,7 +195,8 @@
       },
       "sourceIds": [
         "private-page",
-        "group-page"
+        "group-page",
+        "tour-map"
       ],
       "review": {
         "status": "draft",
@@ -239,7 +221,8 @@
       },
       "sourceIds": [
         "private-page",
-        "group-page"
+        "group-page",
+        "tour-map"
       ],
       "review": {
         "status": "draft",
@@ -265,7 +248,8 @@
       "sourceIds": [
         "private-page",
         "group-page",
-        "winter-page"
+        "winter-page",
+        "tour-map"
       ],
       "review": {
         "status": "draft",
@@ -290,7 +274,8 @@
       },
       "sourceIds": [
         "private-page",
-        "group-page"
+        "group-page",
+        "tour-map"
       ],
       "review": {
         "status": "draft",
@@ -461,7 +446,285 @@
         "leadDays": null
       },
       "sourceIds": [
+        "private-page",
         "winter-page",
+        "tour-map"
+      ],
+      "review": {
+        "status": "draft",
+        "verifiedAt": null,
+        "validUntil": null,
+        "verifiedBy": null
+      }
+    },
+    {
+      "id": "konorchek-access",
+      "name": {
+        "en": "Konorchek Canyon Trailhead",
+        "ru": "Подход к каньонам Коно́рчек"
+      },
+      "kind": "trailhead",
+      "coordinates": null,
+      "visitMinutes": null,
+      "openMonths": null,
+      "permit": {
+        "requirement": "unknown",
+        "leadDays": null
+      },
+      "sourceIds": [
+        "private-page",
+        "tour-map"
+      ],
+      "review": {
+        "status": "draft",
+        "verifiedAt": null,
+        "validUntil": null,
+        "verifiedBy": null
+      }
+    },
+    {
+      "id": "kalmak-ashuu-pass",
+      "name": {
+        "en": "Kalmak-Ashuu Pass",
+        "ru": "Перевал Калмак-Ашуу"
+      },
+      "kind": "pass",
+      "coordinates": null,
+      "visitMinutes": null,
+      "openMonths": null,
+      "permit": {
+        "requirement": "unknown",
+        "leadDays": null
+      },
+      "sourceIds": [
+        "private-page",
+        "tour-map"
+      ],
+      "review": {
+        "status": "draft",
+        "verifiedAt": null,
+        "validUntil": null,
+        "verifiedBy": null
+      }
+    },
+    {
+      "id": "33-parrots-pass",
+      "name": {
+        "en": "33 Parrots Pass",
+        "ru": "Перевал 33 попугая"
+      },
+      "kind": "pass",
+      "coordinates": null,
+      "visitMinutes": null,
+      "openMonths": null,
+      "permit": {
+        "requirement": "unknown",
+        "leadDays": null
+      },
+      "sourceIds": [
+        "private-page",
+        "tour-map"
+      ],
+      "review": {
+        "status": "draft",
+        "verifiedAt": null,
+        "validUntil": null,
+        "verifiedBy": null
+      }
+    },
+    {
+      "id": "song-kol-waterfall",
+      "name": {
+        "en": "Sharkyratma Waterfall",
+        "ru": "Водопад Шаркыратма"
+      },
+      "kind": "waterfall",
+      "coordinates": null,
+      "visitMinutes": null,
+      "openMonths": null,
+      "permit": {
+        "requirement": "unknown",
+        "leadDays": null
+      },
+      "sourceIds": [
+        "private-page",
+        "tour-map"
+      ],
+      "review": {
+        "status": "draft",
+        "verifiedAt": null,
+        "validUntil": null,
+        "verifiedBy": null
+      }
+    },
+    {
+      "id": "33-parrots-viewpoint",
+      "name": {
+        "en": "33 Parrots Pass and Gorge Viewpoint",
+        "ru": "Вид на перевал «33 попугая» и ущелье"
+      },
+      "kind": "viewpoint",
+      "coordinates": null,
+      "visitMinutes": null,
+      "openMonths": null,
+      "permit": {
+        "requirement": "unknown",
+        "leadDays": null
+      },
+      "sourceIds": [
+        "private-page",
+        "tour-map"
+      ],
+      "review": {
+        "status": "draft",
+        "verifiedAt": null,
+        "validUntil": null,
+        "verifiedBy": null
+      }
+    },
+    {
+      "id": "kok-kiya",
+      "name": {
+        "en": "Kok-Kyya Valley",
+        "ru": "Долина Кок-Кыя"
+      },
+      "kind": "valley",
+      "coordinates": null,
+      "visitMinutes": null,
+      "openMonths": null,
+      "permit": {
+        "requirement": "reported-required",
+        "leadDays": 14
+      },
+      "sourceIds": [
+        "private-page",
+        "tour-map",
+        "guide-notes"
+      ],
+      "review": {
+        "status": "draft",
+        "verifiedAt": null,
+        "validUntil": null,
+        "verifiedBy": null
+      }
+    },
+    {
+      "id": "eki-naryn",
+      "name": {
+        "en": "Eki-Naryn",
+        "ru": "Эки-Нарын"
+      },
+      "kind": "village",
+      "coordinates": null,
+      "visitMinutes": null,
+      "openMonths": null,
+      "permit": {
+        "requirement": "unknown",
+        "leadDays": null
+      },
+      "sourceIds": [
+        "private-page",
+        "tour-map"
+      ],
+      "review": {
+        "status": "draft",
+        "verifiedAt": null,
+        "validUntil": null,
+        "verifiedBy": null
+      }
+    },
+    {
+      "id": "tosor-pass",
+      "name": {
+        "en": "Tosor Pass",
+        "ru": "Перевал Тосор"
+      },
+      "kind": "pass",
+      "coordinates": null,
+      "visitMinutes": null,
+      "openMonths": null,
+      "permit": {
+        "requirement": "unknown",
+        "leadDays": null
+      },
+      "sourceIds": [
+        "private-page",
+        "tour-map",
+        "guide-notes"
+      ],
+      "review": {
+        "status": "draft",
+        "verifiedAt": null,
+        "validUntil": null,
+        "verifiedBy": null
+      }
+    },
+    {
+      "id": "tosor",
+      "name": {
+        "en": "Tosor",
+        "ru": "Тосор"
+      },
+      "kind": "village",
+      "coordinates": null,
+      "visitMinutes": null,
+      "openMonths": null,
+      "permit": {
+        "requirement": "unknown",
+        "leadDays": null
+      },
+      "sourceIds": [
+        "private-page",
+        "tour-map"
+      ],
+      "review": {
+        "status": "draft",
+        "verifiedAt": null,
+        "validUntil": null,
+        "verifiedBy": null
+      }
+    },
+    {
+      "id": "semenovka-gorge",
+      "name": {
+        "en": "Semenovka Gorge",
+        "ru": "Семёновское ущелье"
+      },
+      "kind": "gorge",
+      "coordinates": null,
+      "visitMinutes": null,
+      "openMonths": null,
+      "permit": {
+        "requirement": "unknown",
+        "leadDays": null
+      },
+      "sourceIds": [
+        "private-page",
+        "tour-map"
+      ],
+      "review": {
+        "status": "draft",
+        "verifiedAt": null,
+        "validUntil": null,
+        "verifiedBy": null
+      }
+    },
+    {
+      "id": "grigorievskoe-gorge",
+      "name": {
+        "en": "Grigoriev Gorge",
+        "ru": "Григорьевское ущелье"
+      },
+      "kind": "gorge",
+      "coordinates": null,
+      "visitMinutes": null,
+      "openMonths": null,
+      "permit": {
+        "requirement": "unknown",
+        "leadDays": null
+      },
+      "sourceIds": [
+        "private-page",
         "tour-map"
       ],
       "review": {
@@ -483,7 +746,6 @@
       "openMonths": null,
       "vehicleRequirements": [],
       "sourceIds": [
-        "private-page",
         "group-page"
       ],
       "review": {
@@ -503,46 +765,7 @@
       "openMonths": null,
       "vehicleRequirements": [],
       "sourceIds": [
-        "private-page",
         "group-page"
-      ],
-      "review": {
-        "status": "draft",
-        "verifiedAt": null,
-        "validUntil": null,
-        "verifiedBy": null
-      }
-    },
-    {
-      "id": "song-kul--naryn",
-      "from": "song-kul",
-      "to": "naryn",
-      "driveMinutes": null,
-      "distanceKm": null,
-      "bufferMinutes": null,
-      "openMonths": null,
-      "vehicleRequirements": [],
-      "sourceIds": [
-        "private-page"
-      ],
-      "review": {
-        "status": "draft",
-        "verifiedAt": null,
-        "validUntil": null,
-        "verifiedBy": null
-      }
-    },
-    {
-      "id": "naryn--kel-suu",
-      "from": "naryn",
-      "to": "kel-suu",
-      "driveMinutes": null,
-      "distanceKm": null,
-      "bufferMinutes": null,
-      "openMonths": null,
-      "vehicleRequirements": [],
-      "sourceIds": [
-        "private-page"
       ],
       "review": {
         "status": "draft",
@@ -561,87 +784,7 @@
       "openMonths": null,
       "vehicleRequirements": [],
       "sourceIds": [
-        "private-page",
         "group-page"
-      ],
-      "review": {
-        "status": "draft",
-        "verifiedAt": null,
-        "validUntil": null,
-        "verifiedBy": null
-      }
-    },
-    {
-      "id": "naryn--issyk-kul-south",
-      "from": "naryn",
-      "to": "issyk-kul-south",
-      "driveMinutes": null,
-      "distanceKm": null,
-      "bufferMinutes": null,
-      "openMonths": null,
-      "vehicleRequirements": [
-        "Via Tosor Pass in summer only, with an equipped 4×4 and an experienced off-road driver. Confirm the pass is open before departure."
-      ],
-      "sourceIds": [
-        "private-page",
-        "guide-notes"
-      ],
-      "review": {
-        "status": "draft",
-        "verifiedAt": null,
-        "validUntil": null,
-        "verifiedBy": null
-      }
-    },
-    {
-      "id": "issyk-kul-south--barskoon",
-      "from": "issyk-kul-south",
-      "to": "barskoon",
-      "driveMinutes": null,
-      "distanceKm": null,
-      "bufferMinutes": null,
-      "openMonths": null,
-      "vehicleRequirements": [],
-      "sourceIds": [
-        "private-page"
-      ],
-      "review": {
-        "status": "draft",
-        "verifiedAt": null,
-        "validUntil": null,
-        "verifiedBy": null
-      }
-    },
-    {
-      "id": "barskoon--skazka",
-      "from": "barskoon",
-      "to": "skazka",
-      "driveMinutes": null,
-      "distanceKm": null,
-      "bufferMinutes": null,
-      "openMonths": null,
-      "vehicleRequirements": [],
-      "sourceIds": [
-        "private-page"
-      ],
-      "review": {
-        "status": "draft",
-        "verifiedAt": null,
-        "validUntil": null,
-        "verifiedBy": null
-      }
-    },
-    {
-      "id": "skazka--karakol",
-      "from": "skazka",
-      "to": "karakol",
-      "driveMinutes": null,
-      "distanceKm": null,
-      "bufferMinutes": null,
-      "openMonths": null,
-      "vehicleRequirements": [],
-      "sourceIds": [
-        "private-page"
       ],
       "review": {
         "status": "draft",
@@ -660,7 +803,6 @@
       "openMonths": null,
       "vehicleRequirements": [],
       "sourceIds": [
-        "private-page",
         "group-page"
       ],
       "review": {
@@ -680,7 +822,6 @@
       "openMonths": null,
       "vehicleRequirements": [],
       "sourceIds": [
-        "private-page",
         "group-page"
       ],
       "review": {
@@ -779,7 +920,9 @@
       "openMonths": null,
       "vehicleRequirements": [],
       "sourceIds": [
-        "group-page"
+        "private-page",
+        "group-page",
+        "tour-map"
       ],
       "review": {
         "status": "draft",
@@ -954,6 +1097,7 @@
       "openMonths": null,
       "vehicleRequirements": [],
       "sourceIds": [
+        "private-page",
         "winter-page",
         "tour-map"
       ],
@@ -1003,6 +1147,436 @@
         "validUntil": null,
         "verifiedBy": null
       }
+    },
+    {
+      "id": "bishkek--konorchek-access",
+      "from": "bishkek",
+      "to": "konorchek-access",
+      "driveMinutes": null,
+      "distanceKm": null,
+      "bufferMinutes": null,
+      "openMonths": null,
+      "vehicleRequirements": [],
+      "sourceIds": [
+        "private-page",
+        "tour-map"
+      ],
+      "review": {
+        "status": "draft",
+        "verifiedAt": null,
+        "validUntil": null,
+        "verifiedBy": null
+      }
+    },
+    {
+      "id": "konorchek-access--kochkor",
+      "from": "konorchek-access",
+      "to": "kochkor",
+      "driveMinutes": null,
+      "distanceKm": null,
+      "bufferMinutes": null,
+      "openMonths": null,
+      "vehicleRequirements": [],
+      "sourceIds": [
+        "private-page",
+        "tour-map"
+      ],
+      "review": {
+        "status": "draft",
+        "verifiedAt": null,
+        "validUntil": null,
+        "verifiedBy": null
+      }
+    },
+    {
+      "id": "kochkor--kalmak-ashuu-pass",
+      "from": "kochkor",
+      "to": "kalmak-ashuu-pass",
+      "driveMinutes": null,
+      "distanceKm": null,
+      "bufferMinutes": null,
+      "openMonths": null,
+      "vehicleRequirements": [],
+      "sourceIds": [
+        "private-page",
+        "tour-map"
+      ],
+      "review": {
+        "status": "draft",
+        "verifiedAt": null,
+        "validUntil": null,
+        "verifiedBy": null
+      }
+    },
+    {
+      "id": "kalmak-ashuu-pass--song-kul",
+      "from": "kalmak-ashuu-pass",
+      "to": "song-kul",
+      "driveMinutes": null,
+      "distanceKm": null,
+      "bufferMinutes": null,
+      "openMonths": null,
+      "vehicleRequirements": [],
+      "sourceIds": [
+        "private-page",
+        "tour-map"
+      ],
+      "review": {
+        "status": "draft",
+        "verifiedAt": null,
+        "validUntil": null,
+        "verifiedBy": null
+      }
+    },
+    {
+      "id": "song-kul--33-parrots-pass",
+      "from": "song-kul",
+      "to": "33-parrots-pass",
+      "driveMinutes": null,
+      "distanceKm": null,
+      "bufferMinutes": null,
+      "openMonths": null,
+      "vehicleRequirements": [],
+      "sourceIds": [
+        "private-page",
+        "tour-map"
+      ],
+      "review": {
+        "status": "draft",
+        "verifiedAt": null,
+        "validUntil": null,
+        "verifiedBy": null
+      }
+    },
+    {
+      "id": "33-parrots-pass--song-kol-waterfall",
+      "from": "33-parrots-pass",
+      "to": "song-kol-waterfall",
+      "driveMinutes": null,
+      "distanceKm": null,
+      "bufferMinutes": null,
+      "openMonths": null,
+      "vehicleRequirements": [],
+      "sourceIds": [
+        "private-page",
+        "tour-map"
+      ],
+      "review": {
+        "status": "draft",
+        "verifiedAt": null,
+        "validUntil": null,
+        "verifiedBy": null
+      }
+    },
+    {
+      "id": "song-kol-waterfall--33-parrots-viewpoint",
+      "from": "song-kol-waterfall",
+      "to": "33-parrots-viewpoint",
+      "driveMinutes": null,
+      "distanceKm": null,
+      "bufferMinutes": null,
+      "openMonths": null,
+      "vehicleRequirements": [],
+      "sourceIds": [
+        "private-page",
+        "tour-map"
+      ],
+      "review": {
+        "status": "draft",
+        "verifiedAt": null,
+        "validUntil": null,
+        "verifiedBy": null
+      }
+    },
+    {
+      "id": "33-parrots-viewpoint--naryn",
+      "from": "33-parrots-viewpoint",
+      "to": "naryn",
+      "driveMinutes": null,
+      "distanceKm": null,
+      "bufferMinutes": null,
+      "openMonths": null,
+      "vehicleRequirements": [],
+      "sourceIds": [
+        "private-page",
+        "tour-map"
+      ],
+      "review": {
+        "status": "draft",
+        "verifiedAt": null,
+        "validUntil": null,
+        "verifiedBy": null
+      }
+    },
+    {
+      "id": "naryn--kok-kiya",
+      "from": "naryn",
+      "to": "kok-kiya",
+      "driveMinutes": null,
+      "distanceKm": null,
+      "bufferMinutes": null,
+      "openMonths": null,
+      "vehicleRequirements": [],
+      "sourceIds": [
+        "private-page",
+        "tour-map"
+      ],
+      "review": {
+        "status": "draft",
+        "verifiedAt": null,
+        "validUntil": null,
+        "verifiedBy": null
+      }
+    },
+    {
+      "id": "kok-kiya--kel-suu",
+      "from": "kok-kiya",
+      "to": "kel-suu",
+      "driveMinutes": null,
+      "distanceKm": null,
+      "bufferMinutes": null,
+      "openMonths": null,
+      "vehicleRequirements": [
+        "Walk, ride a horse or arrange a local off-road transfer. The touring vehicle stays at Kok-Kyya."
+      ],
+      "sourceIds": [
+        "private-page",
+        "tour-map"
+      ],
+      "review": {
+        "status": "draft",
+        "verifiedAt": null,
+        "validUntil": null,
+        "verifiedBy": null
+      }
+    },
+    {
+      "id": "kel-suu--kok-kiya",
+      "from": "kel-suu",
+      "to": "kok-kiya",
+      "driveMinutes": null,
+      "distanceKm": null,
+      "bufferMinutes": null,
+      "openMonths": null,
+      "vehicleRequirements": [
+        "Walk, ride a horse or arrange a local off-road transfer. The touring vehicle stays at Kok-Kyya."
+      ],
+      "sourceIds": [
+        "private-page",
+        "tour-map"
+      ],
+      "review": {
+        "status": "draft",
+        "verifiedAt": null,
+        "validUntil": null,
+        "verifiedBy": null
+      }
+    },
+    {
+      "id": "kok-kiya--naryn",
+      "from": "kok-kiya",
+      "to": "naryn",
+      "driveMinutes": null,
+      "distanceKm": null,
+      "bufferMinutes": null,
+      "openMonths": null,
+      "vehicleRequirements": [],
+      "sourceIds": [
+        "private-page",
+        "tour-map"
+      ],
+      "review": {
+        "status": "draft",
+        "verifiedAt": null,
+        "validUntil": null,
+        "verifiedBy": null
+      }
+    },
+    {
+      "id": "naryn--eki-naryn",
+      "from": "naryn",
+      "to": "eki-naryn",
+      "driveMinutes": null,
+      "distanceKm": null,
+      "bufferMinutes": null,
+      "openMonths": null,
+      "vehicleRequirements": [],
+      "sourceIds": [
+        "private-page",
+        "tour-map"
+      ],
+      "review": {
+        "status": "draft",
+        "verifiedAt": null,
+        "validUntil": null,
+        "verifiedBy": null
+      }
+    },
+    {
+      "id": "eki-naryn--tosor-pass",
+      "from": "eki-naryn",
+      "to": "tosor-pass",
+      "driveMinutes": null,
+      "distanceKm": null,
+      "bufferMinutes": null,
+      "openMonths": null,
+      "vehicleRequirements": [
+        "Via Tosor Pass in summer only, with an equipped 4×4 and an experienced off-road driver. Confirm the pass is open before departure."
+      ],
+      "sourceIds": [
+        "private-page",
+        "tour-map",
+        "guide-notes"
+      ],
+      "review": {
+        "status": "draft",
+        "verifiedAt": null,
+        "validUntil": null,
+        "verifiedBy": null
+      }
+    },
+    {
+      "id": "tosor-pass--tosor",
+      "from": "tosor-pass",
+      "to": "tosor",
+      "driveMinutes": null,
+      "distanceKm": null,
+      "bufferMinutes": null,
+      "openMonths": null,
+      "vehicleRequirements": [
+        "Via Tosor Pass in summer only, with an equipped 4×4 and an experienced off-road driver. Confirm the pass is open before departure."
+      ],
+      "sourceIds": [
+        "private-page",
+        "tour-map",
+        "guide-notes"
+      ],
+      "review": {
+        "status": "draft",
+        "verifiedAt": null,
+        "validUntil": null,
+        "verifiedBy": null
+      }
+    },
+    {
+      "id": "tosor--skazka",
+      "from": "tosor",
+      "to": "skazka",
+      "driveMinutes": null,
+      "distanceKm": null,
+      "bufferMinutes": null,
+      "openMonths": null,
+      "vehicleRequirements": [],
+      "sourceIds": [
+        "private-page",
+        "tour-map"
+      ],
+      "review": {
+        "status": "draft",
+        "verifiedAt": null,
+        "validUntil": null,
+        "verifiedBy": null
+      }
+    },
+    {
+      "id": "barskoon--seven-bulls",
+      "from": "barskoon",
+      "to": "seven-bulls",
+      "driveMinutes": null,
+      "distanceKm": null,
+      "bufferMinutes": null,
+      "openMonths": null,
+      "vehicleRequirements": [],
+      "sourceIds": [
+        "private-page",
+        "tour-map"
+      ],
+      "review": {
+        "status": "draft",
+        "verifiedAt": null,
+        "validUntil": null,
+        "verifiedBy": null
+      }
+    },
+    {
+      "id": "karakol--semenovka-gorge",
+      "from": "karakol",
+      "to": "semenovka-gorge",
+      "driveMinutes": null,
+      "distanceKm": null,
+      "bufferMinutes": null,
+      "openMonths": null,
+      "vehicleRequirements": [],
+      "sourceIds": [
+        "private-page",
+        "tour-map"
+      ],
+      "review": {
+        "status": "draft",
+        "verifiedAt": null,
+        "validUntil": null,
+        "verifiedBy": null
+      }
+    },
+    {
+      "id": "semenovka-gorge--kyrchyn",
+      "from": "semenovka-gorge",
+      "to": "kyrchyn",
+      "driveMinutes": null,
+      "distanceKm": null,
+      "bufferMinutes": null,
+      "openMonths": null,
+      "vehicleRequirements": [],
+      "sourceIds": [
+        "private-page",
+        "tour-map"
+      ],
+      "review": {
+        "status": "draft",
+        "verifiedAt": null,
+        "validUntil": null,
+        "verifiedBy": null
+      }
+    },
+    {
+      "id": "kyrchyn--grigorievskoe-gorge",
+      "from": "kyrchyn",
+      "to": "grigorievskoe-gorge",
+      "driveMinutes": null,
+      "distanceKm": null,
+      "bufferMinutes": null,
+      "openMonths": null,
+      "vehicleRequirements": [],
+      "sourceIds": [
+        "private-page",
+        "tour-map"
+      ],
+      "review": {
+        "status": "draft",
+        "verifiedAt": null,
+        "validUntil": null,
+        "verifiedBy": null
+      }
+    },
+    {
+      "id": "grigorievskoe-gorge--bishkek",
+      "from": "grigorievskoe-gorge",
+      "to": "bishkek",
+      "driveMinutes": null,
+      "distanceKm": null,
+      "bufferMinutes": null,
+      "openMonths": null,
+      "vehicleRequirements": [],
+      "sourceIds": [
+        "private-page",
+        "tour-map"
+      ],
+      "review": {
+        "status": "draft",
+        "verifiedAt": null,
+        "validUntil": null,
+        "verifiedBy": null
+      }
     }
   ],
   "routes": [
@@ -1015,31 +1589,39 @@
       "durationDays": 6,
       "sourceIds": [
         "private-page",
-        "tour-map"
+        "tour-map",
+        "guide-notes"
       ],
-      "advertisedMonths": null,
+      "advertisedMonths": [
+        5,
+        6,
+        7,
+        8
+      ],
       "confirmedMonths": null,
       "days": [
         {
           "day": 1,
           "sourceDay": "01",
           "title": {
-            "en": "Bishkek → Kochkor → Song-Kul",
-            "ru": "Бишкек → Кочкор → Сон-Куль"
+            "en": "Bishkek → Konorchek Canyons → Song-Kul",
+            "ru": "Бишкек → каньоны Конорчек → Сон-Куль"
           },
           "description": {
-            "en": "Drive through Kochkor to the highland lake of Song-Kul. Sleep in yurts and begin to feel the rhythm of Kyrgyz nomadic culture.",
-            "ru": "Через Кочкор едем к высокогорному озеру Сон-Куль. Ночуем в юртах и знакомимся с ритмом кочевой жизни."
+            "en": "We leave Bishkek early and stretch our legs among the red rock formations of Konorchek. After lunch in Kochkor we climb Kalmak-Ashuu Pass. On the other side, Lake Song-Kul comes into view. We settle into yurts and spend the evening getting to know life on a summer pasture. There’s time for an optional ride along the shore before sunset.",
+            "ru": "Выезжаем из Бишкека рано утром. Первую остановку сделаем у каньонов Конорчек, чтобы пройтись между красными скалами. На обед заедем в Кочкор, а затем поднимемся на перевал Калмак-Ашуу. За ним открывается высокогорное озеро Сон-Куль. Вечером познакомимся с жизнью кочевников на летнем пастбище и устроимся в юртах. До заката по желанию можно прокатиться верхом вдоль берега."
           },
           "stopIds": [
             "bishkek",
+            "konorchek-access",
             "kochkor",
+            "kalmak-ashuu-pass",
             "song-kul"
           ],
           "overnightPlaceId": "song-kul",
           "overnightLabel": {
-            "en": "Yurt camp at Song-Kul",
-            "ru": "Юрточный лагерь на Сон-Куле"
+            "en": "Yurt at Song-Kul",
+            "ru": "Юрта на Сон-Куле"
           },
           "activityMinutes": null,
           "bufferMinutes": null,
@@ -1055,22 +1637,25 @@
           "day": 2,
           "sourceDay": "02",
           "title": {
-            "en": "Song-Kul → Naryn → Kel-Suu",
-            "ru": "Сон-Куль → Нарын → Кель-Суу"
+            "en": "Song-Kul → 33 Parrots Pass → Kok-Kyya",
+            "ru": "Сон-Куль → 33 попугая → Кок-Кыя"
           },
           "description": {
-            "en": "Travel through Naryn towards Kel-Suu, a dramatic alpine lake beneath the high peaks of the Tien Shan.",
-            "ru": "Через Нарын направляемся к Кель-Суу — впечатляющему горному озеру под высокими вершинами Тянь-Шаня."
+            "en": "We leave Song-Kul early for the switchbacks of 33 Parrots Pass. We walk to Sharkyratma waterfall and stop at a viewpoint above the gorge before lunch in Naryn.\nOn the road towards China we show our passports and prearranged permits at the border-zone checkpoint. Look for yaks grazing on the slopes as we enter Kok-Kyya Valley. Tonight we stay in a yurt or a room at camp. The rooms offer a little more comfort, though facilities are simple this far into the mountains.",
+            "ru": "Утром пораньше выезжаем с Сон-Куля на серпантин перевала «33 попугая». Спускаемся к тропе, идём пешком к водопаду Шаркыратма и останавливаемся на смотровой над ущельем. В Нарыне обедаем.\nДальше едем к границе с Китаем. Покажем документы и заранее оформленные пропуска на посту. По пути в долину Кок-Кыя присмотритесь к склонам — здесь пасутся яки. К вечеру приедем в лагерь. Здесь можно переночевать в юрте или выбрать комнату. В ней чуть комфортнее, хотя удобства высоко в горах простые."
           },
           "stopIds": [
             "song-kul",
+            "33-parrots-pass",
+            "song-kol-waterfall",
+            "33-parrots-viewpoint",
             "naryn",
-            "kel-suu"
+            "kok-kiya"
           ],
-          "overnightPlaceId": "kel-suu",
+          "overnightPlaceId": "kok-kiya",
           "overnightLabel": {
-            "en": "Mountain-view camp at Kel-Suu",
-            "ru": "Лагерь с видом на горы у Кель-Суу"
+            "en": "Yurt or room in Kok-Kyya",
+            "ru": "Юрта или комната в Кок-Кые"
           },
           "activityMinutes": null,
           "bufferMinutes": null,
@@ -1086,15 +1671,17 @@
           "day": 3,
           "sourceDay": "03",
           "title": {
-            "en": "Kel-Suu → Naryn",
-            "ru": "Кель-Суу → Нарын"
+            "en": "Kok-Kyya → Lake Kel-Suu → Naryn",
+            "ru": "Кок-Кыя → озеро Кель-Суу → Нарын"
           },
           "description": {
-            "en": "Choose your way to the lake: hike, ride horses or take a special off-road transfer. Spend time on the water by boat, then return to camp before driving to Naryn.",
-            "ru": "Выберите путь к озеру: пешком, верхом или на специальном внедорожном транспорте. Прогуляйтесь на лодке, затем вернитесь в лагерь перед переездом в Нарын."
+            "en": "After an early breakfast we leave the jeep at camp. It’s a moderate walk across the plateau, about 5 km each way. You can also ride a horse for USD 50 per person or cross the streams and marshes in a Soviet-era GAZ-66 “Shishiga” or Ural truck for USD 150 per group.\nMy tip is to make time for a boat ride. Beyond the first bend, the cliffs hide a stretch of lake you can only see from the water. Bring your camera for the view from the water. We return to Kok-Kyya, pick up our jeep and drive back to Naryn for the night.",
+            "ru": "После раннего завтрака оставляем джип в лагере. До Кель-Суу около 5 км в одну сторону по плато. Пешком это прогулка средней сложности. Можно поехать верхом за 50 USD с человека или проехать через броды и заболоченные участки на советском вездеходе ГАЗ-66 («Шишига») или «Урал» за 150 USD за всю группу.\nМой совет — выделите время на лодку. За первым поворотом скалы сходятся так близко, что с берега эту часть озера совсем не видно. Захватите камеру для съёмки с воды. Возвращаемся в Кок-Кыю, пересаживаемся в наш джип и едем на ночь в Нарын."
           },
           "stopIds": [
+            "kok-kiya",
             "kel-suu",
+            "kok-kiya",
             "naryn"
           ],
           "overnightPlaceId": "naryn",
@@ -1104,7 +1691,7 @@
           },
           "activityMinutes": null,
           "bufferMinutes": null,
-          "transportMode": "road",
+          "transportMode": "walk-horse-or-transfer-and-road",
           "review": {
             "status": "draft",
             "verifiedAt": null,
@@ -1116,21 +1703,23 @@
           "day": 4,
           "sourceDay": "04",
           "title": {
-            "en": "Naryn → South Issyk-Kul",
-            "ru": "Нарын → Южный Иссык-Куль"
+            "en": "Naryn → Eki-Naryn → Tosor Pass → Tosor",
+            "ru": "Нарын → Эки-Нарын → перевал Тосор → Тосор"
           },
           "description": {
-            "en": "Cross a mountain pass towards the southern shore of Issyk-Kul and settle into a comfortable yurt camp by the lake.",
-            "ru": "Через перевал едем к южному берегу Иссык-Куля и размещаемся в комфортабельном юрточном лагере у озера."
+            "en": "We set off early from Naryn and stop where the two rivers meet at Eki-Naryn. Today brings the toughest off-road driving of the trip. We allow the whole day for the climb to Tosor Pass and the rocky descent to Tosor village, where we stay overnight. If we arrive before dusk, we’ll spend the evening on Issyk-Kul’s south shore.",
+            "ru": "Рано утром выезжаем из Нарына и останавливаемся в Эки-Нарыне у слияния двух рек. Впереди самый сложный внедорожный участок поездки. На подъём к перевалу Тосор и спуск по каменистой дороге оставляем весь день. Ночуем в селе Тосор. Если спустимся засветло, успеем провести вечер на южном берегу Иссык-Куля."
           },
           "stopIds": [
             "naryn",
-            "issyk-kul-south"
+            "eki-naryn",
+            "tosor-pass",
+            "tosor"
           ],
-          "overnightPlaceId": "issyk-kul-south",
+          "overnightPlaceId": "tosor",
           "overnightLabel": {
-            "en": "Comfortable yurts on Issyk-Kul",
-            "ru": "Комфортабельные юрты на Иссык-Куле"
+            "en": "Stay in Tosor village",
+            "ru": "Ночлег в селе Тосор"
           },
           "activityMinutes": null,
           "bufferMinutes": null,
@@ -1146,17 +1735,18 @@
           "day": 5,
           "sourceDay": "05",
           "title": {
-            "en": "Barskoon → Skazka → Karakol",
-            "ru": "Барскоон → Сказка → Каракол"
+            "en": "Skazka → Barskoon → Jeti-Oguz → Karakol",
+            "ru": "Сказка → Барскоон → Джеты-Огуз → Каракол"
           },
           "description": {
-            "en": "See the Barskoon waterfalls, explore Fairy Tale Canyon, watch an eagle-hunting show and continue to Karakol.",
-            "ru": "Посетим водопады Барскоон и каньон Сказка, посмотрим шоу с беркутом и продолжим путь в Каракол."
+            "en": "From Tosor we head to Skazka, or Fairy Tale Canyon, to explore its colourful clay ridges. In Barskoon Gorge we follow the trail to the first waterfall and walk back the same way. It’s a short, moderate hike. After lunch with mountain views in Barskoon, we turn into Jeti-Oguz Gorge to see the red cliffs of the Seven Bulls. We reach Karakol for dinner and a night at a hotel.",
+            "ru": "Из Тосора едем в каньон Сказка. Прогуляемся по гребням из разноцветной глины, а затем отправимся в ущелье Барскоон. Поднимемся по тропе к первому водопаду и вернёмся тем же путём. Поход короткий, средней сложности. Пообедаем в Барскооне с видом на горы. По дороге в Каракол свернём в ущелье Джеты-Огуз к красным скалам «Семь быков». В городе нас ждут ужин и отдых в отеле."
           },
           "stopIds": [
-            "issyk-kul-south",
-            "barskoon",
+            "tosor",
             "skazka",
+            "barskoon",
+            "seven-bulls",
             "karakol"
           ],
           "overnightPlaceId": "karakol",
@@ -1178,22 +1768,24 @@
           "day": 6,
           "sourceDay": "06",
           "title": {
-            "en": "Kyrchyn Gorge → Bishkek",
-            "ru": "Ущелье Кырчын → Бишкек"
+            "en": "Karakol → Kyrchyn → Grigoriev Gorge → Bishkek",
+            "ru": "Каракол → Кырчын → Григорьевское ущелье → Бишкек"
           },
           "description": {
-            "en": "Travel back via Kyrchyn Gorge, the setting of the World Nomad Games, then arrive in Bishkek in the evening.",
-            "ru": "Возвращаемся через ущелье Кырчын, где проходили Всемирные игры кочевников, и вечером прибываем в Бишкек."
+            "en": "We leave Karakol early and follow Issyk-Kul’s north shore. Semyonovka Gorge leads us up to the summer pastures of Kyrchyn. We’ll walk across the meadow where the Universe of Nomads village opened for the 2026 World Nomad Games. Our last stop is by the river in Grigoriev Gorge before the drive back to Bishkek.",
+            "ru": "Рано утром выезжаем из Каракола вдоль северного берега Иссык-Куля. Через Семёновское ущелье поднимемся на джайлоо Кырчын. Пройдёмся по поляне, где к Всемирным играм кочевников 2026 года открыли этногородок «Вселенная кочевников». Остановимся у горной реки в Григорьевском ущелье и оттуда вернёмся в Бишкек."
           },
           "stopIds": [
             "karakol",
+            "semenovka-gorge",
             "kyrchyn",
+            "grigorievskoe-gorge",
             "bishkek"
           ],
           "overnightPlaceId": null,
           "overnightLabel": {
             "en": "Evening arrival in Bishkek",
-            "ru": "Прибытие в Бишкек вечером"
+            "ru": "Вечером в Бишкеке"
           },
           "activityMinutes": null,
           "bufferMinutes": null,
@@ -1206,14 +1798,18 @@
           }
         }
       ],
-      "included": [
+      "included": [],
+      "excluded": [],
+      "requirements": [
         {
-          "en": "Includes B&B accommodation, comfortable Jeep transfer, delicious mountain picnics, a bar on wheels and a local guide who knows Kyrgyz culture and mountains inside out.",
-          "ru": "Включены проживание с завтраками, комфортные переезды на внедорожнике, вкусные горные пикники, бар на колёсах и местный гид, отлично знающий кыргызскую культуру и горы."
+          "en": "Everyone needs a border-zone permit for Kel-Suu. Contact me at least two weeks before the trip. We’ll confirm accommodation and transport to the lake in advance.",
+          "ru": "Для Кель-Суу каждому нужен погранпропуск. Свяжитесь со мной минимум за две недели до поездки. Место ночлега и транспорт к озеру согласуем заранее."
+        },
+        {
+          "en": "We plan Tosor from May to August only when the pass is open. It requires a properly equipped 4×4 and mountain off-road experience. If the pass is closed, we’ll agree on an alternative route.",
+          "ru": "Тосор планируем с мая по август и только при открытом перевале. Нужны подготовленный внедорожник и опыт горного бездорожья. Если проезд закрыт, согласуем другой маршрут."
         }
       ],
-      "excluded": [],
-      "requirements": [],
       "review": {
         "status": "draft",
         "verifiedAt": null,
@@ -1221,8 +1817,10 @@
         "verifiedBy": null
       },
       "notes": [
-        "Price unit is not stated: do not multiply by guests.",
-        "Includes are described in prose on the page; confirm detailed scope before quoting."
+        "Confirm the unit and inclusions of the starting price before quoting.",
+        "The guided and self-drive budgets are examples. Check dates, local transfer options and the permit fee separately.",
+        "Check organised accompaniment and permits for all guests, including self-drive parties.",
+        "The Kel-Suu lake visit starts and ends at Kok-Kyya. Leave the touring vehicle at camp."
       ]
     },
     {

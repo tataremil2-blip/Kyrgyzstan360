@@ -23,7 +23,7 @@ export default function LocalWorkspace({owner,until,requested,savedKey,estimateK
   const known=(id:string)=>Object.hasOwn(props.catalog.points,id);
   const allGuides=[...props.catalog.guides,...props.emil];
   function matches(route:Route & {tour?:string}){
-    if(!route.ids.every(known))return false;
+    if(!route.ids.every(id=>known(id) || (route.tour && Object.hasOwn(props.catalog.tourOnly,id))))return false;
     if(!route.tour && !route.guide)return true;
     const programme=route.tour?tours.find(t=>t.id===route.tour):allGuides.find(g=>g.id===route.guide);
     return !!programme && tourStopIds(programme).join()===route.ids.join();

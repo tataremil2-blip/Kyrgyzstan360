@@ -8,6 +8,8 @@ export type TourDay = {title:RouteCopy;description:RouteCopy;ids:string[];overni
 export type TourRoute = {id:string;title:RouteCopy;days:TourDay[];notes:RouteCopy[]};
 export const tourRoutes:TourRoute[] = data;
 export const tourPoints:Record<string,{en:string;ru:string;lat:number;lng:number}> = catalog.points;
+// Programme waypoints have GPS coordinates but no editable place cards.
+export const routePoints:typeof tourPoints = {...tourPoints,...catalog.tourOnly};
 export const routeRegions = catalog.regions;
 export {dayHeading, tourStopIds} from "./tour-program.mjs";
 export type RoadPoint = [number,number]; // longitude, latitude
@@ -21,7 +23,7 @@ export function withTransit(ids:string[]){
   return transitStops(ids,tourVia);
 }
 export function getTourRoute(id:unknown) {return typeof id==='string'?tourRoutes.find(r=>r.id===id):undefined}
-export function pointCoordinates(id:string):RoadPoint {const p=tourPoints[id];return [p.lng,p.lat]}
+export function pointCoordinates(id:string):RoadPoint {const p=routePoints[id];return [p.lng,p.lat]}
 export function tourRoad(from:string,to:string):RoadPoint[]|undefined{
   const direct=savedRoads[from+'/'+to];
   const reverse=savedRoads[to+'/'+from];

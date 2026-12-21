@@ -1,6 +1,7 @@
 import metrics from "./travel/road-metrics.json";
 import { defaultRates } from "./trip-budget/default-rates";
 import { calculateBudget } from "./trip-budget/engine";
+import { tourBudgetDefaults } from "./trip-budget/schedule";
 
 // The public examples use the same directed road legs and pricing engine as
 // KyrgyzMap. Only aggregate example totals are passed to the browser.
@@ -10,7 +11,8 @@ function drive(days: string[][]) {
     let meters = 0, seconds = 0;
     for (const [j, to] of stops.slice(1).entries()) {
       const key = stops[j] + "/" + to;
-      const segment = metrics[key as keyof typeof metrics];
+      const reverse = to + "/" + stops[j];
+      const segment = metrics[key as keyof typeof metrics] ?? metrics[reverse as keyof typeof metrics];
       if (!segment) throw new Error("Missing road segment " + key);
       meters += segment[0];
       seconds += segment[1];
@@ -56,4 +58,17 @@ export function exampleBudget(travelers: 2 | 4) {
   if (self === null || budget === null || guided === null || guidedTransport === null || fuel === null)
     throw new Error("Incomplete comparison");
   return { rent, fuel, lodging, meals, deposit, self, budget, guided, guidedTransport };
+}
+
+/** Public illustration, using the same road measurements and budget engine as KyrgyzMap. */
+export function privateTourExample(days: { ids: string[] }[]) {
+  const { ids, meters, legs } = drive(days.map(day => day.ids));
+  const bill = calculateBudget(ids, meters, tourBudgetDefaults("individual", ids, days), defaultRates);
+  const { guided, self, fuel, guidedTransport, rent, lodging, meals, deposit, activities, rates } = bill;
+  if (self === null || guided === null || fuel === null || guidedTransport === null)
+    throw new Error("Incomplete private tour example");
+  return {
+    travelers: bill.travelers, km: Math.round(meters / 1000), dayKm: legs.map(leg => Math.round(leg.meters / 1000)),
+    guided, self, guidedTransport, rent, fuel, lodging, meals, deposit, activities, fx: rates.fx,
+  };
 }

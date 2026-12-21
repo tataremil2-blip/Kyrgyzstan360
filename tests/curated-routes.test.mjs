@@ -10,7 +10,8 @@ const load = createRequire(import.meta.url);
 const tours = load("../lib/trip-pdf/tour-routes.json");
 const presets = load("../lib/travel/guest-routes.json");
 const offers = load("../lib/travel/tour-offers.json");
-const {points} = load("../lib/trip-pdf/catalog.json");
+const catalog = load("../lib/trip-pdf/catalog.json");
+const points = {...catalog.points, ...catalog.tourOnly};
 const fileName = "app/[lang]/map/ReadyTours.tsx";
 const code = ts.transpileModule(readFileSync(fileName, "utf8"), {
   fileName, compilerOptions: {target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS,
@@ -42,7 +43,11 @@ function checkStays(html, days) {
 
 test("Overnight searches follow the camp and village named by the programme", () => {
   const destination = (id, day) => new URL(tours.find(tour => tour.id === id).days[day - 1].booking).searchParams.get("ss");
-  assert.equal(destination("individual", 4), "Issyk-Kul Lake, Kyrgyzstan");
+  assert.deepEqual([1, 2, 3, 4, 5].map(day => destination("individual", day)), [
+    "Song-Kul Lake, Kyrgyzstan", "Kok-Kiya, Kel-Suu, Kyrgyzstan",
+    "Naryn, Kyrgyzstan", "Tosor, Kyrgyzstan", "Karakol, Kyrgyzstan",
+  ]);
+  assert.equal(tours.find(tour => tour.id === "individual").days[5].booking, undefined);
   assert.equal(destination("winter-freeride", 5), "Jyrgalan, Kyrgyzstan");
   assert.equal(destination("group", 4), "Kok-Kiya, Kel-Suu, Kyrgyzstan");
 });

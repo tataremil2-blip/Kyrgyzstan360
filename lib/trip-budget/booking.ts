@@ -11,6 +11,7 @@ const kazakhstan = new Set([
 const areas = new Map<string, string>([
   ["kyzyl-oi", "Kyzyloy"], ["1527715", "Kyzyloy"],
   ["chong-kemin", "Chon-Kemin"], ["sonkol", "Song-Kul Lake"], ["kel-suu", "Kok-Kiya, Kel-Suu"],
+  ["kok-kiya", "Kok-Kiya, Kel-Suu"], ["semenovka-gorge", "Semenovka"],
   ["tashrabat", "Tash Rabat"], ["kadji-sai", "Kaji-Say"], ["1528241", "Kaji-Say"],
   ["issyk", "Issyk-Kul Lake"], ["issyk-kul-hot-springs", "Ak-Suu"],
   ["ala-too", "Bishkek"], ["osh-bazaar", "Bishkek"], ["frunze-museum", "Bishkek"],

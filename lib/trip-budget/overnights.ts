@@ -5,7 +5,7 @@ import { matchesProgramme } from "./schedule";
 import { bookingSearch } from "./booking";
 import type { BudgetInput, Copy, OvernightStop, StayDay } from "./types";
 
-const places: Record<string, Copy> = catalog.points;
+const places: Record<string, Copy> = {...catalog.points, ...catalog.tourOnly};
 
 // One destination per night, in visit order. The duration can exceed the
 // assigned stays. Leave that balance unnamed rather than inventing hotels.

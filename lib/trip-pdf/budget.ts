@@ -12,7 +12,7 @@ type Layout = {
   ink: RGB; pine: RGB; soft: RGB; muted: RGB; white: RGB; paper: RGB;
 };
 type Line = { label: string; calculation: string; amount: number | null };
-const places: Record<string, Copy> = catalog.points;
+const places: Record<string, Copy> = {...catalog.points, ...catalog.tourOnly};
 const cents = (amount: number) => Math.round(amount * 100);
 const round = (amount: number) => cents(amount) / 100;
 

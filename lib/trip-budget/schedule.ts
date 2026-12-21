@@ -1,5 +1,13 @@
 import type { BudgetInput } from "./types";
 
+// Only for a new estimate. Existing drafts and saved trips keep the traveller's choices.
+export function tourBudgetDefaults(tour: string | undefined, ids: string[], days: { ids: string[] }[]): BudgetInput {
+  const schedule = scheduleFor(ids, days);
+  return tour === "individual" ? {
+    ...schedule, travelers: 2, car: "suv", activities: { horse: { enabled: false } },
+  } : schedule;
+}
+
 // A tour can have two different overnight locations at the same road pin.
 // Its published stays apply only while the original schedule is intact.
 export function matchesProgramme(ids: string[], input: BudgetInput, nights: number, days?: {ids: string[]}[]) {

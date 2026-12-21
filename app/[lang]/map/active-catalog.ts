@@ -8,6 +8,6 @@ import facts from "@/lib/travel/place-facts.json";
 // This object is passed only to an authenticated, authorised workspace.
 // Keep roads, raw catalogue and private notes out of the browser bundles.
 export const activeCatalog = {
-  points:tourPoints, via:tourVia, guides:catalog.guides, city, details, facts,
+  points:tourPoints, tourOnly:catalog.tourOnly, via:tourVia, guides:catalog.guides, city, details, facts,
 };
 export type ActiveCatalog = typeof activeCatalog;
