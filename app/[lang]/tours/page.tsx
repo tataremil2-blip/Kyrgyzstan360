@@ -37,7 +37,7 @@ function summerPrograms(lang: Locale): Program[] {
     {
       href: "/tours/group", image: tourPhotos.jeep.src, imagePosition: tourPhotos.jeep.position, alt: tourPhotos.jeep.alt[lang],
       title: ru ? "Экспедиция на внедорожниках" : "Kyrgyzstan by 4×4",
-      duration: ru ? "8 дней" : "8 days", format: ru ? "Групповой тур" : "Group tour",
+      duration: ru ? "7 дней" : "7 days", format: ru ? "Групповой тур" : "Group tour",
       description: ru ? "От Бишкека к Сон-Кулю и караван-сараю Таш-Рабат. Дальше едем к Кель-Суу и через перевал выходим на южный берег Иссык-Куля." :
         "Travel from Bishkek to Song-Kul and the Tash Rabat caravanserai, then on to Kel-Suu and over the pass to Issyk-Kul’s south shore.",
     },

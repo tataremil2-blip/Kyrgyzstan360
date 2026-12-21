@@ -112,6 +112,10 @@ export default function ReadyTours({lang,tour,day,selectDay,choose,close,custom,
       </>:<>
         <h3 className="ready-tour-title">{tour.title[lang].replace(/ · \d+ (дней|days)$/u,"")}</h3>
         <p className="ready-tour-meta">{season(summer(tour))} · {days(tour.days.length)}</p>
+        {tour.id==="group"&&offer&&<p className="ready-tour-meta">
+          <strong>{offer.amount}</strong> · {offer.unit}
+          {pdf&&<>. {t("The calculator estimates a separate trip along this route.", "Калькулятор считает расходы на отдельную поездку по этому маршруту.")}</>}
+        </p>}
         <div className="ready-tour-actions">
           <a className="ready-tour-cta" href={"/"+lang+(tour.id==="winter-freeride"?"/winter-freeride":"/tours/"+tour.id)}>{t("Itinerary and prices","Программа и цены")}</a>
           {pdf ?? <a className="ready-tour-cta ready-request" href={"/"+lang+"/plan-your-trip?"+book}>{t("Request a booking","Оставить заявку")}</a>}
@@ -132,7 +136,7 @@ export default function ReadyTours({lang,tour,day,selectDay,choose,close,custom,
     {pdf&&offer&&<div className="ready-tour-booking">
       <div className="ready-tour-booking-price"><strong>{offer.amount}</strong><span>{offer.unit}</span></div>
       <a className="ready-tour-booking-cta" href={"/"+lang+"/plan-your-trip?"+book}>{t("Book this tour","Забронировать тур")}</a>
-      <p className="ready-tour-booking-note">{t("Dates and final price confirmed on request.","Даты и итоговая цена подтверждаются по запросу.")}</p>
+      <p className="ready-tour-booking-note">{tour?.id==="group" ? t("We’ll confirm availability before you pay.", "До оплаты подтвердим наличие мест.") : t("Dates and final price confirmed on request.","Даты и итоговая цена подтверждаются по запросу.")}</p>
     </div>}
   </MapSheet>
 }

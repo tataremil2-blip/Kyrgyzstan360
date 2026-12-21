@@ -49,7 +49,11 @@ test("Overnight searches follow the camp and village named by the programme", ()
   ]);
   assert.equal(tours.find(tour => tour.id === "individual").days[5].booking, undefined);
   assert.equal(destination("winter-freeride", 5), "Jyrgalan, Kyrgyzstan");
-  assert.equal(destination("group", 4), "Kok-Kiya, Kel-Suu, Kyrgyzstan");
+  assert.deepEqual([1, 2, 3, 4, 5, 6].map(day => destination("group", day)), [
+    "Song-Kul Lake, Kyrgyzstan", "Tash Rabat, Kyrgyzstan", "Kok-Kiya, Kel-Suu, Kyrgyzstan",
+    "Naryn, Kyrgyzstan", "Tosor, Kyrgyzstan", "Karakol, Kyrgyzstan",
+  ]);
+  assert.equal(tours.find(tour => tour.id === "group").days.length, 7);
 });
 
 for (const lang of ["ru", "en"]) {
@@ -178,6 +182,10 @@ for (const lang of ["ru", "en"]) for (const member of [false, true]) {
       assert.equal(query.get("trip"), tour.title[lang]);
       assert.equal(query.get("duration"), String(tour.days.length));
       assert.equal(query.get("source"), offers[tour.id][lang].source ?? null);
+      if (tour.id === "group") {
+        assert.ok(html.includes(offers.group[lang].amount));
+        assert.ok(html.includes(offers.group[lang].unit));
+      }
       assert.equal(html.includes("Export PDF"), member);
     }
   });

@@ -72,8 +72,12 @@ export function suggestedDays(ids: readonly string[]) {
 }
 
 import catalog from "../data/routes/catalog.json";
+import tours from "./trip-pdf/tour-routes.json";
 
-
+const sampleDays = [6, 7, 8, 12] as const;
+export function isSampleDuration(value: unknown): value is typeof sampleDays[number] {
+  return sampleDays.some(days => days === value);
+}
 export const plannerStorageKey = "kyrgyzstan360-trip-draft-v1";
 export const interests = ["mountains", "lakes", "culture", "horses", "winter"] as const;
 export type Interest = (typeof interests)[number];
@@ -87,7 +91,7 @@ export type TripDraft = {
   month: string;
   startDate: string;
   endDate: string;
-  days: 6 | 8 | 12;
+  days: typeof sampleDays[number];
   guests: number;
   budget: string;
   interests: Interest[];
@@ -121,7 +125,7 @@ export function parseTripDraft(raw: string | null): TripDraft {
       month: typeof value.month === "string" && /^20\d{2}-(0[1-9]|1[0-2])$/.test(value.month) ? value.month : "",
       startDate: typeof value.startDate === "string" && /^20\d{2}-\d{2}-\d{2}$/.test(value.startDate) ? value.startDate : "",
       endDate: typeof value.endDate === "string" && /^20\d{2}-\d{2}-\d{2}$/.test(value.endDate) ? value.endDate : "",
-      days: [6, 8, 12].includes(value.days) ? value.days : 8,
+      days: isSampleDuration(value.days) ? value.days : defaultTripDraft.days,
       guests: Number.isInteger(value.guests) && value.guests >= 1 && value.guests <= 16 ? value.guests : 2,
       budget: isLegacyBudgetKey(rawBudget) ? legacyBudgetValues[rawBudget] : rawBudget.slice(0, 24),
       interests: Array.isArray(value.interests) ? interests.filter((item) => value.interests.includes(item)) : [...defaultTripDraft.interests],
@@ -147,7 +151,12 @@ function catalogExample(routeId: string): ExampleDay[] {
 const route = catalogExample("private-6");
 // A deterministic preview, not an AI-generated or availability-checked itinerary.
 export function exampleItinerary(days: TripDraft["days"]): ExampleDay[] {
-  if (days === 8) return catalogExample("group-8");
+  if (days === 7) return catalogExample("group-7");
+  if (days === 8) {
+    const loop = tours.find(tour => tour.id === "highland-loop");
+    if (!loop) throw new Error("Missing sample route: highland-loop");
+    return loop.days.map(({ title, description, overnight }) => ({ title, description, stay: overnight }));
+  }
   const result: ExampleDay[] = [];
   let extra = days - route.length;
   route.forEach((day, index) => {

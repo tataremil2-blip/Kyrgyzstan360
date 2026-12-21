@@ -4,8 +4,8 @@ import { usePathname } from "next/navigation";
 import Link from "@/app/LocalizedLink";
 import "./inquiry-form.css";
 
-type Props = { compact?: boolean; winter?: boolean; preferredDates?: string; tour?: string; groupBooking?: boolean; submitLabel?: string; message?: string; showDescription?: boolean; successMessage?: string };
-export default function InquiryForm({ tour, preferredDates, message, winter, groupBooking, submitLabel }: Props) {
+type Props = { compact?: boolean; winter?: boolean; preferredDates?: string; duration?: number; tour?: string; groupBooking?: boolean; submitLabel?: string; message?: string; showDescription?: boolean; successMessage?: string };
+export default function InquiryForm({ tour, preferredDates, duration, message, winter, groupBooking, submitLabel }: Props) {
   const { locale } = useLocale();
   const from = usePathname();
   const ru = locale === "ru";
@@ -20,6 +20,7 @@ export default function InquiryForm({ tour, preferredDates, message, winter, gro
   const query = new URLSearchParams({ from });
   if (context) query.set("trip", context);
   if (preferredDates) query.set("dates", preferredDates);
+  if (duration) query.set("duration", String(duration));
   if (winter) query.set("source", "winter-freeride-8-days");
   else if (/\/tours\/(group|individual)$/.test(from)) query.set("source", from.split("/").pop()!);
   return <div className="inquiry-form">

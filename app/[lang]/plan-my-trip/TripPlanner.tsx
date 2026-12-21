@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import Link from "@/app/LocalizedLink";
 import { useLocale } from "@/app/LocaleProvider";
-import { defaultTripDraft, airports, countries, destinations, experiences, suggestedDays, parseTripDraft, plannerCopy, plannerStorageKey, type TripDraft } from "@/lib/planner";
+import { defaultTripDraft, airports, countries, destinations, experiences, suggestedDays, isSampleDuration, parseTripDraft, plannerCopy, plannerStorageKey, type TripDraft } from "@/lib/planner";
 import InquiryForm from "../InquiryForm";
 import PlannerAuthGate from "./PlannerAuthGate";
 import { adviseRoute } from "@/lib/route-advisor";
@@ -98,7 +98,7 @@ export default function TripPlanner() {
       const result = await response.json() as { parsed?: { days: number | null; arrivalAirport: TripDraft["arrivalAirport"]; departureAirport: TripDraft["departureAirport"]; destinations: TripDraft["destinations"]; experiences?: TripDraft["experiences"]; itinerary?: TripDraft["aiItinerary"] }; message?: string; error?: string };
       if (!response.ok || !result.parsed) throw new Error(result.error ?? "Parser error");
       const parsed = result.parsed;
-      update({ ...(parsed.days && [6, 8, 12].includes(parsed.days) ? { days: parsed.days as TripDraft["days"] } : {}), ...(parsed.arrivalAirport ? { arrivalAirport: parsed.arrivalAirport } : {}), ...(parsed.departureAirport ? { departureAirport: parsed.departureAirport } : {}), ...(parsed.destinations.length ? { destinations: parsed.destinations } : {}), ...(parsed.experiences?.length ? { experiences: parsed.experiences } : {}), ...(parsed.itinerary?.length ? { aiItinerary: parsed.itinerary } : {}) });
+      update({ ...(isSampleDuration(parsed.days) ? { days: parsed.days } : {}), ...(parsed.arrivalAirport ? { arrivalAirport: parsed.arrivalAirport } : {}), ...(parsed.departureAirport ? { departureAirport: parsed.departureAirport } : {}), ...(parsed.destinations.length ? { destinations: parsed.destinations } : {}), ...(parsed.experiences?.length ? { experiences: parsed.experiences } : {}), ...(parsed.itinerary?.length ? { aiItinerary: parsed.itinerary } : {}) });
       setParserStatus("done"); setParserMessage(ru ? "Пожелания разобраны. Проверьте выбор ниже." : "Your wishes were extracted. Review the choices below.");
     } catch { setParserStatus("error"); setParserMessage(ru ? "Не удалось разобрать текст. Проверьте соединение и попробуйте снова." : "We could not extract the text. Check the connection and try again."); }
   }

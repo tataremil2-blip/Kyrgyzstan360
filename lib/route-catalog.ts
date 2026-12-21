@@ -8,7 +8,7 @@ export type Segment = Sourced & { id: string; from: string; to: string; driveMin
 export type RouteDay = { day: number; title: Localized; description: Localized; stopIds: string[]; overnightPlaceId: string | null; overnightLabel: Localized | null; activityMinutes: number | null; bufferMinutes: number | null; review: Review };
 export type CatalogRoute = Sourced & { id: string; name: Localized; durationDays: number; advertisedMonths: number[] | null; confirmedMonths: number[] | null; days: RouteDay[]; included: Localized[]; excluded: Localized[]; requirements: Localized[]; notes: string[] };
 const supportedCurrencies = ["KGS", "USD", "EUR"] as const;
-export type Tariff = Sourced & { id: string; routeId: string; amount: number; currency: typeof supportedCurrencies[number]; unit: "unknown" | "person" | "group"; kind: string; travelMode: string; seats: number | null };
+export type Tariff = Sourced & { id: string; routeId: string; amount: number; currency: typeof supportedCurrencies[number]; unit: "unknown" | "person" | "group"; kind: string; travelMode: string; seats: number | null; minGuests?: number };
 export type RouteCatalog = {
   schemaVersion: number;
   sources: { id: string; file: string; locator: string; capturedAt: string; sha256: string }[];
@@ -59,7 +59,10 @@ export function validateCatalog(catalog: RouteCatalog = routeCatalog): string[] 
       for (let i = 1; i < day.stopIds.length; i++) if (!catalog.segments.some((edge) => edge.from === day.stopIds[i - 1] && edge.to === day.stopIds[i])) errors.push(`${route.id}/${index + 1}: missing directed segment`);
     });
   }
-  for (const tariff of catalog.tariffs) if (!routes.has(tariff.routeId) || !positive(tariff.amount) || !supportedCurrencies.includes(tariff.currency) || !["unknown", "person", "group"].includes(tariff.unit)) errors.push(`${tariff.id}: invalid tariff`);
+  for (const tariff of catalog.tariffs) {
+    if (!routes.has(tariff.routeId) || !positive(tariff.amount) || !supportedCurrencies.includes(tariff.currency) || !["unknown", "person", "group"].includes(tariff.unit)) errors.push(`${tariff.id}: invalid tariff`);
+    if (tariff.minGuests !== undefined && (!Number.isSafeInteger(tariff.minGuests) || tariff.minGuests < 1)) errors.push(`${tariff.id}: invalid minimum group size`);
+  }
   return errors;
 }
 

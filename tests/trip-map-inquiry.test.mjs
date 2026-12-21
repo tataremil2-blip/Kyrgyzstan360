@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import test from "node:test";
+import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import ts from "typescript";
 
@@ -139,6 +140,46 @@ for (const lang of ["ru", "en"]) {
       assert.equal(bad.routeHref, "");
       assert.equal(bad.context, "");
     }
+  });
+
+  test(lang + " group dates keep all starts, cover seven days and open the correct enquiry", async () => {
+    const { group } = createRequire(import.meta.url)("../lib/travel/tour-offers.json");
+    const locale = { useLocale: () => ({ locale: lang }), useTranslator: () => text => text };
+    const Calendar = load("app/[lang]/GroupDepartureCalendar.tsx", {
+      "@/app/LocaleProvider": locale, "@/lib/formatting": load("lib/formatting.ts"), "./InquiryForm": empty,
+    }).default;
+    const Inquiry = load("app/[lang]/InquiryForm.tsx", {
+      "@/app/LocaleProvider": locale, "next/navigation": { usePathname: () => "/" + lang + "/tours/group" },
+      "@/app/LocalizedLink": "a", "./inquiry-form.css": {},
+    }).default;
+    const GroupTour = load("app/[lang]/tours/GroupTour.tsx", {
+      "next/image": empty, "@/lib/server-translations": { getTranslator: async () => text => text },
+      "@/lib/trip-pdf/tour-routes": { getTourRoute: id => tours.find(tour => tour.id === id) },
+      "@/lib/travel/tour-offers.json": { group }, "@/lib/field-clips": { tourClips: [] },
+      "../FieldClips": empty, "../GroupDepartureCalendar": Calendar, "../InquiryForm": Inquiry,
+      "../LandingHeader": empty, "../TourPaymentNote": empty, "../TourRouteMap": empty,
+      "../TripCallout": ({inquiry}) => inquiry, "../journeys/[slug]/JourneyPhotoAlbum": empty,
+      "./TourPhotos": { tourPhotos: {} }, "../phase4-home.css": {}, "../landing.css": {},
+      "./highland-loop.css": {}, "./group-tour.css": {},
+    }).default;
+    const html = renderToStaticMarkup(await GroupTour({ lang }));
+    assert.ok(html.includes(group[lang].amount));
+    assert.doesNotMatch(html, /<table|164 400|180 300|204 800|1,880|8 дней|8 days/);
+    const dates = Array.from(html.matchAll(/aria-label="([^"]+ 2027)" aria-haspopup="dialog"/g), m => m[1]);
+    const {formatDepartureLabel} = load("lib/formatting.ts");
+    const expected = ["01 — 07 May", "12 — 18 May", "24 — 30 May", "05 — 11 June", "19 — 25 June",
+      "30 Jun — 06 Jul", "13 — 19 July", "24 — 30 July", "03 — 09 August", "20 — 26 August",
+      "31 Aug — 06 Sep", "10 — 16 September", "21 — 27 September"];
+    assert.deepEqual(dates, expected.map(date => formatDepartureLabel(date + " 2027", lang)));
+    const link = renderToStaticMarkup(createElement(Inquiry, {
+      groupBooking: true, tour: "Group expedition", duration: 7, preferredDates: dates[10],
+    }));
+    const url = new URL(link.match(/href="([^"]+)"/)[1].replaceAll("&amp;", "&"), "https://example.invalid");
+    assert.equal(url.pathname, "/plan-your-trip");
+    const details = await inspect(lang, Object.fromEntries(url.searchParams));
+    assert.equal(details.source, "group");
+    assert.equal(details.initialDuration, "7");
+    assert.equal(details.initialTravelDates, dates[10]);
   });
 
   test(lang + " summer map bookings preserve tour, duration, group and dates", async () => {

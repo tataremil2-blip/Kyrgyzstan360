@@ -102,13 +102,26 @@ test('planner restores valid drafts while rejecting corrupt or unsupported value
   assert.equal(parseTripDraft('{broken').days, 8);
 });
 test('every sample duration has exactly that many bilingual days and returns to Bishkek', () => {
-  for (const days of [6, 8, 12]) {
+  for (const days of [6, 7, 8, 12]) {
+    assert.equal(parseTripDraft(JSON.stringify({ ...defaultTripDraft, days })).days, days);
     const route = exampleItinerary(days);
     assert.equal(route.length, days);
     assert.match(route.at(-1).title.en, /Bishkek/);
     for (const day of route) {
       assert.ok(day.title.en && day.title.ru && day.description.en && day.description.ru);
     }
+  }
+});
+
+test('seven-day group and eight-day highland examples follow their own published programmes', () => {
+  const tours = createRequire(import.meta.url)('../lib/trip-pdf/tour-routes.json');
+  for (const [days, id] of [[7, 'group'], [8, 'highland-loop']]) {
+    const programme = tours.find(tour => tour.id === id).days;
+    exampleItinerary(days).forEach(({ title, description, stay }, i) => {
+      assert.deepEqual(title, programme[i].title);
+      assert.deepEqual(description, programme[i].description);
+      assert.deepEqual(stay, programme[i].overnight);
+    });
   }
 });
 

@@ -18,7 +18,7 @@ function readSource(source) {
 
 test('imported catalogue has consistent IDs, bilingual days and intact source snapshots', () => {
   assert.equal(validateCatalog().length, 0);
-  assert.deepEqual(Array.from(routeCatalog.routes, (route) => route.durationDays), [6, 8, 8]);
+  assert.deepEqual(Array.from(routeCatalog.routes, (route) => route.durationDays), [6, 7, 8]);
   for (const source of routeCatalog.sources) {
     assert.equal(createHash('sha256').update(readSource(source)).digest('hex'), source.sha256, `Source changed: ${source.id}; review its imported records.`);
   }
@@ -26,7 +26,11 @@ test('imported catalogue has consistent IDs, bilingual days and intact source sn
 
 test('draft itineraries match the bilingual map and PDF, including the winter return and airport transfer', () => {
   const tours = JSON.parse(readSource(routeCatalog.sources.find(source => source.id === 'tour-map')));
-  for (const [id, tourId] of [['private-6', 'individual'], ['group-8', 'group'], ['winter-8', 'winter-freeride']]) {
+  const placeId = {
+    sonkol: 'song-kul', tashrabat: 'tash-rabat', 'skazka-canyon': 'skazka',
+    'barskoon-waterfall': 'barskoon', 'kyrchyn-gorge': 'kyrchyn', 'karakol-ski-base': 'karakol-resort',
+  };
+  for (const [id, tourId] of [['private-6', 'individual'], ['group-7', 'group'], ['winter-8', 'winter-freeride']]) {
     const route = routeCatalog.routes.find(item => item.id === id);
     const tour = tours.find(item => item.id === tourId);
     assert.equal(route.days.length, tour.days.length);
@@ -36,10 +40,8 @@ test('draft itineraries match the bilingual map and PDF, including the winter re
         assert.equal(day.title[lang], source.title[lang].replace(/^Day \d+ — |^День \d+\. /, ''));
         assert.equal(day.description[lang], source.description[lang]);
       }
-      if (id === 'winter-8') {
-        assert.deepEqual(day.stopIds, source.ids.map(stop => stop === 'karakol-ski-base' ? 'karakol-resort' : stop));
-        assert.deepEqual(day.overnightLabel, source.overnight);
-      }
+      assert.deepEqual(day.stopIds, source.ids.map(stop => placeId[stop] ?? stop));
+      assert.deepEqual(day.overnightLabel, source.overnight);
     });
   }
   const days = routeCatalog.routes.find(route => route.id === 'winter-8').days;
@@ -48,7 +50,7 @@ test('draft itineraries match the bilingual map and PDF, including the winter re
   assert.equal(days[7].stopIds.at(-1), 'manas');
 });
 
-test('draft prices use the KGS amounts on the offer pages and preserve each billing unit', () => {
+test('draft prices preserve the currency and billing unit of every offer', () => {
   const amounts = (id, className) => {
     const source = readSource(routeCatalog.sources.find(item => item.id === id));
     const section = source.split(`className="${className}"`)[1]?.split('</section>')[0];
@@ -56,17 +58,21 @@ test('draft prices use the KGS amounts on the offer pages and preserve each bill
     return Array.from(section.matchAll(/(\d+ \d{3}) KGS/g), match => Number(match[1].replace(' ', '')));
   };
   const amountsByRoute = id => routeCatalog.tariffs.filter(tariff => tariff.routeId === id).map(tariff => tariff.amount);
-  assert.ok(routeCatalog.tariffs.every(tariff => tariff.currency === 'KGS'));
+  assert.ok(routeCatalog.tariffs.every(tariff => tariff.currency === (tariff.routeId === 'group-7' ? 'EUR' : 'KGS')));
   assert.deepEqual(amountsByRoute('private-6'), amounts('private-page', 'route-price'));
-  const group = routeCatalog.tariffs.filter(tariff => tariff.routeId === 'group-8');
-  const sections = readSource(routeCatalog.sources.find(item => item.id === 'group-page')).split('className="price-tier"').slice(1);
-  assert.equal(sections.length, 2);
-  for (const [index, mode] of ['passenger', 'selfdrive'].entries()) {
-    const table = sections[index].split('</section>')[0];
-    const prices = Array.from(table.matchAll(/"(\d+) PLACES?".*?"(\d+ \d{3}) KGS/gs), match => [Number(match[1]), Number(match[2].replace(' ', ''))]);
-    assert.deepEqual(group.filter(tariff => tariff.travelMode === mode).map(tariff => [tariff.seats, tariff.amount]), prices);
+  const group = routeCatalog.tariffs.filter(tariff => tariff.routeId === 'group-7');
+  assert.equal(group.length, 1);
+  const { amount, currency, minGuests, seats, unit } = group[0];
+  const offer = JSON.parse(readSource(routeCatalog.sources.find(item => item.id === 'group-offer'))).group;
+  assert.deepEqual(offer.price, { amount: 1750, currency: 'EUR', minGuests: 3 });
+  assert.deepEqual({ amount, currency, minGuests }, offer.price);
+  assert.equal(seats, null);
+  assert.equal(unit, 'person');
+  for (const lang of ['ru', 'en']) {
+    assert.equal(offer[lang].amount.replace(/\D/g, ''), String(amount));
+    assert.match(offer[lang].amount, /€|EUR/);
+    assert.doesNotMatch(offer[lang].amount, /от |from |KGS|сом|USD|\$/i);
   }
-  assert.ok(group.every(tariff => tariff.unit === 'person'));
   assert.deepEqual(amountsByRoute('winter-8'), amounts('winter-page', 'winter-pricing'));
   assert.equal(routeCatalog.tariffs.find(tariff => tariff.routeId === 'winter-8').unit, 'group');
   assert.deepEqual(routeCatalog.promotions, []);
@@ -123,6 +129,20 @@ test('a tariff without a unit or with expired verification cannot be quoted', ()
   data.tariffs[0].unit = 'person';
   data.tariffs[0].review = { ...data.tariffs[0].review, validUntil: '2026-11-18' };
   assert.equal(getQuotableTariffs('r', '2026-11-19', data).length, 0);
+});
+
+test('minimum group size must be a positive integer and never unlocks a draft tariff', () => {
+  const data = verifiedFixture();
+  const tariff = data.tariffs[0];
+  tariff.currency = 'EUR';
+  tariff.minGuests = 3;
+  assert.deepEqual(Array.from(validateCatalog(data)), []);
+  tariff.review = { status: 'draft', verifiedAt: null, validUntil: null, verifiedBy: null };
+  assert.equal(getQuotableTariffs('r', '2026-11-19', data).length, 0);
+  for (const size of [0, -1, 2.5, '3']) {
+    tariff.minGuests = size;
+    assert.ok(validateCatalog(data).includes('t: invalid minimum group size'));
+  }
 });
 
 test('duplicate IDs and unrecorded directional transfers are structural errors', () => {

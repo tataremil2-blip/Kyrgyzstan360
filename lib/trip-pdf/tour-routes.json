@@ -657,145 +657,143 @@
   {
     "id": "group",
     "title": {
-      "en": "Group 4×4 expedition · 8 days",
-      "ru": "Групповая экспедиция 4×4 · 8 дней"
+      "en": "Group 4×4 expedition · 7 days",
+      "ru": "Групповая экспедиция 4×4 · 7 дней"
     },
     "days": [
       {
         "title": {
-          "en": "Arrival in Bishkek",
-          "ru": "Прибытие в Бишкек"
+          "en": "Bishkek → Konorchek Canyons → Song-Kul",
+          "ru": "Бишкек → каньоны Конорчек → Сон-Куль"
         },
         "description": {
-          "en": "Meet your hosts at the airport, settle into a comfortable Bishkek hotel and ease into the adventure.",
-          "ru": "Встреча в аэропорту, размещение в комфортабельном отеле Бишкека и спокойное начало приключения."
-        },
-        "ids": [
-          "manas",
-          "bishkek"
-        ],
-        "overnight": {
-          "en": "Bishkek",
-          "ru": "Бишкек"
-        },
-        "booking": "https://www.booking.com/searchresults.html?ss=Bishkek%2C%20Kyrgyzstan"
-      },
-      {
-        "title": {
-          "en": "Bishkek → Kochkor → Song-Kul",
-          "ru": "Бишкек → Кочкор → Сон-Куль"
-        },
-        "description": {
-          "en": "Cross beautiful mountain passes, stop for picnic lunches with big views and sleep in yurts on the shore of the high-altitude lake.",
-          "ru": "Красивые перевалы, пикники с панорамными видами и ночёвка в юртах на берегу высокогорного озера."
+          "en": "We leave Bishkek early and park at the trailhead in Boom Gorge for a walk among the red cliffs of Konorchek. After lunch in Kochkor, we follow the switchbacks over Kalmak-Ashuu Pass to Lake Song-Kul. We settle into yurts and get a feel for daily life on the summer pastures. An optional horseback ride takes you along the lakeshore before sunset.",
+          "ru": "Выезжаем из Бишкека рано утром. В Боомском ущелье оставим машины у начала тропы и прогуляемся среди красных скал Конорчека. На обед остановимся в Кочкоре. Дальше поднимемся по серпантину на перевал Калмак-Ашуу и спустимся к высокогорному озеру Сон-Куль. В лагере познакомимся с бытом кочевников и устроимся в юртах. До заката можно прокатиться верхом вдоль берега."
         },
         "ids": [
           "bishkek",
+          "konorchek-access",
           "kochkor",
+          "kalmak-ashuu-pass",
           "sonkol"
         ],
         "overnight": {
-          "en": "Yurt camp at Song-Kul",
-          "ru": "Юрточный лагерь на Сон-Куле"
+          "en": "Yurt at Song-Kul",
+          "ru": "Юрта на Сон-Куле"
         },
-        "booking": "https://www.booking.com/searchresults.html?ss=Song-Kul%20Lake%2C%20Kyrgyzstan"
+        "booking": "https://www.booking.com/searchresults.html?ss=Song-Kul%20Lake%2C%20Kyrgyzstan",
+        "km": 318
       },
       {
         "title": {
-          "en": "Song-Kul → Tash-Rabat",
-          "ru": "Сон-Куль → Таш-Рабат"
+          "en": "Song-Kul → Moldo-Ashuu → Mels → Tash Rabat",
+          "ru": "Сон-Куль → Молдо-Ашуу → Мэлс → Таш-Рабат"
         },
         "description": {
-          "en": "Travel through dramatic gorges to Tash-Rabat, the Silk Road caravanserai and one of Kyrgyzstan’s most important landmarks. Overnight in comfortable rooms.",
-          "ru": "Через живописные ущелья едем к Таш-Рабату — караван-сараю Шёлкового пути и одной из главных достопримечательностей Кыргызстана. Ночуем в уютных комнатах."
+          "en": "After breakfast by the lake we cross Moldo-Ashuu Pass. We’ll stop above the switchbacks to see the road winding down the mountainside. Mels is our second pass of the day. By evening we reach the valley of Tash Rabat. Spend the night in a yurt or choose a more comfortable room. We’ll arrange your preference in advance.",
+          "ru": "После завтрака у озера едем через перевал Молдо-Ашуу. Сделаем остановку над серпантином, чтобы рассмотреть, как дорога петляет по склону. Второй перевал дня — Мэлс. К вечеру спустимся в долину Таш-Рабат. Здесь можно провести ночь в юрте или выбрать более комфортабельную комнату. Вариант проживания согласуем заранее."
         },
         "ids": [
           "sonkol",
+          "moldo-ashuu-pass",
+          "mels-pass",
           "tashrabat"
         ],
         "overnight": {
-          "en": "Tash-Rabat",
-          "ru": "Таш-Рабат"
+          "en": "Yurt or room at Tash Rabat",
+          "ru": "Юрта или комната в Таш-Рабате"
         },
-        "booking": "https://www.booking.com/searchresults.html?ss=Tash%20Rabat%2C%20Kyrgyzstan"
+        "booking": "https://www.booking.com/searchresults.html?ss=Tash%20Rabat%2C%20Kyrgyzstan",
+        "km": 181
       },
       {
         "title": {
-          "en": "Tash-Rabat → Kel-Suu",
-          "ru": "Таш-Рабат → Кель-Суу"
+          "en": "Tash Rabat → Ak-Muz → Bosogo → Kok-Kyya",
+          "ru": "Таш-Рабат → Ак-Муз → Босого → Кок-Кыя"
         },
         "description": {
-          "en": "Enter the border zone and follow the Chinese frontier to Kel-Suu, one of the country’s most beautiful and remote lakes.",
-          "ru": "Въезжаем в пограничную зону и вдоль границы с Китаем направляемся к Кель-Суу — одному из самых красивых и отдалённых озёр страны."
+          "en": "We spend the morning exploring Tash Rabat. This stone caravanserai sheltered merchants and their goods on the Silk Road. We’ll step inside the rooms where travellers rested before the next mountain crossing.\nOur road leads through Ak-Muz village and Bosogo Gorge. At the border-zone checkpoint we show our passports and permits. Once we’ve settled into camp in Kok-Kyya Valley, the rest of the day is yours to walk by the river or relax before tomorrow’s trip to the lake.",
+          "ru": "Утром осмотрим Таш-Рабат. Этот каменный караван-сарай на Великом шёлковом пути служил укрытием для купцов и их товаров. Заглянем в комнаты, где путники останавливались перед следующим переходом через горы.\nИз Таш-Рабата едем через село Ак-Муз и ущелье Босого. На въезде в пограничную зону покажем документы и пропуска. В долине Кок-Кыя оставим вещи в лагере. Остаток дня свободен для прогулки вдоль реки и отдыха перед выходом к озеру."
         },
         "ids": [
           "tashrabat",
-          "kel-suu"
+          "ak-muz",
+          "bosogo",
+          "kok-kiya"
         ],
         "overnight": {
-          "en": "Kel-Suu area",
-          "ru": "Район Кель-Суу"
+          "en": "Camp in Kok-Kyya Valley",
+          "ru": "Лагерь в долине Кок-Кыя"
         },
-        "booking": "https://www.booking.com/searchresults.html?ss=Kok-Kiya%2C%20Kel-Suu%2C%20Kyrgyzstan"
+        "booking": "https://www.booking.com/searchresults.html?ss=Kok-Kiya%2C%20Kel-Suu%2C%20Kyrgyzstan",
+        "km": 221
       },
       {
         "title": {
-          "en": "Kel-Suu → Naryn",
-          "ru": "Кель-Суу → Нарын"
+          "en": "Kok-Kyya → Lake Kel-Suu → Naryn",
+          "ru": "Кок-Кыя → озеро Кель-Суу → Нарын"
         },
         "description": {
-          "en": "Reach the lake by special transport across fast rivers and wetlands, take a boat ride when conditions allow, then continue to Naryn for a comfortable hotel stay.",
-          "ru": "На специальном транспорте пересекаем быстрые реки и заболоченные участки к озеру. Если позволяют условия, катаемся на лодке, затем едем в Нарын и размещаемся в отеле."
+          "en": "After an early breakfast we leave the jeep at camp. It’s a moderate walk across the plateau, about 5 km each way. You can also ride a horse for USD 50 per person or cross the streams and marshes in a Soviet-era GAZ-66 “Shishiga” or Ural truck for USD 150 per group.\nMy tip is to make time for a boat ride. Beyond the first bend, the cliffs hide a stretch of lake you can only see from the water. Bring your camera for the view from the water. We return to Kok-Kyya, pick up our jeep and drive back to Naryn for the night.",
+          "ru": "После раннего завтрака оставляем джип в лагере. До Кель-Суу около 5 км в одну сторону по плато. Пешком это прогулка средней сложности. Можно поехать верхом за 50 USD с человека или проехать через броды и заболоченные участки на советском вездеходе ГАЗ-66 («Шишига») или «Урал» за 150 USD за всю группу.\nМой совет — выделите время на лодку. За первым поворотом скалы сходятся так близко, что с берега эту часть озера совсем не видно. Захватите камеру для съёмки с воды. Возвращаемся в Кок-Кыю, пересаживаемся в наш джип и едем на ночь в Нарын."
         },
         "ids": [
+          "kok-kiya",
           "kel-suu",
+          "kok-kiya",
           "naryn"
         ],
         "overnight": {
-          "en": "Naryn",
-          "ru": "Нарын"
+          "en": "Hotel in Naryn",
+          "ru": "Отель в Нарыне"
         },
-        "booking": "https://www.booking.com/searchresults.html?ss=Naryn%2C%20Kyrgyzstan"
+        "booking": "https://www.booking.com/searchresults.html?ss=Naryn%2C%20Kyrgyzstan",
+        "km": 142
       },
       {
         "title": {
-          "en": "Naryn → Kadji-Sai",
-          "ru": "Нарын → Каджи-Сай"
+          "en": "Naryn → Eki-Naryn → Tosor Pass → Tosor",
+          "ru": "Нарын → Эки-Нарын → перевал Тосор → Тосор"
         },
         "description": {
-          "en": "Cross a 4,000-metre pass, with views of snowy summits and glaciers, before reaching the southern shore of Issyk-Kul.",
-          "ru": "Пересекаем перевал высотой 4 000 метров с видами на снежные вершины и ледники, затем спускаемся к южному берегу Иссык-Куля."
+          "en": "We leave Naryn early and stop where two mountain rivers meet at Eki-Naryn. We allow the whole day for the drive over Tosor Pass to the village of Tosor on Issyk-Kul’s south shore. If daylight allows, we’ll take a walk along the lake.\nIn September and whenever the weather changes, we’ll agree on the road to the lake with the group in advance. We’ll cross the pass only if conditions allow.",
+          "ru": "Рано утром выезжаем из Нарына. В Эки-Нарыне остановимся у слияния двух горных рек. На дорогу через перевал Тосор отводим весь день. Внизу нас ждёт село Тосор на южном берегу Иссык-Куля. Если приедем засветло, успеем прогуляться у воды.\nВ сентябре и при перемене погоды заранее согласуем с группой дорогу к озеру. Поедем через перевал только при подходящих условиях."
         },
         "ids": [
           "naryn",
-          "kadji-sai"
+          "eki-naryn",
+          "tosor-pass",
+          "tosor"
         ],
         "overnight": {
-          "en": "Kadji-Sai",
-          "ru": "Кажы-Сай"
+          "en": "Stay in Tosor village",
+          "ru": "Ночлег в селе Тосор"
         },
-        "booking": "https://www.booking.com/searchresults.html?ss=Kaji-Say%2C%20Kyrgyzstan"
+        "booking": "https://www.booking.com/searchresults.html?ss=Tosor%2C%20Kyrgyzstan",
+        "km": 209
       },
       {
         "title": {
-          "en": "Kadji-Sai → Karakol",
-          "ru": "Каджи-Сай → Каракол"
+          "en": "Skazka Canyon → Barskoon → Jeti-Oguz → Karakol",
+          "ru": "Каньон Сказка → Барскоон → Джеты-Огуз → Каракол"
         },
         "description": {
-          "en": "Watch an eagle-hunting show, explore Skazka Nature Park and Barskoon Waterfall — where Yuri Gagarin once recovered — then settle into Karakol.",
-          "ru": "Посмотрим шоу с беркутом, посетим природный парк Сказка и водопад Барскоон, где когда-то отдыхал Юрий Гагарин, затем разместимся в Караколе."
+          "en": "We spend the morning in Skazka Canyon with a berkutchi, a traditional eagle hunter. Watch him work with his golden eagle, learn about the bird’s temperament and ask questions. After the demonstration we head into Barskoon Gorge.\nA short hike takes us to the first waterfall and back to the jeeps. We aim to reach Jeti-Oguz at sunset to see the red cliffs of the Seven Bulls change colour in the evening light. We spend the night in Karakol.",
+          "ru": "Утро проведём в каньоне Сказка. Здесь встретимся с беркутчи. Он покажет, как работает с беркутом, расскажет о характере птицы и ответит на вопросы. После показательного выступления отправимся в ущелье Барскоон.\nПройдём по тропе к первому водопаду и вернёмся к машинам. К закату доберёмся до Джеты-Огуза, чтобы увидеть, как меняется цвет скал «Семь быков» в вечернем свете. На ночлег едем в Каракол."
         },
         "ids": [
-          "kadji-sai",
+          "tosor",
           "skazka-canyon",
           "barskoon-waterfall",
+          "seven-bulls",
           "karakol"
         ],
         "overnight": {
-          "en": "Karakol",
-          "ru": "Каракол"
+          "en": "Hotel in Karakol",
+          "ru": "Отель в Караколе"
         },
-        "booking": "https://www.booking.com/searchresults.html?ss=Karakol%2C%20Kyrgyzstan"
+        "booking": "https://www.booking.com/searchresults.html?ss=Karakol%2C%20Kyrgyzstan",
+        "km": 183
       },
       {
         "title": {
@@ -803,8 +801,8 @@
           "ru": "Каракол → Кырчын → Бишкек"
         },
         "description": {
-          "en": "Return to Bishkek via Kyrchyn Gorge, home of the World Nomad Games. Celebrate the journey with a farewell dinner and a transfer to your hotel.",
-          "ru": "Возвращаемся в Бишкек через ущелье Кырчын, место проведения Всемирных игр кочевников. Завершаем поездку прощальным ужином и трансфером в отель."
+          "en": "We leave Karakol early and follow the north shore of Issyk-Kul. We turn into the mountains for a walk across the Kyrchyn pastures, where the Universe of Nomads village opened for the 2026 World Nomad Games. After our walk we drive back to Bishkek, aiming to arrive in the evening.",
+          "ru": "Рано выезжаем из Каракола вдоль северного берега Иссык-Куля. В горах свернём к пастбищу Кырчын и прогуляемся по поляне, где к Всемирным играм кочевников 2026 года открыли этногородок «Вселенная кочевников». После прогулки отправляемся в Бишкек. Возвращение планируем на вечер."
         },
         "ids": [
           "karakol",
@@ -812,19 +810,20 @@
           "bishkek"
         ],
         "overnight": {
-          "en": "Bishkek",
-          "ru": "Бишкек"
-        }
+          "en": "Evening arrival in Bishkek",
+          "ru": "Возвращение в Бишкек вечером"
+        },
+        "km": 425
       }
     ],
     "notes": [
       {
-        "en": "The mapped road route is for planning, not turn-by-turn navigation. Weather, mountain roads, permits and accommodation can change the programme.",
-        "ru": "Показан дорожный маршрут для планирования, не навигационный GPS-трек. Погода, горные дороги, разрешения и размещение могут изменить программу."
+        "en": "Each guest needs a permit for the Kel-Suu border zone. Contact Emil at least two weeks before departure to arrange the paperwork.",
+        "ru": "Для Кель-Суу нужен погранпропуск на каждого участника. Свяжитесь с Эмилем минимум за две недели до выезда, чтобы успеть оформить документы."
       },
       {
-        "en": "Kel-Suu requires border-zone permit support; final accommodation and access are confirmed before departure.",
-        "ru": "Для Кель-Суу требуется пограничный пропуск; размещение и доступ подтверждаются перед выездом."
+        "en": "The map shows the route over Tosor Pass. For September departures, we’ll confirm the route and distance according to the weather and road conditions.",
+        "ru": "На карте показан маршрут через перевал Тосор. Для сентябрьских заездов дорогу и километраж уточним с учётом погоды и состояния перевала."
       }
     ]
   },

@@ -7,7 +7,7 @@ import InquiryForm from "./InquiryForm";
 
 type Departure = { month: string; dates: string[] };
 
-export default function GroupDepartureCalendar({ departures }: { departures: Departure[] }) {
+export default function GroupDepartureCalendar({ departures, duration, amount }: { departures: Departure[]; duration: number; amount: string }) {
   const translate = useTranslator();
   const { locale } = useLocale();
   const ru = locale === "ru";
@@ -16,8 +16,8 @@ export default function GroupDepartureCalendar({ departures }: { departures: Dep
 
   return <section className="k360-container gt-section" id="departures" aria-labelledby="group-departures-title">
     <h2 id="group-departures-title">{ru ? "Даты выездов в 2027 году" : "2027 departures"}</h2>
-    <p>{ru ? "Выберите даты, чтобы уточнить наличие мест. Первый день — встреча в Бишкеке, затем семь дней в пути."
-      : "Pick your dates to check availability. You’ll spend the first day in Bishkek and the next seven on the road."}</p>
+    <p>{ru ? "Выберите заезд. В первый день выезжаем из Бишкека рано утром, в последний возвращаемся вечером. Для сентябрьских поездок дорогу через горы согласуем по погоде."
+      : "Choose a departure. We leave Bishkek early on the first day and return in the evening on the last. In September we’ll confirm the mountain route based on the weather."}</p>
     <div className="gt-months">
       {departures.map(({ month, dates }) => <div key={month}>
         <h3>{translate(month)}</h3>
@@ -38,10 +38,12 @@ export default function GroupDepartureCalendar({ departures }: { departures: Dep
       <div>
         <button type="button" className="gt-close" aria-label={translate("Close booking form")}
           onClick={() => dialog.current?.close()}>×</button>
-        <p className="k360-kicker">{ru ? "Групповой тур · 8 дней" : "Group tour · 8 days"}</p>
+        <p className="k360-kicker">{ru ? `Групповой тур · ${duration} дней` : `Group tour · ${duration} days`}</p>
         <h2 id="group-booking-title">{selectedDate}</h2>
+        <div className="gt-price"><strong>{amount}</strong><span>{ru ? "за человека" : "per person"}</span></div>
         {selectedDate && <InquiryForm compact groupBooking tour="Group expedition" preferredDates={selectedDate}
-          submitLabel={ru ? "Уточнить наличие мест" : "Check availability"} />}
+          duration={duration} submitLabel={ru ? "Оставить заявку" : "Request a place"} />}
+        <p className="gt-request-note">{ru ? "Подача заявки бесплатна. Место закрепим после подтверждения и предоплаты 20%." : "There is no charge to enquire. Your place is secured after confirmation and a 20% deposit."}</p>
       </div>
     </dialog>
   </section>;

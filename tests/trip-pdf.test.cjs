@@ -426,6 +426,40 @@ test('All commercial tours have verified catalogue stops and full bilingual prog
  assert.equal(render.resolveTrip({lang:'ru',tour:tours[0].id,stops:['bishkek']}),null);
 });
 
+test('Seven-day group route starts in Bishkek and reaches Kok-Kyya through Ak-Muz and Bosogo',async()=>{
+ const tour=tourGeometry.getTourRoute('group');
+ const ids=tourGeometry.tourStopIds(tour);
+ assert.deepEqual(ids,[
+  'bishkek','konorchek-access','kochkor','kalmak-ashuu-pass','sonkol','moldo-ashuu-pass','mels-pass',
+  'tashrabat','ak-muz','bosogo','kok-kiya','kel-suu','kok-kiya','naryn','eki-naryn','tosor-pass',
+  'tosor','skazka-canyon','barskoon-waterfall','seven-bulls','karakol','kyrchyn-gorge','bishkek',
+ ]);
+ assert.deepEqual(tour.days.slice(0,-1).map(day=>day.ids.at(-1)),['sonkol','tashrabat','kok-kiya','naryn','tosor','karakol']);
+ assert.equal(tour.days.at(-1).booking,undefined);
+ const {travelRoads}=load('lib/travel/roads.ts',{'../trip-pdf/tour-routes':tourGeometry},
+  {fetch:async()=>{throw Error('Expected stored roads')}});
+ const legs=await travelRoads(ids);
+ const pageLegs=tourGeometry.tourRoadSegments(ids);
+ for(const [i,leg] of legs.entries()){
+  assert.ok(leg.road.length>=2);
+  assert.deepEqual(leg.gaps,pageLegs[i].gaps);
+  assert.deepEqual(leg.road[0],pageLegs[i].road[0]);
+  assert.deepEqual(leg.road.at(-1),pageLegs[i].road.at(-1));
+ }
+ let index=0;
+ for(const day of tour.days){
+  const count=day.ids.length-1;
+  const meters=legs.slice(index,index+count).reduce((sum,leg)=>sum+leg.meters,0);
+  assert.equal(day.km,Math.round(meters/1000));
+  index+=count;
+ }
+ assert.equal(index,legs.length);
+ assert.equal(Math.round(legs.reduce((sum,leg)=>sum+leg.meters,0)/1000),1680);
+ const scheduleInput=schedule.scheduleFor(ids,tour.days);
+ assert.equal(scheduleInput.days,7);
+ assert.equal(scheduleInput.stopNights.reduce((a,b)=>a+b,0),6);
+});
+
 test('Private tour keeps programme pins out of custom trips and excludes both Kel-Suu approaches from driving costs',async()=>{
  const tour=tourGeometry.getTourRoute('individual');
  const ids=tourGeometry.tourStopIds(tour);

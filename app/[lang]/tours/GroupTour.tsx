@@ -3,6 +3,8 @@ import type { Locale } from "@/lib/i18n";
 import { getTranslator } from "@/lib/server-translations";
 import { getTourRoute } from "@/lib/trip-pdf/tour-routes";
 import offers from "@/lib/travel/tour-offers.json";
+import { tourClips } from "@/lib/field-clips";
+import FieldClips from "../FieldClips";
 import GroupDepartureCalendar from "../GroupDepartureCalendar";
 import InquiryForm from "../InquiryForm";
 import LandingHeader from "../LandingHeader";
@@ -17,14 +19,13 @@ import "./highland-loop.css";
 import "./group-tour.css";
 
 const groupIncluded = ["4×4 group transport and fuel", "Experienced local driver-guide", "Accommodation according to the program", "Cultural stops and route coordination", "Kel-Suu border-zone permit support"];
-const groupNotIncluded = ["International flights", "Travel & medical insurance", "Meals at city cafés", "Optional horse and boat activities"];
 
 const groupDepartures = [
-  { month: "May", dates: ["01 — 08", "12 — 19", "24 — 31"] },
-  { month: "June", dates: ["05 — 12", "19 — 26", "30 Jun — 07 Jul"] },
-  { month: "July", dates: ["13 — 20", "24 — 31"] },
-  { month: "August", dates: ["03 — 10", "20 — 27", "31 Aug — 07 Sep"] },
-  { month: "September", dates: ["10 — 17", "21 — 28"] },
+  { month: "May", dates: ["01 — 07", "12 — 18", "24 — 30"] },
+  { month: "June", dates: ["05 — 11", "19 — 25", "30 Jun — 06 Jul"] },
+  { month: "July", dates: ["13 — 19", "24 — 30"] },
+  { month: "August", dates: ["03 — 09", "20 — 26", "31 Aug — 06 Sep"] },
+  { month: "September", dates: ["10 — 16", "21 — 27"] },
 ];
 
 const photos = [
@@ -32,7 +33,7 @@ const photos = [
   tourPhotos.trail, tourPhotos.issykKul, tourPhotos.skazka, tourPhotos.falls,
   { src: "/journeys/12-days/son-kul-lake.jpeg", alt: { en: "Yurts on the shore of Song-Kul", ru: "Юрты на берегу Сон-Куля" } },
   { src: "/journeys/12-days/hero-mountain-road.jpeg", alt: { en: "A winding mountain road in Kyrgyzstan", ru: "Извилистая горная дорога в Кыргызстане" } },
-  { src: "/journeys/birthday-45/arrival-transport.jpeg", alt: { en: "Transport welcoming the group in Kyrgyzstan", ru: "Транспорт для встречи группы в Кыргызстане" } },
+  { src: "/journeys/birthday-45/eagle-show.jpeg", alt: { en: "A golden eagle demonstration with a local berkutchi", ru: "Показательное выступление беркутчи с орлом" } },
 ];
 
 const expeditionVehicles = [
@@ -45,22 +46,31 @@ export default async function GroupTour({ lang }: { lang: Locale }) {
   const t = (ru: string, en: string) => lang === "ru" ? ru : en;
   const offer = offers.group[lang];
   const route = getTourRoute("group")!;
-  return <main className="k360-home k360-landing highland group-expedition">
+  const duration = route.days.length;
+  const seat = t("за человека", "per person");
+  const groupNotIncluded = [
+    t("Встреча в аэропорту и проживание в Бишкеке до тура", "Airport pickup and accommodation in Bishkek before the tour"),
+    translate("International flights"), translate("Travel & medical insurance"), translate("Meals at city cafés"),
+    t("Конные прогулки, вездеход к Кель-Суу и лодка", "Horse rides, the truck to Kel-Suu and the boat ride"),
+  ];
+  return <main className="k360-home k360-landing highland group-expedition group-jeep-tour">
     <LandingHeader lang={lang} catalog />
     <div className="k360-container" id="overview">
       <a className="hl-back" href={`/${lang}/tours#summer`}>← {t("Все летние туры", "All summer tours")}</a>
       <section className="hl-intro">
         <div>
-          <p className="k360-kicker">{t("Групповой тур · от 3 гостей", "Group tour · 3 or more guests")}</p>
+          <p className="k360-kicker">{t("Групповой тур · от 3 человек", "Group tour · 3 or more guests")}</p>
           <h1>{t("По Кыргызстану на внедорожниках", "Kyrgyzstan by 4×4")}</h1>
-          <p>{t("Из Бишкека едем к юртам на Сон-Куле и караван-сараю Таш-Рабат. У Кель-Суу подойдём к отвесным скалам у воды, а на обратном пути заглянем в каньон Сказка на южном берегу Иссык-Куля.",
-            "From Bishkek we’ll head for the yurts of Song-Kul and the Silk Road caravanserai at Tash Rabat. We’ll visit the cliffs of Kel-Suu and explore the red ridges of Skazka Canyon on Issyk-Kul’s south shore.")}</p>
+          <p>{t("Из Бишкека отправимся к юртам на Сон-Куле. Через два перевала доберёмся до караван-сарая Таш-Рабат, а оттуда поедем к скалам Кель-Суу. На Иссык-Куле познакомимся с беркутчи и встретим закат у красных скал Джеты-Огуза.",
+            "From Bishkek we’ll drive to the yurts of Song-Kul, cross two passes to the caravanserai at Tash Rabat and explore the cliffs of Kel-Suu. On Issyk-Kul’s south shore we’ll meet a traditional eagle hunter before sunset at Jeti-Oguz.")}</p>
           <ul className="hl-facts">
-            <li>{t("8 дней", "8 days")}</li><li>{t("Май — октябрь", "May – October")}</li><li>{t("Старт в Бишкеке", "From Bishkek")}</li>
+            <li>{t("7 дней · 6 ночей", "7 days · 6 nights")}</li>
+            <li>{t("≈ 1 680 км", "≈ 1,680 km")}</li>
+            <li>{t("Май — сентябрь", "May – September")}</li>
           </ul>
-          <div className="gt-price"><strong>{offer.amount}</strong><span>{offer.unit}</span></div>
+          <div className="gt-price"><strong>{offer.amount}</strong><span>{seat}</span></div>
           <div className="hl-links">
-            <a className="k360-primary-button" href="#departures">{t("Выбрать даты", "Choose dates")} <span aria-hidden="true">↓</span></a>
+            <a className="k360-primary-button" href="#departures">{t("Забронировать место", "Book a place")} <span aria-hidden="true">↓</span></a>
             <a href="#program">{t("Карта и программа", "Map and itinerary")} ↓</a>
           </div>
         </div>
@@ -71,15 +81,23 @@ export default async function GroupTour({ lang }: { lang: Locale }) {
       <nav className="gt-nav" aria-label={translate("Group tour sections")}>
         <a href="#program">{t("Маршрут", "Itinerary")}</a>
         <a href="#vehicles">{t("Машины", "Vehicles")}</a>
-        <a href="#prices">{t("Цены", "Prices")}</a>
+        <a href="#prices">{t("Стоимость", "Price")}</a>
         <a href="#included">{t("Что входит", "What’s included")}</a>
         <a href="#departures">{t("Даты", "Dates")}</a>
-        <a href="#extreme">{t("Дополнительный день", "Extra day")}</a>
+        <a href="#video">{t("Видео", "Clips")}</a>
         <a href="#booking">{t("Оставить заявку", "Enquire")} →</a>
       </nav>
     </div>
 
-    <div id="program"><TourRouteMap route={route} lang={lang} /></div>
+    <div id="program">
+      <aside className="k360-container hl-tip gt-arrival">
+        <h2>{t("До старта", "Before the trip")}</h2>
+        <p>{t("В первый день выезжаем из Бишкека рано утром. Если прилетаете накануне, можем встретить вас в аэропорту Манас и забронировать отель в Бишкеке. Трансфер и ночь в городе оплачиваются отдельно.",
+          "We leave Bishkek early on day one. If you arrive the day before, we can meet you at Manas Airport and book a hotel in Bishkek. Both the airport transfer and the night in town cost extra.")}</p>
+      </aside>
+      <TourRouteMap route={route} lang={lang} />
+    </div>
+    <div id="video"><FieldClips lang={lang} clips={tourClips} title={t("На маршруте с Эмилем", "On the road with Emil")} /></div>
 
     <section className="k360-container gt-section" id="vehicles">
       <h2>{t("На чём поедем", "Our vehicles")}</h2>
@@ -99,58 +117,42 @@ export default async function GroupTour({ lang }: { lang: Locale }) {
     </section>
 
     <section className="k360-container gt-section" id="prices">
-      <h2>{t("Сколько стоит поездка", "Trip prices")}</h2>
-      <p>{t("Цена за человека зависит от количества мест в машине и от того, кто за рулём. Итоговую сумму в сомах подтвердим для ваших дат.",
-        "The price per guest depends on how many seats you book and who drives. We’ll confirm the final price in KGS for your dates.")}</p>
-      <div className="gt-pair">
-        <section className="price-tier">
-          <h3 id="passenger">{t("С водителем-гидом", "With a driver-guide")}</h3>
-          <p>{t("За рулём местный гид. Вы едете пассажиром и можете сосредоточиться на видах за окном.",
-            "A local guide takes the wheel so you can sit back and enjoy the views.")}</p>
-          <table aria-labelledby="passenger">
-            <thead><tr><th scope="col">{t("Места", "Places")}</th><th scope="col">{t("За человека", "Per guest")}</th></tr></thead>
-            <tbody>
-              <tr><th scope="row">{translate("1 PLACE").toLowerCase()}</th><td>{translate("204 800 KGS (≈ $2,342 / €2,180)")}</td></tr>
-              <tr><th scope="row">{translate("2 PLACES").toLowerCase()}</th><td>{translate("180 300 KGS (≈ $2,062 / €1,920)")}</td></tr>
-              <tr><th scope="row">{translate("3 PLACES").toLowerCase()}</th><td>{translate("164 400 KGS (≈ $1,880 / €1,750)")}</td></tr>
-            </tbody>
-          </table>
-        </section>
-        <section className="price-tier">
-          <h3 id="selfdrive">{t("За рулём арендованного 4×4", "Drive a rented 4×4")}</h3>
-          <p>{t("От двух гостей. В экипаже до четырёх человек можно меняться за рулём. Наша команда сопровождает вас на маршруте.",
-            "For two to four guests. Share the driving with your crew while our team accompanies you on the route.")}</p>
-          <table aria-labelledby="selfdrive">
-            <thead><tr><th scope="col">{t("Места", "Places")}</th><th scope="col">{t("За человека", "Per guest")}</th></tr></thead>
-            <tbody>
-              <tr><th scope="row">{translate("2 PLACES").toLowerCase()}</th><td>{translate("180 300 KGS (≈ $2,062 / €1,920)")}</td></tr>
-              <tr><th scope="row">{translate("3 PLACES").toLowerCase()}</th><td>{translate("164 400 KGS (≈ $1,880 / €1,750)")}</td></tr>
-              <tr><th scope="row">{translate("4 PLACES").toLowerCase()}</th><td>{translate("164 400 KGS (≈ $1,880 / €1,750)")}</td></tr>
-            </tbody>
-          </table>
-        </section>
+      <div className="gt-reserve">
+        <div>
+          <p className="k360-kicker">{t("7 дней · группа от 3 человек", "7 days · groups of 3 or more")}</p>
+          <h2>{offer.amount} <span>{seat}</span></h2>
+          <p>{t("Можно ехать пассажиром или сесть за руль арендованного внедорожника. Обсудим это после заявки. Стоимость места одинакова для всех.",
+            "Join as a passenger or drive a rented 4×4. We’ll talk through your preference after you enquire. The price per person is the same either way.")}</p>
+        </div>
+        <a className="k360-primary-button" href="#departures">{t("Забронировать место", "Book a place")} <span aria-hidden="true">↓</span></a>
       </div>
       <div className="gt-pair gt-included" id="included">
-        {[groupIncluded, groupNotIncluded].map((items, i) => <div key={items[0]}>
+        {[groupIncluded.map(item => translate(item)), groupNotIncluded].map((items, i) => <div key={items[0]}>
           <h3>{i ? t("Оплачивается отдельно", "Not included") : t("Входит в стоимость", "Included")}</h3>
-          <ul>{items.map(item => <li key={item}><span aria-hidden="true">{i ? "–" : "✓"}</span>{translate(item)}</li>)}</ul>
+          <ul>{items.map(item => <li key={item}><span aria-hidden="true">{i ? "–" : "✓"}</span>{item}</li>)}</ul>
         </div>)}
       </div>
     </section>
 
-    <GroupDepartureCalendar departures={groupDepartures} />
-    <TripCallout id="booking" eyebrow={t("Групповой тур · май — октябрь", "Group tour · May – October")}
-      heading={t("Обсудим вашу поездку", "Plan your trip with us")}
-      inquiry={<InquiryForm groupBooking tour="Group tour" submitLabel={t("Оставить заявку", "Request a quote")} />}>
-      <p>{t("Укажите удобные даты, количество гостей и кто будет за рулём. Эмиль проверит свободные места и уточнит стоимость.",
-        "Tell us your preferred dates, group size and who will drive. Emil will check availability and confirm the price.")}</p>
+    <GroupDepartureCalendar departures={groupDepartures} duration={duration} amount={offer.amount} />
+    <TripCallout id="booking" eyebrow={t("Групповой тур · май — сентябрь 2027", "Group tour · May – September 2027")}
+      heading={t("Оставить заявку", "Request a place")}
+      inquiry={<InquiryForm groupBooking tour="Group tour" duration={duration} submitLabel={t("Оставить заявку", "Enquire now")} />}>
+      <p>{t("Напишите, сколько вас и когда хотите поехать. Если нужны встреча в аэропорту и отель в Бишкеке, укажите это в заявке. Эмиль проверит свободные места и до предоплаты подтвердит сумму в сомах.",
+        "Tell us when you’d like to travel, how many of you are coming and whether you need airport pickup or a hotel in Bishkek. Emil will check availability and confirm the amount in Kyrgyz som before you pay.")}</p>
       <TourPaymentNote lang={lang} />
     </TripCallout>
-    <TripCallout id="extreme" eyebrow={t("По желанию", "Optional add-on")}
+    <TripCallout id="extreme" eyebrow={t("По желанию · за отдельную плату", "Optional · extra cost")}
       heading={t("Ещё один день в горах", "An extra day in the mountains")}
       inquiry={<InquiryForm groupBooking tour="Extreme add-on request" submitLabel={t("Узнать условия", "Ask about activities")} />}>
       <p>{t("Можно добавить поездку на квадроциклах, прогулку на гидроциклах или эндуро для тех, кто уже ездил по бездорожью. Напишите, что интересно, и мы уточним условия и доступность на ваши даты.",
         "Add a quad bike ride, a jet ski outing or an enduro ride for experienced off-road riders. Tell us which activity you’d like and we’ll check requirements and availability.")}</p>
     </TripCallout>
+    <p className="k360-container gt-agency">{t("Работаем с турагентствами и туроператорами.", "We welcome travel agency and tour operator partners.")}{" "}
+      <a href={`/${lang}/plan-your-trip?` + new URLSearchParams({
+        source: route.id, duration: String(duration), from: `/${lang}/tours/group`,
+        trip: t("Сотрудничество B2B · ", "B2B partnership · ") + route.title[lang],
+      })}>{t("Обсудить сотрудничество", "Discuss a partnership")} →</a>
+    </p>
   </main>;
 }

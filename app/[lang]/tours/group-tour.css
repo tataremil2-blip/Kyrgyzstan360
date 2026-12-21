@@ -1,7 +1,7 @@
 .group-expedition :is(#program, #experience, .gt-section, #included) { scroll-margin-top: 88px; }
 .group-expedition .hl-intro > * { min-width: 0; }
-.gt-price { display: grid; gap: 3px; margin-top: 18px; color: var(--k360-muted); font-size: 14px; }
-.gt-price strong { font-size: clamp(17px, 1.5vw, 21px); line-height: 1.3; letter-spacing: -.025em; color: var(--k360-pine); }
+.gt-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-top: 18px; color: var(--k360-muted); font-size: 14px; }
+.gt-price strong { font-size: clamp(22px, 2.1vw, 28px); line-height: 1.3; letter-spacing: -.025em; color: var(--k360-pine); }
 .gt-nav {
   display: flex; align-items: center; flex-wrap: wrap; gap: 0 clamp(16px, 2.5vw, 36px);
   padding: 6px 20px; margin-top: 32px; background: var(--k360-mist); border-radius: var(--k360-radius);
@@ -41,13 +41,23 @@
 }
 .group-expedition .gt-section :is(.price-tier, .gt-car) p { font-size: 15px; margin-top: 8px; }
 .group-expedition .gt-section .price-tier p { margin-bottom: 20px; }
-.price-tier table { margin-top: auto; width: 100%; border-collapse: collapse; text-align: left; font-size: 15px; }
-.price-tier :is(td, th) { padding: 12px 0; border-bottom: 1px solid var(--k360-line); }
-.price-tier :is(td, th:last-child) { text-align: right; }
-.price-tier th { font-weight: 550; white-space: nowrap; padding-right: 8px; }
-.price-tier thead th { color: var(--k360-muted); font-size: 14px; padding: 0 0 10px; }
-.price-tier td { color: var(--k360-pine); font-weight: 700; font-variant-numeric: tabular-nums; }
-.price-tier tbody tr:last-child > * { border: 0; padding-bottom: 0; }
+.group-jeep-tour #video { scroll-margin-top: 88px; }
+.group-jeep-tour .tour-map-program h3 { margin-bottom: 10px; font-size: clamp(19px, 1.65vw, 23px); letter-spacing: -.025em; text-wrap: balance; }
+.group-jeep-tour .tour-map-program article { background: var(--k360-surface); }
+.group-jeep-tour .tour-map-program article p { white-space: pre-line; max-width: 78ch; margin-bottom: 18px; }
+.group-jeep-tour .gt-arrival { box-sizing: border-box; }
+.gt-reserve {
+  display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  border: 1px solid var(--k360-line); border-radius: var(--k360-radius);
+  background: var(--k360-surface); padding: clamp(20px, 2.5vw, 32px);
+}
+.group-jeep-tour .gt-reserve h2 { margin-top: 8px; color: var(--k360-pine); font-variant-numeric: tabular-nums; }
+.gt-reserve h2 span { display: inline-block; font-size: 18px; letter-spacing: -.02em; font-weight: 600; }
+.gt-reserve .k360-primary-button { flex: none; }
+.group-jeep-tour .gt-section .gt-dialog .gt-request-note { font-size: 14px; margin-top: 14px; }
+.gt-agency { margin-block: 24px var(--section-space); color: var(--k360-muted); font-size: 15px; }
+.gt-agency a { color: var(--k360-pine); font-weight: 700; text-underline-offset: 3px; }
+.gt-agency a:hover { text-decoration: underline; }
 .gt-included { padding: clamp(18px, 2vw, 26px); background: var(--k360-mist); border-radius: var(--k360-radius); }
 .gt-included li { display: flex; gap: 12px; font-size: 15px; line-height: 1.45; margin-top: 10px; }
 .gt-included li span { color: var(--k360-pine); font-weight: 750; }
@@ -79,6 +89,10 @@ body:has(.gt-dialog[open]) { overflow: hidden; }
   .gt-nav { column-gap: 18px; }
 }
 @media (max-width: 800px) {
+  .gt-reserve { display: grid; gap: 18px; }
+  .group-jeep-tour .tour-map-days { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .group-jeep-tour .tour-map-days button { line-height: 1.2; padding: 6px 3px; }
+
   .album-cover .journey-photo-album-grid { height: clamp(210px, 62vw, 360px); gap: 7px; }
   .album-cover .journey-photo-album-thumb { border-radius: 14px; }
   .gt-nav { padding: 4px 14px; margin-top: 18px; justify-content: center; }
@@ -99,19 +113,22 @@ body:has(.gt-dialog[open]) { overflow: hidden; }
   .gt-months button { text-wrap: balance; }
   .group-expedition .hl-facts li + li { padding-left: 7px; margin-left: 7px; }
   .group-expedition .hl-facts { font-size: 13px; }
-  .price-tier table { font-size: 14px; }
 }
 @media (max-width: 480px) {
+  .group-jeep-tour .gt-nav { flex-wrap: nowrap; justify-content: space-between; gap: 6px; }
+  .group-jeep-tour .gt-nav a { font-size: 13px; }
+  .group-jeep-tour .gt-nav a[href="#vehicles"] { display: none; }
   .gt-nav { column-gap: 14px; padding-inline: 10px; }
   .gt-nav a[href="#departures"], .gt-nav a[href="#program"] { display: none; }
   .gt-months > div:has(.gt-cross-month) { grid-template-columns: 1fr 1fr 1.6fr; }
 }
 @media (max-width: 375px) {
+  .group-jeep-tour .gt-nav a[href="#video"] { display: none; }
+  .group-jeep-tour .tour-map-days button { font-size: 13px; }
   .gt-nav a { font-size: 13px; }
   .gt-nav { column-gap: 10px; padding-inline: 6px; }
   .gt-months > div:has(.gt-cross-month) { grid-template-columns: 1fr 1fr; }
   .gt-months .gt-cross-month { grid-column: 1 / -1; }
-  .price-tier td { text-wrap: balance; }
 }
 @media (max-width: 355px) {
   .group-expedition { --heading-hero-size: 26px; }

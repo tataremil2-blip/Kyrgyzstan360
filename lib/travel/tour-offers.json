@@ -82,13 +82,20 @@
   }
  },
  "group": {
+  "price": {
+   "amount": 1750,
+   "currency": "EUR",
+   "minGuests": 3
+  },
   "ru": {
-   "amount": "от 164 400 сом (≈ $1,880 / €1,750)",
-   "unit": "за человека · при 3 местах"
+   "amount": "1 750 €",
+   "unit": "за человека · группа от 3 человек",
+   "source": "group"
   },
   "en": {
-   "amount": "from KGS 164,400 (≈ $1,880 / €1,750)",
-   "unit": "per guest · 3 places"
+   "amount": "€1,750",
+   "unit": "per person · groups of 3 or more",
+   "source": "group"
   }
  }
 }
