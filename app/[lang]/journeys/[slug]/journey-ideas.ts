@@ -88,40 +88,36 @@ const ideas: Record<string, Record<Locale, Idea>> = {
   },
   "summer-festival-adventure": {
     ru: {
-      title: "Как совместить летний фестиваль и поездку по Кыргызстану",
-      subtitle: "Если ради одного выступления вы готовы проехать полстраны, начните планирование с него. Дорогу, ночёвки и прогулки можно собрать вокруг этой даты.",
-      photos: ["Путешественник под открытым небом в высокогорье", "Горы Кыргызстана"],
+      title: "KOLFEST и лагерь Kyrgyzstan 360",
+      subtitle: "KOLFEST — международный фестиваль музыки и искусства на южном берегу Иссык-Куля. Днём можно заглянуть в галерею или на мастер-класс, а на закате отправиться к сцене слушать живую музыку и танцевать под диджейские сеты.",
+      photos: ["Солнце садится над Иссык-Кулем", "Лагерь среди рыжих скал у каньона Сказка", "Гости Эмиля на прогулке по каньону Сказка", "Путешественник на гребне над красными скалами каньона"],
       sections: [
-        { heading: "От площадки до места ночёвки", paragraphs: [
-          "Пришлите название фестиваля или ссылку на афишу и отметьте событие, которое хотите увидеть. Сначала уточним у организаторов место и время. От них зависит, получится ли приехать утром или лучше переночевать рядом накануне.",
-          "На вечер я бы оставил запас. Если представление затянется, удобнее вернуться в ближайший гостевой дом, а длинный переезд запланировать на утро.",
+        { heading: "Место под свою палатку", paragraphs: [
+          "Если у вас есть всё для ночёвки, можно будет оплатить только место в лагере. Берите палатку, каремат и спальник и присоединяйтесь к нам.",
         ] },
-        { heading: "Что добавить к празднику", paragraphs: [
-          "Если дорога проходит через Кочкор, можно заглянуть в мастерскую и посмотреть, как работают с войлоком. Для тех, кто хочет попробовать стрельбу из лука или познакомиться с национальными играми, обсудим отдельную встречу с местными жителями.",
-          "Когда мы организовывали день рождения на Иссык-Куле для 45 гостей, в программе были прогулка по каньону Сказка и представление в юрте. Из той поездки можно взять идею для своей компании. Состав участников и программу фестиваля определяют его организаторы.",
+        { heading: "Палатка со снаряжением", paragraphs: [
+          "Приезжайте налегке. В комплект входят проживание в комфортной палатке, мягкие карематы, удобные спальные мешки, стол и стулья.",
         ] },
       ],
-      ctaHeading: "На какое событие вы собираетесь?",
-      prompt: "Укажите даты и что вам интереснее всего. Проверим, как вписать фестиваль в маршрут и где остановиться поблизости.",
-      ctaLabel: "Спланировать поездку на фестиваль",
+      ctaHeading: "Хотите к нам в лагерь?",
+      prompt: "Напишите, сколько вас будет, приедете ли со своей палаткой и нужен ли вам трансфер. Это предварительный запрос, место за вами пока не закрепляется.",
+      ctaLabel: "Спросить о лагере",
     },
     en: {
-      title: "Planning a summer festival trip in Kyrgyzstan",
-      subtitle: "If there’s one performance you’d cross the country to see, start with that date. The drives, overnight stops and walks can fit around it.",
-      photos: ["A traveller beneath a wide highland sky", "Mountain scenery in Kyrgyzstan in summer"],
+      title: "KOLFEST and the Kyrgyzstan 360 camp",
+      subtitle: "KOLFEST is an international music and arts festival on the south shore of Lake Issyk-Kul. Visit the gallery or try a workshop during the day, then head to the stages for live music and DJ sets after sunset.",
+      photos: ["Sunset over Lake Issyk-Kul", "Camp among the ochre rocks near Skazka Canyon", "Emil’s guests exploring Skazka Canyon", "A traveller on a ridge above the red cliffs of a canyon"],
       sections: [
-        { heading: "From the venue to your guesthouse", paragraphs: [
-          "Send the festival name or a link to the programme and tell me which event you want to catch. We’ll confirm the venue and timing with the organisers before deciding whether to arrive in the morning or stay nearby the night before.",
-          "I’d leave the evening open. If the performance runs late, you can return to a nearby guesthouse and save the long drive for the morning.",
+        { heading: "Bring your own tent", paragraphs: [
+          "Pack your tent, sleeping mat and sleeping bag. You’ll be able to pay for a pitch in our shared camp and spend the festival with us.",
         ] },
-        { heading: "What else could fit into the trip?", paragraphs: [
-          "If your route passes through Kochkor, you could visit a felt workshop. If you’d like to try archery or learn about traditional games, we can discuss arranging a separate visit with local hosts.",
-          "For a birthday trip to Issyk-Kul with 45 guests, we combined a walk through Skazka Canyon with a performance in a yurt. You could borrow that idea for your group. The festival organisers set their own programme.",
+        { heading: "Stay in an equipped tent", paragraphs: [
+          "Travel light. Your stay includes a comfortable tent, cushioned sleeping mats, cosy sleeping bags, a table and chairs.",
         ] },
       ],
-      ctaHeading: "Which event would you like to see?",
-      prompt: "Share the dates and what interests you most. We’ll look at where to stay and how to fit the festival into your journey.",
-      ctaLabel: "Plan a festival trip",
+      ctaHeading: "Want to join our camp?",
+      prompt: "Tell us how many people are coming, whether you’ll bring a tent and if you need a transfer. This is an enquiry only. It won’t reserve a spot.",
+      ctaLabel: "Ask about the camp",
     },
   },
   "freeride-in-jyrgalan": {

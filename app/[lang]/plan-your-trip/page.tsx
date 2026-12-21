@@ -65,6 +65,7 @@ export default async function PlanYourTrip({ params, searchParams }: PageProps<"
   const journeySources = {
     individual: "6", group: "7", "highland-loop": "10", "osh-to-bishkek": "12", "central-asia-25-days": "25",
     "journey-12-days-kyrgyzstan": "12", "journey-25-days-central-asia": "25", "journey-colors-and-traditions": "",
+    "journey-summer-festival-adventure": "",
     "winter-freeride-8-days": "8", "ski-weekend-bishkek": "3", "ski-weekend-almaty": "3",
     "kel-suu-winter-expedition": "3", "enilchek-winter-expedition": "3",
   } as const;

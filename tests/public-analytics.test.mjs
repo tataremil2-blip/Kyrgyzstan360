@@ -464,6 +464,15 @@ for (const [id, duration] of [["osh-to-bishkek", "12"], ["central-asia-25-days",
   });
 }
 
+test("accepted KOLFEST enquiries use the public journey source", () => {
+  const a = setup();
+  const source = "journey-summer-festival-adventure";
+  a.consent("accepted");
+  a.navigate("/ru/plan-your-trip?source=" + source);
+  a.trackAcceptedTripRequest(201, { reference, replayed: false }, "ru", source);
+  assert.equal(a.events("trip_request_conversion")[0].tour_id, source);
+});
+
 test("page views and form lifecycle events never become lead conversions", () => {
   const a = setup();
   a.consent("accepted");

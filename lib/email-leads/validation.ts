@@ -1,6 +1,7 @@
 const leadSources = [
   "individual", "group", "highland-loop", "osh-to-bishkek", "central-asia-25-days",
   "journey-12-days-kyrgyzstan", "journey-25-days-central-asia", "journey-colors-and-traditions",
+  "journey-summer-festival-adventure",
   "winter-freeride-8-days", "ski-weekend-bishkek", "ski-weekend-almaty", "kel-suu-winter-expedition", "enilchek-winter-expedition",
 ] as const;
 

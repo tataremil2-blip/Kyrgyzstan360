@@ -80,6 +80,26 @@ test("each short journey has its own bilingual trip idea, original gallery and r
   }
 });
 
+test("KOLFEST presents two camping options without taking bookings or advertising a price", () => {
+  const journey = load("lib/journeys.ts").getJourney("summer-festival-adventure");
+  const { journeyIdea } = load("app/[lang]/journeys/[slug]/journey-ideas.ts");
+  for (const lang of ["ru", "en"]) {
+    const article = journeyIdea(journey, lang);
+    assert.match(article.title, /KOLFEST.*Kyrgyzstan 360/);
+    assert.equal(article.sections.length, 2);
+    assert.match(article.sections[0].heading, /свою палатку|own tent/);
+    const equipment = article.sections[1].paragraphs.join(" ");
+    for (const gear of [/палатке|tent/, /карематы|sleeping mats/, /спальные мешки|sleeping bags/, /стол|table/, /стулья|chairs/]) {
+      assert.match(equipment, gear);
+    }
+    assert.match(article.ctaParagraphs[0], /не закрепляется|won’t reserve/);
+    assert.doesNotMatch(JSON.stringify(article), /USD|KGS|\d\s*сом|[$€]/);
+    const meta = seo.metadataFor(lang, "/journeys/" + journey.slug);
+    assert.match(meta.title, /KOLFEST 2027/);
+    assert.match(meta.description, /40/);
+  }
+});
+
 for (const [id, journey, data, count, start, end] of [
   ["osh-to-bishkek", "12-days-kyrgyzstan", "kyrgyzstan-12", 12, "osh", "bishkek"],
   ["central-asia-25-days", "25-days-central-asia", "central-asia", 25, "tas", "ala"],

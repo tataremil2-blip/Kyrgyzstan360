@@ -12,6 +12,7 @@ import LanguageSwitcher from "@/app/LanguageSwitcher";
 import MobileNav from "@/app/[lang]/MobileNav";
 import HomeNavLinks from "@/app/[lang]/HomeNavLinks";
 import ExpeditionProgram from "./ExpeditionProgram";
+import FestivalCamp, { FestivalDetour } from "./FestivalCamp";
 import { expeditionDays, expeditionStages } from "@/lib/central-asia-days";
 import { kyrgyzstanDays, kyrgyzstanStages } from "@/lib/kyrgyzstan-12-days";
 import MiniGuide from "../../MiniGuide";
@@ -45,6 +46,7 @@ export default async function JourneyDetail({ params }: { params: Promise<{ lang
   }).toString();
 
   if (article) {
+    const festival = slug === "summer-festival-adventure";
     const kg = slug === "12-days-kyrgyzstan";
     const expedition = slug === "25-days-central-asia" || kg;
     const labels = lang === "ru"
@@ -61,6 +63,15 @@ export default async function JourneyDetail({ params }: { params: Promise<{ lang
       <h2>{section.heading}</h2>
       {section.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
     </section>);
+    const inquiry = (
+      <TripCallout
+        heading={article.ctaHeading}
+        links={article.ctaLinks ?? [{ label: article.ctaLabel, href: planUrl }]}
+      >
+        {article.pricingSummary && <p className="trip-callout-price">{article.pricingSummary}</p>}
+        {article.ctaParagraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+      </TripCallout>
+    );
     return <main className="journey-detail journey-detail--article">
       <header className="k360-header journey-article-site-header">
         <Link className="k360-brand" href="/"><SiteMark/></Link>
@@ -71,39 +82,36 @@ export default async function JourneyDetail({ params }: { params: Promise<{ lang
         <nav className="journey-article-breadcrumbs" aria-label={lang === "ru" ? "Навигация" : "Breadcrumbs"}>
           <Link href="/">{labels.home}</Link><span aria-hidden="true">/</span><Link href="/journeys">{labels.journeys}</Link><span aria-hidden="true">/</span><span>{article.cardTitle}</span>
         </nav>
-        <header className={`journey-article-heading${journey.coverImage ? "" : " journey-article-heading--text-first"}`}>
-          {!journey.article && <span className="k360-kicker">{lang === "ru" ? "Идея поездки" : "Trip idea"}</span>}
-          <h1>{article.title}</h1>
-          <p>{article.subtitle}</p>
-          {article.facts && <dl className="journey-article-facts">{article.facts.map((fact) => <div key={fact.label}><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}</dl>}
-          {expedition && <a className="expedition-jump" href="#program">{lang === "ru" ? "Программа по дням и карта" : "Day-by-day itinerary and map"} <span aria-hidden="true">↓</span></a>}
-        </header>
-        {journey.coverImage && <div className="journey-article-hero-media">
-          <Image src={journey.coverImage} alt={article.heroAlt} fill priority sizes="(max-width: 800px) calc(100vw - 34px), 1160px" />
-        </div>}
+        {festival ? <FestivalCamp lang={lang} article={article} cover={journey.coverImage} /> : <>
+          <header className={`journey-article-heading${journey.coverImage ? "" : " journey-article-heading--text-first"}`}>
+            {!journey.article && <span className="k360-kicker">{lang === "ru" ? "Идея поездки" : "Trip idea"}</span>}
+            <h1>{article.title}</h1>
+            <p>{article.subtitle}</p>
+            {article.facts && <dl className="journey-article-facts">{article.facts.map((fact) => <div key={fact.label}><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}</dl>}
+            {expedition && <a className="expedition-jump" href="#program">{lang === "ru" ? "Программа по дням и карта" : "Day-by-day itinerary and map"} <span aria-hidden="true">↓</span></a>}
+          </header>
+          {journey.coverImage && <div className="journey-article-hero-media">
+            <Image src={journey.coverImage} alt={article.heroAlt} fill priority sizes="(max-width: 800px) calc(100vw - 34px), 1160px" />
+          </div>}
+        </>}
       </div>
       {expedition && <ExpeditionProgram key={slug + lang} journey={slug} lang={lang}
         stages={kg ? kyrgyzstanStages : expeditionStages}
         days={(kg ? kyrgyzstanDays : expeditionDays).map(({ day, km, ...text }) => ({ day, km, ...text[lang] }))} />}
-      <article className="journey-article-content">
+      {festival ? inquiry : <article className="journey-article-content">
         {sections(introSections)}
-      </article>
+      </article>}
       {article.galleryAfterIntro && gallery}
       {narrativeSections.length > 0 && <article className="journey-article-content journey-article-content--narrative">{sections(narrativeSections)}</article>}
       {!article.galleryAfterIntro && gallery}
       <JourneyMedia media={article.media} lang={lang} />
-      {article.photoAlbum && <JourneyPhotoAlbum heading={article.photoAlbum.heading} images={article.photoAlbum.images} locale={lang} />}
+      {article.photoAlbum && <JourneyPhotoAlbum field={festival} heading={article.photoAlbum.heading} images={article.photoAlbum.images} locale={lang} />}
       {article.routeMap && <section className="journey-article-route-map" aria-labelledby="journey-route-map-heading"><div className="journey-article-shell"><h2 id="journey-route-map-heading">{article.routeMap.heading[lang]}</h2><figure><Image src={article.routeMap.src} alt={article.routeMap.alt[lang]} width={1920} height={1080} sizes="(max-width: 800px) calc(100vw - 34px), 980px" /><figcaption>{article.routeMap.caption[lang]}</figcaption></figure></div></section>}
+      {festival && <FestivalDetour lang={lang} />}
       {reading && <nav className="journey-article-content journey-reading" aria-label={lang === "ru" ? "Материалы по теме" : "Related reading"}>
         {reading.map(link => <Link className="k360-text-link" key={link.href} href={link.href}>{link[lang]} <span aria-hidden="true">→</span></Link>)}
       </nav>}
-      <TripCallout
-        heading={article.ctaHeading}
-        links={article.ctaLinks ?? [{ label: article.ctaLabel, href: planUrl }]}
-      >
-        {article.pricingSummary && <p className="trip-callout-price">{article.pricingSummary}</p>}
-        {article.ctaParagraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-      </TripCallout>
+      {!festival && inquiry}
       <MiniGuide />
     </main>;
   }

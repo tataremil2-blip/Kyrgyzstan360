@@ -1,0 +1,74 @@
+.festival { padding-block: 24px 8px; }
+.festival-intro {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(24px, 4vw, 56px);
+  align-items: center;
+}
+.festival :is(h1, h2, h3) {
+  color: var(--k360-forest);
+  line-height: 1.12;
+  font-weight: 760;
+  letter-spacing: -.04em;
+  text-wrap: balance;
+}
+.festival h1 { margin: 12px 0 16px; font-size: clamp(34px, 4vw, 54px); }
+.festival h2 { font-size: clamp(26px, 2.7vw, 34px); margin: 0 0 12px; }
+.festival h3 { font-size: clamp(20px, 2vw, 23px); margin: 0 0 8px; letter-spacing: -.025em; }
+.festival p:not(.k360-kicker) { color: var(--k360-muted); font-size: 16px; line-height: 1.55; margin: 0; }
+.festival-intro .k360-kicker { color: var(--k360-pine); margin: 0; }
+.festival-intro p:not(.k360-kicker) { font-size: clamp(16px, 1.35vw, 18px); }
+.festival-links { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; margin-top: 22px; }
+.festival-links .k360-primary-button { gap: 14px; width: auto; border-radius: 14px; }
+.festival-links .k360-text-link { min-height: 44px; }
+.festival-cover {
+  position: relative;
+  overflow: hidden;
+  align-self: stretch;
+  min-height: clamp(310px, 27vw, 372px);
+  border-radius: var(--k360-radius);
+  background: var(--k360-forest);
+}
+.festival-cover img { object-fit: cover; object-position: 50% 73%; }
+.camp-lights { position: absolute; top: 0; left: 0; width: 100%; pointer-events: none; }
+.camp-lights circle { filter: drop-shadow(0 0 4px #ffb532) drop-shadow(0 0 8px #ffca61); }
+.festival-cover a {
+  display: inline-flex;
+  position: absolute;
+  bottom: 15px;
+  left: 15px;
+  gap: 9px;
+  align-items: center;
+  min-height: 44px;
+  border-radius: 12px;
+  background: var(--k360-surface);
+  color: var(--k360-forest);
+  font-size: 14px;
+  font-weight: 700;
+  padding: 0 15px;
+}
+.festival-cover a:hover { background: var(--k360-mist); }
+.festival #camp { scroll-margin-top: 84px; padding-top: clamp(30px, 4vw, 48px); }
+.festival #camp > p { max-width: 84ch; }
+.camp-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 22px; }
+.camp-choices section { padding: clamp(18px, 2vw, 26px); border-radius: var(--k360-radius); border: 1px solid var(--k360-line); background: var(--k360-surface); }
+.camp-choices section + section { background: var(--k360-mist); }
+.camp-choices svg { color: var(--k360-pine); margin-bottom: 12px; }
+.camp-transfer { display: flex; gap: 16px; align-items: flex-start; padding: 24px 0 20px; }
+.camp-transfer svg { flex-shrink: 0; color: var(--k360-pine); }
+.festival #camp .camp-status { color: var(--k360-forest); font-weight: 650; border-left: 3px solid var(--k360-orange); padding-left: 14px; }
+@media (max-width: 800px) {
+  .festival { padding-top: 18px; }
+  .festival-intro { grid-template-columns: 1fr; gap: 16px; }
+  .festival-cover { min-height: 0; aspect-ratio: 1.8; }
+  .festival-links { margin-top: 16px; gap: 6px 16px; }
+  .festival-links .k360-primary-button { padding: 0 16px; gap: 8px; min-height: 46px; font-size: 15px; }
+  .festival-links .k360-text-link { font-size: 14px; }
+  .festival-cover a { font-size: 13px; left: 10px; bottom: 10px; }
+}
+@media (max-width: 610px) {
+  .camp-choices { grid-template-columns: 1fr; gap: 12px; margin-top: 18px; }
+  .camp-choices svg { width: 28px; height: 28px; margin: 0; float: right; }
+  .camp-choices h3 { min-height: 28px; padding-right: 34px; }
+  .camp-transfer { gap: 12px; padding-block: 20px; }
+}

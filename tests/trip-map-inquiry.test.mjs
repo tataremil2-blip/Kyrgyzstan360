@@ -291,6 +291,17 @@ for (const lang of ["ru", "en"]) {
     }
   });
 
+  test(lang + " KOLFEST camp enquiries retain the journey without fixing trip length", async () => {
+    const source = "journey-summer-festival-adventure";
+    const trip = lang === "ru" ? "Лагерь на KOLFEST" : "KOLFEST camp";
+    const form = await inspect(lang, { source, trip });
+    assert.equal(form.source, source);
+    assert.equal(form.page, "/" + lang + "/journeys/summer-festival-adventure");
+    assert.equal(form.context, trip);
+    assert.equal(form.initialDuration, "");
+    assert.equal((await inspect(lang, { source, trip, duration: "3" })).initialDuration, "");
+  });
+
   for (const [source, duration, story, title] of [
     ["osh-to-bishkek", "12", "12-days-kyrgyzstan", { ru: "Из Оша в Бишкек через горные озёра", en: "Osh to Bishkek via the mountain lakes" }],
     ["central-asia-25-days", "25", "25-days-central-asia", { ru: "Из Ташкента в Алматы через четыре страны", en: "Four countries from Tashkent to Almaty" }],
