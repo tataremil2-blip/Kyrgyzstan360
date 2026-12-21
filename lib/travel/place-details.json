@@ -1800,5 +1800,73 @@
   "image": false,
   "scene": "",
   "transfer": false
+ },
+ "issyk-kul-south-camp": {
+  "kind": {
+   "ru": "КЕМПИНГ",
+   "en": "Campsite"
+  },
+  "high": {
+   "ru": "Южный берег · Иссык-Куль",
+   "en": "South shore · Issyk-Kul"
+  },
+  "pin": {
+   "ru": "Место для кемпинга на юге Иссык-Куля",
+   "en": "Camping spot on the south shore of Issyk-Kul"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
+ },
+ "kara-koo-pass": {
+  "kind": {
+   "ru": "ПЕРЕВАЛ",
+   "en": "Pass"
+  },
+  "high": {
+   "ru": "Горная дорога · Нарынская область",
+   "en": "Mountain road · Naryn Region"
+  },
+  "pin": {
+   "ru": "Перевал Кара-Коо",
+   "en": "Kara-Koo Pass"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
+ },
+ "naryn-region-panorama": {
+  "kind": {
+   "ru": "СМОТРОВАЯ ТОЧКА",
+   "en": "Viewpoint"
+  },
+  "high": {
+   "ru": "Рядом с перевалом Кара-Коо",
+   "en": "Near Kara-Koo Pass"
+  },
+  "pin": {
+   "ru": "Панорама Нарынской области",
+   "en": "Naryn Region Panorama"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
+ },
+ "issyk-kul-north-camp": {
+  "kind": {
+   "ru": "КЕМПИНГ",
+   "en": "Campsite"
+  },
+  "high": {
+   "ru": "Северный берег · Иссык-Куль",
+   "en": "North shore · Issyk-Kul"
+  },
+  "pin": {
+   "ru": "Тихое место для кемпинга на севере Иссык-Куля",
+   "en": "Quiet camping spot on the north shore of Issyk-Kul"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
  }
 }

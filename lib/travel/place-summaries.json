@@ -422,5 +422,21 @@
   "obshchestvo-bar": {
     "ru": "Здесь проходят камерные концерты, диджей-сеты и вечера настольных игр. Перед визитом посмотрите афишу на выбранную дату.",
     "en": "The bar hosts intimate gigs, DJ sets and board game nights. Check the programme for your date before heading over."
+  },
+  "issyk-kul-south-camp": {
+    "ru": "Отличное место для ночёвки со своей палаткой на южном берегу Иссык-Куля.",
+    "en": "A great place to pitch your own tent on the south shore of Issyk-Kul."
+  },
+  "kara-koo-pass": {
+    "ru": "Горный перевал в Нарынской области в 2,7 км по дороге от панорамной точки.",
+    "en": "A mountain pass in the Naryn Region, 2.7 km by road from the viewpoint."
+  },
+  "naryn-region-panorama": {
+    "ru": "Остановка с панорамным видом на горы Нарынской области рядом с перевалом Кара-Коо.",
+    "en": "A panoramic view of the mountains of the Naryn Region near Kara-Koo Pass."
+  },
+  "issyk-kul-north-camp": {
+    "ru": "Тихое место для ночёвки с палаткой на северном берегу Иссык-Куля.",
+    "en": "A quiet spot for a night in your own tent on the north shore of Issyk-Kul."
   }
 }

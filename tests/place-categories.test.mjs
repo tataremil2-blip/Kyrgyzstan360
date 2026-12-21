@@ -36,6 +36,31 @@ test("every catalogue point belongs to one bilingual group, including cards with
   assert.deepEqual(filterPlaces(all, "bars", details).sort(), [...require("../lib/travel/bishkek.json").bars].sort());
 });
 
+test("members can search the Issyk-Kul camps, Kara-Koo and the Naryn viewpoint without opening them to guests", () => {
+  const search = createPlaceSearch(points);
+  const guestSearch = createPlaceSearch(guestPoints);
+  const pins = [
+    ["issyk-kul-south-camp", 42.262716165154764, 76.65043694117423, "camping"],
+    ["kara-koo-pass", 41.526141119238865, 74.71015059400573, "passes"],
+    ["naryn-region-panorama", 41.51157755323497, 74.72237694623294, "mountains"],
+    ["issyk-kul-north-camp", 42.595539732806515, 76.88575265729942, "camping"],
+  ];
+  for (const [id, lat, lng, category] of pins) {
+    assert.deepEqual([points[id].lat, points[id].lng], [lat, lng]);
+    assert.ok(filterPlaces(all, category, details).includes(id));
+    assert.ok(!guest.includes(id));
+    for (const name of [points[id].ru, points[id].en]) {
+      assert.equal(search(name)[0], id);
+      assert.deepEqual(guestSearch(name), []);
+    }
+  }
+  for (const query of ["кемпинг", "кэмпинг", "camping"]) {
+    assert.deepEqual(filterPlaces(search(query), "camping", details), [pins[0][0], pins[3][0]]);
+  }
+  assert.ok(!categoryOptions(guest, "all").some(option => option.id === "camping"));
+  assert.equal(search("кара коо")[0], "kara-koo-pass");
+});
+
 test("guest counts and membership use only the open locations and agree with the full catalogue", () => {
   const summaries = require("../lib/travel/place-summaries.json");
   for (const id of guest) {

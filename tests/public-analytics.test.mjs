@@ -77,7 +77,7 @@ function setup({ search = "", measurementId = "G-TESTANALYTICS", session = stora
   };
 }
 
-function setupForm({ locale = "en", consent, visible = true, abortSignal = AbortSignal,
+function setupForm({ locale = "en", waitlist = false, consent, visible = true, abortSignal = AbortSignal,
   session, referrer, search = "?trip=Private%20query%20note&utm_source=google",
   respond = () => Response.json({ reference, replayed: false }, { status: 201 }),
 } = {}) {
@@ -160,7 +160,7 @@ function setupForm({ locale = "en", consent, visible = true, abortSignal = Abort
   function render() {
     cursor = 0;
     effects = [];
-    tree = exports.default({ locale });
+    tree = exports.default({ locale, waitlist });
     effects.forEach((effect) => effect());
   }
   function elements(type) {
@@ -242,6 +242,33 @@ test("an empty form and missing Turnstile token report distinct client failures 
   assert.equal(form.events("trip_request_failed")[0].reason, "challenge");
   assert.equal(form.events("trip_request_failed")[0].stage, "client");
   assert.equal(form.events("trip_request_conversion").length, 0);
+});
+
+test("guide launch uses saved email, optional domain completions and explicit submission only", async () => {
+  for (const locale of ["en", "ru"]) {
+    const form = setupForm({ locale, waitlist: true, consent: "accepted" });
+    const field = () => form.elements("input")[0].props;
+    assert.equal(field().name, "email");
+    assert.equal(field().type, "email");
+    assert.equal(field().autoComplete, "email");
+    assert.equal(field().value, undefined);
+    assert.equal(field().list, undefined);
+    form.change("input", () => true, "test+label@G");
+    assert.equal(field().list, form.elements("datalist")[0].props.id);
+    assert.deepEqual(form.elements("option").map(node => node.props.value), ["test+label@gmail.com"]);
+    form.change("input", () => true, "test@private.example");
+    assert.equal(field().list, undefined);
+    form.token();
+    // Simulate a password manager that updates only the DOM, without a change event.
+    field().ref.current.value = "saved@example.invalid";
+    assert.equal(form.calls.length, 0);
+    await form.submit();
+    assert.equal(form.calls.length, 1);
+    assert.equal(form.calls[0].kind, "waitlist");
+    assert.equal(form.calls[0].email, "saved@example.invalid");
+    assert.equal(form.calls[0].marketing, undefined);
+    assert.doesNotMatch(JSON.stringify(form.window.dataLayer), /saved@example|test\+label/);
+  }
 });
 
 test("English and Russian travel inquiries accept just name and email, with analytics optional", async () => {

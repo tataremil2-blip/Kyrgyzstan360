@@ -422,5 +422,21 @@
   "obshchestvo-bar": {
     "ru": "В «Обществе» на Боконбаева в один вечер можно попасть на камерный концерт, в другой — на диджей-сет или настольные игры. Загляни в афишу, чтобы выбрать вечер по душе.",
     "en": "Obshchestvo on Bokonbaeva Street might host an intimate gig one night and a DJ set or board games the next. Check the programme to find an evening that suits you."
+  },
+  "issyk-kul-south-camp": {
+    "ru": "Здесь я рекомендую остановиться с палаткой, если едете вдоль южного берега Иссык-Куля. От конца дороги на карте до метки около 160 м по прямой. Приезжайте засветло, чтобы выбрать площадку.",
+    "en": "This is where I’d pitch a tent on the south shore of Issyk-Kul. The pin is about 160 m in a straight line from the end of the mapped road. Arrive before dark to pick your spot."
+  },
+  "kara-koo-pass": {
+    "ru": "На Кара-Коо я советую оставить время на две остановки. Сначала посмотрите на дорогу с перевала, а затем проедьте ещё около 2,7 км в сторону Ак-Тала до панорамы Нарынской области.",
+    "en": "I’d make two stops on this stretch. Take in the road from Kara-Koo Pass, then follow it towards Ak-Tal for about 2.7 km to the Naryn Region viewpoint."
+  },
+  "naryn-region-panorama": {
+    "ru": "С этой точки хорошо виден размах гор Нарынской области. Если едете со стороны Ак-Тала, остановитесь на панораме перед подъёмом к Кара-Коо. До перевала отсюда около 2,7 км по дороге.",
+    "en": "Stop here for a wide view of the mountains of the Naryn Region. Coming from Ak-Tal, you’ll reach this lookout about 2.7 km before Kara-Koo Pass."
+  },
+  "issyk-kul-north-camp": {
+    "ru": "Тем, кто ищет тишины на северном берегу Иссык-Куля, я советую поставить палатку здесь. От дороги на карте до метки около 510 м по прямой. Заложите время на подход с вещами.",
+    "en": "If you’re looking for a quiet night on the north shore of Issyk-Kul, I’d camp here. The pin is about 510 m from the mapped road as the crow flies. Allow time to carry your gear."
   }
 }

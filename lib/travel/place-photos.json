@@ -104,7 +104,11 @@
 "history-museum":{"ids":[159625215,163037844,163039457,163039415,163039461,163039465,163039470,163039459,163039417,198063158],"direct":10},
 "riad-bar":{"ids":[83458550,126132420,165348577,126133709,126133696,83331130,183237452,126133707,144118495,48660025],"direct":0,"area":["Окрестности Ошского рынка в Бишкеке","Osh Bazaar area, Bishkek"],"more":"https://yandex.com/maps/org/riyad_bar/167627971465/gallery/"},
 "no-name-bar":{"ids":[59080130,194005771,23286140,132061181,59093156,126133734,59093147,158788365,59093142,194005772],"direct":0,"area":["Улицы Бишкека","Streets of Bishkek"],"more":"https://yandex.com/maps/org/no_name/169323714705/gallery/"},
-"obshchestvo-bar":{"ids":[60639787,126123245,126133698,59093178,104077570,59093197,194005771,23286140,59093156,158788365],"direct":0,"area":["Улицы Бишкека","Streets of Bishkek"],"more":"https://yandex.com/maps/org/obshchestvo/168286605660/gallery/"}
+"obshchestvo-bar":{"ids":[60639787,126123245,126133698,59093178,104077570,59093197,194005771,23286140,59093156,158788365],"direct":0,"area":["Улицы Бишкека","Streets of Bishkek"],"more":"https://yandex.com/maps/org/obshchestvo/168286605660/gallery/"},
+"issyk-kul-south-camp":{"ids":[74267092,74267089,74267103,54807810,54807705,54807819,134730463,48667107,51636961,74267097],"direct":0,"area":["Южный берег Иссык-Куля","South shore of Issyk-Kul"]},
+"kara-koo-pass":{"ids":[60068873,169069602,60068900,74266985,196054456,196054457,55217694,163671688,163671697,7096303],"direct":0,"area":["Нарынская область","Naryn Region"]},
+"naryn-region-panorama":{"ids":[169069602,169071554,169071565,169071555,169071564,169071576,169071559,134410119,134409994,168908323],"direct":0,"area":["Нарынская область","Naryn Region"]},
+"issyk-kul-north-camp":{"ids":[48664607,153503070,70252062,70252063,48664266,48664605,119248530,48664606,48665255,168906864],"direct":0,"area":["Северный берег Иссык-Куля","North shore of Issyk-Kul"]}
 },"files":{
 "429952":["Kyrgyz Musicians in Karakol.jpg","e4","No machine-readable author provided. SiGarb assumed (based on copyright claims).","Public domain","","864"],
 "1482318":["Karakol cathedral.jpg","9f","en:User:hux","Public domain","","1600"],

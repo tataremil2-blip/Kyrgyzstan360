@@ -1638,5 +1638,77 @@
  "konorchek-access/bishkek": [
   151644.8,
   8192.2
+ ],
+ "min-kush/kara-koo-pass": [
+  191524.8,
+  11889.6
+ ],
+ "kara-koo-pass/naryn-region-panorama": [
+  2682.3,
+  241.5
+ ],
+ "naryn-region-panorama/ak-tal": [
+  45415.9,
+  3816.5
+ ],
+ "kyzyl-tuu/issyk-kul-south-camp": [
+  16530.2,
+  2622
+ ],
+ "issyk-kul-south-camp/kochkor": [
+  87950.9,
+  6801.9
+ ],
+ "kochkor/issyk-kul-north-camp": [
+  121270.2,
+  6827
+ ],
+ "issyk-kul-north-camp/cholpon-ata": [
+  15946.8,
+  1212.6
+ ],
+ "konorchek-access/issyk-kul-south-camp": [
+  99770.8,
+  6902.7
+ ],
+ "issyk-kul-south-camp/issyk-kul-north-camp": [
+  122881.4,
+  8517.8
+ ],
+ "issyk-kul-north-camp/konorchek-access": [
+  105393.2,
+  5919.4
+ ],
+ "saimaluu-tash-access/kara-koo-pass": [
+  114805.3,
+  7789.3
+ ],
+ "kara-koo-pass/kara-keche-pass": [
+  109770.5,
+  9639.8
+ ],
+ "kara-keche-pass/naryn-region-panorama": [
+  107088.2,
+  9396.5
+ ],
+ "naryn-region-panorama/naryn": [
+  129422.4,
+  8814.2
+ ],
+ "kara-koo-pass/ak-kol-lake": [
+  177741.1,
+  11752.2
+ ],
+ "ak-kol-lake/naryn-region-panorama": [
+  180423.3,
+  12001
+ ],
+ "issyk-kul-north-camp/almaty": [
+  443161.2,
+  22206.3
+ ],
+ "almaty/issyk-kul-north-camp": [
+  443372.4,
+  22187.2
  ]
 }

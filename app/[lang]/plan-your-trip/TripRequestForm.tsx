@@ -11,6 +11,18 @@ import { cookieConsentEvent, cookieConsentKey } from "../browser-preferences";
 const initial = { name: "", email: "", phone: "", travelDates: "", durationDays: "", travelers: "", preferences: "" };
 type FieldError = "name" | "email" | "contact" | "duration" | "travelers" | "preferences";
 
+function emailCompletions(value: string, ru: boolean) {
+  const [local, prefix, extra] = value.trim().split("@");
+  if (!local || prefix === undefined || extra !== undefined) return [];
+  const domains = ru
+    ? ["gmail.com", "mail.ru", "yandex.ru", "icloud.com", "outlook.com"]
+    : ["gmail.com", "icloud.com", "outlook.com", "hotmail.com", "yahoo.com"];
+  return domains
+    .filter(domain => domain.startsWith(prefix.toLowerCase()) && domain.length > prefix.length)
+    .map(domain => local + "@" + domain)
+    .filter(validEmail);
+}
+
 const copy = {
   en: {
     email: "Email", send: "Send request", sending: "Sending…", privacy: "By sending, you agree to our", policy: "Privacy Policy",
@@ -43,6 +55,7 @@ export default function TripRequestForm({
   const pending = useRef(false);
   const submission = useRef<{ payload: string; key: string } | null>(null);
   const formShell = useRef<HTMLElement>(null);
+  const waitlistEmail = useRef<HTMLInputElement>(null);
   const viewed = useRef(false);
   const started = useRef(false);
 
@@ -92,7 +105,8 @@ export default function TripRequestForm({
     if (!waitlist) trackPublicEvent("trip_request_submit_attempted", locale);
     const invalid: string[] = [];
     const name = form.name.trim();
-    const value = form.email.trim();
+    // A browser may fill an email without firing a React change event.
+    const value = (waitlistEmail.current?.value ?? form.email).trim();
     const contact = !waitlist && validMessenger(value) ? value : "";
     const email = contact ? "" : value;
     if (!waitlist && (!name || name.length > 120)) invalid.push("name");
@@ -159,6 +173,7 @@ export default function TripRequestForm({
   const visibleErrors = token ? errors.filter(code => code !== "challenge") : errors;
   const generalErrors = visibleErrors.filter((code) => !["name", "email", "contact", "duration", "travelers", "preferences"].includes(code));
   const describedBy = (code: FieldError) => errorFor(code) ? `${idPrefix}-${code}-error` : undefined;
+  const suggestions = launch ? emailCompletions(form.email, ru) : [];
 
   if (reference && mini) return <div className="mini-result" role="status">
     {previewPdf ? <>
@@ -173,7 +188,7 @@ export default function TripRequestForm({
   if (reference && waitlist) return <p role="status">{ru ? "Спасибо! Сообщим по почте, когда гайдбук поступит в продажу." : "Thank you! We’ll email you when the guidebook goes on sale."}</p>;
   if (reference) return <TripRequestSuccess locale={locale} context={context} />;
   return <section ref={formShell} className="trip-form-shell" id={mini ? "mini-form" : "trip-form"} aria-labelledby={mini ? "mini-heading" : waitlist ? "waitlist-title" : "trip-form-heading"}>
-    <form onSubmit={submit} onChange={startedOnce} noValidate aria-describedby={generalErrors.length ? idPrefix + "-errors" : undefined}>
+    <form onSubmit={submit} onChange={startedOnce} autoComplete="on" noValidate aria-describedby={generalErrors.length ? idPrefix + "-errors" : undefined}>
       <fieldset disabled={sending} className="trip-fields">
         {launch && <p id="waitlist-title">{ru ? "Пришлём одно письмо о начале продаж. Без подписки на рассылку." : "Get one email when sales open. No newsletter signup."}</p>}
         {!waitlist && (context || initialTravelDates || initialDuration || initialTravelers) && <div className="trip-choice">
@@ -192,8 +207,17 @@ export default function TripRequestForm({
           <input name="name" autoComplete="name" maxLength={120} required value={form.name} onChange={event => update("name", event.target.value)} aria-invalid={Boolean(errorFor("name"))} aria-describedby={describedBy("name")} />{error("name")}
         </label>}
         <label className="trip-field">{waitlist ? text.email : ru ? "Email, телефон или Telegram" : "Email, phone or Telegram"}
-          <input type={waitlist ? "email" : "text"} name="email" autoComplete="email" autoCapitalize="none" placeholder={waitlist ? "you@example.com" : "you@example.com  /  +996…  /  @username"} maxLength={254} required value={form.email} onChange={event => update("email", event.target.value)} aria-invalid={Boolean(errorFor("email") || errorFor("contact"))} aria-describedby={describedBy("email") || describedBy("contact")} />{error("email")}{error("contact")}
+          <input type={waitlist ? "email" : "text"} name="email" autoComplete="email" autoCapitalize="none"
+            id={launch ? "guide-waitlist-email" : undefined} ref={launch ? waitlistEmail : undefined}
+            inputMode={launch ? "email" : undefined} spellCheck={launch ? false : undefined}
+            list={suggestions.length ? "guide-email-domains" : undefined}
+            placeholder={waitlist ? "you@example.com" : "you@example.com  /  +996…  /  @username"} maxLength={254} required
+            value={launch ? undefined : form.email} onChange={event => update("email", event.target.value)}
+            aria-invalid={Boolean(errorFor("email") || errorFor("contact"))} aria-describedby={describedBy("email") || describedBy("contact")} />{error("email")}{error("contact")}
         </label>
+        {suggestions.length > 0 && <datalist id="guide-email-domains">
+          {suggestions.map(address => <option key={address} value={address} />)}
+        </datalist>}
         {!waitlist && <label className="trip-field">{ru ? "Пожелания (необязательно)" : "Travel wishes (optional)"}
           <textarea rows={3} maxLength={3000} placeholder={ru ? "Даты, число гостей или вопросы о маршруте" : "Dates, group size or questions about the route"} value={form.preferences} onChange={event => update("preferences", event.target.value)} aria-invalid={Boolean(errorFor("preferences"))} aria-describedby={describedBy("preferences")} />{error("preferences")}
         </label>}

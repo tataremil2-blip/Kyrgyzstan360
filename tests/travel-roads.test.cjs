@@ -26,6 +26,23 @@ const router = (fetch,uncached=[]) => {
   }).travelRoads;
 };
 
+test("camping pins retain off-road gaps and Kara-Koo connects directly to the panorama",async()=>{
+  let requests=0;
+  const roads=router(()=>{requests++;throw Error()});
+  const south="issyk-kul-south-camp",north="issyk-kul-north-camp";
+  const [shore]=await roads([south,north]);
+  assert.deepEqual(shore.gaps,[
+    [tours.pointCoordinates(south),[76.649786,42.261356]],
+    [[76.883373,42.59976],tours.pointCoordinates(north)],
+  ]);
+  assert.equal(shore.meters,122881.4);
+  const [there,back]=await roads(["kara-koo-pass","naryn-region-panorama","kara-koo-pass"]);
+  assert.equal(there.meters,2682.3);
+  assert.deepEqual(there.gaps,[]);
+  assert.deepEqual(back.road,[...there.road].reverse());
+  assert.equal(requests,0);
+});
+
 test("All guide itineraries and saved reverse legs use local roads",async()=>{
   let requests=0;
   const roads=router(()=>{requests++;throw Error()});
