@@ -10,7 +10,7 @@ export const arashanGuide: TravelGuide = {
   image: "/field/arashan-valley.webp",
   imagePosition: "50% 57%",
   map: "/map?stops=karakol,altyn-arashan",
-  related: "/tours/highland-loop",
+  related: "/guides/kyrgyzstan-road-trip-cost",
   sources: [{ label: "Karakol.kg", href: "https://karakol.kg/en/places/valley/" }],
   ru: {
     title: "В Алтын-Арашан из Каракола пешком или на горном такси?",
@@ -46,7 +46,7 @@ export const arashanGuide: TravelGuide = {
     ],
     tip: "Увеличьте карту возле источников. Пунктир между автомобильной дорогой и меткой обозначает разрыв в автомобильном маршруте. Точный путь и состояние тропы уточните в Ак-Суу перед выходом.",
     mapLabel: "Из Каракола на карте",
-    relatedLabel: "Поездка через Алтын-Арашан",
+    relatedLabel: "Бюджет поездки через Алтын-Арашан",
   },
   en: {
     title: "Altyn Arashan from Karakol — hike or mountain taxi?",
@@ -82,6 +82,6 @@ export const arashanGuide: TravelGuide = {
     ],
     tip: "Zoom in near the springs. The dotted line marks the gap between the driving route and the pin. Check the actual trail and its condition in Ak-Suu before setting out.",
     mapLabel: "Map the approach from Karakol",
-    relatedLabel: "See the trip via Altyn Arashan",
+    relatedLabel: "Budget for the trip via Altyn Arashan",
   },
 };

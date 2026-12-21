@@ -43,10 +43,10 @@ function summerPrograms(lang: Locale): Program[] {
     },
     {
       href: "/tours/highland-loop", image: tourPhotos.cliffs.src, imagePosition: tourPhotos.cliffs.position, alt: ru ? "Скалы у воды на озере Кёль-Суу" : tourPhotos.cliffs.alt.en,
-      title: ru ? "К Сон-Кулю и Кёль-Суу на внедорожнике" : "Song-Kul and Kel-Suu by 4×4",
-      duration: ru ? "8 дней" : "8 days", format: ru ? "До 4 гостей" : "Up to 4 guests",
-      description: ru ? "Ваша компания и один внедорожник. Ночуем в Кок-Кие, выходим на катере к скалам Кёль-Суу и едем к горячим источникам Алтын-Арашана." :
-        "One vehicle just for your group. Sleep in Kok-Kiya, explore the cliffs of Kel-Suu by boat when weather allows and visit the hot springs at Altyn Arashan.",
+      title: ru ? "Большое путешествие по Кыргызстану" : "The Grand Kyrgyzstan Road Trip",
+      duration: ru ? "10 дней" : "10 days", format: ru ? "До 4 гостей" : "Up to 4 guests",
+      description: ru ? "Верхом по Чон-Кемину, на катере между скал Кель-Суу и на джипе к горячим источникам Энильчека. Проведём ночь среди гор в долине Каркыра." :
+        "Ride through Chon-Kemin on horseback, cruise between the cliffs of Kel-Suu and drive to the hot springs of Enilchek. Spend a night in the Karkyra valley.",
     },
   ];
 }

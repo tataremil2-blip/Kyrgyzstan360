@@ -1,5 +1,5 @@
 "use client";
-import {useMemo,useState} from 'react';
+import {useMemo,useState,type ReactNode} from 'react';
 import type {Locale} from '@/lib/i18n';
 import {dayHeading,tourStopIds} from '@/lib/trip-pdf/tour-program.mjs';
 import type {RoadPoint,TourRoute,TourRoadSegment} from '@/lib/trip-pdf/tour-routes';
@@ -7,11 +7,11 @@ import TourStreetMap from './TourStreetMap';
 import './tour-route-map.css';
 
 type Props={
-  route:TourRoute; lang:Locale; segments:TourRoadSegment[];
+  route:TourRoute; lang:Locale; segments:TourRoadSegment[]; dayMedia?:ReactNode[];
   tourPoints:Record<string, {lat:number;lng:number;ru:string;en:string}>;
   routeRegions:number[][][]; planningNote:string; corridorNote:string;
 };
-export default function TourRouteContent({route,lang,tourPoints,segments,routeRegions,planningNote,corridorNote}:Props){
+export default function TourRouteContent({route,lang,tourPoints,segments,routeRegions,planningNote,corridorNote,dayMedia}:Props){
   const ru=lang==='ru';
   const [day,setDay]=useState<number|null>(null);
   const [zoom,setZoom]=useState(false);
@@ -43,7 +43,8 @@ export default function TourRouteContent({route,lang,tourPoints,segments,routeRe
       <div className="tour-map-caption"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a>{day!==null&&<button aria-pressed={zoom} onClick={()=>setZoom(!zoom)}>{zoom?(ru?'Общий масштаб':'Full extent'):(ru?'Приблизить день':'Zoom to day')}</button>}</div>
       <div className="tour-road-legend"><span className="tour-road-key"><i/>{ru?'Маршрут по дорогам':'Road route'}</span><span className="tour-road-key"><i className="is-gap"/>{ru?'Подъезд / участок без дорожных данных':'Approach / road not mapped'}</span></div><small>{planningNote}</small>
     </div><div className="tour-map-stops"><h3>{ru?'Остановки на карте':'Map stops'}</h3><ol>{ids.map((id,i)=><li key={id+"-"+i}><a href={'https://www.google.com/maps/search/?api=1&query='+tourPoints[id].lat+'%2C'+tourPoints[id].lng} target="_blank" rel="noreferrer">{tourPoints[id][lang]}</a></li>)}</ol></div></div>
-    <div className="tour-map-program">{(day===null?route.days:route.days.slice(day,day+1)).map((d,i)=><article key={d.title[lang]}>
+    <div className="tour-map-program" id={dayMedia ? "itinerary" : undefined}>{(day===null?route.days:route.days.slice(day,day+1)).map((d,i)=><article key={d.title[lang]}>
+      {dayMedia?.[day ?? i]}
       <span>{ru?'День':'Day'} {day===null?i+1:day+1}{d.km ? ' · ≈ '+d.km+(ru?' км':' km') : ''}</span>
       <h3>{dayHeading(d.title[lang])}</h3>
       <p>{d.description[lang]}</p>

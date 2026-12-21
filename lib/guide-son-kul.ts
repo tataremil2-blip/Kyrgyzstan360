@@ -57,7 +57,7 @@ export const sonKulGuide: TravelGuide = {
     ],
     tip: "До бронирования попросите прислать две метки — где стоит юрта и где можно оставить машину. Сохраните обе на телефоне вместе с именем хозяина и временем ужина.",
     mapLabel: "На Сон-Куль через Кочкор",
-    relatedLabel: "Тур на 8 дней с ночёвкой на Сон-Куле",
+    relatedLabel: "Тур на 10 дней с ночёвкой на Сон-Куле",
   },
   en: {
     title: "Song-Kul Lake from Bishkek — when to go and where to stay",
@@ -99,6 +99,6 @@ export const sonKulGuide: TravelGuide = {
     ],
     tip: "Ask your host for two pins before you book. One should mark the yurt and the other the parking spot. Save both on your phone along with your host’s name and the dinner time.",
     mapLabel: "Map the drive via Kochkor",
-    relatedLabel: "8-day tour with a night at Song-Kul",
+    relatedLabel: "10-day tour with a night at Song-Kul",
   },
 };

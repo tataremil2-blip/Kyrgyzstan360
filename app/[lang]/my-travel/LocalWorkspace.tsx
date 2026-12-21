@@ -2,6 +2,7 @@
 import {useEffect,useState,type ComponentProps} from "react";
 import {tourStopIds} from "@/lib/trip-pdf/tour-program.mjs";
 import tours from "@/lib/trip-pdf/tour-routes.json";
+import selfDrive from "@/lib/travel/self-drive-loop.json";
 import {emptyLocalTrips,readLocalTrips,type LocalTrips,type Route} from "./local-trips";
 import Workspace from "./Workspace";
 
@@ -30,7 +31,14 @@ export default function LocalWorkspace({owner,until,requested,savedKey,estimateK
   }
   const saved=local.saved.filter(matches);
   const chosen=savedKey===undefined?undefined:/^\d{1,6}$/.test(savedKey)?saved[Number(savedKey)]:saved.find(r=>r.key===savedKey);
-  const source=estimateKey===undefined?undefined:local.estimates.find(e=>e.id===estimateKey && matches(e.route));
+  // Before the flagship tour changed, estimates could reference its former
+  // eight-day loop. Reopen only that exact sequence as a personal route.
+  // This leaves browser storage intact and requires every pin to be editable.
+  const estimate=estimateKey===undefined?undefined:local.estimates.find(e=>e.id===estimateKey);
+  const candidate:typeof estimate=estimate?.route.tour==="highland-loop" && !estimate.route.guide &&
+    estimate.route.ids.join()===tourStopIds(selfDrive).join()
+      ? {...estimate,route:{ids:estimate.route.ids}} : estimate;
+  const source=candidate && matches(candidate.route)?candidate:undefined;
   if((savedKey!==undefined&&!chosen)||(estimateKey!==undefined&&!source)){
     return <main className="mt"><section className="mt-title" role="alert">
       <h1>{ru?"Запись не найдена в этом браузере":"Not found in this browser"}</h1>

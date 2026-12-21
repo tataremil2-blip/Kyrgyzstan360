@@ -104,6 +104,26 @@ test("Only exact public tour sequences grant guests their non-public stops. Guid
   assert.equal(state.limits.length,0);
 });
 
+test("Reopened self-drive estimates keep the original seven Booking searches without granting guest access",async()=>{
+  const selfDrive = JSON.parse(source("travel/self-drive-loop.json"));
+  const schedule = moduleFor("trip-budget/schedule")();
+  const {overnightStops} = moduleFor("trip-budget/overnights")({
+    ...common, "../travel/self-drive-loop.json": {default:selfDrive},
+    "./schedule":schedule, "./booking":moduleFor("trip-budget/booking")(),
+  });
+  const {call} = fixture();
+  const ids = tourStopIds(selfDrive);
+  const input = schedule.scheduleFor(ids, selfDrive.days);
+  const request = {route:{ids}, input};
+  await assert.rejects(call("budget",request,alice,false),{status:400});
+  const q = await call("budget",request,alice,true);
+  assert.deepEqual([q.days,q.nights],[8,7]);
+  for (const lang of ["ru","en"]) {
+    const stops = overnightStops(ids,input,q.nights,lang);
+    assert.deepEqual(stops,selfDrive.days.slice(0,-1).map(day=>({label:day.overnight[lang],booking:day.booking})));
+  }
+});
+
 test("1,500 measured km gives seven nights, counting towns and unconfirmed stays but skipping the monument",async()=>{
   const {call,state} = fixture();
   state.legs = nightFixture.legs;

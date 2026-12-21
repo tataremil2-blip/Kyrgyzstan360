@@ -37,7 +37,7 @@ test('The traveller PDF itemises the selected trip and reconciles nights, daily 
  const legs=await travelRoads(ids);
  const estimate=calculateBudget(ids,legs.reduce((n,s)=>n+s.meters,0),input,defaultRates);
  const pdf=await PDFDocument.load(await render.renderTrip(plan,legs,undefined,{input,estimate}));
- checkStopLinks(pdf,ids,tourGeometry.getTourRoute('highland-loop').days.slice(0,-1).map(d=>d.booking));
+ checkStopLinks(pdf,ids,require('../lib/travel/self-drive-loop.json').days.slice(0,-1).map(d=>d.booking));
  assert.ok(printed.includes('7 ноч. × 4 чел. × 30 USD'));
  assert.ok(printed.includes('8 дн. × 4 чел. × 25 USD'));
  assert.equal(printed.filter(s=>s==='Погранпропуск').length,1);
@@ -413,7 +413,7 @@ test('Day headings keep place names and avoid repeating the adjacent day label',
 });
 test('All commercial tours have verified catalogue stops and full bilingual programs',async()=>{
  const tours=require('../lib/trip-pdf/tour-routes.json');
- assert.deepEqual(tours.map(r=>r.days.length),[3,3,3,3,8,6,7,8]);
+ assert.deepEqual(tours.map(r=>r.days.length),[3,3,3,3,8,6,7,10]);
  for(const tour of tours){
   for(const lang of ['ru','en']){
    const plan=render.resolveTrip({lang,tour:tour.id});
@@ -505,16 +505,34 @@ test('Highland loop retains all road legs, daily distances, lodging links and GP
  const tour=tourGeometry.getTourRoute('highland-loop');
  const ids=tourGeometry.tourStopIds(tour);
  assert.deepEqual(ids,[
-  'bishkek','burana','chong-kemin','kochkor','kalmak-ashuu-pass','sonkol','mels-pass','tashrabat',
-  'kel-suu','naryn','tosor-pass','tosor','kadji-sai','karakol','altyn-arashan','karakol','bishkek'
+  'bishkek','burana','chong-kemin','konorchek-access','kochkor','kalmak-ashuu-pass','sonkol','mels-pass',
+  'tashrabat','chatyr-kul','kok-kiya','kel-suu','kok-kiya','naryn','eki-naryn','tosor-pass','tosor',
+  'skazka-canyon','barskoon-waterfall','seven-bulls','karakol','sary-jaz','enilchek','enilchek-hot-adit',
+  'enilchek-hot-springs','enilchek','karkyra-turn','sary-jaz-road','sary-jaz-camp','karkyra',
+  'semenovka-gorge','kyrchyn-gorge','grigorievskoe-gorge','bishkek'
  ]);
+ assert.deepEqual(tour.days.slice(0,-1).map(day=>day.ids.at(-1)),
+   ['chong-kemin','sonkol','tashrabat','kok-kiya','naryn','tosor','karakol','enilchek','karkyra']);
+ assert.equal(tour.days[9].ids[0],tour.days[8].ids.at(-1));
+ const east=[[42.24701295927662,79.11911933420349],[42.28229416925444,79.1751576394032],
+   [42.393165596551356,79.45426651921342],[42.675539413322696,79.1980083803244]];
+ tour.days[8].ids.slice(1).forEach((id,i)=>{
+   const {lat,lng}=catalog.tourOnly[id];
+   assert.ok(Math.abs(lat-east[i][0])<1e-6 && Math.abs(lng-east[i][1])<1e-6,id);
+ });
+ const scheduleInput=schedule.scheduleFor(ids,tour.days);
+ assert.equal(scheduleInput.days,10);
+ assert.equal(scheduleInput.stopNights.reduce((a,b)=>a+b,0),9);
  let requests=0;
  const {travelRoads}=load('lib/travel/roads.ts',{'../trip-pdf/tour-routes':tourGeometry},
   {fetch:async()=>{requests++;throw Error('Expected stored roads')}});
  const legs=await travelRoads(ids);
  assert.equal(requests,0);
  for(const [i,{road,gaps}] of tourGeometry.tourRoadSegments(ids).entries()){
-   assert.ok(road.length>10&&legs[i].meters>0);
+   assert.ok(road.length>=2);
+   const walk=ids[i]==='kel-suu'||ids[i+1]==='kel-suu';
+   if(walk) assert.equal(legs[i].meters,0);
+   else assert.ok(legs[i].meters>0,legs[i].from+'/'+legs[i].to);
    assert.deepEqual(road[0],legs[i].road[0]);
    assert.deepEqual(road.at(-1),legs[i].road.at(-1));
    assert.deepEqual(gaps,legs[i].gaps);
@@ -528,7 +546,7 @@ test('Highland loop retains all road legs, daily distances, lodging links and GP
    }
  }
  const bookings=tour.days.map(d=>d.booking).filter(Boolean);
- assert.equal(bookings.length,7);
+ assert.equal(bookings.length,9);
  assert.ok(!tour.days.at(-1).booking);
  assert.ok(bookings.every(url=>new URL(url).origin==='https://www.booking.com'));
  let start=0;
@@ -550,7 +568,7 @@ test('Highland loop retains all road legs, daily distances, lodging links and GP
    const plan=render.resolveTrip({lang,tour:tour.id});
    const pdf=await PDFDocument.load(await render.renderTrip(plan,legs,origin));
    assert.ok(coverLinks(pdf).includes(origin+'/'+lang+'/map?tour='+tour.id));
-   assert.equal(printed.filter(s=>s.includes('Booking.com')).length,7);
+   assert.equal(printed.filter(s=>s.includes('Booking.com')).length,9);
    for(const day of tour.days)assert.ok(printed.includes('≈ '+day.km+(lang==='ru'?' км':' km')));
    assert.ok(printed.includes(tour.days.at(-1).overnight[lang]));
    checkStopLinks(pdf,ids,bookings);

@@ -272,7 +272,7 @@ export const journeyReading: Record<string, Reading[]> = {
     { href: "/tours/individual", en: "Six-day private tour and prices", ru: "Индивидуальный тур на шесть дней и цены" }],
   "4x4-adventure-with-friends": [
     { href: "/guides/kyrgyzstan-road-trip-cost", en: "An eight-day budget for four friends", ru: "Смета поездки на восемь дней для четверых" },
-    { href: "/tours/highland-loop", en: "Highland loop day by day", ru: "Программа горного кольца по дням" },
+    { href: "/tours/highland-loop", en: "A ten-day private 4×4 tour with Emil", ru: "На внедорожнике с Эмилем на 10 дней" },
   ],
   "summer-festival-adventure": [
     { href: "/guides/issyk-kul-north-or-south", ru: "Какой берег Иссык-Куля выбрать", en: "Choosing a shore of Issyk-Kul" },

@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { JourneyArticleImage } from "@/lib/journeys";
 import type { Locale } from "@/lib/i18n";
 import "./journey-photo-album.css";
@@ -11,9 +11,13 @@ type JourneyPhotoAlbumProps = {
   images: JourneyArticleImage[];
   locale: Locale;
   cover?: boolean;
+  /** Show one entry into a shared album from a day in the itinerary. */
+  thumbnailIndex?: number;
 };
 
-export default function JourneyPhotoAlbum({ heading, images, locale, cover = false }: JourneyPhotoAlbumProps) {
+export default function JourneyPhotoAlbum({ heading, images, locale, cover = false, thumbnailIndex }: JourneyPhotoAlbumProps) {
+  const headingId = useId();
+  const titleId = useId();
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const returnFocusRef = useRef<HTMLButtonElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
@@ -52,25 +56,30 @@ export default function JourneyPhotoAlbum({ heading, images, locale, cover = fal
   const activeIndex = selectedIndex ?? 0;
   const selected = selectedIndex === null ? null : images[activeIndex];
 
-  return <section className={cover ? "journey-photo-album album-cover" : "journey-photo-album"} aria-labelledby="journey-photo-album-heading">
+  const singleThumb = thumbnailIndex !== undefined;
+  const thumbs = singleThumb ? images.slice(thumbnailIndex, thumbnailIndex + 1) : cover ? images.slice(0, 3) : images;
+  return <section className={singleThumb ? "album-day" : cover ? "journey-photo-album album-cover" : "journey-photo-album"} aria-labelledby={headingId}>
     <div className="journey-article-shell">
-      <h2 className={cover ? "journey-photo-album-sr-only" : undefined} id="journey-photo-album-heading">{heading}</h2>
+      <h2 className={cover || singleThumb ? "journey-photo-album-sr-only" : undefined} id={headingId}>{heading}</h2>
       <div className="journey-photo-album-grid">
-        {(cover ? images.slice(0, 3) : images).map((image, index) => <button key={image.src} type="button" className="journey-photo-album-thumb" aria-haspopup="dialog" aria-label={`${copy.view}: ${index + 1} / ${images.length}`} onClick={(event) => { returnFocusRef.current = event.currentTarget; setSelectedIndex(index); }}>
+        {thumbs.map((image, offset) => {
+          const index = thumbnailIndex ?? offset;
+          return <button key={image.src} type="button" className="journey-photo-album-thumb" aria-haspopup="dialog" aria-label={`${copy.view}: ${index + 1} / ${images.length}`} onClick={(event) => { returnFocusRef.current = event.currentTarget; setSelectedIndex(index); }}>
           <Image src={image.src} alt={image.alt[locale]} fill preload={cover && index === 0}
-            sizes={cover ? (index === 0 ? "(max-width: 800px) 58vw, 360px" : "(max-width: 800px) 36vw, 240px") : "(max-width: 700px) 30vw, (max-width: 1050px) 22vw, 180px"} />
+            sizes={singleThumb ? "(max-width: 700px) 90vw, 520px" : cover ? (index === 0 ? "(max-width: 800px) 58vw, 360px" : "(max-width: 800px) 36vw, 240px") : "(max-width: 700px) 30vw, (max-width: 1050px) 22vw, 180px"} />
           {cover && index === 2 && images.length > 3 && <span aria-hidden="true">+{images.length - 3}</span>}
-        </button>)}
+        </button>;
+        })}
       </div>
     </div>
     {selected && <div className="journey-photo-lightbox" role="presentation" onClick={(event) => { if (event.target === event.currentTarget) close(); }}>
-      <section className="journey-photo-lightbox-dialog" role="dialog" aria-modal="true" aria-labelledby="journey-photo-lightbox-title" onClick={(event) => event.stopPropagation()} onTouchStart={(event) => { touchStartX.current = event.touches[0]?.clientX ?? null; }} onTouchEnd={(event) => { const start = touchStartX.current; const end = event.changedTouches[0]?.clientX; touchStartX.current = null; if (start !== null && end !== undefined && Math.abs(end - start) > 48) move(end > start ? -1 : 1); }}>
-        <h2 id="journey-photo-lightbox-title" className="journey-photo-album-sr-only">{heading}</h2>
+      <section className="journey-photo-lightbox-dialog" role="dialog" aria-modal="true" aria-labelledby={titleId} onClick={(event) => event.stopPropagation()} onTouchStart={(event) => { touchStartX.current = event.touches[0]?.clientX ?? null; }} onTouchEnd={(event) => { const start = touchStartX.current; const end = event.changedTouches[0]?.clientX; touchStartX.current = null; if (start !== null && end !== undefined && Math.abs(end - start) > 48) move(end > start ? -1 : 1); }}>
+        <h2 id={titleId} className="journey-photo-album-sr-only">{heading}</h2>
         <button ref={closeButtonRef} type="button" className="journey-photo-lightbox-close" aria-label={copy.close} onClick={close}>×</button>
         <button type="button" className="journey-photo-lightbox-nav journey-photo-lightbox-nav--previous" aria-label={copy.previous} onClick={() => move(-1)}>‹</button>
         <figure>
           <div className="journey-photo-lightbox-image"><Image src={selected.src} alt={selected.alt[locale]} fill sizes="(max-width: 700px) 94vw, 88vw" priority /></div>
-          <figcaption>{activeIndex + 1} / {images.length}</figcaption>
+          <figcaption>{singleThumb && <>{selected.alt[locale]} · </>}{activeIndex + 1} / {images.length}</figcaption>
         </figure>
         <button type="button" className="journey-photo-lightbox-nav journey-photo-lightbox-nav--next" aria-label={copy.next} onClick={() => move(1)}>›</button>
       </section>

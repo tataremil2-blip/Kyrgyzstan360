@@ -182,6 +182,42 @@ for (const lang of ["ru", "en"]) {
     assert.equal(details.initialTravelDates, dates[10]);
   });
 
+  test(lang + " flagship page uses all ten day photos and transfers ten days to a quote request", async () => {
+    const programme = tours.find(t => t.id === "highland-loop");
+    const files = new Set();
+    const images = [];
+    const HighlandLoop = load("app/[lang]/tours/HighlandLoop.tsx", {
+      "@/lib/trip-pdf/tour-routes": { getTourRoute: id => tours.find(t => t.id === id) },
+      "@/lib/travel/tour-offers.json": createRequire(import.meta.url)("../lib/travel/tour-offers.json"),
+      "@/lib/field-clips": { tourClips: [] }, "../FieldClips": empty, "../LandingHeader": empty,
+      "../guides/ReadingLinks": empty, "../TourPaymentNote": empty,
+      "../TourRouteMap": ({ dayMedia }) => dayMedia,
+      "../journeys/[slug]/JourneyPhotoAlbum": ({ images: photos, thumbnailIndex }) => {
+        if (thumbnailIndex !== undefined) images.push(photos[thumbnailIndex].src);
+        for (const {src, alt} of photos) { files.add(src); assert.ok(alt.en && alt.ru); }
+        return null;
+      },
+      "./TourPhotos": load("app/[lang]/tours/TourPhotos.tsx", {"../journeys/[slug]/JourneyPhotoAlbum": empty}),
+      "../phase4-home.css": {}, "../landing.css": {}, "./highland-loop.css": {}, "./group-tour.css": {}, "./flagship.css": {},
+    }).default;
+    const html = renderToStaticMarkup(HighlandLoop({ lang }));
+    assert.equal(images.length, 10);
+    assert.equal(new Set(images).size, 10);
+    for (const path of files) assert.ok(readFileSync("public" + path).length > 0, path);
+    assert.ok(html.includes(programme.title[lang]));
+    assert.match(html, lang === "ru" ? /Прогулка на катере по Кель-Суу включена/ : /boat ride is included/);
+    assert.doesNotMatch(html, /Алтын-Арашан|Altyn Arashan|8 дней|8 days|All inclusive|Всё включено/i);
+    const links = [...html.matchAll(/href="([^"]+plan-your-trip\?[^"]+)"/g)];
+    assert.ok(links.length >= 2);
+    for (const [,href] of links) {
+      const query = new URL(href.replaceAll("&amp;", "&"), "https://example.invalid").searchParams;
+      const selected = await inspect(lang, Object.fromEntries(query));
+      assert.equal(selected.source, programme.id);
+      assert.equal(selected.initialDuration, "10");
+      assert.ok(query.get("trip").includes(programme.title[lang]));
+    }
+  });
+
   test(lang + " summer map bookings preserve tour, duration, group and dates", async () => {
     for (const id of ["individual", "group", "highland-loop"]) {
       const route = tours.find(tour => tour.id === id);

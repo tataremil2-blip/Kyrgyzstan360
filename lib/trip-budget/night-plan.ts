@@ -1,6 +1,6 @@
 import { filterPlaces } from "../travel/place-categories.mjs";
 import details from "../travel/place-details.json";
-import tours from "../trip-pdf/tour-routes.json";
+import selfDrive from "../travel/self-drive-loop.json";
 import { scheduleFor } from "./schedule";
 import towns from "./towns.json";
 import type { BudgetInput, NightPlan } from "./types";
@@ -117,7 +117,8 @@ function distribute(total:number, nights:number, options:Choice[], ends:number[]
   return result.reverse();
 }
 
-const loop = tours.find(t => t.id === "highland-loop")!.days;
+// These three off-pin stays belong to Emil's original twelve-pin self-drive loop.
+const loop = selfDrive.days;
 function authorStay(after:number) {
   return {after,key:"programme",count:1,km:0,label:loop[after-4].overnight};
 }

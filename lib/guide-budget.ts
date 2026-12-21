@@ -56,8 +56,8 @@ export const budgetGuide: TravelGuide = {
       },
     ],
     tip: "Перед бронированием уточните у хозяев, включён ли ужин в цену юрты. Если он уже оплачен, учтите это в расходах на еду. Скачайте PDF со сметой и сверьте её с попутчиками.",
-    relatedLabel: "Посмотреть программу на 8 дней",
-    mapLabel: "Рассчитать свой бюджет на карте",
+    relatedLabel: "Другой вариант с гидом на 10 дней",
+    mapLabel: "Калькулятор для 10-дневного маршрута",
   },
   en: {
     title: "How much does an 8-day road trip in Kyrgyzstan cost?",
@@ -104,7 +104,7 @@ export const budgetGuide: TravelGuide = {
       },
     ],
     tip: "Ask your yurt host whether dinner is included. If it is, adjust your food budget so you only count it once. Download the PDF estimate and check it with your travel companions.",
-    relatedLabel: "See the 8-day itinerary",
-    mapLabel: "Estimate your trip on the map",
+    relatedLabel: "A 10-day alternative with a guide",
+    mapLabel: "Estimate the 10-day alternative on the map",
   },
 };

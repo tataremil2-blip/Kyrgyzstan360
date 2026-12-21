@@ -1570,5 +1570,41 @@
  "bosogo/kok-kiya": [
   87078.6,
   22422.7
+ ],
+ "tashrabat/chatyr-kul": [
+  101483.9,
+  5392.4
+ ],
+ "chatyr-kul/kok-kiya": [
+  104076.6,
+  24592.5
+ ],
+ "karakol/sary-jaz": [
+  111542.3,
+  8382.1
+ ],
+ "sary-jaz/enilchek": [
+  29824.6,
+  2032.1
+ ],
+ "enilchek/karkyra-turn": [
+  31306.9,
+  2135.8
+ ],
+ "karkyra-turn/sary-jaz-road": [
+  6750.2,
+  1181.8
+ ],
+ "sary-jaz-road/sary-jaz-camp": [
+  28710.6,
+  2595
+ ],
+ "sary-jaz-camp/karkyra": [
+  47566.4,
+  11325.8
+ ],
+ "karkyra/semenovka-gorge": [
+  158546.2,
+  11271.6
  ]
 }

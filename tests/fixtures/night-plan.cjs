@@ -13,7 +13,7 @@ function loadNightPlan(compile) {
   return compile("trip-budget/night-plan")({
     "../travel/place-categories.mjs": require("../../lib/travel/place-categories.mjs"),
     "../travel/place-details.json": json(require("../../lib/travel/place-details.json")),
-    "../trip-pdf/tour-routes.json": json(require("../../lib/trip-pdf/tour-routes.json")),
+    "../travel/self-drive-loop.json": json(require("../../lib/travel/self-drive-loop.json")),
     "./schedule": compile("trip-budget/schedule")(),
     "./towns.json": json([naryn]),
   });

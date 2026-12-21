@@ -73,8 +73,9 @@ export function suggestedDays(ids: readonly string[]) {
 
 import catalog from "../data/routes/catalog.json";
 import tours from "./trip-pdf/tour-routes.json";
+import selfDrive from "./travel/self-drive-loop.json";
 
-const sampleDays = [6, 7, 8, 12] as const;
+const sampleDays = [6, 7, 8, 10, 12] as const;
 export function isSampleDuration(value: unknown): value is typeof sampleDays[number] {
   return sampleDays.some(days => days === value);
 }
@@ -152,9 +153,9 @@ const route = catalogExample("private-6");
 // A deterministic preview, not an AI-generated or availability-checked itinerary.
 export function exampleItinerary(days: TripDraft["days"]): ExampleDay[] {
   if (days === 7) return catalogExample("group-7");
-  if (days === 8) {
-    const loop = tours.find(tour => tour.id === "highland-loop");
-    if (!loop) throw new Error("Missing sample route: highland-loop");
+  if (days === 8 || days === 10) {
+    const loop = days === 8 ? selfDrive : tours.find(tour => tour.id === "highland-loop");
+    if (loop?.days.length !== days) throw new Error("Missing sample route for " + days + " days");
     return loop.days.map(({ title, description, overnight }) => ({ title, description, stay: overnight }));
   }
   const result: ExampleDay[] = [];

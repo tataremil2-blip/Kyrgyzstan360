@@ -39,7 +39,7 @@ export const kelSuuGuide: TravelGuide = {
         "Для троих лошади и машина обойдутся примерно в одинаковую сумму. Для четверых разница уже около 50 долларов в пользу машины, если все помещаются. Уточните на месте, включены ли ожидание и обратная дорога. Если прогулка на катере не входит в программу, заложите на неё деньги отдельно.",
       ] },
       { heading: "Одна ночь или две?", paragraphs: [
-        "В восьмидневном маршруте мы выезжаем к озеру рано утром. К обеду возвращаемся к вещам, затем едем в Нарын. На этот переезд у нас отведено около семи часов. По карте до города всего 142 км, но именно этот отрезок часто недооценивают.",
+        "В поездке с ночёвкой в Кок-Кие мы выезжаем к озеру рано утром. К обеду возвращаемся к вещам, затем едем в Нарын. На этот переезд у нас отведено около семи часов. По карте до города всего 142 км, но именно этот отрезок часто недооценивают.",
         "Если хочется пройти оба отрезка пешком и подольше побыть на воде, я бы забронировал вторую ночь. Тогда и лодку можно дождаться без оглядки на часы, и в Нарын выехать с утра.",
       ] },
     ],
@@ -75,7 +75,7 @@ export const kelSuuGuide: TravelGuide = {
         "For three people, the horse ride and a vehicle work out about the same. For four, a vehicle could save the group around USD 50 if everyone fits. Check whether the quote includes waiting time and the return journey. Budget separately for a boat ride unless it’s part of your package.",
       ] },
       { heading: "One night or two?", paragraphs: [
-        "On our eight-day loop we set out early, get back to camp by lunch and then leave for Naryn. We set aside about seven hours for that drive. The map shows just 142 km, which makes this one of the easiest legs to underestimate.",
+        "When we stay in Kok-Kiya we set out early, get back to camp by lunch and then leave for Naryn. We set aside about seven hours for that drive. The map shows just 142 km, which makes this one of the easiest legs to underestimate.",
         "If you want to walk both ways and spend a while on the water, I’d book a second night in Kok-Kiya. You can wait for a boat without watching the clock and start the drive to Naryn the next morning.",
       ] },
     ],

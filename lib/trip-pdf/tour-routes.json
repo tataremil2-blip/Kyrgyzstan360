@@ -830,8 +830,8 @@
   {
     "id": "highland-loop",
     "title": {
-      "ru": "К Сон-Кулю и Кёль-Суу на внедорожнике",
-      "en": "Song-Kul and Kel-Suu by 4×4"
+      "ru": "Большое путешествие по Кыргызстану",
+      "en": "The Grand Kyrgyzstan Road Trip"
     },
     "days": [
       {
@@ -840,8 +840,8 @@
           "en": "Bishkek → Burana → Chon-Kemin"
         },
         "description": {
-          "ru": "У башни Бурана пройдём между каменными балбалами. Дальше свернём в долину Чон-Кемин. Оставим вечер на прогулку вдоль реки и ужин в гостевом доме.",
-          "en": "Walk among the carved stone figures at Burana Tower, then head into the Chon-Kemin valley. There’s time for a riverside walk before dinner at our guesthouse."
+          "ru": "Утром выезжаем из Бишкека. У башни Бурана попробуем представить, каким был средневековый Баласагун. Здесь, на одном из путей караванов, стоял целый город. Пройдём от минарета к каменным изваяниям и рассмотрим лица, которые мастера высекли в камне.\n\nВ Чон-Кемине оставим вещи в гостевом доме и пересядем из джипа в седло. Прогуляемся верхом по долине и проведём первую ночь среди гор.",
+          "en": "We leave Bishkek in the morning. Burana Tower marks the site of medieval Balasagun, once a town on the Silk Roads. From the minaret we’ll walk over to the carved figures to see how much detail survives in their faces.\n\nIn Chon-Kemin we’ll leave our bags at the guesthouse, saddle up and ride through the valley before our first night in the mountains."
         },
         "ids": [
           "bishkek",
@@ -857,34 +857,35 @@
       },
       {
         "title": {
-          "ru": "Через Кочкор и Калмак-Ашуу к Сон-Кулю",
-          "en": "Via Kochkor and Kalmak-Ashuu to Song-Kul"
+          "ru": "Каньоны Конорчек → Кочкор → Сон-Куль",
+          "en": "Konorchek Canyons → Kochkor → Song-Kul"
         },
         "description": {
-          "ru": "В Кочкоре пообедаем и заглянем в войлочную мастерскую. За перевалом Калмак-Ашуу откроется озеро. Уточним у хозяев, где стоит наша юрта, и встретим закат на берегу.",
-          "en": "Stop in Kochkor for lunch and a visit to a felt workshop. Over Kalmak-Ashuu Pass, the lake comes into view. We’ll check the exact location of our yurt with our hosts and watch the sun set by the shore."
+          "ru": "Из Чон-Кемина едем к каньонам Конорчек. Пройдём по узкому руслу к красным скалам, а на обед остановимся в Кочкоре. За перевалом Калмак-Ашуу дорога спускается к озеру Сон-Куль.\n\nЗдесь пастухи проводят лето на джайлоо. В нашей юрте посмотрите вверх, как сходятся деревянные жерди и как натянут войлок. Если захотите ещё раз сесть в седло, договоримся о прогулке по берегу.",
+          "en": "We’ll drive from Chon-Kemin to Konorchek and walk among the red rock formations before lunch in Kochkor. Beyond Kalmak-Ashuu Pass the road drops towards Song-Kul.\n\nHerders bring their animals to these high pastures for summer. Inside our yurt, look up to see the poles meeting in a circle beneath the felt roof. We can arrange another ride along the lakeshore on request."
         },
         "ids": [
           "chong-kemin",
+          "konorchek-access",
           "kochkor",
           "kalmak-ashuu-pass",
           "sonkol"
         ],
         "overnight": {
-          "ru": "Сон-Куль",
-          "en": "Song-Kul"
+          "ru": "Юрта на Сон-Куле",
+          "en": "Yurt at Song-Kul"
         },
         "booking": "https://www.booking.com/searchresults.html?ss=Song-Kul%20Lake%2C%20Kyrgyzstan",
         "km": 215
       },
       {
         "title": {
-          "ru": "Сон-Куль → перевал МЭЛС → Таш-Рабат",
-          "en": "Song-Kul → MELS Pass → Tash Rabat"
+          "ru": "Сон-Куль → перевал Мэлс → Таш-Рабат",
+          "en": "Song-Kul → Mels Pass → Tash Rabat"
         },
         "description": {
-          "ru": "На горных поворотах МЭЛС скорость невысокая. Отдадим перевалу весь день, а вечером остановимся у каменного караван-сарая Таш-Рабат. Дальше в этот день не едем.",
-          "en": "The switchbacks on MELS Pass take time. We’ll keep the whole day for the crossing and spend the night by the stone caravanserai at Tash Rabat."
+          "ru": "Оставим озеро за спиной и пройдём на внедорожнике серпантины перевала Мэлс. За поворотами откроется долина Таш-Рабат. Наш ночлег совсем рядом с каменным караван-сараем.\n\nНа Шёлковом пути купцы останавливались здесь с караванами. Заглянем в комнаты вдоль узких коридоров и выйдем в центральный зал. Обратите внимание, откуда под купол попадает свет.",
+          "en": "We’ll leave Song-Kul behind and follow the switchbacks of Mels Pass into the valley of Tash Rabat. Tonight we stay close to the stone caravanserai.\n\nMerchants once stopped here with their caravans on the Silk Roads. We’ll explore the rooms off the narrow corridors, then step into the central hall and look up to see how daylight finds its way through the dome."
         },
         "ids": [
           "sonkol",
@@ -900,35 +901,38 @@
       },
       {
         "title": {
-          "ru": "Таш-Рабат → ущелье Кок-Кия",
-          "en": "Tash Rabat → Kok-Kiya gorge"
+          "ru": "Таш-Рабат → Чатыр-Куль → Кок-Кыя",
+          "en": "Tash Rabat → Chatyr-Kul → Kok-Kyya"
         },
         "description": {
-          "ru": "Выедем рано. Погранпропуск нужен каждому, напишите Эмилю минимум за две недели. Машину оставим в Кок-Кие. Переночуем в юрте или гостевом доме и договоримся с хозяевами о выходе к Кёль-Суу.",
-          "en": "We’ll leave early. Everyone needs a border permit, so contact Emil at least two weeks ahead. The drive ends in Kok-Kiya. We’ll stay in a yurt or guesthouse and arrange the morning trip to Kel-Suu with our hosts."
+          "ru": "Из Таш-Рабата берём курс на Чатыр-Куль. На высоте около 3 530 м лежит солёное озеро, где гнездятся горные гуси. Посмотрим на него с дороги. Если есть бинокль, сегодня он пригодится.\n\nЧерез долину Ак-Сай направимся в Кок-Кыю. На этом участке важны пограничные пропуска и уровень воды на бродах. Вечером устроимся в лагере и выберем, как утром добраться к Кель-Суу.",
+          "en": "From Tash Rabat we’ll head towards Chatyr-Kul. Bar-headed geese nest by this salt lake at about 3,530 metres. We’ll look out over the lake from the road, so bring binoculars if you have them.\n\nWe’ll continue across the Ak-Sai valley towards Kok-Kyya. This stretch depends on border permits and water levels at the fords. At camp we’ll decide how to reach Kel-Suu in the morning."
         },
         "ids": [
           "tashrabat",
-          "kel-suu"
+          "chatyr-kul",
+          "kok-kiya"
         ],
         "overnight": {
-          "ru": "Кок-Кия у Кёль-Суу",
-          "en": "Kok-Kiya near Kel-Suu"
+          "ru": "Кок-Кыя у Кель-Суу",
+          "en": "Kok-Kyya near Kel-Suu"
         },
         "booking": "https://www.booking.com/searchresults.html?ss=Kok-Kiya%2C%20Kel-Suu%2C%20Kyrgyzstan",
-        "km": 221
+        "km": 206
       },
       {
         "title": {
-          "ru": "Утро на Кёль-Суу и переезд в Нарын",
-          "en": "A morning at Kel-Suu, then on to Naryn"
+          "ru": "Кок-Кыя → озеро Кель-Суу → Нарын",
+          "en": "Kok-Kyya → Lake Kel-Suu → Naryn"
         },
         "description": {
-          "ru": "От нашего лагеря до озера около 5 км пешком в одну сторону. Можно взять лошадь за 50 USD с человека или спецтранспорт за 150 USD на группу. Цены уточните в лагере. Если погода позволяет, советую выйти на катере за первый изгиб скал. Возвращаемся к обеду. Впереди долгий переезд в Нарын, поэтому время выезда сверим с гидом заранее.",
-          "en": "It’s about 5 km each way on foot from our camp. Horses cost around USD 50 per person or a local transfer about USD 150 for the group. Confirm rates at camp. Weather permitting, I recommend a boat ride beyond the first bend in the cliffs. Aim to be back by lunch. Agree a departure time with the guide for the long drive to Naryn."
+          "ru": "После раннего завтрака отправимся к озеру. От нашего лагеря около 5 км в одну сторону. Можно пройти по плато пешком, поехать верхом или договориться о спецтранспорте.\n\nС берега виден лишь первый изгиб озера. Если позволит погода, пройдём на катере между отвесными скалами. Прогулка на катере входит в стоимость тура. К обеду вернёмся в лагерь, заберём джип и поедем в Нарын.",
+          "en": "After an early breakfast we’ll head for the lake, about 5 km each way from our camp. Walk across the plateau, ride a horse or arrange a local off-road transfer.\n\nFrom the shore you see only the first bend. Weather permitting, we’ll take a boat between the cliffs to see what lies beyond. The boat ride is included in the tour price. We’ll return to camp around lunchtime, pick up the jeep and drive to Naryn."
         },
         "ids": [
+          "kok-kiya",
           "kel-suu",
+          "kok-kiya",
           "naryn"
         ],
         "overnight": {
@@ -940,39 +944,40 @@
       },
       {
         "title": {
-          "ru": "Нарын → перевал Тосор → Каджи-Сай",
-          "en": "Naryn → Tosor Pass → Kaji-Sai"
+          "ru": "Нарын → Эки-Нарын → перевал Тосор",
+          "en": "Naryn → Eki-Naryn → Tosor Pass"
         },
         "description": {
-          "ru": "На перевал нужен целый день, подготовленный внедорожник 4×4 и водитель с опытом горного бездорожья. Советую ехать с местным гидом. Рассматриваем май–август, но в мае часто лежит снег. Если проезд не подтверждён, меняем маршрут. От села Тосор поедем по берегу Иссык-Куля в Каджи-Сай.",
-          "en": "Allow a full day, a properly equipped 4×4 and a driver experienced on mountain tracks. I recommend a local guide. We only consider May to August, and May can still be snowy. Unless passage is confirmed, we reroute. From Tosor village we follow the shore of Issyk-Kul to Kaji-Sai."
+          "ru": "Сегодня у нас целый день на горную дорогу. Рано выезжаем из Нарына, останавливаемся в Эки-Нарыне у слияния рек и начинаем подъём на перевал Тосор. На каменистых участках едем медленно. Когда покажется Иссык-Куль, сделаем остановку для фотографий.\n\nСпускаемся в село Тосор. Если останется время до ужина, прогуляемся по берегу.",
+          "en": "We’ll leave Naryn early and stop where the rivers meet at Eki-Naryn. We’ve set aside the day for Tosor Pass. We’ll take the rocky sections slowly and stop for photographs when Issyk-Kul comes into view.\n\nWe’ll spend the night in Tosor village. If there’s time before dinner, we can walk down to the water."
         },
         "ids": [
           "naryn",
+          "eki-naryn",
           "tosor-pass",
-          "tosor",
-          "kadji-sai"
+          "tosor"
         ],
         "overnight": {
-          "ru": "Каджи-Сай",
-          "en": "Kaji-Sai"
+          "ru": "Тосор",
+          "en": "Tosor"
         },
-        "booking": "https://www.booking.com/searchresults.html?ss=Kaji-Say%2C%20Kyrgyzstan",
-        "km": 237
+        "booking": "https://www.booking.com/searchresults.html?ss=Tosor%2C%20Kyrgyzstan",
+        "km": 209
       },
       {
         "title": {
-          "ru": "Из Каракола к источникам Алтын-Арашана",
-          "en": "From Karakol to the springs of Altyn Arashan"
+          "ru": "Сказка → Барскоон → Джеты-Огуз → Каракол",
+          "en": "Skazka → Barskoon → Jeti-Oguz → Karakol"
         },
         "description": {
-          "ru": "Из Каджи-Сая едем в Каракол и оставляем вещи. От нашей точки высадки до источников около 10 км по горам. На подъём заложите около 2 часов на горном такси или 4 часов пешком. От других точек путь длиннее. В этом туре заранее закажем такси в обе стороны и вернёмся в Каракол.",
-          "en": "We’ll leave Kaji-Sai and drop our bags in Karakol. The climb from our drop-off is roughly 10 km. Allow about two hours by mountain taxi or four hours on foot. Other starting points can be farther away. On this trip we arrange a return ride in advance and sleep in Karakol."
+          "ru": "В каньоне Сказка пройдём между гребнями красной глины и встретимся с беркутчи. Увидим показательный полёт беркута и расспросим хозяина, как он учит птицу возвращаться на руку.\n\nВ ущелье Барскоон поднимемся к первому водопаду. Ближе к закату остановимся у «Семи быков» в Джеты-Огузе, когда красные скалы особенно хорошо видны в боковом свете. Ужин и ночлег в Караколе.",
+          "en": "We’ll walk among the red ridges at Skazka Canyon and meet a berkutchi, a traditional eagle hunter. Watch the golden eagle fly and ask its handler how he teaches it to return to his glove.\n\nIn Barskoon Gorge we’ll hike to the first waterfall. Towards sunset we’ll stop by the Seven Bulls at Jeti-Oguz to see the low light catch the red cliffs. Dinner and a night in Karakol follow."
         },
         "ids": [
-          "kadji-sai",
-          "karakol",
-          "altyn-arashan",
+          "tosor",
+          "skazka-canyon",
+          "barskoon-waterfall",
+          "seven-bulls",
           "karakol"
         ],
         "overnight": {
@@ -980,37 +985,86 @@
           "en": "Karakol"
         },
         "booking": "https://www.booking.com/searchresults.html?ss=Karakol%2C%20Kyrgyzstan",
-        "km": 161
+        "km": 183
       },
       {
         "title": {
-          "ru": "Каракол → Бишкек",
-          "en": "Karakol → Bishkek"
+          "ru": "Каракол → Сары-Джаз → Энильчек",
+          "en": "Karakol → Sary-Jaz → Enilchek"
         },
         "description": {
-          "ru": "Едем по хорошей дороге вдоль северного берега Иссык-Куля. На карте около 400 км, с заездами по пути бывает до 450 км. Закладываем 6–7 часов за рулём и запас на обед и остановки.",
-          "en": "We follow the paved road along Issyk-Kul’s north shore. The mapped drive is about 400 km, or up to 450 km with detours. Allow six to seven hours of driving plus time for lunch and breaks."
+          "ru": "За перевалом Чон-Ашуу попадём в долину Сары-Джаз. В Энильчеке когда-то добывали олово. Часть домов стоит пустой, но в посёлке до сих пор живут люди. Пройдём по старым улицам и посмотрим, что осталось от шахтёрских кварталов.\n\nПодъедем к горячей штольне. Заезд внутрь возможен только с разрешения и после проверки безопасности на месте. Затем отправимся к горячим источникам у реки. На ночь остаёмся в самом Энильчеке.",
+          "en": "Beyond Chon-Ashuu Pass we’ll enter the Sary-Jaz valley. Enilchek was once a tin-mining settlement. Many buildings now stand empty, though families still live here. We’ll walk the streets of the former miners’ neighbourhood.\n\nWe’ll drive up to the old mine tunnel and check with the guide whether entry is permitted and safe. Afterwards we’ll visit the hot springs by the river and spend the night in Enilchek itself."
         },
         "ids": [
           "karakol",
+          "sary-jaz",
+          "enilchek",
+          "enilchek-hot-adit",
+          "enilchek-hot-springs",
+          "enilchek"
+        ],
+        "overnight": {
+          "ru": "Энильчек",
+          "en": "Enilchek"
+        },
+        "booking": "https://www.booking.com/searchresults.html?ss=Enilchek%2C%20Kyrgyzstan",
+        "km": 159
+      },
+      {
+        "title": {
+          "ru": "Энильчек → лагерь над Сары-Джазом → Каркыра",
+          "en": "Enilchek → Sary-Jaz viewpoint → Karkyra"
+        },
+        "description": {
+          "ru": "У погранзаставы свернём на горную дорогу в сторону Каркыры. По пути остановимся у юрточного лагеря. Отсюда хорошо видно, как внизу между хребтами петляет река Сары-Джаз.\n\nДальше спустимся к пастбищам Каркыры. Вечер оставим для прогулки вдоль реки, а на ночь устроимся в гостевых домах среди гор. Перед выездом проверим пропуска, погоду и уровень воды на бродах.",
+          "en": "At the border post we’ll take the mountain road towards Karkyra. We’ll stop at a yurt camp overlooking the Sary-Jaz valley, where you can trace the river winding between the ridges below.\n\nWe’ll continue to the pastures of Karkyra, take an evening walk by the river and stay in guesthouses surrounded by mountains. Before setting out we’ll check permits, the weather and water levels at the fords."
+        },
+        "ids": [
+          "enilchek",
+          "karkyra-turn",
+          "sary-jaz-road",
+          "sary-jaz-camp",
+          "karkyra"
+        ],
+        "overnight": {
+          "ru": "Гостевые дома в Каркыре",
+          "en": "Guesthouses in Karkyra"
+        },
+        "booking": "https://www.booking.com/searchresults.html?ss=Karkyra%2C%20Kyrgyzstan",
+        "km": 114
+      },
+      {
+        "title": {
+          "ru": "Каркыра → Кырчын → Григорьевское ущелье → Бишкек",
+          "en": "Karkyra → Kyrchyn → Grigoriev Gorge → Bishkek"
+        },
+        "description": {
+          "ru": "Выедем пораньше к северному берегу Иссык-Куля. Через Семёновское ущелье поднимемся на джайлоо Кырчын. В 2026 году здесь, среди гор, к Всемирным играм кочевников открыли этногородок «Вселенная кочевников».\n\nПрогуляемся по поляне и через Григорьевское ущелье вернёмся к озеру. Впереди длинная дорога в Бишкек. На вечер лучше не планировать вылет.",
+          "en": "We’ll start early for the north shore of Issyk-Kul. Semenov Gorge leads up to the Kyrchyn pastures, where the Universe of Nomads village opened for the 2026 World Nomad Games.\n\nAfter a walk in the meadow we’ll descend through Grigoriev Gorge to the lake. It’s a long drive back to Bishkek, so leave the evening free and plan any flight for the next day."
+        },
+        "ids": [
+          "karkyra",
+          "semenovka-gorge",
+          "kyrchyn-gorge",
+          "grigorievskoe-gorge",
           "bishkek"
         ],
         "overnight": {
           "ru": "Финиш в Бишкеке",
           "en": "Finish in Bishkek"
         },
-        "booking": "",
-        "km": 399
+        "km": 482
       }
     ],
     "notes": [
       {
-        "ru": "По грунтовке планируйте не больше 200 км в день. Километраж по дням включает и асфальт. На длинных горных этапах заранее проверьте покрытие и предусмотрите запасную ночёвку.",
-        "en": "Plan for no more than 200 km on dirt roads a day. Daily totals include paved roads. Check surfaces and plan a fallback overnight stop on long mountain stages."
+        "ru": "Перед выездом проверим перевал Тосор, броды у Чатыр-Куля и дорогу в Каркыру. Если потребуется объезд, заранее согласуем его с вами. Тогда километраж и места ночёвок могут измениться.",
+        "en": "Before departure we’ll check Tosor Pass, the fords near Chatyr-Kul and the road to Karkyra. If a detour is needed, we’ll agree on it with you. Distances and overnight stops may change."
       },
       {
-        "ru": "Пешком в Алтын-Арашан и обратно лучше идти в отдельный день. Тогда на весь маршрут понадобится 9 дней и 8 ночей, с дополнительной ночью в Караколе.",
-        "en": "Allow a separate day to hike to Altyn Arashan and back. This makes nine days and eight nights, with an extra night in Karakol."
+        "ru": "На грунтовых дорогах советуем планировать до 200 км в день. В программе указан весь пробег за день, включая асфальт.",
+        "en": "Allow up to 200 km per day on unpaved roads. Daily distances include paved sections too."
       }
     ]
   }

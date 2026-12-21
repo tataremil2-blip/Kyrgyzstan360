@@ -1,0 +1,48 @@
+.flagship .album-cover .journey-photo-album-thumb:first-child img { object-position: center 56%; }
+.flagship .album-cover .journey-photo-album-thumb:nth-child(2) img { object-position: center 50%; }
+.flagship :is(#video, #itinerary) { scroll-margin-top: 96px; }
+.flagship .tour-map-days button { flex: 1 0 auto; }
+.flagship .tour-map-program article { min-width: 0; background: var(--k360-paper); }
+.flagship .tour-map-program article h3 { text-wrap: balance; letter-spacing: -.025em; }
+.flagship .tour-map-program article p { white-space: pre-line; max-width: 74ch; margin-bottom: 16px; }
+.flagship .album-day { margin: -12px -12px 17px; }
+.flagship .album-day .journey-article-shell { width: 100%; margin: 0; }
+.flagship .album-day .journey-photo-album-grid { display: block; margin: 0; }
+.flagship .album-day .journey-photo-album-thumb {
+  display: block; width: 100%; border-radius: 12px; border: 0;
+  aspect-ratio: 2.35; max-height: 250px;
+}
+.flagship .tour-map-program article:nth-child(7) .journey-photo-album-thumb img { object-position: center 61%; }
+.flagship .tour-map-program article:only-child { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 0 24px; }
+.flagship article:only-child .album-day { grid-area: 1 / 1 / 5 / 2; margin: 0; }
+.flagship article:only-child .album-day :is(.journey-article-shell, .journey-photo-album-grid, .journey-photo-album-thumb) {
+  height: 100%; max-height: none; aspect-ratio: auto; min-height: 240px;
+}
+.flagship .tour-map-program .tour-stay { line-height: 1.4; }
+.flagship .hl-booking { margin-block: var(--k360-space-6) 0; }
+.flagship .hl-extras b { color: var(--k360-pine); }
+.flagship-credits { margin-block: var(--k360-space-4); font-size: 13px; color: var(--k360-muted); }
+.flagship-credits summary { cursor: pointer; padding-block: 14px; color: var(--k360-pine); font-weight: 650; }
+.flagship-credits ul { margin-bottom: 10px; }
+.flagship-credits a { text-decoration: underline; text-underline-offset: 3px; line-height: 1.9; }
+@media (max-width: 800px) {
+  .flagship .tour-map-days { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .flagship .tour-map-days button { font-size: 13px; padding-inline: 1px; line-height: 1.2; }
+  .flagship .tour-map-days button:first-child { grid-column: span 2; }
+  .flagship .gt-nav { gap: 0 16px; }
+  .flagship .gt-nav a:last-child { display: none; }
+  .flagship .album-day { margin: -8px -8px 15px; }
+}
+@media (max-width: 700px) {
+  .flagship .tour-map-program article:only-child { display: flex; }
+  .flagship article:only-child .album-day { margin: -8px -8px 15px; }
+  .flagship article:only-child .album-day :is(.journey-article-shell, .journey-photo-album-grid, .journey-photo-album-thumb) { height: auto; min-height: 0; }
+  .flagship .album-day .journey-photo-album-thumb, .flagship article:only-child .album-day .journey-photo-album-thumb { aspect-ratio: 1.75; }
+  .flagship .tour-map-section { padding-inline: 12px; }
+  .flagship .gt-nav { justify-content: space-between; gap: 0 6px; }
+  .flagship .tour-map-program article p { font-size: 14px; }
+}
+@media (max-width: 359px) {
+  .flagship .gt-nav a[href="#video"] { display: none; }
+  .flagship .tour-map-days button { font-size: 12px; }
+}

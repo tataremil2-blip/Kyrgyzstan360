@@ -66,6 +66,7 @@ for (const lang of ["ru", "en"]) {
     assert.doesNotMatch(unrelated, /km-stays/);
     assert.doesNotMatch(render(original.slice(0, -1)), /km-stays/);
     assert.doesNotMatch(render(expanded.slice().reverse()), /km-stays/);
+    const loop = load("../lib/travel/self-drive-loop.json");
     assert.equal(loop.days.filter(day => day.booking).length, 7);
     assert.ok(!loop.days[7].booking);
     for (const ids of [original, expanded]) {
@@ -146,8 +147,8 @@ for (const lang of ["ru", "en"]) for (const member of [false, true]) {
     if (member) assert.ok(controls.indexOf(guides[0]) > controls.indexOf(rows[tours.length - 1]));
   });
 
-  test(label + " embeds lodging in the selected days of the eight-day tour", () => {
-    for (const day of [-1, 0, 4, 7]) {
+  test(label + " embeds lodging in the selected days of the ten-day tour", () => {
+    for (const day of [-1, 0, 4, 7, 8, 9]) {
       const html = renderToStaticMarkup(createElement(ReadyTours, {...props, tour:loop, day}));
       assert.doesNotMatch(html, /km-stays/);
       assert.equal((html.match(/km-road-tip/g) ?? []).length, 1);

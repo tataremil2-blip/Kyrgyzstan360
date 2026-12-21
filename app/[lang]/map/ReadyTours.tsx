@@ -2,6 +2,7 @@ import type {ReactNode, SyntheticEvent} from "react";
 import type {TourRoute} from "@/lib/trip-pdf/tour-routes";
 import {dayHeading,tourStopIds} from "@/lib/trip-pdf/tour-program.mjs";
 import tourRoutes from "@/lib/trip-pdf/tour-routes.json";
+import selfDrive from "@/lib/travel/self-drive-loop.json";
 import presets from "@/lib/travel/guest-routes.json";
 import pricing from "@/lib/travel/tour-offers.json";
 import "./tours.css";
@@ -15,12 +16,10 @@ const labels:Record<string,{ru:string;en:string}>={
   "kel-suu-winter-expedition":{ru:"Зимняя экспедиция на Кель-Суу",en:"Frozen Lake Kel-Suu"},
   "enilchek-winter-expedition":{ru:"Энильчек и горячие источники",en:"Enilchek and the hot springs"},
   individual:{ru:"Горы и озёра · индивидуальный тур",en:"Mountains and lakes · private tour"},
-  group:{ru:"Групповая экспедиция 4×4",en:"Group 4×4 expedition"},
-  "highland-loop":{ru:"Сон-Куль и Кёль-Суу на 4×4",en:"Song-Kul and Kel-Suu by 4×4"}
+  group:{ru:"Групповая экспедиция 4×4",en:"Group 4×4 expedition"}
 };
 
-const highlandLoop:TourRoute|undefined=tourRoutes.find(tour=>tour.id==="highland-loop");
-const fullLoop=highlandLoop && tourStopIds(highlandLoop).join(",");
+const fullLoop=tourStopIds(selfDrive).join(",");
 const originalLoop="bishkek,burana,chong-kemin,kochkor,kalmak-ashuu-pass,sonkol,mels-pass,tashrabat,kel-suu,tosor-pass,altyn-arashan,bishkek";
 
 type Lang="ru"|"en";
@@ -39,28 +38,25 @@ function Overnight({day,lang}:{day:TourRoute["days"][number];lang:Lang}){
 }
 
 // The suggested nights never replace the traveller's stops, mileage or saved route.
-export function TripPlanning({ids,lang,name}:{ids:string[];lang:Lang;name:(id:string)=>string}){
+export function TripPlanning({ids,lang}:{ids:string[];lang:Lang;name:(id:string)=>string}){
   if(ids.length<2)return null;
   const signature=ids.join(",");
   const original=signature===originalLoop;
   const ru=lang==="ru";
-  // Match the Russian spellings used in the overnight destinations.
-  const stopName=(id:string)=>ru && id==="kadji-sai"?"Каджи-Сай":ru && id==="kel-suu"?"Кёль-Суу":name(id);
   return <>
     <RoadTip lang={lang}/>
-    {highlandLoop && (original||signature===fullLoop) && <details className="km-stays">
+    {(original||signature===fullLoop) && <details className="km-stays">
       <summary>{ru?"Где ночевать · 8 дней":"Where to stay · 8 days"}</summary>
       {original && <p>{ru
         ?"Предлагаем добавить Нарын, Тосор и Каджи-Сай, а из Каракола съездить в Алтын-Арашан и обратно. Расстояния ниже учитывают эти заезды. Ваш маршрут на карте не изменится."
         :"We suggest adding Naryn, Tosor and Kaji-Sai, then taking a round trip to Altyn Arashan from Karakol. The distances below include these stops. Your map route stays unchanged."}</p>}
-      <ol>{highlandLoop.days.map((d,i)=><li key={i}>
+      <ol>{selfDrive.days.map((d,i)=><li key={i}>
         <strong>{ru?"День ":"Day "}{i+1} · {d.km}{ru?" км":" km"}</strong>
-        {/* The vehicle stops at Kok-Kiya. The lake itself is visited the next day. */}
-        <div>{d.ids.at(-1)==="kel-suu"?d.title[lang]:d.ids.map(stopName).join(" → ")}</div>
+        <div>{d.title[lang]}</div>
         <Overnight day={d} lang={lang}/>
       </li>)}</ol>
-      <a className="km-stay-program" href={`/${lang}/tours/${highlandLoop.id}`} target="_blank" rel="noopener noreferrer">
-        {ru?"Программа с ночёвками и картой":"Full itinerary with stays and map"} ↗
+      <a className="km-stay-program" href={`/${lang}/tours/highland-loop`} target="_blank" rel="noopener noreferrer">
+        {ru?"Другой вариант с гидом на 10 дней":"Explore a 10-day alternative with a guide"} ↗
       </a>
     </details>}
   </>;
@@ -112,7 +108,7 @@ export default function ReadyTours({lang,tour,day,selectDay,choose,close,custom,
       </>:<>
         <h3 className="ready-tour-title">{tour.title[lang].replace(/ · \d+ (дней|days)$/u,"")}</h3>
         <p className="ready-tour-meta">{season(summer(tour))} · {days(tour.days.length)}</p>
-        {tour.id==="group"&&offer&&<p className="ready-tour-meta">
+        {(tour.id==="group"||highland)&&offer&&<p className="ready-tour-meta">
           <strong>{offer.amount}</strong> · {offer.unit}
           {pdf&&<>. {t("The calculator estimates a separate trip along this route.", "Калькулятор считает расходы на отдельную поездку по этому маршруту.")}</>}
         </p>}
