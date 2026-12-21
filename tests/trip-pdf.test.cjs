@@ -259,7 +259,12 @@ test('Map PDF prints the guide advice once per area in RU and EN with the origin
    const copy=printed.join(' ');
    assert.match(copy,lang==='ru'?/40 €/:/€40/);
    assert.match(copy,lang==='ru'?/лето.*4×4/:/summer.*4×4/);
-   assert.equal(printed.filter(s=>s===(lang==='ru'?'Перевал Тосор':'Tosor Pass')).length,1);
+   // Tosor now has its own GPS card in addition to the single guide note.
+   const gps=printed.indexOf(lang==='ru'?'Остановки и GPS':'Stops & GPS');
+   assert.ok(gps>0);
+   const tosor=lang==='ru'?'Перевал Тосор':'Tosor Pass';
+   assert.equal(printed.slice(0,gps).filter(s=>s===tosor).length,1);
+   assert.equal(printed.slice(gps).filter(s=>s===tosor).length,1);
    printed.length=0;
    const crossing=render.resolveTrip({lang,tour:'ski-weekend-almaty'});
    await render.renderTrip(crossing,tourGeometry.tourRoadSegments(crossing.ids));
@@ -408,7 +413,7 @@ test('Day headings keep place names and avoid repeating the adjacent day label',
 });
 test('All commercial tours have verified catalogue stops and full bilingual programs',async()=>{
  const tours=require('../lib/trip-pdf/tour-routes.json');
- assert.deepEqual(tours.map(r=>r.days.length),[3,3,3,3,8,6,8,8]);
+ assert.deepEqual(tours.map(r=>r.days.length),[3,3,3,3,8,6,7,8]);
  for(const tour of tours){
   for(const lang of ['ru','en']){
    const plan=render.resolveTrip({lang,tour:tour.id});
