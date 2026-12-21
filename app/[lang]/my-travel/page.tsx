@@ -71,8 +71,12 @@ export default async function MyTravel({params,searchParams}:{
     <div className="mt-title">
       <p className="mt-kicker">KyrgyzMap</p>
       <h1>{t("My account","Личный кабинет")}</h1>
+      {account?.premiumUntil ? <p>{t(
+        "Your favourite places sync across devices. Routes and estimates stay in this browser. Open the map menu and choose KyrgyzMap Premium to download your offline map or export a file.",
+        "Избранное синхронизируется между устройствами. Маршруты и сметы остаются в этом браузере. Чтобы скачать карту или экспортировать файл, откройте меню карты и выберите KyrgyzMap Premium."
+      )}</p> :
       <p>{t("Routes, favourites and estimates are saved only in this browser on this device. If you clear site data, they’ll be lost. Download a PDF to take your trip plan with you.",
-        "Маршруты, избранное и сметы сохраняются только в этом браузере на этом устройстве. При очистке данных сайта они удалятся. Скачайте маршрут в PDF, чтобы взять его с собой.")}</p>
+        "Маршруты, избранное и сметы сохраняются только в этом браузере на этом устройстве. При очистке данных сайта они удалятся. Скачайте маршрут в PDF, чтобы взять его с собой.")}</p>}
     </div>
     {account&&reminder&&<form className="mt-reminder-status" action="/api/travel" method="post">
       <input type="hidden" name="owner" value={account.id}/>
@@ -111,7 +115,7 @@ export default async function MyTravel({params,searchParams}:{
       <section className="mt-welcome">
         {picture}
         <div>
-          <p className="mt-kicker">{account.premiumUntil?"Premium · ":t("Free access until ","Бесплатный доступ до ")}{new Date(account.premiumUntil||account.mapAccessUntil).toLocaleDateString(ru?"ru-RU":"en-GB",{dateStyle:"long",timeZone:"Asia/Bishkek"})}</p>
+          <p className="mt-kicker">{account.previewPremium?t("Premium preview through ","Тестовый Premium по "):account.premiumUntil?"Premium · ":t("Free access until ","Бесплатный доступ до ")}{new Date(account.previewPremium?account.premiumUntil-1:account.premiumUntil||account.mapAccessUntil).toLocaleDateString(ru?"ru-RU":"en-GB",{dateStyle:"long",timeZone:"Asia/Bishkek"})}</p>
           <h2>{t("Your travel map","Ваша карта путешествий")}</h2>
           <p>{t("Explore "+count+" places, plan your route, estimate trip costs and download a PDF.",
             "Мест на карте — "+count+". Соберите маршрут, рассчитайте стоимость поездки и скачайте план в PDF.")}</p>

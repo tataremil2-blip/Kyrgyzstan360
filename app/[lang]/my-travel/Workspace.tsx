@@ -352,7 +352,9 @@ export default function Workspace({premiumUntil,catalog,lang,options,initialData
             <h2>{route.name||labels.trip}</h2>
             {guide&&<h3>{guide[lang]}</h3>}
             <p><b>{ids.length}</b> {stops} {t("in your trip","в маршруте")}</p>
-            <div className="km-save-info">{sync||t("Routes and favourites stay in this browser only. Download a PDF before clearing site data.","Маршруты и избранное хранятся только в этом браузере. Скачайте PDF до очистки данных сайта.")}</div>
+            <div className="km-save-info">{sync||(premiumUntil
+              ? t("Favourites sync across devices. Routes and estimates stay in this browser.","Избранное синхронизируется между устройствами. Маршруты и сметы остаются в этом браузере.")
+              : t("Routes and favourites stay in this browser only. Download a PDF before clearing site data.","Маршруты и избранное хранятся только в этом браузере. Скачайте PDF до очистки данных сайта."))}</div>
             {pdf()}
             {advice}
             {directions}

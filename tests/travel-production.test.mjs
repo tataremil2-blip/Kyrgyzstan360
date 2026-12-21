@@ -617,6 +617,43 @@ test("login mail may refer to a local flow but never contains private stops, est
   assert.match(messages[0].message.text,/\/en\/my-travel#login=[a-f0-9]{64}$/);
 });
 
+test("single verified Preview tester can use Premium until a fixed cutoff without a purchase or admin privileges",async()=>{
+  const {api,login,env,clock,blobs}=fixture(true);
+  env.VERCEL_GIT_COMMIT_REF="codex/travel-space-preview";
+  env.K360_PREVIEW_LOGIN_EMAILS=operator+","+customer;
+  const cutoff=clock.now+86400000;
+  const testEnv={K360_PREVIEW_PREMIUM_EMAIL:operator,K360_PREVIEW_PREMIUM_UNTIL:new Date(cutoff).toISOString()};
+  Object.assign(env,testEnv);
+  assert.equal((await api.travelSession()).account,null);
+  const {user,session}=await login(operator);
+  assert.equal(user.account.previewPremium,true);
+  assert.equal(user.account.premiumUntil,cutoff);
+  assert.equal(user.account.operator,false);
+  assert.equal((await login(customer)).user.account.premiumUntil,0);
+  clock.cookie=session;
+  assert.equal((await api.travelSession()).active,true);
+  env.VERCEL_GIT_COMMIT_REF="codex/kyrgyzmap-year";
+  assert.equal((await api.identify(session)).account.premiumUntil,0);
+  env.VERCEL_GIT_COMMIT_REF="codex/travel-space-preview";
+  env.K360_PREVIEW_LOGIN_EMAILS=customer;
+  assert.equal((await api.identify(session)).account.premiumUntil,0);
+  env.K360_PREVIEW_LOGIN_EMAILS=operator;
+  env.K360_PREVIEW_PREMIUM_UNTIL="invalid";
+  assert.equal((await api.identify(session)).account.premiumUntil,0);
+  Object.assign(env,testEnv);
+  clock.now+=60000;
+  assert.equal((await login(operator)).user.account.premiumUntil,cutoff);
+  clock.now=cutoff;
+  const expired=(await api.identify(session)).account;
+  assert.equal(expired.premiumUntil,0);
+  assert.equal(expired.mapAccessUntil,user.account.mapAccessUntil);
+  assert.equal(api.canExplore(expired),true);
+  assert.ok(![...blobs.keys()].some(key=>key.includes("map-premium/")));
+  const production=fixture();
+  Object.assign(production.env,testEnv,{VERCEL_GIT_COMMIT_REF:"codex/travel-space-preview"});
+  assert.equal((await production.login(operator)).user.account.premiumUntil,0);
+});
+
 test("only a matching paid annual map record enables Premium independently of the trial",async()=>{
   const {api,login,blobs,clock}=fixture();
   const {session,user}=await login(customer);

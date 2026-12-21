@@ -178,6 +178,7 @@ export default function Premium({owner,lang,until,ids,tour,day,saved,stars,showF
       {progress!==null&&<><progress value={progress} max={100}/><button onClick={()=>transfer.current?.abort()}>{t("Cancel","Отмена")}</button></>}
       {!!stored&&<><p>{t("Available offline until ","Доступно без сети до ")+new Date(stored).toLocaleString(lang)}</p>
         <button disabled={progress!==null} onClick={async()=>{await removePack();record(0);say("")}}>{t("Delete map","Удалить карту")}</button></>}
+      {tour&&<p>{t("The offline map includes your saved personal routes. For the selected tour, download the GPX file below.","В офлайн-карту входят ваши сохранённые личные маршруты. Для выбранного тура скачайте GPX ниже.")}</p>}
       <p>{t("Natural Earth overview and saved trips (© OpenStreetMap contributors). Refresh after edits. New routing needs internet. iOS may reclaim storage. Reopen the map offline before leaving.","Обзорная карта Natural Earth и поездки (© OpenStreetMap contributors). Обновляйте после изменений. Новые маршруты требуют сети. iOS может очистить память. Перед поездкой откройте карту без сети.")}</p>
       <button onClick={()=>file("kml","all")}>{t("Export all places to Google Maps","Все локации в Google Maps")} · KML</button>
       <p>{t("On a computer, create a Google My Maps map and import the KML into a layer. On your phone open Google Maps → You → Maps. Internet required.","На компьютере создайте карту в Google My Maps и импортируйте KML в слой. На телефоне откройте Google Maps → Вы → Карты. Нужна сеть.")}</p>

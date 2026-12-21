@@ -187,6 +187,17 @@ export async function logout(key?:string){
   },1).catch(error=>{if(!(error instanceof Reject&&error.status===410))throw error});
 
 }
+// Temporary access for one verified tester on the integrated Preview only.
+// This never creates a paid record or changes the normal trial or login expiry.
+function previewPremiumEnd(uid:string) {
+  if(plannerMode()!=="preview"||process.env.VERCEL_GIT_COMMIT_REF!=="codex/travel-space-preview")return 0;
+  const email=normaliseEmail(process.env.K360_PREVIEW_PREMIUM_EMAIL);
+  const end=process.env.K360_PREVIEW_PREMIUM_UNTIL;
+  if(!email||!end||!previewRecipients().includes(email)||uidFor(email)!==uid)return 0;
+  const until=Date.parse(end);
+  return until>Date.now() && new Date(until).toISOString()===end ? until : 0;
+}
+
 export async function identify(key?:string){
   if(!valid(key)||!accountsEnabled())return null;
   const s=(await read<Session>(sessionPath(key)))?.value;
@@ -199,10 +210,12 @@ export async function identify(key?:string){
   // Neither a legacy year, an email trial nor a guide purchase is a receipt.
   type Grant={owner:string;product:string;status:string;start:number;until:number};
   const grant=(await read<Grant>("map-premium/"+s.uid+".json").catch(()=>null))?.value;
-  const premiumUntil=grant?.owner===s.uid && grant.product==="kyrgyzmap-annual" && grant.status==="paid" &&
+  const paidUntil=grant?.owner===s.uid && grant.product==="kyrgyzmap-annual" && grant.status==="paid" &&
     Number.isSafeInteger(grant.start)&&grant.start>0&&grant.start<=Date.now()&&Number.isSafeInteger(grant.until)&&
     grant.until===grantEnd({firstVerifiedAt:grant.start})&&grant.until>Date.now()?grant.until:0;
-  return {uid:s.uid,account:{id:s.uid,mode:plannerMode(),expires:Math.min(s.expires,Math.max(mapAccessUntil,premiumUntil)),mapAccessUntil,premiumUntil,
+  const previewUntil=paidUntil?0:previewPremiumEnd(s.uid);
+  const premiumUntil=paidUntil||previewUntil;
+  return {uid:s.uid,account:{id:s.uid,previewPremium:previewUntil>0,mode:plannerMode(),expires:Math.min(s.expires,Math.max(mapAccessUntil,premiumUntil)),mapAccessUntil,premiumUntil,
     freeAccess:mapAccessUntil>Date.now(),operator:isAccountOperator(s.uid),
     route:{ids:[] as string[]},revision:0,stars:[] as string[],saved:[],trash:[]}};
 }

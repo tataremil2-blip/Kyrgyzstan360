@@ -124,7 +124,7 @@ export default async function KyrgyzMapPage({params,searchParams}:Props) {
           <h2>{active?t("Карта уже открыта","Your map is unlocked"):account?t("Бесплатный доступ закончился","Your free access has ended"):t("Откройте карту на месяц","Try the full map for a month")}</h2>
           {!account&&<p>{t("Попробуйте карту бесплатно в течение одного календарного месяца с первого подтверждения почты. Повторный вход не продлевает срок. Автоматических списаний нет.",
             "Try the map free for one calendar month from your first email verification. Signing in again won’t restart the trial. There’s no automatic charge.")}</p>}
-          {account&&active&&<p>{account.premiumUntil?"Premium · ":t("Бесплатный доступ до ","Free access until ")}{new Date(account.premiumUntil||account.mapAccessUntil).toLocaleDateString(ru?"ru-RU":"en-GB",{dateStyle:"long",timeZone:"Asia/Bishkek"})}</p>}
+          {account&&active&&<p>{account.previewPremium?t("Тестовый Premium по ","Premium preview through "):account.premiumUntil?"Premium · ":t("Бесплатный доступ до ","Free access until ")}{new Date(account.previewPremium?account.premiumUntil-1:account.premiumUntil||account.mapAccessUntil).toLocaleDateString(ru?"ru-RU":"en-GB",{dateStyle:"long",timeZone:"Asia/Bishkek"})}</p>}
           {hasTrip&&!account&&<p><strong>{t("Откройте письмо в этом браузере, чтобы вернуться к выбранному маршруту.","Open the email in this browser to resume your route.")}</strong></p>}
           <p>{t("Маршруты и сметы хранятся только в вашем браузере. На другом устройстве откроется карта, а в дорогу можно взять скачанный PDF.",
             "Your routes and estimates stay in this browser. Sign in on another device to use the map and take your trip with you as a downloaded PDF.")}</p>
@@ -140,7 +140,7 @@ export default async function KyrgyzMapPage({params,searchParams}:Props) {
           <h2>{t("В дорогу с KyrgyzMap","Take KyrgyzMap with you")}</h2>
           <p>{t("Уникальные места, авторские маршруты, советы местных и PDF поездки.",
             "Explore unique places, local tips, curated routes and trip PDFs.")}</p>
-          <strong>{t("Скоро в Premium","Coming soon to Premium")}</strong>
+          <strong>{account?.premiumUntil?t("Вам доступно в Premium","Your Premium tools"):t("Скоро в Premium","Coming soon to Premium")}</strong>
           <ul>
             <li>{t("Установите KyrgyzMap на телефон.","Install KyrgyzMap on your phone.")}</li>
             <li>{t("Скачайте обзорную карту Кыргызстана и открывайте сохранённые места без сети.","Download a Kyrgyzstan overview map and browse saved places offline.")}</li>
@@ -148,11 +148,14 @@ export default async function KyrgyzMapPage({params,searchParams}:Props) {
             <li>{t("GPX-треки готовых и своих маршрутов.","GPX tracks for ready-made and custom trips.")}</li>
             <li>{t("Сохраняйте избранные места и синхронизируйте их между устройствами.","Save and sync your favorite places.")}</li>
           </ul>
-          <p>{t("Оставьте заявку. Условия подтвердим отдельно.","Request access. We’ll confirm details separately.")}</p>
+          <p>{account?.premiumUntil
+            ? t("Откройте меню карты и выберите KyrgyzMap Premium.","Open the map menu and select KyrgyzMap Premium.")
+            : t("Оставьте заявку. Условия подтвердим отдельно.","Request access. We’ll confirm details separately.")}</p>
         </div>
-        <a className="k360-primary-button" href={"https://map.kyrgyzstan360.com/premium?lang="+lang+"&feature=places"}>
-          {t("Получить полный доступ — $14.99","Get full access — $14.99")} →
-        </a>
+        {account?.premiumUntil?<a className="k360-primary-button" href={route}>{action} →</a>:
+          <a className="k360-primary-button" href={"https://map.kyrgyzstan360.com/premium?lang="+lang+"&feature=places"}>
+            {t("Получить полный доступ — $14.99","Get full access — $14.99")} →
+          </a>}
       </section>
       <a className="ky-book" href={"/"+lang+"/guide-book"}>
         <div><h3>{t("Гайдбук по Кыргызстану ","Kyrgyzstan guidebook ")}{guideBookProduct.updateYear}</h3>

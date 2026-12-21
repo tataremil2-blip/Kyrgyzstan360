@@ -137,7 +137,8 @@ test("guidebook links keep only a validated ID through sign-in and resume in pre
     "../phase4-home.css": {}, "../landing.css": {}, "./kyrgyzmap.css": {},
   }).default;
   const travel = load("app/[lang]/my-travel/page.tsx", {
-    ...shared, "next/image": empty, "../SiteMark": empty, "@/lib/travel/cloud": {}, "./AccountTrips": empty,
+    ...shared, "next/image": empty, "../SiteMark": empty, "./AccountTrips": empty,
+    "../map/Premium": { AccountCleanup: empty }, "@/lib/travel/cloud": { reminderPending: async () => false },
     "./Directory": empty, "./EmailLogin": empty, "./MapSnapshot": empty, "./travel.css": {}, "./account-access.css": {},
   }).default;
   for (const lang of ["ru","en"]) {
@@ -159,6 +160,15 @@ test("guidebook links keep only a validated ID through sign-in and resume in pre
       assert.equal(member.props.requested, undefined);
     }
     await assert.rejects(travel(props({ next: "tour=individual&tool=budget" })), { message: "/"+lang+"/map?tour=individual&tool=budget" });
+    account = undefined;
+    const premiumUntil = Date.UTC(2030, 0, 20, 18);
+    account = { id: "tester", premiumUntil, expires: premiumUntil - 3600000, previewPremium: true };
+    assert.equal((await mapPage(props({}))).props.premiumUntil, account.expires);
+    const signedIn = renderToStaticMarkup(await travel(props({})));
+    assert.ok(signedIn.includes(lang === "ru" ? "Тестовый Premium по 20 января" : "Premium preview through 20 January"));
+    const activeOffer = renderToStaticMarkup(await offer(props({})));
+    assert.ok(!activeOffer.includes("map.kyrgyzstan360.com/premium"));
+    assert.ok(activeOffer.includes(lang === "ru" ? "Вам доступно в Premium" : "Your Premium tools"));
     account = undefined;
     for (const guide of ["unknown", "emil-yurt&view=tours", ["emil-yurt"]]) {
       assert.equal((await mapPage(props({ guide }))).props.destination, "");

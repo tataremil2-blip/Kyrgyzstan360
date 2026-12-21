@@ -17,12 +17,14 @@ The travel identity is independent of Supabase. Existing Supabase RLS stays unch
 | Expired paid with remaining trial | Original full map | 403 |
 | Stale owner after account switch | Current account | 403 |
 
+On the integrated `codex/travel-space-preview` branch only, a verified preview recipient matching the single server-only `K360_PREVIEW_PREMIUM_EMAIL` gets test access until `K360_PREVIEW_PREMIUM_UNTIL` (UTC in ISO format with milliseconds). Both settings are scoped to that Vercel Preview branch. Sign-in is still required. This does not issue a receipt, extend a trial or grant administrative rights. Remove the settings and redeploy to disable it early. Downloaded data still follows the offline expiry below.
+
 ## Data and limits
 
 - The static service worker caches only the offline reader, JS, Leaflet assets and icons. It falls back only on failed map navigations. Account HTML, APIs and payment responses are excluded. The snapshot uses IndexedDB and expires at the earlier session or paid end. Offline revocation is checked on reconnect. Local bytes and exported XML can be copied. Device time and storage are user-controlled. Sign out before sharing a browser.
 - Natural Earth 1:10m [public-domain data](https://www.naturalearthdata.com/about/terms-of-use/) from naturalearth.s3.amazonaws.com, layers ne_10m_admin_0_countries, ne_10m_lakes, ne_10m_roads, ne_10m_rivers_lake_centerlines and ne_10m_populated_places. The overview uses the Kyrgyzstan polygon and features clipped to a 0.08° buffer, simplified at 0.002° and rounded to 0.0001°. The 57,646-byte GeoJSON has 111 features. No public raster tile prefetch. This is an overview, unsuitable for street navigation.
 - Existing saved road geometries include [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. No external routing call during packaging. The app skips absent roads. No new offline routing. Download again after route edits. The API measures the localized JSON with current routes and rejects packages above 4.2 MB. Browser storage may be evicted, especially on iOS. The reader excludes photography, private supplier directories and the separate paid PDF.
-- The package includes 106 place cards, summaries, local facts and coordinates. Commercial tour-only waypoints are available in their exact GPX itinerary. The stand-alone exported files stay with the traveler. Google My Maps requires a desktop import and an online phone view.
+- The package includes 110 place cards, summaries, local facts and coordinates. Commercial tour-only waypoints are available in their exact GPX itinerary. The stand-alone exported files stay with the traveler. Google My Maps requires a desktop import and an online phone view.
 
 ## Acceptance checklist
 
@@ -31,4 +33,4 @@ The travel identity is independent of Supabase. Existing Supabase RLS stays unch
 3. On an isolated Preview with approved test identities, exercise the matrix above. Verify wrong owner, invalid stops, repeated stops, account switch and logout. No real customer data, payments or production store.
 4. Open Menu → KyrgyzMap Premium. On iOS use Share → Add to Home Screen. Relaunch standalone and confirm the signed-in account before downloading. Repeat on Android Chrome and desktop. Inspect the package size, cancel, retry, update and delete. Try low storage and an expired grant.
 5. In airplane mode cold-launch the saved map, select a trip, inspect a known road gap and change favorites. Reconnect and check a second session. Sign out, reopen offline and verify the package is unavailable. Check the browser's existing route library after signing back in.
-6. Import KML in My Maps on a test account. Compare all 106 records and card links. Check GPX 1.1 waypoints, repeated visits, tour day order and unmapped gaps in an independent GPX reader. Recheck both languages and the unchanged PDF and calculator before release.
+6. Import KML in My Maps on a test account. Compare all 110 records and card links. Check GPX 1.1 waypoints, repeated visits, tour day order and unmapped gaps in an independent GPX reader. Recheck both languages and the unchanged PDF and calculator before release.
