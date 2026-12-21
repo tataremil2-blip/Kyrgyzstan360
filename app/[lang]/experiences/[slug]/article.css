@@ -1,0 +1,25 @@
+.field-story .advice-tag { display: inline-flex; gap: 8px; align-items: center; }
+.field-story .advice-tag:hover { text-decoration: underline; text-underline-offset: 4px; }
+.field-story .advice-links { margin-top: 22px; }
+.field-story .advice-split img { aspect-ratio: 1.36; }
+.field-story .advice-read > aside { min-width: 0; }
+.field-story #contact-emil { scroll-margin-top: 6rem; }
+.field-story .advice-facts .k360-chat { justify-content: flex-start; }
+.field-story .advice-facts .k360-chat a { min-height: 44px; }
+.field-story .advice-note { margin-top: 18px; }
+html body .field-story .advice-note h2 { margin: 0; font-size: 22px; line-height: 1.22; }
+.field-story .advice-read > aside p {
+  margin: 12px 0 0; color: var(--k360-muted); font-size: 16px; line-height: 1.55;
+}
+.field-story .advice-note a { margin-top: 16px; }
+.field-story .story-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.field-story .story-links .advice-map { margin: 0; }
+.field-story .journey-photo-album { margin-top: 0; }
+.field-story .advice-links a { white-space: normal; }
+@media (max-width: 760px) {
+  .field-story .advice-split img { aspect-ratio: 1.75; }
+  .field-story .advice-split figure { grid-row: 1; }
+  .field-story .advice-split p { margin-top: 12px; }
+  .field-story .advice-links { margin-top: 16px; }
+  .field-story .advice-links a { min-height: 44px; }
+}

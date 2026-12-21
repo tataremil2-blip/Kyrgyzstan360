@@ -1,18 +1,20 @@
 "use client";
 
 import { LocalizedAnchor } from "@/app/LocalizedLink";
-import { useTranslator } from "@/app/LocaleProvider";
+import { useLocale } from "@/app/LocaleProvider";
 
-const sections = [
-  ["Experiences", "styles"],
-  ["Travel programs", "tours"],
-  ["Our Guests", "how-it-works"],
-  ["Why travel with us", "why-travel-with-us"],
-] as const;
+type Props = { onHomepage?: boolean; catalog?: boolean; guidebook?: boolean };
 
-export default function HomeNavLinks({ onHomepage = false }: { onHomepage?: boolean }) {
-  const t = useTranslator();
-  return sections.map(([label, id]) => (
-    <LocalizedAnchor key={id} href={id==="tours" ? "/tours" : `${onHomepage ? "" : "/"}#${id}`}>{t(label)}</LocalizedAnchor>
-  ));
+export default function HomeNavLinks({ onHomepage = false, catalog, guidebook }: Props) {
+  const { locale } = useLocale();
+  const ru = locale === "ru";
+  const home = onHomepage ? "" : "/";
+  return <>
+    <LocalizedAnchor href={home + "#map"}>{ru ? "Карта" : "Map"}</LocalizedAnchor>
+    <LocalizedAnchor href="/guide-book" aria-current={guidebook ? "page" : undefined}>{ru ? "Гайдбук" : "Guidebook"}</LocalizedAnchor>
+    <LocalizedAnchor href="/tours" aria-current={catalog ? "page" : undefined}>{ru ? "Туры" : "Tours"}</LocalizedAnchor>
+    <LocalizedAnchor href={home + "#how-it-works"}>{ru ? "Наши гости" : "Our guests"}</LocalizedAnchor>
+    <LocalizedAnchor href={home + "#guides"}>{ru ? "Советы Эмиля" : "Emil’s tips"}</LocalizedAnchor>
+    <LocalizedAnchor href="/about-emil">{ru ? "О нас" : "About"}</LocalizedAnchor>
+  </>;
 }

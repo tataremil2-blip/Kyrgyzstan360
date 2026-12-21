@@ -8,7 +8,6 @@ import { metadataFor } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { isLocale } from "@/lib/i18n";
 import { LocalizedAnchor } from "@/app/LocalizedLink";
-import presets from "@/lib/travel/guest-routes.json";
 import Image from "next/image";
 import EmilPhoto from "./EmilPhoto";
 import MiniGuide from "./MiniGuide";
@@ -44,10 +43,6 @@ const copy = {
     storySubtitle: "Три истории о том, как мы планировали поездки и что запомнилось в пути.",
     readStory: "Читать историю",
     allStories: "Все истории",
-    ideas: "Идеи для путешествия",
-    picks: "Маршруты от Эмиля",
-    viewRoute: "Посмотреть маршрут",
-    allIdeas: "Все идеи",
     team: "Привет, я Эмиль Закиров",
     role: "Гид по Центральной Азии · Основатель Kyrgyzstan360",
     teamText: "С 2020 года я провожу туры по Центральной Азии. Сотни путешественников доверили мне свои поездки. Для каждой группы я подбираю маршрут под её интересы и темп.",
@@ -66,10 +61,6 @@ const copy = {
     storySubtitle: "Meet the travellers and see how we shaped each journey around their plans.",
     readStory: "Read the story",
     allStories: "All stories",
-    ideas: "Travel ideas",
-    picks: "Emil’s recommended routes",
-    viewRoute: "View route",
-    allIdeas: "All travel ideas",
     team: "Hi, I’m Emil Zakirov",
     role: "Central Asia guide · Founder of Kyrgyzstan360",
     teamText: "Since 2020, hundreds of travellers have trusted me to plan and guide their trips across Central Asia. I tailor each route to the group’s interests and pace.",
@@ -100,11 +91,6 @@ const stories = [
     ru: { title: "25 дней по Центральной Азии", alt: "Гости в лодке между скалами на горном озере", text: "С семьёй из четырёх человек мы проехали из Ташкента в Алматы через Фанские горы и Кыргызстан. В одной поездке соединили четыре страны." },
     en: { title: "25 days across Central Asia", alt: "Guests on a boat between rocky cliffs", text: "We travelled with a family of four from Tashkent to Almaty via the Fann Mountains and Kyrgyzstan, crossing four countries in one trip." },
   },
-];
-
-const picks = [
-  { id: "issyk-north", image: "/map-photos/143150939.jpg", author: "Bgag", license: "CC0", licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/", source: "https://commons.wikimedia.org/wiki/File:Burana_Tower,_Kyrgyzstan_01.jpg", ru: "Бишкек → Башня Бурана → Иссык-Куль → Каракол", en: "Bishkek → Burana Tower → Issyk-Kul → Karakol" },
-  { id: "alay", image: "/map-photos/74266763.jpg", author: "Ninara", license: "CC BY 2.0", licenseUrl: "https://creativecommons.org/licenses/by/2.0/", source: "https://commons.wikimedia.org/wiki/File:From_Sary_Tash_to_Osh,_Kyrgyzstan_(43463817135).jpg", ru: "Ош → Перевал Талдык → Сары-Таш → Сары-Могол", en: "Osh → Taldyk Pass → Sary-Tash → Sary-Mogol" },
 ];
 
 function ActivityIcon({ kind }: { kind: ActivityIcon }) {
@@ -218,30 +204,6 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       </div>
     </section>
     <FieldClips lang={lang} clips={homeClips} title={lang === "ru" ? "Из моих поездок по Кыргызстану" : "From my trips across Kyrgyzstan"} />
-    <section className="k360-section k360-container" id="trips">
-      <p className="k360-kicker">{text.picks}</p>
-      <div className="home-heading">
-        <h2>{text.ideas}</h2>
-        <LocalizedAnchor href="/trips" className="k360-text-link">{text.allIdeas} <span aria-hidden="true">→</span></LocalizedAnchor>
-      </div>
-      <div className="route-picks">
-        {picks.map(pick => {
-          const route = presets.find(item => item.id === pick.id);
-          if (!route) return null;
-          return <article key={route.id}>
-            <LocalizedAnchor className="route-pick" href={"/map?preset=" + route.id}>
-              <Image src={pick.image} width={240} height={210} alt="" sizes="(max-width: 540px) 100vw, 200px" />
-              <div>
-                <h3>{route[lang]}</h3>
-                <p>{pick[lang]}</p>
-                <span className="k360-text-link">{lang === "ru" ? "На карте" : "Open on map"} <span aria-hidden="true">→</span></span>
-              </div>
-            </LocalizedAnchor>
-            <small><a href={pick.source}>{pick.author}</a> · <a href={pick.licenseUrl}>{pick.license}</a></small>
-          </article>;
-        })}
-      </div>
-    </section>
     <section className="k360-section k360-container" id="guides">
       <div className="home-heading">
         <h2>{lang === "ru" ? "Советы Эмиля" : "Travel tips from Emil"}</h2>

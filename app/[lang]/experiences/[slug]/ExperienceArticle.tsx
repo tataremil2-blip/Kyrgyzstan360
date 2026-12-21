@@ -1,0 +1,105 @@
+import Image from "next/image";
+import { LocalizedAnchor } from "@/app/LocalizedLink";
+import type { Activity } from "@/lib/activities";
+import type { Article } from "@/lib/experience-articles";
+import { jeepClips } from "@/lib/field-clips";
+import type { Locale } from "@/lib/i18n";
+import type { JourneyArticleImage } from "@/lib/journeys";
+import FieldClips from "../../FieldClips";
+import LandingHeader from "../../LandingHeader";
+import Messengers from "../../Messengers";
+import { PhotoCredit } from "../../guides/GuideCards";
+import JourneyPhotoAlbum from "../../journeys/[slug]/JourneyPhotoAlbum";
+import "../../phase4-home.css";
+import "../../landing.css";
+import "../../guides/guides.css";
+import "./article.css";
+
+type Props = {
+  activity: Activity;
+  lang: Locale;
+  article: Article;
+  photos?: JourneyArticleImage[];
+};
+
+export default function ExperienceArticle({ activity, lang, article, photos }: Props) {
+  const ru = lang === "ru";
+  const copy = activity[lang];
+  const plan = `/plan-your-trip?trip=${encodeURIComponent(copy.title)}&from=/${lang}/experiences/${activity.slug}`;
+  return <main className="k360-home k360-landing advice field-story">
+    <LandingHeader lang={lang} guides />
+    <div className="k360-container">
+      <nav className="advice-crumbs" aria-label={ru ? "Навигация" : "Breadcrumb"}>
+        <LocalizedAnchor href="/#styles">← {ru ? "Чем заняться" : "Things to do"}</LocalizedAnchor>
+      </nav>
+      <article>
+        <header className="advice-split">
+          <div>
+            <LocalizedAnchor className="advice-tag" href="/about-emil">{ru ? "Эмиль Закиров · Кыргызстан" : "Emil Zakirov · Kyrgyzstan"}</LocalizedAnchor>
+            <h1>{copy.title}</h1>
+            <p>{copy.description}</p>
+            <div className="advice-links">
+              <LocalizedAnchor className="k360-primary-button" href={plan}>{article.action} <span aria-hidden="true">→</span></LocalizedAnchor>
+              <a className="k360-text-link" href="#contact-emil">{ru ? "Написать Эмилю" : "Message Emil"} ↓</a>
+            </div>
+          </div>
+          <figure>
+            <Image src={activity.image} alt={article.alt} width={760} height={540} preload
+              sizes="(max-width: 760px) 100vw, 540px" style={{ objectPosition: article.position }} />
+          </figure>
+        </header>
+        <details className="advice-contents">
+          <summary>{ru ? "В этой статье" : "In this article"} <span aria-hidden="true">+</span></summary>
+          <nav aria-label={ru ? "Разделы статьи" : "Article sections"}>
+            {article.sections.map(({ heading }, i) => <a key={heading} href={"#part-" + (i + 1)}>{heading}</a>)}
+          </nav>
+        </details>
+        <div className="advice-read">
+          <div className="advice-body">
+            {article.sections.map(({ heading, paragraphs, scene, links }, i) =>
+              <section key={heading} id={"part-" + (i + 1)}>
+                <h2>{heading}</h2>
+                {paragraphs.map(p => <p key={p}>{p}</p>)}
+                {scene && <figure className="advice-scene">
+                  <Image src={scene.src} alt={scene.caption} width={720} height={440}
+                    sizes="(max-width: 760px) 100vw, 660px" style={{ objectPosition: scene.position }} />
+                  <figcaption>{scene.caption}</figcaption>
+                  <PhotoCredit guide={scene} />
+                </figure>}
+                {links && <div className="story-links">
+                  {links.map(([label, href]) => <LocalizedAnchor className="advice-map" key={href} href={href}>
+                    {label} <span aria-hidden="true">{href.startsWith("https:") ? "↗" : "→"}</span>
+                  </LocalizedAnchor>)}
+                </div>}
+              </section>
+            )}
+            {article.sources && <div className="advice-sources">
+              <strong>{ru ? "Источники" : "Sources"}</strong>
+              {article.sources.map(([label, href]) => <a key={href} href={href}>{label} ↗</a>)}
+            </div>}
+          </div>
+          <aside>
+            <section className="advice-facts" id="contact-emil">
+              <h2>{ru ? "Написать Эмилю" : "Message Emil"}</h2>
+              <p>{article.contact}</p>
+              <Messengers trip={article.message ?? copy.title} />
+              <LocalizedAnchor className="k360-primary-button" href={plan}>{article.action} →</LocalizedAnchor>
+            </section>
+            <section className="advice-note">
+              <h2>{ru ? "Гайдбук по Кыргызстану" : "Kyrgyzstan guidebook"}</h2>
+              <p>{article.guidebook}</p>
+              <LocalizedAnchor className="k360-text-link" href="/guide-book">{ru ? "Смотреть гайдбук" : "Explore the guidebook"} →</LocalizedAnchor>
+            </section>
+          </aside>
+        </div>
+      </article>
+      {photos && <JourneyPhotoAlbum heading={ru ? "Фотографии из поездок" : "Photos from our trips"} images={photos} locale={lang} />}
+      {activity.slug === "4x4-expeditions" && <FieldClips lang={lang} clips={jeepClips}
+        title={ru ? "Горные дороги с высоты" : "Mountain roads from above"} />}
+      <nav className="advice-links" aria-label={ru ? "По теме" : "Read more"}>
+        {article.more.map(([label, href]) => <LocalizedAnchor className="k360-text-link" href={href} key={href}>{label} →</LocalizedAnchor>)}
+        <LocalizedAnchor className="k360-text-link" href="/guides">{ru ? "Все советы Эмиля" : "All of Emil’s tips"} →</LocalizedAnchor>
+      </nav>
+    </div>
+  </main>;
+}

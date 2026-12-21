@@ -1,5 +1,5 @@
 import { activityPhotos } from "@/lib/activity-photos";
-import { jeepClips, eastClips } from "@/lib/field-clips";
+import { eastClips } from "@/lib/field-clips";
 import FieldClips from "../../FieldClips";
 import JourneyPhotoAlbum from "../../journeys/[slug]/JourneyPhotoAlbum";
 import Messengers from "../../Messengers";
@@ -10,6 +10,8 @@ import { activities, activityContent, getActivity } from "@/lib/activities";
 import { isLocale } from "@/lib/i18n";
 import "./experience.css";
 import WinterExperiences from "./WinterExperiences";
+import ExperienceArticle from "./ExperienceArticle";
+import { experienceArticle } from "@/lib/experience-articles";
 
 export function generateStaticParams() { return activities.map(activity => ({slug:activity.slug})); }
 
@@ -21,6 +23,8 @@ export default async function ExperiencePage({ params }: { params: Promise<{ lan
   if (slug === "skiing-freeride") return <WinterExperiences lang={lang} />;
   const copy = activityContent(activity, lang);
   const photos = activityPhotos[slug];
+  const article = experienceArticle(slug, lang);
+  if (article) return <ExperienceArticle activity={activity} lang={lang} article={article} photos={photos} />;
   const ru = lang === "ru";
   return <main className="experience-page">
     <section className="experience-hero">
@@ -39,8 +43,6 @@ export default async function ExperiencePage({ params }: { params: Promise<{ lan
       <Messengers trip={copy.title} />
     </section>
     {photos && <JourneyPhotoAlbum heading={ru ? "Фотографии из поездок" : "Photos from our trips"} images={photos} locale={lang} />}
-    {slug === "4x4-expeditions" && <FieldClips lang={lang} clips={jeepClips}
-      title={ru ? "Горные дороги с высоты" : "Mountain roads from above"} />}
     {slug === "nature-photography" && <FieldClips lang={lang} clips={eastClips}
       title={ru ? "По ущельям Иссык-Куля" : "The valleys around Issyk-Kul"} />}
   </main>;
