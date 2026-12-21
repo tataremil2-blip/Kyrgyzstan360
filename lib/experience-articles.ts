@@ -259,7 +259,7 @@ export function experienceArticle(slug: string, lang: Locale): Article | undefin
 
   if (slug === "water-adventures") return {
     alt: t("Солнце садится над водой у южного берега Иссык-Куля", "Sunset over the water on the south shore of Issyk-Kul"),
-    position: "50% 55%",
+    position: "50% 70%",
     action: t("Спланировать день на озере", "Plan a day on the lake"),
     message: t("отдых на Иссык-Куле и занятия на воде", "a day on the water at Issyk-Kul"),
     contact: t(
@@ -272,7 +272,7 @@ export function experienceArticle(slug: string, lang: Locale): Article | undefin
     ),
     sections: [
       {
-        heading: t("Чолпон-Ата и Бостери. Пляж и закат с палубы", "Cholpon-Ata and Bosteri. A beach day and a sunset cruise"),
+        heading: t("Пляжи Чолпон-Аты и вечерний рейс из Бостери", "Cholpon-Ata beaches and a sunset cruise from Bosteri"),
         paragraphs: [
           t("Если вы с детьми, начните с оборудованного пляжа в Чолпон-Ате. До бронирования жилья спросите, как дойти до воды, какой там заход и есть ли на пляже спасатели. Бывает, что отель стоит у самой воды, а до входа на пляж приходится идти в обход.", "With children, I’d start at a designated beach in Cholpon-Ata. Before booking a room, ask how to walk to the beach, how gently the shore slopes into the water and whether lifeguards are on duty. A hotel can look close to the lake on a map even if the beach entrance is a long walk away."),
           t("В Чолпон-Ате можно договориться о прогулке на катере или выйти под парусом с капитаном. Если хочется просто посидеть на палубе и посмотреть, как меняется цвет гор, я бы выбрал вечерний рейс из Бостери. Узнайте, продают ли билеты по одному или цена указана за всё судно.", "In Cholpon-Ata you can take a motorboat trip or go sailing with a skipper. For a quiet seat on deck as the mountains change colour, I’d choose an evening cruise from Bosteri. Check whether the price is for a seat or the whole boat."),
@@ -285,7 +285,7 @@ export function experienceArticle(slug: string, lang: Locale): Article | undefin
         links: [[t("Чолпон-Ата на карте", "Cholpon-Ata on the map"), "/map?place=cholpon-ata"]],
       },
       {
-        heading: t("Тосор. Утро на сапе и прогулка в каньоне", "Tosor. A paddle and a canyon walk"),
+        heading: t("Утро на сапе у Тосора и прогулка в каньоне", "Paddleboarding and a canyon walk near Tosor"),
         paragraphs: [
           t("На южном берегу я бы заночевал в Каджи-Сае или Тосоре. Спросите у юрточного лагеря в Тосоре, можно ли взять сап на утро, даже если вы живёте в другом месте. Для первого раза договоритесь об уроке с инструктором.", "On the south shore I’d stay in Kadji-Sai or Tosor. Ask a yurt camp in Tosor if you can book a paddleboard for the morning, even if you’re staying elsewhere. For your first time, arrange a lesson with an instructor."),
           t("В штиль с доски хорошо видно дно у берега. Если ветер дует от берега в озеро, отложите выход. Для такого дня у меня есть запасной план — пройтись среди рыжих гребней каньона Сказка рядом с Тосором.", "When the lake is still, you can see the stones underwater from your board. If the wind is blowing offshore, postpone the paddle. My backup plan is a walk among the rust-coloured ridges of Skazka Canyon near Tosor."),
@@ -297,7 +297,7 @@ export function experienceArticle(slug: string, lang: Locale): Article | undefin
         },
       },
       {
-        heading: t("Под Караколом. На каяке по заливу Пржевальского", "Near Karakol. Kayaking in Przhevalsk Bay"),
+        heading: t("На каяке по заливу Пржевальского", "Kayaking in Przhevalsk Bay near Karakol"),
         paragraphs: [
           t("Между двумя походами из Каракола я бы оставил полдня на каяк. Один из маршрутов начинается у причала в Пристани-Пржевальске. С воды можно разглядеть те самые хребты, по которым вы вчера шли пешком.", "Between hikes from Karakol I’d set aside half a day for kayaking. One route starts by the pier at Pristan-Przhevalsk. Paddle along the shore and look back across the bay at the same ridges you were walking yesterday."),
           t("Для первой прогулки попросите гида подобрать короткий маршрут по заливу. Заранее уточните, заберут ли вас из Каракола и сколько времени вы проведёте на воде. Зимой здесь тоже проводят организованные выходы с гидом и специальным снаряжением.", "For a first outing, ask the guide for a short route around the bay. Confirm whether pickup in Karakol is included and how long you’ll spend on the water. Guided winter trips with specialist equipment are available here too."),
