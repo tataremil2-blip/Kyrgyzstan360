@@ -747,6 +747,23 @@
   "scene": "",
   "transfer": false
  },
+ "supara-chunkurchak": {
+  "kind": {
+   "ru": "ЭТНОКОМПЛЕКС",
+   "en": "Ethno-resort"
+  },
+  "high": {
+   "ru": "Ночёвка в горах · Река · Лесные тропы",
+   "en": "Mountain stay · River · Forest trails"
+  },
+  "pin": {
+   "ru": "Этнокомплекс «Супара Чункурчак» в ущелье Чункурчак",
+   "en": "Supara Chunkurchak Ethno Resort in Chunkurchak Gorge"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
+ },
  "chunkurchak-ski-base": {
   "kind": {
    "ru": "",

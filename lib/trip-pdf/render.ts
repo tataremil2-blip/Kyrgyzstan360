@@ -246,6 +246,7 @@ export async function renderTrip(plan:Plan,travel?:TravelLeg[],mapOrigin?:string
   }
   const incomplete=travel?.some(s=>!s.road);
   const missingRoad=commercial?.some(s=>s.gaps.length);
+  const threeDays=!!guide && !tour && guide.days.length===3 && catalog.guides.some(g=>g.id===guide.id);
   const notes=[
     commercial?(en?'Numbers mark first visits. Lines end at the nearest mapped road access.':'Номер отмечает первый визит. Линия дороги заканчивается у ближайшего подъезда.'):
       (en?'Numbers mark first visits. Dashes show stop order only.':'Номер отмечает первый визит. Пунктир показывает порядок остановок.'),
@@ -253,6 +254,8 @@ export async function renderTrip(plan:Plan,travel?:TravelLeg[],mapOrigin?:string
     ...(missingRoad?[en?'Orange dashes mark unverified approaches.':'Оранжевый пунктир отмечает неподтверждённые подъезды.']:[]),
     en?'GPS coordinates are available offline. Tap a stop or scan its QR code to open Google Maps.':
       'Координаты доступны без сети. Нажмите на точку списка или сканируйте QR-код для Google Maps.',
+    threeDays && budget ? (en?'Car estimate with standard lodging. Check specific hotel prices, taxi fares and extras separately.':
+      'Смета для поездки на машине. Цены отелей, такси и дополнительных услуг уточняйте отдельно.') :
     guide?.id==='capital-foothills' && budget
       ? (en?'Day 2 by bus · 330 KGS per adult with admission. The detailed estimate covers the car option.':
         'День 2 на автобусе · 330 сомов за взрослого со входом в парк. Подробная смета — для поездки на машине.')
@@ -337,7 +340,7 @@ export async function renderTrip(plan:Plan,travel?:TravelLeg[],mapOrigin?:string
   }
   // Only the entitled travel-map export receives the directory recommendations.
   if(travel){
-    const tips=guide?.id==='capital-foothills'?'':localTips(ids,lang);
+    const tips=threeDays||guide?.id==='capital-foothills'?'':localTips(ids,lang);
     if(tips)noteBlock(tips,en?'Ideas along the way':'По пути');
     for(const note of guideAdvice(withTransit(ids))){
       noteBlock(note.text[lang].join(' '),note.place[lang]);

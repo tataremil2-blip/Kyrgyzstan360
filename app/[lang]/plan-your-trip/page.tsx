@@ -1,4 +1,5 @@
 import routes from "@/lib/trip-pdf/tour-routes.json";
+import catalog from "@/lib/trip-pdf/catalog.json";
 import { findGuide } from "@/lib/travel-guides";
 import MiniGuide from "../MiniGuide";
 import SiteMark from "../SiteMark";
@@ -46,7 +47,10 @@ export default async function PlanYourTrip({ params, searchParams }: PageProps<"
   const guide = typeof query.guide === "string" && !query.source && !query.trip && !query.stops
     ? findGuide(query.guide) : undefined;
   let context = guide?.inquiry[lang].context ?? (typeof query.trip === "string" ? query.trip.slice(0, 1500) : "");
-  let routeHref = "";
+  const bookRoute = !query.source && !query.trip && !query.stops && !query.guide
+    ? catalog.guides.find(route => route.days.length === 3 && route.id === query.bookRoute) : undefined;
+  if (bookRoute) context = (lang === "ru" ? "Джип-тур с гидом · " : "Guided jeep tour · ") + bookRoute[lang];
+  let routeHref = bookRoute ? `/${lang}/map?guide=${bookRoute.id}&view=tours` : "";
   if (typeof query.stops === "string" && !query.source && !query.trip) {
     const { guestPoints, guestStops } = await import("@/lib/travel/map-intent");
     const stops = query.stops.split(",");
@@ -70,7 +74,7 @@ export default async function PlanYourTrip({ params, searchParams }: PageProps<"
   const source = typeof routeId === "string" && Object.hasOwn(journeySources, routeId)
     ? routeId as keyof typeof journeySources : "";
   const duration = mapTrip ? String(mapTrip.days.length) : query.duration;
-  const initialDuration = source && journeySources[source] && duration === journeySources[source] ? journeySources[source] : "";
+  const initialDuration = bookRoute ? String(bookRoute.days.length) : source && journeySources[source] && duration === journeySources[source] ? journeySources[source] : "";
   const initialTravelers = typeof query.travelers === "string" && /^([1-9]\d?|100)$/.test(query.travelers) ? query.travelers : "";
   const initialTravelDates = typeof query.dates === "string" ? query.dates.slice(0, 180) : "";
   const from = typeof query.from === "string" && /^\/(ru|en)(?:\/(?:rent|winter-freeride|about-emil|journeys|(?:tours|experiences|journeys)\/[a-z0-9-]+))?$/.test(query.from) ? query.from : "";

@@ -4,6 +4,7 @@ import { isLocale, type Locale } from "@/lib/i18n";
 import { available } from "@/lib/payments/book";
 import { guideKgs, guideUsd } from "@/lib/payments/guide.mjs";
 import catalog from "@/lib/trip-pdf/catalog.json";
+import { privateTourExample } from "@/lib/road-trip-examples";
 import LandingHeader from "../LandingHeader";
 import BackButton from "../BackButton";
 import MiniGuide from "../MiniGuide";
@@ -26,6 +27,7 @@ const landscapes = [
 function Itineraries({ lang }: { lang: Locale }) {
   const ru = lang === "ru";
   const plurals = new Intl.PluralRules(lang);
+  const durations = [...new Map(catalog.guides.map(guide => [guide.days.length, guide])).values()];
   function duration(days: number) {
     const unit = plurals.select(days);
     return days + " " + (ru ? unit === "one" ? "день" : unit === "few" ? "дня" : "дней" : "days");
@@ -44,13 +46,65 @@ function Itineraries({ lang }: { lang: Locale }) {
               sizes="(max-width: 720px) 25vw, (max-width: 1200px) 32vw, 375px"
               style={{ objectPosition: position }} />
             <ul>
-              {catalog.guides.slice(index * 3, index * 3 + 3).map(guide => (
-                <li key={guide.id}><strong>{duration(guide.days.length)}</strong>{guide[lang]}</li>
+              {durations.slice(index * 3, index * 3 + 3).map(guide => (
+                <li key={guide.id}><strong>{duration(guide.days.length)}</strong>{guide.days.length === 3
+                  ? <a href="#three-days">{ru ? "4 варианта от Эмиля" : "4 picks from Emil"} ↓</a>
+                  : guide[lang]}</li>
               ))}
             </ul>
           </div>
         ))}
       </div>
+    </section>
+  );
+}
+
+function ThreeDays({ lang }: { lang: Locale }) {
+  const ru = lang === "ru";
+  const money = new Intl.NumberFormat(ru ? "ru-RU" : "en-US", {maximumFractionDigits: 0});
+  const choices = catalog.guides.filter(guide => guide.days.length === 3);
+  return (
+    <section className={styles.section} id="three-days" aria-labelledby="three-title">
+      <p className="k360-kicker">{ru ? "Советы Эмиля" : "Emil’s picks"}</p>
+      <h2 id="three-title">{ru ? "Четыре маршрута на три дня" : "Four ways to spend three days"}</h2>
+      <p className={styles.intro}>{ru
+        ? "Если хочется провести ночь в горах, я бы начал с прогулки по Бишкеку, а утром второго дня выехал за город. Для круга вокруг Иссык-Куля нужны все три дня. Это четыре моих любимых варианта. На ваши даты можно собрать и другой маршрут."
+        : "For a night in the mountains, I’d explore Bishkek first and head out of town the next morning. For a full loop of Issyk-Kul, start at dawn on day one. These are four of my favourites. We can plan other trips around your dates."}</p>
+      <div className={styles.choices}>
+        {choices.map(guide => {
+          const example = privateTourExample(guide.days);
+          const lake = guide.id === "three-issyk-kul";
+          return <article key={guide.id}>
+            <div className={styles.distance}>{example.km}{ru ? " км" : " km"} · {lake
+              ? (ru ? "Ранний выезд в первый день" : "Dawn start on day one")
+              : (ru ? "Первый день в Бишкеке" : "Day one in Bishkek")}</div>
+            <h3>{guide[lang]}</h3>
+            <ol>
+              {guide.days.map((day, i) => <li key={i}>
+                <strong>{ru ? "День " : "Day "}{i+1}</strong>
+                <span>{day.ids.map(id => catalog.points[id as keyof typeof catalog.points][lang]).join(" → ")}</span>
+              </li>)}
+            </ol>
+            {lake && <p>{ru ? "Через Кырчын в последний день предстоит почти 11 часов за рулём без остановок."
+              : "Allow nearly 11 hours of driving before stops on the last day via Kyrchyn."}</p>}
+            <div className={styles.figures}>
+              <p>{ru ? "За двоих на три дня" : "Three days for two people"}</p>
+              <div>{ru ? "Самостоятельно" : "Self-drive"} <b>≈ {money.format(example.self)} USD</b></div>
+              <div>{ru ? "Джип-тур с гидом" : "Guided jeep tour"} <b>≈ {money.format(example.guided)} USD</b></div>
+            </div>
+            <div className={styles.choiceLinks}>
+              <a className="k360-primary-button" href={`/${lang}/map?guide=${guide.id}&view=tours`}>{ru ? "Карта и смета" : "Map and costs"} →</a>
+              <a className="k360-text-link" href={`/${lang}/plan-your-trip?bookRoute=${guide.id}`}>{ru ? "Забронировать тур" : "Book this tour"} →</a>
+            </div>
+          </article>;
+        })}
+      </div>
+      <p className={styles.intro}>{ru
+        ? "В примере учтены машина на три дня, топливо, две ночи и питание по базовым ставкам. Залог за аренду возвращается и в расходы не входит. Отели из программы, автобус, такси, билеты и развлечения проверяйте отдельно. Войдите в KyrgyzMap, чтобы изменить расчёт и скачать PDF."
+        : "Estimates cover a vehicle for three days, fuel, two nights and meals at standard rates. They exclude the refundable rental deposit. Check specific hotel prices, bus and taxi fares, entry fees and activities separately. Sign in to KyrgyzMap to adjust costs and download a PDF."}</p>
+      <a className="k360-text-link" href="https://wa.me/996557444225" target="_blank" rel="noopener noreferrer">
+        {ru ? "Обсудить маршрут с Эмилем в WhatsApp" : "Discuss your trip with Emil on WhatsApp"} ↗
+      </a>
     </section>
   );
 }
@@ -169,6 +223,7 @@ export default async function GuideBookPage({ params }: PageProps<"/[lang]/guide
             </a>
           </div>
         </section>
+        <ThreeDays lang={lang} />
         <section id="purchase" className={styles.purchase}>
           <div>
             <p className="k360-kicker">{t("Guidebook only · English PDF", "Только гайдбук · PDF на английском")}</p>

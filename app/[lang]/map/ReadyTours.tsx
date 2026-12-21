@@ -86,6 +86,7 @@ export default function ReadyTours({lang,tour,day,selectDay,choose,close,custom,
   const title=routesTitle[lang];
   const preview=guidebook?.preview;
   const guide=preview?.route;
+  const shortTrip=guide?.days.length===3 && guidebook?.published.some(g=>g.id===guide.id);
   const bookTitle=t("Guidebook routes","Маршруты из гайдбука");
   const emilTitle=t("Emil’s routes","Маршруты Эмиля");
   const guideGroups=guidebook?[
@@ -108,6 +109,13 @@ export default function ReadyTours({lang,tour,day,selectDay,choose,close,custom,
           {pdf}
         </div>
         {preview.programme}
+        {shortTrip && <div className="ready-tour-actions">
+          <a className="ready-tour-cta" href={`/${lang}/plan-your-trip?bookRoute=${guide.id}`}>{t("Book this tour","Забронировать тур")} →</a>
+          <a className="ready-emil" target="_blank" rel="noopener noreferrer"
+            href={"https://wa.me/996557444225?text="+encodeURIComponent(t("Hi Emil, I’d like to discuss a three-day trip · ","Эмиль, хочу обсудить поездку на три дня · ")+guide[lang])}>
+            {t("Contact Emil on WhatsApp","Связаться с Эмилем в WhatsApp")} ↗
+          </a>
+        </div>}
         {status}
       </>:!tour?<>
         {[true,false].map(s=><details className="ready-tours-group" onToggle={revealPrograms} key={String(s)}>
@@ -127,6 +135,10 @@ export default function ReadyTours({lang,tour,day,selectDay,choose,close,custom,
         </details>
         {guideGroups.map(group=>group.routes.length>0&&<details className="ready-tours-group" onToggle={revealPrograms} key={group.title}>
           <summary><h3>{group.title}</h3></summary>
+          {group.title===bookTitle && <p className="ready-guide-intro">{t(
+            "Four ideas for three days from Emil. You can also ask him to plan a different route.",
+            "На три дня есть много вариантов. Здесь четыре моих любимых маршрута. Напишите мне, если хотите другой. Эмиль"
+          )}</p>}
           {group.routes.map(g=><button className="ready-tour-row ready-commercial" key={g.id} onClick={()=>choose(g.id)}>
             <span className="ready-tour-row-name">{g[lang]}</span>
             <span className="ready-tour-row-duration">{days(g.days.length)}</span><span className="ready-tour-chevron" aria-hidden="true">›</span>

@@ -351,6 +351,47 @@ test('All guidebook stops and days export in order',async()=>{
   checkStopLinks(pdf,plan.ids,guideLinks(plan));
  }
 });
+test('Four three-day guides keep the same two overnight stops, cost estimates and hotel links on the road and in the PDF',async t=>{
+ const {PDFPage}=require('pdf-lib');
+ const draw=PDFPage.prototype.drawText,printed=[];
+ t.mock.method(PDFPage.prototype,'drawText',function(str,opts){
+   assert.ok(opts.y>=20&&opts.y<=810);
+   printed.push(str);
+   return draw.call(this,str,opts);
+ });
+ const choices={
+   'three-ala-archa':['bishkek','alaarcha','alaarchapark.com/ru/booking'],
+   'three-chunkurchak':['bishkek','supara-chunkurchak','booking.com/hotel/kg/supara'],
+   'silk-road-valley':['bishkek','chong-kemin','Chon-Kemin'],
+   'three-issyk-kul':['kadji-sai','karakol','Tosor']
+ };
+ const {travelRoads}=load('lib/travel/roads.ts',{'../trip-pdf/tour-routes':tourGeometry},
+   {fetch:async()=>{throw Error('Expected local roads')}});
+ assert.deepEqual(catalog.guides.filter(g=>g.days.length===3).map(g=>g.id),Object.keys(choices));
+ for(const [id,[one,two,stay]] of Object.entries(choices)){
+   for(const lang of ['ru','en']){
+     const plan=render.resolveTrip({lang,guide:id});
+     const {ids,guide}=plan;
+     if(one==='bishkek')assert.deepEqual(guide.days[0].ids,['ala-too','osh-bazaar','bishkek']);
+     assert.equal(ids.at(-1),'bishkek');
+     const input={...schedule.scheduleFor(ids,guide.days),travelers:2,mode:lang==='ru'?'self':'guided'};
+     assert.equal(input.days,3);
+     assert.deepEqual(ids.filter((_,i)=>input.stopNights[i]),[one,two]);
+     const legs=await travelRoads(ids);
+     assert.ok(legs.length===ids.length-1 && legs.every(l=>l.meters>0&&l.road.length));
+     const estimate=calculateBudget(ids,legs.reduce((n,l)=>n+l.meters,0),input,defaultRates);
+     assert.ok(estimate.guided>0 && estimate.self>0);
+     const urls=guideLinks(plan);
+     assert.ok(urls.some(url=>url.includes(stay)),id);
+     const pdf=await PDFDocument.load(await render.renderTrip(plan,legs,'https://preview.example.org',{input,estimate}));
+     const content=printed.join(' ');
+     assert.ok(content.includes(lang==='ru'?'Расходы по дням':'Daily expenses'));
+     assert.ok(coverLinks(pdf).includes('https://preview.example.org/'+lang+'/map?guide='+id));
+     checkStopLinks(pdf,ids,[one,two].map(k=>booking.bookingSearch(k,catalog.points[k].en)).concat(urls));
+     printed.length=0;
+   }
+ }
+});
 test('Bishkek weekend exports two days, a city overnight, transport options and a verified cost breakdown',async t=>{
  const {PDFPage}=require('pdf-lib');
  const draw=PDFPage.prototype.drawText,printed=[];

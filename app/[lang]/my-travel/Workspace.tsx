@@ -214,6 +214,7 @@ export default function Workspace({catalog,lang,options,initialData,emil,directo
   const calculator=(panel==="trip" || (panel==="tours" && (tour||preview) && day===-1)) && ids.length>1 &&
     <RouteBudget key={tour?.id??guide?.id??route.preset??route.key??"custom"} lang={lang} owner={initialData.owner} name={(id,locale)=>tourPoints[id][locale]}
       route={{ids,tour:tour?.id,guide:guide?.id}} days={tour?.days??guide?.days} source={source}
+      bookTitle={guide?.days.length===3 && catalog.guides.some(g=>g.id===guide.id)?guide[lang]:undefined}
       resume={initialTool==="budget" && !!tour} drafts={drafts} onExport={onExport} busy={busy} download={download}
       remember={(key,draft)=>setDrafts(prev=>({...prev,[key]:draft}))}/>;
 

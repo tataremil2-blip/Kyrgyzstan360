@@ -40,6 +40,11 @@ function valid(v:unknown):v is LocalTrips{
     v.estimates.length<=30&&v.estimates.every(estimate);
 }
 
+const archivedGuideStops=new Map([
+  ["capital-foothills","bishkek,ala-too,alaarcha,bishkek"],
+  ["silk-road-valley","bishkek,burana,chong-kemin,bishkek"],
+]);
+
 // Only the opaque account ID scopes this browser's data. No email addresses,
 // session tokens, map catalogue, supplier contacts or server writes.
 export function readLocalTrips(owner:string):LocalTrips|null{
@@ -49,12 +54,11 @@ export function readLocalTrips(owner:string):LocalTrips|null{
     if(raw===null)return emptyLocalTrips();
     const data:unknown=JSON.parse(raw);
     if(!valid(data))return null;
-    // The original two-day guide predates the Osh Bazaar stop. Reopen that
-    // exact version as a personal trip, including after a restore or tab sync.
+    // Reopen only exact archived itineraries as personal trips, including
+    // after a restore or tab sync. Keep all saved stops and budget inputs.
     // Only change the parsed copy so reading never writes to browser storage.
     for(const trip of [data.route,...data.saved,...data.trash,...data.estimates.map(e=>e.route)]){
-      if(trip.guide==="capital-foothills" && !("tour" in trip) &&
-        trip.ids.join()==="bishkek,ala-too,alaarcha,bishkek")delete trip.guide;
+      if(trip.guide && !("tour" in trip) && archivedGuideStops.get(trip.guide)===trip.ids.join())delete trip.guide;
     }
     return data;
   }catch{return null;}

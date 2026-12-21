@@ -252,8 +252,8 @@
   1637.8
  ],
  "skazka-canyon/kadji-sai": [
-  20491.9,
-  1637.8
+  20556.8,
+  1661.3
  ],
  "bishkek/alaarcha": [
   41512.5,
@@ -1610,5 +1610,33 @@
  "ala-too/osh-bazaar": [
   2940.3,
   274.3
+ ],
+ "kadji-sai/barskoon-waterfall": [
+  60106.5,
+  3416.5
+ ],
+ "barskoon-waterfall/kadji-sai": [
+  60167.3,
+  3445.1
+ ],
+ "bishkek/supara-chunkurchak": [
+  49229.3,
+  4966.1
+ ],
+ "supara-chunkurchak/bishkek": [
+  48971.2,
+  4944.4
+ ],
+ "supara-chunkurchak/chunkurchak-ski-base": [
+  2998.6,
+  962.1
+ ],
+ "chunkurchak-ski-base/supara-chunkurchak": [
+  2998.6,
+  968.4
+ ],
+ "konorchek-access/bishkek": [
+  151644.8,
+  8192.2
  ]
 }

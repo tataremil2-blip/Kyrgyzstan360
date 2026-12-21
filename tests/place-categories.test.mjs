@@ -58,6 +58,9 @@ test("guest counts and membership use only the open locations and agree with the
 
 test("search, favourites and zero matches keep their order, counts and clear action", () => {
   const search = createPlaceSearch(points);
+  const chunkurchak = search("Чункурчак");
+  assert.deepEqual(filterPlaces(chunkurchak, "mountains", details), ["supara-chunkurchak"]);
+  assert.deepEqual(filterPlaces(chunkurchak, "ski", details), ["chunkurchak-ski-base"]);
   assert.deepEqual(filterPlaces(search("Коль Тор"), "lakes", details), ["kol-tor-naryn", "kol-tor-kegeti"]);
   assert.deepEqual(filterPlaces(search("Jeti Oguz"), "mountains", details), ["seven-bulls"]);
   const favourites = ["osh", "sonkol", "issyk"];

@@ -84,6 +84,13 @@
   padding: 12px 14px; border-radius: 12px; margin: 10px 0;
   background: var(--mist); color: var(--pine); font-size: 14px; line-height: 1.45;
 }
+.ready-tours .ready-emil {
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  min-height: 44px; padding: 8px; background: var(--mist); color: var(--pine);
+  font-weight: 650; font-size: 14px; border-radius: 14px;
+}
+.ready-tours .ready-guide-intro { font-size: 14px; line-height: 1.45; margin: 8px 2px 14px; color: var(--pine); }
+.km-guide-days + .ready-tour-actions { margin-top: 16px; }
 .km-guide-days .ready-tour-day p + p { margin-top: 10px; }
 .km-guide-days .ready-tour-day h4 { line-height: 1.4; color: var(--pine); }
 .km-guide-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }

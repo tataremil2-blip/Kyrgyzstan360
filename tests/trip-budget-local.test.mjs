@@ -57,20 +57,20 @@ test("Only the archived sequence gets a personal route, with no access to remove
   assert.deepEqual(open(current).props.source.route, current);
 });
 
-test("The old Bishkek guide reopens as a personal trip in every local collection", () => {
-  const guide = "capital-foothills";
-  const old = { guide, ids: ["bishkek", "ala-too", "alaarcha", "bishkek"] };
-  const current = { guide, ids: ["bishkek", "ala-too", "osh-bazaar", "alaarcha", "bishkek"] };
+function checkArchivedGuide(guide, oldIds, currentIds, days, stopNights) {
+  const old = { guide, ids: oldIds };
+  const current = { guide, ids: currentIds };
   const personal = { ids: old.ids };
   const estimate = {
     id: "c".repeat(32), revision: 3, updated: 10, route: old, travelers: 2,
     title: { ru: "Выходные", en: "Weekend" },
-    snapshot: { input: { days: 2, travelers: 2, stopNights: [0, 1, 0, 0] }, version: "old", amount: 350 },
+    snapshot: { input: { days, travelers: 2, stopNights }, version: "old", amount: 350 },
   };
   const data = {
     route: old, stars: ["ala-too"], revision: 4,
     saved: [{ ...old, key: "a".repeat(32), name: "My route" }, { ...current, key: "d".repeat(32) }],
-    trash: [{ ...old, key: "b".repeat(32) }],
+    trash: [{ ...old, key: "b".repeat(32) }, { ...old, guide: "other", key: "f".repeat(32) },
+      { ...old, ids: old.ids.slice(1), key: "9".repeat(32) }],
     estimates: [estimate, { ...estimate, id: "e".repeat(32), route: { ...old, tour: "other" } }],
   };
   const localStorage = { getItem: key => key === "k360:local-trips:v1:local" ? JSON.stringify(data) : null };
@@ -91,4 +91,14 @@ test("The old Bishkek guide reopens as a personal trip in every local collection
   for (const row of [expected.route, expected.saved[0], expected.trash[0], expected.estimates[0].route]) delete row.guide;
   assert.deepEqual(local, expected);
   assert.deepEqual(reopen(local.estimates[0]).props.source, { ...estimate, route: personal });
+}
+
+test("The old Bishkek guide reopens as a personal trip in every local collection", () => {
+  checkArchivedGuide("capital-foothills", ["bishkek", "ala-too", "alaarcha", "bishkek"],
+    ["ala-too", "osh-bazaar", "bishkek", "alaarcha", "bishkek"], 2, [0, 1, 0, 0]);
+});
+
+test("The original Chong-Kemin guide keeps its own stops, nights and costs without adding Konorchek", () => {
+  checkArchivedGuide("silk-road-valley", ["bishkek", "burana", "chong-kemin", "bishkek"],
+    ["ala-too", "osh-bazaar", "bishkek", "burana", "chong-kemin", "konorchek-access", "bishkek"], 3, [1, 0, 1, 0]);
 });

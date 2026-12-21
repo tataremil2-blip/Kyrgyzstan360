@@ -10,6 +10,7 @@ type Props = {
   lang: "en" | "ru";
   route: BudgetRoute;
   programme?: StayDay[];
+  compareModes?: boolean;
   name: (id: string, locale?: "en" | "ru") => string;
   owner: string;
   initial?: EstimateSnapshot;
@@ -166,7 +167,7 @@ type PanelProps = Props & {
   quote?: Estimate; pending?: boolean; error?: number; retry: () => void;
 };
 
-export function BudgetPanel({ lang, route, name, programme, initial, input, patch, quote, pending, error, retry, children, onExport }: PanelProps) {
+export function BudgetPanel({ lang, route, name, programme, compareModes, initial, input, patch, quote, pending, error, retry, children, onExport }: PanelProps) {
   const t: Translate = (en, ru) => lang === "ru" ? ru : en;
   const editor = useRef<HTMLDetailsElement>(null);
   const stays = quote?.stays;
@@ -321,9 +322,11 @@ export function BudgetPanel({ lang, route, name, programme, initial, input, patc
     <div className="tb-party">
       <div className="tb-mode" role="group" aria-label={t("Trip type", "Формат поездки")}>
         <button type="button" aria-pressed={!guided} onClick={() => patch({ mode: "self" })}>
-          {t("Self-drive", "Самостоятельно")}</button>
+          {t("Self-drive", "Самостоятельно")}
+          {compareModes && <b>{money(current?.self)}</b>}</button>
         <button type="button" aria-pressed={guided} onClick={() => patch({ mode: "guided" })}>
-          {t("Guided jeep tour", "Джип-тур с гидом")}</button>
+          {t("Guided jeep tour", "Джип-тур с гидом")}
+          {compareModes && <b>{request ? priceOnRequest : money(current?.guided)}</b>}</button>
       </div>
       <div className="tb-party-row" role="group" aria-label={t("Group size", "Размер группы")}>
         <span>{t("Travellers", "Туристов")}</span>

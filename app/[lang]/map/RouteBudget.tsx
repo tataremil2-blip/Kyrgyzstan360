@@ -12,14 +12,14 @@ type Draft = {ids:string[];input:BudgetInput;saved?:SavedBudget};
 export type BudgetCache = Record<string,Draft>;
 type Props = {
   lang:"ru"|"en"; owner:string; route:BudgetRoute; name:(id:string,locale:"ru"|"en")=>string;
-  days?:StayDay[]; source?:SavedBudget; resume?:boolean;
+  days?:StayDay[]; source?:SavedBudget; resume?:boolean; bookTitle?:string;
   drafts:BudgetCache; remember:(key:string,draft:Draft)=>void;
   busy:boolean;download:(snapshot:EstimateSnapshot)=>Promise<void>;
   onExport?:(snapshot:EstimateSnapshot|null|undefined)=>void;
 };
 const slot = (route:BudgetRoute)=>route.tour?"tour-"+route.tour:route.guide?"guide-"+route.guide:"custom";
 
-export default function RouteBudget({lang,owner,route,name,days,source,resume,drafts,remember,onExport,busy,download}:Props) {
+export default function RouteBudget({lang,owner,route,name,days,source,resume,bookTitle,drafts,remember,onExport,busy,download}:Props) {
   const ru=lang==="ru";
   const t=(en:string,ruText:string)=>ru?ruText:en;
   const key=slot(route);
@@ -28,7 +28,7 @@ export default function RouteBudget({lang,owner,route,name,days,source,resume,dr
   const saved=draft ? draft.saved : source && slot(source.route)===key ? source : undefined;
   const initial=draft || saved ? {
     input:draft?.input ?? saved!.snapshot.input, version:saved?.snapshot.version??"",amount:saved?.snapshot.amount??null
-  } : {input:days?.length?tourBudgetDefaults(route.tour,route.ids,days):{},version:"",amount:null};
+  } : {input:days?.length?tourBudgetDefaults(route.tour,route.ids,days,!!bookTitle):{},version:"",amount:null};
   const root=useRef<HTMLDivElement>(null);
   const [notice,setNotice]=useState({route:"",message:""});
   const signature=route.ids.join();
@@ -57,7 +57,10 @@ export default function RouteBudget({lang,owner,route,name,days,source,resume,dr
         const request=action==="rent"?t("Car rental for my route","Аренда автомобиля для моего маршрута"):
           action==="assist"?t("Help planning a self-drive trip","Помощь с самостоятельной поездкой"):
           t("Guided 4×4 tour","Джип-тур с гидом");
-        router.push("/"+lang+"/plan-your-trip?trip="+encodeURIComponent(request));
+        const query=bookTitle && route.guide && guided
+          ? new URLSearchParams({bookRoute:route.guide,travelers:String(estimate.travelers)})
+          : new URLSearchParams({trip:bookTitle?request+" · "+bookTitle:request});
+        router.push("/"+lang+"/plan-your-trip?"+query);
         return;
       }
       const storageError=t("Could not save in this browser. Download a PDF or allow site storage.",
@@ -97,12 +100,16 @@ export default function RouteBudget({lang,owner,route,name,days,source,resume,dr
           guided?t("Request a private jeep tour","Запросить индивидуальный джип-тур"):t("Rent a car","Арендовать автомобиль")} →</button>
       {!onRequest && <button className="km-soft" type="button" disabled={busy} onClick={()=>act(guided?"book":"assist")}>
         {guided?t("Book this adventure","Забронировать тур"):t("Request assistance","Попросить помощи")}</button>}
-      <small>{t("Estimates are saved only in this browser. The inquiry form receives only the service type.","Сметы сохраняются только в этом браузере. В заявку перенесём только тип услуги.")}</small>
+      <small>{bookTitle?t("Your estimate stays on this device. The request includes the route name.","Смета остаётся на устройстве. В заявку попадёт название маршрута."):t("Estimates are saved only in this browser. The inquiry form receives only the service type.","Сметы сохраняются только в этом браузере. В заявку перенесём только тип услуги.")}</small>
     </div>;
   }
 
   return <div ref={root} className="route-budget">
-    <TripBudget key={key} lang={lang} owner={owner} route={route} onExport={onExport} programme={days}
+    {bookTitle&&<p className="km-guide-fare">{t(
+      "Compare a rental 4×4 after the deposit refund with a guided jeep tour. Adjust lodging and meals below. Check hotel rates, taxis, buses and activities separately.",
+      "Сравните аренду 4×4 после возврата залога и джип-тур с гидом. Жильё и питание можно настроить. Цены конкретных отелей, такси, автобуса и экскурсий уточняйте отдельно."
+    )}</p>}
+    <TripBudget compareModes={!!bookTitle} key={key} lang={lang} owner={owner} route={route} onExport={onExport} programme={days}
       name={(id,locale=lang)=>id==="issyk-kul-hot-springs"?(locale==="ru"?"Район Ак-Суу · ":"Ak-Suu area · ")+name(id,locale):name(id,locale)} initial={initial}
       initialIds={draft?.ids??saved?.route.ids} onInput={(trip,input)=>{tell("");remember(key,{ids:trip.ids,input,saved});}}>
       {options}

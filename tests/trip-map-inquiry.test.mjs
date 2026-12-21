@@ -19,6 +19,7 @@ function load(fileName, mocks = {}) {
 }
 
 const tours = createRequire(import.meta.url)("../lib/trip-pdf/tour-routes.json");
+const catalog = createRequire(import.meta.url)("../lib/trip-pdf/catalog.json");
 const map = load("lib/travel/map-intent.ts");
 const guides = load("lib/travel-guides.ts", Object.fromEntries(
   ["arashan", "budget", "central-asia", "kel-suu", "snow", "seasons", "bishkek", "issyk-kul", "son-kul", "week",
@@ -94,7 +95,7 @@ test("calculator examples agree with article totals, count people and keep the d
 let selection;
 const empty = () => null;
 const page = load("app/[lang]/plan-your-trip/page.tsx", {
-  "@/lib/travel-guides": guides,
+  "@/lib/travel-guides": guides, "@/lib/trip-pdf/catalog.json": catalog,
   "@/lib/travel/map-intent": map, "@/lib/trip-pdf/tour-routes.json": tours,
   "@/lib/i18n": { isLocale: lang => ["ru", "en"].includes(lang) }, "@/lib/seo": {},
   "./TripRequestForm": props => { selection = props; return null; },
@@ -112,6 +113,22 @@ async function inspect(lang, query) {
 }
 
 for (const lang of ["ru", "en"]) {
+  test(lang + " identifies each three-day programme in the existing booking form", async () => {
+    for(const route of catalog.guides.filter(g=>g.days.length===3)) {
+      const form = await inspect(lang, {bookRoute: route.id, travelers: "2"});
+      assert.ok(form.context.endsWith(route[lang]));
+      assert.equal(form.initialDuration, "3");
+      assert.equal(form.initialTravelers, "2");
+      assert.equal(form.routeHref, "/"+lang+"/map?guide="+route.id+"&view=tours");
+      assert.equal(map.accountIntent("guide="+route.id), "guide="+route.id);
+      const costs = examples.privateTourExample(route.days);
+      assert.ok(costs.km > 0 && costs.travelers===2 && costs.self>0 && costs.guided>0);
+      assert.equal((await inspect(lang,{bookRoute:route.id,trip:"Custom"})).context,"Custom");
+    }
+    for(const bookRoute of ["unknown","capital-foothills",["three-ala-archa"]])
+      assert.equal((await inspect(lang,{bookRoute})).context,"");
+  });
+
   test(lang + " only prefills known guide enquiries and preserves explicit trip choices", async () => {
     for (const guide of guides.travelGuides) {
       const form = await inspect(lang, { guide: guide.slug });

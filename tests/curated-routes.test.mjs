@@ -161,7 +161,12 @@ for (const lang of ["ru", "en"]) for (const member of [false, true]) {
       const html=renderToStaticMarkup(panel);
       assert.ok(html.includes(route[lang]));
       assert.ok(html.includes(lang==="ru"?"Показать на карте":"Show on map"));
-      assert.doesNotMatch(html,/dialog|<select|plan-your-trip/);
+      assert.doesNotMatch(html,/dialog|<select/);
+      if (catalog.guides.includes(route) && route.days.length===3) {
+        const links = elements(panel, "a").map(a=>a.props.href);
+        assert.ok(links.includes("/"+lang+"/plan-your-trip?bookRoute="+route.id));
+        assert.ok(links.some(url => url.startsWith("https://wa.me/") && decodeURIComponent(url).includes(route[lang])));
+      } else assert.doesNotMatch(html,/plan-your-trip/);
       assert.deepEqual(actions,[]);
       const [back,,show,pdf]=elements(panel,"button");
       pdf.props.onClick();

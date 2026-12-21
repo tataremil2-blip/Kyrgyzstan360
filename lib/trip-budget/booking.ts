@@ -10,6 +10,7 @@ const kazakhstan = new Set([
 // Prefer the overnight area over a landmark, pass or point of interest.
 const areas = new Map<string, string>([
   ["kyzyl-oi", "Kyzyloy"], ["1527715", "Kyzyloy"],
+  ["alaarcha", "Ala-Archa National Park"], ["supara-chunkurchak", "Chunkurchak"],
   ["chong-kemin", "Chon-Kemin"], ["sonkol", "Song-Kul Lake"], ["kel-suu", "Kok-Kiya, Kel-Suu"],
   ["kok-kiya", "Kok-Kiya, Kel-Suu"], ["semenovka-gorge", "Semenovka"],
   ["tashrabat", "Tash Rabat"], ["kadji-sai", "Kaji-Say"], ["1528241", "Kaji-Say"],

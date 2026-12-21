@@ -184,6 +184,8 @@
   gap: 4px;
   padding: 4px;
 }
+.km .trip-budget .tb-mode button:has(b) { display:grid; align-content:center; gap:2px; }
+.km .trip-budget .tb-mode b { font-size:15px; color:inherit; }
 .km .trip-budget :is(.tb-mode, .tb-duration) button {
   min-width: 0;
   border-radius: 11px;

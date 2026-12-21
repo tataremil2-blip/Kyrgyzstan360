@@ -1,8 +1,9 @@
 import type { BudgetInput } from "./types";
 
 // Only for a new estimate. Existing drafts and saved trips keep the traveller's choices.
-export function tourBudgetDefaults(tour: string | undefined, ids: string[], days: { ids: string[] }[]): BudgetInput {
+export function tourBudgetDefaults(tour: string | undefined, ids: string[], days: { ids: string[] }[], guidePair = false): BudgetInput {
   const schedule = scheduleFor(ids, days);
+  if (guidePair) return { ...schedule, travelers: 2, car: "suv" };
   return tour === "individual" ? {
     ...schedule, travelers: 2, car: "suv", activities: { horse: { enabled: false } },
   } : schedule;
