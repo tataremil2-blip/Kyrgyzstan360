@@ -76,6 +76,7 @@ export default function EmailLogin({ru,next,previewLogin=false}:{ru:boolean;next
         body:JSON.stringify(payload),referrerPolicy:"origin",signal:AbortSignal.timeout(25000)});
       if(res.ok && !res.redirected && (await res.json()).ok===true){
         if(key){
+          await import("@/public/km/store.mjs").then(m=>m.clearPremium()).catch(()=>{});
           const resume=takeRoute(flow||"")||next;
           location.replace(location.pathname+(resume?"?next="+encodeURIComponent(resume):""));
           return;

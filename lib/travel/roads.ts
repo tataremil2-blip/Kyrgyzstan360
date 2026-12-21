@@ -158,14 +158,14 @@ async function requestRoads(ids: string[]) {
   return pending;
 }
 
-export async function travelRoads(ids: string[]): Promise<(TourRoadSegment & Partial<Drive>)[]> {
+export async function travelRoads(ids: string[], requestMissing=true): Promise<(TourRoadSegment & Partial<Drive>)[]> {
   const pairs = ids.slice(1).map((to, i) => {
     const from = ids[i];
     return {from, to, drive: saved(from, to) ?? recent.get(from + "/" + to)};
   });
   // A single ordered request covers edits and repeated stops. Never optimize stop order.
   const missing = pairs.map((p, i) => p.drive ? -1 : i).filter(i => i >= 0);
-  if (missing.length) await requestRoads(ids.slice(missing[0], missing.at(-1)! + 2));
+  if (requestMissing && missing.length) await requestRoads(ids.slice(missing[0], missing.at(-1)! + 2));
   return pairs.map(({from, to, drive}) => {
     const route = drive ?? recent.get(from + "/" + to);
     const gaps: RoadPoint[][] = [];

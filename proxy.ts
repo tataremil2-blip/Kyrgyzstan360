@@ -7,7 +7,8 @@ export function proxy(request: NextRequest) {
   if (path === "/api/map-roads" && request.method === "POST" && !request.headers.has("next-action")) {
     return NextResponse.next();
   }
-  // Only these two handlers can use the account session. Both independently
+  if(path==="/api/map-premium" && request.method==="POST" && !request.headers.has("next-action")) return NextResponse.next();
+  // These handlers independently
   // check the production origin, signed-in user and action-specific permissions.
   if ((path === "/api/travel" || path === "/api/trip-rates") &&
       request.method === "POST" && !request.headers.has("next-action")) {

@@ -22,19 +22,21 @@ import MapCanvas from "../map/MapCanvas";
 import MapDock,{RouteStartHint} from "../map/MapDock";
 import MapSheet from "../map/MapSheet";
 import {useTripSync,type Route,type Snapshot} from "./useTripSync";
+import Premium from "../map/Premium";
+import {enqueue} from "@/public/km/store.mjs";
 import "./trip-sync.css";
 
 type AuthorGuide=ActiveCatalog["guides"][number]&{season:{ru:string;en:string}};
 type MapRoute=Route & {preset?:string};
 type Panel=Collection|"menu"|"trip"|"places"|"place"|"tours"|"contacts"|null;
-type Props={catalog:ActiveCatalog;lang:"ru"|"en";initialTour:string;emil:AuthorGuide[];directory:ReactNode;descriptions:Record<string,string>;
+type Props={premiumUntil:number;catalog:ActiveCatalog;lang:"ru"|"en";initialTour:string;emil:AuthorGuide[];directory:ReactNode;descriptions:Record<string,string>;
  previews:Record<string,PreviewData>;options:RoadOptions;initialTool?:"pdf"|"budget";source?:SavedBudget;
  initialView:"trip"|"places"|"tours"|Collection|null;initialPlace:string;initialData:Snapshot & {route:MapRoute}};
 const empty:string[]=[];
 function Favourite({active,label,toggle}:{active:boolean;label:string;toggle:()=>void}){
   return <button className="km-star" aria-label={label} aria-pressed={active} onClick={toggle}>{active?"★":"☆"}</button>;
 }
-export default function Workspace({catalog,lang,options,initialData,emil,directory,initialView,initialPlace,initialTour,initialTool,descriptions,previews,source}:Props){
+export default function Workspace({premiumUntil,catalog,lang,options,initialData,emil,directory,initialView,initialPlace,initialTour,initialTool,descriptions,previews,source}:Props){
   const {city,points,tourOnly,via}=catalog;
   const searchPlaces=useMemo(()=>createPlaceSearch(points),[points]);
   const [drafts,setDrafts]=useState<BudgetCache>({});
@@ -223,7 +225,15 @@ export default function Workspace({catalog,lang,options,initialData,emil,directo
     "Автобус и вход в парк во второй день — 330 сомов за взрослого. Калькулятор считает вариант поездки на машине."
   )}</p>;
   const labels={sights:collectionTitle.sights[lang],bars:collectionTitle.bars[lang],menu:t("Menu","Меню"),trip:t("My route","Мой маршрут"),places:t("Search places","Поиск мест"),place:t("Selected place","Выбранное место"),contacts:t("Contacts","Контакты")};
-  const toggleFavourite=(id:string)=>change({action:"star",id,selected:!stars.includes(id)});
+  const toggleFavourite=(id:string)=>{
+    const selected=!stars.includes(id);
+    change({action:"star",id,selected});
+    if(premiumUntil>Date.now()){
+      enqueue(initialData.owner,id,selected);
+      window.dispatchEvent(new Event("km:sync"));
+    }
+  };
+  const premiumButton=!!premiumUntil&&<button className="km-premium" onClick={()=>window.dispatchEvent(new Event("km:open"))}>KyrgyzMap Premium ↓</button>;
   const starLabel=(id:string)=>t("Favourite ","В избранное ")+name(id);
   const pdf=()=>{
     const budget=budgetKey===exportState?.key ? exportState.budget : undefined;
@@ -255,6 +265,9 @@ export default function Workspace({catalog,lang,options,initialData,emil,directo
   </section></main>;
   const blocked=phase==="conflict";
   return <main className={"km"+(panel?" km-open km-"+panel+"-open":"")}>
+    {!!premiumUntil&&<Premium owner={initialData.owner} until={premiumUntil} lang={lang} ids={ids}
+      tour={tour?.id} day={day} saved={saved} stars={stars} visible={false}
+      showFavorites={()=>{open("places");search("");filter(true)}}/>}
     <h1 className="sr-only">{t("Map of Kyrgyzstan","Карта Кыргызстана")}</h1>
     {(blocked||phase==="error"||phase==="full")&&<div className={blocked?"km-sync-block":"km-sync-warning"}>
       <div role="alert">
@@ -294,7 +307,7 @@ export default function Workspace({catalog,lang,options,initialData,emil,directo
       guidebook={{published:catalog.guides,emil,preview:preview?{
         route:preview,show:()=>choose(preview),programme:<Guidebook guide={preview} lang={lang} name={name}/>
       }:undefined}}
-      pdf={pdf()} status={<>{message&&<p role="alert">{message}</p>}{summary}{transportNote}{calculator}{(tour||preview)&&advice}{directions}{roads}</>}/>}
+      pdf={pdf()} status={<>{premiumButton}{message&&<p role="alert">{message}</p>}{summary}{transportNote}{calculator}{(tour||preview)&&advice}{directions}{roads}</>}/>}
     {panel==="menu"&&<div className="km-shade" onClick={()=>open(null)}/>}
     {panel&&panel!=="tours"&&<MapSheet lang={lang} movable={panel!=="menu"} className={"km-sheet"+(floating?" km-floating":panel==="places"?" km-lookup":panel==="trip"&&!ids.length?" km-empty-trip":"")}
       key={panel+selected+(panel==="trip"&&!ids.length?"-start":"")} label={panel==="place"?name(current):labels[panel]}>
@@ -304,6 +317,7 @@ export default function Workspace({catalog,lang,options,initialData,emil,directo
           trip={floating?()=>open("trip"):undefined}/>}
       <div ref={body} className="km-body">
         {floating&&<>
+          {panel==="menu"&&premiumButton}
           {panel==="menu"&&<nav className="km-actions" aria-label={t("Map navigation","Навигация по карте")}>
             <a className="km-soft" href={account}>{t("My account","Личный кабинет")}</a>
             <button className="km-soft" onClick={()=>open("places")}>{labels.places}</button>
@@ -317,6 +331,7 @@ export default function Workspace({catalog,lang,options,initialData,emil,directo
         {panel==="places"&&placeList}
         {panel==="contacts"&&<div className="mt">{directory}</div>}
         {panel==="trip"&&<>
+          {premiumButton}
           {!ids.length?<div className="km-start">
             <h2>{labels.trip}</h2>
             <RouteStartHint lang={lang}/>

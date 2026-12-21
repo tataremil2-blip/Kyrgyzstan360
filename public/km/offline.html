@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KyrgyzMap · Offline</title>
+<link rel="stylesheet" href="/km/leaflet.css">
+<style>
+body{margin:0;background:#fffaf2;color:#193832;font:16px/1.45 system-ui}
+main{max-width:60rem;margin:auto;padding:12px}
+#map{height:49dvh;border-radius:18px;background:#e0eae7}
+select,button{max-width:100%;padding:10px;background:white;color:#14594e;font:inherit;border:1px solid #9ab3ac;border-radius:12px;margin:4px 0}
+button{cursor:pointer}article{white-space:pre-line}h2{font-size:20px;margin:8px 0}
+</style></head><body><main>
+<strong>KyrgyzMap</strong> · <span id="status">Offline / Без сети</span>
+<section hidden><select id="trips"></select> <button id="filter"></button>
+<div id="map"></div><select id="places"></select> <button id="star"></button>
+<article></article><p id="note"></p><button id="delete"></button></section>
+</main><script src="/km/leaflet.js"></script><script type="module" src="/km/offline.js"></script></body></html>

@@ -39,11 +39,11 @@ async function storage(){
   if(!oidcToken?.trim())throw new Reject(503);
   return {access:"private" as const,storeId,oidcToken};
 }
-// No profiles, trip data, budget snapshots or favourites in server storage.
+// No profiles, trip data, budget snapshots or payment details in server storage.
 const root=()=>plannerMode()==="preview"?"preview-accounts/v1/":"accounts/v1/";
 function storagePath(path:string){
   if(path!=="trip-rates/active.json" &&
-      !/^(?:links|sessions|map-years)\/[a-f0-9]{64}\.json$/.test(path) &&
+      !/^(?:links|sessions|map-years|map-stars|map-premium)\/[a-f0-9]{64}\.json$/.test(path) &&
       !/^trial-mail\/\d{4}-\d{2}-\d{2}\/\d{13}-[a-f0-9]{64}\.json$/.test(path) &&
       !/^limits\/[a-f0-9]{64}\/\d+\.json$/.test(path))throw new Reject(400);
   return root()+path;
@@ -195,7 +195,14 @@ export async function identify(key?:string){
   // gives us the original session start without retaining any email address.
   const mapAccessUntil=s.mapAccessUntil===undefined?(await mapGrant(s.uid,s.expires-lifetime*1000,true)).until:s.mapAccessUntil;
   if(!Number.isSafeInteger(mapAccessUntil)||mapAccessUntil<=0)throw new Reject(503);
-  return {uid:s.uid,account:{id:s.uid,mode:plannerMode(),expires:Math.min(s.expires,mapAccessUntil),mapAccessUntil,
+  // Only an independently verified annual grant in private storage qualifies.
+  // Neither a legacy year, an email trial nor a guide purchase is a receipt.
+  type Grant={owner:string;product:string;status:string;start:number;until:number};
+  const grant=(await read<Grant>("map-premium/"+s.uid+".json").catch(()=>null))?.value;
+  const premiumUntil=grant?.owner===s.uid && grant.product==="kyrgyzmap-annual" && grant.status==="paid" &&
+    Number.isSafeInteger(grant.start)&&grant.start>0&&grant.start<=Date.now()&&Number.isSafeInteger(grant.until)&&
+    grant.until===grantEnd({firstVerifiedAt:grant.start})&&grant.until>Date.now()?grant.until:0;
+  return {uid:s.uid,account:{id:s.uid,mode:plannerMode(),expires:Math.min(s.expires,Math.max(mapAccessUntil,premiumUntil)),mapAccessUntil,premiumUntil,
     freeAccess:mapAccessUntil>Date.now(),operator:isAccountOperator(s.uid),
     route:{ids:[] as string[]},revision:0,stars:[] as string[],saved:[],trash:[]}};
 }

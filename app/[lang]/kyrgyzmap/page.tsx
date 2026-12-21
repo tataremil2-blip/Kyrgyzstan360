@@ -122,9 +122,9 @@ export default async function KyrgyzMapPage({params,searchParams}:Props) {
         <div>
           <span className="ky-label">KyrgyzMap</span>
           <h2>{active?t("Карта уже открыта","Your map is unlocked"):account?t("Бесплатный доступ закончился","Your free access has ended"):t("Откройте карту на месяц","Try the full map for a month")}</h2>
-          {!account&&<p>{t("Попробуйте все функции карты бесплатно в течение одного календарного месяца с первого подтверждения почты. Повторный вход не продлевает срок. Автоматических списаний нет.",
-            "Try every map feature free for one calendar month from your first email verification. Signing in again won’t restart the trial. There’s no automatic charge.")}</p>}
-          {account&&active&&<p>{t("Бесплатный доступ до ","Free access until ")}{new Date(account.mapAccessUntil).toLocaleDateString(ru?"ru-RU":"en-GB",{dateStyle:"long",timeZone:"Asia/Bishkek"})}</p>}
+          {!account&&<p>{t("Попробуйте карту бесплатно в течение одного календарного месяца с первого подтверждения почты. Повторный вход не продлевает срок. Автоматических списаний нет.",
+            "Try the map free for one calendar month from your first email verification. Signing in again won’t restart the trial. There’s no automatic charge.")}</p>}
+          {account&&active&&<p>{account.premiumUntil?"Premium · ":t("Бесплатный доступ до ","Free access until ")}{new Date(account.premiumUntil||account.mapAccessUntil).toLocaleDateString(ru?"ru-RU":"en-GB",{dateStyle:"long",timeZone:"Asia/Bishkek"})}</p>}
           {hasTrip&&!account&&<p><strong>{t("Откройте письмо в этом браузере, чтобы вернуться к выбранному маршруту.","Open the email in this browser to resume your route.")}</strong></p>}
           <p>{t("Маршруты и сметы хранятся только в вашем браузере. На другом устройстве откроется карта, а в дорогу можно взять скачанный PDF.",
             "Your routes and estimates stay in this browser. Sign in on another device to use the map and take your trip with you as a downloaded PDF.")}</p>
@@ -133,6 +133,26 @@ export default async function KyrgyzMapPage({params,searchParams}:Props) {
           :enabled?<EmailLogin ru={ru} next={next} previewLogin={previewChallenge()}/>
           :<div><p role="status">{t("Вход по почте сейчас недоступен. Пока можно собрать маршрут на гостевой карте.","Email sign-in is currently unavailable. You can still plan a guest route.")}</p>
             <a className="k360-text-link" href={route}>{t("К карте","Go to map")} →</a></div>}
+      </section>
+      <section className="ky-access">
+        <div>
+          <span className="ky-label">KyrgyzMap Premium · {t("1 год","1 year")}</span>
+          <h2>{t("В дорогу с KyrgyzMap","Take KyrgyzMap with you")}</h2>
+          <p>{t("Уникальные места, авторские маршруты, советы местных и PDF поездки.",
+            "Explore unique places, local tips, curated routes and trip PDFs.")}</p>
+          <strong>{t("Скоро в Premium","Coming soon to Premium")}</strong>
+          <ul>
+            <li>{t("Установите KyrgyzMap на телефон.","Install KyrgyzMap on your phone.")}</li>
+            <li>{t("Скачайте обзорную карту Кыргызстана и открывайте сохранённые места без сети.","Download a Kyrgyzstan overview map and browse saved places offline.")}</li>
+            <li>{t("Все доступные локации одним файлом для Google Maps через My Maps.","Export all unlocked places to Google My Maps in one file.")}</li>
+            <li>{t("GPX-треки готовых и своих маршрутов.","GPX tracks for ready-made and custom trips.")}</li>
+            <li>{t("Сохраняйте избранные места и синхронизируйте их между устройствами.","Save and sync your favorite places.")}</li>
+          </ul>
+          <p>{t("Оставьте заявку. Условия подтвердим отдельно.","Request access. We’ll confirm details separately.")}</p>
+        </div>
+        <a className="k360-primary-button" href={"https://map.kyrgyzstan360.com/premium?lang="+lang+"&feature=places"}>
+          {t("Получить полный доступ — $14.99","Get full access — $14.99")} →
+        </a>
       </section>
       <a className="ky-book" href={"/"+lang+"/guide-book"}>
         <div><h3>{t("Гайдбук по Кыргызстану ","Kyrgyzstan guidebook ")}{guideBookProduct.updateYear}</h3>
