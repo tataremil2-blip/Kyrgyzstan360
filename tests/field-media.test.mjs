@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import test from "node:test";
 import vm from "node:vm";
 import sharp from "sharp";
@@ -29,6 +29,26 @@ test("field photos and posters are web-ready and carry no private EXIF or XMP", 
     for (const { src, alt } of group) {
       assert.ok(files.includes(src.replace(/^\/field\//, "")), src);
       assert.ok(alt.en && alt.ru, src);
+    }
+  }
+});
+
+test("experience covers, companion photos and inline scenes exist and have localized descriptions", () => {
+  const { activities } = collections("activities");
+  const { experienceArticle } = collections("experience-articles");
+  for (const { slug, image } of activities) {
+    for (const locale of ["ru", "en"]) {
+      const article = experienceArticle(slug, locale);
+      if (!article) continue;
+      const photos = [{ src: image, alt: article.alt }];
+      if (article.companion) photos.push(article.companion);
+      for (const { scene } of article.sections) {
+        if (scene) photos.push({ src: scene.src, alt: scene.caption });
+      }
+      for (const { src, alt } of photos) {
+        assert.ok(existsSync(new URL("../public" + src, import.meta.url)), src);
+        assert.match(alt, locale === "ru" ? /[а-яё]/i : /[a-z]/i, src);
+      }
     }
   }
 });

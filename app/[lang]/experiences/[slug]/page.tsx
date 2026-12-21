@@ -42,7 +42,7 @@ export default async function ExperiencePage({ params }: { params: Promise<{ lan
       <LocalizedAnchor className="experience-cta" href={`/plan-your-trip?trip=${encodeURIComponent(copy.title)}&from=/${lang}/experiences/${slug}`}>{copy.cta} →</LocalizedAnchor>
       <Messengers trip={copy.title} />
     </section>
-    {photos && <JourneyPhotoAlbum heading={ru ? "Фотографии из поездок" : "Photos from our trips"} images={photos} locale={lang} />}
+    {photos && <JourneyPhotoAlbum field heading={ru ? "Фотографии из поездок" : "Photos from our trips"} images={photos} locale={lang} />}
     {slug === "nature-photography" && <FieldClips lang={lang} clips={eastClips}
       title={ru ? "По ущельям Иссык-Куля" : "The valleys around Issyk-Kul"} />}
   </main>;

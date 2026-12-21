@@ -11,6 +11,7 @@ type Scene = Pick<TravelGuide, "credit"> & {
 export type Article = {
   alt: string;
   position?: string;
+  companion?: { src: string; alt: string };
   action: string;
   contact: string;
   message?: string;
@@ -153,6 +154,10 @@ export function experienceArticle(slug: string, lang: Locale): Article | undefin
           t("На асфальте вокруг Иссык-Куля обычной легковой машины часто достаточно. Другая история начинается на подъёме к высокогорному озеру или в долине, где после дождя колею размыло водой. На грунтовке высокий клиренс помогает пройти каменистые участки, а полный привод помогает тронуться на рыхлом подъёме.", "A regular car is often enough on the paved roads around Issyk-Kul. The approach to a high lake or a valley after heavy rain is another matter. Ground clearance helps on rocky tracks and four-wheel drive helps you pull away on loose climbs."),
           t("В горах я считаю дорогу в часах. На камнях и серпантинах даже короткий по карте перегон может занять полдня. Выбирайте машину под самую трудную часть пути и проверяйте, открыт ли перевал.", "In the mountains I measure a drive in hours. A short stretch on the map can take half a day on rocky switchbacks. Choose a vehicle for the hardest section and check whether the pass is open."),
         ],
+        scene: {
+          src: "/field/flock-on-the-road.webp",
+          caption: t("Иногда на горной дороге приходится ждать, пока пройдёт вся отара.", "Sometimes we stop on a mountain road to let a whole flock pass."),
+        },
       },
       {
         heading: t("Индивидуально с гидом", "A private trip with a guide"),
@@ -182,8 +187,11 @@ export function experienceArticle(slug: string, lang: Locale): Article | undefin
   };
 
   if (slug === "silk-road-culture") return {
-    alt: t("Юрты в горах Кыргызстана на закате", "Yurts in the mountains of Kyrgyzstan at sunset"),
-    position: "50% 88%",
+    alt: t("Лучница в национальном костюме на горном пастбище", "An archer in traditional dress on a mountain pasture"),
+    companion: {
+      src: "/field/burana-steps.webp",
+      alt: t("Путешественники поднимаются по винтовой лестнице башни Бурана", "Travellers climbing the spiral staircase at Burana Tower"),
+    },
     action: t("Спланировать поездку", "Plan a cultural trip"),
     contact: t("Хотите увидеть, как собирают юрту, или попробовать вырезать узор для шырдака? Напишите, что интересно вашей семье. Я уточню, когда мастера смогут нас принять.", "Would you like to help put up a yurt or cut a felt pattern for a shyrdak? Tell me what your family is curious about and I’ll check when the makers can welcome us."),
     guidebook: t("В гайдбуке я собрал места, которые удобно объединить в одну поездку. В полной версии KyrgyzMap ищите маршрут «Как рождается юрта» и музей войлока в Кочкоре. О встрече с мастерами договоритесь заранее.", "My guidebook helps you combine places in one trip. In the full version of KyrgyzMap, look for “Inside a yurt maker’s workshop” and the felt museum in Kochkor. Arrange a visit with the makers in advance."),
@@ -218,6 +226,10 @@ export function experienceArticle(slug: string, lang: Locale): Article | undefin
           t("Белый войлочный головной убор с четырьмя клиньями называется ак калпак. Его носят мужчины. На торжествах можно увидеть и элечек — женский головной убор, для которого длинную полосу ткани укладывают слой за слоем. Способ намотки меняется от региона к региону.", "The white felt hat made of four panels is the men’s ak kalpak. At celebrations you may also see an elechek, a woman’s headdress formed by wrapping a long strip of cloth in layers. The wrapping style varies by region."),
           t("Один из семейных обрядов, тушоо кесүү, посвящён первым шагам ребёнка. Ему символически связывают ножки чёрно-белой нитью и устраивают забег для детей. Победитель разрезает путы, а малышу желают лёгкого пути.", "Families may mark a child’s first steps with tushoo kesuu. A black-and-white cord loosely ties the toddler’s ankles. Children race towards the toddler, and the winner cuts the cord as the family wishes the little one a good path through life."),
         ],
+        scene: {
+          src: "/field/embroidered-sleeve.webp",
+          caption: t("На светлом рукаве особенно хорошо видны завитки вышивки. Сравните их с узором на войлоке.", "The dark stitching stands out against the pale sleeve. Compare its curves with the felt patterns above."),
+        },
       },
       {
         heading: t("Города Шёлкового пути и монастыри", "Silk Road towns and monasteries"),
@@ -331,8 +343,8 @@ export function experienceArticle(slug: string, lang: Locale): Article | undefin
   };
 
   if (slug === "eagle-hunting-traditions") return {
-    alt: t("Беркутчи верхом с беркутом на руке", "A mounted eagle hunter carrying a golden eagle"),
-    position: "73% 48%",
+    alt: t("Беркут расправил крылья на перчатке всадника", "A golden eagle spreads its wings on a rider’s glove"),
+    position: "50% 28%",
     action: t("Запланировать встречу", "Plan a visit"),
     contact: t("Напишите, в какой день вы будете на Иссык-Куле. Я уточню у беркутчи, сможем ли мы приехать на показ, и помогу встроить встречу в поездку.", "Tell me when you’ll be at Issyk-Kul. I’ll check availability with an eagle hunter and help fit a demonstration into your trip."),
     guidebook: t("В гайдбуке можно выбрать маршрут по Иссык-Кулю. Для следующего издания я собираю места показов и прямые контакты, чтобы вы могли сами согласовать встречу с беркутчи.", "My guidebook helps you plan a route around Issyk-Kul. I’m collecting demonstration locations and booking contacts for the next edition so you can arrange a visit yourself."),
@@ -361,6 +373,10 @@ export function experienceArticle(slug: string, lang: Locale): Article | undefin
           t("В наших поездках по южному берегу мы заранее договариваемся о встрече. Мастер показывает снаряжение и объясняет, как беркут выбирает момент для броска. Если погода и состояние птицы позволяют, можно увидеть полёт к приманке, которую тянут по земле.", "On our south shore trips we arrange the visit in advance. The hunter shows his equipment and explains how the eagle times its approach. If the bird is ready and conditions allow, you can watch it fly towards a lure drawn along the ground."),
           t("Перед съёмкой спросите разрешения. Беркутчи подскажет, где встать для фотографии с птицей. При самостоятельной поездке уточните точку встречи, язык рассказа и формат показа заранее. Время полёта зависит от ветра.", "Ask before taking pictures. The handler will show you where to stand for a photo with the eagle. If you’re travelling independently, agree on the exact meeting point, language and format in advance. Flight times depend on the wind."),
         ],
+        scene: {
+          src: "/field/bird-in-flight.webp",
+          caption: t("Во время показа ловчая птица летит низко над землёй рядом со всадником.", "A trained bird of prey flies low beside the rider during a demonstration."),
+        },
         links: [
           [t("Групповой тур с показом", "Group trip with a demonstration"), "/tours/group"],
           [t("Экспедиция на 10 дней", "Ten-day expedition"), "/tours/highland-loop"],

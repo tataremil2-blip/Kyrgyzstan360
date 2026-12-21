@@ -43,9 +43,12 @@ export default function ExperienceArticle({ activity, lang, article, photos }: P
               <a className="k360-text-link" href="#contact-emil">{ru ? "Написать Эмилю" : "Message Emil"} ↓</a>
             </div>
           </div>
-          <figure>
+          <figure className={article.companion ? "story-pair" : undefined}>
             <Image src={activity.image} alt={article.alt} width={760} height={540} preload
-              sizes="(max-width: 760px) 100vw, 540px" style={{ objectPosition: article.position }} />
+              sizes={article.companion ? "(max-width: 760px) 50vw, 266px" : "(max-width: 760px) 100vw, 540px"}
+              style={{ objectPosition: article.position }} />
+            {article.companion && <Image src={article.companion.src} alt={article.companion.alt}
+              width={590} height={930} sizes="(max-width: 760px) 50vw, 266px" loading="eager" />}
           </figure>
         </header>
         <details className="advice-contents">
@@ -93,7 +96,7 @@ export default function ExperienceArticle({ activity, lang, article, photos }: P
           </aside>
         </div>
       </article>
-      {photos && <JourneyPhotoAlbum heading={ru ? "Фотографии из поездок" : "Photos from our trips"} images={photos} locale={lang} />}
+      {photos && <JourneyPhotoAlbum field heading={ru ? "Фотографии из поездок" : "Photos from our trips"} images={photos} locale={lang} />}
       {activity.slug === "4x4-expeditions" && <FieldClips lang={lang} clips={jeepClips}
         title={ru ? "Горные дороги с высоты" : "Mountain roads from above"} />}
       <nav className="advice-links" aria-label={ru ? "По теме" : "Read more"}>

@@ -2,6 +2,12 @@
 .field-story .advice-tag:hover { text-decoration: underline; text-underline-offset: 4px; }
 .field-story .advice-links { margin-top: 22px; }
 .field-story .advice-split img { aspect-ratio: 1.36; }
+.field-story .story-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--k360-space-2);
+}
+.field-story .advice-split .story-pair img { aspect-ratio: 2 / 3; }
 .field-story .advice-read > aside { min-width: 0; }
 .field-story #contact-emil { scroll-margin-top: 6rem; }
 .field-story .advice-facts .k360-chat { justify-content: flex-start; }
@@ -19,6 +25,8 @@ html body .field-story .advice-note h2 { margin: 0; font-size: 22px; line-height
 @media (max-width: 760px) {
   .field-story .advice-split img { aspect-ratio: 1.75; }
   .field-story .advice-split figure { grid-row: 1; }
+  .field-story .story-pair { gap: var(--k360-space-1); }
+  .field-story .advice-split .story-pair img { aspect-ratio: 3 / 4; }
   .field-story .advice-split p { margin-top: 12px; }
   .field-story .advice-links { margin-top: 16px; }
   .field-story .advice-links a { min-height: 44px; }

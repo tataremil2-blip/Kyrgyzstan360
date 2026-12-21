@@ -21,11 +21,11 @@ function InstagramIcon() {
 export default function EmilPhoto({ lang, portrait = false }: { lang: Locale; portrait?: boolean }) {
   const ru = lang === "ru";
   const emil = {
-    src: "/founder-kyrgyzstan.jpg",
-    width: 960,
-    height: 1280,
+    src: "/field/emil-in-the-mountains.webp",
+    width: 590,
+    height: 956,
   };
-  const portraitAlt = ru ? "Эмиль у юрты на закате" : "Emil beside a yurt at sunset";
+  const portraitAlt = ru ? "Эмиль Закиров на фоне гор в вечернем свете" : "Emil Zakirov in the mountains at sunset";
   if (portrait) {
     return (
       <a {...instagram} className={styles.photo + " " + styles.portrait}

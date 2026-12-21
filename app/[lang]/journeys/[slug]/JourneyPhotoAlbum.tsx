@@ -11,11 +11,12 @@ type JourneyPhotoAlbumProps = {
   images: JourneyArticleImage[];
   locale: Locale;
   cover?: boolean;
+  field?: boolean;
   /** Show one entry into a shared album from a day in the itinerary. */
   thumbnailIndex?: number;
 };
 
-export default function JourneyPhotoAlbum({ heading, images, locale, cover = false, thumbnailIndex }: JourneyPhotoAlbumProps) {
+export default function JourneyPhotoAlbum({ heading, images, locale, cover = false, field = false, thumbnailIndex }: JourneyPhotoAlbumProps) {
   const headingId = useId();
   const titleId = useId();
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
@@ -58,15 +59,25 @@ export default function JourneyPhotoAlbum({ heading, images, locale, cover = fal
 
   const singleThumb = thumbnailIndex !== undefined;
   const thumbs = singleThumb ? images.slice(thumbnailIndex, thumbnailIndex + 1) : cover ? images.slice(0, 3) : images;
-  return <section className={singleThumb ? "album-day" : cover ? "journey-photo-album album-cover" : "journey-photo-album"} aria-labelledby={singleThumb ? undefined : headingId} aria-label={singleThumb ? heading : undefined}>
+  const wideGrid = field && images.length === 6;
+  const albumClass = field ? "journey-photo-album field-album" : "journey-photo-album";
+  const thumbnailSizes = (index: number) => {
+    if (singleThumb) return "(max-width: 700px) 90vw, 520px";
+    if (cover) return index === 0 ? "(max-width: 800px) 58vw, 360px" : "(max-width: 800px) 36vw, 240px";
+    if (wideGrid) return "(max-width: 700px) 46vw, (max-width: 1200px) 32vw, 380px";
+    if (field) return "(max-width: 700px) 46vw, (max-width: 1200px) 24vw, 283px";
+    return "(max-width: 700px) 30vw, (max-width: 1050px) 22vw, 180px";
+  };
+  return <section className={singleThumb ? "album-day" : cover ? "journey-photo-album album-cover" : albumClass}
+    aria-labelledby={singleThumb ? undefined : headingId} aria-label={singleThumb ? heading : undefined}>
     <div className="journey-article-shell">
       {!singleThumb && <h2 className={cover ? "journey-photo-album-sr-only" : undefined} id={headingId}>{heading}</h2>}
-      <div className="journey-photo-album-grid">
+      <div className="journey-photo-album-grid" data-wide={wideGrid || undefined}>
         {thumbs.map((image, offset) => {
           const index = thumbnailIndex ?? offset;
           return <button key={image.src} type="button" className="journey-photo-album-thumb" aria-haspopup="dialog" aria-label={`${copy.view}: ${index + 1} / ${images.length}`} onClick={(event) => { returnFocusRef.current = event.currentTarget; setSelectedIndex(index); }}>
             <Image src={image.src} alt={image.alt[locale]} fill preload={cover && index === 0}
-              sizes={singleThumb ? "(max-width: 700px) 90vw, 520px" : cover ? (index === 0 ? "(max-width: 800px) 58vw, 360px" : "(max-width: 800px) 36vw, 240px") : "(max-width: 700px) 30vw, (max-width: 1050px) 22vw, 180px"} />
+              sizes={thumbnailSizes(index)} />
             {cover && index === 2 && images.length > 3 && <span aria-hidden="true">+{images.length - 3}</span>}
           </button>;
         })}
@@ -78,7 +89,7 @@ export default function JourneyPhotoAlbum({ heading, images, locale, cover = fal
         <button ref={closeButtonRef} type="button" className="journey-photo-lightbox-close" aria-label={copy.close} onClick={close}>×</button>
         <button type="button" className="journey-photo-lightbox-nav journey-photo-lightbox-nav--previous" aria-label={copy.previous} onClick={() => move(-1)}>‹</button>
         <figure>
-          <div className="journey-photo-lightbox-image"><Image src={selected.src} alt={selected.alt[locale]} fill sizes="(max-width: 700px) 94vw, 88vw" priority /></div>
+          <div className="journey-photo-lightbox-image"><Image src={selected.src} alt={selected.alt[locale]} fill sizes="(max-width: 700px) 94vw, 88vw" loading="eager" /></div>
           <figcaption aria-live="polite">{singleThumb && <>{selected.alt[locale]} · </>}{activeIndex + 1} / {images.length}</figcaption>
         </figure>
         <button type="button" className="journey-photo-lightbox-nav journey-photo-lightbox-nav--next" aria-label={copy.next} onClick={() => move(1)}>›</button>
