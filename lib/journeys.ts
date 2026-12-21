@@ -1,4 +1,5 @@
 import type { Locale } from "./i18n";
+import offers from "./travel/tour-offers.json";
 
 export type JourneySeason = "summer" | "winter";
 
@@ -123,11 +124,12 @@ const birthdayArticleImages: JourneyArticleImage[] = [
   { src: "/journeys/birthday-45/group-photo.jpeg", alt: { en: "The group together during their Kyrgyzstan journey", ru: "Группа вместе во время путешествия по Кыргызстану" } },
 ];
 
-const twelveDayExpeditionImages: JourneyArticleImage[] = [
+export const twelveDayExpeditionImages: JourneyArticleImage[] = [
+  { src: "/journeys/12-days/hero-mountain-road.jpeg", alt: { en: "A mountain road winding through the Kyrgyz landscape", ru: "Горная дорога среди пейзажей Кыргызстана" } },
+  { src: "/journeys/12-days/camp-by-lake.jpeg", alt: { en: "A tent beside Sary-Chelek Lake", ru: "Палатка у озера Сары-Челек" } },
+  { src: "/journeys/12-days/yurt-sunset.jpeg", alt: { en: "Yurts beneath a colorful sunset", ru: "Юрты на фоне яркого заката" } },
   { src: "/journeys/12-days/guide-map-bishkek.jpeg", alt: { en: "Daniel and his guide looking at a map before the expedition", ru: "Даниэль и гид изучают карту перед экспедицией" } },
   { src: "/journeys/12-days/mountain-rain.jpeg", alt: { en: "Rain over a green mountain valley", ru: "Дождь над зелёной горной долиной" } },
-  { src: "/journeys/12-days/hero-mountain-road.jpeg", alt: { en: "A mountain road winding through the Kyrgyz landscape", ru: "Горная дорога среди пейзажей Кыргызстана" } },
-  { src: "/journeys/12-days/yurt-sunset.jpeg", alt: { en: "Yurts beneath a colorful sunset", ru: "Юрты на фоне яркого заката" } },
   { src: "/journeys/12-days/route-planning.jpeg", alt: { en: "Daniel and his guide planning the journey by a map", ru: "Даниэль и гид планируют путешествие по карте" } },
   { src: "/journeys/12-days/waterfall-canyon.jpeg", alt: { en: "Waterfall flowing through a rocky canyon", ru: "Водопад в скалистом ущелье" } },
   { src: "/journeys/12-days/winding-mountain-road.jpeg", alt: { en: "Winding road through Kyrgyz mountain highlands", ru: "Извилистая дорога в высокогорье Кыргызстана" } },
@@ -137,7 +139,6 @@ const twelveDayExpeditionImages: JourneyArticleImage[] = [
   { src: "/journeys/12-days/green-waterfall.jpeg", alt: { en: "Waterfall in a green mountain ravine", ru: "Водопад в зелёном горном ущелье" } },
   { src: "/journeys/12-days/forest-waterfall.jpeg", alt: { en: "Forest waterfall in the mountains", ru: "Лесной водопад в горах" } },
   { src: "/journeys/12-days/sary-chelek-lake.jpeg", alt: { en: "Sary-Chelek Lake", ru: "Озеро Сары-Челек" } },
-  { src: "/journeys/12-days/camp-by-lake.jpeg", alt: { en: "A tent beside Sary-Chelek Lake", ru: "Палатка у озера Сары-Челек" } },
   { src: "/journeys/12-days/campfire.jpeg", alt: { en: "Campfire by the lake at night", ru: "Ночной костёр у озера" } },
   { src: "/journeys/12-days/mountain-trail.jpeg", alt: { en: "A traveller on a mountain trail", ru: "Путешественник на горной тропе" } },
 ];
@@ -415,10 +416,10 @@ export const journeys: Journey[] = [
           "Tell us when you’d like to travel, how many people are coming and which stops you’d like to spend more time at.",
         ],
         ctaLabel: "Choose This Route",
-        pricingSummary: "12 days · About 3,000 km · Estimated price per private trip 306 100 KGS (≈ $3,500).",
+        pricingSummary: `12 days · About 3,000 km · Estimated price per private trip ${offers["osh-to-bishkek"].en.amount}.`,
         photoAlbum: { heading: "Photos from Our Expedition", images: twelveDayExpeditionImages },
         ctaLinks: [
-          { label: "Choose This Route", href: "/plan-your-trip?trip=I%20would%20like%20the%2012-day%20Kyrgyzstan%20route%2C%20around%203%2C000%20km.&duration=12&source=journey-12-days-kyrgyzstan" },
+          { label: "Explore the 12-day tour", href: "/tours/osh-to-bishkek" },
           { label: "Get a Custom Quote", href: "/plan-your-trip?trip=I%20would%20like%20a%20similar%20private%20journey%20through%20Kyrgyzstan.&duration=12&source=journey-12-days-kyrgyzstan", variant: "secondary" },
         ],
       },
@@ -458,10 +459,10 @@ export const journeys: Journey[] = [
           "Расскажите, когда хотите поехать, сколько вас будет и где хотелось бы задержаться подольше.",
         ],
         ctaLabel: "Выбрать этот маршрут",
-        pricingSummary: "12 дней · Около 3 000 км · Ориентировочно 306 100 KGS (≈ $3,500) за индивидуальную поездку.",
+        pricingSummary: `12 дней · Около 3 000 км · Ориентировочно ${offers["osh-to-bishkek"].ru.amount} за индивидуальную поездку.`,
         photoAlbum: { heading: "Фотографии нашего путешествия", images: twelveDayExpeditionImages },
         ctaLinks: [
-          { label: "Выбрать этот маршрут", href: "/plan-your-trip?trip=%D0%AF%20%D1%85%D0%BE%D1%87%D1%83%2012-%D0%B4%D0%BD%D0%B5%D0%B2%D0%BD%D1%8B%D0%B9%20%D0%BC%D0%B0%D1%80%D1%88%D1%80%D1%83%D1%82%20%D0%BF%D0%BE%20%D0%9A%D1%8B%D1%80%D0%B3%D1%8B%D0%B7%D1%81%D1%82%D0%B0%D0%BD%D1%83%20%D0%BE%D0%BA%D0%BE%D0%BB%D0%BE%203000%20%D0%BA%D0%BC.&duration=12&source=journey-12-days-kyrgyzstan" },
+          { label: "Посмотреть тур на 12 дней", href: "/tours/osh-to-bishkek" },
           { label: "Рассчитать похожее путешествие", href: "/plan-your-trip?trip=%D0%A5%D0%BE%D1%87%D1%83%20%D0%BF%D0%BE%D1%85%D0%BE%D0%B6%D0%B5%D0%B5%20%D0%B8%D0%BD%D0%B4%D0%B8%D0%B2%D0%B8%D0%B4%D1%83%D0%B0%D0%BB%D1%8C%D0%BD%D0%BE%D0%B5%20%D0%BF%D1%83%D1%82%D0%B5%D1%88%D0%B5%D1%81%D1%82%D0%B2%D0%B8%D0%B5%20%D0%BF%D0%BE%20%D0%9A%D1%8B%D1%80%D0%B3%D0%B8%D0%B7%D1%81%D1%82%D0%B0%D0%BD%D1%83.&duration=12&source=journey-12-days-kyrgyzstan", variant: "secondary" },
         ],
       },

@@ -124,6 +124,14 @@ export default function ReadyTours({lang,tour,day,selectDay,choose,close,custom,
             <span className="ready-tour-row-name">{labels[r.id]?.[lang]??r.title[lang]}</span>
             <span className="ready-tour-row-duration">{days(r.days.length)}</span><span className="ready-tour-chevron" aria-hidden="true">›</span>
           </button>)}
+          {s && <a className="ready-tour-row ready-commercial" href={`/${lang}/tours/osh-to-bishkek#program`}
+            target="_blank" rel="noopener noreferrer">
+            <span>
+              <span className="ready-tour-row-name">{t("Osh to Bishkek","Из Оша в Бишкек")}</span><br/>
+              <small>{t("Itinerary opens in a new tab","Программа откроется в новой вкладке")}</small>
+            </span>
+            <span className="ready-tour-row-duration">{days(12)}</span><span className="ready-tour-chevron" aria-hidden="true">↗</span>
+          </a>}
         </details>)}
         <details className="ready-tours-group" onToggle={revealPrograms}>
           <summary><h3>{t("Our self-drive picks","Рекомендуем для самостоятельной поездки")}</h3></summary>

@@ -26,7 +26,7 @@
       "file": "lib/travel/tour-offers.json",
       "locator": "group.price, group.ru, group.en",
       "capturedAt": "2026-12-21",
-      "sha256": "dc9ec02290a4fee9f1b661923e838f8fe7e9c235b9a1e86c67bb86e5be45d8fd",
+      "sha256": "101556aafb3fc9c9600b7e5736953ccea80822302af7df59ed0f98ebd1df0899",
       "kind": "repository-content"
     },
     {

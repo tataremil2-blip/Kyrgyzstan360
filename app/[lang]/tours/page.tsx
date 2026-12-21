@@ -48,6 +48,14 @@ function summerPrograms(lang: Locale): Program[] {
       description: ru ? "Верхом по Чон-Кемину, на катере между скал Кель-Суу и на джипе к горячим источникам Энильчека. Проведём ночь среди гор в долине Каркыра." :
         "Ride through Chon-Kemin on horseback, cruise between the cliffs of Kel-Suu and drive to the hot springs of Enilchek. Spend a night in the Karkyra valley.",
     },
+    {
+      href: "/tours/osh-to-bishkek", image: "/journeys/12-days/camp-by-lake.jpeg", imagePosition: "center 47%",
+      alt: ru ? "Вид из палатки на озеро Сары-Челек" : "Looking out from a tent at Sary-Chelek Lake",
+      title: ru ? "Из Оша в Бишкек через горные озёра" : "Osh to Bishkek via the mountain lakes",
+      duration: ru ? "12 дней" : "12 days", format: ru ? "Индивидуальный тур" : "Private tour",
+      description: ru ? "Разобьём лагерь у Сары-Челека, переночуем в юрте на Сон-Куле и оставим целый день на Кёль-Суу. Из Каракола поедем к горячим источникам Энылчека." :
+        "Camp by Sary-Chelek, sleep in a yurt on Song-Kul and spend a full day at Kel-Suu. From Karakol, head into the mountains to the hot springs of Enilchek.",
+    },
   ];
 }
 

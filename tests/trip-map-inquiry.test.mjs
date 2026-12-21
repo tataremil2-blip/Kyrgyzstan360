@@ -291,6 +291,19 @@ for (const lang of ["ru", "en"]) {
     }
   });
 
+  test(lang + " Osh to Bishkek enquiries use the explicit tour source and twelve-day duration", async () => {
+    const source = "osh-to-bishkek";
+    const trip = lang === "ru" ? "Из Оша в Бишкек" : "Osh to Bishkek";
+    const form = await inspect(lang, { source, trip, duration: "12" });
+    assert.equal(form.source, source);
+    assert.equal(form.page, "/" + lang + "/tours/" + source);
+    assert.equal(form.context, trip);
+    assert.equal(form.initialDuration, "12");
+    assert.equal(form.routeHref, "");
+    assert.equal((await inspect(lang, { source, trip, duration: "10" })).initialDuration, "");
+    assert.equal((await inspect(lang, { trip, duration: "12" })).source, "");
+  });
+
   test(lang + " summer map bookings preserve tour, duration, group and dates", async () => {
     for (const id of ["individual", "group", "highland-loop"]) {
       const route = tours.find(tour => tour.id === id);

@@ -5,6 +5,7 @@ import IndividualTour from "../IndividualTour";
 import SiteMark from "@/app/[lang]/SiteMark";
 import EnilchekWinter from "../EnilchekWinter";
 import HighlandLoop from "../HighlandLoop";
+import OshToBishkek from "../OshToBishkek";
 import { enilchekWinterSlug } from "@/lib/enilchek-winter";
 import KelSuuWinter from "../KelSuuWinter";
 import { kelSuuWinterSlug } from "@/lib/kel-suu-winter";
@@ -29,13 +30,14 @@ const tours = {
 } as const;
 
 export function generateStaticParams() {
-  return [...Object.keys(tours), "individual", "group", ...weekendSlugs, kelSuuWinterSlug, enilchekWinterSlug, "highland-loop"].map((slug) => ({ slug }));
+  return [...Object.keys(tours), "individual", "group", ...weekendSlugs, kelSuuWinterSlug, enilchekWinterSlug, "highland-loop", "osh-to-bishkek"].map((slug) => ({ slug }));
 }
 
 export default async function TourDetailPage({ params }: PageProps<"/[lang]/tours/[slug]">) {
   const translate = await getTranslator();
   const { lang, slug } = await params;
   if (!isLocale(lang)) notFound();
+  if (slug === "osh-to-bishkek") return <OshToBishkek lang={lang} />;
   if (slug === "highland-loop") return <HighlandLoop lang={lang} />;
   if (slug === enilchekWinterSlug) return <EnilchekWinter lang={lang} />;
   if (slug === kelSuuWinterSlug) return <KelSuuWinter lang={lang} />;

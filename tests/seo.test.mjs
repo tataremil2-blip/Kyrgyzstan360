@@ -9,13 +9,14 @@ import { guestOverview } from '../lib/travel/place-categories.mjs';
 const cache = new Map();
 function load(file) {
   file = resolve(file);
+  if (file.endsWith(".json")) return { default: JSON.parse(readFileSync(file, "utf8")) };
   if (cache.has(file)) return cache.get(file);
   const exports = {};
   cache.set(file, exports);
   const code = ts.transpileModule(readFileSync(file, 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
   }).outputText;
-  vm.runInNewContext(code, { exports, URL, process, require: (id) => load(resolve(id.startsWith('@/') ? '.' : dirname(file), id.replace(/^@\//, '') + '.ts')) });
+  vm.runInNewContext(code, { exports, URL, process, require: (id) => load(resolve(id.startsWith('@/') ? '.' : dirname(file), id.replace(/^@\//, '') + (id.endsWith('.json') ? '' : '.ts'))) });
   return exports;
 }
 const seo = load('lib/seo.ts');
@@ -76,6 +77,29 @@ test("each short journey has its own bilingual trip idea, original gallery and r
   }
   for (const slug of ["12-days-kyrgyzstan", "25-days-central-asia"]) {
     assert.ok(journeyReading[slug].some(link => link.href === "/guides/central-asia-itinerary"));
+  }
+});
+
+test("Osh to Bishkek connects the story to a distinct summer tour with the same estimate and itinerary", () => {
+  const path = "/tours/osh-to-bishkek";
+  const { getJourney } = load("lib/journeys.ts");
+  const story = getJourney("12-days-kyrgyzstan");
+  const { kyrgyzstanDays, kyrgyzstanStages } = load("lib/kyrgyzstan-12-days.ts");
+  const offer = load("lib/travel/tour-offers.json").default["osh-to-bishkek"];
+  const route = load("lib/kyrgyzstan-12-route.json").default;
+  assert.equal(route.days.length, 12);
+  assert.equal(kyrgyzstanDays.length, route.days.length);
+  assert.deepEqual(kyrgyzstanStages.flatMap(s => kyrgyzstanDays.slice(s.start - 1, s.end)), kyrgyzstanDays);
+  assert.equal(route.days[0][0], "osh");
+  assert.equal(route.days.at(-1).at(-1), "bishkek");
+  for (const lang of ["ru", "en"]) {
+    const article = story.article[lang];
+    assert.ok(article.ctaLinks.some(link => link.href === path));
+    assert.ok(article.pricingSummary.includes(offer[lang].amount));
+    assert.ok(article.photoAlbum.images.every(image => image.alt[lang] && existsSync("public" + image.src)));
+    assert.ok(kyrgyzstanDays.every(day => day[lang].route && day[lang].description && day[lang].overnight));
+    assert.ok(seo.pageSchema(lang, path)["@graph"].some(x => x["@type"] === "TouristTrip"));
+    assert.ok(seo.pageSchema(lang, "/journeys/" + story.slug)["@graph"].some(x => x["@type"] === "Article"));
   }
 });
 

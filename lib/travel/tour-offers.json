@@ -69,6 +69,18 @@
    "unit": "private program · quote on request"
   }
  },
+ "osh-to-bishkek": {
+  "ru": {
+   "amount": "306 100 сом (≈ $3,500)",
+   "unit": "ориентир за всю группу",
+   "source": "osh-to-bishkek"
+  },
+  "en": {
+   "amount": "KGS 306,100 (≈ $3,500)",
+   "unit": "estimate for the whole group",
+   "source": "osh-to-bishkek"
+  }
+ },
  "highland-loop": {
   "ru": {
    "amount": "Цена по запросу",

@@ -1,6 +1,7 @@
 /* The catalog has the same navigation and language switch as the homepage. */
 body:has(.tour-index) > :is(.mobile-site-header, .language-switcher, .back-button) { display: none; }
 .tour-index .catalog-intro { padding-block: var(--section-space) 0; }
+.tour-index .catalog-season { scroll-margin-top: 32px; }
 .tour-index .catalog-intro > p, .tour-index .catalog-custom p:not(.k360-kicker) {
   margin: 14px 0 22px;
   max-width: 67ch;
@@ -97,10 +98,10 @@ body:has(.tour-index) > :is(.mobile-site-header, .language-switcher, .back-butto
 .tour-index .catalog-custom img { width: 100%; height: auto; aspect-ratio: 1.65; object-fit: cover; border-radius: var(--k360-radius); }
 .tour-index .catalog-custom .k360-kicker { margin-bottom: 10px; }
 @media (min-width: 1025px) {
-  .tour-index .catalog-card:nth-child(-n+3) { grid-column: span 2; }
-  .tour-index .catalog-card:nth-child(-n+3) .catalog-image { aspect-ratio: 1.55; }
-  .tour-index .catalog-card:nth-child(-n+3) .catalog-price { align-items: flex-start; flex-direction: column; }
-  .tour-index .catalog-card:nth-child(-n+3) h3 { font-size: 22px; }
+  .tour-index .catalog-winter .catalog-card:nth-child(-n+3) { grid-column: span 2; }
+  .tour-index .catalog-winter .catalog-card:nth-child(-n+3) .catalog-image { aspect-ratio: 1.55; }
+  .tour-index .catalog-winter .catalog-card:nth-child(-n+3) .catalog-price { align-items: flex-start; flex-direction: column; }
+  .tour-index .catalog-winter .catalog-card:nth-child(-n+3) h3 { font-size: 22px; }
 }
 @media (min-width: 701px) and (max-width: 1024px) {
   .tour-index .catalog-card:last-child:nth-child(odd) { grid-column: 1 / -1; flex-direction: row; }

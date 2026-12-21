@@ -70,8 +70,8 @@ test("duration is optional, validated server-side, and included in the operator 
     assert.equal(rejectedCalls.fetch.length,0);
   }
 });
-test("approved story sources are retained and unknown sources are discarded",()=>{
-  for (const source of ["individual", "group", "highland-loop", "journey-12-days-kyrgyzstan", "journey-25-days-central-asia", "journey-colors-and-traditions", "winter-freeride-8-days", "ski-weekend-bishkek", "ski-weekend-almaty", "kel-suu-winter-expedition", "enilchek-winter-expedition"]) {
+test("approved tour and story sources are retained and unknown sources are discarded",()=>{
+  for (const source of ["individual", "group", "highland-loop", "osh-to-bishkek", "journey-12-days-kyrgyzstan", "journey-25-days-central-asia", "journey-colors-and-traditions", "winter-freeride-8-days", "ski-weekend-bishkek", "ski-weekend-almaty", "kel-suu-winter-expedition", "enilchek-winter-expedition"]) {
     assert.equal(validation.validateLead(input({source})).data.source, source);
   }
   assert.equal(validation.validateLead(input({source:"untrusted-source"})).data.source, "");

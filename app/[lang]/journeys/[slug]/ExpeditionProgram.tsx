@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Image from "next/image";
 import { useRef, useState } from "react";
 import type { ExpeditionDay, expeditionStages } from "@/lib/central-asia-days";
 type Expedition = "12-days-kyrgyzstan" | "25-days-central-asia";
@@ -20,8 +21,8 @@ const KyrgyzstanMap = dynamic<MapProps>(async () => {
 
 type Day = Pick<ExpeditionDay, "day" | "km"> & ExpeditionDay[Locale];
 
-type Props = { lang: Locale; days: Day[]; stages: typeof expeditionStages; journey: Expedition };
-export default function ExpeditionProgram({ lang, days, stages, journey }: Props) {
+type Props = { lang: Locale; days: Day[]; stages: typeof expeditionStages; journey: Expedition; stagePhotos?: string[] };
+export default function ExpeditionProgram({ lang, days, stages, journey, stagePhotos }: Props) {
   const ru = lang === "ru";
   const kg = journey === "12-days-kyrgyzstan";
   const ExpeditionMap = kg ? KyrgyzstanMap : AsiaMap;
@@ -67,6 +68,8 @@ export default function ExpeditionProgram({ lang, days, stages, journey }: Props
     <div className="exp-stages" role="group" aria-label={ru ? "Этапы экспедиции" : "Expedition stages"}>
       {stages.map((s, i) => <button type="button" key={s.start} aria-pressed={s === group}
         onClick={() => { setStage(i); setChosen(null); }}>
+        {stagePhotos?.[i] && <Image src={stagePhotos[i]} alt="" width={280} height={110}
+          sizes="(max-width: 700px) 46vw, (max-width: 1150px) 24vw, 280px" />}
         <span>{ru ? "Дни" : "Days"} <b>{s.start}–{s.end}</b></span><strong>{s[lang]}</strong>
       </button>)}
     </div>

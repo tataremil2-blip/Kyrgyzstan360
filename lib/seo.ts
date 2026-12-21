@@ -37,6 +37,13 @@ export const staticSeo: Record<string, Entry> = {
 };
 
 export const tourSeo: Record<string, Entry> = {
+  "osh-to-bishkek": entry(
+    "Osh to Bishkek in 12 Days by Private 4×4",
+    "Camp by Sary-Chelek and cross the mountains to Song-Kul, Kel-Suu and Enilchek. Explore the route, all 11 overnight stops and a private group estimate.",
+    "Джип-тур из Оша в Бишкек за 12 дней",
+    "Из Оша через Сары-Челек и Сон-Куль к Кёль-Суу и горячим источникам Энылчека. Карта, программа на 12 дней, все 11 ночёвок и стоимость тура для вашей группы.",
+    "/journeys/12-days/camp-by-lake.jpeg", "trip",
+  ),
   "highland-loop": entry("10-Day Private 4×4 Tour of Kyrgyzstan", "Ride through Chon-Kemin, visit Tash Rabat, take a boat on Kel-Suu and explore Enilchek and Karkyra. See all ten days and nine overnight stops on the map.", "Большое путешествие по Кыргызстану на джипе за 10 дней", "Из Бишкека через Сон-Куль и Таш-Рабат к Кель-Суу, Энильчеку и Каркыре. Катер входит в стоимость. Программа на 10 дней, карта и девять ночёвок.", "/journeys/12-days/son-kul-lake.jpeg", "trip"),
   [enilchekWinterSlug]: entry("Enilchek Ghost Town Winter 4x4 Expedition from Bishkek", "Three-day winter tour via Issyk-Kul canyons, Karakol, Sary-Jaz and Enilchek hot springs. From 104 900 KGS (≈ $1,200) per expedition; border permit required, book 14 days ahead.", "Зимняя экспедиция в заброшенный город Энильчек", "Джип-тур на 3 дня из Бишкека через каньоны Иссык-Куля, Каракол и Сары-Джаз в Энильчек. От 104 900 KGS (≈ $1,200) за экспедицию, нужен погранпропуск; бронирование за 14 дней.", enilchekWinterImage, "trip"),
   [kelSuuWinterSlug]: entry("Frozen Kel-Suu Lake Winter 4x4 Expedition from Bishkek", "Three-day extreme private winter expedition to frozen Kel-Suu via Naryn. Two vehicles, English-speaking guide and mechanic. From 262 300 KGS (≈ $3,000) per expedition; book 14 days ahead.", "Зимняя экспедиция на замёрзшее озеро Кель-Суу", "Экстремальный джип-тур из Бишкека на 3 дня через Нарын: две машины, гид и механик. От 262 300 KGS (≈ $3,000) за экспедицию, бронирование за 14 дней.", kelSuuWinterImages.lake, "trip"),
