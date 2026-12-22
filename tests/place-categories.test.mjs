@@ -61,6 +61,31 @@ test("members can search the Issyk-Kul camps, Kara-Koo and the Naryn viewpoint w
   assert.equal(search("кара коо")[0], "kara-koo-pass");
 });
 
+test("border posts and Kok-Kyya lookout are searchable only in the member catalogue", () => {
+  const memberSearch = createPlaceSearch(points), guestSearch = createPlaceSearch(guestPoints);
+  const post = "sary-jaz-border-post", kaindy = "kaindy-border-post", lookout = "kok-kiya-river-viewpoint";
+  const {guestStops, mapIntent, tourPins} = load("lib/travel/map-intent.ts");
+  for (const [id, lat, lng, category] of [
+    [post, 42.24660233082187, 79.11794958224762, "transport"],
+    [lookout, 40.87449444880342, 76.50998226044263, "mountains"],
+    [kaindy, 41.06940314121288, 76.44935943154456, "transport"],
+  ]) {
+    assert.deepEqual([points[id].lat, points[id].lng], [lat, lng]);
+    assert.ok(filterPlaces(all, category, details).includes(id));
+    assert.ok(!guest.includes(id) && !Object.hasOwn(tourPins, id));
+    assert.equal(guestStops(["bishkek", id]), false);
+    assert.equal(mapIntent("place=" + id), "place=" + id);
+    for (const name of [points[id].ru, points[id].en]) {
+      assert.equal(memberSearch(name)[0], id);
+      assert.deepEqual(guestSearch(name), []);
+    }
+  }
+  assert.deepEqual(memberSearch("погран застава"), [post, kaindy]);
+  assert.deepEqual(memberSearch("пограничная застава Каинды"), [kaindy]);
+  assert.deepEqual(memberSearch("Kok Kiya River"), [lookout]);
+  assert.deepEqual(guestSearch("Каинды"), ["kaindy"]);
+});
+
 test("guest counts and membership use only the open locations and agree with the full catalogue", () => {
   const summaries = require("../lib/travel/place-summaries.json");
   for (const id of guest) {

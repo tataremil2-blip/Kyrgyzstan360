@@ -1868,5 +1868,56 @@
   "image": true,
   "scene": "",
   "transfer": false
+ },
+ "sary-jaz-border-post": {
+  "kind": {
+   "ru": "ПОГРАНЗАСТАВА",
+   "en": "Border post"
+  },
+  "high": {
+   "ru": "У поворота на Каркыру",
+   "en": "Near the Karkyra turnoff"
+  },
+  "pin": {
+   "ru": "Погранзастава в долине Сары-Джаз",
+   "en": "Sary-Jaz Valley border post"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
+ },
+ "kok-kiya-river-viewpoint": {
+  "kind": {
+   "ru": "СМОТРОВАЯ ТОЧКА",
+   "en": "Viewpoint"
+  },
+  "high": {
+   "ru": "Над рекой Кок-Кыя",
+   "en": "Above the Kok-Kyya River"
+  },
+  "pin": {
+   "ru": "Вид на реку Кок-Кыя со скал",
+   "en": "Kok-Kyya River cliff viewpoint"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
+ },
+ "kaindy-border-post": {
+  "kind": {
+   "ru": "ПОГРАНЗАСТАВА",
+   "en": "Border post"
+  },
+  "high": {
+   "ru": "По пути в долину Кок-Кыя",
+   "en": "On the way to the Kok-Kyya Valley"
+  },
+  "pin": {
+   "ru": "Погранзастава Каинды",
+   "en": "Kaindy border post"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
  }
 }

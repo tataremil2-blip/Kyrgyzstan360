@@ -43,6 +43,24 @@ test("camping pins retain off-road gaps and Kara-Koo connects directly to the pa
   assert.equal(requests,0);
 });
 
+test("border posts connect to measured roads and the cliff viewpoint keeps its gap in either direction",async()=>{
+  const roads=router(()=>assert.fail("expected local road data"));
+  const post="sary-jaz-border-post",kaindy="kaindy-border-post",lookout="kok-kiya-river-viewpoint";
+  const [toPost,fromPost]=await roads(["karakol",post,"enilchek"],false);
+  assert.deepEqual(toPost.road.at(-1),fromPost.road[0]);
+  assert.deepEqual([...toPost.gaps,...fromPost.gaps],[]);
+  const [approach,inbound,outbound]=await roads(["naryn",kaindy,lookout,"kel-suu"],false);
+  assert.deepEqual(approach.gaps,[]);
+  assert.deepEqual(approach.road.at(-1),inbound.road[0]);
+  const end=[76.509812,40.883883],pin=tours.pointCoordinates(lookout);
+  assert.deepEqual(inbound.gaps,[[end,pin]]);
+  assert.deepEqual(outbound.gaps[0],[pin,end]);
+  assert.deepEqual([inbound.meters,outbound.meters],[28172.6,49010.6]);
+  const [direct]=await roads([kaindy,"kel-suu"],false);
+  assert.equal(direct.meters,61406.9);
+  assert.ok(!direct.road.some(([x,y])=>x===end[0]&&y===end[1]));
+});
+
 test("All guide itineraries and saved reverse legs use local roads",async()=>{
   let requests=0;
   const roads=router(()=>{requests++;throw Error()});

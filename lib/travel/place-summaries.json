@@ -438,5 +438,17 @@
   "issyk-kul-north-camp": {
     "ru": "Тихое место для ночёвки с палаткой на северном берегу Иссык-Куля.",
     "en": "A quiet spot for a night in your own tent on the north shore of Issyk-Kul."
+  },
+  "sary-jaz-border-post": {
+    "ru": "Ориентир на дороге между Караколом и Энильчеком, рядом с поворотом на Каркыру.",
+    "en": "A landmark on the road between Karakol and Enilchek, near the turnoff to Karkyra."
+  },
+  "kok-kiya-river-viewpoint": {
+    "ru": "Со скал открывается вид на реку Кок-Кыя и склоны долины.",
+    "en": "The cliffs overlook the Kok-Kyya River and the slopes on either side of the valley."
+  },
+  "kaindy-border-post": {
+    "ru": "Погранзастава на пути из Нарына через ущелье Босого к Кель-Суу.",
+    "en": "A border post on the way from Naryn through Bosogo Gorge towards Kel-Suu."
   }
 }
