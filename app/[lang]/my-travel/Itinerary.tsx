@@ -12,11 +12,11 @@ type Props = {
   guide?:ActiveCatalog["guides"][number]; tour?:TourRoute;
   days:ReturnType<typeof itineraryDays>; selected:number; select:(index:number)=>void;
   pdf:ReactNode; google:ReactNode; clear:()=>void; confirmation:ReactNode;
-  message:string; stop:(index:number)=>ReactNode;
+  message:string; planner?:ReactNode; stop:(index:number)=>ReactNode;
 };
 
 export default function Itinerary({lang,title,count,ids,name,guide,tour,days,selected,select,
-  pdf,google,clear,confirmation,message,stop}:Props) {
+  pdf,google,clear,confirmation,message,planner,stop}:Props) {
   const ru=lang==="ru";
   const uid=useId();
   const [showLinks,toggleLinks]=useState(false);
@@ -43,6 +43,7 @@ export default function Itinerary({lang,title,count,ids,name,guide,tour,days,sel
     </div>
     {confirmation}
     {message&&<p role="alert">{message}</p>}
+    {planner}
     {days.length?<div className="km-itinerary-days">
       <div className="km-programme-head">
         <h3>{ru?"Программа по дням":"Day by day"}</h3>

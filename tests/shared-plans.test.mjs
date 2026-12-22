@@ -41,6 +41,18 @@ test("share is a snapshot of the ordered route with overnight stops, never accou
   assert.equal(sharedRoute(fragment,[],[],[]),null);
 });
 
+test("custom snapshots may have one night per day, including stays between stops",()=>{
+  const ids=["bishkek","burana","bishkek"];
+  const stays={nights:[0,2,0],via:[[1,"1222576",2]]};
+  const fragment=hash(ids,{days:4,...stays});
+  assert.deepEqual(resolve(fragment),{ids,days:4,...stays});
+  assert.equal(sharedSummary(fragment).days,4);
+  assert.equal(sharedSummary(hash(ids,stays)).days,5);
+  for(const extra of [{days:3},{days:4,guide:"guide"},{days:4,tour:"tour"}])
+    assert.equal(sharedPath("en",ids,{...stays,...extra}),"");
+  assert.equal(sharedPath("en",ids,{days:365,nights:[1,364,0]}),"");
+});
+
 test("a 60-stop plan fits, malformed or unknown plans fail as a whole",()=>{
   const ids=places.slice(0,stopLimit);
   const fragment=hash(ids,{nights:ids.map(()=>1),days:61});

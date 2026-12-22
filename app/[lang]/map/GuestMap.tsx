@@ -8,6 +8,7 @@ import {useTravelRoads} from "../my-travel/TravelMap";
 import MapCanvas from "./MapCanvas";
 import MapDock,{RouteStartHint,routesTitle} from "./MapDock";
 import MapSheet from "./MapSheet";
+import PlaceQuick,{type PlaceMode} from "./PlaceQuick";
 import PlacePreview, {type PreviewData} from "./PlaceGallery";
 import GuideAdvice from "./GuideAdvice";
 import {MapBrand,MapLocation,PanelHeader} from "./MapControls";
@@ -106,6 +107,7 @@ export default function GuestMap({lang, enabled, signedIn, showAccess, options, 
     stops.length || params.get("view")==="trip" ? "trip" : "places");
   const [confirmClear, setConfirmClear] = useState(false);
   const [selected, select] = useState(Object.hasOwn(points, initial) ? initial : "");
+  const [placeMode,setPlaceMode]=useState<PlaceMode>("details");
   const [accessOpen,setAccessOpen]=useState(enabled && showAccess);
   const [overview, reset] = useState(0);
   const [wide, setWide] = useState(false);
@@ -125,7 +127,8 @@ export default function GuestMap({lang, enabled, signedIn, showAccess, options, 
     tours:routesTitle[lang],
   };
   const heading = selected ? name(selected) : reviewing && preset ? preset[lang] : labels[panel];
-  const choosePlace = useCallback((id:string) => {
+  const choosePlace = useCallback((id:string, compact=false) => {
+    setPlaceMode(compact?"quick":"details");
     setAccessOpen(false);
     select(id);
   }, []);
@@ -157,6 +160,7 @@ export default function GuestMap({lang, enabled, signedIn, showAccess, options, 
     window.history.replaceState(null,"","/"+lang+"/map"+(query?"?"+query:""));
     resetApproach();
     select("");
+    setPlaceMode("details");
     setPanel(target);
     setAccessOpen(false);
     setWide(overviewMap);
@@ -164,13 +168,14 @@ export default function GuestMap({lang, enabled, signedIn, showAccess, options, 
     reset(n => n + 1);
   }
 
-  function edit(ids: string[], source?:Preset) {
+  function edit(ids: string[], source?:Preset, stayOnMap=false) {
     const updated = withoutNeighbours(ids);
     if(updated.length>stopLimit)return;
     setTrip({ids:updated,preset:source});
     const query = updated.length ? routeQuery(updated,source) : "";
     expand(!source);
-    openPanel(updated.length ? "trip" : "places",false,query);
+    openPanel(updated.length && !stayOnMap ? "trip" : "places",false,query);
+    if(stayOnMap)setPlaceMode("browse");
   }
 
   function remove(index: number) {
@@ -200,7 +205,7 @@ export default function GuestMap({lang, enabled, signedIn, showAccess, options, 
   return <main className={"km km-guest km-with-access"+(view?" km-open km-"+view+"-open":" km-overview")} aria-label={labels.places}>
     <h1 className="sr-only">{t("Map of Kyrgyzstan","Карта Кыргызстана")}</h1>
     <div className="km-stage">
-      <MapCanvas guest routeOnly={!!tour || (!!preset && panel!=="places")} lang={lang} points={mapPoints} selected={tour?highlight:selected} overview={overview} approach={approach}
+      <MapCanvas guest preserveView={placeMode!=="details"} routeOnly={!!tour || (!!preset && panel!=="places")} lang={lang} points={mapPoints} selected={tour?highlight:selected} overview={overview} approach={approach}
         lockedPins={offer?lockedPins:undefined}
         ids={visible} suggestions={suggestions} segments={segments} choosing={browsing} collection={null}
         showOverview={wide && browsing} onPlace={tour?focusTourPin:choosePlace}/>
@@ -209,7 +214,7 @@ export default function GuestMap({lang, enabled, signedIn, showAccess, options, 
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
         {signedIn?t("Account","Кабинет"):accountLabel}
       </a>}
-      {view!=="trip"&&<MapLocation lang={lang} current={tour&&highlight?tourPins[highlight][lang]:selected?name(selected):undefined} overview={overviewMap}/>}
+      {view!=="trip"&&placeMode!=="quick"&&<MapLocation lang={lang} current={tour&&highlight?tourPins[highlight][lang]:selected?name(selected):undefined} overview={overviewMap}/>}
       {!view && !tour && offer && lockedPins.length>0 && <a className="guest-progress" href={unlockHref}>
         <strong>{ru?"Открыто "+open+" из "+total+" мест":open+" of "+total+" places unlocked"}</strong>
         <span aria-hidden="true"><i style={{width:open/total*100+"%"}}/></span>
@@ -232,7 +237,9 @@ export default function GuestMap({lang, enabled, signedIn, showAccess, options, 
         </div>
         <div className="guest-access"><a href={unlockHref}>{offer?t("Explore the full map","О полной карте"):accountLabel} →</a></div>
       </div>
-    </MapSheet> : selected ? <MapSheet className="km-sheet km-floating" lang={lang} label={heading} key={selected}>
+    </MapSheet> : placeMode==="quick" ? <PlaceQuick lang={lang} name={heading} count={stops.length} last={stops.at(-1)===selected}
+      add={()=>edit([...stops,selected],undefined,true)} explore={()=>setPlaceMode("details")}
+      close={()=>{openPanel("places");setPlaceMode("browse")}}/> : selected ? <MapSheet className="km-sheet km-floating" lang={lang} label={heading} key={selected}>
       <PanelHeader lang={lang} title={heading} count={stops.length} trip={showTrip} back={()=>select("")} close={overviewMap}/>
       <div className="km-body guest-body">
         <div className="km-place">
@@ -291,6 +298,6 @@ export default function GuestMap({lang, enabled, signedIn, showAccess, options, 
         </>}
       </div>
     </MapSheet> : null}
-    <MapDock onAccess={()=>window.location.assign(unlockHref)} lang={lang} active={view||null} count={stops.length} open={openPanel}/>
+    {placeMode!=="quick"&&<MapDock onAccess={()=>window.location.assign(unlockHref)} lang={lang} active={view||null} count={stops.length} open={openPanel}/>}
   </main>;
 }

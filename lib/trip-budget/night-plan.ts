@@ -1,7 +1,7 @@
 import { filterPlaces } from "../travel/place-categories.mjs";
 import details from "../travel/place-details.json";
 import selfDrive from "../travel/self-drive-loop.json";
-import { scheduleFor } from "./schedule";
+import { recommendedDays, scheduleFor } from "./schedule";
 import towns from "./towns.json";
 import type { BudgetInput, NightPlan } from "./types";
 
@@ -158,7 +158,7 @@ export function planNights(ids:string[], legs:Leg[], meters:number|null, input:B
     return plan;
   }
   const total = meters / 1000;
-  const nights = Math.min(fixed, suggestedNights(total));
+  const nights = input.daysByNights ? (total <= 250 ? 0 : recommendedDays(total)) : Math.min(fixed, suggestedNights(total));
   const ends = [0];
   for (const leg of legs) ends.push(ends[ends.length-1] + leg.meters!/1000);
   if (!published.stopNights) plan.stopKm = ends.map(km => Math.round(km));

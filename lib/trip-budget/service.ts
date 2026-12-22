@@ -37,11 +37,11 @@ function pricedTrip(ids:string[],legs:Legs,input:BudgetInput,rates:Rates) {
   const meters=measuredDistance(ids,legs);
   // Published schedules and saved estimates predating automatic stays keep
   // their own dates and stop counts. Map and PDF use identical road evidence.
-  if (!input.autoNights && !input.viaNights?.length) return calculateBudget(ids,meters,input,rates);
+  if (!input.autoNights && !input.daysByNights && !input.viaNights?.length) return calculateBudget(ids,meters,input,rates);
   const stays=planNights(ids,legs,meters,input);
   if (!stays) throw new Reject(400);
   const viaNights=stays.via.map(({after,key,count}):ViaNight=>[after,key,count]);
-  const effective={...input, autoNights:false, stopNights:stays.stopNights, viaNights};
+  const effective={...input, daysByNights:!stays.programme && !!input.daysByNights, autoNights:false, stopNights:stays.stopNights, viaNights};
   return {...calculateBudget(ids,meters,effective,rates),stays};
 }
 

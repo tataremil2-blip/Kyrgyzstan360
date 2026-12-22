@@ -1,6 +1,7 @@
 "use client";
 
 import {useState} from "react";
+import {assigned} from "@/lib/trip-budget/engine";
 import {readLocalTrips,writeLocalTrips,type LocalEstimate} from "./local-trips";
 import ShareLink from "../shared-trip/ShareLink";
 import "./budget-library.css";
@@ -25,7 +26,8 @@ export default function BudgetLibrary({owner,lang,rows}:{owner:string;lang:"en"|
     {rows.map(row=>{
       const {amount,input}=row.snapshot;
       const guided=input.mode==="guided";
-      const days=input.start&&input.end?(Date.parse(input.end)-Date.parse(input.start))/86_400_000+1:input.days;
+      const days=input.daysByNights&&!input.autoNights?Math.max(1,assigned(input)):
+        input.start&&input.end?(Date.parse(input.end)-Date.parse(input.start))/86_400_000+1:input.days;
       return <div key={row.id}>
         <a href={"/"+lang+"/map?estimate="+row.id}>
           <strong>{row.title[lang]}</strong>

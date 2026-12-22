@@ -1,5 +1,10 @@
 import type { BudgetInput } from "./types";
 
+// A planning hint for custom trips, never a minimum stay.
+export function recommendedDays(km: number) {
+  return Math.max(1, Math.min(364, Math.round(km / 250)));
+}
+
 // Only for a new estimate. Existing drafts and saved trips keep the traveller's choices.
 export function tourBudgetDefaults(tour: string | undefined, ids: string[], days: { ids: string[] }[], guidePair = false): BudgetInput {
   const schedule = scheduleFor(ids, days);

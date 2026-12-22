@@ -35,13 +35,21 @@ const activityChoices: Check = value => record(value) && Object.keys(value).leng
     enabled: flag, count: people, place: identifier,
   }));
 
-function duration(input: BudgetInput, assignedNights: number) {
-  if (input.start && input.end) return (Date.parse(input.end) - Date.parse(input.start)) / 86_400_000 + 1;
-  return input.days ?? assignedNights + 1;
-}
-
-const assigned = (input: BudgetInput) => (input.stopNights?.reduce((sum, count) => sum + count, 0) ?? 0) +
+export const assigned = (input: BudgetInput) => (input.stopNights?.reduce((sum, count) => sum + count, 0) ?? 0) +
   (input.viaNights?.reduce((sum, [, , count]) => sum + count, 0) ?? 0);
+
+// Custom stop-based plans count the last selected overnight as a travel day.
+// Existing estimates, fixed dates and published programmes keep their return day.
+export function schedule(input: BudgetInput) {
+  const count = assigned(input);
+  const dated = !!(input.start && input.end);
+  const days = dated ? (Date.parse(input.end!) - Date.parse(input.start!)) / 86_400_000 + 1
+    : input.days ?? (input.daysByNights ? Math.max(1, count) : count + 1);
+  const nights = input.daysByNights ? count : days - 1;
+  const valid = Number.isInteger(days) && days >= 1 && days <= 365 &&
+    (input.daysByNights ? !input.days && !input.end && count <= 364 : days > count);
+  return { days, nights, assigned: count, dated, valid };
+}
 
 function validVia(value: unknown, stops: number) {
   if (!Array.isArray(value) || value.length > 364) return false;
@@ -60,7 +68,7 @@ export function validBudget(input: unknown, ids: string[]): input is BudgetInput
   if (!fields<BudgetInput>(input, {
     mode: option("self", "guided"), currency: option("USD", "KGS"), travelers: people,
     start: date, end: date, days: integer(1, 365),
-    autoNights: flag, viaNights: value => validVia(value, ids.length),
+    daysByNights: flag, autoNights: flag, viaNights: value => validVia(value, ids.length),
     stopNights: value => Array.isArray(value) && value.length === ids.length && Array.from(value).every(nights),
     car: option("sedan", "crossover", "suv", "custom"), daily: price,
     insurance: price, delivery: price, limit: km, excess: price,
@@ -73,9 +81,7 @@ export function validBudget(input: unknown, ids: string[]): input is BudgetInput
   const travelers = partySize(input);
   if ((input.stayCount ?? 0) > travelers || (input.foodCount ?? 0) > travelers ||
       Object.values(input.activities ?? {}).some(choice => (choice.count ?? 0) > travelers)) return false;
-  const count = assigned(input);
-  const days = duration(input, count);
-  return days > count && days <= 365;
+  return schedule(input).valid;
 }
 
 // Only return catalogue fields that may be displayed to a traveller on this route.
@@ -113,7 +119,7 @@ function lineItem(activity: Activity, input: BudgetInput, uazDays: number): Budg
 export function calculateBudget(ids: string[], meters: number | null, input: BudgetInput, rates: Rates): Estimate {
   if (!validBudget(input, ids)) throw new RangeError("Invalid trip budget");
   if (!Number.isFinite(rates.fx) || rates.fx <= 0) throw new RangeError("Invalid exchange rate");
-  const days = duration(input, assigned(input)), nights = days - 1;
+  const { days, nights } = schedule(input);
   const travelers = partySize(input);
   const guidedCars: Estimate["guidedCars"] = travelers <= 5 ? 1 : travelers <= 10 ? 2 : null;
   const available = forRoute(ids, rates);

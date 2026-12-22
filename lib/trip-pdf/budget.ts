@@ -192,7 +192,7 @@ export function renderBudget(layout: Layout, budget: TripBudget, lang: "ru" | "e
 
   // Recurring costs only. Mileage and once-per-trip fees are not distributed
   // over arbitrary dates, especially when a location is visited more than once.
-  if (q.days === 1) return;
+  if (!q.nights) return;
   const stops = q.stays
     ? stayLabels(ids, q.stays, lang, id => places[id][lang], "table").visits.flatMap(({label, nights, key, town}) => {
       const place = town ?? places[key]?.en;
@@ -236,7 +236,7 @@ export function renderBudget(layout: Layout, budget: TripBudget, lang: "ru" | "e
     const booking = stop?.booking?.startsWith("https://www.booking.com/") ? stop.booking : undefined;
     const content = labels.length + (booking ? 1 : 0);
     const height = Math.max(input.start ? 43 : 35, 12 + content * 14);
-    if (y < 55 + height + (last ? 216 : 0)) dailyPage();
+    if (y < 55 + height + (i === q.days - 1 ? 216 : 0)) dailyPage();
     if (i % 2) bar(y, height, paper);
     const mid = y - height / 2 - 3;
     text(String(i + 1).padStart(2, "0"), 44, mid + (input.start ? 6 : 0), 11.5, pine);

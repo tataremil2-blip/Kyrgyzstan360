@@ -12,14 +12,14 @@ type Draft = {ids:string[];input:BudgetInput;saved?:SavedBudget};
 export type BudgetCache = Record<string,Draft>;
 type Props = {
   lang:"ru"|"en"; owner:string; route:BudgetRoute; name:(id:string,locale:"ru"|"en")=>string;
-  days?:StayDay[]; source?:SavedBudget; resume?:boolean; bookTitle?:string;
+  roadKm?:number; days?:StayDay[]; source?:SavedBudget; resume?:boolean; bookTitle?:string;
   drafts:BudgetCache; remember:(key:string,draft:Draft)=>void;
   busy:boolean;download:(snapshot:EstimateSnapshot)=>Promise<void>;
   onExport?:(snapshot:EstimateSnapshot|null|undefined,estimate?:Estimate)=>void;
 };
 const slot = (route:BudgetRoute)=>route.tour?"tour-"+route.tour:route.guide?"guide-"+route.guide:"custom";
 
-export default function RouteBudget({lang,owner,route,name,days,source,resume,bookTitle,drafts,remember,onExport,busy,download}:Props) {
+export default function RouteBudget({lang,owner,route,name,roadKm,days,source,resume,bookTitle,drafts,remember,onExport,busy,download}:Props) {
   const ru=lang==="ru";
   const t=(en:string,ruText:string)=>ru?ruText:en;
   const key=slot(route);
@@ -105,14 +105,16 @@ export default function RouteBudget({lang,owner,route,name,days,source,resume,bo
   }
 
   return <div ref={root} className="route-budget">
-    {bookTitle&&<p className="km-guide-fare">{t(
-      "Compare a rental 4×4 after the deposit refund with a guided jeep tour. Adjust lodging and meals below. Check hotel rates, taxis, buses and activities separately.",
-      "Сравните аренду 4×4 после возврата залога и джип-тур с гидом. Жильё и питание можно настроить. Цены конкретных отелей, такси, автобуса и экскурсий уточняйте отдельно."
-    )}</p>}
-    <TripBudget compareModes={!!bookTitle} key={key} lang={lang} owner={owner} route={route} onExport={onExport} programme={days}
+    <TripBudget roadKm={roadKm} compareModes={!!bookTitle} key={key} lang={lang} owner={owner} route={route} onExport={onExport} programme={days}
       name={(id,locale=lang)=>id==="issyk-kul-hot-springs"?(locale==="ru"?"Район Ак-Суу · ":"Ak-Suu area · ")+name(id,locale):name(id,locale)} initial={initial}
       initialIds={draft?.ids??saved?.route.ids} onInput={(trip,input)=>{tell("");remember(key,{ids:trip.ids,input,saved});}}>
-      {options}
+      {(input,estimate)=><>
+        {bookTitle&&<p className="km-guide-fare">{t(
+          "Compare a rental 4×4 after the deposit refund with a guided jeep tour. Adjust lodging and meals below. Check hotel rates, taxis, buses and activities separately.",
+          "Сравните аренду 4×4 после возврата залога и джип-тур с гидом. Жильё и питание можно настроить. Цены конкретных отелей, такси, автобуса и экскурсий уточняйте отдельно."
+        )}</p>}
+        {options(input,estimate)}
+      </>}
     </TripBudget>
   </div>;
 }

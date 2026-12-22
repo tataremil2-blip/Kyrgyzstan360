@@ -3,12 +3,14 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { ActivityChoice, BudgetInput, BudgetItem, BudgetRoute, Estimate, EstimateSnapshot, StayDay, ViaNight } from "@/lib/trip-budget/types";
 import { bookingSearch } from "@/lib/trip-budget/booking";
-import { matchesProgramme } from "@/lib/trip-budget/schedule";
+import { schedule } from "@/lib/trip-budget/engine";
+import { matchesProgramme, recommendedDays } from "@/lib/trip-budget/schedule";
 import "./trip-budget.css";
 
 type Props = {
   lang: "en" | "ru";
   route: BudgetRoute;
+  roadKm?: number;
   programme?: StayDay[];
   compareModes?: boolean;
   name: (id: string, locale?: "en" | "ru") => string;
@@ -52,23 +54,16 @@ export function matchStops({ ids, input }: Draft, next: string[]): BudgetInput {
   return { ...input, stopNights, ...(input.viaNights && {viaNights}) };
 }
 
-export function schedule(input: BudgetInput) {
-  const assigned = (input.stopNights?.reduce((n, count) => n + count, 0) ?? 0) +
-    (input.viaNights?.reduce((n, [, , count]) => n + count, 0) ?? 0);
-  const dated = !!(input.start && input.end);
-  const days = dated ? (Date.parse(input.end!) - Date.parse(input.start!)) / 86400000 + 1 : input.days ?? assigned + 1;
-  const valid = Number.isInteger(days) && days > assigned && days <= 365;
-  return { days, assigned, dated, valid };
-}
-
 type Result = { body: string; signature?: string; quote?: Estimate; error?: number };
 
 export default function TripBudget(props: Props) {
   const { route, initial, owner } = props;
   const [draft, setDraft] = useState<Draft>(() => {
     const input: BudgetInput = { travelers: 4, ...initial?.input };
-    if (!route.tour && !route.guide && !initial?.version && !input.stopNights && !input.days && !input.end)
+    if (!route.tour && !route.guide && !initial?.version && !input.stopNights && !input.viaNights && !input.days && !input.end) {
       input.autoNights ??= true;
+      input.daysByNights ??= true;
+    }
     return { ids: props.initialIds ?? route.ids, input };
   });
   const [result, setResult] = useState<Result>();
@@ -155,6 +150,48 @@ function Numeric({ label, field, value, onValue, report, t, min = 0, max = 10000
   </label>;
 }
 
+function NightCount({ label, field, value, max = 364, onValue, report, t }: NumericProps) {
+  const [invalid, setInvalid] = useState<string | null>(null);
+  useEffect(() => {
+    report(field, invalid !== null);
+    return () => report(field, false);
+  }, [field, invalid, report]);
+  function change(n: number) {
+    setInvalid(null);
+    onValue(n);
+  }
+  return <div className="tb-night-count">
+    <span>{label}</span>
+    <div>
+      <button type="button" className="tb-night-minus" disabled={!value}
+        aria-label={t("Remove a night", "Убрать ночь") + " · " + label} onClick={() => change(value - 1)}>−</button>
+      <input aria-label={t("Nights", "Ночей") + " · " + label} type="text" inputMode="numeric" name={field}
+        autoComplete="off" maxLength={3} value={invalid ?? (value || "")} placeholder="—" aria-invalid={invalid !== null}
+        onFocus={e => e.target.select()} onChange={e => {
+          const raw = e.target.value.trim();
+          const n = !raw || /^[-–—]$/.test(raw) ? 0 : parseEntry(raw, 0, max, 0);
+          if (n == null) setInvalid(raw);
+          else change(n);
+        }} />
+      <button type="button" className="tb-night-plus" disabled={value >= max}
+        aria-label={t("Add a night", "Добавить ночь") + " · " + label} onClick={() => change(value + 1)}>+</button>
+    </div>
+    {invalid !== null && <small role="alert">{t("Enter a whole number up to ", "Введи целое число до ")}{max}.</small>}
+  </div>;
+}
+
+function nightCount(lang: Props["lang"], nights: number) {
+  if (lang === "en") return nights + (nights === 1 ? " night" : " nights");
+  const form = new Intl.PluralRules("ru").select(nights);
+  return nights + (form === "one" ? " ночь" : form === "few" ? " ночи" : " ночей");
+}
+
+function dayCount(lang: Props["lang"], days: number) {
+  if (lang === "en") return days + (days === 1 ? " day" : " days");
+  const form = new Intl.PluralRules("ru").select(days);
+  return days + (form === "one" ? " день" : form === "few" ? " дня" : " дней");
+}
+
 function Section({ title, amount, children }: { title: string; amount?: string; children: ReactNode }) {
   return <details className="tb-section">
     <summary><span>{title}</span>{amount && <b>{amount}</b>}</summary>
@@ -167,14 +204,17 @@ type PanelProps = Props & {
   quote?: Estimate; pending?: boolean; error?: number; retry: () => void;
 };
 
-export function BudgetPanel({ lang, route, name, programme, compareModes, initial, input, patch, quote, pending, error, retry, children, onExport }: PanelProps) {
+export function BudgetPanel({ lang, route, roadKm, name, programme, compareModes, initial, input, patch, quote, pending, error, retry, children, onExport }: PanelProps) {
   const t: Translate = (en, ru) => lang === "ru" ? ru : en;
   const editor = useRef<HTMLDetailsElement>(null);
   const stays = quote?.stays;
   const auto = !!input.autoNights;
   const pins = auto ? stays?.stopNights : input.stopNights;
   const via: ViaNight[] = auto ? stays?.via.map(({after,key,count}) => [after,key,count]) ?? [] : input.viaNights ?? [];
-  const { days, assigned, dated } = schedule({ ...input, stopNights:pins, viaNights:via });
+  const custom = !route.guide && !route.tour;
+  const byNights = !!input.daysByNights && !(auto && stays?.programme);
+  const { days, nights, assigned, dated } = schedule({ ...input, daysByNights:byNights, stopNights:pins, viaNights:via });
+  const flexible = custom && !dated && !(input.days && input.daysByNights === false);
   const { valid } = schedule(input);
   const waiting = auto && !stays;
   const published = programme && matchesProgramme(route.ids, input, days - 1, programme) ? programme : undefined;
@@ -194,11 +234,14 @@ export function BudgetPanel({ lang, route, name, programme, compareModes, initia
         {links.size > 1 ? location + " · Booking.com" : title} <span aria-hidden="true">↗</span>
       </a>);
   }
+  function setStays(stopNights: number[], viaNights: ViaNight[]) {
+    patch({ autoNights:false, stopNights, viaNights, ...(flexible && { daysByNights:true, days:undefined }) });
+  }
   const manualStay = (index: number, value: number, between = false, town?: string) => {
     const stopNights = route.ids.map((_,i) => !between && index === i ? value : pins?.[i] ?? 0);
     const viaNights = via.map(([after,key,count],i): ViaNight => between && index === i
       ? [after,town ?? key,value] : [after,key,count]);
-    patch({ autoNights:false, stopNights, viaNights });
+    setStays(stopNights, viaNights);
   };
   const [invalidFields, setInvalidFields] = useState<string[]>([]);
   const report = useCallback((field: string, invalid: boolean) => {
@@ -218,7 +261,7 @@ export function BudgetPanel({ lang, route, name, programme, compareModes, initia
     ? format(amount * rates.fx) + t(" KGS", " сом") : "$" + format(amount);
   const km = (distance?: number | null) => distance == null ? "—" : format(distance) + t(" km", " км");
   const stages = new Map<string, number>();
-  if (stays?.stopKm && !pending && !error) {
+  if (stays?.stopKm && !error) {
     let previous = 0;
     const leg = (key: string, distance: number) => {
       stages.set(key,distance-previous);
@@ -227,7 +270,8 @@ export function BudgetPanel({ lang, route, name, programme, compareModes, initia
     stays.stopKm.forEach((distance,i) => {
       if (pins?.[i]) leg("stop"+i,distance);
       for (const stay of stays.via) {
-        if (stay.after === i && stay.count) leg(i+":"+stay.key,stay.km);
+        if (stay.after === i && via.some(([after,key,n]) => after === i && key === stay.key && n))
+          leg(i+":"+stay.key,stay.km);
       }
       if (i === route.ids.length-1 && !pins?.[i] && assigned) leg("end",distance);
     });
@@ -237,8 +281,7 @@ export function BudgetPanel({ lang, route, name, programme, compareModes, initia
     if (stage === undefined || !distance) return null;
     return <small>{km(stage)}{t(" today · ", " за день · ")}{km(distance)}{t(" from the start", " от старта")}</small>;
   };
-  const duration = valid && !waiting ? t(days + (days === 1 ? " day" : " days") + " · " + (days - 1) + (days === 2 ? " night" : " nights"),
-    days + " дн. · " + (days - 1) + " ноч.") : "—";
+  const duration = valid && !waiting ? dayCount(lang, days) + " · " + nightCount(lang, nights) : "—";
   const travelers = input.travelers ?? 4;
   const jeepTitle = t("Private jeep tour with a guide", "Индивидуальный джип-тур с гидом");
   const title = guided ? jeepTitle : t("Self-drive budget", "Бюджет самостоятельной поездки");
@@ -303,113 +346,44 @@ export function BudgetPanel({ lang, route, name, programme, compareModes, initia
     </div>;
   }
 
-  return <section className="trip-budget" aria-label={title} tabIndex={-1}>
-    <div className="tb-hero" aria-busy={pending}>
-      <svg aria-hidden="true" viewBox="0 0 210 125" fill="none">
-        <circle cx="155" cy="36" r="18" fill="#ffbb69" />
-        <path d="M0 98 58 63 74 68 119 23 155 64 190 42 220 72V118Z" fill="#43887e" />
-        <path d="m89 53 30-30 27 31-23-14-3 11-8-10Z" fill="#def4e8" />
-        <path d="m0 100 75-20 35 3 67-28 33 17v53H0Z" fill="#235e59" />
-        <path d="m0 97 72-7 50 8 88-20v47H0Z" fill="#103e3e" />
-      </svg>
-      <strong>{title}</strong>
-      <span>{duration}{distance != null && " · " + km(distance)}</span>
-      <output className="tb-total" aria-live="polite">{pending ? "…" : totalText}</output>
-      {guided ? current && <span>{fleet}</span> :
-        <><span>{t("Includes a refundable deposit of ", "В том числе возвратный залог ")}<b>{money(current?.deposit)}</b></span>
-          <span>{t("After the refund", "После возврата залога")} · <b>{money(current?.self)}</b></span></>}
-    </div>
-    <div className="tb-party">
-      <div className="tb-mode" role="group" aria-label={t("Trip type", "Формат поездки")}>
-        <button type="button" aria-pressed={!guided} onClick={() => patch({ mode: "self" })}>
-          {t("Self-drive", "Самостоятельно")}
-          {compareModes && <b>{money(current?.self)}</b>}</button>
-        <button type="button" aria-pressed={guided} onClick={() => patch({ mode: "guided" })}>
-          {t("Guided jeep tour", "Джип-тур с гидом")}
-          {compareModes && <b>{request ? priceOnRequest : money(current?.guided)}</b>}</button>
-      </div>
-      <div className="tb-party-row" role="group" aria-label={t("Group size", "Размер группы")}>
-        <span>{t("Travellers", "Туристов")}</span>
-        <div>
-          <button type="button" aria-label={t("Remove a traveller", "Убрать туриста")} disabled={travelers <= 1}
-            onClick={() => patch(resizeParty(input, travelers - 1))}>−</button>
-          <select name="travelers" aria-label={t("Number of travellers", "Количество туристов")} value={travelers}
-            onChange={e => patch(resizeParty(input, Number(e.target.value)))}>
-            {Array.from({ length: 100 }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}
-          </select>
-          <button type="button" aria-label={t("Add a traveller", "Добавить туриста")} disabled={travelers >= 100}
-            onClick={() => patch(resizeParty(input, travelers + 1))}>+</button>
-        </div>
-      </div>
-      <small>{guided ? t("1–5 guests share one jeep. For 6–10, we add a second jeep and driver. Larger groups get a custom quote.",
-        "1–5 туристов — один джип, 6–10 — два с водителями. Свыше 10 — цена по запросу.") :
-        t("The estimate covers one rental car. Check the seating capacity. Extra vehicles aren’t included.",
-          "В расчёте одна арендованная машина. Проверь, хватит ли мест. Дополнительные машины в сумму не входят.")}</small>
-    </div>
-    {!valid && <div className="tb-note" role="alert">{t("Check dates and overnight stays. Allow up to 365 days and at least one more day than nights.",
-      "Проверь даты и ночёвки. Поездка может длиться до 365 дней. Дней должно быть больше, чем ночёвок.")}</div>}
-    {invalidFields.length > 0 && <div className="tb-note" role="alert">{t(
-      "Check the highlighted fields before saving your estimate.", "Исправь выделенные поля, чтобы сохранить расчёт.")}</div>}
-    {error && <div className="tb-note" role="alert">
-      {error === 401 || error === 403 ? t("Sign in again to update your estimate.", "Войди снова, чтобы обновить расчёт.") :
-        t("We couldn’t update your estimate.", "Не удалось обновить расчёт.")}
-      <button type="button" onClick={retry}>{t("Retry", "Повторить")}</button>
+  const roadDistance = roadKm ?? quote?.roadKm;
+  const suggested = custom && !stays?.programme && roadDistance != null && roadDistance > 0
+    ? dayCount(lang, recommendedDays(roadDistance)) : undefined;
+
+  return <section className="trip-budget" aria-label={t("Trip plan", "План поездки")} tabIndex={-1}>
+    {suggested && <div className="tb-recommendation">
+      <strong>{t("Allow about ", "Рекомендуем заложить ")}{suggested}</strong>
+      <span>{t("At around 250 km per day", "Из расчёта около 250 км в день")}</span>
     </div>}
-    {current?.roadKm === null && <div className="tb-note" role="status">{t(
-      "The driving distance is missing for part of your route. We’ll need to confirm the total.",
-      "На части маршрута неизвестен дорожный километраж. Итоговую стоимость нужно уточнить.")}</div>}
-    {initial?.version && current && initial.version !== current.rates.version &&
-      <div className="tb-note" role="status">{t("Rates have changed since you saved this trip in this browser. Current rates are shown.",
-        "Тарифы изменились с момента сохранения поездки. Расчёт обновлён.")}</div>}
-    <details className="km-budget" ref={editor}>
-      <summary>{t("Customize your budget", "Настроить бюджет")}</summary>
-      <div className="tb-currency">
-        <small>{rates && <>$1 ≈ {format(rates.fx)} {t("KGS", "сом")}</>}</small>
-        <label><span>{t("Show totals in", "Итоги в")}</span>
-          <select name="currency" value={input.currency ?? "USD"} onChange={e => patch({ currency: e.target.value as BudgetInput["currency"] })}>
-            <option>USD</option><option>KGS</option>
-          </select>
-        </label>
-      </div>
-      <Section title={t("Dates & stays", "Даты и ночёвки")} amount={duration}>
-        <div className="tb-grid tb-dates">
-          <label><span>{t("Start", "Начало")}</span>
-            <input type="date" name="start" value={input.start ?? ""} max="9999-12-31"
-              onChange={e => patch({ start: e.target.value || undefined, end: e.target.value ? input.end : undefined })} />
-          </label>
-          <label><span>{t("End", "Окончание")}</span>
-            <input type="date" name="end" value={input.end ?? ""} min={input.start} max="9999-12-31" disabled={!input.start}
-              onChange={e => patch({ end: e.target.value || undefined, days: undefined })} />
-          </label>
-        </div>
-        {!dated && <div className="tb-duration">
-          <Numeric report={report} t={t} field="days" label={t("Total days", "Всего дней")} min={auto ? 1 : assigned + 1} max={365} decimals={0}
-            value={days} onValue={n => patch({ days: n })} />
-          <button type="button" aria-pressed={!input.days} onClick={() => patch({ days: undefined })}>
-            {t("Use nights below", "По ночёвкам")}</button>
-        </div>}
-        <div className="tb-stay-heading">
-          <strong>{t("Nights by stop", "Ночёвки по точкам")}</strong>
-          {!waiting && <b>{assigned} / {Math.max(0, days - 1)}</b>}
-        </div>
+    <details className="tb-stays" onToggle={e => {
+      if (e.currentTarget.open) e.currentTarget.scrollIntoView({ block: "start" });
+    }}>
+      <summary>
+        <span>{t("Choose overnight stops", "Выбрать ночёвки")}</span>
+        {!waiting && valid && <b aria-live="polite">{byNights && !assigned ? nightCount(lang, 0) : duration}</b>}
+      </summary>
+      <div className="tb-settings">
+        {custom && !waiting && <button className="tb-restore tb-manual" type="button" disabled={!assigned && !auto}
+          onClick={() => setStays(route.ids.map(() => 0), via.map(([after, key]) => [after, key, 0]))}>
+          {auto ? t("Choose manually", "Выбрать вручную") : t("Clear stays", "Сбросить ночёвки")}
+        </button>}
         <small>{error ? t("Check the route or reset the stays.", "Проверь маршрут или подбери ночёвки заново.") :
           waiting ? t("Checking the route…", "Проверяем маршрут…") :
-          stays?.programme ? t("Emil’s suggested stays for this route.", "Ночёвки по программе Эмиля.") :
-          auto && !stays?.missing ? t("We aim for 200–250 km a day. Check accommodation in each town before you leave.",
-            "Ориентир — 200–250 км в день. Заранее проверь, где можно переночевать в выбранных местах.") :
-          t("Change the number of nights next to each stop.", "Укажи число ночей рядом с каждой остановкой.")}</small>
+          auto && stays?.programme ? t("Stays from Emil’s programme.", "Ночёвки по программе Эмиля.") :
+          auto && assigned ? t("Suggested stops. Adjust the nights with + and −.", "Мы подобрали ночёвки по пути. Меняй их кнопками + и −.") :
+          t("Tap + for each night. Leave other stops blank.", "Нажми + за каждую ночь. Остальные поля оставь пустыми.")}</small>
         {via.some(([after,key,count]) => count && stays?.via.some(s => s.after === after && s.key === key && !s.label)) &&
           <small className="tb-unplaced">{t("Some nights have no nearby town. Move them to a stop on your route.",
             "Для части ночёвок рядом нет подходящего села или города. Перенеси их на выбранные точки.")}</small>}
-        {!waiting && assigned < days - 1 && <small>{t("Nights still to place", "Осталось распределить ночей")} · {days - 1 - assigned}</small>}
+        {!custom && !waiting && assigned < days - 1 && <small>{t("Nights still to place", "Осталось распределить ночей")} · {days - 1 - assigned}</small>}
         <div className="tb-stops">
           {!waiting && route.ids.map((id,i) => {
-            const maxMore = (dated || input.days ? days : 365) - 1 - assigned;
+            const maxMore = (!flexible && (dated || input.days) ? days : 365) - 1 - assigned;
             const count = pins?.[i] ?? 0;
             const place = stays?.stopLabels?.[i]?.[lang] ?? name(id);
             return <div key={i + id} className="tb-visit">
               <div data-overnight={count > 0 || undefined}>
-                <Numeric report={report} t={t} field={"stopNights." + i}
+                <NightCount report={report} t={t} field={"stopNights." + i}
                   label={(i + 1) + ". " + place} value={count} decimals={0}
                   max={Math.max(0, maxMore + count)} onValue={n => manualStay(i,n)} />
                 {progress("stop"+i,stays?.stopKm?.[i])}
@@ -419,6 +393,7 @@ export function BudgetPanel({ lang, route, name, programme, compareModes, initia
               {via.map(([after,key,nights],j) => {
                 if (after !== i) return null;
                 const s = stays?.via.find(v => v.after === i && v.key === key);
+                if (!nights && key.startsWith("gap-") && !s?.alternatives?.length) return null;
                 return <div className="tb-via" key={key} data-overnight={nights > 0 || undefined}>
                   {s?.alternatives?.length ? <select name={"town." + j} value={key} disabled={pending}
                     aria-label={t("Overnight stop after ", "Место ночёвки после точки ") + name(id) + " · " + km(s.km)}
@@ -428,7 +403,7 @@ export function BudgetPanel({ lang, route, name, programme, compareModes, initia
                       {place.label[lang]} · {km(place.km)}
                     </option>)}
                   </select> : null}
-                  <Numeric report={report} t={t} field={"viaNights." + j}
+                  <NightCount report={report} t={t} field={"viaNights." + j}
                     label={s?.label?.[lang] ?? t("Choose a place", "Место нужно уточнить")}
                     value={nights} decimals={0} max={Math.max(0,maxMore+nights)} onValue={n => manualStay(j,n,true)} />
                   {progress(i+":"+key,s?.km) ?? (!!s?.km && <small>{t("On the way · ", "По пути · ")}{km(s.km)}{t(" from the start", " от старта")}</small>)}
@@ -438,15 +413,101 @@ export function BudgetPanel({ lang, route, name, programme, compareModes, initia
             </div>;
           })}
         </div>
-        {!auto && !route.guide && !route.tour &&
+        {!auto && custom &&
           <button type="button" className="tb-restore" onClick={() => patch({
-            autoNights:true,stopNights:undefined,viaNights:undefined,days:undefined,
+            autoNights:true,stopNights:undefined,viaNights:undefined,days:undefined,daysByNights:!dated,
           })}>{t("Suggest stays again", "Подобрать ночёвки заново")}</button>}
         {stays?.via.some(s => s.km && s.label) && <small>{t("Town data", "Населённые пункты")} ·{" "}
           <a href="https://www.geonames.org/" target="_blank" rel="noreferrer">GeoNames</a> ·{" "}
           <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>
           {t(" (adapted)", " (адаптировано)")}</small>}
-      </Section>
+        <Section title={t("Dates & duration", "Даты и длительность")}>
+          <div className="tb-grid tb-dates">
+            <label><span>{t("Start", "Начало")}</span>
+              <input type="date" name="start" value={input.start ?? ""} max="9999-12-31"
+                onChange={e => patch({ start: e.target.value || undefined, end: e.target.value ? input.end : undefined, daysByNights:custom && !input.days && !(e.target.value && input.end) })} />
+            </label>
+            <label><span>{t("End", "Окончание")}</span>
+              <input type="date" name="end" value={input.end ?? ""} min={input.start} max="9999-12-31" disabled={!input.start}
+                onChange={e => patch({ end: e.target.value || undefined, days: undefined, daysByNights:custom && !e.target.value })} />
+            </label>
+          </div>
+          {!dated && <div className="tb-duration">
+            <Numeric report={report} t={t} field="days" label={t("Total days", "Всего дней")} min={auto ? 1 : Math.max(1, assigned + (byNights ? 0 : 1))} max={365} decimals={0}
+              value={days} onValue={n => patch(byNights && n === assigned ? { days:undefined } : { days: n, daysByNights:false })} />
+            <button type="button" aria-pressed={!input.days} onClick={() => patch({ days: undefined, daysByNights:custom })}>
+              {t("Use selected nights", "По ночёвкам")}</button>
+          </div>}
+        </Section>
+      </div>
+    </details>
+    {!valid && <div className="tb-note" role="alert">{t("Check dates and overnight stays. Allow up to 365 days and at least one more day than nights.",
+      "Проверь даты и ночёвки. Поездка может длиться до 365 дней. Дней должно быть больше, чем ночёвок.")}</div>}
+    {invalidFields.length > 0 && <div className="tb-note" role="alert">{t(
+      "Check the highlighted fields before saving your estimate.", "Исправь выделенные поля, чтобы сохранить расчёт.")}</div>}
+    {error && <div className="tb-note" role="alert">
+      {error === 401 || error === 403 ? t("Sign in again to update your estimate.", "Войди снова, чтобы обновить расчёт.") :
+        t("We couldn’t update your estimate.", "Не удалось обновить расчёт.")}
+      <button type="button" onClick={retry}>{t("Retry", "Повторить")}</button>
+    </div>}
+    <details className="km-budget" ref={editor}>
+      <summary>{t("Trip budget", "Бюджет поездки")}</summary>
+      <div className="tb-hero" aria-busy={pending}>
+        <svg aria-hidden="true" viewBox="0 0 210 125" fill="none">
+          <circle cx="155" cy="36" r="18" fill="#ffbb69" />
+          <path d="M0 98 58 63 74 68 119 23 155 64 190 42 220 72V118Z" fill="#43887e" />
+          <path d="m89 53 30-30 27 31-23-14-3 11-8-10Z" fill="#def4e8" />
+          <path d="m0 100 75-20 35 3 67-28 33 17v53H0Z" fill="#235e59" />
+          <path d="m0 97 72-7 50 8 88-20v47H0Z" fill="#103e3e" />
+        </svg>
+        <strong>{title}</strong>
+        <span>{duration}{distance != null && " · " + km(distance)}</span>
+        <output className="tb-total" aria-live="polite">{pending ? "…" : totalText}</output>
+        {guided ? current && <span>{fleet}</span> :
+          <><span>{t("Includes a refundable deposit of ", "В том числе возвратный залог ")}<b>{money(current?.deposit)}</b></span>
+            <span>{t("After the refund", "После возврата залога")} · <b>{money(current?.self)}</b></span></>}
+      </div>
+      <div className="tb-party">
+        <div className="tb-mode" role="group" aria-label={t("Trip type", "Формат поездки")}>
+          <button type="button" aria-pressed={!guided} onClick={() => patch({ mode: "self" })}>
+            {t("Self-drive", "Самостоятельно")}
+            {compareModes && <b>{money(current?.self)}</b>}</button>
+          <button type="button" aria-pressed={guided} onClick={() => patch({ mode: "guided" })}>
+            {t("Guided jeep tour", "Джип-тур с гидом")}
+            {compareModes && <b>{request ? priceOnRequest : money(current?.guided)}</b>}</button>
+        </div>
+        <div className="tb-party-row" role="group" aria-label={t("Group size", "Размер группы")}>
+          <span>{t("Travellers", "Туристов")}</span>
+          <div>
+            <button type="button" aria-label={t("Remove a traveller", "Убрать туриста")} disabled={travelers <= 1}
+              onClick={() => patch(resizeParty(input, travelers - 1))}>−</button>
+            <select name="travelers" aria-label={t("Number of travellers", "Количество туристов")} value={travelers}
+              onChange={e => patch(resizeParty(input, Number(e.target.value)))}>
+              {Array.from({ length: 100 }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}
+            </select>
+            <button type="button" aria-label={t("Add a traveller", "Добавить туриста")} disabled={travelers >= 100}
+              onClick={() => patch(resizeParty(input, travelers + 1))}>+</button>
+          </div>
+        </div>
+        <small>{guided ? t("1–5 guests share one jeep. For 6–10, we add a second jeep and driver. Larger groups get a custom quote.",
+          "1–5 туристов — один джип, 6–10 — два с водителями. Свыше 10 — цена по запросу.") :
+          t("The estimate covers one rental car. Check the seating capacity. Extra vehicles aren’t included.",
+            "В расчёте одна арендованная машина. Проверь, хватит ли мест. Дополнительные машины в сумму не входят.")}</small>
+      </div>
+      {current?.roadKm === null && <div className="tb-note" role="status">{t(
+        "The driving distance is missing for part of your route. We’ll need to confirm the total.",
+        "На части маршрута неизвестен дорожный километраж. Итоговую стоимость нужно уточнить.")}</div>}
+      {initial?.version && current && initial.version !== current.rates.version &&
+        <div className="tb-note" role="status">{t("Rates have changed since you saved this trip in this browser. Current rates are shown.",
+          "Тарифы изменились с момента сохранения поездки. Расчёт обновлён.")}</div>}
+      <div className="tb-currency">
+        <small>{rates && <>$1 ≈ {format(rates.fx)} {t("KGS", "сом")}</>}</small>
+        <label><span>{t("Show totals in", "Итоги в")}</span>
+          <select name="currency" value={input.currency ?? "USD"} onChange={e => patch({ currency: e.target.value as BudgetInput["currency"] })}>
+            <option>USD</option><option>KGS</option>
+          </select>
+        </label>
+      </div>
       {rates && <>
         {!guided && <Section title={t("Car rental", "Аренда авто")}
           amount={money(current && current.rent + current.insurance + current.delivery)}>
@@ -555,32 +616,32 @@ export function BudgetPanel({ lang, route, name, programme, compareModes, initia
           </button>
         </div>
       </>}
+      {current && children?.(input, current)}
+      {current && !guided && (current.guided !== null || request) && <div className="tb-compare">
+        <strong>{jeepTitle} · {request ? priceOnRequest : money(current.guided)}</strong>
+        <h3>{fleet}</h3>
+        {current.guidedCars === 1 && current.delta != null && current.netDelta != null ? <>
+        <p>{t("The same trip with a guide ", "Тот же маршрут с гидом ")}
+          <b>{current.delta === 0 ? t("costs the same", "стоит столько же") :
+            t("costs " + money(Math.abs(current.delta)) + (current.delta > 0 ? " more" : " less"),
+              "стоит на " + money(Math.abs(current.delta)) + (current.delta > 0 ? " дороже" : " дешевле"))}</b>
+          {current.delta === 0 ? t(" as", ", сколько и") : t(" than", ", чем")}
+          {t(" your self-drive budget including the refundable deposit.", " самостоятельная поездка с учётом возвратного залога.")}</p>
+        <small>{current.netDelta === 0 ? t("After the deposit refund, both trips cost the same.", "После возврата залога расходы одинаковы.") :
+          t("After the refund, travelling with a guide costs " + money(Math.abs(current.netDelta)) + (current.netDelta > 0 ? " more." : " less."),
+            "После возврата залога поездка с гидом на " + money(Math.abs(current.netDelta)) + (current.netDelta > 0 ? " дороже." : " дешевле."))}</small>
+        </> : <p>{request ? t("Tell us about your group for a personalised quote.", "Отправь маршрут, и мы рассчитаем стоимость для твоей группы.") :
+          t("The tour includes a second driver and mileage for both jeeps. The self-drive estimate covers one rental car.",
+            "В туре учитываем второго водителя и пробег двух джипов. Для самостоятельной поездки считаем аренду одной машины.")}</p>}
+        <button type="button" onClick={() => {
+          patch({ mode: "guided" });
+          if (editor.current) {
+            editor.current.open = true;
+            editor.current.querySelector("summary")?.focus({ preventScroll: true });
+            editor.current.parentElement?.scrollIntoView({ block: "start" });
+          }
+        }}>{t("Explore your private tour", "Посмотреть тур с гидом")}</button>
+      </div>}
     </details>
-    {current && children?.(input, current)}
-    {current && !guided && (current.guided !== null || request) && <div className="tb-compare">
-      <strong>{jeepTitle} · {request ? priceOnRequest : money(current.guided)}</strong>
-      <h3>{fleet}</h3>
-      {current.guidedCars === 1 && current.delta != null && current.netDelta != null ? <>
-      <p>{t("The same trip with a guide ", "Тот же маршрут с гидом ")}
-        <b>{current.delta === 0 ? t("costs the same", "стоит столько же") :
-          t("costs " + money(Math.abs(current.delta)) + (current.delta > 0 ? " more" : " less"),
-            "стоит на " + money(Math.abs(current.delta)) + (current.delta > 0 ? " дороже" : " дешевле"))}</b>
-        {current.delta === 0 ? t(" as", ", сколько и") : t(" than", ", чем")}
-        {t(" your self-drive budget including the refundable deposit.", " самостоятельная поездка с учётом возвратного залога.")}</p>
-      <small>{current.netDelta === 0 ? t("After the deposit refund, both trips cost the same.", "После возврата залога расходы одинаковы.") :
-        t("After the refund, travelling with a guide costs " + money(Math.abs(current.netDelta)) + (current.netDelta > 0 ? " more." : " less."),
-          "После возврата залога поездка с гидом на " + money(Math.abs(current.netDelta)) + (current.netDelta > 0 ? " дороже." : " дешевле."))}</small>
-      </> : <p>{request ? t("Tell us about your group for a personalised quote.", "Отправь маршрут, и мы рассчитаем стоимость для твоей группы.") :
-        t("The tour includes a second driver and mileage for both jeeps. The self-drive estimate covers one rental car.",
-          "В туре учитываем второго водителя и пробег двух джипов. Для самостоятельной поездки считаем аренду одной машины.")}</p>}
-      <button type="button" onClick={() => {
-        patch({ mode: "guided" });
-        if (editor.current) {
-          editor.current.open = true;
-          editor.current.querySelector("summary")?.focus({ preventScroll: true });
-          editor.current.parentElement?.scrollIntoView({ block: "start" });
-        }
-      }}>{t("Explore your private tour", "Посмотреть тур с гидом")}</button>
-    </div>}
   </section>;
 }

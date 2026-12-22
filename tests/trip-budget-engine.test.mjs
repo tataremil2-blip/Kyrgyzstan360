@@ -82,6 +82,8 @@ test("Reject invalid dates, counts, money, distance overrides, private fields an
   for (const input of [
     null, [], "{}", {start:"2027-02-29"}, {start:"2027-2-01"}, {start:"2027-04-31"},
     {end:"2027-01-01"}, {start:"2027-01-02",end:"2027-01-01"}, {start:"2028-01-01",end:"2028-12-31"},
+    {daysByNights:1}, {daysByNights:true,days:2}, {daysByNights:true,stopNights:[364,1]},
+    {daysByNights:true,start:"2028-01-01",end:"2028-01-06"},
     {days:0}, {days:366}, {days:2.5}, {days:2,stopNights:[1,1]}, {stopNights:[0]},
     {stopNights:[0,-1]}, {stopNights:[0,1.2]}, {stopNights:[364,1]}, {stopNights:Array(2)},
     {mode:"admin"}, {currency:"EUR"}, {lodging:1}, {food:"true"}, {foodCount:5}, {stayCount:0},

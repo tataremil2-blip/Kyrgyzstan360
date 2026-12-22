@@ -13,12 +13,13 @@ import {useTravelRoads} from "./TravelMap";
 import Itinerary from "./Itinerary";
 import {itineraryDays} from "@/lib/travel/itinerary-days.mjs";
 import PlaceCard from "../map/PlaceCard";
+import PlaceQuick,{type PlaceMode} from "../map/PlaceQuick";
 import {MapBrand,MapLocation,PanelHeader,TripHeader} from "../map/MapControls";
 import {NextChoices,TripStop} from "../map/TripControls";
 import RouteBudget,{type BudgetCache} from "../map/RouteBudget";
 import ShareLink from "../shared-trip/ShareLink";
 import {sharedPath} from "../shared-trip/links.mjs";
-import {planDraft,sharedSchedule} from "../shared-trip/schedule";
+import {planDraft,sharedSchedule,selectedSchedule} from "../shared-trip/schedule";
 import type {Estimate,EstimateSnapshot,SavedBudget} from "@/lib/trip-budget/types";
 import type {PreviewData} from "../map/PlaceGallery";
 import ReadyTours,{TripPlanning} from "../map/ReadyTours";
@@ -53,6 +54,8 @@ export default function Workspace({incoming,premiumUntil,catalog,lang,options,in
   const [day,selectDay]=useState(-1);
   const [clearing,confirmClear]=useState(false);
   const [selected,pick]=useState(initialPlace);
+  const [placeMode,setPlaceMode]=useState<PlaceMode>("details");
+  const quick=placeMode==="quick";
   const [focus,reset]=useState(0);
   const [programmeId,setProgramme]=useState(initialTour);
   const [draw,drawTrip]=useState(initialView==="trip"||!!initialTour);
@@ -129,20 +132,22 @@ export default function Workspace({incoming,premiumUntil,catalog,lang,options,in
   },[panel,query,onlyStars,stars,searchPlaces]);
   const title=(r:Route)=>r.name||tourRoutes.find(t=>t.id===r.tour)?.title[lang]||guides.find(g=>g.id===r.guide)?.[lang]||r.ids.map(name).join(" — ");
   const account="/"+lang+"/my-travel";
-  const onPlace=useCallback((id:string)=>{
+  const onPlace=useCallback((id:string,compact=false)=>{
     // A waypoint belongs to the programme. It has no personal place card.
     if(tour && Object.hasOwn(tourOnly,id)){
+      setPlaceMode("details");
       resetApproach();
       pick(previous=>previous===id?"":id);
       setBackStack([]);
       show("tours");
       return;
     }
+    setPlaceMode(compact?"quick":"details");
     if(selected===id&&panel==="place")return;
     const previous={panel,place:current,selected,scroll:body.current?.scrollTop??0};
-    setBackStack(stack=>[...stack,previous]);
+    if(!quick)setBackStack(stack=>[...stack,previous]);
     setCurrent(id);pick(id);show("place");notify("");confirmClear(false);
-  },[panel,current,selected,tour,tourOnly,resetApproach]);
+  },[panel,current,selected,tour,tourOnly,resetApproach,quick]);
   function back(){
     const previous=backStack.at(-1);
     if(!previous){open("trip");return}
@@ -151,6 +156,7 @@ export default function Workspace({incoming,premiumUntil,catalog,lang,options,in
     if(previous.scroll)requestAnimationFrame(()=>body.current?.scrollTo(0,previous.scroll));
   }
   function open(next:Panel){
+    setPlaceMode("details");
     resetApproach();
     setBackStack([]);chooseOnMap(false);
     pick("");show(next);notify("");confirmClear(false);setProgramme("");selectDay(-1);
@@ -167,11 +173,11 @@ export default function Workspace({incoming,premiumUntil,catalog,lang,options,in
   }
   function overview(){open(null);drawTrip(false);setProgramme("");reset(n=>n+1)}
   useEffect(()=>{
-    const esc=(event:KeyboardEvent)=>{if(event.key==="Escape"&&!document.querySelector("dialog[open]")){pick("");show(null);selectDay(-1);setProgramme("");chooseOnMap(false);setBackStack([]);confirmClear(false)}};
+    const esc=(event:KeyboardEvent)=>{if(event.key==="Escape"&&!document.querySelector("dialog[open]")){setPlaceMode("details");pick("");show(null);selectDay(-1);setProgramme("");chooseOnMap(false);setBackStack([]);confirmClear(false)}};
     window.addEventListener("keydown",esc);
     return ()=>window.removeEventListener("keydown",esc);
   },[]);
-  function edit(next:string[]){
+  function edit(next:string[],stayOnMap=false){
     if(next.length>stopLimit)return;
     const added=next.length>route.ids.length;
     if(!next.length)setDrafts(prev=>({...prev,custom:{ids:[],input:{}}}));
@@ -179,7 +185,10 @@ export default function Workspace({incoming,premiumUntil,catalog,lang,options,in
       const original=guides.find(g=>g.id===route.guide);
       if(original)setDrafts(prev=>({...prev,custom:prev["guide-"+original.id]??{ids:route.ids,input:{days:original.days.length}}}));
     }
-    set({ids:next});open("trip");expand(true);
+    set({ids:next});
+    if(stayOnMap){open(null);drawTrip(true);setPlaceMode("browse")}
+    else open("trip");
+    expand(true);
     if(added)setCurrent(next[next.length-1]);
   }
   function selectRoute(next:Route){
@@ -239,6 +248,7 @@ export default function Workspace({incoming,premiumUntil,catalog,lang,options,in
 
   const calculator=(panel==="trip" || (panel==="tours" && (tour||preview))) && ids.length>1 &&
     <RouteBudget key={tour?.id??guide?.id??route.preset??route.key??"custom"} lang={lang} owner={initialData.owner} name={(id,locale)=>tourPoints[id][locale]}
+      roadKm={roadMeters===undefined?undefined:roadMeters/1000}
       route={{ids,tour:tour?.id,guide:guide?.id}} days={tour?.days??guide?.days} source={source}
       bookTitle={guide?.days.length===3 && catalog.guides.some(g=>g.id===guide.id)?guide[lang]:undefined}
       resume={initialTool==="budget" && !!tour} drafts={drafts} onExport={onExport} busy={busy} download={download}
@@ -273,7 +283,10 @@ export default function Workspace({incoming,premiumUntil,catalog,lang,options,in
   const fallback=original.tour===tour?.id && original.guide===guide?.id &&
     original.ids.join()===ids.join() && (original.days||original.nights||original.via)
     ? {days:original.days,nights:original.nights,via:original.via}:undefined;
-  const schedule=(exportState?.key===budgetKey?exportState.plan:undefined)??fallback;
+  // Sharing and saving a manual selection must not wait for a new price quote.
+  const selectedPlan=!tour && !guide && drafts.custom?.ids.join()===budgetKey
+    ? selectedSchedule(drafts.custom.input) : undefined;
+  const schedule=selectedPlan??(exportState?.key===budgetKey?exportState.plan:undefined)??fallback;
   const plan={ids,tour:tour?.id,guide:guide?.id,...schedule,days:schedule?.days??tour?.days.length??guide?.days.length};
   const receiving=incoming && (tour?tour.id===initialData.route.tour:!preview);
   const share=!!ids.length && <ShareLink lang={lang} {...plan}
@@ -340,7 +353,10 @@ export default function Workspace({incoming,premiumUntil,catalog,lang,options,in
       <button className="km-soft" onClick={()=>confirmClear(false)}>{t("Cancel","Отмена")}</button>
     </div>
   </div>;
+  const planFirst=!guide && !tour && !receiving;
+  const planning=<>{summary}{calculator}</>;
   const itinerary=!!ids.length&&<Itinerary key={budgetKey} lang={lang} title={tour?.title[lang]||guide?.[lang]||route.name||""}
+    planner={planFirst&&planning}
     count={ids.length+" "+stops+" "+t("in your trip","в маршруте")} ids={ids} name={name}
     guide={guide} tour={tour} days={days} selected={span?day:-1} select={showDay}
     pdf={pdf()} google={googleLinks} clear={()=>confirmClear(true)} confirmation={confirmation} message={message}
@@ -354,8 +370,7 @@ export default function Workspace({incoming,premiumUntil,catalog,lang,options,in
           description={descriptions[id]} preview={previews[id]} open={()=>onPlace(id)} edit={tour||preview?undefined:edit}/>;
     }}/>;
   const tripDetails=<>
-    {calculator}
-    {summary}
+    {!planFirst&&planning}
     {transportNote}
     {invite}
     {share}
@@ -403,13 +418,13 @@ export default function Workspace({incoming,premiumUntil,catalog,lang,options,in
     </div>}
     <div className="km-sync-content" inert={blocked}>
     <div className="km-stage">
-      <MapCanvas city={city} routeOnly={routeOnly||!!span} stopOffset={start} points={tourPoints} matches={filtered} suggestions={suggestions} choosing={choosing} collection={collection} lang={lang} ids={frame.ids} segments={frame.segments} selected={selected} onPlace={onPlace} overview={focus} approach={panel==="trip"||panel==="tours"?approach:undefined}/>
+      <MapCanvas preserveView={placeMode!=="details"} city={city} routeOnly={routeOnly||!!span} stopOffset={start} points={tourPoints} matches={filtered} suggestions={suggestions} choosing={choosing} collection={collection} lang={lang} ids={frame.ids} segments={frame.segments} selected={selected} onPlace={onPlace} overview={focus} approach={panel==="trip"||panel==="tours"?approach:undefined}/>
       <MapBrand lang={lang} switchLanguage={switchLanguage}/>
       {!panel&&!choosing&&<button className="km-menu" onClick={()=>{if(collectionOf(current,city))setCurrent("bishkek");open("menu")}}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h12"/></svg>{labels.menu}</button>}
       {choosing&&!panel?<div className="km-locate km-picking">
         <button className="km-back" onClick={()=>open("trip")}>{t("Back","Назад")}</button>
         <span>{route.ids.length?t("Choose the next stop","Выберите следующую точку"):t("Choose a starting point","Выберите точку старта")}</span>
-      </div>:panel!=="trip"&&<MapLocation lang={lang} current={tour&&selected?name(selected):name(collectionOf(current,city)?"bishkek":current)} overview={overview}/>}
+      </div>:!quick&&panel!=="trip"&&<MapLocation lang={lang} current={tour&&selected?name(selected):name(collectionOf(current,city)?"bishkek":current)} overview={overview}/>}
     </div>
 
     {panel==="tours"&&<ReadyTours lang={lang} tour={tour} day={day} selectDay={index=>{pick("");selectDay(index)}}
@@ -426,7 +441,10 @@ export default function Workspace({incoming,premiumUntil,catalog,lang,options,in
       }:undefined}}
       itinerary={tour||preview?itinerary:undefined} pdf={pdf()} status={<>{(tour||preview)&&tripDetails}{premiumButton}</>}/>}
     {panel==="menu"&&<div className="km-shade" onClick={()=>open(null)}/>}
-    {panel&&panel!=="tours"&&<MapSheet lang={lang} movable={panel!=="menu"} className={"km-sheet"+(floating?" km-floating":panel==="places"?" km-lookup":panel==="trip"&&!ids.length?" km-empty-trip":"")}
+    {quick&&<PlaceQuick lang={lang} name={name(current)} count={route.ids.length} last={route.ids.at(-1)===current}
+      add={()=>edit([...route.ids,current],true)} explore={()=>setPlaceMode("details")}
+      close={()=>{open(null);chooseOnMap(choosing);setPlaceMode("browse")}}/>}
+    {!quick&&panel&&panel!=="tours"&&<MapSheet lang={lang} movable={panel!=="menu"} className={"km-sheet"+(floating?" km-floating":panel==="places"?" km-lookup":panel==="trip"&&!ids.length?" km-empty-trip":"")}
       key={panel+selected+(panel==="trip"&&!ids.length?"-start":"")} label={panel==="place"?name(current):labels[panel]}>
       {panel==="trip"?<TripHeader lang={lang} account={account} close={()=>open(null)}/>:
         <PanelHeader lang={lang} title={labels[panel]} count={route.ids.length} close={()=>open(null)}
@@ -476,7 +494,7 @@ export default function Workspace({incoming,premiumUntil,catalog,lang,options,in
         {sync&&(!ids.length||panel!=="trip")&&<p role="status">{sync}</p>}
       </div>
     </MapSheet>}
-    {panel!=="menu" && !choosing && <MapDock lang={lang} active={panel} open={open} count={route.ids.length}/>}
+    {!quick && panel!=="menu" && !choosing && <MapDock lang={lang} active={panel} open={open} count={route.ids.length}/>}
     </div>
   </main>;
 }

@@ -123,6 +123,22 @@ test('Daily PDF links use actual place names for each assigned night and skip mi
  }
 });
 
+test('Trips ending with a stay include the last Booking link, even on a single day',async()=>{
+ const ids=['bishkek','osh','bishkek'];
+ const {run}=budgetPages(ids,defaultRates);
+ for(const count of [1,4]){
+   const input={daysByNights:true,stopNights:[0,count,0]};
+   const estimate=calculateBudget(ids,1100000,input,defaultRates);
+   const text=run(input,1100000);
+   assert.match(text,/Overnight stop/);
+   assert.doesNotMatch(text,/End of trip|To be chosen/);
+   const plan=render.resolveTrip({lang:'en',stops:ids});
+   const pdf=await PDFDocument.load(await render.renderTrip(plan,[],undefined,{input,estimate}));
+   checkStopLinks(pdf,ids,Array(count).fill('https://www.booking.com/searchresults.html?ss='+
+     encodeURIComponent('Osh, Kyrgyzstan')));
+ }
+});
+
 test('Published camp labels and programme towns print without mileage or town attribution',()=>{
  const ids='bishkek,burana,chong-kemin,kochkor,kalmak-ashuu-pass,sonkol,mels-pass,tashrabat,kel-suu,tosor-pass,altyn-arashan,bishkek'.split(',');
  const input=schedule.scheduleFor(ids);

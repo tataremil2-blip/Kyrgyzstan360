@@ -70,10 +70,27 @@ test("stays between pins show their whole leg on the map without adding fictitio
   ]);
 });
 
+test("manual stays set the trip length without losing stops after the last overnight", () => {
+  const ids = ["a","b","c","d","e","f"];
+  assert.deepEqual(itineraryDays(ids, undefined, {days: 4, nights: [0,1,1,1,1,0]}), [
+    {start: 0, end: 1, stops: [0,1]},
+    {start: 1, end: 2, stops: [2]},
+    {start: 2, end: 3, stops: [3]},
+    {start: 3, end: 5, stops: [4,5]},
+  ]);
+  assert.deepEqual(itineraryDays(ids, undefined, {days: 2, via: [[1,"45",2]]}), [
+    {start: 0, end: 2, stops: [0,1], endsEnRoute: true},
+    {start: 1, end: 5, stops: [2,3,4,5], startsEnRoute: true},
+  ]);
+  for (const last of [0,1])
+    assert.deepEqual(itineraryDays(ids, undefined, {days: 1, nights: [0,0,0,0,0,last]}),
+      [{start: 0, end: 5, stops: [0,1,2,3,4,5]}]);
+});
+
 test("do not guess missing days or use inconsistent schedules", () => {
   const ids = ["a","b","c"];
   for (const schedule of [
-    undefined, {}, {days: 3}, {days: 4, nights: [0,1,0]}, {days: 1, nights: [1,0,0]},
+    undefined, {}, {days: 3}, {days: 4, nights: [0,1,0]}, {days: 1, nights: [2,0,0]},
     {nights: [0,0,0]}, {nights: [0,1]}, {nights: [0,-1,0]}, {nights: [0,1.5,0]},
     {nights: [100,100,200]}, {via: [[2,"7",1]]}, {via: [[0,"7",1],[0,"7",1]]},
   ]) assert.deepEqual(itineraryDays(ids, undefined, schedule), []);

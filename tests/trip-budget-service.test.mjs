@@ -146,6 +146,23 @@ test("1,500 measured km gives seven nights, counting towns and unconfirmed stays
   assert.equal(q.guided,4142.86);
 });
 
+test("Custom trips use a 250 km hint, then only count the selected nights for both map and PDF",async()=>{
+  const {call,state,pdfEstimate} = fixture();
+  const route = {ids:nightFixture.ids};
+  state.legs = nightFixture.legs.map((item,i)=>({...item,meters:[250000,250000,762000][i]}));
+  const proposed = await call("budget",{route,input:{autoNights:true,daysByNights:true}});
+  assert.deepEqual([proposed.roadKm,proposed.days,proposed.nights],[1262,5,5]);
+  for(const stopNights of [[1,1,1,1],[0,2,0,2],[0,0,0,1],[0,0,0,0]]){
+    const input = {daysByNights:true,stopNights};
+    const nights=stopNights.reduce((sum,n)=>sum+n,0);
+    const days=Math.max(1,nights);
+    const q = await call("budget",{route,input});
+    assert.deepEqual([q.days,q.nights,q.lodging,q.meals,q.rent],[days,nights,nights*120,days*100,days*140]);
+    const snapshot={input,version:q.rates.version,amount:q.budget};
+    assert.deepEqual((await pdfEstimate(route.ids,state.legs,snapshot)).estimate,q);
+  }
+});
+
 test("Automatic and manual nights agree between the live quote and PDF, with stale amounts rejected",async()=>{
   const {call,state,pdfEstimate} = fixture();
   state.legs = nightFixture.legs;

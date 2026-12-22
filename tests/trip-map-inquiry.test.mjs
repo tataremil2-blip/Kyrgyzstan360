@@ -5,6 +5,7 @@ import test from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import ts from "typescript";
+import {stopLimit} from "../lib/travel/route-stops.mjs";
 
 function load(fileName, mocks = {}) {
   const file = new URL("../" + fileName, import.meta.url);
@@ -111,6 +112,28 @@ async function inspect(lang, query) {
   assert.ok(selection);
   return selection;
 }
+
+test("compact map cards allow a first stop or return visit, but never adjacent duplicates or a stop over the limit", () => {
+  const PlaceQuick = load("app/[lang]/map/PlaceQuick.tsx", {
+    "@/lib/travel/route-stops.mjs": {stopLimit}, "./place-quick.css": {},
+  }).default;
+  for (const lang of ["ru", "en"]) {
+    const name = catalog.points.bishkek[lang];
+    const card = (count, last) => renderToStaticMarkup(createElement(PlaceQuick, {
+      lang, name, count, last, add: empty, explore: empty, close: empty,
+    }));
+    for (const count of [0, stopLimit - 1]) {
+      const html = card(count, false);
+      assert.ok(html.includes(name) && html.includes(lang === "ru" ? "Добавить в маршрут" : "Add to route"));
+      assert.ok(html.includes(lang === "ru" ? "Изучить" : "Explore"));
+      assert.doesNotMatch(html, /disabled|<img|<details/);
+    }
+    for (const html of [card(1, true), card(stopLimit, false)]) {
+      assert.match(html, /class="km-primary" disabled/);
+      assert.equal(html.match(/disabled/g)?.length, 1);
+    }
+  }
+});
 
 test("guidebook links keep only a validated ID through sign-in and resume in preview, preserving the draft", async () => {
   let account, login;

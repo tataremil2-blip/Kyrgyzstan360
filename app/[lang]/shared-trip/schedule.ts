@@ -1,6 +1,13 @@
+import {assigned,schedule} from "@/lib/trip-budget/engine";
 import type {BudgetInput, Estimate, ViaNight} from "@/lib/trip-budget/types";
 import type {Route} from "../my-travel/local-trips";
 import type {BudgetCache} from "../map/RouteBudget";
+
+export function selectedSchedule(input:BudgetInput){
+  if(!input.daysByNights || input.autoNights)return;
+  const {days,valid}=schedule(input);
+  if(valid)return {days,nights:input.stopNights,via:input.viaNights?.length?input.viaNights:undefined};
+}
 
 // A snapshot includes the actual overnight plan, including suggested villages
 // between stops. Never spread a sender's calculator inputs into this object.
@@ -15,6 +22,10 @@ export function planDraft(route:Route):BudgetCache{
   // A programme link with only a duration still needs its published stays.
   if(!nights&&!via&&(!days||tour||guide))return {};
   const key=tour?"tour-"+tour:guide?"guide-"+guide:"custom";
-  return {[key]:{ids,input:{days,stopNights:nights,viaNights:via,
-    ...(!nights&&!via&&{autoNights:true})}}};
+  const stays={...(nights&&{stopNights:nights}),...(via&&{viaNights:via})};
+  // Only a custom snapshot can end with a night on its last travel day.
+  // Older links without a duration still imply a separate return day.
+  const duration=!tour&&!guide&&days&&days===assigned(stays)
+    ? {daysByNights:true} : days ? {days} : {};
+  return {[key]:{ids,input:{...duration,...stays,...(!nights&&!via&&{autoNights:true})}}};
 }

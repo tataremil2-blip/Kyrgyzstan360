@@ -1,5 +1,5 @@
 import type {SavedBudget,ViaNight} from "@/lib/trip-budget/types";
-import {validBudget} from "@/lib/trip-budget/engine";
+import {assigned,validBudget} from "@/lib/trip-budget/engine";
 import {stopLimit} from "@/lib/travel/route-stops.mjs";
 
 export type Route={ids:string[];guide?:string;tour?:string;key?:string;name?:string;
@@ -22,12 +22,17 @@ const object=(v:unknown):v is Record<string,unknown>=>!!v && typeof v==="object"
 const id=(v:unknown):v is string=>typeof v==="string" && /^[a-z0-9-]{1,64}$/.test(v) && !Object.hasOwn(Object.prototype,v);
 const key=(v:unknown)=>typeof v==="string" && /^[a-f0-9]{32}$/.test(v);
 const revision=(v:unknown)=>Number.isSafeInteger(v) && Number(v)>=0;
+function validSchedule(v:Record<string,unknown>,ids:string[]){
+  const stays={...(v.nights!==undefined&&{stopNights:v.nights}),...(v.via!==undefined&&{viaNights:v.via})};
+  if(validBudget({...stays,...(v.days!==undefined&&{days:v.days})},ids))return true;
+  return !v.guide&&!v.tour&&typeof v.days==="number"&&v.days>0&&
+    validBudget(stays,ids)&&v.days===assigned(stays);
+}
 function route(v:unknown):v is Route{
   return object(v) && Array.isArray(v.ids) && v.ids.length<=stopLimit &&
     v.ids.every((p,i,ids)=>id(p) && (!i||p!==ids[i-1])) &&
     (v.guide===undefined||id(v.guide)) && (v.tour===undefined||id(v.tour)) &&
-    validBudget({...(v.days!==undefined&&{days:v.days}),...(v.nights!==undefined&&{stopNights:v.nights}),
-      ...(v.via!==undefined&&{viaNights:v.via})},v.ids) && (v.key===undefined||key(v.key)) &&
+    validSchedule(v,v.ids) && (v.key===undefined||key(v.key)) &&
     (v.name===undefined||(typeof v.name==="string"&&v.name.length<=160));
 }
 function estimate(v:unknown):v is LocalEstimate{

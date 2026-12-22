@@ -31,7 +31,7 @@ export type NightPlan = {
 export type BudgetInput = {
   mode?: "self" | "guided"; currency?: "USD" | "KGS"; travelers?: number;
   start?: string; end?: string; days?: number; stopNights?: number[];
-  autoNights?: boolean; viaNights?: ViaNight[];
+  daysByNights?: boolean; autoNights?: boolean; viaNights?: ViaNight[];
   car?: "sedan" | "crossover" | "suv" | "custom"; daily?: number;
   insurance?: number; delivery?: number; limit?: number; excess?: number;
   pickupKm?: number; returnKm?: number; detourKm?: number;

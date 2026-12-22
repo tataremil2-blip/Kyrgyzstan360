@@ -73,6 +73,38 @@ test("Only the archived sequence gets a personal route, with no access to remove
   assert.deepEqual(open(current).props.source.route, current);
 });
 
+function localModule(path, modules = {}, localStorage) {
+  const { outputText } = ts.transpileModule(readFileSync(path, "utf8"), {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS },
+  });
+  const out = {};
+  new Function("exports", "require", "localStorage", outputText)(out,
+    key => modules[key] ?? load(key.replace(/^@\//, "../")), localStorage);
+  return out;
+}
+const engineModules = { "@/lib/trip-budget/engine": localModule("lib/trip-budget/engine.ts") };
+
+test("personal stays survive a local save and a shared snapshot without an extra day", () => {
+  const { planDraft, sharedSchedule, selectedSchedule } = localModule("app/[lang]/shared-trip/schedule.ts", engineModules);
+  const { emptyLocalTrips, readLocalTrips } = localModule("app/[lang]/my-travel/local-trips.ts", engineModules,
+    { getItem: () => JSON.stringify(data) });
+  const data = emptyLocalTrips();
+  const ids = ["bishkek", "osh", "bishkek"];
+  const input = { daysByNights: true, stopNights: [0,2,0], viaNights: [[0,"123",2]] };
+  const route = { ids, ...sharedSchedule(input, { days: 4 }) };
+  assert.deepEqual({ids, ...selectedSchedule(input)},route);
+  assert.equal(selectedSchedule({autoNights:true,daysByNights:true}),undefined);
+  data.saved = [{ ...route, key: "a".repeat(32) }];
+  assert.deepEqual(planDraft(readLocalTrips("local").saved[0]).custom.input, input);
+  assert.deepEqual(planDraft({ ...route, days: 5 }).custom.input,
+    { days: 5, stopNights: input.stopNights, viaNights: input.viaNights });
+  assert.deepEqual(planDraft({ ids, nights: input.stopNights }).custom.input, { stopNights: input.stopNights });
+  for (const changes of [{ guide: "tour" }, { tour: "tour" }, { days: 3 }, { nights: [1] }, { via: [[0,"123",-1]] }]) {
+    data.route = { ...route, ...changes };
+    assert.equal(readLocalTrips("local"), null);
+  }
+});
+
 function checkArchivedGuide(guide, oldIds, currentIds, days, stopNights) {
   const old = { guide, ids: oldIds };
   const current = { guide, ids: currentIds };
@@ -90,18 +122,7 @@ function checkArchivedGuide(guide, oldIds, currentIds, days, stopNights) {
     estimates: [estimate, { ...estimate, id: "e".repeat(32), route: { ...old, tour: "other" } }],
   };
   const localStorage = { getItem: key => key === "k360:local-trips:v1:local" ? JSON.stringify(data) : null };
-  function localModule(path, modules = {}) {
-    const { outputText } = ts.transpileModule(readFileSync(path, "utf8"), {
-      compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS },
-    });
-    const out = {};
-    new Function("exports", "require", "localStorage", outputText)(out,
-      key => modules[key] ?? load(key.replace(/^@\//, "../")), localStorage);
-    return out;
-  }
-  const { readLocalTrips } = localModule("app/[lang]/my-travel/local-trips.ts", {
-    "@/lib/trip-budget/engine": localModule("lib/trip-budget/engine.ts"),
-  });
+  const { readLocalTrips } = localModule("app/[lang]/my-travel/local-trips.ts", engineModules, localStorage);
   const local = readLocalTrips("local");
   const expected = structuredClone(data);
   for (const row of [expected.route, expected.saved[0], expected.trash[0], expected.estimates[0].route]) delete row.guide;
