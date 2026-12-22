@@ -61,6 +61,37 @@ test("border posts connect to measured roads and the cliff viewpoint keeps its g
   assert.ok(!direct.road.some(([x,y])=>x===end[0]&&y===end[1]));
 });
 
+test("Konorchek and Chong-Kemin have separate approaches from every other map stop",async()=>{
+  const roads=router(()=>assert.fail("expected local road data"));
+  const canyon="konorchek-access",valley="chong-kemin";
+  const trailhead=[75.814501,42.598772],village=[76.079198,42.734876];
+  for(const [to,end,other] of [[canyon,trailhead,village],[valley,village,trailhead]]){
+    for(const from of Object.keys(catalog.points)){
+      if(from===canyon||from===valley)continue;
+      const [out,back]=await roads([from,to,from],false);
+      assert.deepEqual(out.road.at(-1),end);
+      assert.deepEqual(back.road[0],end);
+      // The highway passes the canyon. Only the actual drop-off is a stop.
+      for(const leg of [out,back]){
+        assert.ok(!leg.road.some(([x,y])=>x===other[0]&&y===other[1]),leg.from+" → "+leg.to);
+      }
+    }
+  }
+});
+
+test("Konorchek skips the valley detour unless selected and preserves directional mileage",async()=>{
+  const roads=router(()=>assert.fail("expected local road data"));
+  const canyon="konorchek-access",valley="chong-kemin";
+  const [out,back]=await roads(["burana",canyon,"burana"],false);
+  assert.deepEqual([out.meters,back.meters],[83522.1,98161.1]);
+  const [first,second,third]=await roads(["burana",valley,canyon,valley],false);
+  assert.deepEqual(first.road.at(-1),second.road[0]);
+  assert.deepEqual(second.road.at(-1),third.road[0]);
+  assert.deepEqual(third.road.at(-1),first.road.at(-1));
+  assert.deepEqual([second.meters,third.meters],[33876.4,48853.1]);
+  assert.equal(roadOptions(catalog.points).burana[canyon],out.meters);
+});
+
 test("All guide itineraries and saved reverse legs use local roads",async()=>{
   let requests=0;
   const roads=router(()=>{requests++;throw Error()});
