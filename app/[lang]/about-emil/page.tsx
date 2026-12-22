@@ -28,6 +28,7 @@ const copy = {
       "Поэтому я всегда спрашиваю, ради чего вы едете. Иногда стоит сократить дневной переезд, чтобы успеть к закату или остаться у озера ещё на одну ночь.",
     ],
     storyLink: "Путешествия со мной",
+    registration: "Свидетельство о регистрации ИП",
     options: "Как поехать",
     gallery: "В дороге с гостями",
     journeys: "Все истории",
@@ -43,6 +44,7 @@ const copy = {
       "That’s why I start by asking what brings you here. Sometimes a shorter drive is worth it for a sunset or one more night by the lake.",
     ],
     storyLink: "Trips with me",
+    registration: "Business registration certificate",
     options: "How to plan a trip",
     gallery: "On the road with my guests",
     journeys: "All stories",
@@ -68,7 +70,10 @@ export default async function AboutEmilPage({ params }: PageProps<"/[lang]/about
           <p className="about-kicker">{text.byline}</p>
           <h1 id="about-emil-title">{text.title}</h1>
           {text.story.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
-          <LocalizedAnchor className="about-link" href="/journeys">{text.storyLink} <span aria-hidden="true">→</span></LocalizedAnchor>
+          <div className="about-links">
+            <LocalizedAnchor className="about-link" href="/journeys">{text.storyLink} <span aria-hidden="true">→</span></LocalizedAnchor>
+            <LocalizedAnchor className="about-link" href="/legal#registration">{text.registration} <span aria-hidden="true">→</span></LocalizedAnchor>
+          </div>
         </div>
         <EmilPhoto lang={lang} portrait />
       </section>

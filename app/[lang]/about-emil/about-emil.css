@@ -39,7 +39,7 @@ body:has(.about-emil-page) > :is(.back-button,.language-switcher) { display: non
 .about-emil-intro h1 { margin-block: var(--k360-space-1) var(--k360-space-3); }
 .about-emil-intro p { max-width: 63ch; text-wrap: pretty; }
 .about-emil-intro p + p { margin-top: var(--k360-space-2); }
-.about-emil-intro .about-link { margin-top: var(--k360-space-2); }
+.about-emil-intro .about-links { display: flex; flex-wrap: wrap; gap: 0 var(--k360-space-4); margin-top: var(--k360-space-2); }
 .about-kicker { text-transform: uppercase; }
 .about-emil-page .about-link {
   display: inline-flex;
