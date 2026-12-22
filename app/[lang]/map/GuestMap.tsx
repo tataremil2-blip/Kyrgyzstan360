@@ -29,6 +29,7 @@ type Props = {
   points: Record<string, {ru: string; en: string; lat: number; lng: number}>;
   lang: "ru" | "en";
   destination: string;
+  paidOnly?:boolean;
   enabled:boolean;
   signedIn:boolean;
   showAccess:boolean;
@@ -49,7 +50,7 @@ function GuestRouteTools({lang, route, freeAccess}: Pick<Props,"lang"> & {route:
   const ru = lang === "ru";
   const access = freeAccess
     ? (ru ? "Первый месяц бесплатно после входа по почте" : "First month free with email sign-in")
-    : (ru ? "Срок доступа истёк" : "Your access has expired");
+    : (ru ? "Premium · $14.99 за год" : "Annual Premium · $14.99");
   const tools = [
     {
       id: "pdf",
@@ -78,7 +79,7 @@ function GuestRouteTools({lang, route, freeAccess}: Pick<Props,"lang"> & {route:
   </div>;
 }
 
-export default function GuestMap({lang, enabled, signedIn, showAccess, options:table, destination, points, tourPins, tourVia, previews,lockedPins}: Props) {
+export default function GuestMap({lang, paidOnly=false, enabled, signedIn, showAccess, options:table, destination, points, tourPins, tourVia, previews,lockedPins}: Props) {
   useEffect(()=>{
     if(enabled && /^#(?:plan|stops)=/.test(location.hash))
       location.replace("/"+lang+"/shared-trip"+location.hash);
@@ -207,7 +208,7 @@ export default function GuestMap({lang, enabled, signedIn, showAccess, options:t
     ? nearRoute(lockedPins,segments):0,[reviewing,preset,stops,lockedPins,segments]);
   const accountLabel=signedIn?t("My account","Личный кабинет"):t("Sign in","Войти");
   const accessLabel=t("Full map","Полная карта");
-  const terms=offer
+  const terms=paidOnly?t("Premium · US$14.99 for one year. No trial or automatic renewal.","Premium · $14.99 за год. Без пробного периода и автопродления."):offer
     ? t("Verify your email to try KyrgyzMap free for one month. Your own trip PDF is included. The guidebook comes with paid access.","Подтвердите почту и пользуйтесь KyrgyzMap бесплатно один месяц. PDF вашего маршрута входит в пробный период. Гайдбук получат в подарок покупатели полной карты.")
     : t("Your free access has ended. Your trips are still in this browser.","Бесплатный доступ закончился. Ваши маршруты остались в этом браузере.");
   const view = accessOpen ? "access" : selected ? "place" : browsing ? "" : panel;
@@ -269,7 +270,7 @@ export default function GuestMap({lang, enabled, signedIn, showAccess, options:t
       </div>
     </MapSheet> : panel==="tours" ? <ReadyTours lang={lang} tour={tour} day={day} selectDay={chooseDay}
       choose={chooseTour} close={overviewMap} custom={showTrip} name={name} applyPreset={applyRoute}
-      status={<>{summary}{tour && day===-1 && <GuestRouteTools lang={lang} route={next} freeAccess={offer}/>}<GuideAdvice ids={[...transit,...(tour?.days[day]?.guidanceVia??[])]} lang={lang}/></>}
+      status={<>{summary}{tour && day===-1 && <GuestRouteTools lang={lang} route={next} freeAccess={offer&&!paidOnly}/>}<GuideAdvice ids={[...transit,...(tour?.days[day]?.guidanceVia??[])]} lang={lang}/></>}
       navigation={<>{directions}{status}</>}/> : reviewing ? <MapSheet className={"km-sheet"+(!stops.length?" km-empty-trip":"")} lang={lang} label={heading} key={"trip"+overview}>
       <PanelHeader lang={lang} title={heading} close={overviewMap}/>
       <div className="km-body guest-body">
@@ -277,7 +278,7 @@ export default function GuestMap({lang, enabled, signedIn, showAccess, options:t
           <RouteStartHint lang={lang}/>
           <button className="km-primary" onClick={overviewMap}>{t("Choose on the map","Выбрать на карте")}</button>
         </div> : <>
-          {stops.length>1&&<GuestRouteTools lang={lang} route={next} freeAccess={offer}/>}
+          {stops.length>1&&<GuestRouteTools lang={lang} route={next} freeAccess={offer&&!paidOnly}/>}
           {summary}
           {offer && nearbyCount>0 && <a className="guest-nearby" href={unlockHref}>
             <strong>{t("More places near your drive","Ещё места вдоль маршрута")} · ≈ {nearbyCount}</strong>

@@ -46,7 +46,7 @@ function takeRoute(flow:string){
   }catch{return ""}
 }
 
-export default function EmailLogin({ru,next,previewLogin=false,signedIn=false}:{ru:boolean;next:string;previewLogin?:boolean;signedIn?:boolean}){
+export default function EmailLogin({ru,next,previewLogin=false,signedIn=false,paidOnly=false}:{ru:boolean;next:string;previewLogin?:boolean;signedIn?:boolean;paidOnly?:boolean}){
   const lang=ru?"ru":"en";
   const t=(en:string,russian:string)=>ru?russian:en;
   const [token,setToken]=useState("");
@@ -135,7 +135,7 @@ export default function EmailLogin({ru,next,previewLogin=false,signedIn=false}:{
       {previewLogin&&<p>{t("Preview sign-in is limited to approved test email addresses.","В предпросмотре вход доступен только для разрешённых тестовых адресов.")}</p>}
       {key!==null&&<Turnstile action="travel_login" previewLogin={previewLogin} locale={lang} reset={reset} onToken={setToken}/>}
     </>}
-    {key&&<label className="mt-reminder">
+    {key&&!paidOnly&&<label className="mt-reminder">
       <input type="checkbox" name="reminder" disabled={busy}/>
       <span>{t("Email me once when my trial month ends with an offer for full map access and a complimentary guidebook. I can cancel in my account.",
         "Хочу получить одно письмо в конце пробного месяца с предложением купить полную карту и получить гайдбук в подарок. Отменить напоминание можно в кабинете.")}</span>

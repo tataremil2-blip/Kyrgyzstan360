@@ -1,3 +1,4 @@
+import {paidMapOnly} from "@/lib/travel/production";
 import "server-only";
 import {get,put,list,BlobPreconditionFailedError} from "@vercel/blob";
 import {getVercelOidcToken} from "@vercel/oidc";
@@ -156,7 +157,7 @@ export async function confirmLink(key:unknown,reminder?:"ru"|"en"){
     sealed=old.sealed;
     return {uid:old.uid,until:old.until,used:true};
   },1);
-  const {until:mapAccessUntil,monthly}=await mapGrant(uid,Date.now());
+  const {until:mapAccessUntil,monthly}=paidMapOnly()?{until:0,monthly:false}:await mapGrant(uid,Date.now());
   const session=token();
   await write(sessionPath(session),{uid,expires:Date.now()+lifetime*1000,mapAccessUntil},undefined,30);
   if(monthly && mapAccessUntil>Date.now() && sealed && (reminder==="ru"||reminder==="en")){
@@ -183,6 +184,7 @@ export async function cancelReminder(uid:string,due:number){
 }
 
 export async function* dueReminders(now:number){
+  if(paidMapOnly())return;
   // Look up just two UTC days. Future addresses and trip data never enter the worker.
   for(const date of [now-day,now]){
     const prefix=root()+"trial-mail/"+new Date(date).toISOString().slice(0,10)+"/";
@@ -199,6 +201,7 @@ export async function* dueReminders(now:number){
   }
 }
 export async function reminderRecipient(uid:string,due:number,job:Extract<Reminder,{state:"pending"}>){
+  if(paidMapOnly())return null;
   const grant=(await read<MapGrant>("map-years/"+uid+".json"))?.value;
   if(grant?.term!=="month" || grantEnd(grant)!==due || due>Date.now() || job.consentVersion!==1 ||
      !Number.isSafeInteger(job.consentAt) || job.consentAt<grant.firstVerifiedAt || job.consentAt>=due)return null;
@@ -230,8 +233,9 @@ export async function identify(key?:string){
   if(!s||!Number.isSafeInteger(s.expires)||s.expires<=Date.now()||!valid(s.uid))return null;
   // Existing verified sessions predate the annual offer. Their 30-day expiry
   // gives us the original session start without retaining any email address.
-  const mapAccessUntil=s.mapAccessUntil===undefined?(await mapGrant(s.uid,s.expires-lifetime*1000,true)).until:s.mapAccessUntil;
-  if(!Number.isSafeInteger(mapAccessUntil)||mapAccessUntil<=0)throw new Reject(503);
+  const paidOnly=paidMapOnly();
+  const mapAccessUntil=paidOnly?0:s.mapAccessUntil===undefined?(await mapGrant(s.uid,s.expires-lifetime*1000,true)).until:s.mapAccessUntil;
+  if(!Number.isSafeInteger(mapAccessUntil)||mapAccessUntil<0)throw new Reject(503);
   // A paid year must be verified independently. A trial is never a receipt.
   type Grant={owner:string;product:string;status:string;start:number;until:number};
   const grant=(await read<Grant>("map-premium/"+s.uid+".json").catch(()=>null))?.value;
@@ -240,11 +244,11 @@ export async function identify(key?:string){
     grant.until===grantEnd({firstVerifiedAt:grant.start})&&grant.until>Date.now()?grant.until:0;
   // Each grant unlocks the same tools. Overlapping grants never add time to
   // each other and the original trial end stays intact for reminders.
-  const previewUntil=previewPremiumEnd(s.uid);
+  const previewUntil=paidOnly?0:previewPremiumEnd(s.uid);
   const freeAccess=mapAccessUntil>Date.now();
   const premiumUntil=Math.max(freeAccess?mapAccessUntil:0,paidUntil,previewUntil);
   const previewPremium=previewUntil>Math.max(mapAccessUntil,paidUntil);
-  return {uid:s.uid,account:{id:s.uid,previewPremium,mode:plannerMode(),expires:Math.min(s.expires,premiumUntil||mapAccessUntil),mapAccessUntil,premiumUntil,
+  return {uid:s.uid,account:{id:s.uid,previewPremium,mode:plannerMode(),expires:premiumUntil?Math.min(s.expires,premiumUntil):s.expires,mapAccessUntil,premiumUntil,
     freeAccess,operator:isAccountOperator(s.uid),
     route:{ids:[] as string[]},revision:0,stars:[] as string[],saved:[],trash:[]}};
 }

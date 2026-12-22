@@ -1,3 +1,4 @@
+import {paidMapOnly} from "@/lib/travel/production";
 import {AccountCleanup} from "../map/Premium";
 import Image from "next/image";
 import {notFound,redirect} from "next/navigation";
@@ -26,6 +27,7 @@ export default async function MyTravel({params,searchParams}:{
   const {lang}=await params;
   if(lang!=="ru"&&lang!=="en")notFound();
   const {enabled,unavailable,account,active,rateOperator}=await travelSession();
+  const paidOnly=paidMapOnly();
   const map="/"+lang+"/map";
   const ru=lang==="ru";
   const t=(en:string,russian:string)=>ru?russian:en;
@@ -43,7 +45,7 @@ export default async function MyTravel({params,searchParams}:{
   const next=/^(kg12|expedition|shared)=/.test(intent)?"":intent;
   // Preview the guidebook programme without replacing the traveller's draft.
   if(account&&active&&next)redirect(map+"?"+next+(next.startsWith("guide=")?"&view=tours":""));
-  const reminder=account?await reminderPending(account.id,account.mapAccessUntil).catch(()=>null):false;
+  const reminder=account&&!paidOnly?await reminderPending(account.id,account.mapAccessUntil).catch(()=>null):false;
 
   const [selection,tool]=next.split("&tool=");
   const [destination,id]=selection.split("=");
@@ -94,22 +96,22 @@ export default async function MyTravel({params,searchParams}:{
     {!account||!active?<section className={"mt-welcome mt-access"+(!account?" mt-login":"")}>
       {picture}
       <div>
-        <h2>{account?t("Your Premium access has ended","Доступ к Premium закончился"):title}</h2>
+        <h2>{paidOnly?t("Annual Premium · $14.99","Premium на год · $14.99"):account?t("Your Premium access has ended","Доступ к Premium закончился"):title}</h2>
         {selected&&<p className="mt-selection">{t("Your selection","Вы выбрали")} · <strong>{selected}</strong></p>}
         <p>{t("The full map includes "+count+" places. Save your stops, estimate costs and download your route as a PDF.",
           "На полной карте "+count+" мест. Сохраняйте остановки, рассчитывайте стоимость поездки и скачивайте маршрут в PDF.")}</p>
         {account?<div>
-          <p>{t("Signing in again won’t restart the trial. You can still plan trips on the guest map.",
+          <p>{paidOnly?t("One payment for a year. No free trial or automatic renewal.","Разовый платёж за год. Без пробного периода и автопродления."):t("Signing in again won’t restart the trial. You can still plan trips on the guest map.",
             "Повторный вход не продлевает доступ. На гостевой карте по-прежнему можно собирать маршруты.")}</p>
           <div className="mt-actions">
             <a className="mt-link" href={"/"+lang+"/kyrgyzmap#premium"}>{t("Request annual Premium","Оставить заявку на год Premium")} →</a>
             <a href={map}>{t("Guest map","Гостевая карта")} →</a>
           </div>
         </div>:<>
-          <p>{t("Your first email verification unlocks every Premium feature free for one calendar month. Signing in again won’t restart the trial. There’s no automatic charge or renewal.",
+          <p>{paidOnly?t("Sign in to access a paid year. There is no free trial.","Войдите для доступа к оплаченному году Premium. Пробного периода нет."):t("Your first email verification unlocks every Premium feature free for one calendar month. Signing in again won’t restart the trial. There’s no automatic charge or renewal.",
             "Первое подтверждение почты бесплатно открывает все функции Premium на один календарный месяц. Повторный вход не продлевает срок. Списаний и автопродления нет.")}</p>
-          <div className="mt-actions"><EmailLogin ru={ru} next={next} previewLogin={previewChallenge()}/></div>
-          <a className="mt-link" href={"/"+lang+"/kyrgyzmap"+(next?"?next="+encodeURIComponent(next):"")}>{t("See what’s included","Что откроется после входа")} →</a>
+          <div className="mt-actions"><EmailLogin ru={ru} next={next} paidOnly={paidOnly} previewLogin={previewChallenge()}/></div>
+          <a className="mt-link" href={"/"+lang+"/kyrgyzmap"+(next?"?next="+encodeURIComponent(next):"")}>{t("See what’s included","Что входит в Premium")} →</a>
         </>}
         <MapSnapshot ru={ru} count={count}/>
       </div>

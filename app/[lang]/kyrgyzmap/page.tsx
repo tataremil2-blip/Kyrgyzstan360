@@ -1,3 +1,4 @@
+import {paidMapOnly} from "@/lib/travel/production";
 import { policy } from "@/lib/payments/policy";
 import {notFound} from "next/navigation";
 import {isLocale} from "@/lib/i18n";
@@ -29,6 +30,7 @@ export default async function KyrgyzMapPage({params,searchParams}:Props) {
   const ru=lang==="ru";
   const t=(ruText:string,enText:string)=>ru?ruText:enText;
   const {enabled,active,account}=await travelSession();
+  const paidOnly=paidMapOnly();
   const intent=accountIntent((await searchParams).next);
   const next=/^(stops|preset|place|tour|view|guide)=/.test(intent)?intent:"view=places";
   const route="/"+lang+"/map?"+next+(next.startsWith("guide=")?"&view=tours":"");
@@ -55,7 +57,7 @@ export default async function KyrgyzMapPage({params,searchParams}:Props) {
             <a className="k360-primary-button" href={go}>{action} <span aria-hidden="true">→</span></a>
             <a className="ky-jump" href="#example">{t("Пример поездки","Sample trip")} <span aria-hidden="true">↓</span></a>
           </div>
-          {!account&&<small>{t("Месяц Premium бесплатно · Без автопродления","One free month of Premium · No auto-renewal")}</small>}
+          {!account&&!paidOnly&&<small>{t("Месяц Premium бесплатно · Без автопродления","One free month of Premium · No auto-renewal")}</small>}
           <a className="ky-included" href="#updates">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
               <path d="M3 8h18v4H3zM5 12v9h14v-9M12 8v13M12 8C4 8 4 3 7.5 3 10 3 12 8 12 8ZM12 8C20 8 20 3 16.5 3 14 3 12 8 12 8Z"/>
@@ -122,8 +124,8 @@ export default async function KyrgyzMapPage({params,searchParams}:Props) {
       <section id="access" className="ky-access">
         <div>
           <span className="ky-label">KyrgyzMap</span>
-          <h2>{active?t("Premium уже открыт","Premium is active"):account?t("Доступ к Premium закончился","Your Premium access has ended"):t("Месяц Premium бесплатно","Try Premium free for a month")}</h2>
-          {!account&&<p>{t("После первого подтверждения почты вам доступны все функции Premium на один календарный месяц. Повторный вход не продлевает срок. Автоматических списаний нет.",
+          <h2>{active?t("Premium уже открыт","Premium is active"):paidOnly?t("Premium на год · $14.99","Annual Premium · $14.99"):account?t("Доступ к Premium закончился","Your Premium access has ended"):t("Месяц Premium бесплатно","Try Premium free for a month")}</h2>
+          {!account&&!paidOnly&&<p>{t("После первого подтверждения почты вам доступны все функции Premium на один календарный месяц. Повторный вход не продлевает срок. Автоматических списаний нет.",
             "Your first email verification unlocks every Premium feature for one calendar month. Signing in again won’t restart the trial. There’s no automatic charge.")}</p>}
           {account&&active&&<p>{account.previewPremium?t("Тестовый Premium по ","Premium preview through "):t("Premium действует до ","Premium is active until ")}{new Date(account.previewPremium?account.premiumUntil-1:account.premiumUntil).toLocaleDateString(ru?"ru-RU":"en-GB",{dateStyle:"long",timeZone:"Asia/Bishkek"})}</p>}
           {hasTrip&&!account&&<p><strong>{t("Откройте письмо в этом браузере, чтобы вернуться к выбранному маршруту.","Open the email in this browser to resume your route.")}</strong></p>}
@@ -131,7 +133,7 @@ export default async function KyrgyzMapPage({params,searchParams}:Props) {
             "Premium syncs favourite places across devices. Routes and estimates stay in this browser. Download a PDF before you travel.")}</p>
         </div>
         {account?<a className="k360-primary-button" href={go}>{action} →</a>
-          :enabled?<EmailLogin ru={ru} next={next} previewLogin={previewChallenge()}/>
+          :enabled?<EmailLogin ru={ru} next={next} paidOnly={paidOnly} previewLogin={previewChallenge()}/>
           :<div><p role="status">{t("Вход по почте сейчас недоступен. Пока можно собрать маршрут на гостевой карте.","Email sign-in is currently unavailable. You can still plan a guest route.")}</p>
             <a className="k360-text-link" href={route}>{t("К карте","Go to map")} →</a></div>}
       </section>
@@ -152,7 +154,7 @@ export default async function KyrgyzMapPage({params,searchParams}:Props) {
           </ul>
           <p>{active
             ? t("Откройте меню карты и нажмите «Установить KyrgyzMap на рабочий стол».","Open the map menu and select “Add KyrgyzMap to your home screen”.")
-            : t("Все функции карты доступны и в пробный месяц. Чтобы оформить Premium на год, оставьте заявку. Условия подтвердим отдельно.","The free month includes all map features. Request a year of Premium and we’ll confirm the details separately.")}</p>
+            : paidOnly?t("Без пробного периода. Вход по почте не открывает платные функции.","No free trial. Signing in does not unlock paid features."): t("Все функции карты доступны и в пробный месяц. Чтобы оформить Premium на год, оставьте заявку. Условия подтвердим отдельно.","The free month includes all map features. Request a year of Premium and we’ll confirm the details separately.")}</p>
           {!active&&<p>{policy[ru?"ru":"en"].map} <a href={"/"+lang+"/terms#premium"}>{t("Условия и возврат","Terms and refunds")}</a></p>}
         </div>
         {active?<a className="k360-primary-button" href={route}>{action} →</a>:

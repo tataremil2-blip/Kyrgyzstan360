@@ -76,6 +76,10 @@ export function accountsEnabled() {
     !!process.env.RESEND_FROM_EMAIL?.trim();
 }
 
+export function paidMapOnly() {
+  return process.env.FREEDOMPAY_MODE === "live";
+}
+
 export function freeAccess() {
-  return accountsEnabled();
+  return accountsEnabled() && !paidMapOnly();
 }

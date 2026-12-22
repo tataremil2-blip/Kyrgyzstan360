@@ -1,3 +1,4 @@
+import {paidMapOnly} from "@/lib/travel/production";
 import {notFound, redirect} from "next/navigation";
 import {roadTable} from "@/lib/travel/roads";
 import {travelSession} from "@/lib/travel/session";
@@ -51,7 +52,7 @@ export default async function MapPage({params,searchParams}:PageProps<"/[lang]/m
     const openPlace=typeof query.place==="string" && Object.hasOwn(guestPoints,query.place);
     const publicSelection=destination.startsWith("guide=")?destination:selection({tour:query.tour,preset:query.preset,stops:query.stops,
       place:openPlace?query.place:undefined,view:query.view==="trip"||query.view==="tours"?query.view:undefined});
-    return <GuestMap lang={lang} points={guestPoints} lockedPins={lockedPins} tourPins={tourPins} tourVia={tourVia}
+    return <GuestMap paidOnly={paidMapOnly()} lang={lang} points={guestPoints} lockedPins={lockedPins} tourPins={tourPins} tourVia={tourVia}
       options={roadTable(guestPoints)} previews={placePreviews(guestPoints,lang)}
       destination={publicSelection} enabled={enabled} signedIn={!!account}
       showAccess={!!(query.saved||query.guide||query.itinerary||(query.place&&!openPlace))}/>;
