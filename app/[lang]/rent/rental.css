@@ -1,0 +1,104 @@
+body:has(.rental) > :is(.mobile-site-header, .language-switcher, .back-button) { display: none; }
+.rental > .k360-container {
+  display: grid;
+  gap: clamp(32px, 4.2vw, 56px);
+  padding-block: clamp(24px, 3vw, 40px) 56px;
+  overflow-wrap: anywhere;
+}
+.rental :is(section, article) { scroll-margin-top: 82px; }
+.rental .k360-container :is(h1, h2, h3) {
+  margin: 0;
+  color: var(--k360-forest);
+  font-weight: 750;
+  line-height: 1.12;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+.rental .k360-container h1 { font-size: clamp(36px, 4.1vw, 55px); letter-spacing: -.05em; margin: 10px 0 16px; }
+.rental .k360-container h2 { font-size: clamp(25px, 2.6vw, 34px); }
+.rental .k360-container h3 { font-size: clamp(20px, 1.75vw, 23px); }
+.rental .k360-container p:not(.k360-kicker) { margin: 10px 0 0; color: var(--k360-muted); font-size: 16px; line-height: 1.5; }
+.rental .k360-container a:not(.k360-primary-button) {
+  color: var(--k360-pine);
+  font-weight: 680;
+  font-size: 15px;
+  letter-spacing: -.012em;
+  line-height: 1.35;
+  text-decoration: none;
+}
+.rental .k360-container a:not(.k360-primary-button):hover { text-decoration: underline; text-underline-offset: 4px; }
+.rental .k360-container :is(a,summary):focus-visible { outline: 3px solid var(--k360-orange); outline-offset: 3px; }
+.rental .rental-lead, .rental .rental-info { display: grid; grid-template-columns: minmax(0, .96fr) minmax(0, 1.04fr); gap: clamp(24px, 4vw, 54px); align-items: center; }
+.rental-photo { position: relative; overflow: hidden; border-radius: var(--k360-radius); background: var(--k360-mist); }
+.rental-photo img { object-fit: cover; }
+.rental-lead .rental-photo { width: 100%; aspect-ratio: 1.48; }
+.rental .rental-lead p:not(.k360-kicker) { font-size: clamp(16px, 1.35vw, 18px); max-width: 55ch; text-wrap: pretty; }
+.rental-lead small, .rental-credit { display: block; margin-top: 12px; color: var(--k360-muted); line-height: 1.45; font-size: 14px; }
+.rental .k360-container .rental-credit, .rental .k360-container .rental-credit a { font-size: 13px; }
+.rental-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 0 20px; margin-top: 22px; }
+.rental-actions a, .rental-pair a, .rental-info a { display: inline-flex; align-items: center; min-height: 44px; }
+.rental .rental-pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; margin-top: 20px; }
+.rental .rental-pair article {
+  display: grid;
+  grid-template-columns: 37% 1fr;
+  gap: 18px;
+  padding: 14px;
+  background: var(--k360-surface);
+  border: 1px solid var(--k360-line);
+  border-radius: var(--k360-radius);
+}
+.rental .rental-car .rental-photo { border-radius: 13px; align-self: center; aspect-ratio: 1.28; }
+.rental .rental-pair article > div:last-child { display: flex; flex-direction: column; align-items: start; padding-top: 5px; }
+.rental .rental-pair p:not(.k360-kicker) { margin: 8px 0 4px; font-size: 15px; }
+.rental .rental-pair article a { margin-top: auto; }
+.rental .rental-info { align-items: start; }
+.rental #budget, .rental #request { padding: clamp(20px, 2.5vw, 32px); border-radius: var(--k360-radius); background: var(--k360-mist); }
+.rental #budget h2 { margin-top: 10px; }
+.rental #budget dl { margin-block: 16px; border-block: 1px solid #c6d9d2; font-size: 16px; line-height: 1.4; }
+.rental #budget dl div { display: flex; justify-content: space-between; align-items: baseline; padding-block: 12px; gap: 12px; }
+.rental #budget dl div + div { border-top: 1px solid #c6d9d2; }
+.rental #budget dd { margin: 0; white-space: nowrap; font-size: 19px; font-weight: 740; font-variant-numeric: tabular-nums; }
+.rental #budget a { margin-top: 8px; }
+.rental #faq h2 { margin-bottom: 16px; }
+.rental #faq details { border-bottom: 1px solid var(--k360-line); }
+.rental #faq summary { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding-block: 15px; cursor: pointer; font-weight: 660; line-height: 1.4; list-style: none; }
+.rental #faq summary::-webkit-details-marker { display: none; }
+.rental #faq summary::after { content: "+"; font-size: 22px; line-height: 1; color: var(--k360-pine); }
+.rental #faq details[open] summary::after { content: "−"; }
+.rental #faq details p:not(.k360-kicker) { margin: 0 0 16px; }
+.rental-related { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 0 20px; }
+.rental #request { display: flex; gap: 24px; justify-content: space-between; align-items: center; }
+.rental #request p:not(.k360-kicker) { max-width: 63ch; }
+.rental #request a { flex: none; }
+.rental .rental-extras article { grid-template-columns: auto 1fr; padding: 20px 20px 10px; }
+.rental .rental-extras svg { color: var(--k360-orange); }
+@media (max-width: 1020px) {
+  .rental .rental-pair:has(.rental-car) { grid-template-columns: 1fr; }
+  .rental .rental-pair .rental-car { grid-template-columns: 180px minmax(0,1fr); }
+}
+@media (max-width: 850px) {
+  .rental #request { display: grid; gap: 18px; }
+  .rental .rental-actions { margin-top: 16px; }
+  .rental .rental-actions .k360-primary-button { width: auto; }
+}
+@media (max-width: 760px) {
+  .rental .rental-lead, .rental .rental-info, .rental .rental-pair { grid-template-columns: minmax(0,1fr); }
+  .rental .rental-pair { gap: 12px; margin-top: 14px; }
+  .rental-lead .rental-photo { aspect-ratio: 1.92; }
+  .rental-lead small { margin-top: 6px; }
+  .rental .rental-pair .rental-car { grid-template-columns: minmax(88px, 31%) minmax(0,1fr); padding: 12px; gap: 12px; }
+  .rental .rental-car .rental-photo { align-self: start; margin-top: 5px; aspect-ratio: 1.15; }
+  .rental .rental-extras article { gap: 12px; padding: 14px 14px 6px; }
+  .rental .rental-extras svg { width: 32px; }
+  .rental .k360-container h1 { font-size: clamp(32px, 7.6vw, 41px); }
+  .rental .k360-container a:not(.k360-primary-button) { font-size: 14px; }
+  .rental .k360-container .rental-credit a { font-size: 13px; }
+}
+@media (max-width: 480px) {
+  .rental .rental-actions { gap: 0 12px; }
+  .rental .rental-pair .rental-car { align-items: center; }
+  .rental .rental-pair .rental-car > div:last-child { display: contents; }
+  .rental .rental-car :is(p,a) { grid-column: span 2; }
+  .rental .rental-car p:not(.k360-kicker) { margin: 0; }
+  .rental .rental-car a { margin-block: -6px; }
+}

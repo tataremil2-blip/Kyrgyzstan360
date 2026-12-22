@@ -135,15 +135,34 @@ const copy = {
   },
 };
 
+const rentalLabels = {
+  en: {
+    contactExample: "you@example.com",
+    heading: "Your rental", chooseTrip: "Change rental option", wishes: "Rental details (optional)",
+    placeholder: "Pick-up and return dates, group size, route and equipment",
+  },
+  fr: {
+    contactExample: "vous@exemple.fr",
+    heading: "Votre location", chooseTrip: "Changer de location", wishes: "Détails de la location (facultatif)",
+    placeholder: "Dates de départ et de retour, nombre de personnes, itinéraire et matériel",
+  },
+  it: {
+    contactExample: "nome@esempio.it",
+    heading: "Il tuo noleggio", chooseTrip: "Modifica la scelta", wishes: "Dettagli del noleggio (facoltativi)",
+    placeholder: "Date di ritiro e riconsegna, numero di persone, itinerario e attrezzatura",
+  },
+};
+
 export default function TripRequestForm({
-  locale, waitlist: launch = false, mini = false, page = "", context = "", routeHref = "",
+  locale, waitlist: launch = false, mini = false, rental = false, page = "", context = "", routeHref = "",
   initialDuration = "", initialTravelers = "", initialTravelDates = "", source = "",
 }: {
-  locale: Locale; waitlist?: boolean; mini?: boolean; page?: string; context?: string; routeHref?: string;
+  locale: Locale; waitlist?: boolean; mini?: boolean; rental?: boolean; page?: string; context?: string; routeHref?: string;
   initialDuration?: string; initialTravelers?: string; initialTravelDates?: string; source?: string;
 }) {
   const waitlist = launch || mini;
-  const text = copy[locale];
+  const rentalText = rental && locale !== "ru" ? rentalLabels[locale] : undefined;
+  const text = rentalText ? { ...copy[locale], ...rentalText } : copy[locale];
   const ru = locale === "ru";
   const [form, setForm] = useState({ ...initial,  durationDays: initialDuration, travelers: initialTravelers, travelDates: initialTravelDates });
   const [errors, setErrors] = useState<string[]>([]);
@@ -302,7 +321,7 @@ export default function TripRequestForm({
           ].filter(Boolean).join(" · ")}</p>}
           {routeHref
             ? <a href={routeHref}>{text.editRoute} →</a>
-            : <a href={`/${locale}/tours`}>{text.chooseTrip} →</a>}
+            : <a href={rental ? `/${locale}/rent#vehicles` : `/${locale}/tours`}>{text.chooseTrip} →</a>}
         </div>}
         {!waitlist && <label className="trip-field">{text.name}
           <input name="name" autoComplete="name" maxLength={120} required value={form.name} onChange={event => update("name", event.target.value)} aria-invalid={Boolean(errorFor("name"))} aria-describedby={describedBy("name")} />{error("name")}
@@ -312,9 +331,9 @@ export default function TripRequestForm({
             id={launch ? "guide-waitlist-email" : undefined} ref={launch ? waitlistEmail : undefined}
             inputMode={launch ? "email" : undefined} spellCheck={launch ? false : undefined}
             list={suggestions.length ? "guide-email-domains" : undefined}
-            placeholder={locale === "fr"
+            placeholder={rentalText?.contactExample ?? (locale === "fr"
               ? waitlist ? "vous@exemple.fr" : "vous@exemple.fr  /  +33…  /  @identifiant"
-              : waitlist ? "you@example.com" : "you@example.com  /  +996…  /  @username"} maxLength={254} required
+              : waitlist ? "you@example.com" : "you@example.com  /  +996…  /  @username")} maxLength={254} required
             value={launch ? undefined : form.email} onChange={event => update("email", event.target.value)}
             aria-invalid={Boolean(errorFor("email") || errorFor("contact"))} aria-describedby={describedBy("email") || describedBy("contact")} />{error("email")}{error("contact")}
         </label>

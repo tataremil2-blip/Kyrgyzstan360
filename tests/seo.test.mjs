@@ -229,6 +229,24 @@ test("guide attribution never includes arbitrary slugs, routes or user input", (
   assert.equal(publicAnalyticsPath("/ru/guides/foo/bar"), undefined);
 });
 
+test('rental landing pages have distinct local search titles, alternates and edit dates', () => {
+  const locations = { en: 'Bishkek', fr: 'Bichkek', it: 'Bishkek' };
+  const rentalUrls = sitemap().filter(item => item.url.endsWith('/rent'));
+  assert.equal(rentalUrls.length, 4);
+  for (const [lang, city] of Object.entries(locations)) {
+    const meta = seo.metadataFor(lang, '/rent');
+    const url = seo.canonical(lang, '/rent');
+    assert.equal(meta.alternates.canonical, url);
+    assert.equal(meta.alternates.languages[lang], url);
+    assert.equal(meta.alternates.languages['x-default'], seo.canonical('en', '/rent'));
+    assert.ok(meta.title.includes(city) && meta.title.includes('4×4'));
+    assert.match(meta.description, /Land Cruiser 100.+Lexus LX 470/);
+    assert.notEqual(meta.title, seo.metadataFor(lang, '/guides/kyrgyzstan-car-rental').title);
+    assert.equal(rentalUrls.find(item => item.url === url).lastModified, '2026-12-22');
+  }
+  assert.equal(rentalUrls.find(item => item.url === seo.canonical('ru', '/rent')).lastModified, undefined);
+});
+
 test("experience links lead to rental and photography pages in every language", () => {
   const { experienceArticle } = load("lib/experience-articles.ts");
   const { localizedHref } = load("lib/i18n.ts");

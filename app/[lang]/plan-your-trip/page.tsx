@@ -18,6 +18,12 @@ import TripRequestForm from "./TripRequestForm";
 import "./trip-request.css";
 import "./mobile-overrides.css";
 
+const rentalIntro = {
+  en: { title: "Request a rental quote", description: "Share your dates and route. Emil will check availability and prices with local rental companies." },
+  fr: { title: "Demander un devis de location", description: "Indiquez vos dates et votre itinéraire. Emil vérifiera les disponibilités et les tarifs auprès des loueurs locaux." },
+  it: { title: "Richiedi un preventivo di noleggio", description: "Indica le date e l’itinerario. Emil verificherà disponibilità e tariffe con i noleggiatori locali." },
+};
+
 const copy = {
   en: {
     title: "Plan your trip", description: "Tell us what you’d like to see and how much time you have. Our local team will suggest a route that fits.",
@@ -96,6 +102,8 @@ export default async function PlanYourTrip({ params, searchParams }: PageProps<"
   const initialTravelers = typeof query.travelers === "string" && /^([1-9]\d?|100)$/.test(query.travelers) ? query.travelers : "";
   const initialTravelDates = typeof query.dates === "string" ? query.dates.slice(0, 180) : "";
   const from = typeof query.from === "string" && /^\/(ru|en|it|fr)(?:\/(?:rent|winter-freeride|about-emil|journeys|(?:tours|experiences|journeys)\/[a-z0-9-]+))?$/.test(query.from) ? query.from : "";
+  const rental = lang !== "ru" && from === `/${lang}/rent` && !!context && !source && !routeHref;
+  const intro = rental ? rentalIntro[lang] : text;
   return <>
     <header className="k360-header trip-header">
       <LocalizedAnchor className="k360-brand" href="/"><SiteMark /></LocalizedAnchor>
@@ -105,13 +113,13 @@ export default async function PlanYourTrip({ params, searchParams }: PageProps<"
     <main className="trip-request">
     <div className="trip-request-nav"><TripBackLink locale={lang} /></div>
     <header className="trip-request-hero">
-      <h1 id="trip-form-heading">{text.title}</h1><p>{text.description}</p>
+      <h1 id="trip-form-heading">{intro.title}</h1><p>{intro.description}</p>
       {!context && !source && <div className="trip-map">
         <div><h2>{text.mapTitle}</h2><p>{text.mapText}</p></div>
         <a className="k360-primary-button" href={`/${lang}/map`}>{text.mapLink} <span aria-hidden="true">→</span></a>
       </div>}
     </header>
-    <TripRequestForm key={JSON.stringify(query)} page={routeHref ? `/${lang}/map` : from || (source === "winter-freeride-8-days" ? "/" + lang + "/winter-freeride" : source.startsWith("journey-") ? "/" + lang + "/journeys/" + source.slice(8) : source ? "/" + lang + "/tours/" + source : "")} locale={lang} routeHref={routeHref} context={context} initialDuration={initialDuration} initialTravelers={initialTravelers} initialTravelDates={initialTravelDates} source={source} />
+    <TripRequestForm key={JSON.stringify(query)} rental={rental} page={routeHref ? `/${lang}/map` : from || (source === "winter-freeride-8-days" ? "/" + lang + "/winter-freeride" : source.startsWith("journey-") ? "/" + lang + "/journeys/" + source.slice(8) : source ? "/" + lang + "/tours/" + source : "")} locale={lang} routeHref={routeHref} context={context} initialDuration={initialDuration} initialTravelers={initialTravelers} initialTravelDates={initialTravelDates} source={source} />
     <div className="after-request"><MiniGuide /></div>
     <section className="trip-supporting-links" aria-label={lang === "fr" ? "Liens utiles" : lang === "it" ? "Link utili" : lang === "ru" ? "Полезные ссылки" : "Helpful links"}>
       <article><h2>{text.storiesTitle}</h2><p>{text.storiesText}</p><a href={`/${lang}/journeys`}>{text.storiesLink} <span>→</span></a></article>

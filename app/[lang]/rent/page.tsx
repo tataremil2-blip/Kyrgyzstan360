@@ -5,6 +5,9 @@ import { LocalizedAnchor } from "@/app/LocalizedLink";
 import Link from "@/app/LocalizedLink";
 import InquiryForm from "../InquiryForm";
 import SectionPageNav from "../SectionPageNav";
+import { notFound } from "next/navigation";
+import { isLocale } from "@/lib/i18n";
+import Rental from "./Rental";
 import "./rent.css";
 
 const categories = [
@@ -13,7 +16,10 @@ const categories = [
   { number: "03", title: "Hiking gear", copy: "Tents, sleeping systems, cooking equipment and the essentials for multi-day walks in the mountains.", image: "/field/ala-archa-camp.webp", alt: "Hiking tent in the mountains" },
 ];
 
-export default async function RentPage() {
+export default async function RentPage({ params }: PageProps<"/[lang]/rent">) {
+  const { lang } = await params;
+  if (!isLocale(lang)) notFound();
+  if (lang !== "ru") return <Rental lang={lang} />;
   const translate = await getTranslator();
   return <main className="rent-page">
     <header className="rent-header"><Link className="brand" href="/"><SiteMark/></Link><Link href="/trips">{translate("← ALL ADVENTURES")}</Link></header>

@@ -113,6 +113,41 @@ async function inspect(lang, query) {
   return selection;
 }
 
+for (const lang of ['en', 'fr', 'it']) {
+  test(lang + ' rentals preserve the selected vehicle or equipment without creating a tour booking', async () => {
+    const rental = load("app/[lang]/rent/Rental.tsx", {
+      "next/image": empty, "@/app/LocalizedLink": { LocalizedAnchor: "a" },
+      "@/lib/trip-budget/default-rates": load("lib/trip-budget/default-rates.ts"),
+      "../LandingHeader": empty, "./rental-copy": load("app/[lang]/rent/rental-copy.ts"),
+      "../phase4-home.css": {}, "../landing.css": {}, "./rental.css": {},
+    }).default;
+    const html = renderToStaticMarkup(createElement(rental, { lang }));
+    for (const id of ['vehicles', 'gear', 'motorcycles', 'request', 'overview', 'budget', 'faq']) {
+      assert.ok(html.includes('id="' + id + '"'));
+    }
+    assert.match(html, /560 USD/);
+    assert.match(html, /700 USD/);
+    const links = Array.from(html.matchAll(/href="(\/plan-your-trip\?[^"]+)"/g), m =>
+      new URL(m[1].replaceAll('&amp;', '&'), 'https://example.invalid'));
+    assert.equal(links.length, 5);
+    const choices = new Set();
+    for (const link of links) {
+      assert.equal(link.hash, '#trip-form');
+      const selection = await inspect(lang, Object.fromEntries(link.searchParams));
+      assert.equal(selection.page, '/' + lang + '/rent');
+      assert.equal(selection.rental, true);
+      assert.equal(selection.source, '');
+      assert.equal(selection.context, link.searchParams.get('trip'));
+      choices.add(selection.context);
+    }
+    assert.equal(choices.size, 5);
+    for (const model of ['Toyota Land Cruiser 100', 'Lexus LX 470']) {
+      assert.equal([...choices].filter(c => c.includes(model)).length, 1);
+    }
+    assert.equal((await inspect(lang, { from: '/' + lang + '/tours/group', trip: 'Group tour' })).rental, false);
+  });
+}
+
 test("French enquiries preserve the itinerary, map selection and French tour source", async () => {
   const route = await inspect("fr", { stops: "bishkek,burana,bishkek" });
   assert.equal(route.context, "Je souhaite un devis pour cet itinéraire. Bichkek → Tour de Bourana → Bichkek");
