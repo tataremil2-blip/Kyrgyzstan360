@@ -32,6 +32,9 @@ export default async function CookiePolicyPage({ params }: PageProps<"/[lang]/co
           ? "Защищённый файл cookie нужен для входа в кабинет и действует до 30 дней или до выхода. В этом браузере остаются ваши маршруты, избранное и сметы. Очистка данных сайта удалит эти копии. Перед очисткой скачайте нужные PDF."
           : "A secure cookie keeps you signed in for up to 30 days or until you sign out. Your routes, favourites and estimates stay in this browser. Clearing site data deletes these local copies. Download your PDFs first."}</p>
       </div></article>
+      <article><div><h2>{ru?"Статус заказа":"Order status"}</h2>
+        <p>{ru?"После перехода к оплате PDF защищённый cookie __Host-k360-order хранит номер заказа до 24 часов для проверки статуса. Он не содержит реквизитов карты.":"When you proceed to PDF checkout, the secure __Host-k360-order cookie holds the order reference for up to 24 hours to check payment status. It contains no card details."}</p>
+      </div></article>
       <CookieSettings />
     </section>
   </LegalLayout>;

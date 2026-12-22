@@ -1,3 +1,4 @@
+import { policy } from "@/lib/payments/policy";
 import { getTranslator } from "@/lib/server-translations";
 import LegalLayout from "../legal/LegalLayout";
 
@@ -53,4 +54,4 @@ export default async function PrivacyPage({ params }: PageProps<"/[lang]/privacy
     <p>{locale === "ru"
       ? "Если вы запросите вход со страницы приглашения, сервер зашифрует копию маршрута и добавит её в одноразовую ссылку в письме. После подтверждения маршрут откроется в том браузере, где вы перешли по ссылке. Ссылка действует 15 минут. Мы не сохраняем копию маршрута в базе. Не пересылайте письмо со ссылкой для входа."
       : "When you request sign-in from a shared trip, the server encrypts a copy of the itinerary and includes it in the single-use email link. After confirmation, the trip opens in the browser where you opened the link. The link expires in 15 minutes. We do not store this copy in our database. Do not forward the sign-in email."}</p>
-  </div></article><article><div><h2>{analyticsTitle}</h2><p>{analyticsBody}</p></div></article></section></LegalLayout>; }
+  </div></article><article><div><h2>{policy[locale].dataTitle}</h2><p>{policy[locale].data}</p></div></article><article><div><h2>{analyticsTitle}</h2><p>{analyticsBody}</p></div></article></section></LegalLayout>; }

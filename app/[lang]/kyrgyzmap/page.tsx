@@ -1,3 +1,4 @@
+import { policy } from "@/lib/payments/policy";
 import {notFound} from "next/navigation";
 import {isLocale} from "@/lib/i18n";
 import {metadataFor,pageSchema} from "@/lib/seo";
@@ -152,6 +153,7 @@ export default async function KyrgyzMapPage({params,searchParams}:Props) {
           <p>{active
             ? t("Откройте меню карты и нажмите «Установить KyrgyzMap на рабочий стол».","Open the map menu and select “Add KyrgyzMap to your home screen”.")
             : t("Все функции карты доступны и в пробный месяц. Чтобы оформить Premium на год, оставьте заявку. Условия подтвердим отдельно.","The free month includes all map features. Request a year of Premium and we’ll confirm the details separately.")}</p>
+          {!active&&<p>{policy[ru?"ru":"en"].map} <a href={"/"+lang+"/terms#premium"}>{t("Условия и возврат","Terms and refunds")}</a></p>}
         </div>
         {active?<a className="k360-primary-button" href={route}>{action} →</a>:
           <a className="k360-primary-button" href={"https://map.kyrgyzstan360.com/premium?lang="+lang+"&feature=places"}>

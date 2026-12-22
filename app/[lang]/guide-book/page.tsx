@@ -1,3 +1,4 @@
+import { policy } from "@/lib/payments/policy";
 import { fieldEdition, guidePages, guideRoutes } from "@/lib/guide-edition";
 import Image from "next/image";
 import { notFound } from "next/navigation";
@@ -184,6 +185,7 @@ export default async function GuideBookPage({ params }: PageProps<"/[lang]/guide
               "The book is sold separately from the map. After payment you’ll have seven days to download your personal copy from the email link.",
               "Книга продаётся отдельно от карты. После оплаты у вас будет семь дней, чтобы скачать свой экземпляр по ссылке из письма."
             )}</p>
+            <p>{policy[ru?"ru":"en"].pdf}</p>
             <a className={styles.terms} href={"/" + lang + "/terms#guide"}>{t("Payment and refunds", "Оплата и возврат")}</a>
           </div>
           <div className={"guide-product " + styles.form}>

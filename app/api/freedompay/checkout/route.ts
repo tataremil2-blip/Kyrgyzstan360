@@ -1,3 +1,4 @@
+import { policy, policyVersion } from "@/lib/payments/policy";
 import {createHash} from "node:crypto";
 import {isIP} from "node:net";
 import {NextResponse} from "next/server";
@@ -22,7 +23,7 @@ export async function POST(request:Request){
     const body=await request.json();
     const email=String(body.email||"").trim().toLowerCase(),lang=body.lang;
     const ip=request.headers.get("x-vercel-forwarded-for")?.trim()||"";
-    if(!isIP(ip)||!validEmail(email)||!["en","ru"].includes(lang)||body.accept!==true ||
+    if(!isIP(ip)||!validEmail(email)||!["en","ru"].includes(lang)||body.accept!==true || body.immediate!==true || body.policyVersion!==policyVersion ||
       !/^[0-9a-f-]{36}$/.test(body.key) || (m.mode==="test" && email!==process.env.TRIP_REQUEST_OPERATOR_EMAIL))return fail();
     if(m.mode==="live"){
       if(typeof body.token!=="string" || !body.token || body.token.length>2048)return fail();
@@ -34,6 +35,7 @@ export async function POST(request:Request){
     const id="k360-"+createHash("sha256").update([body.key,email,m.mode,m.merchantId].join(":")).digest("hex").slice(0,32);
     const campaign=Object.fromEntries(validateLead({kind:"waitlist",email,utm:body.utm}).data.campaign.map(p=>p.split("=")));
     const inserted=await db.from("book_orders").insert({id,email,lang,campaign,mode:m.mode,merchant:m.merchantId,terms_version:version,
+      accepted_at:new Date().toISOString(), accepted_policy:{version:policyVersion,terms:true,immediate:true,...policy[lang==="ru"?"ru":"en"]},
       asset:m.mode==="live"?digest:null,product:guideOffer.id,currency:guideOffer.currency,minor:guideOffer.minor});
     if(inserted.error)return fail(inserted.error.code==="23505"?409:503);
     created=id;

@@ -1,4 +1,5 @@
 "use client";
+import { policy, policyVersion } from "@/lib/payments/policy";
 import { guidePrice } from "@/lib/payments/guide.mjs";
 import {useRef,useState} from "react";
 import {inquiryCampaign,trackPublicEvent} from "../analytics";
@@ -15,7 +16,7 @@ export default function Checkout({lang,testEmail,preview=false}:{lang:"ru"|"en";
     try{
       key.current ||= crypto.randomUUID();
       const res=await fetch("/api/freedompay/checkout",{method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({email:input.get("email"),accept:input.has("accept"),token,key:key.current,lang,utm:inquiryCampaign()})});
+        body:JSON.stringify({email:input.get("email"),accept:input.has("accept"),immediate:input.has("immediate"),policyVersion,token,key:key.current,lang,utm:inquiryCampaign()})});
       if(!res.ok)throw Error();
       const data=await res.json();
       if(new URL(data.redirect).origin!=="https://api.freedompay.kg")throw Error();
@@ -28,6 +29,7 @@ export default function Checkout({lang,testEmail,preview=false}:{lang:"ru"|"en";
         <input name="email" required type="email" autoComplete="email" maxLength={254} defaultValue={testEmail} readOnly={!!testEmail}/>
       </label>
       <p className="trip-privacy">{ru?"После подтверждения оплаты пришлём личную ссылку на PDF. Она действует 7 дней. Сохраните книгу на устройстве.":"Once payment is confirmed we’ll email a private PDF link valid for 7 days. Save the book on your device."}</p>
+      <label className="trip-privacy"><input type="checkbox" name="immediate" required/> {policy[lang].consent}</label>
       <label className="trip-privacy"><input type="checkbox" name="accept" required/> {ru?"Принимаю":"I accept the"} <a target="_blank" rel="noreferrer" href={"/"+lang+"/terms#guide"}>{ru?"условия покупки":"purchase terms"}</a> {ru?"и":"and"} <a target="_blank" rel="noreferrer" href={"/"+lang+"/privacy"}>{ru?"политику конфиденциальности":"privacy policy"}</a>.</label>
       {!preview&&!testEmail&&<Turnstile locale={lang} action="book_checkout" reset={reset} onToken={setToken}/>}
       <button className="trip-submit" disabled={preview||busy||(!testEmail&&!token)}>{testEmail?"TEST · ":""}{ru?"Оплатить":"Pay"} {guidePrice(ru)} · Freedom Pay</button>

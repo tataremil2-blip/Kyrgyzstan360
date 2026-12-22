@@ -1,3 +1,4 @@
+import { policyVersion } from "@/lib/payments/policy";
 import { guidePrice } from "@/lib/payments/guide.mjs";
 import { createHash } from "node:crypto";
 import { database } from "@/lib/travel-requests/database";
@@ -5,7 +6,7 @@ import { merchant } from "./freedompay.mjs";
 
 export const digest="25cf4f7bb7b9c07f80f72fd8497d7ba08171f230bc8c80a1ba93934e8013c3e0";
 export const origin="https://www.kyrgyzstan360.com";
-export const version="book-2027-v1";
+export const version="book-2027-v2";
 export function config(forResult=false) {
   const env=process.env;
   const mode=env.FREEDOMPAY_MODE;
@@ -57,7 +58,7 @@ export async function deliverBooks(oid:string|null){
   if(jobs.error)throw Error("Book queue unavailable");
   for(const job of jobs.data){
     try{
-      const {data:r,error}=await db.from("book_orders").select("id,mode,lang,email,state,book_delivery!inner(token)")
+      const {data:r,error}=await db.from("book_orders").select("id,mode,lang,email,state,accepted_policy,accepted_at,book_delivery!inner(token)")
         .eq("id",job.order_id).eq("state","paid").eq("book_delivery.token",job.token).single();
       if(error||!r)continue;
       if(r.mode==="test" && r.email!==env.TRIP_REQUEST_OPERATOR_EMAIL)continue;
@@ -65,8 +66,11 @@ export async function deliverBooks(oid:string|null){
       const ru=r.lang==="ru";
       const prefix=r.mode==="test"?"[TEST · NO CHARGE] ":"";
       const subject=prefix+(ru?"Ваш путеводитель Kyrgyzstan360":"Your Kyrgyzstan360 guidebook");
+      const accepted=r.accepted_policy;
+      const confirmation=accepted?.version===policyVersion
+        ? [accepted.version,r.accepted_at,accepted.consent,accepted.pdf,accepted.payments,accepted.rights].join("\n")+"\n\n" : "";
       const text=prefix+(ru?"Заказ ":"Order ")+r.id+" · "+guidePrice(ru)+"\n\n"+
-        (ru?"Скачать PDF на английском языке. Ссылка действует 7 дней с момента выдачи.":"Download the English PDF. This private link expires 7 days after issue.")+
+        confirmation+(ru?"Скачать PDF на английском языке. Ссылка действует 7 дней с момента выдачи.":"Download the English PDF. This private link expires 7 days after issue.")+
         "\n"+link+"\n\n"+(ru?"Для повторной выдачи напишите нам, указав номер заказа.":"For a replacement link, contact us with your order number.")+"\ntravel@kyrgyzstan360.com";
       const res=await fetch("https://api.resend.com/emails",{method:"POST",redirect:"error",cache:"no-store",signal:AbortSignal.timeout(9000),
         headers:{"Content-Type":"application/json",Authorization:"Bearer "+env.RESEND_API_KEY,"Idempotency-Key":"book/"+r.id+"/"+job.revision},
