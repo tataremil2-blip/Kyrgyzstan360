@@ -20,6 +20,7 @@ const areas = new Map<string, string>([
   ["obshchestvo-bar", "Bishkek"], ["sulaiman-too", "Osh"], ["karakol-ski-base", "Karakol"],
   ["cholpon-ata-petroglyphs", "Cholpon-Ata"], ["ruh-ordo", "Cholpon-Ata"],
   ["kochkor-felt-museum", "Kochkor"], ["barskoon-waterfall", "Barskoon"],
+  ["toktogul-viewpoint", "Toktogul"], ["toktogul-camp", "Toktogul"],
   ["kegen-border", "Kegen"], ["korday-border", "Korday"],
 ]);
 

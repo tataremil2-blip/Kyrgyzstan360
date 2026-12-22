@@ -454,5 +454,17 @@
   "kok-moynok-canyons": {
     "ru": "Каньоны из красного и жёлтого песчаника в Боомском ущелье.",
     "en": "Red and yellow sandstone canyons in Boom Gorge."
+  },
+  "kazarman": {
+    "ru": "Село в долине реки Нарын. Отсюда можно отправиться к петроглифам Саймалуу-Таша.",
+    "en": "A village in the Naryn River valley and a starting point for trips to the Saimaluu-Tash petroglyphs."
+  },
+  "toktogul-viewpoint": {
+    "ru": "Остановка с видом на Токтогульское водохранилище и горы на противоположном берегу.",
+    "en": "A stop overlooking Toktogul Reservoir and the mountains on the far shore."
+  },
+  "toktogul-camp": {
+    "ru": "Здесь можно свернуть к берегу Токтогульского водохранилища и выбрать место для своей палатки.",
+    "en": "Turn off here towards the shore of Toktogul Reservoir to find a spot for your tent."
   }
 }

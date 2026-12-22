@@ -55,10 +55,39 @@ test("members can search the Issyk-Kul camps, Kara-Koo and the Naryn viewpoint w
     }
   }
   for (const query of ["кемпинг", "кэмпинг", "camping"]) {
-    assert.deepEqual(filterPlaces(search(query), "camping", details), [pins[0][0], pins[3][0]]);
+    assert.deepEqual(filterPlaces(search(query), "camping", details), [pins[0][0], pins[3][0], "toktogul-camp"]);
+    assert.deepEqual(filterPlaces(guestSearch(query), "camping"), ["toktogul-camp"]);
   }
-  assert.ok(!categoryOptions(guest, "all").some(option => option.id === "camping"));
+  assert.equal(categoryOptions(guest, "all").find(option => option.id === "camping").count, 1);
   assert.equal(search("кара коо")[0], "kara-koo-pass");
+});
+
+test("both catalogues let travellers choose each town and each reservoir pin independently", () => {
+  const {guestStops, mapIntent} = load("lib/travel/map-intent.ts");
+  const pins = [
+    ["cholpon-ata", "towns", 42.6417055, 77.0665164],
+    ["karakol", "towns", 42.4917441, 78.396857],
+    ["kazarman", "towns", 41.40452, 74.02828],
+    ["toktogul-viewpoint", "mountains", 41.74323564088364, 72.91084598867252],
+    ["toktogul-camp", "camping", 41.78040919123819, 72.97362429163125],
+  ];
+  for (const [catalogue, kinds] of [[guestPoints, undefined], [points, details]]) {
+    const find = createPlaceSearch(catalogue);
+    for (const [id, category, lat, lng] of pins) {
+      assert.deepEqual([catalogue[id].lat, catalogue[id].lng], [lat, lng]);
+      for (const name of [catalogue[id].ru, catalogue[id].en]) {
+        const result = filterPlaces(find(name), category, kinds);
+        assert.deepEqual(result, [id]);
+      }
+      assert.equal(mapIntent("place=" + id), "place=" + id);
+      assert.ok(guestStops(["bishkek", id]));
+    }
+    assert.equal(find("чолпон ата")[0], "cholpon-ata");
+    assert.equal(find("каракол")[0], "karakol");
+    for (const name of ["Токтогульское водохранилище", "Тогтогул", "Toktogul Reservoir"]) {
+      assert.deepEqual(find(name), ["toktogul-viewpoint", "toktogul-camp"]);
+    }
+  }
 });
 
 test("border posts and Kok-Kyya lookout are searchable only in the member catalogue", () => {

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {groupPins,separatePins} from "../app/[lang]/map/pin-groups.mjs";
+import {groupPins,separatePins,splitTownPins} from "../app/[lang]/map/pin-groups.mjs";
 
 const positions={a:0,b:12,c:28,d:90,e:100,f:200};
 const ids=Object.keys(positions);
@@ -32,6 +32,15 @@ test("Guest catalogue opens to individual pins at the 50 km scale on a phone",()
   assert.deepEqual(groupPins(ids,project(),390,8,37,true),singletons);
   assert.ok(groupPins(ids,project(),320,5,37,true).some(group=>group.length>1));
   assert.ok(groupPins(ids,project(),320,7,104).some(group=>group.length>1));
+});
+
+test("towns remain selectable beside clustered sights at the same scale as the guest map",()=>{
+  const towns=["cholpon-ata","karakol","kazarman"];
+  const sights=["cholpon-ata-petroglyphs","ruh-ordo","karakol-ski-base"];
+  const all=[...towns,...sights];
+  assert.deepEqual(splitTownPins(all,5),{towns:[],rest:all});
+  assert.deepEqual(splitTownPins(all,6.75),{towns,rest:sights});
+  assert.deepEqual(splitTownPins(sights,10),{towns:[],rest:sights});
 });
 
 test("Nearly coincident free markers have separate tap targets without moving route stops",()=>{

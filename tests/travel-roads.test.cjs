@@ -43,6 +43,30 @@ test("camping pins retain off-road gaps and Kara-Koo connects directly to the pa
   assert.equal(requests,0);
 });
 
+test("Toktogul stops use separate approaches, and only the unmapped campsite approach is dashed",async()=>{
+  const roads=router(()=>assert.fail("local road data only"));
+  const view="toktogul-viewpoint",camp="toktogul-camp",town="kazarman";
+  const [fromNorth,along,back,toTown]=await roads(["bishkek",camp,view,camp,town],false);
+  const end=[72.974399,41.777268],start=[72.911182,41.742917],pin=tours.pointCoordinates(camp);
+  assert.deepEqual(fromNorth.gaps,[[end,pin]]);
+  assert.deepEqual(along.gaps,[[pin,end]]);
+  assert.deepEqual(back.gaps,[[end,pin]]);
+  assert.deepEqual(toTown.gaps,[[pin,end]]);
+  assert.deepEqual(along.road.at(-1),start);
+  assert.deepEqual(along.road.slice().reverse(),back.road);
+  assert.equal(along.meters,6702.9);
+  assert.equal(back.meters,along.meters);
+  for(const leg of await roads([view,"osh",town,"osh",view],false)){
+    assert.ok(leg.road.some(([x,y])=>Math.abs(x-73.285)<.01 && Math.abs(y-40.76)<.01));
+  }
+  const ids=["bishkek","sarychelek"];
+  const options=roadOptions(load("lib/travel/map-intent.ts").guestPoints);
+  for(const id of [camp,view]){
+    const result=planAddition(ids,id,options,catalog.points[id],await roads(ids,false));
+    assert.deepEqual(result.ids,["bishkek",id,"sarychelek"]);
+  }
+});
+
 test("border posts connect to measured roads and the cliff viewpoint keeps its gap in either direction",async()=>{
   const roads=router(()=>assert.fail("expected local road data"));
   const post="sary-jaz-border-post",kaindy="kaindy-border-post",lookout="kok-kiya-river-viewpoint";

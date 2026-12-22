@@ -1936,5 +1936,56 @@
   "image": true,
   "scene": "",
   "transfer": false
+ },
+ "kazarman": {
+  "kind": {
+   "ru": "СЕЛО",
+   "en": "Village"
+  },
+  "high": {
+   "ru": "Долина Нарына · Путь к Саймалуу-Ташу",
+   "en": "Naryn Valley · Road to Saimaluu-Tash"
+  },
+  "pin": {
+   "ru": "Центр Казармана",
+   "en": "Kazarman village centre"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
+ },
+ "toktogul-viewpoint": {
+  "kind": {
+   "ru": "СМОТРОВАЯ ТОЧКА",
+   "en": "Viewpoint"
+  },
+  "high": {
+   "ru": "Токтогульское водохранилище · Панорама",
+   "en": "Toktogul Reservoir · Panorama"
+  },
+  "pin": {
+   "ru": "Смотровая над водохранилищем",
+   "en": "Viewpoint above the reservoir"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
+ },
+ "toktogul-camp": {
+  "kind": {
+   "ru": "КЕМПИНГ",
+   "en": "Campsite"
+  },
+  "high": {
+   "ru": "Токтогульское водохранилище · Со своей палаткой",
+   "en": "Toktogul Reservoir · Bring your own tent"
+  },
+  "pin": {
+   "ru": "Съезд к месту для кемпинга",
+   "en": "Turnoff for camping by the reservoir"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
  }
 }

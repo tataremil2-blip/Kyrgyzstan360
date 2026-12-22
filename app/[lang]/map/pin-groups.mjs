@@ -1,3 +1,16 @@
+import {guestOverview} from "../../../lib/travel/place-categories.mjs";
+
+const overviewZoom = 6.75;
+const towns = new Set(guestOverview.filter(([,category]) => category === "towns").map(([id]) => String(id)));
+
+// At the guest map's 50 km scale, keep town centres available on the
+// full map even when the neighbouring sights still form a group.
+/** @param {string[]} ids @param {number} zoom */
+export function splitTownPins(ids, zoom) {
+  if (zoom < overviewZoom) return {towns: [], rest: ids};
+  return {towns: ids.filter(id=>towns.has(id)), rest: ids.filter(id=>!towns.has(id))};
+}
+
 /**
  * Merge the nearest overlapping targets first. Use projected bounding-box
  * centres to match Leaflet's getCenter(), including after two groups merge.
@@ -12,7 +25,7 @@
  */
 export function groupPins(ids, project, width, zoom, count, guest = false) {
   // In Kyrgyzstan Leaflet's 100px metric scale reaches 50 km around zoom 7.
-  if (count <= 10 || width > 760 || zoom >= 16 || (guest && zoom >= 6.75)) return ids.map(id => [id]);
+  if (count <= 10 || width > 760 || zoom >= 16 || (guest && zoom >= overviewZoom)) return ids.map(id => [id]);
   const groups = ids.map(id => {
     const {x,y} = project(id);
     return {ids:[id], x, y, left:x, right:x, top:y, bottom:y};

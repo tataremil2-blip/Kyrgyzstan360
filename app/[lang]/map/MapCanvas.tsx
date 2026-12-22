@@ -6,7 +6,7 @@ import type {ActiveCatalog} from "./active-catalog";
 import type {Collection} from "./BishkekList";
 import extent from "@/lib/travel/kyrgyzmap-area.json";
 import "leaflet/dist/leaflet.css";
-import {groupPins,separatePins} from "./pin-groups.mjs";
+import {groupPins,separatePins,splitTownPins} from "./pin-groups.mjs";
 import {layoutLockedPins} from "./locked-layout.mjs";
 import "./locked-pins.css";
 import {numberedStops,arrangeStops} from "@/lib/travel/route-stops.mjs";
@@ -182,7 +182,8 @@ export default function MapCanvas({stopOffset=0,city=noCity,approach,guest=false
         marker.bindTooltip(tip,{permanent:active&&!preserveView,direction:"top",offset:[dx,dy-14],className:"km-tooltip"});
         marker.getElement()?.setAttribute("aria-label",text);
       }
-      const groups=groupPins(candidates,project,map.getSize().x,zoom,Object.keys(points).length,guest);
+      const {towns,rest}=guest ? {towns:[],rest:candidates} : splitTownPins(candidates,zoom);
+      const groups=groupPins(rest,project,map.getSize().x,zoom,Object.keys(points).length,guest);
       // Leave the numbered stops tappable. Nearby unrelated markers return
       // when zooming in or searching for the next place.
       const reserved=badges.map(b=>{
@@ -190,6 +191,7 @@ export default function MapCanvas({stopOffset=0,city=noCity,approach,guest=false
         return {x:p.x+b.dx,y:p.y+b.dy,width:b.width+8,height:38};
       });
       const singles:string[]=[];
+      const occupied=reserved.slice();
       for(const group of groups){
         const area=L.latLngBounds(group.map(point));
         const pos=map.project(area.getCenter());
@@ -199,7 +201,7 @@ export default function MapCanvas({stopOffset=0,city=noCity,approach,guest=false
           singles.push(group[0]);
           continue;
         }
-        if(guest)reserved.push({x:pos.x,y:pos.y,width:44,height:44});
+        occupied.push({x:pos.x,y:pos.y,width:44,height:44});
         const label=lang==="ru"?"Приблизить группу мест ("+group.length+")":"Zoom in on "+group.length+" places";
         const marker=L.marker(area.getCenter(),{
           title:label,keyboard:true,
@@ -218,18 +220,24 @@ export default function MapCanvas({stopOffset=0,city=noCity,approach,guest=false
           map.getContainer().focus({preventScroll:true});
         });
       }
-      const targets=guest?[...priority,...singles]:priority;
-      for(const {id,dx,dy} of separatePins(targets,project,reserved)){
+      // Reserve non-clustered sights too, so a town still has its own tap
+      // target and a leader back to its exact coordinates.
+      if(!guest)for(const id of singles){
+        const p=project(id);
+        occupied.push({x:p.x,y:p.y,width:26,height:26});
+        pin(id).addTo(ordinary);
+      }
+      const targets=guest?[...priority,...singles]:[...priority,...towns];
+      for(const {id,dx,dy} of separatePins(targets,project,occupied)){
         pin(id,dx,dy).addTo(ordinary);
         if(hints){
           const p=project(id);
-          reserved.push({x:p.x+dx,y:p.y+dy,width:26,height:26});
+          occupied.push({x:p.x+dx,y:p.y+dy,width:26,height:26});
         }
       }
-      if(!guest)for(const id of singles)pin(id).addTo(ordinary);
       if(hints){
         // Decorative only. The guest counter links to the full map.
-        for(const {cell,dx,dy,count} of layoutLockedPins(hints,p=>map.project(p),reserved,zoom)){
+        for(const {cell,dx,dy,count} of layoutLockedPins(hints,p=>map.project(p),occupied,zoom)){
           const marker=L.marker(cell,{
             interactive:false, keyboard:false, autoPanOnFocus:false, zIndexOffset:-10000,
             icon:L.divIcon({className:"km-locked-pin",iconSize:[24,24],iconAnchor:[12-dx,12-dy],
