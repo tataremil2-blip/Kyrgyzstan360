@@ -28,7 +28,7 @@ function validSchedule(v:Record<string,unknown>,ids:string[]){
   return !v.guide&&!v.tour&&typeof v.days==="number"&&v.days>0&&
     validBudget(stays,ids)&&v.days===assigned(stays);
 }
-function route(v:unknown):v is Route{
+export function isLocalRoute(v:unknown):v is Route{
   return object(v) && Array.isArray(v.ids) && v.ids.length<=stopLimit &&
     v.ids.every((p,i,ids)=>id(p) && (!i||p!==ids[i-1])) &&
     (v.guide===undefined||id(v.guide)) && (v.tour===undefined||id(v.tour)) &&
@@ -36,7 +36,7 @@ function route(v:unknown):v is Route{
     (v.name===undefined||(typeof v.name==="string"&&v.name.length<=160));
 }
 function estimate(v:unknown):v is LocalEstimate{
-  if(!object(v)||!key(v.id)||!route(v.route)||v.route.ids.length<2||
+  if(!object(v)||!key(v.id)||!isLocalRoute(v.route)||v.route.ids.length<2||
     !object(v.snapshot)||!object(v.title)||typeof v.title.en!=="string"||typeof v.title.ru!=="string")return false;
   const tour="tour" in v.route?v.route.tour:undefined;
   return (tour===undefined||id(tour)) && revision(v.updated)&&revision(v.revision)&&
@@ -46,8 +46,8 @@ function estimate(v:unknown):v is LocalEstimate{
 }
 function valid(v:unknown):v is LocalTrips{
   const list=(value:unknown)=>Array.isArray(value)&&value.length<=30&&
-    value.every(r=>route(r)&&key(r.key)&&r.ids.length>0);
-  return object(v)&&route(v.route)&&revision(v.revision)&&list(v.saved)&&list(v.trash)&&
+    value.every(r=>isLocalRoute(r)&&key(r.key)&&r.ids.length>0);
+  return object(v)&&isLocalRoute(v.route)&&revision(v.revision)&&list(v.saved)&&list(v.trash)&&
     Array.isArray(v.stars)&&v.stars.every(id)&&Array.isArray(v.estimates)&&
     v.estimates.length<=30&&v.estimates.every(estimate);
 }

@@ -45,6 +45,42 @@ test("an incoming itinerary selects an isolated copy and rejects mismatched prog
   assert.equal(open(["bishkek","burana"],{guide:"unknown"}).type,"main");
 });
 
+test("file imports open a separate session only for available stops and exact programmes", () => {
+  const initial={storage:{route:{ids:["burana"]},stars:[],saved:[],estimates:[],revision:8},hash:""};
+  let state=initial;
+  let url;
+  const modules = {
+    react:{useState:()=>[state,next=>{state=next;}],useEffect(){}},
+    "../shared-trip/links.mjs":load("../app/[lang]/shared-trip/links.mjs"),
+    "./local-trips":{readLocalTrips:()=>initial.storage},
+    "./Workspace":()=>null,
+  };
+  const out={};
+  const win={history:{replaceState:(_data,_unused,next)=>{url=next;}}};
+  new Function("exports","require","window",outputText)(out,
+    key=>modules[key]??load(key.replace(/^@\//,"../")),win);
+  const render=()=>out.default({owner:"local",until:Date.now()+120000,lang:"ru",catalog,emil:[]});
+  const original=render();
+  const exact={ids:tourStopIds(tour),tour:tour.id,days:tour.days.length};
+  for(const bad of [{ids:["unknown"]},{...exact,ids:exact.ids.slice(1)},{ids:exact.ids},
+    {ids:["burana"],guide:"no-such-guide"}]){
+    assert.equal(original.props.loadFile(bad),false);
+    assert.equal(state,initial);
+    assert.equal(url,undefined);
+  }
+  assert.equal(original.props.loadFile(exact),true);
+  assert.equal(render().props.initialTour,tour.id);
+  const personal={name:"Путешествие",ids:["bishkek","burana","bishkek"],days:1,nights:[0,1,0]};
+  assert.equal(render().props.loadFile(personal),true);
+  const restored=render().props;
+  assert.equal(restored.incoming,true);
+  assert.equal(restored.fromFile,true);
+  assert.deepEqual(restored.initialData.route,personal);
+  assert.equal(restored.initialTour,"");
+  assert.deepEqual(initial.storage.route,{ids:["burana"]});
+  assert.equal(url,"/ru/map?view=trip");
+});
+
 test("An old eight-day estimate reopens with its exact stops and costs, leaving the saved tour intact", () => {
   assert.equal(ids.length, 17);
   const snapshot = { input: { days: 8, travelers: 3 }, version: "saved", amount: 4000 };

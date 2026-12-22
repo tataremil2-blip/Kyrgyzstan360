@@ -12,16 +12,16 @@ type Props = {
   guide?:ActiveCatalog["guides"][number]; tour?:TourRoute;
   days:ReturnType<typeof itineraryDays>; selected:number; select:(index:number)=>void;
   pdf:ReactNode; google:ReactNode; clear:()=>void; confirmation:ReactNode;
-  message:string; planner?:ReactNode; stop:(index:number)=>ReactNode;
+  message:string; fromFile?:boolean; planner?:ReactNode; stop:(index:number)=>ReactNode;
 };
 
 export default function Itinerary({lang,title,count,ids,name,guide,tour,days,selected,select,
-  pdf,google,clear,confirmation,message,planner,stop}:Props) {
+  pdf,google,clear,confirmation,message,fromFile,planner,stop}:Props) {
   const ru=lang==="ru";
   const uid=useId();
   const [showLinks,toggleLinks]=useState(false);
   const openLinks=!!google&&showLinks;
-  const myRoute=ru?"Мой маршрут":"My route";
+  const myRoute=fromFile?(ru?"Маршрут из файла":"Route from file"):(ru?"Мой маршрут":"My route");
   return <section className="km-itinerary" aria-label={myRoute}>
     <div className="km-itinerary-title">
       {title&&<small>{myRoute}</small>}

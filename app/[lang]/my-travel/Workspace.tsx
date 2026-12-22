@@ -11,6 +11,8 @@ import {createPlaceSearch} from "@/lib/travel/place-search.mjs";
 import type {ActiveCatalog} from "../map/active-catalog";
 import {useTravelRoads} from "./TravelMap";
 import Itinerary from "./Itinerary";
+import RouteFiles from "./RouteFiles";
+import {samePlan} from "./local-trips";
 import {itineraryDays} from "@/lib/travel/itinerary-days.mjs";
 import PlaceCard from "../map/PlaceCard";
 import PlaceQuick,{type PlaceMode} from "../map/PlaceQuick";
@@ -35,14 +37,14 @@ import "./trip-sync.css";
 type AuthorGuide=ActiveCatalog["guides"][number]&{season:{ru:string;en:string}};
 type MapRoute=Route & {preset?:string};
 type Panel=Collection|"menu"|"trip"|"places"|"place"|"tours"|"contacts"|null;
-type Props={incoming?:boolean;premiumUntil:number;catalog:ActiveCatalog;lang:"ru"|"en";initialTour:string;emil:AuthorGuide[];directory:ReactNode;descriptions:Record<string,string>;
+type Props={incoming?:boolean;fromFile:boolean;loadFile:(route:Route)=>boolean;premiumUntil:number;catalog:ActiveCatalog;lang:"ru"|"en";initialTour:string;emil:AuthorGuide[];directory:ReactNode;descriptions:Record<string,string>;
  previews:Record<string,PreviewData>;options:RoadOptions;initialTool?:"pdf"|"budget";source?:SavedBudget;
  initialView:"trip"|"places"|"tours"|Collection|null;initialPlace:string;initialData:Snapshot & {route:MapRoute}};
 const empty:string[]=[];
 function Favourite({active,label,toggle}:{active:boolean;label:string;toggle:()=>void}){
   return <button className="km-star" aria-label={label} aria-pressed={active} onClick={toggle}>{active?"★":"☆"}</button>;
 }
-export default function Workspace({incoming,premiumUntil,catalog,lang,options,initialData,emil,directory,initialView,initialPlace,initialTour,initialTool,descriptions,previews,source}:Props){
+export default function Workspace({incoming,fromFile,loadFile,premiumUntil,catalog,lang,options,initialData,emil,directory,initialView,initialPlace,initialTour,initialTool,descriptions,previews,source}:Props){
   const router=useRouter();
   const {city,points,tourOnly,via}=catalog;
   const searchPlaces=useMemo(()=>createPlaceSearch(points),[points]);
@@ -87,6 +89,7 @@ export default function Workspace({incoming,premiumUntil,catalog,lang,options,in
       // Editing an incoming copy is local to this tab. Keep the recipient's
       // existing draft intact, even after adding a place or clearing the map.
       setCopied("");
+      if(fromFile)return;
       const hash=sharedPath(lang,next.ids,next).split("#")[1];
       window.history.replaceState(null,"","/"+lang+"/map"+(hash?"#"+hash:"?view=trip"));
       return;
@@ -327,19 +330,20 @@ export default function Workspace({incoming,premiumUntil,catalog,lang,options,in
         ?.scrollIntoView({block:"start"});
     });
   }
-  const planKey=JSON.stringify([plan.ids,plan.days,plan.nights,plan.via]);
-  const isSaved=copied===planKey;
-  const invite=receiving && !!ids.length && <section className="km-received">
-    <h2>{t("Shared itinerary","Маршрут по ссылке")}</h2>
-    <p>{t("Edits here won’t replace your draft. Save a copy in this browser to keep it.",
-      "Ваш черновик останется на месте. Сохраните копию в этом браузере, чтобы вернуться к ней позже.")}</p>
-    <div className="km-buttons">
-      <button className="km-primary" disabled={isSaved} onClick={()=>{
-        if(change({action:"copy",route:plan}))setCopied(planKey);
-      }}>{isSaved?t("Saved","Сохранено"):t("Save a copy","Сохранить себе")}</button>
-      <button className="km-soft" onClick={startEditing}>{t("Edit route","Изменить маршрут")}</button>
-    </div>
-    {isSaved&&<a href={account}>{t("My saved routes","Сохранённые маршруты")} →</a>}
+  const personal=!preview && (!tour || original.tour===tour.id);
+  const portable:Route={...plan,...(personal && original.name && {name:original.name})};
+  const planKey=JSON.stringify(portable);
+  const isSaved=copied===planKey && saved.some(item=>samePlan(item,portable));
+  const files=<RouteFiles key={budgetKey} lang={lang} account={account} route={ids.length?portable:undefined}
+    saved={isSaved} fromFile={fromFile && receiving} load={loadFile} save={()=>{
+      const data=personal && !receiving && original.key ? {...portable,key:original.key} : portable;
+      if(change({action:receiving && !fromFile?"copy":"save",route:data}))setCopied(planKey);
+    }}/>;
+  const invite=receiving && !!ids.length && (!fromFile || tour) && <section className="km-received">
+    {!fromFile&&<h2>{t("Shared itinerary","Маршрут по ссылке")}</h2>}
+    {!fromFile&&!isSaved&&<p>{t("Your draft is untouched. Save this copy to keep it in this browser.",
+      "Ваш черновик остался на месте. Сохраните копию, чтобы вернуться к ней в этом браузере.")}</p>}
+    <button className="km-soft" onClick={startEditing}>{t("Edit route","Изменить маршрут")}</button>
   </section>;
   const confirmation=clearing&&<div className="km-confirm" role="alert">
     <p>{tour||preview?t("Close this programme? Your draft will stay unchanged.","Закрыть программу? Ваш черновик останется на месте."):
@@ -353,10 +357,11 @@ export default function Workspace({incoming,premiumUntil,catalog,lang,options,in
       <button className="km-soft" onClick={()=>confirmClear(false)}>{t("Cancel","Отмена")}</button>
     </div>
   </div>;
-  const planFirst=!guide && !tour && !receiving;
+  const planFirst=!guide && !tour && (!receiving || fromFile);
   const planning=<>{summary}{calculator}</>;
-  const itinerary=!!ids.length&&<Itinerary key={budgetKey} lang={lang} title={tour?.title[lang]||guide?.[lang]||route.name||""}
-    planner={planFirst&&planning}
+  const itinerary=!!ids.length&&<Itinerary key={budgetKey} lang={lang}
+    title={(personal&&original.name)||tour?.title[lang]||guide?.[lang]||""}
+    fromFile={fromFile && receiving} planner={planFirst&&<>{planning}{files}</>}
     count={ids.length+" "+stops+" "+t("in your trip","в маршруте")} ids={ids} name={name}
     guide={guide} tour={tour} days={days} selected={span?day:-1} select={showDay}
     pdf={pdf()} google={googleLinks} clear={()=>confirmClear(true)} confirmation={confirmation} message={message}
@@ -373,6 +378,7 @@ export default function Workspace({incoming,premiumUntil,catalog,lang,options,in
     {!planFirst&&planning}
     {transportNote}
     {invite}
+    {!planFirst&&files}
     {share}
     {advice}
     {roadNotes}
@@ -409,8 +415,8 @@ export default function Workspace({incoming,premiumUntil,catalog,lang,options,in
           <button onClick={discard}>{t("Reload draft","Загрузить черновик")}</button>
         </>:<>
           <p>{phase==="full"?t("30 routes saved. Remove one in My account to save another.","Сохранено 30 маршрутов. Чтобы добавить новый, удалите один в кабинете."):
-            t("Browser storage is unavailable. Changes won’t be saved. Allow site storage or download your PDF before leaving.",
-              "Хранилище браузера недоступно. Изменения не сохранятся. Разрешите хранение данных сайта или скачайте PDF до закрытия карты.")}</p>
+            t("Browser storage is unavailable. Changes won’t be saved. Allow site storage or download your route file.",
+              "Хранилище браузера недоступно. Изменения не сохранятся. Разрешите хранение данных сайта или скачайте файл маршрута.")}</p>
           {phase==="error"&&<button onClick={flush}>{t("Retry","Повторить")}</button>}
           <button onClick={dismiss}>{t("Continue without saving","Продолжить без сохранения")}</button>
         </>}
@@ -471,10 +477,10 @@ export default function Workspace({incoming,premiumUntil,catalog,lang,options,in
             <RouteStartHint lang={lang}/>
             <button className="km-primary" onClick={browseMap}>{t("Choose on the map","Выбрать на карте")}</button>
             <button className="km-soft" onClick={browsePlaces}>{labels.places}</button>
+            {files}
           </div>:<>
             {itinerary}
             {tripDetails}
-            {!receiving&&<button className="km-soft km-save-route" onClick={()=>change({action:"save",route:{...route,...schedule}})}>{t("Save route","Сохранить маршрут")}</button>}
             <TripPlanning ids={ids} lang={lang} name={name}/>
             <NextChoices lang={lang} options={options} ids={ids} expanded={expanded} toggle={()=>expand(value=>!value)}
               suggestions={suggestions} name={name} choose={onPlace}>

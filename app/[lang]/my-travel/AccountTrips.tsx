@@ -1,6 +1,7 @@
 "use client";
 import {useEffect,useState,type ReactNode} from "react";
 import BudgetLibrary from "./BudgetLibrary";
+import {downloadRouteFile} from "./route-file";
 import {readLocalTrips,samePlan,subscribeLocal,writeLocalTrips,type Route,type LocalTrips} from "./local-trips";
 import ShareLink from "../shared-trip/ShareLink";
 import {tourStopIds} from "@/lib/trip-pdf/tour-program.mjs";
@@ -140,6 +141,15 @@ export default function AccountTrips({lang,owner,emil,directory,placeLabels,guid
             <button disabled={!!edit} onClick={()=>{
               setEdit({key,name:route.name??"",original:route.name??""});setError(undefined);setStatus("");setUndo(undefined);
             }}>{route.name?t("Rename","Переименовать"):t("Name trip","Назвать")}</button>
+            <button type="button" disabled={!!edit} onClick={()=>{
+              setError(undefined);
+              try{
+                downloadRouteFile(route);
+                setStatus(t("Open the .json file in My route on the map.", "Откройте файл .json на карте в разделе «Мой маршрут»."));
+              }catch{
+                setError({message:t("Couldn’t download this route.", "Не удалось скачать маршрут.")});
+              }
+            }}>{t("Download file","Скачать файл")}</button>
             <button disabled={!!edit} onClick={()=>change("remove",route)}>{t("Remove","Удалить")}</button>
             <ShareLink lang={lang} ids={route.ids} guide={route.guide} tour={route.tour}
               days={route.days} nights={route.nights} via={route.via}/>

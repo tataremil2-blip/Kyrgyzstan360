@@ -7,12 +7,14 @@ import {emptyLocalTrips,readLocalTrips,type LocalTrips,type Route} from "./local
 import Workspace from "./Workspace";
 import {sharedRoute} from "../shared-trip/links.mjs";
 
-type Props=Omit<ComponentProps<typeof Workspace>,"initialData"|"source">&{
+type Props=Omit<ComponentProps<typeof Workspace>,"initialData"|"source"|"loadFile"|"fromFile">&{
   owner:string;until:number;requested?:Route & {preset?:string};savedKey?:string;estimateKey?:string;
 };
 
+const sessionActive=(until:number)=>Date.now()<until;
+
 export default function LocalWorkspace({owner,until,requested,savedKey,estimateKey,...props}:Props){
-  const [initial,load]=useState<{storage:LocalTrips|null;hash:string}>();
+  const [initial,load]=useState<{storage:LocalTrips|null;hash:string;file?:Route;revision?:number}>();
   const ru=props.lang==="ru";
   useEffect(()=>{
     let mounted=true;
@@ -31,9 +33,18 @@ export default function LocalWorkspace({owner,until,requested,savedKey,estimateK
     const programme=route.tour?tours.find(t=>t.id===route.tour):allGuides.find(g=>g.id===route.guide);
     return !!programme && tourStopIds(programme).join()===route.ids.join();
   }
-  const incoming=/^#(?:stops|plan)=/.test(initial.hash);
-  const shared=incoming ? sharedRoute(initial.hash,
-    [...Object.keys(props.catalog.points),...Object.keys(props.catalog.tourOnly)],allGuides,tours) : null;
+  // A file opens in an isolated workspace just like an incoming link. Keep the
+  // file and its contents out of the URL, the draft and the server's storage.
+  const onLoadFile=(file:Route)=>{
+    if(!matches(file) || !sessionActive(until))return false;
+    const storage=readLocalTrips(owner);
+    window.history.replaceState(null,"","/"+props.lang+"/map?view=trip");
+    load({storage,hash:"",file,revision:(initial.revision??0)+1});
+    return true;
+  };
+  const incoming=!!initial.file || /^#(?:stops|plan)=/.test(initial.hash);
+  const shared=initial.file ?? (incoming ? sharedRoute(initial.hash,
+    [...Object.keys(props.catalog.points),...Object.keys(props.catalog.tourOnly)],allGuides,tours) : null);
   if(incoming && (!shared || !matches(shared))){
     return <main className="mt"><section className="mt-title" role="alert">
       <h1>{ru?"Не удалось открыть маршрут":"Unable to open this itinerary"}</h1>
@@ -60,7 +71,7 @@ export default function LocalWorkspace({owner,until,requested,savedKey,estimateK
   }
   const fromEstimate=source&&!source.route.tour?{ids:source.route.ids,guide:source.route.guide}:undefined;
   const route=fromEstimate??chosen??requested??(matches(local.route)?local.route:{ids:[]});
-  return <Workspace {...props} incoming={incoming} initialData={{route,owner,until,saved,stars:local.stars.filter(known),
+  return <Workspace key={initial.revision??0} {...props} incoming={incoming} loadFile={onLoadFile} fromFile={!!initial.file} initialData={{route,owner,until,saved,stars:local.stars.filter(known),
       revision:local.revision,unavailable:!initial.storage}}
     initialPlace={source||chosen?"":props.initialPlace}
     initialView={source||chosen?"trip":props.initialView}
