@@ -291,6 +291,9 @@ for (const lang of ["ru", "en"]) {
       "@/app/LocalizedLink": "a", "./inquiry-form.css": {},
     }).default;
     const GroupTour = load("app/[lang]/tours/GroupTour.tsx", {
+      "./JeepTourQuestions": load("app/[lang]/tours/JeepTourQuestions.tsx", {
+        "@/app/LocalizedLink": "a", "@/lib/travel/tour-offers.json": { group },
+      }),
       "next/image": empty, "@/lib/server-translations": { getTranslator: async () => text => text },
       "@/lib/trip-pdf/tour-routes": { getTourRoute: id => tours.find(tour => tour.id === id) },
       "@/lib/travel/tour-offers.json": { group }, "@/lib/field-clips": { tourClips: [] },
@@ -302,6 +305,8 @@ for (const lang of ["ru", "en"]) {
     }).default;
     const html = renderToStaticMarkup(await GroupTour({ lang }));
     assert.ok(html.includes(group[lang].amount));
+    assert.equal(html.includes('id="faq"'), lang === "en");
+    assert.equal(html.includes("Do I need a permit for Kel-Suu?"), lang === "en");
     assert.doesNotMatch(html, /<table|164 400|180 300|204 800|1,880|8 дней|8 days/);
     const dates = Array.from(html.matchAll(/aria-label="([^"]+ 2027)" aria-haspopup="dialog"/g), m => m[1]);
     const {formatDepartureLabel} = load("lib/formatting.ts");

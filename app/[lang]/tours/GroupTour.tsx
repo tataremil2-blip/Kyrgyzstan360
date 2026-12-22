@@ -12,6 +12,7 @@ import TourPaymentNote from "../TourPaymentNote";
 import TourRouteMap from "../TourRouteMap";
 import TripCallout from "../TripCallout";
 import JourneyPhotoAlbum from "../journeys/[slug]/JourneyPhotoAlbum";
+import JeepTourQuestions from "./JeepTourQuestions";
 import { tourPhotos } from "./TourPhotos";
 import "../phase4-home.css";
 import "../landing.css";
@@ -59,10 +60,10 @@ export default async function GroupTour({ lang }: { lang: Locale }) {
       <a className="hl-back" href={`/${lang}/tours#summer`}>← {t("Все летние туры", "All summer tours", "Tutti i tour estivi", "Tous les circuits d’été")}</a>
       <section className="hl-intro">
         <div>
-          <p className="k360-kicker">{t("Групповой тур · от 3 человек", "Group tour · 3 or more guests", "Tour di gruppo · da 3 partecipanti", "Circuit en groupe · à partir de 3 personnes")}</p>
-          <h1>{t("По Кыргызстану на внедорожниках", "Kyrgyzstan by 4×4", "Il Kirghizistan in fuoristrada", "Le Kirghizistan en 4×4")}</h1>
+          <p className="k360-kicker">{t("Групповой тур · от 3 человек", "Bishkek round trip · 3 or more guests", "Tour di gruppo · da 3 partecipanti", "Circuit en groupe · à partir de 3 personnes")}</p>
+          <h1>{t("По Кыргызстану на внедорожниках", "Group jeep tour in Kyrgyzstan", "Il Kirghizistan in fuoristrada", "Le Kirghizistan en 4×4")}</h1>
           <p>{t("Из Бишкека отправимся к юртам на Сон-Куле. Через два перевала доберёмся до караван-сарая Таш-Рабат, а оттуда поедем к скалам Кель-Суу. На Иссык-Куле познакомимся с беркутчи и встретим закат у красных скал Джеты-Огуза.",
-            "From Bishkek we’ll drive to the yurts of Song-Kul, cross two passes to the caravanserai at Tash Rabat and explore the cliffs of Kel-Suu. On Issyk-Kul’s south shore we’ll meet a traditional eagle hunter before sunset at Jeti-Oguz.", "Da Bishkek raggiungeremo le yurte del Song-Kul. Attraverseremo due passi per arrivare al caravanserraglio di Tash Rabat, poi proseguiremo verso le pareti di roccia del Kel-Suu. Sulla sponda sud dell’Issyk-Kul incontreremo un berkutchi, un cacciatore che lavora con l’aquila reale. A Jeti-Oguz vedremo il tramonto sulle rocce rosse.", "Au départ de Bichkek, nous rejoindrons les yourtes du lac Son-Koul. Nous franchirons deux cols pour gagner le caravansérail de Tach Rabat, puis nous explorerons les falaises de Kel-Suu. Sur la rive sud du lac Issyk-Koul, nous rencontrerons un chasseur à l’aigle avant d’admirer le coucher du soleil sur les roches rouges de Jeti-Oguz.")}</p>
+            "Join us in Bishkek for a week by 4×4. Sleep in a yurt at Song-Kul, cross two mountain passes to Tash Rabat and walk to Lake Kel-Suu. On the way back, meet an eagle hunter on the south shore of Issyk-Kul.", "Da Bishkek raggiungeremo le yurte del Song-Kul. Attraverseremo due passi per arrivare al caravanserraglio di Tash Rabat, poi proseguiremo verso le pareti di roccia del Kel-Suu. Sulla sponda sud dell’Issyk-Kul incontreremo un berkutchi, un cacciatore che lavora con l’aquila reale. A Jeti-Oguz vedremo il tramonto sulle rocce rosse.", "Au départ de Bichkek, nous rejoindrons les yourtes du lac Son-Koul. Nous franchirons deux cols pour gagner le caravansérail de Tach Rabat, puis nous explorerons les falaises de Kel-Suu. Sur la rive sud du lac Issyk-Koul, nous rencontrerons un chasseur à l’aigle avant d’admirer le coucher du soleil sur les roches rouges de Jeti-Oguz.")}</p>
           <ul className="hl-facts">
             <li>{t("7 дней · 6 ночей", "7 days · 6 nights", "7 giorni · 6 notti", "7 jours · 6 nuits")}</li>
             <li>{t("≈ 1 685 км", "≈ 1,685 km", "≈ 1.685 km", "≈ 1 685 km")}</li>
@@ -70,7 +71,7 @@ export default async function GroupTour({ lang }: { lang: Locale }) {
           </ul>
           <div className="gt-price"><strong>{offer.amount}</strong><span>{seat}</span></div>
           <div className="hl-links">
-            <a className="k360-primary-button" href="#departures">{t("Забронировать место", "Book a place", "Prenota un posto", "Réserver une place")} <span aria-hidden="true">↓</span></a>
+            <a className="k360-primary-button" href="#departures">{t("Забронировать место", "See 2027 departures", "Prenota un posto", "Réserver une place")} <span aria-hidden="true">↓</span></a>
             <a href="#program">{t("Карта и программа", "Map and itinerary", "Mappa e itinerario", "Carte et itinéraire")} ↓</a>
           </div>
         </div>
@@ -84,6 +85,7 @@ export default async function GroupTour({ lang }: { lang: Locale }) {
         <a href="#prices">{t("Стоимость", "Price", "Prezzo", "Prix")}</a>
         <a href="#included">{t("Что входит", "What’s included", "Cosa è incluso", "Ce qui est inclus")}</a>
         <a href="#departures">{t("Даты", "Dates", "Date", "Dates")}</a>
+        {lang === "en" && <a href="#faq">FAQ</a>}
         <a href="#video">{t("Видео", "Clips", "Video", "Vidéos")}</a>
         <a href="#booking">{t("Оставить заявку", "Enquire", "Invia una richiesta", "Nous contacter")} →</a>
       </nav>
@@ -124,7 +126,7 @@ export default async function GroupTour({ lang }: { lang: Locale }) {
           <p>{t("Можно ехать пассажиром или сесть за руль арендованного внедорожника. Обсудим это после заявки. Стоимость места одинакова для всех.",
             "Join as a passenger or drive a rented 4×4. We’ll talk through your preference after you enquire. The price per person is the same either way.", "Puoi viaggiare come passeggero o guidare un 4×4 a noleggio. Ne parleremo insieme dopo aver ricevuto la tua richiesta. Il prezzo a persona resta lo stesso in entrambi i casi.", "Vous pouvez voyager comme passager ou prendre le volant d’un 4×4 de location. Nous en discuterons après réception de votre demande. Le tarif par personne reste le même dans les deux cas.")}</p>
         </div>
-        <a className="k360-primary-button" href="#departures">{t("Забронировать место", "Book a place", "Prenota un posto", "Réserver une place")} <span aria-hidden="true">↓</span></a>
+        <a className="k360-primary-button" href="#departures">{t("Забронировать место", "Choose a departure", "Prenota un posto", "Réserver une place")} <span aria-hidden="true">↓</span></a>
       </div>
       <div className="gt-pair gt-included" id="included">
         {[groupIncluded.map(item => translate(item)), groupNotIncluded].map((items, i) => <div key={items[0]}>
@@ -134,6 +136,7 @@ export default async function GroupTour({ lang }: { lang: Locale }) {
       </div>
     </section>
 
+    {lang === "en" && <JeepTourQuestions tour="group" />}
     <GroupDepartureCalendar departures={groupDepartures} duration={duration} amount={offer.amount} />
     <TripCallout id="booking" eyebrow={t("Групповой тур · май — сентябрь 2027", "Group tour · May – September 2027", "Tour di gruppo · maggio – settembre 2027", "Circuit en groupe · de mai à septembre 2027")}
       heading={t("Оставить заявку", "Request a place", "Richiedi un posto", "Demander une place")}

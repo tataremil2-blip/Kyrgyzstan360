@@ -29,17 +29,17 @@ function summerPrograms(lang: Locale): Program[] {
   return [
     {
       href: "/tours/individual", image: tourPhotos.songKul.src, imagePosition: tourPhotos.songKul.position, alt: tourPhotos.songKul.alt[lang],
-      title: lang === "fr" ? "Montagnes et lacs du Kirghizistan" : lang === "it" ? "Montagne e laghi del Kirghizistan" : ru ? "Горы и озёра Кыргызстана" : "Mountains and lakes of Kyrgyzstan",
+      title: lang === "fr" ? "Montagnes et lacs du Kirghizistan" : lang === "it" ? "Montagne e laghi del Kirghizistan" : ru ? "Горы и озёра Кыргызстана" : "Private jeep tour to three lakes",
       duration: lang === "fr" ? "6 jours" : lang === "it" ? "6 giorni" : ru ? "6 дней" : "6 days", format: lang === "fr" ? "Circuit privé" : lang === "it" ? "Tour privato" : ru ? "Индивидуальный тур" : "Private tour",
       description: lang === "fr" ? "Dormez sous une yourte à Son-Koul, marchez jusqu’au lac Kel-Suu et découvrez les cascades de Barskoon. Nous adaptons les étapes à votre rythme." : lang === "it" ? "Dormi in yurta sul Song-Kul, raggiungi a piedi il lago Kel-Suu e visita le cascate di Barskoon. Adattiamo le tappe e il ritmo del viaggio alle tue preferenze." : ru ? "Ночь в юрте у Сон-Куля, прогулка к Кель-Суу и водопады Барскоона. Меняем остановки и темп поездки под вас." :
-        "Sleep in a yurt by Song-Kul, walk to Kel-Suu and visit the Barskoon waterfalls. We can adapt the stops and pace to suit you.",
+        "Choose your dates for a loop from Bishkek to Song-Kul, Kel-Suu and Issyk-Kul. Compare the cost for two with a guide or a rental 4×4.",
     },
     {
       href: "/tours/group", image: tourPhotos.jeep.src, imagePosition: tourPhotos.jeep.position, alt: tourPhotos.jeep.alt[lang],
-      title: lang === "fr" ? "Le Kirghizistan en 4×4" : lang === "it" ? "Il Kirghizistan in fuoristrada" : ru ? "Экспедиция на внедорожниках" : "Kyrgyzstan by 4×4",
+      title: lang === "fr" ? "Le Kirghizistan en 4×4" : lang === "it" ? "Il Kirghizistan in fuoristrada" : ru ? "Экспедиция на внедорожниках" : "Group jeep tour via Tash Rabat",
       duration: lang === "fr" ? "7 jours" : lang === "it" ? "7 giorni" : ru ? "7 дней" : "7 days", format: lang === "fr" ? "Circuit en groupe" : lang === "it" ? "Tour di gruppo" : ru ? "Групповой тур" : "Group tour",
       description: lang === "fr" ? "Depuis Bichkek, rejoignez Son-Koul puis le caravansérail de Tash Rabat. Après Kel-Suu, franchissez le col de Tosor pour rejoindre Issyk-Koul." : lang === "it" ? "Da Bishkek alle yurte del Song-Kul e al caravanserraglio di Tash Rabat. Proseguiremo verso Kel-Suu, poi scenderemo dal passo Tosor fino alla sponda sud dell’Issyk-Kul." : ru ? "От Бишкека к Сон-Кулю и караван-сараю Таш-Рабат. Дальше едем к Кель-Суу и через перевал выходим на южный берег Иссык-Куля." :
-        "Travel from Bishkek to Song-Kul and the Tash Rabat caravanserai, then on to Kel-Suu and over the pass to Issyk-Kul’s south shore.",
+        "Join a scheduled departure from Bishkek. Stay at Song-Kul, visit the Silk Road caravanserai at Tash Rabat and walk to Kel-Suu.",
     },
     {
       href: "/tours/highland-loop", image: tourPhotos.cliffs.src, imagePosition: tourPhotos.cliffs.position, alt: ru ? "Скалы у воды на озере Кёль-Суу" : tourPhotos.cliffs.alt.en,

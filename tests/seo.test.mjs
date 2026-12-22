@@ -268,6 +268,37 @@ test('sitemap covers each published EN/RU/IT/FR page exactly once; excludes nonc
   }
 });
 
+test('English jeep tours distinguish a seat from a private itinerary and link back to the catalogue', () => {
+  const trips = load('lib/trip-pdf/tour-routes.json').default;
+  const fare = load('lib/travel/tour-offers.json').default.group.en.amount;
+  for (const slug of ['group', 'individual']) {
+    const path = '/tours/' + slug;
+    const route = trips.find(t => t.id === slug);
+    const en = seo.metadataFor('en', path);
+    assert.match(en.title, new RegExp(route.days.length + '-Day ' + (slug === 'group' ? 'Group' : 'Private') + ' Jeep Tour in Kyrgyzstan'));
+    assert.match(en.description, /Bishkek/);
+    assert.match(en.description, /Kel-Suu/);
+    if (slug === 'group') {
+      assert.ok(en.description.includes(fare + ' per person'));
+      assert.match(en.description, /Tash Rabat/);
+    } else {
+      assert.match(en.description, /self-drive/);
+      assert.match(en.description, /for two/);
+      assert.ok(!en.description.includes(fare));
+    }
+    const graph = seo.pageSchema('en', path)['@graph'];
+    const trip = graph.find(node => node['@type'] === 'TouristTrip');
+    assert.equal(trip.name, en.openGraph.title);
+    assert.equal(trip.description, en.description);
+    const crumbs = graph.find(node => node['@type'] === 'BreadcrumbList').itemListElement;
+    assert.deepEqual(Array.from(crumbs, c => c.item), ['', '/tours', path].map(p => seo.canonical('en', p)));
+    for (const lang of ['ru', 'it', 'fr']) {
+      assert.equal(en.alternates.languages[lang], seo.canonical(lang, path));
+      assert.doesNotMatch(seo.metadataFor(lang, path).title, /Jeep Tour in Kyrgyzstan/);
+    }
+  }
+});
+
 test('unique localized metadata and existing social images for every public route', () => {
   const titles = new Set(), descriptions = new Set();
   for (const path of Object.keys(entries)) {

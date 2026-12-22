@@ -183,14 +183,14 @@ export function experienceArticle(slug: string, lang: Locale, previewGuidebook =
         paragraphs: [
           t("Если хочется дольше погулять в каньонах или встретить рассвет у юрты, поедем вашей компанией. За шесть дней мы проедем от Бишкека к Сон-Кулю и Кёль-Суу, а затем вернёмся вдоль Иссык-Куля. Подберём темп, прогулки и ночёвки вместе.", "For time to explore the canyons or catch sunrise by your yurt, travel with just your own party. Our six-day route runs from Bishkek to Song-Kul and Kel-Suu and back via Issyk-Kul. We’ll choose the pace, walks and overnight stops together.", "Per il tempo di esplorare i canyon o prendere l'alba dal vostro yurt, viaggiare con la vostra festa. Il nostro percorso di sei giorni va da Bishkek a Song-Kul e Kel-Suu e torna attraverso Issyk-Kul. Sceglieremo il ritmo, le passeggiate e le fermate di notte insieme.", "Pour explorer un canyon à votre rythme ou voir le soleil se lever depuis votre yourte, partez entre vous. En six jours, nous rejoignons le Son-Koul et le Kel-Suu depuis Bichkek, puis rentrons par l’Issyk-Koul. Nous choisissons ensemble le rythme, les balades et les étapes pour la nuit."),
         ],
-        links: [[t("Индивидуальный джип-тур", "Private jeep tour", "Tour privato di jeep", "Circuit privé en 4×4"), "/tours/individual"]],
+        links: [[t("Индивидуальный джип-тур", "6-day private jeep tour and cost comparison", "Tour privato di jeep", "Circuit privé en 4×4"), "/tours/individual"]],
       },
       {
         heading: t("Групповой джип-тур", "A group jeep tour", "Un tour di jeep di gruppo", "En groupe à bord d’un 4×4"),
         paragraphs: [
           t("Можно забронировать одно место и присоединиться к группе от трёх человек. За семь дней доберёмся до караван-сарая Таш-Рабат, побываем у озера Кёль-Суу и на южном берегу Иссык-Куля. Едем на комфортабельных внедорожниках. Даты и условия участия есть в программе.", "Book one seat and join a group of three or more. Over seven days we’ll visit Tash Rabat caravanserai, Kel-Suu Lake and the south shore of Issyk-Kul in comfortable 4×4s. See the programme for dates and booking details.", "Prenota un posto e unisciti a un gruppo di tre o più. Oltre sette giorni visiteremo Tash Rabat caravanserai, Kel-Suu Lake e la riva sud di Issyk-Kul in confortevole 4×4s. Consulta il programma per date e dettagli di prenotazione.", "Réservez votre place dans un groupe d’au moins trois personnes. En sept jours, nous découvrons le caravansérail de Tash Rabat, le lac Kel-Suu et la rive sud de l’Issyk-Koul à bord de 4×4 confortables. Consultez le programme pour connaître les dates et les modalités de réservation."),
         ],
-        links: [[t("Программа и даты заездов", "Group tour dates and itinerary", "Date del tour di gruppo e itinerario", "Dates et itinéraire du circuit en groupe"), "/tours/group"]],
+        links: [[t("Программа и даты заездов", "7-day group jeep tour and departure dates", "Date del tour di gruppo e itinerario", "Dates et itinéraire du circuit en groupe"), "/tours/group"]],
       },
       {
         heading: t("Если берёте внедорожник напрокат", "If you rent your own 4×4", "Se noleggiate il vostro 4×4", "Si vous louez un 4×4"),

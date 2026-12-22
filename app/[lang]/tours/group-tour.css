@@ -135,3 +135,41 @@ body:has(.gt-dialog[open]) { overflow: hidden; }
   .group-expedition .hl-facts li:last-child { width: 100%; border: none; padding: 0; margin: 0; }
   .gt-months button { padding-inline: 4px; }
 }
+
+.jeep-faq {
+  display: grid;
+  grid-template-columns: 1fr 1.8fr;
+  grid-template-rows: auto 1fr;
+  column-gap: clamp(24px, 5vw, 72px);
+  align-items: start;
+}
+.jeep-faq-list { grid-area: 1 / 2 / 3 / 3; }
+.jeep-faq h2 { margin-top: 8px; text-wrap: balance; }
+.jeep-faq-links { display: grid; margin-top: 16px; }
+.jeep-faq-links a {
+  padding-block: 10px; font-weight: 650; color: var(--k360-pine);
+  font-size: 15px; line-height: 1.5; text-wrap: pretty;
+}
+.jeep-faq-links a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.jeep-faq details { border-bottom: 1px solid var(--k360-line); }
+.jeep-faq details:first-child { border-top: 1px solid var(--k360-line); }
+.jeep-faq summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  cursor: pointer; list-style: none; padding-block: 17px; font-weight: 650;
+  font-size: 17px; line-height: 1.4; letter-spacing: -.015em;
+}
+.jeep-faq summary::-webkit-details-marker { display: none; }
+.jeep-faq summary::after { content: "+"; color: var(--k360-pine); font-size: 22px; line-height: 1; }
+.jeep-faq details[open] summary::after { content: "−"; }
+.jeep-faq details[open] summary, .jeep-faq summary:hover { color: var(--k360-pine); }
+.jeep-faq summary:focus-visible { outline: 2px solid var(--k360-orange); outline-offset: 2px; }
+.group-expedition .jeep-faq details p:not(.k360-kicker) { margin: 0 0 18px; }
+@media (max-width: 760px) {
+  .jeep-faq { grid-template-columns: 1fr; grid-template-rows: auto; gap: 18px; }
+  .jeep-faq-list { grid-area: auto; }
+  .jeep-faq-links { margin-top: 0; }
+  .jeep-faq summary { font-size: 16px; }
+}
+@media (max-width: 480px) {
+  .group-expedition .gt-nav:has([href="#faq"]) a[href="#video"] { display: none; }
+}

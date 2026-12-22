@@ -55,7 +55,7 @@ test('draft prices preserve the currency and billing unit of every offer', () =>
     const source = readSource(routeCatalog.sources.find(item => item.id === id));
     const section = source.split(`className="${className}"`)[1]?.split('</section>')[0];
     assert.ok(section, `Missing ${className} in ${id}`);
-    return Array.from(section.matchAll(/(\d+ \d{3}) KGS/g), match => Number(match[1].replace(' ', '')));
+    return Array.from(section.matchAll(/(\d+[ ,]\d{3}) KGS/g), match => Number(match[1].replace(/[ ,]/, '')));
   };
   const amountsByRoute = id => routeCatalog.tariffs.filter(tariff => tariff.routeId === id).map(tariff => tariff.amount);
   assert.ok(routeCatalog.tariffs.every(tariff => tariff.currency === (tariff.routeId === 'group-7' ? 'EUR' : 'KGS')));
