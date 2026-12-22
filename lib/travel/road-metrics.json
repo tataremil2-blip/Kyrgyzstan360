@@ -96,20 +96,20 @@
   11512.8
  ],
  "karakol/kyrchyn-gorge": [
-  112243.4,
-  13488
+  115441.6,
+  13838.2
  ],
  "kyrchyn-gorge/karakol": [
-  112243.4,
-  13488
+  115621,
+  13841.9
  ],
  "kyrchyn-gorge/cholpon-ata": [
-  55408.5,
-  10687.5
+  57070.6,
+  13523.4
  ],
  "cholpon-ata/kyrchyn-gorge": [
-  55408.5,
-  10687.5
+  57072.1,
+  13522.4
  ],
  "cholpon-ata/bishkek": [
   257505.9,
@@ -176,12 +176,12 @@
   2847.1
  ],
  "kyrchyn-gorge/bishkek": [
-  312914.4,
-  25240.4
+  314379.9,
+  27995.5
  ],
  "bishkek/kyrchyn-gorge": [
-  312914.4,
-  25240.4
+  314295.1,
+  27953.2
  ],
  "sonkol/tashrabat": [
   228178.2,
@@ -1083,10 +1083,6 @@
   72908.4,
   7634.2
  ],
- "kyrchyn-gorge/almaty": [
-  440425.3,
-  31428
- ],
  "almaty/grigorievskoe-gorge": [
   446101.7,
   30338.4
@@ -1274,10 +1270,6 @@
  "cholpon-ata/ruh-ordo": [
   3165.8,
   312.3
- ],
- "ruh-ordo/kyrchyn-gorge": [
-  52755.1,
-  10520
  ],
  "shatyly-panorama/bokonbaevo": [
   12393.3,
@@ -1544,12 +1536,12 @@
   7537.9
  ],
  "karakol/semenovka-gorge": [
-  106174.4,
-  8001.7
+  106017.4,
+  7888.9
  ],
  "semenovka-gorge/kyrchyn-gorge": [
-  9267.6,
-  5836.6
+  9424.2,
+  5949.3
  ],
  "grigorievskoe-gorge/bishkek": [
   307308.6,
@@ -1604,8 +1596,8 @@
   11325.8
  ],
  "karkyra/semenovka-gorge": [
-  158546.2,
-  11271.6
+  158389.5,
+  11158.9
  ],
  "ala-too/osh-bazaar": [
   2940.3,
@@ -2014,5 +2006,85 @@
  "saimaluu-tash-access/toktogul-viewpoint": [
   321014.9,
   17215.9
+ ],
+ "karakol/chon-ak-suu-gorge": [
+  109378.1,
+  6717.9
+ ],
+ "chon-ak-suu-gorge/grigorievskoe-gorge": [
+  9532.3,
+  5754.6
+ ],
+ "grigorievskoe-gorge/chon-ak-suu-gorge": [
+  9532.3,
+  5754.6
+ ],
+ "chon-ak-suu-gorge/karakol": [
+  109383.9,
+  6723.5
+ ],
+ "issyk/chon-ak-suu-gorge": [
+  41421.6,
+  3154.4
+ ],
+ "chon-ak-suu-gorge/cholpon-ata": [
+  40652.8,
+  3037.8
+ ],
+ "cholpon-ata/chon-ak-suu-gorge": [
+  40654.3,
+  3035.9
+ ],
+ "chon-ak-suu-gorge/issyk": [
+  41420,
+  3149.9
+ ],
+ "ruh-ordo/chon-ak-suu-gorge": [
+  37999.4,
+  2864.6
+ ],
+ "chon-ak-suu-gorge/cholpon-ata-petroglyphs": [
+  42031.2,
+  3174.1
+ ],
+ "cholpon-ata-petroglyphs/chon-ak-suu-gorge": [
+  42032.7,
+  3179
+ ],
+ "chon-ak-suu-gorge/ruh-ordo": [
+  37997.8,
+  2865
+ ],
+ "bishkek/chon-ak-suu-gorge": [
+  297691.6,
+  17413.7
+ ],
+ "chon-ak-suu-gorge/bishkek": [
+  297776.3,
+  17452.1
+ ],
+ "grigorievskoe-gorge/issyk": [
+  50952.3,
+  8904.5
+ ],
+ "issyk/grigorievskoe-gorge": [
+  50953.9,
+  8909
+ ],
+ "semenovka-gorge/karakol": [
+  106196.8,
+  7894
+ ],
+ "semenovka-gorge/karkyra": [
+  158560.6,
+  11159.4
+ ],
+ "almaty/semenovka-gorge": [
+  433208.9,
+  25753.7
+ ],
+ "semenovka-gorge/almaty": [
+  434373.9,
+  25828.7
  ]
 }

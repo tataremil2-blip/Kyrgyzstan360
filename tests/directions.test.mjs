@@ -69,6 +69,45 @@ test("Road batches and mobile links retain stop order and share an endpoint for 
   }
 });
 
+test("Kyrchyn approach coordinates shape Google links without becoming visits or split points",()=>{
+  const ids=["bishkek","issyk","kyrchyn-gorge","karakol","jyrgalan","karakol"];
+  const point=id=>[points[id].lng,points[id].lat];
+  const trip=legs(ids,(a,b)=>[point(a),point(b)]);
+  const approach=[77.478252,42.756668], exit=[77.522712,42.769419];
+  trip[1].drivingVia=[approach];
+  trip[2].drivingVia=[exit,[77.55,42.73]];
+  const plan=drivingPlan(ids,trip);
+  assert.equal(plan.complete,true);
+  assert.equal(plan.meters,5000);
+  assert.equal(plan.minutes,10);
+  const ranges=items=>items.map(l=>[l.start,l.end]);
+  assert.deepEqual(ranges(plan.legs),[[0,1],[1,2],[2,3],[3,4],[4,5]]);
+  assert.deepEqual(ranges(plan.parts),[[0,2],[2,4],[4,5]]);
+  const [a,b,c,d,e]=ids.map(point);
+  assert.deepEqual(plan.parts.map(l=>decode(l.href)),[
+    [a,b,approach,c], [c,exit,[77.55,42.73],d,e], [e,d]
+  ].map(part=>part.map(coords)));
+  assert.deepEqual(decode(plan.legs[1].href),[b,approach,c].map(coords));
+  assert.deepEqual(decode(plan.legs[2].href),[c,exit,[77.55,42.73],d].map(coords));
+});
+
+test("Missing and disconnected roads keep real visit indices after routing waypoints",()=>{
+  const ids=["a","b","c","d","e"];
+  const trip=legs(ids,(a,b)=>[[74+ids.indexOf(a),42],[74+ids.indexOf(b),42]]);
+  trip[0].drivingVia=[[74.2,42],[74.7,42]];
+  trip[2].drivingVia=[[76.5,42]];
+  trip[3].road[0]=[77.5,42];
+  for(const drivingVia of [[[75,91]],Array(4).fill([75.5,42]),"invalid"]){
+    trip[1].drivingVia=drivingVia;
+    const plan=drivingPlan(ids,trip);
+    assert.deepEqual(plan.missing,[1]);
+    assert.deepEqual(plan.transfers,[3]);
+    assert.deepEqual(plan.parts.map(p=>[p.start,p.end]),[[0,1],[2,3],[3,4]]);
+    assert.deepEqual(decode(plan.parts[1].href),["42,76","42,76.5","42,77"]);
+    assert.deepEqual(decode(plan.parts[2].href),["42,77.5","42,78"]);
+  }
+});
+
 test("A shared car park adds no driving time and does not erase the rest of a trip",()=>{
   const ids=["a","b","c"];
   const trip=legs(ids,a=>a==="a"?[[74,42],[75,42]]:[[75,42],[75,42]]);

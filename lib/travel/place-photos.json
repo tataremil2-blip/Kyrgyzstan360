@@ -115,7 +115,8 @@
 "kok-moynok-canyons":{"ids":[156733306,156733305,156733307,62038381,6434774,2933147,2933555,51637034,54807516,2933331],"direct":0,"area":["Боомское ущелье","Boom Gorge"]},
 "kazarman":{"ids":[71760374,71803665,71760383,71760138,71760141,71760375,71760137,71760136,71760376,198005524],"direct":9,"area":["Петроглифы Саймалуу-Таша","Saimaluu-Tash petroglyphs"]},
 "toktogul-camp":{"ids":[138891326,71761138,74266841,71761137,10778576,74266833,71761241,78895464,97497218,72768203],"direct":0,"area":["Токтогульское водохранилище","Toktogul Reservoir"]},
-"toktogul-viewpoint":{"ids":[74266854,27517929,74266839,32416882,122253964,74266837,74266840,74266838,72768204,27517906],"direct":0,"area":["Токтогульское водохранилище","Toktogul Reservoir"]}
+"toktogul-viewpoint":{"ids":[74266854,27517929,74266839,32416882,122253964,74266837,74266840,74266838,72768204,27517906],"direct":0,"area":["Токтогульское водохранилище","Toktogul Reservoir"]},
+"chon-ak-suu-gorge":{"ids":[148563808,148563812,148563835,148563796,148563795,148563799,148563814,148563809,148563811,148563794],"direct":0,"area":["Григорьевское ущелье","Grigoriev Gorge"]}
 },"files":{
 "429952":["Kyrgyz Musicians in Karakol.jpg","e4","No machine-readable author provided. SiGarb assumed (based on copyright claims).","Public domain","","864"],
 "1482318":["Karakol cathedral.jpg","9f","en:User:hux","Public domain","","1600"],

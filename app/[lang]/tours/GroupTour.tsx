@@ -65,7 +65,7 @@ export default async function GroupTour({ lang }: { lang: Locale }) {
             "From Bishkek we’ll drive to the yurts of Song-Kul, cross two passes to the caravanserai at Tash Rabat and explore the cliffs of Kel-Suu. On Issyk-Kul’s south shore we’ll meet a traditional eagle hunter before sunset at Jeti-Oguz.")}</p>
           <ul className="hl-facts">
             <li>{t("7 дней · 6 ночей", "7 days · 6 nights")}</li>
-            <li>{t("≈ 1 680 км", "≈ 1,680 km")}</li>
+            <li>{t("≈ 1 685 км", "≈ 1,685 km")}</li>
             <li>{t("Май — сентябрь", "May – September")}</li>
           </ul>
           <div className="gt-price"><strong>{offer.amount}</strong><span>{seat}</span></div>

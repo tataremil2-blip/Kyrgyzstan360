@@ -466,5 +466,9 @@
   "toktogul-camp": {
     "ru": "Здесь можно свернуть к берегу Токтогульского водохранилища и выбрать место для своей палатки.",
     "en": "Turn off here towards the shore of Toktogul Reservoir to find a spot for your tent."
+  },
+  "chon-ak-suu-gorge": {
+    "ru": "Нижняя часть Григорьевского ущелья у реки Чон-Ак-Суу, к северу от Иссык-Куля.",
+    "en": "The lower part of Grigoriev Gorge along the Chon-Ak-Suu River, north of Issyk-Kul."
   }
 }

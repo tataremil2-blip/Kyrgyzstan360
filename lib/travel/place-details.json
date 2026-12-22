@@ -1987,5 +1987,22 @@
   "image": true,
   "scene": "",
   "transfer": false
+ },
+ "chon-ak-suu-gorge": {
+  "kind": {
+   "ru": "УЩЕЛЬЕ",
+   "en": "Gorge"
+  },
+  "high": {
+   "ru": "Чон-Ак-Суу · Северный берег Иссык-Куля",
+   "en": "Chon-Ak-Suu · North shore of Issyk-Kul"
+  },
+  "pin": {
+   "ru": "Нижняя часть Григорьевского ущелья",
+   "en": "Lower Grigoriev Gorge"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
  }
 }

@@ -552,7 +552,7 @@ test('Seven-day group route starts in Bishkek and reaches Kok-Kyya through Ak-Mu
   index+=count;
  }
  assert.equal(index,legs.length);
- assert.equal(Math.round(legs.reduce((sum,leg)=>sum+leg.meters,0)/1000),1680);
+ assert.equal(Math.round(legs.reduce((sum,leg)=>sum+leg.meters,0)/1000),1685);
  const scheduleInput=schedule.scheduleFor(ids,tour.days);
  assert.equal(scheduleInput.days,7);
  assert.equal(scheduleInput.stopNights.reduce((a,b)=>a+b,0),6);

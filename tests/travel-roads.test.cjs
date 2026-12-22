@@ -43,6 +43,51 @@ test("camping pins retain off-road gaps and Kara-Koo connects directly to the pa
   assert.equal(requests,0);
 });
 
+test("Rukh Ordo parking is used only when selected, in either direction",async()=>{
+  const roads=router(()=>assert.fail("local roads only"));
+  const parking=[77.096299,42.64835],centre="ruh-ordo";
+  const usesParking=leg=>leg.road.some(([x,y])=>x===parking[0] && y===parking[1]);
+  for (const [from,to] of [["issyk","kyrchyn-gorge"],["issyk","grigorievskoe-gorge"],
+    ["cholpon-ata-petroglyphs","kyrchyn-gorge"],["karakol","cholpon-ata"],["issyk","chon-ak-suu-gorge"]]) {
+    const direct=await roads([from,to,from],false);
+    assert.equal(direct.length,2);
+    assert.ok(direct.every(leg=>!usesParking(leg)));
+    const [arrive,leave]=await roads([from,centre,to],false);
+    assert.deepEqual(arrive.road.at(-1),parking);
+    assert.deepEqual(leave.road[0],parking);
+  }
+});
+
+test("Kyrchyn crosses Semyonovka and Chon-Ak-Suu without adding stops, in both directions",async()=>{
+  const roads=router(()=>assert.fail("local roads only"));
+  const k="kyrchyn-gorge",a="chon-ak-suu-gorge";
+  const east=[77.526003,42.764167],upper=[77.443873,42.832022],west=[77.478252,42.756668];
+  assert.deepEqual(tours.pointCoordinates("semenovka-gorge"),[77.52598808864256,42.76416153428268]);
+  const {drivingPlan}=await import("../lib/travel/directions.mjs");
+  for(const town of ["bishkek","cholpon-ata","issyk","cholpon-ata-petroglyphs"]){
+    const ids=["karakol",k,town,k,"karakol"];
+    const legs=await roads(ids,false);
+    assert.deepEqual(legs.map(l=>l.to),ids.slice(1));
+    assert.deepEqual(legs.map(l=>l.drivingVia),[[east],[upper,west],[west,upper],[east]]);
+    const plan=drivingPlan(ids,legs);
+    for(const [i,leg] of legs.entries()){
+      const coords=leg.road.map(p=>p.join());
+      assert.deepEqual(coords.filter((p,j)=>!j||p!==coords[j-1]).filter(p=>[east,upper,west].some(q=>q.join()===p)),
+        leg.drivingVia.map(p=>p.join()));
+      assert.equal(new URL(plan.legs[i].href).searchParams.get("waypoints"),
+        leg.drivingVia.map(([x,y])=>y+","+x).join("|"));
+    }
+    const add=planAddition(ids.slice(0,3),a,roadOptions(catalog.points),catalog.points[a],legs.slice(0,2));
+    assert.deepEqual(add.ids,["karakol",k,a,town]);
+  }
+  const [fromPass,toShore]=await roads([k,a,"cholpon-ata"],false);
+  assert.deepEqual(fromPass.road.at(-1),west);
+  assert.deepEqual(toShore.road[0],west);
+  assert.deepEqual(fromPass.gaps.at(-1),[west,tours.pointCoordinates(a)]);
+  assert.deepEqual(toShore.gaps,[[tours.pointCoordinates(a),west]]);
+  assert.deepEqual(fromPass.drivingVia,[upper]);
+});
+
 test("Toktogul stops use separate approaches, and only the unmapped campsite approach is dashed",async()=>{
   const roads=router(()=>assert.fail("local road data only"));
   const view="toktogul-viewpoint",camp="toktogul-camp",town="kazarman";
@@ -414,7 +459,7 @@ test("Almaty ranks the actual road distances and open stops remain shareable",()
   assert.deepEqual(nearest(["almaty"],catalog.points),["charyn-canyon","korday-border","frunze-museum"]);
   assert.deepEqual(nearest(["charyn-canyon"],guestPoints),["kaindy","kegen-border","ala-too-resort"]);
   assert.deepEqual(nearest(["tashrabat"],catalog.points),["mels-pass","koshoy-korgon","at-bashy"]);
-  assert.deepEqual(nearest(["cholpon-ata"],guestPoints),["issyk","kochkor","karakol"]);
+  assert.deepEqual(nearest(["cholpon-ata"],guestPoints),["issyk","chon-ak-suu-gorge","kochkor"]);
   assert.deepEqual(nearest(["almaty","charyn-canyon","almaty"],guestPoints),["korday-border","bishkek","kaindy"]);
   for(const id of ["charyn-canyon","korday-border","bishkek","kaindy"]){
     assert.ok(guestStops(["almaty",id]));

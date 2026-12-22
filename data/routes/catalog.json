@@ -17,8 +17,8 @@
       "id": "group-page",
       "file": "app/[lang]/tours/GroupTour.tsx",
       "locator": "GroupTour, groupDepartures, included services and optional extras",
-      "capturedAt": "2026-12-21",
-      "sha256": "1f7ca054062c9069215abdbcd827b9b465d08080259e3fe6165a4f29fc88919b",
+      "capturedAt": "2026-12-22",
+      "sha256": "b1b1452652656ea6185d6dd6bfc319069d650a7eb5b06fb0fd5c3832762dc23d",
       "kind": "repository-content"
     },
     {
@@ -41,8 +41,8 @@
       "id": "tour-map",
       "file": "lib/trip-pdf/tour-routes.json",
       "locator": "individual, group (seven days via Ak-Muz, Bosogo and Tosor), winter-freeride",
-      "capturedAt": "2026-12-21",
-      "sha256": "fbb1ac2473f53ae58bf6f6705e1bc607133eb0b0ee4d0656b6a81b7b5ae3750f",
+      "capturedAt": "2026-12-22",
+      "sha256": "fb7dfd0dfb0e9f50c4db0148b8c9e0ea17a8537f5fc7254ea681133536d5acc9",
       "kind": "repository-content"
     },
     {

@@ -54,6 +54,8 @@ function pathsFrom(from:string,domestic:boolean) {
     queue.delete(id);
     visited.add(id);
     result.set(id,path);
+    // The Rukh Ordo car park is a dead end. Only drive there for an explicit stop.
+    if (id === "ruh-ordo" && from !== id) continue;
     for (const [next,step] of network.get(id)!) {
       if (visited.has(next) || (domestic && acrossBorder.has(next))) continue;
       const meters = path.meters + step.meters;
@@ -151,7 +153,21 @@ async function requestRoads(ids: string[]) {
   return pending;
 }
 
-export async function travelRoads(ids: string[], requestMissing=true): Promise<(TourRoadSegment & Partial<Drive>)[]> {
+// Request the same side of Kyrchyn in external directions as on the map.
+// These road junctions guide the drive without adding visits or walking gaps.
+function kyrchynVia(from:string, to:string, road:RoadPoint[]) {
+  if (from !== "kyrchyn-gorge" && to !== "kyrchyn-gorge") return [];
+  const gates = ["semenovka-gorge","grigorievskoe-gorge","chon-ak-suu-gorge"]
+    .filter(id => id !== from && id !== to).map(entrance);
+  const via:RoadPoint[] = [];
+  for (const [x,y] of road) {
+    const gate = gates.find(([lng,lat]) => x === lng && y === lat);
+    if (gate && !via.includes(gate)) via.push(gate);
+  }
+  return via;
+}
+
+export async function travelRoads(ids: string[], requestMissing=true): Promise<(TourRoadSegment & Partial<Drive> & {drivingVia?:RoadPoint[]})[]> {
   const pairs = ids.slice(1).map((to, i) => {
     const from = ids[i];
     return {from, to, drive: saved(from, to) ?? recent.get(from + "/" + to)};
@@ -168,6 +184,7 @@ export async function travelRoads(ids: string[], requestMissing=true): Promise<(
     const start = route.road[0], end = route.road.at(-1)!;
     if (distance(a,start) >= 50) gaps.push([a,start]);
     if (distance(end,b) >= 50) gaps.push([end,b]);
-    return {from,to,...route,gaps};
+    const drivingVia = kyrchynVia(from,to,route.road);
+    return {from,to,...route,gaps,...(drivingVia.length ? {drivingVia} : {})};
   });
 }

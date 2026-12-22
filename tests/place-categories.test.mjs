@@ -62,6 +62,21 @@ test("members can search the Issyk-Kul camps, Kara-Koo and the Naryn viewpoint w
   assert.equal(search("кара коо")[0], "kara-koo-pass");
 });
 
+test("Chon-Ak-Suu is an independent searchable stop at the guide's pin on both maps", () => {
+  const id = "chon-ak-suu-gorge";
+  const {guestStops, mapIntent} = load("lib/travel/map-intent.ts");
+  for (const [catalogue, kinds] of [[guestPoints, undefined], [points, details]]) {
+    assert.deepEqual([catalogue[id].lat, catalogue[id].lng], [42.756339641271055, 77.47497744340902]);
+    const search = createPlaceSearch(catalogue);
+    for (const name of ["Чон Ак Суу", "Чоң-Ак-Суу", "Чон Аксу", "Chong Ak Suu", "Chon-Ak-Suu Gorge"]) {
+      assert.deepEqual(filterPlaces(search(name), "mountains", kinds), [id]);
+    }
+  }
+  assert.equal(mapIntent("place=" + id), "place=" + id);
+  assert.ok(guestStops(["karakol", id, "cholpon-ata"]));
+  assert.notDeepEqual(points[id], points["grigorievskoe-gorge"]);
+});
+
 test("both catalogues let travellers choose each town and each reservoir pin independently", () => {
   const {guestStops, mapIntent} = load("lib/travel/map-intent.ts");
   const pins = [

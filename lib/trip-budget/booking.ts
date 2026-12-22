@@ -18,6 +18,7 @@ const areas = new Map<string, string>([
   ["ala-too", "Bishkek"], ["osh-bazaar", "Bishkek"], ["frunze-museum", "Bishkek"],
   ["history-museum", "Bishkek"], ["riad-bar", "Bishkek"], ["no-name-bar", "Bishkek"],
   ["obshchestvo-bar", "Bishkek"], ["sulaiman-too", "Osh"], ["karakol-ski-base", "Karakol"],
+  ["chon-ak-suu-gorge", "Grigorievka"],
   ["cholpon-ata-petroglyphs", "Cholpon-Ata"], ["ruh-ordo", "Cholpon-Ata"],
   ["kochkor-felt-museum", "Kochkor"], ["barskoon-waterfall", "Barskoon"],
   ["toktogul-viewpoint", "Toktogul"], ["toktogul-camp", "Toktogul"],
