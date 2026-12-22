@@ -4,7 +4,7 @@ import type {Route} from "../my-travel/local-trips";
 import type {BudgetCache} from "../map/RouteBudget";
 
 export function selectedSchedule(input:BudgetInput){
-  if(!input.daysByNights || input.autoNights)return;
+  if(input.autoNights || (!input.daysByNights && !input.stopNights && !input.viaNights?.length))return;
   const {days,valid}=schedule(input);
   if(valid)return {days,nights:input.stopNights,via:input.viaNights?.length?input.viaNights:undefined};
 }

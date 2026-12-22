@@ -43,3 +43,13 @@
   .km .km-quick .km-soft { min-width: 88px; }
   .km .km-quick :is(.km-primary,.km-soft) { padding-inline: 14px; }
 }
+
+.km .km-on-way { display: flex; gap: 6px; grid-area: add; width: 100%; }
+.km .km-on-way .km-primary { flex: 1; }
+.km .km-on-way .km-primary span { display: block; font-size: 11px; font-weight: 500; }
+.km .km-on-way .km-soft { flex: none; min-width: 0; }
+.km .km-quick:has(.km-on-way) .km-soft { min-width: 0; }
+.km .km-quick .km-on-way button { padding: 5px 8px; }
+@media (max-width: 359px) {
+  .km .km-quick:has(.km-on-way) :is(.km-primary,.km-soft) { font-size: 13px; padding-inline: 5px; }
+}

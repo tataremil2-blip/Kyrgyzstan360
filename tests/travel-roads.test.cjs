@@ -312,10 +312,77 @@ test("A malformed routing response never turns into a straight line or travel ti
   assert.deepEqual(leg,{from:"naryn",to:"eki-naryn",gaps:[]});
 });
 
-const {nextStops:recommend}=load("lib/travel/next-stops.ts");
-const {roadOptions}=load("lib/travel/roads.ts",undefined,{"../trip-pdf/tour-routes":tours});
+const {nextStops:recommend,planAddition,roadOptions:unpack}=load("lib/travel/next-stops.ts");
+const optionsCache=new WeakMap();
+function roadOptions(places){
+  if(!optionsCache.has(places))optionsCache.set(places,unpack(roadTable(places)));
+  return optionsCache.get(places);
+}
+const {roadTable}=load("lib/travel/roads.ts",undefined,{"../trip-pdf/tour-routes":tours});
 const nearest=(ids,places)=>recommend(ids,roadOptions(places));
 const nextStops=ids=>nearest(ids,catalog.points);
+
+test("only the selected stop splits the shortest detour on a 15-stop loop, preserving Bishkek at both ends",async()=>{
+  const ids=Object.freeze(["bishkek","burana","chong-kemin","kochkor","kalmak-ashuu-pass","sonkol","naryn",
+    "tashrabat","kel-suu","tosor-pass","skazka-canyon","barskoon-waterfall","karakol","cholpon-ata","bishkek"]);
+  const options=roadOptions(catalog.points);
+  const roads=router(()=>assert.fail("local distances only"));
+  const segments=await roads(ids,false);
+  for(const [id,index] of [["kok-moynok-canyons",3],["33-parrots-pass",6],["seven-bulls",12]]){
+    const expected=ids.toSpliced(index,0,id);
+    for(const geometry of [segments,[]]){
+      assert.deepEqual(planAddition(ids,id,options,catalog.points[id],geometry),{ids:expected,between:index});
+    }
+    const updated=await roads(expected,false);
+    assert.equal(updated.length,15);
+    const extra=updated.reduce((m,l)=>m+l.meters,0)-segments.reduce((m,l)=>m+l.meters,0);
+    assert.ok(extra<options.bishkek[id]);
+    assert.deepEqual(updated.map(l=>l.to),expected.slice(1));
+  }
+  assert.equal(ids.length,15);
+});
+
+test("a guest can insert a visible pass, deliberately return to town, or extend an unfinished drive",async()=>{
+  const {guestPoints}=load("lib/travel/map-intent.ts");
+  const options=roadOptions(guestPoints);
+  const roads=router(()=>assert.fail("no external routing"));
+  const loop=["bishkek","kochkor","sonkol","naryn","bishkek"];
+  const segments=await roads(loop,false);
+  const add=(ids,id,legs=[])=>planAddition(ids,id,options,catalog.points[id],legs);
+  assert.deepEqual(add(loop,"33-parrots-pass",segments).ids,loop.toSpliced(3,0,"33-parrots-pass"));
+  assert.deepEqual(add(loop.slice(0,-1),"bishkek"),{ids:loop});
+  assert.deepEqual(add(loop,"osh",segments),{ids:[...loop,"osh"]});
+  assert.equal(add(loop,"kok-moynok-canyons",segments),null);
+  assert.equal(add(loop,"bishkek"),null);
+  assert.deepEqual(add([],"bishkek"),{ids:["bishkek"]});
+  assert.deepEqual(add(["bishkek"],"kochkor"),{ids:["bishkek","kochkor"]});
+  assert.deepEqual(add(["bishkek","kochkor"],"naryn"),{ids:["bishkek","kochkor","naryn"]});
+  const long=Array.from({length:59},(_,i)=>i%2?"karakol":"bishkek");
+  const full=add(long,"cholpon-ata");
+  assert.equal(full.ids.length,60);
+  assert.ok(full.between);
+  assert.equal(add(full.ids,"burana"),null);
+});
+
+test("insertion respects actual road bends, asymmetric costs, shared parking and missing data",()=>{
+  const ids=["a","b","c"], point={lat:42,lng:76};
+  const legs=[
+    {from:"a",to:"b",road:[[75,42],[75,43],[77,43],[77,42]]},
+    {from:"b",to:"c",road:[[77,42],[76,42],[75,41]]}
+  ];
+  const options={a:{b:150000,x:70000},b:{c:130000,x:75000},c:{x:85000},x:{b:80000,c:56000}};
+  const add=(segments=legs)=>planAddition(ids,"x",options,point,segments);
+  assert.deepEqual(add(),{ids:["a","b","x","c"],between:2});
+  assert.equal(add([]).between,1);
+  options.x.c=55000;
+  assert.equal(add([]).between,1); // first equal-cost leg
+  options.b.x=0;
+  options.x.c=130000;
+  assert.equal(add().between,2);
+  delete options.b.c;
+  assert.deepEqual(add(),{ids:["a","b","c","x"]});
+  assert.equal(planAddition(ids,"missing",options,point,legs),null);
+});
 
 test("Almaty ranks the actual road distances and open stops remain shareable",()=>{
   const {guestPoints,guestStops,mapIntent}=load("lib/travel/map-intent.ts");

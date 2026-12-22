@@ -145,7 +145,7 @@ test("guidebook links keep only a validated ID through sign-in and resume in pre
     "@/lib/travel/emil.json": createRequire(import.meta.url)("../lib/travel/emil.json"),
   };
   const mapPage = load("app/[lang]/map/page.tsx", {
-    ...shared, "@/lib/travel/roads": { roadOptions: empty }, "@/lib/travel/locked-pins": {},
+    ...shared, "@/lib/travel/roads": { roadTable: empty }, "@/lib/travel/locked-pins": {},
     "./active-catalog": { activeCatalog: catalog }, "./GuestMap": empty, "../my-travel/LocalWorkspace": empty,
     "@/lib/trip-pdf/tour-routes": { getTourRoute: empty, tourPoints: {} }, "../my-travel/Directory": empty,
     "../my-travel/travel.css": {}, "./map.css": {},

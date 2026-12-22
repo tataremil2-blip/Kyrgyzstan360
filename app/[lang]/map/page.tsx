@@ -1,5 +1,5 @@
 import {notFound, redirect} from "next/navigation";
-import {roadOptions} from "@/lib/travel/roads";
+import {roadTable} from "@/lib/travel/roads";
 import {travelSession} from "@/lib/travel/session";
 import {lockedPins} from "@/lib/travel/locked-pins";
 import {activeCatalog} from "./active-catalog";
@@ -52,7 +52,7 @@ export default async function MapPage({params,searchParams}:PageProps<"/[lang]/m
     const publicSelection=destination.startsWith("guide=")?destination:selection({tour:query.tour,preset:query.preset,stops:query.stops,
       place:openPlace?query.place:undefined,view:query.view==="trip"||query.view==="tours"?query.view:undefined});
     return <GuestMap lang={lang} points={guestPoints} lockedPins={lockedPins} tourPins={tourPins} tourVia={tourVia}
-      options={roadOptions(guestPoints)} previews={placePreviews(guestPoints,lang)}
+      options={roadTable(guestPoints)} previews={placePreviews(guestPoints,lang)}
       destination={publicSelection} enabled={enabled} signedIn={!!account}
       showAccess={!!(query.saved||query.guide||query.itinerary||(query.place&&!openPlace))}/>;
   }
@@ -70,6 +70,6 @@ export default async function MapPage({params,searchParams}:PageProps<"/[lang]/m
   const descriptions=Object.fromEntries(Object.entries(summaries).map(([id,copy])=>[id,copy[lang]]));
   return <LocalWorkspace key={[account.id,estimateKey,savedKey,destination].join(":")} owner={account.id} premiumUntil={Math.min(account.expires,account.premiumUntil)} until={account.expires}
     savedKey={savedKey} estimateKey={estimateKey} requested={route} catalog={activeCatalog} initialPlace={typeof query.place==="string"&&Object.hasOwn(summaries,query.place)?query.place:""} lang={lang} emil={emil} descriptions={descriptions} initialView={initialView} directory={<Directory lang={lang}/>}
-    options={roadOptions(tourPoints)} previews={placePreviews(tourPoints,lang)}
+    options={roadTable(tourPoints)} previews={placePreviews(tourPoints,lang)}
     initialTour={preview?.id||tour?.id||""} initialTool={tour&&query.tool==="budget"?"budget":tool}/>;
 }

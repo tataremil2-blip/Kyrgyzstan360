@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import type { ActivityChoice, BudgetInput, BudgetItem, BudgetRoute, Estimate, EstimateSnapshot, StayDay, ViaNight } from "@/lib/trip-budget/types";
 import { bookingSearch } from "@/lib/trip-budget/booking";
 import { schedule } from "@/lib/trip-budget/engine";
-import { matchesProgramme, recommendedDays } from "@/lib/trip-budget/schedule";
+import { matchStops, matchesProgramme, recommendedDays } from "@/lib/trip-budget/schedule";
 import "./trip-budget.css";
 
 type Props = {
@@ -31,27 +31,6 @@ export function resizeParty(input: BudgetInput, travelers: number): BudgetInput 
   const activities = input.activities && Object.fromEntries(Object.entries(input.activities).map(([id, choice]) =>
     [id, choice.count && choice.count < Math.min(previous, travelers) ? choice : { ...choice, count: undefined }]));
   return { travelers, stayCount: undefined, foodCount: undefined, activities };
-}
-
-// Keep the first and last visit to the same town distinct when editing a loop.
-export function matchStops({ ids, input }: Draft, next: string[]): BudgetInput {
-  if (!input.stopNights) return input;
-  const visits = new Map<string, number[]>();
-  ids.forEach((id, i) => {
-    if (!visits.has(id)) visits.set(id, []);
-    visits.get(id)!.push(i);
-  });
-  const previous = next.map(id => visits.get(id)?.shift());
-  const stopNights = previous.map(i => i === undefined ? 0 : input.stopNights![i]);
-  // Keep manual roadside stays only for the same directed leg and visit.
-  // New road sections must not inherit towns from the old road.
-  const viaNights: ViaNight[] = [];
-  for (const [after,key,count] of input.viaNights ?? []) {
-    const index = previous.indexOf(after);
-    if (index >= 0 && previous[index+1] === after+1 && key !== "programme")
-      viaNights.push([index,key,count]);
-  }
-  return { ...input, stopNights, ...(input.viaNights && {viaNights}) };
 }
 
 type Result = { body: string; signature?: string; quote?: Estimate; error?: number };

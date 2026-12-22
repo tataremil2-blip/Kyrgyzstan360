@@ -1,3 +1,4 @@
+import {AddOnWay,type Insertion} from "./PlaceQuick";
 import PlacePreview,{type PreviewData} from "./PlaceGallery";
 import GuideAdvice from "./GuideAdvice";
 import {stopLimit} from "@/lib/travel/route-stops.mjs";
@@ -13,8 +14,8 @@ const starts:Record<string,string>={
   "ala-too":"с площади Ала-Тоо",alaarcha:"с Ала-Арчи",burana:"с башни Бурана",
 };
 type Props={catalog:ActiveCatalog;id:string;lang:"ru"|"en";description:string;preview:PreviewData;favourite:ReactNode;
-  browse:(group:Collection)=>void;count:number;last?:string;add:()=>void;openPlaces:()=>void};
-export default function PlaceCard({catalog,id,lang,browse,description,preview,favourite,count,last,add,openPlaces}:Props){
+  browse:(group:Collection)=>void;insertion?:Insertion;count:number;last?:string;add:()=>void;openPlaces:()=>void};
+export default function PlaceCard({catalog,id,lang,browse,description,preview,favourite,count,last,add,openPlaces,insertion}:Props){
   const t=(en:string,ru:string)=>lang==="ru"?ru:en;
   const [feedback,setFeedback]=useState("");
   const [mode,transport]=useState(0);
@@ -30,9 +31,10 @@ export default function PlaceCard({catalog,id,lang,browse,description,preview,fa
   }
   return <div className="km-place">
     <PlacePreview id={id} name={p[lang]} lang={lang} series={preview} favourite={favourite}/>
+    {insertion ? <AddOnWay lang={lang} add={add} insertion={insertion}/> :
     <button className="km-primary" disabled={count>=stopLimit||last===id} onClick={add}>
       {count===0?startLabel:last===id?t("✓ In your trip","✓ В маршруте"):count>=stopLimit?t(`${stopLimit} stops added`,`Добавлено ${stopLimit} остановок`):t("+ Add to trip","+ Добавить в маршрут")}
-    </button>
+    </button>}
     <GuideAdvice ids={[id]} lang={lang} place/>
     {data.high[lang]&&<div className="km-high">{data.high[lang]}</div>}
     {id==="bishkek"&&(["sights","bars"] as const).map(key=>

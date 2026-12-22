@@ -1,5 +1,4 @@
-import type { RoadOptions } from "./next-stops";
-import { stopLimit } from "./route-stops.mjs";
+import type { RoadTable } from "./next-stops";
 import measurements from "./road-metrics.json";
 import stored from "./roads.json";
 import { pointCoordinates, tourRoad, type RoadPoint, type TourRoadSegment } from "../trip-pdf/tour-routes";
@@ -92,27 +91,21 @@ function saved(from:string,to:string):Drive | undefined {
   return {road:path.steps.flatMap(step=>step.road),meters:path.meters,seconds:path.seconds};
 }
 
-// Keys are the existing immutable public or full catalogue objects. Pass only
-// permitted endpoints and metres to the browser. It never needs the road graph.
-const choices = new WeakMap<object,RoadOptions>();
-export function roadOptions(points:object):RoadOptions {
+// A new stop can split any leg, even one outside the 61 nearest destinations.
+// Send each permitted ID once, followed by directed distances in that order.
+// Road geometry and the rest of the network stay on the server.
+const choices = new WeakMap<object,RoadTable>();
+export function roadTable(points:object):RoadTable {
   const cached = choices.get(points);
   if (cached) return cached;
   const ids = Object.keys(points);
-  const result:RoadOptions = {};
-  for (const from of ids) {
-    const row:[string,number][] = [];
-    for (const to of ids) {
-      const path = measuredPath(from,to);
-      if (path) row.push([to,Math.round(path.meters * 10) / 10]);
-    }
-    row.sort(([a,x],[b,y])=>x-y || a.localeCompare(b));
-    // Before the final stop, up to stopLimit - 2 other destinations are
-    // already visited. Keep three more candidates for "Where next?".
-    result[from] = Object.fromEntries(row.slice(0,stopLimit + 1));
-  }
-  choices.set(points,result);
-  return result;
+  const meters = ids.map(from => ids.map(to => {
+    const path = measuredPath(from,to);
+    return path ? Math.round(path.meters * 10) / 10 : null;
+  }));
+  const table = {ids,meters};
+  choices.set(points,table);
+  return table;
 }
 
 type Step = {geometry: {type: string; coordinates: RoadPoint[]}};

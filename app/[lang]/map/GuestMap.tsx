@@ -1,14 +1,14 @@
 "use client";
 
 import {useCallback, useEffect, useMemo, useState} from "react";
-import {nextStops,type RoadOptions} from "@/lib/travel/next-stops";
+import {nextStops,planAddition,roadOptions,type RoadTable} from "@/lib/travel/next-stops";
 import {stopLimit} from "@/lib/travel/route-stops.mjs";
 import {nearRoute} from "@/lib/travel/near-route.mjs";
 import {useTravelRoads} from "../my-travel/TravelMap";
 import MapCanvas from "./MapCanvas";
 import MapDock,{RouteStartHint,routesTitle} from "./MapDock";
 import MapSheet from "./MapSheet";
-import PlaceQuick,{type PlaceMode} from "./PlaceQuick";
+import PlaceQuick,{AddOnWay,type PlaceMode} from "./PlaceQuick";
 import PlacePreview, {type PreviewData} from "./PlaceGallery";
 import GuideAdvice from "./GuideAdvice";
 import {MapBrand,MapLocation,PanelHeader} from "./MapControls";
@@ -22,7 +22,7 @@ import "./guest-map.css";
 
 type Props = {
   lockedPins: [number,number][];
-  options: RoadOptions;
+  options: RoadTable;
   tourPins: Props["points"];
   tourVia: Record<string,string[]>;
   previews: Record<string, PreviewData>;
@@ -78,7 +78,7 @@ function GuestRouteTools({lang, route, freeAccess}: Pick<Props,"lang"> & {route:
   </div>;
 }
 
-export default function GuestMap({lang, enabled, signedIn, showAccess, options, destination, points, tourPins, tourVia, previews,lockedPins}: Props) {
+export default function GuestMap({lang, enabled, signedIn, showAccess, options:table, destination, points, tourPins, tourVia, previews,lockedPins}: Props) {
   useEffect(()=>{
     if(enabled && /^#(?:plan|stops)=/.test(location.hash))
       location.replace("/"+lang+"/shared-trip"+location.hash);
@@ -118,6 +118,7 @@ export default function GuestMap({lang, enabled, signedIn, showAccess, options, 
   const browsing = panel==="places" && !selected;
   const lastVisit = stops.lastIndexOf(selected);
   const full = stops.length >= stopLimit;
+  const options = useMemo(()=>roadOptions(table),[table]);
   const suggestions = useMemo(()=>reviewing && expanded ? nextStops(stops,options) : empty,[reviewing, expanded, stops, options]);
   const {segments,summary,status,directions,approach,resetApproach} = useTravelRoads(
     visible,lang,mapPoints,"guest",transit,tour?{id:tour.id,day,clearHighlight:()=>highlightPin("")}:undefined
@@ -177,6 +178,14 @@ export default function GuestMap({lang, enabled, signedIn, showAccess, options, 
     openPanel(updated.length && !stayOnMap ? "trip" : "places",false,query);
     if(stayOnMap)setPlaceMode("browse");
   }
+
+  const addition = useMemo(()=>selected ? planAddition(stops,selected,options,points[selected],segments) : null,
+    [stops,selected,options,points,segments]);
+  function add(stayOnMap=false) {
+    if (addition) edit(addition.ids,undefined,stayOnMap);
+  }
+  const insertion = addition?.between ? {between:addition.between,
+    append:()=>edit([...stops,selected],undefined,placeMode==="quick")} : undefined;
 
   function remove(index: number) {
     edit(stops.filter((_, i) => index !== i));
@@ -238,14 +247,15 @@ export default function GuestMap({lang, enabled, signedIn, showAccess, options, 
         <div className="guest-access"><a href={unlockHref}>{offer?t("Explore the full map","О полной карте"):accountLabel} →</a></div>
       </div>
     </MapSheet> : placeMode==="quick" ? <PlaceQuick lang={lang} name={heading} count={stops.length} last={stops.at(-1)===selected}
-      add={()=>edit([...stops,selected],undefined,true)} explore={()=>setPlaceMode("details")}
+      insertion={insertion} add={()=>add(true)} explore={()=>setPlaceMode("details")}
       close={()=>{openPanel("places");setPlaceMode("browse")}}/> : selected ? <MapSheet className="km-sheet km-floating" lang={lang} label={heading} key={selected}>
       <PanelHeader lang={lang} title={heading} count={stops.length} trip={showTrip} back={()=>select("")} close={overviewMap}/>
       <div className="km-body guest-body">
         <div className="km-place">
           <PlacePreview id={selected} name={heading} lang={lang} series={previews[selected]}/>
           <div className="guest-actions">
-            {stops.at(-1) !== selected && !full && <button className="km-primary" onClick={()=>edit([...stops,selected])}>
+            {insertion ? <AddOnWay lang={lang} add={()=>add()} insertion={insertion}/> :
+            addition && <button className="km-primary" onClick={()=>add()}>
               {stops.length?t("+ Add to trip","+ Добавить в маршрут"):t("Start here","Начать маршрут здесь")}
             </button>}
             {lastVisit>=0&&<button className="km-clear" onClick={()=>remove(lastVisit)}>
@@ -277,7 +287,10 @@ export default function GuestMap({lang, enabled, signedIn, showAccess, options, 
             {t("Ask Emil for a quote","Узнать стоимость у Эмиля")} →</a>}
           <TripPlanning ids={stops} lang={lang} name={id=>tourPins[id][lang]}/>
           <NextChoices lang={lang} options={options} ids={stops} expanded={expanded} toggle={()=>expand(value=>!value)}
-            suggestions={suggestions} name={name} choose={choosePlace} quickAdd={id=>edit([...stops,id])}>
+            suggestions={suggestions} name={name} choose={choosePlace} quickAdd={id=>{
+              const next = planAddition(stops,id,options,points[id],segments);
+              if(next)edit(next.ids);
+            }}>
             <button className="km-soft" onClick={overviewMap}>{t("Choose on the map","Выбрать на карте")}</button>
           </NextChoices>
           {new Set(stops).size<stops.length&&<p>{t("You can revisit a place, but identical stops cannot be adjacent.","В одно место можно вернуться, но одинаковые остановки нельзя ставить подряд.")}</p>}

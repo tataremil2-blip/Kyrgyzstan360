@@ -1,4 +1,25 @@
-import type { BudgetInput } from "./types";
+import type { BudgetInput, ViaNight } from "./types";
+
+// Keep the first and last visit to the same town distinct when editing a loop.
+export function matchStops({ ids, input }: {ids:string[];input:BudgetInput}, next: string[]): BudgetInput {
+  if (!input.stopNights && !input.viaNights?.length) return input;
+  const visits = new Map<string, number[]>();
+  ids.forEach((id, i) => {
+    if (!visits.has(id)) visits.set(id, []);
+    visits.get(id)!.push(i);
+  });
+  const previous = next.map(id => visits.get(id)?.shift());
+  const stopNights = previous.map(i => i === undefined ? 0 : (input.stopNights?.[i] ?? 0));
+  // Keep manual roadside stays only for the same directed leg and visit.
+  // New road sections must not inherit towns from the old road.
+  const viaNights: ViaNight[] = [];
+  for (const [after,key,count] of input.viaNights ?? []) {
+    const index = previous.indexOf(after);
+    if (index >= 0 && previous[index+1] === after+1 && key !== "programme")
+      viaNights.push([index,key,count]);
+  }
+  return { ...input, stopNights, ...(input.viaNights && {viaNights}) };
+}
 
 // A planning hint for custom trips, never a minimum stay.
 export function recommendedDays(km: number) {

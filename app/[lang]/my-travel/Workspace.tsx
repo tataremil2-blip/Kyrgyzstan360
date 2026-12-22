@@ -5,7 +5,8 @@ import tourRoutes from "@/lib/trip-pdf/tour-routes.json";
 import type {TourRoute} from "@/lib/trip-pdf/tour-routes";
 import {tourStopIds,transitStops} from "@/lib/trip-pdf/tour-program.mjs";
 import GuideAdvice from "../map/GuideAdvice";
-import {nextStops,type RoadOptions} from "@/lib/travel/next-stops";
+import {nextStops,planAddition,roadOptions,type RoadTable} from "@/lib/travel/next-stops";
+import {matchStops,scheduleFor} from "@/lib/trip-budget/schedule";
 import {stopLimit} from "@/lib/travel/route-stops.mjs";
 import {createPlaceSearch} from "@/lib/travel/place-search.mjs";
 import type {ActiveCatalog} from "../map/active-catalog";
@@ -38,15 +39,16 @@ type AuthorGuide=ActiveCatalog["guides"][number]&{season:{ru:string;en:string}};
 type MapRoute=Route & {preset?:string};
 type Panel=Collection|"menu"|"trip"|"places"|"place"|"tours"|"contacts"|null;
 type Props={incoming?:boolean;fromFile:boolean;loadFile:(route:Route)=>boolean;premiumUntil:number;catalog:ActiveCatalog;lang:"ru"|"en";initialTour:string;emil:AuthorGuide[];directory:ReactNode;descriptions:Record<string,string>;
- previews:Record<string,PreviewData>;options:RoadOptions;initialTool?:"pdf"|"budget";source?:SavedBudget;
+ previews:Record<string,PreviewData>;options:RoadTable;initialTool?:"pdf"|"budget";source?:SavedBudget;
  initialView:"trip"|"places"|"tours"|Collection|null;initialPlace:string;initialData:Snapshot & {route:MapRoute}};
 const empty:string[]=[];
 function Favourite({active,label,toggle}:{active:boolean;label:string;toggle:()=>void}){
   return <button className="km-star" aria-label={label} aria-pressed={active} onClick={toggle}>{active?"★":"☆"}</button>;
 }
-export default function Workspace({incoming,fromFile,loadFile,premiumUntil,catalog,lang,options,initialData,emil,directory,initialView,initialPlace,initialTour,initialTool,descriptions,previews,source}:Props){
+export default function Workspace({incoming,fromFile,loadFile,premiumUntil,catalog,lang,options:table,initialData,emil,directory,initialView,initialPlace,initialTour,initialTool,descriptions,previews,source}:Props){
   const router=useRouter();
   const {city,points,tourOnly,via}=catalog;
+  const options=useMemo(()=>roadOptions(table),[table]);
   const searchPlaces=useMemo(()=>createPlaceSearch(points),[points]);
   const [drafts,setDrafts]=useState<BudgetCache>(()=>planDraft(initialData.route));
   const [copied,setCopied]=useState("");
@@ -182,18 +184,25 @@ export default function Workspace({incoming,fromFile,loadFile,premiumUntil,catal
   },[]);
   function edit(next:string[],stayOnMap=false){
     if(next.length>stopLimit)return;
-    const added=next.length>route.ids.length;
+    // A quick add can close the sheet without mounting the calculator.
+    // Remap selected nights now, before persisting or sharing the new order.
+    const original=route.guide?guides.find(g=>g.id===route.guide):undefined;
+    const draft=original ? drafts["guide-"+original.id] ?? {ids:route.ids,input:scheduleFor(route.ids,original.days)}
+      : drafts.custom;
     if(!next.length)setDrafts(prev=>({...prev,custom:{ids:[],input:{}}}));
-    else if(route.guide){
-      const original=guides.find(g=>g.id===route.guide);
-      if(original)setDrafts(prev=>({...prev,custom:prev["guide-"+original.id]??{ids:route.ids,input:{days:original.days.length}}}));
-    }
-    set({ids:next});
+    const input=next.length && draft ? matchStops(draft,next) : undefined;
+    if(input)setDrafts(prev=>({...prev,custom:{...draft,ids:next,input}}));
+    set({ids:next,...(input && selectedSchedule(input))});
     if(stayOnMap){open(null);drawTrip(true);setPlaceMode("browse")}
     else open("trip");
     expand(true);
-    if(added)setCurrent(next[next.length-1]);
   }
+  const addition=useMemo(()=>panel==="place"||panel==="menu"
+    ? planAddition(route.ids,current,options,points[current],segments) : null,
+    [panel,route.ids,current,options,points,segments]);
+  const add=()=>{if(addition)edit(addition.ids,quick)};
+  const insertion=addition?.between ? {between:addition.between,
+    append:()=>edit([...route.ids,current],quick)} : undefined;
   function selectRoute(next:Route){
     const index=saved.indexOf(next);
     if(incoming||next.tour||next.days||next.nights||next.via){
@@ -448,7 +457,7 @@ export default function Workspace({incoming,fromFile,loadFile,premiumUntil,catal
       itinerary={tour||preview?itinerary:undefined} pdf={pdf()} status={<>{(tour||preview)&&tripDetails}{premiumButton}</>}/>}
     {panel==="menu"&&<div className="km-shade" onClick={()=>open(null)}/>}
     {quick&&<PlaceQuick lang={lang} name={name(current)} count={route.ids.length} last={route.ids.at(-1)===current}
-      add={()=>edit([...route.ids,current],true)} explore={()=>setPlaceMode("details")}
+      add={add} insertion={insertion} explore={()=>setPlaceMode("details")}
       close={()=>{open(null);chooseOnMap(choosing);setPlaceMode("browse")}}/>}
     {!quick&&panel&&panel!=="tours"&&<MapSheet lang={lang} movable={panel!=="menu"} className={"km-sheet"+(floating?" km-floating":panel==="places"?" km-lookup":panel==="trip"&&!ids.length?" km-empty-trip":"")}
       key={panel+selected+(panel==="trip"&&!ids.length?"-start":"")} label={panel==="place"?name(current):labels[panel]}>
@@ -466,7 +475,7 @@ export default function Workspace({incoming,fromFile,loadFile,premiumUntil,catal
           </nav>}
           <PlaceCard catalog={catalog} browse={open} key={current} id={current} lang={lang} description={descriptions[current]} preview={previews[current]}
             favourite={<Favourite active={stars.includes(current)} label={starLabel(current)} toggle={()=>toggleFavourite(current)}/>}
-            last={route.ids.at(-1)} count={route.ids.length} add={()=>edit([...route.ids,current])} openPlaces={()=>open("places")}/>
+            last={route.ids.at(-1)} count={route.ids.length} add={add} insertion={insertion} openPlaces={()=>open("places")}/>
         </>}
         {collection&&<BishkekList catalog={catalog} lang={lang} group={collection} choose={onPlace} switchTo={open}/>}
         {panel==="places"&&placeList}

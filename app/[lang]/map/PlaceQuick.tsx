@@ -4,7 +4,22 @@ import "./place-quick.css";
 // Stay on the current part of the map after a quick add or dismissal.
 export type PlaceMode = "details" | "quick" | "browse";
 
+export type Insertion = {between:number; append:()=>void};
+
+export function AddOnWay({lang,add,insertion}:{lang:"ru"|"en"; add:()=>void; insertion:Insertion}) {
+  const {between,append} = insertion;
+  const ru = lang === "ru";
+  return <div className="km-on-way">
+    <button type="button" className="km-primary" onClick={add}>
+      {ru?"Добавить по пути":"Add on the way"}
+      <span>{ru?"Между точками ":"Between stops "}{between}{ru?" и ":" and "}{between+1}</span>
+    </button>
+    <button type="button" className="km-soft" onClick={append}>{ru?"В конец":"At end"}</button>
+  </div>;
+}
+
 type Props = {
+  insertion?: Insertion;
   lang: "ru" | "en";
   name: string;
   count: number;
@@ -14,7 +29,7 @@ type Props = {
   close: () => void;
 };
 
-export default function PlaceQuick({lang, name, count, last, add, explore, close}: Props) {
+export default function PlaceQuick({lang, name, count, last, add, explore, close, insertion}: Props) {
   const ru = lang === "ru";
   const full = count >= stopLimit;
   const action = last ? (ru ? "✓ В маршруте" : "✓ In your route")
@@ -25,7 +40,8 @@ export default function PlaceQuick({lang, name, count, last, add, explore, close
       <span aria-live="polite">{name}</span>
     </button>
     <button type="button" className="km-close" aria-label={ru ? "Закрыть" : "Close"} onClick={close}>×</button>
-    <button type="button" className="km-primary" disabled={last || full} onClick={add}>{action}</button>
+    {insertion && !last && !full ? <AddOnWay lang={lang} add={add} insertion={insertion}/> :
+      <button type="button" className="km-primary" disabled={last || full} onClick={add}>{action}</button>}
     <button type="button" className="km-soft" onClick={explore}>{ru ? "Изучить" : "Explore"}</button>
   </section>;
 }

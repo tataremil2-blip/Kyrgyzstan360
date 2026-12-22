@@ -141,6 +141,22 @@ test("personal stays survive a local save and a shared snapshot without an extra
   }
 });
 
+test("an inserted stop keeps nights with the right visits before another quote or reload",()=>{
+  const { matchStops } = localModule("lib/trip-budget/schedule.ts");
+  const { selectedSchedule, planDraft } = localModule("app/[lang]/shared-trip/schedule.ts",engineModules);
+  const ids = ["bishkek","kochkor","sonkol","kochkor","bishkek"];
+  const next = ids.toSpliced(1,0,"kok-moynok-canyons");
+  const input = {daysByNights:true,travelers:3,stopNights:[0,1,0,2,1],viaNights:[[2,"112",1]]};
+  const changed=matchStops({ids,input},next);
+  assert.deepEqual(changed,{...input,stopNights:[0,0,1,0,2,1],viaNights:[[3,"112",1]]});
+  const portable=selectedSchedule(changed);
+  assert.deepEqual(portable,{days:5,nights:changed.stopNights,via:changed.viaNights});
+  assert.deepEqual(planDraft({ids:next,...portable}).custom.input,
+    {daysByNights:true,stopNights:changed.stopNights,viaNights:changed.viaNights});
+  assert.equal(selectedSchedule({...changed,daysByNights:false,days:7}).days,7);
+  assert.deepEqual(matchStops({ids,input:{viaNights:[[2,"112",1]]}},next).viaNights,[[3,"112",1]]);
+});
+
 function checkArchivedGuide(guide, oldIds, currentIds, days, stopNights) {
   const old = { guide, ids: oldIds };
   const current = { guide, ids: currentIds };
