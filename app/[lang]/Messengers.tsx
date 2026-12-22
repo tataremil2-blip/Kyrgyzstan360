@@ -5,7 +5,7 @@ import "./messengers.css";
 
 export default function Messengers({ trip = "", compact = false }: { trip?: string; compact?: boolean }) {
   const { locale } = useLocale();
-  const message = trip ? "?text=" + encodeURIComponent((locale === "it" ? "Ciao! Vorrei informazioni su " : locale === "ru" ? "Здравствуйте! Интересует поездка — " : "Hello! I’m interested in ") + trip.slice(0, 350)) : "";
+  const message = trip ? "?text=" + encodeURIComponent((locale === "fr" ? "Bonjour Emil, j’aimerais en savoir plus sur " : locale === "it" ? "Ciao! Vorrei informazioni su " : locale === "ru" ? "Здравствуйте! Интересует поездка — " : "Hello! I’m interested in ") + trip.slice(0, 350)) : "";
   return <span className={compact ? "k360-chat is-compact" : "k360-chat"}>
     <a href={"https://wa.me/996557444225" + message} aria-label="WhatsApp" title="WhatsApp" target="_blank" rel="noopener noreferrer">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" strokeWidth="1.8" d="M4 17a9.5 9.5 0 1 1 3 3l-5 1Z"/><path fill="currentColor" d="M8 7q1-1 2 2l.4 1-1 1q1 2 4 3l1-1q1-1 3 1l.5.7q-.5 3-4 2Q7 14 7 9Z"/></svg>

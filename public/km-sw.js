@@ -1,5 +1,5 @@
 // No runtime caching. Only allowlisted public shell resources enter Cache Storage.
-const version="km-shell-4";
+const version="km-shell-5";
 const files=["/km/offline.html","/km/offline.js","/km/store.mjs","/km/leaflet.js","/km/leaflet.css","/km/icon192.png","/km/icon512.png"];
 self.addEventListener("install",event=>event.waitUntil((async()=>{
   const cache=await caches.open(version);
@@ -15,6 +15,6 @@ self.addEventListener("fetch",event=>{
   if(req.method!=="GET"||url.origin!==self.location.origin)return;
   const cached=async path=>(await (await caches.open(version)).match(path))||Response.error();
   if(files.includes(url.pathname)&&!url.search)event.respondWith(cached(url.pathname));
-  else if(req.mode==="navigate"&&/^\/(ru|en|it)\/map\/?$/.test(url.pathname))
+  else if(req.mode==="navigate"&&/^\/(ru|en|it|fr)\/map\/?$/.test(url.pathname))
     event.respondWith(fetch(req).catch(()=>cached("/km/offline.html")));
 });

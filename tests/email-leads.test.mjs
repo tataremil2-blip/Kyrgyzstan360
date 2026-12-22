@@ -240,7 +240,7 @@ test("the map mail fallback cannot send for other forms, branches or Production"
 });
 
 test("preview gift validates the visitor, returns a localised PDF and never sends mail or stores leads",async()=>{
-  for(const locale of ["ru","en","it"]) for(const marketing of [false,true]){
+  for(const locale of ["ru","en","it","fr"]) for(const marketing of [false,true]){
     const {post,calls}=load({env:mapPreviewMail});
     const body=input({kind:"mini-guide",name:"",locale,marketing,page:"/"+locale+"/guide-book"});
     const response=await post(req(body));
@@ -266,7 +266,7 @@ test("preview gift validates the visitor, returns a localised PDF and never send
 
 test("the production mini-guide queues the right consent, locale and source without disclosing the PDF",async()=>{
   const origin="https://www.kyrgyzstan360.com";
-  for(const locale of ["ru","en","it"]) for(const marketing of [false,true]){
+  for(const locale of ["ru","en","it","fr"]) for(const marketing of [false,true]){
     const tasks=[];
     const {post,calls}=load({env:{VERCEL_ENV:"production",APP_BASE_URL:origin},tasks,challenge:{hostname:"www.kyrgyzstan360.com"}});
     const request=req(input({kind:"mini-guide",name:"",page:"/"+locale+"/guide-book",locale,marketing}),{origin});
@@ -328,6 +328,20 @@ test("production confirms the saved trip and defers only notification delivery",
     assert.doesNotMatch(JSON.stringify(calls.logs), /TEST ITALIA|guest@example|test-token/);
   }
 });
+test("a French trip preserves the source, preferences and language in the saved request",async()=>{
+  const rows=[];
+  const {send,tasks,calls}=production(async data=>{rows.push(data);return {number:"K360-FR",replayed:false};});
+  const response=await send({name:"Camille",locale:"fr",page:"/fr/tours/group",preferences:"Une nuit à la belle étoile"});
+  assert.equal(response.status,201);
+  assert.equal(rows.length,1);
+  assert.equal(rows[0].locale,"fr");
+  assert.equal(rows[0].page,"/fr/tours/group");
+  assert.equal(rows[0].preferences,"Une nuit à la belle étoile");
+  assert.equal(tasks.length,1);
+  assert.equal(calls.fetch.length,1);
+  assert.equal(calls.notified,undefined);
+});
+
 test("no success, no email and no private data logged on storage or queue outage",async()=>{
   const {send,tasks,calls}=production(async()=>{throw Error("TEST ITALIA guest@example.com");});
   const res=await send();

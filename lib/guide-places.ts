@@ -25,7 +25,7 @@ export const placesGuide: TravelGuide = {
   related: "/road-trip-planner",
   inquiry: {
     ru: { label: "Собрать маршрут по любимым местам", context: "Помогите выбрать несколько мест из подборки по Кыргызстану и соединить их в маршрут с удобными ночёвками. Хочу учесть время на прогулки, сезон и высоту перевалов." },
-    en: { label: "Plan a trip around my favourite places", context: "Help me turn a few favourites from the guide to 15 places in Kyrgyzstan into a route with overnight stops. Please allow for walks, seasonal access and the elevation of the passes." }, it: { label: "Organizza un viaggio intorno ai miei luoghi preferiti", context: "Aiutami a trasformare alcuni favoriti dalla guida a 15 posti in Kirghizistan in un percorso con fermate di pernottamento. Permettete di fare passeggiate, di accedere stagionale e di salire i passaggi." },
+    en: { label: "Plan a trip around my favourite places", context: "Help me turn a few favourites from the guide to 15 places in Kyrgyzstan into a route with overnight stops. Please allow for walks, seasonal access and the elevation of the passes." }, fr: { label: "Planifiez un voyage autour de mes endroits préférés", context: "Aidez-moi à transformer quelques favoris du guide en 15 endroits au Kirghizistan en un itinéraire avec des arrêts de nuit. Veuillez prévoir des promenades, un accès saisonnier et l’élévation des laissez-passer." }, it: { label: "Organizza un viaggio intorno ai miei luoghi preferiti", context: "Aiutami a trasformare alcuni favoriti dalla guida a 15 posti in Kirghizistan in un percorso con fermate di pernottamento. Permettete di fare passeggiate, di accedere stagionale e di salire i passaggi." },
   },
   sources: [
     { label: "Visit Silk Road · Ala-Archa", href: "https://visitsilkroad.org/destination/ala-archa/" },
@@ -183,6 +183,80 @@ export const placesGuide: TravelGuide = {
     tip: "Pick the place where you’d like to wake up. Then check the drive to get there the day before. If that leaves too little daylight for your walk, save one stop for the return journey.",
     mapLabel: "Bishkek to Karakol via Chong-Kemin",
     relatedLabel: "Plan a drive from Bishkek",
+  },
+  fr: {
+    title: "15 des meilleurs endroits à visiter au Kirghizistan",
+    category: "Où aller",
+    description: "De Ala-Archa à Sary-Chelek et la vallée de l’Alay, choisissez des endroits pour un premier voyage au Kirghizistan et ouvrez cinq itinéraires régionaux sur la carte.",
+    alt: "Lac Sary-Chelek entre pentes boisées raides dans l’ouest du Kirghizistan",
+    lead: "A Issyk-Koul, vous pouvez vous réveiller en ville et descendre à la plage. Chez Son-Koul, vous sortez d’une yourte sur un pâturage ouvert. A Sary-Chelek, photo ici, la forêt descend jusqu’à l’eau. Quel lac voulez-vous voir en premier ? Je commencerais là et choisirais deux ou trois endroits à proximité.",
+    tableTitle: "Par où commencer",
+    rows: [
+      ["Un jour de Bichkek", "Marchez dans la gorge d’Ala-Archa et revenez en ville."],
+      ["En route pour Issyk-Koul", "Visitez Burana et séjournez à Chong-Kemin. Suivez la rive nord jusqu’à Karakol."],
+      ["De Kochkor", "Choisissez les pâturages d’été de Son-Koul ou la route via Naryn à Tash Rabat."],
+      ["De Osh", "Prenez la direction nord pour les bois de noix d’Arslanbob ou au sud de la vallée d’Alay."],
+    ],
+    sections: [
+      {
+        heading: "Région de Chuy de Bichkek",
+        map: chuy, mapLabel: "Ala-Archa et la route vers Chong-Kemin",
+        photo: {
+          ...alaArcha,
+          alt: "Un courbure autour d’une forêt d’épinettes sous les nuages bas dans la gorge d’Ala-Archa",
+          caption: "Ala-Archa se trouve au sud de Bichkek. Retournez en ville après votre promenade et partez vers l’est le lendemain matin.",
+        },
+        paragraphs: [
+          "1. - Ala-Archa. Suivez la rivière et regardez les deux côtés de la gorge. Les peuplements denses d’épinette couvrent une pente tandis que les rubans de roche lâche descendent l’autre. Avec une demi-journée à passer, choisissez une courte promenade au bord de la rivière et retracez vos pas.",
+          "2. Tour Burana. Un minaret en briques se trouve toujours sur le site de la vieille ville de Balasagun dans la vallée de Chuy. Sortez aux figures de pierre sculptées dans le champ. De là, vous pouvez encadrer les visages, la tour et les montagnes au-delà en une seule photographie.",
+          "3. Chong-Kemin. De Burana il est environ 89 km jusqu’au village de Shabdan. Restez la nuit et demandez à vos hôtes de vous rendre au bord de la rivière le matin, ou de faire une promenade à cheval à l’avance dans les prairies.",
+        ],
+      },
+      {
+        heading: "De la rive nord d’Issyk-Koul aux montagnes autour de Karakol",
+        map: east, mapLabel: "Cholpon-Ata aux Sept Taureau et Jyrgalan",
+        paragraphs: [
+          "4. Lac Issyk-Koul à Cholpon-Ata. Passez la matinée parmi les rochers sculptés au musée du pétroglyphe en plein air, puis descendez vers l’eau. Par jour clair, vous pouvez voir des pics de neige se lever au-dessus de la rive opposée de la plage.",
+          "5. Vieux Karakol. Marchez de la mosquée Dungan à la cathédrale Sainte-Trinité. Les deux sont construits en bois. Comparez les areas de la mosquée avec les dômes verts de la cathédrale, puis dirigez-vous vers le marché pour un bol de frêne-fu, le plat de nouilles froid local.",
+          "6. Les sept taureaux à Jeti-Oguz. Une crête de falaises rouges s’élève sur une vallée verte à environ 32 km de Karakol. Prenez toute la crête de loin avant d’essayer de compter les affleurements séparés. Utilisez l’épingle pour les falaises, un peu au-delà du village.",
+          "7. Jyrgalan. Sortez du village jusqu’à Tulpar Tash, un rocher qui se tient sur le pâturage d’été. Demandez à un guide local de vous montrer la marque dite être le sabot du héros Manas. Deux nuits dans le village vous donnent une journée complète pour explorer la vallée.",
+        ],
+      },
+      {
+        heading: "Deux itinéraires depuis Kochkor dans la région de Naryn",
+        photo: {
+          src: "/field/song-kul-sunset.webp", position: "50% 53%",
+          alt: "Ciel orange au-dessus de Son-Koul au coucher du soleil",
+          caption: "Passez la nuit dans une yourte pour attraper la dernière lumière sur le lac.",
+        },
+        map: naryn, mapLabel: "Kochkor à Son-Koul et via Naryn à Tash Rabat",
+        paragraphs: [
+          "8. - Kochkor. Pour un éclaboussure de couleur, visitez un atelier de feutre. Recherchez deux panneaux sur un tapis timidirdak où le motif et les couleurs de l’échange de fond. Disposer une démonstration à l’avance si vous souhaitez voir les artisans couper le design.",
+          "9. Son-Koul. Les chevaux paissent entre les yourtes et l’eau en été. La carte vous emmène de Kochkor sur le col Kalmak-Ashuu. Demandez à vos hôtes de confirmer que la route est ouverte et envoyez une épingle pour votre yourte. Le marqueur de lac peut être loin de votre camp.",
+          "10. Tash Rabat. Dans une étroite vallée de montagne, de petits dômes sillonnent derrière le portail en pierre d’un caravansérail. Approchez par Naryn, à environ 114 km. La carte montre les deux voyages avec un retour à Kochkor entre les deux. Prévoir des jours séparés pour chacun.",
+        ],
+      },
+      {
+        heading: "Bois de noyer et Sary-Chelek dans la région de Jalal-Abad",
+        map: west, mapLabel: "Conduire de Arslankob à Sary-Chelek",
+        paragraphs: [
+          "11. - Arslanbob. - Oui. Passez une matinée sous la verrière des vieux noyers. Demandez dans le village des directions pour la petite cascade et un chemin de retour à travers la forêt. Si vous avez aussi envie de voir la grande cascade, vérifiez la longueur et la difficulté de cette promenade séparément.",
+          "12. Sary-Chelek. De la rive sud, les pentes boisées semblent se fermer jusqu’à ce qu’un seul morceau d’eau reste au loin. Vérifiez les sentiers de la réserve qui sont ouverts avant de planifier une promenade. KyrgyzMap estime 227 km et plus de six heures de conduite d’Arslanbob au lac. Je donnerais une journée entière au voyage.",
+        ],
+      },
+      {
+        heading: "De Osh à la vallée d’Alay aux Pamirs",
+        map: south, mapLabel: "Osh à Sary-Mogol sur le col Taldyk",
+        paragraphs: [
+          "13. Sulaiman-Too. Cherchez les cinq sommets de la montagne sacrée des rues d’Osh. Suivez un sentier ouvert aux visiteurs pour voir l’envers de la ville. Les pèlerins viennent encore ici pour prier, alors demandez avant de photographier les gens.",
+          "14. Le col Taldyk. En voiture d’Osh, la route s’enroule sur la colline avant que la vallée d’Alay ne s’ouvre. Les switchbacks sont plus faciles à voir d’en haut. Prenez des photos du siège passager ou demandez à votre conducteur de s’arrêter là où la voiture peut se retirer complètement de la route.",
+          "15. Sary-Mogol. Tournez vers l’ouest à Sary-Tash. Un autre 34 km vous amène dans un village avec vue sur Lenin Peak en temps clair. Sary-Mogol est à environ 3 000 m. Comme pour un séjour de nuit à Son-Koul, laissez le temps de s’acclimater progressivement avant de dormir ici.",
+        ],
+      },
+    ],
+    tip: "Choisissez l’endroit où vous aimeriez vous réveiller. Ensuite, vérifiez le lecteur pour y arriver la veille. Si cela laisse trop peu de lumière du jour pour votre promenade, gardez un arrêt pour le voyage de retour.",
+    mapLabel: "Bichkek à Karakol via Chong-Kemin",
+    relatedLabel: "Planifiez une promenade à partir de Bichkek",
   },
   it: {
     title: "15 dei migliori posti da visitare in Kirghizistan",

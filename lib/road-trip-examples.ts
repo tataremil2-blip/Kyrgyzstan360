@@ -35,18 +35,18 @@ export const sampleDrives = [
     id: "river", route: drive([["bishkek", "alaarcha", "bishkek"]]),
     guide: "day-trips-from-bishkek",
     ru: { name: "Вдоль реки в Ала-Арче", duration: "1 день", note: "Оставьте середину дня на прогулку вдоль реки. Перед выездом уточните порядок въезда и пересадки на парковый транспорт." },
-    en: { name: "Ala-Archa riverside walk", duration: "1 day", note: "Keep the middle of the day free for a walk by the river. Check park entry and shuttle arrangements before leaving." }, it: { name: "Ala-Archa passeggiata lungo il fiume", duration: "1 giorno", note: "Tenere il centro della giornata libero per una passeggiata lungo il fiume. Controllare l'ingresso del parco e le modalità di navetta prima di partire." },
+    en: { name: "Ala-Archa riverside walk", duration: "1 day", note: "Keep the middle of the day free for a walk by the river. Check park entry and shuttle arrangements before leaving." }, fr: { name: "Promenade à la rivière Ala-Archa", duration: "1 jour", note: "Gardez le milieu de la journée libre pour une promenade près de la rivière. Vérifiez l’entrée du parc et les arrangements de navette avant de partir." }, it: { name: "Ala-Archa passeggiata lungo il fiume", duration: "1 giorno", note: "Tenere il centro della giornata libero per una passeggiata lungo il fiume. Controllare l'ingresso del parco e le modalità di navetta prima di partire." },
   },
   {
     id: "valley", route: drive([["bishkek", "burana", "chong-kemin"], ["chong-kemin", "bishkek"]]),
     guide: "horse-riding-in-kyrgyzstan",
     ru: { name: "Бурана и Чон-Кемин", duration: "2 дня", note: "У башни Бурана сделайте первую остановку. Ночуйте в Чон-Кемине, чтобы утром успеть на конную прогулку. Договоритесь о ней накануне." },
-    en: { name: "Burana and Chon-Kemin", duration: "2 days", note: "Stop at Burana Tower, then spend the night in Chon-Kemin. Arrange a ride the night before so you have the morning in the saddle." }, it: { name: "Burana e Chon-Kemin", duration: "2 giorni", note: "Fermati alla Burana Tower, poi passa la notte a Chon-Kemin. Organizza un giro la notte prima, quindi hai la mattina in sella." },
+    en: { name: "Burana and Chon-Kemin", duration: "2 days", note: "Stop at Burana Tower, then spend the night in Chon-Kemin. Arrange a ride the night before so you have the morning in the saddle." }, fr: { name: "Burana et Chon-Kemin", duration: "2 jours", note: "Arrêtez à la tour Burana, puis passez la nuit à Chon-Kemin. Faites un tour la veille, alors vous avez le matin en selle." }, it: { name: "Burana e Chon-Kemin", duration: "2 giorni", note: "Fermati alla Burana Tower, poi passa la notte a Chon-Kemin. Organizza un giro la notte prima, quindi hai la mattina in sella." },
   },
   {
     id: "lake", route: lakeDrive, guide: "kyrgyzstan-self-drive-or-guided",
     ru: { name: "К Иссык-Кулю и скалам «Семь Быков»", duration: "5 дней", note: "Первая и последняя ночёвки в Чолпон-Ате. Оставьте вещи в Караколе на две ночи и съездите налегке к красным скалам Джети-Огуза." },
-    en: { name: "Issyk-Kul and the Seven Bulls", duration: "5 days", note: "Spend the first and last nights in Cholpon-Ata. Book two nights in Karakol so you can leave your bags there on the drive to the red cliffs of Jeti-Oguz." }, it: { name: "Issyk-Kul e i sette Bulls", duration: "5 giorni", note: "Trascorrete le prime e le ultime notti a Cholpon-Ata. Prenota due notti a Karakol in modo da poter lasciare le borse lì sulla guida per le scogliere rosse di Jeti-Oguz." },
+    en: { name: "Issyk-Kul and the Seven Bulls", duration: "5 days", note: "Spend the first and last nights in Cholpon-Ata. Book two nights in Karakol so you can leave your bags there on the drive to the red cliffs of Jeti-Oguz." }, fr: { name: "Issyk-Koul et les Sept Bulls", duration: "5 jours", note: "Passez les premières et dernières nuits à Cholpon-Ata. Réservez deux nuits à Karakol pour que vous puissiez laisser vos bagages là-bas sur la route vers les falaises rouges de Jeti-Oguz." }, it: { name: "Issyk-Kul e i sette Bulls", duration: "5 giorni", note: "Trascorrete le prime e le ultime notti a Cholpon-Ata. Prenota due notti a Karakol in modo da poter lasciare le borse lì sulla guida per le scogliere rosse di Jeti-Oguz." },
   },
 ];
 

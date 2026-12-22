@@ -19,7 +19,7 @@ export const cityGuide: TravelGuide = {
   related: "/road-trip-planner",
   inquiry: {
     ru: { label: "Добавить день в Бишкеке", context: "Хочу провести день в Бишкеке до выезда в горы. Помогите совместить прогулку по центру с началом поездки." },
-    en: { label: "Add a day in Bishkek", context: "I’d like a day in Bishkek before heading into the mountains. Help me fit a city walk around our arrival and the start of the trip." }, it: { label: "Aggiungi un giorno in Bishkek", context: "Vorrei una giornata a Bishkek prima di dirigermi in montagna. Aiutami a adattare una passeggiata in città intorno al nostro arrivo e l'inizio del viaggio." },
+    en: { label: "Add a day in Bishkek", context: "I’d like a day in Bishkek before heading into the mountains. Help me fit a city walk around our arrival and the start of the trip." }, fr: { label: "Ajouter une journée à Bichkek", context: "J’aimerais une journée à Bichkek avant de me diriger vers les montagnes. Aidez-moi à faire une promenade dans une ville autour de notre arrivée et le début du voyage." }, it: { label: "Aggiungi un giorno in Bishkek", context: "Vorrei una giornata a Bishkek prima di dirigermi in montagna. Aiutami a adattare una passeggiata in città intorno al nostro arrivo e l'inizio del viaggio." },
   },
   sources: [
     { label: "Visit Silk Road · Ala-Too", href: "https://visitsilkroad.org/destination/ala-too-square/" },
@@ -90,6 +90,39 @@ export const cityGuide: TravelGuide = {
     ],
     tip: "Take a picture of the square from the same spot in the morning and evening. The second shot often reveals details on the buildings you walked right past the first time.",
     mapLabel: "Find Bishkek on the map", relatedLabel: "Plan your next drive",
+  },
+  fr: {
+    title: "Bichkek à pied en une journée",
+    category: "Marche en ville",
+    description: "Marchez de la place Ala-Too à Oak Park et boulevard Erkindik. Un premier jour à Bichkek avec une option plus courte pendant deux heures dans le centre-ville.",
+    alt: "Place Ala-Too dans le centre de Bichkek",
+    lead: "À l’arrivée, laissez vos bagages à l’hôtel et rendez-vous sur la place Ala-Too. A quelques minutes de l’étendue ouverte de la place, vous serez à la recherche de sculptures en pierre parmi les chênes. Vous pourrez vous promener au centre-ville avant le déjeuner.",
+    tableTitle: "Combien de temps avez-vous ?",
+    rows: [
+      ["Deux heures en ville", "Place Ala-Too, Oak Park et le départ du boulevard Erkindik."],
+      ["Une matinée", "Ajoutez le Musée d’histoire ou un détour à travers la vieille place."],
+      ["Une journée complète", "Marcher vers le bas Erkindik après le déjeuner et revenir à la place dans la lumière du soir."],
+    ],
+    sections: [
+      { heading: "Commencez par Ala-Too Square", paragraphs: [
+        "Rendez-vous à la statue de Manas. La place est assez grande pour se perdre l’un l’autre si vous arrivez de différents côtés de Chuy Avenue. Recherchez le mât et le Musée national d’histoire à proximité.",
+        "Par un matin clair, regardez vers le sud vers les montagnes. Ils t'aideront à prendre tes repères plus tard. Pour voir le musée, vérifiez les heures d’ouverture de votre rendez-vous et réservez une heure à une heure et demie.",
+      ], photo: { ...museum, alt: "Musée d’histoire sur la place Ala-Too", caption: "Du musée, vous pouvez continuer à pied jusqu’à Old Square." } },
+      { heading: "Old Square et Oak Park", paragraphs: [
+        "Marchez autour du musée vers Old Square, puis dirigez-vous vers l’est vers Oak Park. Il peut apparaître sur votre carte comme Parc Chinghiz Aitmatov. - C’est court ? Allez directement au parc depuis Ala-Too.",
+        "Déplacez-vous de l’avenue principale pour trouver des sculptures de calcaire et de dolomite éparpillées entre les arbres. Le musée en plein air a ouvert ses portes en 1984. Avec les enfants, essayez de choisir une sculpture chacun et de deviner ce que l’artiste a vu dans la pierre.",
+      ] },
+      { heading: "Déjeuner et promenade le long de l’Erkindik", paragraphs: [
+        "Depuis le parc, direction sud, le long du boulevard Erkindik. Regardez dans les rues pour un café. Pour un premier goût de Bichkek I.D. commande manti, boulettes à la vapeur, ou un bol de nouilles lagman et laisser le temps pour le thé.",
+        "Si vous avez seulement deux heures en ville, c’est un bon endroit pour finir. Avec une soirée libre, revenez de l’autre côté du boulevard. La place semble assez différente au coucher du soleil.",
+      ] },
+      { heading: "Laissez les montagnes pour demain", paragraphs: [
+        "Avant de partir, confirmez le point de retrait. Envoyez à votre chauffeur une épingle pour l’entrée de l’hôtel, surtout si vous avez des bagages à charger. Prévoir un temps séparé pour tout transfert d’aéroport.",
+        "Avec un autre jour libre I, vous allez à Ala-Archa. La carte montre le lecteur de Bichkek et de retour. Réservez un temps supplémentaire pour la promenade au bord de la rivière.",
+      ], map: "/map?stops=bishkek,alaarcha,bishkek", mapLabel: "Voir le trajet vers Ala-Archa" },
+    ],
+    tip: "Prenez une photo de la place du même endroit le matin et le soir. Le deuxième coup révèle souvent des détails sur les bâtiments que vous avez marché juste après la première fois.",
+    mapLabel: "Trouvez Bichkek sur la carte", relatedLabel: "Préparer votre prochaine étape",
   },
   it: {
     title: "Un giorno a Bishkek a piedi",

@@ -1,10 +1,10 @@
-export const locales = ["en", "ru", "it"] as const;
+export const locales = ["en", "ru", "it", "fr"] as const;
 export type Locale = (typeof locales)[number];
 export function isLocale(value: string): value is Locale {
-  return value === "en" || value === "ru" || value === "it";
+  return value === "en" || value === "ru" || value === "it" || value === "fr";
 }
 export function stripLocale(path: string): string {
-  return path.replace(/^\/(en|ru|it)(?=\/|[?#]|$)/, "") || "/";
+  return path.replace(/^\/(en|ru|it|fr)(?=\/|[?#]|$)/, "") || "/";
 }
 export function localizedHref(href: string, locale: Locale): string {
   if (!href.startsWith("/") || href.startsWith("//")) return href;
@@ -22,6 +22,11 @@ export const dictionaries = {
     language: "Lingua", back: "INDIETRO", home: "Torna alla pagina iniziale", info: "SCOPRI DI PIÙ", guide: "SCARICA LA GUIDA",
     navigation: "Menu principale", winter: "Inverno", explore: "Scegli la tua avventura", guideBook: "Guida", reviews: "Recensioni", contact: "Contatti",
     description: "Viaggi privati e in piccoli gruppi in Kirghizistan.",
+  },
+  fr: {
+    language: "Langue", back: "RETOUR", home: "Retour à l’accueil", info: "EN SAVOIR PLUS", guide: "OBTENIR LE GUIDE",
+    navigation: "Menu principal", winter: "Hiver", explore: "Choisissez votre aventure", guideBook: "Guide", reviews: "Avis", contact: "Contact",
+    description: "Voyages sur mesure et en petits groupes au Kirghizistan.",
   },
   ru: {
     language: "Язык", back: "НАЗАД", home: "На главную", info: "УЗНАТЬ ПОДРОБНЕЕ", guide: "ПОЛУЧИТЬ ПУТЕВОДИТЕЛЬ",

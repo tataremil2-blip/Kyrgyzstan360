@@ -64,7 +64,7 @@ export function selection(query: Record<string,string | string[] | undefined>) {
   return "";
 }
 
-export function selectionTitle(intent:string,lang:"ru" | "en" | "it") {
+export function selectionTitle(intent:string,lang:"ru" | "en" | "it" | "fr") {
   const [key,value] = intent.split("=");
   switch (key) {
     case "guide": return guides.find(g => g.id===value)?.[lang] ?? "";
@@ -72,11 +72,11 @@ export function selectionTitle(intent:string,lang:"ru" | "en" | "it") {
     case "preset": return guestPreset(value)?.[lang] ?? "";
     case "place": return catalog.points[value as keyof typeof catalog.points]?.[lang] ?? "";
     case "stops": return value.split(",").map(id => guestPoints[id][lang]).join(" → ");
-    case "saved": return lang==="ru"?"Сохранённый маршрут":lang === "it" ? "Itinerario salvato" : "Saved route";
-    case "itinerary": return lang==="ru"?"Маршрут из PDF":lang === "it" ? "Viaggio dal tuo PDF" : "Trip from your PDF";
+    case "saved": return lang==="ru"?"Сохранённый маршрут":lang === "fr" ? "Itinéraire enregistré" : lang === "it" ? "Itinerario salvato" : "Saved route";
+    case "itinerary": return lang==="ru"?"Маршрут из PDF":lang === "fr" ? "Voyage depuis votre PDF" : lang === "it" ? "Viaggio dal tuo PDF" : "Trip from your PDF";
     case "view":
-      if(value==="tours")return lang==="ru"?"Готовые маршруты":lang === "it" ? "Itinerari consigliati" : "Curated routes";
-      return lang==="ru"?"Моя карта":lang === "it" ? "La mia mappa" : "My map";
+      if(value==="tours")return lang==="ru"?"Готовые маршруты":lang === "fr" ? "Itinéraires proposés" : lang === "it" ? "Itinerari consigliati" : "Curated routes";
+      return lang==="ru"?"Моя карта":lang === "fr" ? "Ma carte" : lang === "it" ? "La mia mappa" : "My map";
     default: return "";
   }
 }
@@ -95,7 +95,7 @@ export function accountIntent(next:unknown): string {
   return mapIntent(next);
 }
 
-export function accountPath(lang:"ru" | "en" | "it",next:unknown) {
+export function accountPath(lang:"ru" | "en" | "it" | "fr",next:unknown) {
   const intent = accountIntent(next);
   return "/"+lang+"/my-travel"+(intent?"?next="+encodeURIComponent(intent):"");
 }

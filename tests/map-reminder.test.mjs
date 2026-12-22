@@ -42,3 +42,16 @@ test("Italian reminders distinguish pre-sale from purchase and link back to Ital
     }
   }
 });
+
+test("French reminder links to the French map and distinguishes the offer from a purchase",()=>{
+  for(const saleOpen of [false,true]){
+    const {subject,text,html}=template.mapReminder("fr",saleOpen);
+    assert.match(subject,/mois gratuit.*terminé/);
+    for(const body of [text,html]){
+      assert.match(body,/Aucun prélèvement automatique/);
+      assert.ok(body.includes("https://www.kyrgyzstan360.com/fr/kyrgyzmap#updates"));
+      assert.ok(body.includes(saleOpen?"Acheter l’accès à la carte complète":"Voir les avantages inclus"));
+      assert.ok(!body.includes(saleOpen?"Voir les avantages inclus":"Acheter l’accès à la carte complète"));
+    }
+  }
+});

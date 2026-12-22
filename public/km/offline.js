@@ -1,13 +1,13 @@
 import {pack,current,enqueue,pending,removePack,request} from "/km/store.mjs";
 const el=id=>document.getElementById(id);
 const section=document.querySelector("section");
-const lang=location.pathname.startsWith("/ru/")?"ru":location.pathname.startsWith("/it/")?"it":"en";
-const t=(en,ru, it)=>lang === "ru" ? ru : lang === "it" ? it : en;
+const lang=location.pathname.startsWith("/ru/")?"ru":location.pathname.startsWith("/fr/")?"fr":location.pathname.startsWith("/it/")?"it":"en";
+const t=(en,ru, it, fr)=>lang === "ru" ? ru : lang === "fr" ? fr : lang === "it" ? it : en;
 document.documentElement.lang=lang;
 function hide(){
   section.hidden=true;
   section.replaceChildren();
-  el("status").textContent=t("Connect and reopen the map to verify access or download a map.","Подключитесь к сети и откройте карту для проверки доступа или загрузки.", "Connettiti e riapri la mappa per verificare l’accesso o scaricarla.");
+  el("status").textContent=t("Connect and reopen the map to verify access or download a map.","Подключитесь к сети и откройте карту для проверки доступа или загрузки.", "Connettiti e riapri la mappa per verificare l’accesso o scaricarla.", "Connectez-vous à Internet et rouvrez la carte pour vérifier votre accès ou télécharger une carte.");
 }
 async function start(){
   const data=await pack();
@@ -29,9 +29,9 @@ async function start(){
   if(navigator.onLine){await reconnect();if(navigator.onLine)return hide()}
   if(owner!==current()||until<=Date.now())return hide();
   section.hidden=false;
-  el("status").textContent=t("Offline until ","Без сети до ", "Offline fino al ")+new Date(until).toLocaleString(lang);
-  el("note").textContent=t("Overview only. Gaps and off-road sections are unverified. New routes need internet.","Обзорная карта. Разрывы и бездорожье не проверены. Для новых маршрутов нужна сеть.", "Mappa generale. Interruzioni e tratti fuoristrada non verificati. Per i nuovi itinerari serve internet.");
-  el("delete").textContent=t("Delete map","Удалить карту", "Elimina mappa");
+  el("status").textContent=t("Offline until ","Без сети до ", "Offline fino al ", "Hors ligne jusqu’au ")+new Date(until).toLocaleString(lang);
+  el("note").textContent=t("Overview only. Gaps and off-road sections are unverified. New routes need internet.","Обзорная карта. Разрывы и бездорожье не проверены. Для новых маршрутов нужна сеть.", "Mappa generale. Interruzioni e tratti fuoristrada non verificati. Per i nuovi itinerari serve internet.", "Vue d’ensemble uniquement. Les tronçons manquants et hors piste sont à vérifier. Le calcul de nouveaux trajets nécessite Internet.");
+  el("delete").textContent=t("Delete map","Удалить карту", "Elimina mappa", "Supprimer la carte");
   el("delete").onclick=async()=>{await removePack();hide()};
   const L=window.L;
   const map=L.map("map",{minZoom:4,maxZoom:12}).fitBounds([[39,69],[43.3,80.4]]);
@@ -41,7 +41,7 @@ async function start(){
   }).addTo(map);
   const pins=L.layerGroup().addTo(map),lines=L.layerGroup().addTo(map);
   const list=el("places"),selector=el("trips");
-  selector.add(new Option(t("All places","Все места", "Tutti i luoghi"),""));
+  selector.add(new Option(t("All places","Все места", "Tutti i luoghi", "Tous les lieux"),""));
   const byId=new Map(places.map(p=>[p.id,p]));
   trips.forEach(({ids,incomplete},i)=>selector.add(new Option((i+1)+". "+ids.map(id=>byId.get(id)?.name).join(" → ")+(incomplete?" ⚠":""),i)));
   const stars=new Set(data.stars);
@@ -56,7 +56,7 @@ async function start(){
     if(p&&focus)map.setView([p.lat,p.lng],10);
   }
   function draw(id){
-    el("filter").textContent=favorites?t("Show all","Показать все", "Mostra tutto"):t("★ Favorites","★ Избранное", "★ Preferiti");
+    el("filter").textContent=favorites?t("Show all","Показать все", "Mostra tutto", "Tout afficher"):t("★ Favorites","★ Избранное", "★ Preferiti", "★ Favoris");
     pins.clearLayers();lines.clearLayers();list.replaceChildren();
     const trip=trips[parseInt(selector.value)];
     for(const road of trip?.roads||[])if(road)L.polyline(road.map(([x,y])=>[y,x]),{color:"#14594e"}).addTo(lines);

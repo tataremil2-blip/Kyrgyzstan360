@@ -3,17 +3,20 @@
   "kind": {
    "ru": "ГОРОД",
    "en": "City",
-   "it": "Città"
+   "it": "Città",
+   "fr": "Ville"
   },
   "high": {
    "ru": "",
    "en": "",
-   "it": ""
+   "it": "",
+   "fr": ""
   },
   "pin": {
    "ru": "Центральная точка Бишкека",
    "en": "Bishkek city centre",
-   "it": "Centro di Bishkek"
+   "it": "Centro di Bishkek",
+   "fr": "Centre de Bichkek"
   },
   "image": true,
   "scene": "",
@@ -23,17 +26,20 @@
   "kind": {
    "ru": "ГОРЫ И ПРИРОДА",
    "en": "Mountains and nature",
-   "it": "Montagne e natura"
+   "it": "Montagne e natura",
+   "fr": "Montagnes et nature"
   },
   "high": {
    "ru": "Ущелье · Горные тропы · Пикники",
    "en": "Gorge · Mountain trails · Picnics",
-   "it": "Gola · Sentieri di montagna · Picnic"
+   "it": "Gola · Sentieri di montagna · Picnic",
+   "fr": "Gorges · Sentiers de montagne · Pique-nique"
   },
   "pin": {
    "ru": "Указатель троп у альплагеря Ала-Арча, начало пеших маршрутов",
    "en": "Trail sign at Ala-Archa mountain camp",
-   "it": "Segnavia al campo alpinistico di Ala-Archa"
+   "it": "Segnavia al campo alpinistico di Ala-Archa",
+   "fr": "Panneau du sentier au camp de montagne d’Ala-Archa"
   },
   "image": true,
   "scene": "",
@@ -43,17 +49,20 @@
   "kind": {
    "ru": "ИСТОРИЯ",
    "en": "History",
-   "it": "Storia"
+   "it": "Storia",
+   "fr": "Histoire"
   },
   "high": {
    "ru": "Минарет · Каменные балбалы · История",
    "en": "Minaret · Stone Balbals · History",
-   "it": "Minareto · Statue di pietra (balbal) · Storia"
+   "it": "Minareto · Statue di pietra (balbal) · Storia",
+   "fr": "Minaret · Balbales de pierre · Histoire"
   },
   "pin": {
    "ru": "Башня Бурана, центр контура памятника",
    "en": "Centre of Burana Tower",
-   "it": "Centro della torre di Burana"
+   "it": "Centro della torre di Burana",
+   "fr": "Centre de la tour de Bourana"
   },
   "image": true,
   "scene": "",
@@ -63,17 +72,20 @@
   "kind": {
    "ru": "ОЗЕРО",
    "en": "Lake",
-   "it": "Lago"
+   "it": "Lago",
+   "fr": "Lac"
   },
   "high": {
    "ru": "Пляжи · Горы · Озёрные панорамы",
    "en": "Beaches · Mountains · Lake panoramas",
-   "it": "Spiagge · Montagne · Panorami sul lago"
+   "it": "Spiagge · Montagne · Panorami sul lago",
+   "fr": "Plages · Montagnes · Lac panoramas"
   },
   "pin": {
    "ru": "Береговая парковка в Чолпон-Ате на Иссык-Куле",
    "en": "Lakeside car park in Cholpon-Ata",
-   "it": "Parcheggio sul lungolago di Cholpon-Ata"
+   "it": "Parcheggio sul lungolago di Cholpon-Ata",
+   "fr": "Parking au bord du lac à Cholpon-Ata"
   },
   "image": true,
   "scene": "",
@@ -83,17 +95,20 @@
   "kind": {
    "ru": "ГОРОД У ГОР",
    "en": "Mountain gateway",
-   "it": "Porta d’accesso alle montagne"
+   "it": "Porta d’accesso alle montagne",
+   "fr": "Accès à la montagne"
   },
   "high": {
    "ru": "Дунганская мечеть · Кухня · Ущелья",
    "en": "Dungan Mosque · Local food · Gorge",
-   "it": "Moschea dungana · Cucina locale · Gola"
+   "it": "Moschea dungana · Cucina locale · Gola",
+   "fr": "Gorges de Dungan Mosque · Local food ·"
   },
   "pin": {
    "ru": "Центральная точка Каракола",
    "en": "Karakol city centre",
-   "it": "Centro di Karakol"
+   "it": "Centro di Karakol",
+   "fr": "Centre de Karakol"
   },
   "image": true,
   "scene": "",
@@ -103,17 +118,20 @@
   "kind": {
    "ru": "ВЫСОКОГОРНОЕ ОЗЕРО",
    "en": "Alpine lake",
-   "it": "Lago alpino"
+   "it": "Lago alpino",
+   "fr": "Lac d’altitude"
   },
   "high": {
    "ru": "Юрты · Джайлоо · Конные прогулки",
    "en": "Yurts · Jailoo · Horse rides",
-   "it": "Yurte · Pascoli estivi · Passeggiate a cavallo"
+   "it": "Yurte · Pascoli estivi · Passeggiate a cavallo",
+   "fr": "Yurtes · Jailoo · Chevaux"
   },
   "pin": {
    "ru": "Ориентир у южного берега Сон-Куля. Точку высадки уточните у своего лагеря.",
    "en": "A landmark near the south shore of Song-Kul. Confirm the drop-off point with your camp.",
-   "it": "Punto di riferimento vicino alla sponda sud del Song-Kul. Chiedi al campo dove farti lasciare."
+   "it": "Punto di riferimento vicino alla sponda sud del Song-Kul. Chiedi al campo dove farti lasciare.",
+   "fr": "Repère près de la rive sud de Son-Koul. Confirmez le point de dépose avec votre camp."
   },
   "image": true,
   "scene": "#/explore/naryn/sonkol",
@@ -123,17 +141,20 @@
   "kind": {
    "ru": "ГОРОД",
    "en": "City",
-   "it": "Città"
+   "it": "Città",
+   "fr": "Ville"
   },
   "high": {
    "ru": "Река Нарын · Горные пейзажи",
    "en": "Naryn River · Mountain landscapes",
-   "it": "Fiume Naryn · Paesaggi montani"
+   "it": "Fiume Naryn · Paesaggi montani",
+   "fr": "Naryn River · Paysages montagneux"
   },
   "pin": {
    "ru": "Центральная точка Нарына",
    "en": "Naryn city centre",
-   "it": "Centro di Naryn"
+   "it": "Centro di Naryn",
+   "fr": "Centre de Naryn"
   },
   "image": true,
   "scene": "",
@@ -143,17 +164,20 @@
   "kind": {
    "ru": "ИСТОРИЯ",
    "en": "History",
-   "it": "Storia"
+   "it": "Storia",
+   "fr": "Histoire"
   },
   "high": {
    "ru": "Караван-сарай · Долина · Тянь-Шань",
    "en": "Caravanserai · Valley · Tian Shan",
-   "it": "Caravanserraglio · Valle · Tian Shan"
+   "it": "Caravanserraglio · Valle · Tian Shan",
+   "fr": "Caravansérail · Vallée · Tian Shan"
   },
   "pin": {
    "ru": "Караван-сарай Таш-Рабат, центр контура памятника",
    "en": "Centre of the Tash Rabat caravanserai",
-   "it": "Centro del caravanserraglio di Tash Rabat"
+   "it": "Centro del caravanserraglio di Tash Rabat",
+   "fr": "Centre du caravansérail de Tach Rabat"
   },
   "image": true,
   "scene": "",
@@ -163,17 +187,20 @@
   "kind": {
    "ru": "ВЫСОКОГОРНОЕ ОЗЕРО",
    "en": "Alpine lake",
-   "it": "Lago alpino"
+   "it": "Lago alpino",
+   "fr": "Lac d’altitude"
   },
   "high": {
    "ru": "Скалистая долина · Озеро · Панорамы",
    "en": "Rocky Valley · Lake · Panoramas",
-   "it": "Valle rocciosa · Lago · Panorami"
+   "it": "Valle rocciosa · Lago · Panorami",
+   "fr": "Vallée Rocheuse · Lac · Panoramas"
   },
   "pin": {
    "ru": "Смотровая точка на тропе к озеру Кель-Суу",
    "en": "Viewpoint on the approach to Kel-Suu",
-   "it": "Belvedere lungo la strada per Kel-Suu"
+   "it": "Belvedere lungo la strada per Kel-Suu",
+   "fr": "Belvédère à l’approche de Kel-Suu"
   },
   "image": true,
   "scene": "",
@@ -183,17 +210,20 @@
   "kind": {
    "ru": "ГОРНОЕ СЕЛО",
    "en": "Mountain village",
-   "it": "Villaggio di montagna"
+   "it": "Villaggio di montagna",
+   "fr": "Village de montagne"
   },
   "high": {
    "ru": "Долина · Реки · Горные дороги",
    "en": "Valley · Rivers · Mountain Roads",
-   "it": "Valle · Fiumi · Strade di montagna"
+   "it": "Valle · Fiumi · Strade di montagna",
+   "fr": "Vallée · Rivières · Routes de montagne"
   },
   "pin": {
    "ru": "Ориентир у слияния рек возле Эки-Нарына",
    "en": "Near the river confluence at Eki-Naryn",
-   "it": "Vicino alla confluenza dei fiumi a Eki-Naryn"
+   "it": "Vicino alla confluenza dei fiumi a Eki-Naryn",
+   "fr": "Près du confluent des rivières à Eki-Naryn"
   },
   "image": true,
   "scene": "",
@@ -203,17 +233,20 @@
   "kind": {
    "ru": "ГОРНЫЙ ГОРОД",
    "en": "Mountain town",
-   "it": "Città di montagna"
+   "it": "Città di montagna",
+   "fr": "Ville de montagne"
   },
   "high": {
    "ru": "Ремёсла · Долина · Культура",
    "en": "Crafts · Valley · Culture",
-   "it": "Artigianato · Valle · Cultura"
+   "it": "Artigianato · Valle · Cultura",
+   "fr": "Artisanat · Vallée · Culture"
   },
   "pin": {
    "ru": "Центральная точка Кочкора",
    "en": "Kochkor town centre",
-   "it": "Centro di Kochkor"
+   "it": "Centro di Kochkor",
+   "fr": "Centre de Kochkor"
   },
   "image": true,
   "scene": "",
@@ -223,17 +256,20 @@
   "kind": {
    "ru": "ВОДОПАД",
    "en": "Waterfall",
-   "it": "Cascata"
+   "it": "Cascata",
+   "fr": "Cascade"
   },
   "high": {
    "ru": "Ущелье · Вода · Горная тропа",
    "en": "Gorge · Water · Mountain trail",
-   "it": "Gola · Acqua · Sentiero di montagna"
+   "it": "Gola · Acqua · Sentiero di montagna",
+   "fr": "Gorges · Eau · Sentier de montagne"
   },
   "pin": {
    "ru": "Смотровая точка у водопада Шаар",
    "en": "Shaar Waterfall viewpoint",
-   "it": "Belvedere sulla cascata di Shaar"
+   "it": "Belvedere sulla cascata di Shaar",
+   "fr": "Belvédère sur la cascade de Shaar"
   },
   "image": true,
   "scene": "",
@@ -243,17 +279,20 @@
   "kind": {
    "ru": "ГОРНЫЙ ГОРОД",
    "en": "Mountain town",
-   "it": "Città di montagna"
+   "it": "Città di montagna",
+   "fr": "Ville de montagne"
   },
   "high": {
    "ru": "Долина · Южный Нарын · Культура",
    "en": "Valley · South Naryn · Culture",
-   "it": "Valle · Naryn meridionale · Cultura"
+   "it": "Valle · Naryn meridionale · Cultura",
+   "fr": "Vallée · Sud Naryn · Culture"
   },
   "pin": {
    "ru": "Центральная точка Ат-Башы",
    "en": "At-Bashy town centre",
-   "it": "Centro di At-Bashy"
+   "it": "Centro di At-Bashy",
+   "fr": "Centre d’At-Bashy"
   },
   "image": false,
   "scene": "",
@@ -263,17 +302,20 @@
   "kind": {
    "ru": "ИСТОРИЧЕСКАЯ КРЕПОСТЬ",
    "en": "Historic fortress",
-   "it": "Fortezza storica"
+   "it": "Fortezza storica",
+   "fr": "Forteresse historique"
   },
   "high": {
    "ru": "Глиняные стены · Археология · История",
    "en": "Clay Walls · Archaeology · History",
-   "it": "Mura in terra cruda · Archeologia · Storia"
+   "it": "Mura in terra cruda · Archeologia · Storia",
+   "fr": "Murs d’argile · Archéologie · Histoire"
   },
   "pin": {
    "ru": "Крепость Кошой-Коргон, центр контура памятника",
    "en": "Centre of Koshoy-Korgon Fortress",
-   "it": "Centro della fortezza di Koshoy-Korgon"
+   "it": "Centro della fortezza di Koshoy-Korgon",
+   "fr": "Centre de la forteresse de Koshoy-Korgon"
   },
   "image": true,
   "scene": "",
@@ -283,17 +325,20 @@
   "kind": {
    "ru": "НАЦИОНАЛЬНЫЙ ПАРК",
    "en": "National park",
-   "it": "Parco nazionale"
+   "it": "Parco nazionale",
+   "fr": "Parc national"
   },
   "high": {
    "ru": "Ущелье · Арчовые склоны · Панорамы",
    "en": "Gorge · Juniper slopes · Panoramas",
-   "it": "Gola · Pendii coperti di ginepri · Panorami"
+   "it": "Gola · Pendii coperti di ginepri · Panorami",
+   "fr": "Gorges · Pistes de juniper · Panoramas"
   },
   "pin": {
    "ru": "Смотровая точка национального парка Салкын-Тор у дороги М-068",
    "en": "Salkyn-Tor National Park viewpoint by the M-068",
-   "it": "Belvedere del parco nazionale di Salkyn-Tor lungo la M-068"
+   "it": "Belvedere del parco nazionale di Salkyn-Tor lungo la M-068",
+   "fr": "Belvédère du parc national de Salkyn-Tor au bord de la M-068"
   },
   "image": false,
   "scene": "",
@@ -303,17 +348,20 @@
   "kind": {
    "ru": "ГОРНЫЙ ПЕРЕВАЛ",
    "en": "Mountain pass",
-   "it": "Passo di montagna"
+   "it": "Passo di montagna",
+   "fr": "Col de montagne"
   },
   "high": {
    "ru": "Высокогорье · Дорога · Панорамы",
    "en": "Highlands · Road · Panoramas",
-   "it": "Alta quota · Strada · Panorami"
+   "it": "Alta quota · Strada · Panorami",
+   "fr": "Hauts plateaux · Route · Panoramas"
   },
   "pin": {
    "ru": "Точка перевала Долон",
    "en": "Dolon Pass",
-   "it": "Passo Dolon"
+   "it": "Passo Dolon",
+   "fr": "Col de Dolon"
   },
   "image": true,
   "scene": "",
@@ -323,17 +371,20 @@
   "kind": {
    "ru": "ГОРНЫЙ ПЕРЕВАЛ",
    "en": "Mountain pass",
-   "it": "Passo di montagna"
+   "it": "Passo di montagna",
+   "fr": "Col de montagne"
   },
   "high": {
    "ru": "Серпантин · Высокогорье · Панорамы",
    "en": "Serpentine · Highlands · Panoramas",
-   "it": "Tornanti · Alta quota · Panorami"
+   "it": "Tornanti · Alta quota · Panorami",
+   "fr": "Serpentine · Hautes terres · Panoramas"
   },
   "pin": {
    "ru": "Точка перевала Молдо-Ашуу",
    "en": "Moldo-Ashuu Pass",
-   "it": "Passo Moldo-Ashuu"
+   "it": "Passo Moldo-Ashuu",
+   "fr": "Col de Moldo-Ashuu"
   },
   "image": true,
   "scene": "",
@@ -343,17 +394,20 @@
   "kind": {
    "ru": "ГОРНЫЙ ПЕРЕВАЛ",
    "en": "Mountain pass",
-   "it": "Passo di montagna"
+   "it": "Passo di montagna",
+   "fr": "Col de montagne"
   },
   "high": {
    "ru": "Высокогорье · Дорога · Жумгал",
    "en": "Highlands · Road · Jumgal",
-   "it": "Alta quota · Strada · Jumgal"
+   "it": "Alta quota · Strada · Jumgal",
+   "fr": "Hautes terres · Route · Jumgal"
   },
   "pin": {
    "ru": "Точка перевала Кара-Кече",
    "en": "Kara-Keche Pass",
-   "it": "Passo Kara-Keche"
+   "it": "Passo Kara-Keche",
+   "fr": "Col de Kara-Keche"
   },
   "image": true,
   "scene": "",
@@ -363,17 +417,20 @@
   "kind": {
    "ru": "ГОРНОЕ ПОСЕЛЕНИЕ",
    "en": "Mountain settlement",
-   "it": "Insediamento montano"
+   "it": "Insediamento montano",
+   "fr": "Village de montagne"
   },
   "high": {
    "ru": "Жумгал · Горная долина · История",
    "en": "Jumgal · Mountain Valley · History",
-   "it": "Jumgal · Valle montana · Storia"
+   "it": "Jumgal · Valle montana · Storia",
+   "fr": "Jumgal · Vallée de la montagne · Histoire"
   },
   "pin": {
    "ru": "Центральная точка поселения Миң-Куш",
    "en": "Min-Kush village centre",
-   "it": "Centro di Min-Kush"
+   "it": "Centro di Min-Kush",
+   "fr": "Centre de Min-Kush"
   },
   "image": true,
   "scene": "",
@@ -383,17 +440,20 @@
   "kind": {
    "ru": "ГОРНОЕ СЕЛО",
    "en": "Mountain village",
-   "it": "Villaggio di montagna"
+   "it": "Villaggio di montagna",
+   "fr": "Village de montagne"
   },
   "high": {
    "ru": "Ак-Талаа · Долина · Сельская жизнь",
    "en": "Ak-Talaa · Valley · Rural life",
-   "it": "Ak-Talaa · Valle · Vita rurale"
+   "it": "Ak-Talaa · Valle · Vita rurale",
+   "fr": "Ak-Talaa · Vallée · Vie rurale"
   },
   "pin": {
    "ru": "Центральная точка села Ак-Тал",
    "en": "Ak-Tal village centre",
-   "it": "Centro di Ak-Tal"
+   "it": "Centro di Ak-Tal",
+   "fr": "Centre d’Ak-Tal"
   },
   "image": false,
   "scene": "",
@@ -403,17 +463,20 @@
   "kind": {
    "ru": "КАНЬОН",
    "en": "Canyon",
-   "it": "Canyon"
+   "it": "Canyon",
+   "fr": "Canyon"
   },
   "high": {
    "ru": "Красные скалы · Южный берег · Тосор",
    "en": "Red Rocks · South shore · Tosor",
-   "it": "Rocce rosse · Sponda sud · Tosor"
+   "it": "Rocce rosse · Sponda sud · Tosor",
+   "fr": "Roches rouges · Côte sud · Tosor"
   },
   "pin": {
    "ru": "Основная точка входа в каньон Сказка",
    "en": "Main entrance to Skazka Canyon",
-   "it": "Ingresso principale del canyon Skazka"
+   "it": "Ingresso principale del canyon Skazka",
+   "fr": "Entrée principale du canyon de Skazka"
   },
   "image": true,
   "scene": "",
@@ -423,17 +486,20 @@
   "kind": {
    "ru": "ВОДОПАД",
    "en": "Waterfall",
-   "it": "Cascata"
+   "it": "Cascata",
+   "fr": "Cascade"
   },
   "high": {
    "ru": "Шаркыратма · Сон-Куль · Горная тропа",
    "en": "Sharkyratma · Song-Kul · Mountain trail",
-   "it": "Sharkyratma · Song-Kul · Sentiero di montagna"
+   "it": "Sharkyratma · Song-Kul · Sentiero di montagna",
+   "fr": "Sharkyratma · Son-Koul · Sentier de montagne"
   },
   "pin": {
    "ru": "Ориентир у водопада в районе перевала «33 попугая»",
    "en": "Waterfall reference point near 33 Parrots Pass",
-   "it": "Punto di riferimento per la cascata vicino al passo dei 33 Pappagalli"
+   "it": "Punto di riferimento per la cascata vicino al passo dei 33 Pappagalli",
+   "fr": "Repère de la cascade près du col des 33 Perroquets"
   },
   "image": true,
   "scene": "",
@@ -443,17 +509,20 @@
   "kind": {
    "ru": "СМОТРОВАЯ ТОЧКА",
    "en": "Viewpoint",
-   "it": "Belvedere"
+   "it": "Belvedere",
+   "fr": "Point de vue"
   },
   "high": {
    "ru": "Сон-Куль · Панорама озера · Джайлоо",
    "en": "Song-Kul · Panorama of Lake · Jailoo",
-   "it": "Song-Kul · Panorama sul lago · Pascoli estivi"
+   "it": "Song-Kul · Panorama sul lago · Pascoli estivi",
+   "fr": "Son-Koul · Panorama du lac · Jailoo"
   },
   "pin": {
    "ru": "Панорамная точка Big D Lake View на Сон-Куле",
    "en": "Big D Lake View at Song-Kul",
-   "it": "Big D Lake View sul lago Song-Kul"
+   "it": "Big D Lake View sul lago Song-Kul",
+   "fr": "Big D · Vue sur Son-Koul"
   },
   "image": true,
   "scene": "",
@@ -463,17 +532,20 @@
   "kind": {
    "ru": "ГОРНАЯ ДОЛИНА",
    "en": "Mountain valley",
-   "it": "Valle montana"
+   "it": "Valle montana",
+   "fr": "Vallée de montagne"
   },
   "high": {
    "ru": "Долина · Горячие источники · Тропы",
    "en": "Valley · Hot Springs · Trails",
-   "it": "Valle · Sorgenti termali · Sentieri"
+   "it": "Valle · Sorgenti termali · Sentieri",
+   "fr": "Vallée · Sources thermales · Sentiers"
   },
   "pin": {
    "ru": "Точка местности Алтын-Арашан; ориентир долины, не отдельный источник или парковка",
    "en": "Altyn Arashan Valley reference point. Springs and parking are separate",
-   "it": "Punto di riferimento nella valle di Altyn Arashan. Le sorgenti e il parcheggio si trovano altrove."
+   "it": "Punto di riferimento nella valle di Altyn Arashan. Le sorgenti e il parcheggio si trovano altrove.",
+   "fr": "Repère dans la vallée d’Altyn Arashan. Les sources et le parking sont à des endroits différents."
   },
   "image": true,
   "scene": "",
@@ -483,17 +555,20 @@
   "kind": {
    "ru": "ГОРНОЛЫЖНАЯ БАЗА",
    "en": "Ski resort",
-   "it": "Località sciistica"
+   "it": "Località sciistica",
+   "fr": "Station de ski"
   },
   "high": {
    "ru": "Склоны · Канатные дороги · Зима",
    "en": "Slopes · Cableways · Winter",
-   "it": "Piste · Impianti di risalita · Inverno"
+   "it": "Piste · Impianti di risalita · Inverno",
+   "fr": "Pistes · Câblées · Hiver"
   },
   "pin": {
    "ru": "Горнолыжная база Каракол",
    "en": "Karakol Ski Resort",
-   "it": "Stazione sciistica di Karakol"
+   "it": "Stazione sciistica di Karakol",
+   "fr": "Station de ski de Karakol"
   },
   "image": true,
   "scene": "",
@@ -503,17 +578,20 @@
   "kind": {
    "ru": "ГОРНОЛЫЖНЫЙ КУРОРТ",
    "en": "Ski resort",
-   "it": "Località sciistica"
+   "it": "Località sciistica",
+   "fr": "Station de ski"
   },
   "high": {
    "ru": "Жыргалан · Лыжи · Сноуборд",
    "en": "Jyrgalan · Skiing · Snowboarding",
-   "it": "Jyrgalan · Sci · Snowboard"
+   "it": "Jyrgalan · Sci · Snowboard",
+   "fr": "Jyrgalan · Ski · Snowboard"
   },
   "pin": {
    "ru": "Ала-Тоо Резорт",
    "en": "Ala-Too Resort",
-   "it": "Ala-Too Resort"
+   "it": "Ala-Too Resort",
+   "fr": "Ala-Too Resort"
   },
   "image": false,
   "scene": "",
@@ -523,17 +601,20 @@
   "kind": {
    "ru": "ГОРНОЕ СЕЛО",
    "en": "Mountain village",
-   "it": "Villaggio di montagna"
+   "it": "Villaggio di montagna",
+   "fr": "Village de montagne"
   },
   "high": {
    "ru": "Долина · Тропы · Зима",
    "en": "Valley · Paths · Winter",
-   "it": "Valle · Sentieri · Inverno"
+   "it": "Valle · Sentieri · Inverno",
+   "fr": "Vallée · Chemins · Hiver"
   },
   "pin": {
    "ru": "Центральная точка села Жыргалан",
    "en": "Jyrgalan village centre",
-   "it": "Centro di Jyrgalan"
+   "it": "Centro di Jyrgalan",
+   "fr": "Centre de Jyrgalan"
   },
   "image": true,
   "scene": "",
@@ -543,17 +624,20 @@
   "kind": {
    "ru": "ГОРНОЕ СЕЛО",
    "en": "Mountain village",
-   "it": "Villaggio di montagna"
+   "it": "Villaggio di montagna",
+   "fr": "Village de montagne"
   },
   "high": {
    "ru": "Восточный Тянь-Шань · Долина",
    "en": "Eastern Tien Shan · Valley",
-   "it": "Tian Shan orientale · Valle"
+   "it": "Tian Shan orientale · Valle",
+   "fr": "Vallée d’Eastern Tien Shan ·"
   },
   "pin": {
    "ru": "Центральная точка села Эңилчек; не ледник и не долина",
    "en": "Enilchek village centre, away from the glacier",
-   "it": "Centro di Enilchek, lontano dal ghiacciaio"
+   "it": "Centro di Enilchek, lontano dal ghiacciaio",
+   "fr": "Centre du village d’Enilchek, loin du glacier"
   },
   "image": true,
   "scene": "",
@@ -563,17 +647,20 @@
   "kind": {
    "ru": "СКАЛЫ",
    "en": "Rock formations",
-   "it": "Formazioni rocciose"
+   "it": "Formazioni rocciose",
+   "fr": "Formations rocheuses"
   },
   "high": {
    "ru": "Красные скалы · Панорама",
    "en": "Red Rocks · Panorama",
-   "it": "Rocce rosse · Panorama"
+   "it": "Rocce rosse · Panorama",
+   "fr": "Rochers rouges · panorama"
   },
   "pin": {
    "ru": "Смотровая точка на скалы Семь Быков",
    "en": "Seven Bulls viewpoint",
-   "it": "Belvedere sui Sette Tori"
+   "it": "Belvedere sui Sette Tori",
+   "fr": "Belvédère sur les Sept Taureaux"
   },
   "image": true,
   "scene": "",
@@ -583,17 +670,20 @@
   "kind": {
    "ru": "СКАЛА",
    "en": "Rock formation",
-   "it": "Formazione rocciosa"
+   "it": "Formazione rocciosa",
+   "fr": "Formation rocheuse"
   },
   "high": {
    "ru": "Красные скалы · Жети-Огуз",
    "en": "Red Rocks · Jeti-Oguz",
-   "it": "Rocce rosse · Jeti-Oguz"
+   "it": "Rocce rosse · Jeti-Oguz",
+   "fr": "Roches rouges · Jeti-Oguz"
   },
   "pin": {
    "ru": "Отмеченная OSM точка достопримечательностей Семь Быков и Разбитое сердце",
    "en": "Seven Bulls and Broken Heart landmark on OpenStreetMap",
-   "it": "Sette Tori e Cuore Spezzato su OpenStreetMap"
+   "it": "Sette Tori e Cuore Spezzato su OpenStreetMap",
+   "fr": "Repère des Sept Taureaux et du Cœur brisé sur OpenStreetMap"
   },
   "image": true,
   "scene": "",
@@ -603,17 +693,20 @@
   "kind": {
    "ru": "ВОДОПАД",
    "en": "Waterfall",
-   "it": "Cascata"
+   "it": "Cascata",
+   "fr": "Cascade"
   },
   "high": {
    "ru": "Водопад · Горная тропа",
    "en": "Waterfall · Mountain trail",
-   "it": "Cascata · Sentiero di montagna"
+   "it": "Cascata · Sentiero di montagna",
+   "fr": "Cascade · Sentier de montagne"
   },
   "pin": {
    "ru": "Точка водопада Барскоон",
    "en": "Barskoon Waterfall",
-   "it": "Cascata di Barskoon"
+   "it": "Cascata di Barskoon",
+   "fr": "Cascade de Barskoon"
   },
   "image": true,
   "scene": "",
@@ -623,17 +716,20 @@
   "kind": {
    "ru": "СЕЛО",
    "en": "Village",
-   "it": "Villaggio"
+   "it": "Villaggio",
+   "fr": "Village"
   },
   "high": {
    "ru": "Южный берег · Дороги в горы",
    "en": "South Coast · Roads to the mountains",
-   "it": "Sponda sud · Strade verso le montagne"
+   "it": "Sponda sud · Strade verso le montagne",
+   "fr": "Côte Sud · Routes vers les montagnes"
   },
   "pin": {
    "ru": "Центральная точка села Тосор",
    "en": "Tosor village centre",
-   "it": "Centro di Tosor"
+   "it": "Centro di Tosor",
+   "fr": "Centre de Tosor"
   },
   "image": true,
   "scene": "",
@@ -643,17 +739,20 @@
   "kind": {
    "ru": "ИСТОРИЧЕСКОЕ МЕСТО",
    "en": "Historic site",
-   "it": "Sito storico"
+   "it": "Sito storico",
+   "fr": "Site historique"
   },
   "high": {
    "ru": "Камень · Надпись · Тамга",
    "en": "Stone · Inscription · Tamga",
-   "it": "Pietra · Iscrizione · Tamga"
+   "it": "Pietra · Iscrizione · Tamga",
+   "fr": "Pierre · Inscription · Tamga"
   },
   "pin": {
    "ru": "Памятный камень Тамга-Таш 1",
    "en": "Tamga-Tash 1 memorial stone",
-   "it": "Pietra commemorativa Tamga-Tash 1"
+   "it": "Pietra commemorativa Tamga-Tash 1",
+   "fr": "Pierre commémorative de Tamga-Tash 1"
   },
   "image": false,
   "scene": "",
@@ -663,17 +762,20 @@
   "kind": {
    "ru": "ПОСЁЛОК",
    "en": "Town",
-   "it": "Città"
+   "it": "Città",
+   "fr": "Ville"
   },
   "high": {
    "ru": "Южный берег · Озеро",
    "en": "South Shore · Lake",
-   "it": "Sponda sud · Lago"
+   "it": "Sponda sud · Lago",
+   "fr": "Rive sud · lac"
   },
   "pin": {
    "ru": "Центральная точка посёлка Кажы-Сай",
    "en": "Kaji-Sai village centre",
-   "it": "Centro di Kaji-Sai"
+   "it": "Centro di Kaji-Sai",
+   "fr": "Centre de Kaji-Sai"
   },
   "image": false,
   "scene": "",
@@ -683,17 +785,20 @@
   "kind": {
    "ru": "ГОРОД",
    "en": "City",
-   "it": "Città"
+   "it": "Città",
+   "fr": "Ville"
   },
   "high": {
    "ru": "Южный берег · Районный центр",
    "en": "South Shore · District Centre",
-   "it": "Sponda sud · Capoluogo di distretto"
+   "it": "Sponda sud · Capoluogo di distretto",
+   "fr": "Côte-Sud · Centre de district"
   },
   "pin": {
    "ru": "Центральная точка Бөкөнбаева",
    "en": "Bokonbaevo town centre",
-   "it": "Centro di Bokonbaevo"
+   "it": "Centro di Bokonbaevo",
+   "fr": "Centre de Bokonbaevo"
   },
   "image": false,
   "scene": "",
@@ -703,17 +808,20 @@
   "kind": {
    "ru": "СЕЛО",
    "en": "Village",
-   "it": "Villaggio"
+   "it": "Villaggio",
+   "fr": "Village"
   },
   "high": {
    "ru": "Южный берег · Сельская культура",
    "en": "South Coast · Rural culture",
-   "it": "Sponda sud · Cultura rurale"
+   "it": "Sponda sud · Cultura rurale",
+   "fr": "Côte Sud · Culture rurale"
   },
   "pin": {
    "ru": "Центральная точка села Кызыл-Туу в Иссык-Кульской области",
    "en": "Kyzyl-Tuu village centre, Issyk-Kul Region",
-   "it": "Centro di Kyzyl-Tuu, regione di Issyk-Kul"
+   "it": "Centro di Kyzyl-Tuu, regione di Issyk-Kul",
+   "fr": "Centre du village de Kyzyl-Tuu, région d’Issyk-Koul"
   },
   "image": true,
   "scene": "",
@@ -723,17 +831,20 @@
   "kind": {
    "ru": "ГОРОД",
    "en": "City",
-   "it": "Città"
+   "it": "Città",
+   "fr": "Ville"
   },
   "high": {
    "ru": "Северный берег · Музеи · Пляжи",
    "en": "North Shore · Museums · Beaches",
-   "it": "Sponda nord · Musei · Spiagge"
+   "it": "Sponda nord · Musei · Spiagge",
+   "fr": "Côte-Nord · Musées · Plages"
   },
   "pin": {
    "ru": "Центральная точка Чолпон-Аты",
    "en": "Cholpon-Ata town centre",
-   "it": "Centro di Cholpon-Ata"
+   "it": "Centro di Cholpon-Ata",
+   "fr": "Centre de Cholpon-Ata"
   },
   "image": true,
   "scene": "",
@@ -743,17 +854,20 @@
   "kind": {
    "ru": "ИСТОРИЯ",
    "en": "History",
-   "it": "Storia"
+   "it": "Storia",
+   "fr": "Histoire"
   },
   "high": {
    "ru": "Петроглифы · Музей-заповедник",
    "en": "Petroglyphs · Museum-Reserve",
-   "it": "Petroglifi · Riserva museale"
+   "it": "Petroglifi · Riserva museale",
+   "fr": "Pétroglyphes · Musée-Réserve"
   },
   "pin": {
    "ru": "Центр контура историко-культурного музея-заповедника",
    "en": "Centre of the museum reserve",
-   "it": "Centro della riserva museale"
+   "it": "Centro della riserva museale",
+   "fr": "Centre de la réserve muséale"
   },
   "image": true,
   "scene": "",
@@ -763,17 +877,20 @@
   "kind": {
    "ru": "КУЛЬТУРНЫЙ ЦЕНТР",
    "en": "Cultural centre",
-   "it": "Centro culturale"
+   "it": "Centro culturale",
+   "fr": "Centre culturel"
   },
   "high": {
    "ru": "Музей · Культура · Озеро",
    "en": "Museum · Culture · Lake",
-   "it": "Museo · Cultura · Lago"
+   "it": "Museo · Cultura · Lago",
+   "fr": "Lac Museum · Culture ·"
   },
   "pin": {
    "ru": "Центр контура культурного центра Рух Ордо",
    "en": "Centre of Rukh Ordo",
-   "it": "Centro di Rukh Ordo"
+   "it": "Centro di Rukh Ordo",
+   "fr": "Centre de Rukh Ordo"
   },
   "image": true,
   "scene": "",
@@ -783,17 +900,20 @@
   "kind": {
    "ru": "УЩЕЛЬЕ",
    "en": "Gorge",
-   "it": "Gola"
+   "it": "Gola",
+   "fr": "Gorges"
   },
   "high": {
    "ru": "Горная долина · Леса · Река",
    "en": "Mountain Valley · Forests · River",
-   "it": "Valle montana · Boschi · Fiume"
+   "it": "Valle montana · Boschi · Fiume",
+   "fr": "Vallée de montagne · Forêts · Rivière"
   },
   "pin": {
    "ru": "Отмеченная OSM точка местности в Григорьевском ущелье; не официальный вход",
    "en": "Grigoriev Gorge reference point. Official entrance unconfirmed",
-   "it": "Punto di riferimento nella gola di Grigoriev. Ingresso ufficiale da verificare."
+   "it": "Punto di riferimento nella gola di Grigoriev. Ingresso ufficiale da verificare.",
+   "fr": "Repère dans les gorges de Grigoriev. Entrée officielle à confirmer."
   },
   "image": true,
   "scene": "",
@@ -803,17 +923,20 @@
   "kind": {
    "ru": "ОЗЕРО И ЗАПОВЕДНИК",
    "en": "Lake and nature reserve",
-   "it": "Lago e riserva naturale"
+   "it": "Lago e riserva naturale",
+   "fr": "Lac et réserve naturelle"
   },
   "high": {
    "ru": "Озеро · Леса · Природа",
    "en": "Lake · Forests · Nature",
-   "it": "Lago · Foreste · Natura"
+   "it": "Lago · Foreste · Natura",
+   "fr": "Lac · Forêts · Nature"
   },
   "pin": {
    "ru": "Парковка у южного берега Сары-Челека",
    "en": "South shore car park at Sary-Chelek",
-   "it": "Parcheggio sulla sponda sud del Sary-Chelek"
+   "it": "Parcheggio sulla sponda sud del Sary-Chelek",
+   "fr": "Parking de la rive sud à Sary-Chelek"
   },
   "image": true,
   "scene": "",
@@ -823,17 +946,20 @@
   "kind": {
    "ru": "ГОРОД",
    "en": "City",
-   "it": "Città"
+   "it": "Città",
+   "fr": "Ville"
   },
   "high": {
    "ru": "Сулайман-Тоо · Базар · Южная кухня",
    "en": "Sulaiman-Too · Bazaar · Southern cuisine",
-   "it": "Sulaiman-Too · Bazar · Cucina del sud"
+   "it": "Sulaiman-Too · Bazar · Cucina del sud",
+   "fr": "Sulaiman-Too · Bazar · Cuisine du Sud"
   },
   "pin": {
    "ru": "Центральная точка Оша",
    "en": "Osh city centre",
-   "it": "Centro di Osh"
+   "it": "Centro di Osh",
+   "fr": "Centre d’Och"
   },
   "image": true,
   "scene": "",
@@ -843,17 +969,20 @@
   "kind": {
    "ru": "ДОЛИНА",
    "en": "Valley",
-   "it": "Valle"
+   "it": "Valle",
+   "fr": "Vallée"
   },
   "high": {
    "ru": "Деревня · Лошади · Кок-Бору",
    "en": "Village · Horses · Kok Boru",
-   "it": "Villaggio · Cavalli · Kok boru"
+   "it": "Villaggio · Cavalli · Kok boru",
+   "fr": "Village · Chevaux · Kok Boru"
   },
   "pin": {
    "ru": "Село Шабдан — ориентир в долине Чон-Кемин, не конкретная гостиница или маршрут",
    "en": "Shabdan village in Chong-Kemin Valley. The pin is a general reference point",
-   "it": "Villaggio di Shabdan nella valle di Chong-Kemin. La posizione indicata è approssimativa."
+   "it": "Villaggio di Shabdan nella valle di Chong-Kemin. La posizione indicata è approssimativa.",
+   "fr": "Village de Shabdan dans la vallée de Chon-Kemin. Le repère est un point de référence général"
   },
   "image": true,
   "scene": "#/explore/chuy/chong-kemin",
@@ -863,17 +992,20 @@
   "kind": {
    "ru": "",
    "en": "",
-   "it": ""
+   "it": "",
+   "fr": ""
   },
   "high": {
    "ru": "",
    "en": "",
-   "it": ""
+   "it": "",
+   "fr": ""
   },
   "pin": {
    "ru": "Хижина Рацека в Ала-Арче",
    "en": "Ratsek Hut in Ala-Archa",
-   "it": "Rifugio Ratsek ad Ala-Archa"
+   "it": "Rifugio Ratsek ad Ala-Archa",
+   "fr": "Refuge Ratsek à Ala-Archa"
   },
   "image": true,
   "scene": "",
@@ -883,17 +1015,20 @@
   "kind": {
    "ru": "ЭТНОКОМПЛЕКС",
    "en": "Ethno-resort",
-   "it": "Resort tradizionale"
+   "it": "Resort tradizionale",
+   "fr": "Complexe ethnoculturel"
   },
   "high": {
    "ru": "Ночёвка в горах · Река · Лесные тропы",
    "en": "Mountain stay · River · Forest trails",
-   "it": "Soggiorno in montagna · Fiume · Sentieri nel bosco"
+   "it": "Soggiorno in montagna · Fiume · Sentieri nel bosco",
+   "fr": "Séjour en montagne · Rivière · Sentiers forestiers"
   },
   "pin": {
    "ru": "Этнокомплекс «Супара Чункурчак» в ущелье Чункурчак",
    "en": "Supara Chunkurchak Ethno Resort in Chunkurchak Gorge",
-   "it": "Supara Chunkurchak Ethno Resort nella gola di Chunkurchak"
+   "it": "Supara Chunkurchak Ethno Resort nella gola di Chunkurchak",
+   "fr": "Complexe Supara Chunkurchak dans les gorges de Chunkurchak"
   },
   "image": true,
   "scene": "",
@@ -903,17 +1038,20 @@
   "kind": {
    "ru": "",
    "en": "",
-   "it": ""
+   "it": "",
+   "fr": ""
   },
   "high": {
    "ru": "",
    "en": "",
-   "it": ""
+   "it": "",
+   "fr": ""
   },
   "pin": {
    "ru": "Отмеченная горнолыжная база Чункурчак",
    "en": "Chunkurchak Ski Resort",
-   "it": "Stazione sciistica di Chunkurchak"
+   "it": "Stazione sciistica di Chunkurchak",
+   "fr": "Station de ski de Chunkurchak"
   },
   "image": true,
   "scene": "",
@@ -923,17 +1061,20 @@
   "kind": {
    "ru": "",
    "en": "",
-   "it": ""
+   "it": "",
+   "fr": ""
   },
   "high": {
    "ru": "",
    "en": "",
-   "it": ""
+   "it": "",
+   "fr": ""
   },
   "pin": {
    "ru": "Центр контура горнолыжной базы Кашка-Суу",
    "en": "Centre of Kashka-Suu Ski Resort",
-   "it": "Centro della stazione sciistica di Kashka-Suu"
+   "it": "Centro della stazione sciistica di Kashka-Suu",
+   "fr": "Centre de la station de ski de Kashka-Suu"
   },
   "image": true,
   "scene": "",
@@ -943,17 +1084,20 @@
   "kind": {
    "ru": "",
    "en": "",
-   "it": ""
+   "it": "",
+   "fr": ""
   },
   "high": {
    "ru": "",
    "en": "",
-   "it": ""
+   "it": "",
+   "fr": ""
   },
   "pin": {
    "ru": "Отмеченная точка водопада Кегети",
    "en": "Kegeti Waterfall",
-   "it": "Cascata di Kegeti"
+   "it": "Cascata di Kegeti",
+   "fr": "Cascade de Kegeti"
   },
   "image": true,
   "scene": "",
@@ -963,17 +1107,20 @@
   "kind": {
    "ru": "",
    "en": "",
-   "it": ""
+   "it": "",
+   "fr": ""
   },
   "high": {
    "ru": "",
    "en": "",
-   "it": ""
+   "it": "",
+   "fr": ""
   },
   "pin": {
    "ru": "Остановка высадки к пешему маршруту в каньоны Коно́рчек",
    "en": "Drop-off for the Konorchek trail",
-   "it": "Punto di discesa per il sentiero di Konorchek"
+   "it": "Punto di discesa per il sentiero di Konorchek",
+   "fr": "Point de dépose au départ du sentier de Konorchek"
   },
   "image": true,
   "scene": "",
@@ -983,17 +1130,20 @@
   "kind": {
    "ru": "",
    "en": "",
-   "it": ""
+   "it": "",
+   "fr": ""
   },
   "high": {
    "ru": "",
    "en": "",
-   "it": ""
+   "it": "",
+   "fr": ""
   },
   "pin": {
    "ru": "Отмеченная точка перевала Төө-Ашуу",
    "en": "Too-Ashuu Pass",
-   "it": "Passo Too-Ashuu"
+   "it": "Passo Too-Ashuu",
+   "fr": "Col de Too-Ashuu"
   },
   "image": true,
   "scene": "",
@@ -1003,17 +1153,20 @@
   "kind": {
    "ru": "СЕЛО",
    "en": "Village",
-   "it": "Villaggio"
+   "it": "Villaggio",
+   "fr": "Village"
   },
   "high": {
    "ru": "",
    "en": "",
-   "it": ""
+   "it": "",
+   "fr": ""
   },
   "pin": {
    "ru": "Село Кожомкул · центр населённого пункта",
    "en": "Kojomkul village centre",
-   "it": "Centro di Kojomkul"
+   "it": "Centro di Kojomkul",
+   "fr": "Centre de Kojomkul"
   },
   "image": false,
   "scene": "",
@@ -1023,17 +1176,20 @@
   "kind": {
    "ru": "СЕЛО",
    "en": "Village",
-   "it": "Villaggio"
+   "it": "Villaggio",
+   "fr": "Village"
   },
   "high": {
    "ru": "",
    "en": "",
-   "it": ""
+   "it": "",
+   "fr": ""
   },
   "pin": {
    "ru": "Село Кызыл-Ой · центр населённого пункта",
    "en": "Kyzyl-Oi village centre",
-   "it": "Centro di Kyzyl-Oi"
+   "it": "Centro di Kyzyl-Oi",
+   "fr": "Centre de Kyzyl-Oi"
   },
   "image": false,
   "scene": "",
@@ -1043,17 +1199,20 @@
   "kind": {
    "ru": "",
    "en": "",
-   "it": ""
+   "it": "",
+   "fr": ""
   },
   "high": {
    "ru": "",
    "en": "",
-   "it": ""
+   "it": "",
+   "fr": ""
   },
   "pin": {
    "ru": "Отмеченная точка священной горы Сулайман-Тоо",
    "en": "Sulaiman-Too Sacred Mountain",
-   "it": "Monte sacro Sulaiman-Too"
+   "it": "Monte sacro Sulaiman-Too",
+   "fr": "Montagne sacrée de Sulaiman-Too"
   },
   "image": true,
   "scene": "",
@@ -1063,17 +1222,20 @@
   "kind": {
    "ru": "",
    "en": "",
-   "it": ""
+   "it": "",
+   "fr": ""
   },
   "high": {
    "ru": "",
    "en": "",
-   "it": ""
+   "it": "",
+   "fr": ""
   },
   "pin": {
    "ru": "Центральная точка села Сары-Могол",
    "en": "Sary-Mogol village centre",
-   "it": "Centro di Sary-Mogol"
+   "it": "Centro di Sary-Mogol",
+   "fr": "Centre de Sary-Mogol"
   },
   "image": true,
   "scene": "",
@@ -1083,17 +1245,20 @@
   "kind": {
    "ru": "",
    "en": "",
-   "it": ""
+   "it": "",
+   "fr": ""
   },
   "high": {
    "ru": "",
    "en": "",
-   "it": ""
+   "it": "",
+   "fr": ""
   },
   "pin": {
    "ru": "Отмеченная панорамная точка на пик Ленина",
    "en": "Lenin Peak viewpoint",
-   "it": "Belvedere sul picco Lenin"
+   "it": "Belvedere sul picco Lenin",
+   "fr": "Belvédère sur le pic Lénine"
   },
   "image": true,
   "scene": "",
@@ -1103,17 +1268,20 @@
   "kind": {
    "ru": "",
    "en": "",
-   "it": ""
+   "it": "",
+   "fr": ""
   },
   "high": {
    "ru": "",
    "en": "",
-   "it": ""
+   "it": "",
+   "fr": ""
   },
   "pin": {
    "ru": "Центральная точка села Сары-Таш в Алайской долине",
    "en": "Sary-Tash village centre, Alay Valley",
-   "it": "Centro di Sary-Tash, valle di Alai"
+   "it": "Centro di Sary-Tash, valle di Alai",
+   "fr": "Centre du village de Sary-Tash, vallée de l’Alaï"
   },
   "image": true,
   "scene": "",
@@ -1123,17 +1291,20 @@
   "kind": {
    "ru": "",
    "en": "",
-   "it": ""
+   "it": "",
+   "fr": ""
   },
   "high": {
    "ru": "",
    "en": "",
-   "it": ""
+   "it": "",
+   "fr": ""
   },
   "pin": {
    "ru": "Отмеченная точка перевала Талдык",
    "en": "Taldyk Pass",
-   "it": "Passo di Taldyk"
+   "it": "Passo di Taldyk",
+   "fr": "Col de Taldyk"
   },
   "image": true,
   "scene": "",
@@ -1143,17 +1314,20 @@
   "kind": {
    "ru": "",
    "en": "",
-   "it": ""
+   "it": "",
+   "fr": ""
   },
   "high": {
    "ru": "",
    "en": "",
-   "it": ""
+   "it": "",
+   "fr": ""
   },
   "pin": {
    "ru": "Отмеченная точка природной достопримечательности Абшир-Ата",
    "en": "Abshir-Ata natural site",
-   "it": "Sito naturale di Abshir-Ata"
+   "it": "Sito naturale di Abshir-Ata",
+   "fr": "Site naturel d’Abshir-Ata"
   },
   "image": true,
   "scene": "",
@@ -1163,17 +1337,20 @@
   "kind": {
    "ru": "",
    "en": "",
-   "it": ""
+   "it": "",
+   "fr": ""
   },
   "high": {
    "ru": "",
    "en": "",
-   "it": ""
+   "it": "",
+   "fr": ""
   },
   "pin": {
    "ru": "Центр контура села Дароот-Коргон",
    "en": "Daroot-Korgon village centre",
-   "it": "Centro di Daroot-Korgon"
+   "it": "Centro di Daroot-Korgon",
+   "fr": "Centre de Daroot-Korgon"
   },
   "image": true,
   "scene": "",
@@ -1183,17 +1360,20 @@
   "kind": {
    "ru": "",
    "en": "",
-   "it": ""
+   "it": "",
+   "fr": ""
   },
   "high": {
    "ru": "",
    "en": "",
-   "it": ""
+   "it": "",
+   "fr": ""
   },
   "pin": {
    "ru": "Центр контура посёлка Арстанбап",
    "en": "Arslanbob village centre",
-   "it": "Centro di Arslanbob"
+   "it": "Centro di Arslanbob",
+   "fr": "Centre d’Arslanbob"
   },
   "image": true,
   "scene": "",
@@ -1203,17 +1383,20 @@
   "kind": {
    "ru": "",
    "en": "",
-   "it": ""
+   "it": "",
+   "fr": ""
   },
   "high": {
    "ru": "",
    "en": "",
-   "it": ""
+   "it": "",
+   "fr": ""
   },
   "pin": {
    "ru": "Билетная точка доступа к Саймалуу-Таш",
    "en": "Ticket point for access to Saimaluu-Tash",
-   "it": "Biglietteria per Saimaluu-Tash"
+   "it": "Biglietteria per Saimaluu-Tash",
+   "fr": "Billet pour l’accès à Saimaluu-Tash"
   },
   "image": true,
   "scene": "",
@@ -1223,17 +1406,20 @@
   "kind": {
    "ru": "",
    "en": "",
-   "it": ""
+   "it": "",
+   "fr": ""
   },
   "high": {
    "ru": "",
    "en": "",
-   "it": ""
+   "it": "",
+   "fr": ""
   },
   "pin": {
    "ru": "Центр контура мавзолея Падыша-Ата",
    "en": "Centre of Padysha-Ata Mausoleum",
-   "it": "Centro del mausoleo di Padysha-Ata"
+   "it": "Centro del mausoleo di Padysha-Ata",
+   "fr": "Mausolée de Padysha-Ata"
   },
   "image": true,
   "scene": "",
@@ -1243,17 +1429,20 @@
   "kind": {
    "ru": "",
    "en": "",
-   "it": ""
+   "it": "",
+   "fr": ""
   },
   "high": {
    "ru": "",
    "en": "",
-   "it": ""
+   "it": "",
+   "fr": ""
   },
   "pin": {
    "ru": "Отмеченный юрточный лагерь Падыша-Ата",
    "en": "Padysha-Ata Yurt Camp",
-   "it": "Campo di yurte di Padysha-Ata"
+   "it": "Campo di yurte di Padysha-Ata",
+   "fr": "Camp de yourtes de Padysha-Ata"
   },
   "image": true,
   "scene": "",
@@ -1263,17 +1452,20 @@
   "kind": {
    "ru": "",
    "en": "",
-   "it": ""
+   "it": "",
+   "fr": ""
   },
   "high": {
    "ru": "",
    "en": "",
-   "it": ""
+   "it": "",
+   "fr": ""
   },
   "pin": {
    "ru": "Отмеченный вход в пещеру Кан-и-Гут",
    "en": "Entrance to Kan-i-Gut Cave",
-   "it": "Ingresso della grotta di Kan-i-Gut"
+   "it": "Ingresso della grotta di Kan-i-Gut",
+   "fr": "Entrée de la grotte de Kan-i-Gut"
   },
   "image": true,
   "scene": "",
@@ -1283,17 +1475,20 @@
   "kind": {
    "ru": "",
    "en": "",
-   "it": ""
+   "it": "",
+   "fr": ""
   },
   "high": {
    "ru": "",
    "en": "",
-   "it": ""
+   "it": "",
+   "fr": ""
   },
   "pin": {
    "ru": "Центр контура мемориального комплекса Манас Ордо",
    "en": "Centre of the Manas Ordo memorial complex",
-   "it": "Centro del complesso commemorativo di Manas Ordo"
+   "it": "Centro del complesso commemorativo di Manas Ordo",
+   "fr": "Centre du complexe commémoratif Manas Ordo"
   },
   "image": true,
   "scene": "",
@@ -1303,17 +1498,20 @@
   "kind": {
    "ru": "",
    "en": "",
-   "it": ""
+   "it": "",
+   "fr": ""
   },
   "high": {
    "ru": "",
    "en": "",
-   "it": ""
+   "it": "",
+   "fr": ""
   },
   "pin": {
    "ru": "Центр контура мавзолея Манаса",
    "en": "Centre of the Manas Mausoleum",
-   "it": "Centro del Mausoleo di Manas"
+   "it": "Centro del Mausoleo di Manas",
+   "fr": "Mausolée de Manas"
   },
   "image": true,
   "scene": "",
@@ -1323,17 +1521,20 @@
   "kind": {
    "ru": "ПЕРЕВАЛ",
    "en": "Pass",
-   "it": "Passo"
+   "it": "Passo",
+   "fr": "Col"
   },
   "high": {
    "ru": "Серпантин · Перевал · Панорама",
    "en": "Serpentine · Pass · Panorama",
-   "it": "Tornanti · Passo · Panorama"
+   "it": "Tornanti · Passo · Panorama",
+   "fr": "Serpentine · Pass · Panorama"
   },
   "pin": {
    "ru": "Перевал Тескей-Торпок, известный как перевал 33 попугая",
    "en": "Teskey-Torpok Pass, also known as 33 Parrots Pass",
-   "it": "Passo Teskey-Torpok, detto anche passo dei 33 Pappagalli"
+   "it": "Passo Teskey-Torpok, detto anche passo dei 33 Pappagalli",
+   "fr": "Col de Teskey-Torpok, dit des 33 Perroquets"
   },
   "image": true,
   "scene": "",
@@ -1343,17 +1544,20 @@
   "kind": {
    "ru": "ПЕРЕВАЛ",
    "en": "Pass",
-   "it": "Passo"
+   "it": "Passo",
+   "fr": "Col"
   },
   "high": {
    "ru": "Перевал · Сон-Куль · Панорама",
    "en": "Passage · Song-Kul • Panorama",
-   "it": "Passo · Song-Kul · Panorama"
+   "it": "Passo · Song-Kul · Panorama",
+   "fr": "Passage · Son-Koul • Panorama"
   },
   "pin": {
    "ru": "Перевал Калмак-Ашуу на подходе к Сон-Кулю",
    "en": "Kalmak-Ashuu Pass on the road to Song-Kul",
-   "it": "Passo Kalmak-Ashuu sulla strada per Song-Kul"
+   "it": "Passo Kalmak-Ashuu sulla strada per Song-Kul",
+   "fr": "Col de Kalmak-Ashuu sur la route de Son-Koul"
   },
   "image": true,
   "scene": "",
@@ -1363,17 +1567,20 @@
   "kind": {
    "ru": "ПЕРЕВАЛ",
    "en": "Pass",
-   "it": "Passo"
+   "it": "Passo",
+   "fr": "Col"
   },
   "high": {
    "ru": "Горный перевал · Высокогорье",
    "en": "Mountain pass · Highlands",
-   "it": "Passo di montagna · Alta quota"
+   "it": "Passo di montagna · Alta quota",
+   "fr": "Passe de montagne · Hautes terres"
   },
   "pin": {
    "ru": "Перевал МЭЛС",
    "en": "MELS Pass",
-   "it": "Passo MELS"
+   "it": "Passo MELS",
+   "fr": "Col de MELS"
   },
   "image": true,
   "scene": "",
@@ -1383,17 +1590,20 @@
   "kind": {
    "ru": "ОЗЕРО",
    "en": "Lake",
-   "it": "Lago"
+   "it": "Lago",
+   "fr": "Lac"
   },
   "high": {
    "ru": "Горное озеро · Нарын",
    "en": "Mountain lake · Naryn",
-   "it": "Lago di montagna · Naryn"
+   "it": "Lago di montagna · Naryn",
+   "fr": "Lac de montagne · Naryn"
   },
   "pin": {
    "ru": "Озеро Коль-Тор в Нарынской области",
    "en": "Kol-Tor Lake, Naryn Region",
-   "it": "Lago Kol-Tor, regione di Naryn"
+   "it": "Lago Kol-Tor, regione di Naryn",
+   "fr": "Lac Kol-Tor, région de Naryn"
   },
   "image": true,
   "scene": "",
@@ -1403,17 +1613,20 @@
   "kind": {
    "ru": "ПЕРЕВАЛ",
    "en": "Pass",
-   "it": "Passo"
+   "it": "Passo",
+   "fr": "Col"
   },
   "high": {
    "ru": "Перевал · Горная панорама",
    "en": "Pass · Mountain panorama",
-   "it": "Passo · Panorama montano"
+   "it": "Passo · Panorama montano",
+   "fr": "Pass · Panorama montagne"
   },
   "pin": {
    "ru": "Перевал Тосор",
    "en": "Tosor Pass",
-   "it": "Passo Tosor"
+   "it": "Passo Tosor",
+   "fr": "Col de Tosor"
   },
   "image": true,
   "scene": "",
@@ -1423,17 +1636,20 @@
   "kind": {
    "ru": "СМОТРОВАЯ ТОЧКА",
    "en": "Viewpoint",
-   "it": "Belvedere"
+   "it": "Belvedere",
+   "fr": "Point de vue"
   },
   "high": {
    "ru": "Панорама · Южный берег · Иссык-Куль",
    "en": "Panorama · South shore · Issyk-Kul",
-   "it": "Panorama · Sponda sud · Issyk-Kul"
+   "it": "Panorama · Sponda sud · Issyk-Kul",
+   "fr": "Panorama · Côte Sud · Issyk-Koul"
   },
   "pin": {
    "ru": "Панорамная точка Шатылы над южным берегом Иссык-Куля",
    "en": "Shatyly viewpoint above the south shore of Issyk-Kul",
-   "it": "Belvedere di Shatyly sopra la sponda sud dell’Issyk-Kul"
+   "it": "Belvedere di Shatyly sopra la sponda sud dell’Issyk-Kul",
+   "fr": "Belvédère de Shatyly sur la rive sud de l’Issyk-Koul"
   },
   "image": true,
   "scene": "",
@@ -1443,17 +1659,20 @@
   "kind": {
    "ru": "КАНЬОНЫ",
    "en": "Canyons",
-   "it": "Canyon"
+   "it": "Canyon",
+   "fr": "Canyons"
   },
   "high": {
    "ru": "Каньоны · Панорама · Южный берег",
    "en": "Canyons · Panorama · South Shore",
-   "it": "Canyon · Panorama · Sponda sud"
+   "it": "Canyon · Panorama · Sponda sud",
+   "fr": "Canyons · Panorama · Côte-Sud"
   },
   "pin": {
    "ru": "Репрезентативная точка каньонов Ак-Сай",
    "en": "General location of Ak-Sai Canyons",
-   "it": "Posizione indicativa dei canyon di Ak-Sai"
+   "it": "Posizione indicativa dei canyon di Ak-Sai",
+   "fr": "Emplacement approximatif des canyons d’Ak-Sai"
   },
   "image": true,
   "scene": "",
@@ -1463,17 +1682,20 @@
   "kind": {
    "ru": "СВЯЩЕННОЕ МЕСТО",
    "en": "Sacred site",
-   "it": "Sito sacro"
+   "it": "Sito sacro",
+   "fr": "Site sacré"
   },
   "high": {
    "ru": "Источники · Культура · Природа",
    "en": "Sources · Culture · Nature",
-   "it": "Sorgenti · Cultura · Natura"
+   "it": "Sorgenti · Cultura · Natura",
+   "fr": "Sources · Culture · Nature"
   },
   "pin": {
    "ru": "Комплекс святых источников Манжылы-Ата",
    "en": "Manjyly-Ata Sacred Springs",
-   "it": "Sorgenti sacre di Manjyly-Ata"
+   "it": "Sorgenti sacre di Manjyly-Ata",
+   "fr": "Sources sacrées de Manjyly-Ata"
   },
   "image": true,
   "scene": "",
@@ -1483,17 +1705,20 @@
   "kind": {
    "ru": "ОЗЕРО",
    "en": "Lake",
-   "it": "Lago"
+   "it": "Lago",
+   "fr": "Lac"
   },
   "high": {
    "ru": "Горное озеро · Кегети · Поход",
    "en": "Mountain Lake · Kegeti · Hiking",
-   "it": "Lago di montagna · Kegeti · Escursioni"
+   "it": "Lago di montagna · Kegeti · Escursioni",
+   "fr": "Lac de montagne · Kegeti · Randonnée"
   },
   "pin": {
    "ru": "Озеро Коль-Тор в районе Кегети",
    "en": "Kol-Tor Lake in the Kegeti area",
-   "it": "Lago Kol-Tor nella zona di Kegeti"
+   "it": "Lago Kol-Tor nella zona di Kegeti",
+   "fr": "Lac Kol-Tor dans la région de Kegeti"
   },
   "image": true,
   "scene": "",
@@ -1503,17 +1728,20 @@
   "kind": {
    "ru": "УЩЕЛЬЕ",
    "en": "Gorge",
-   "it": "Gola"
+   "it": "Gola",
+   "fr": "Gorges"
   },
   "high": {
    "ru": "Ущелье · Природа · Доступ",
    "en": "Gorge · Nature · Access",
-   "it": "Gola · Natura · Accesso"
+   "it": "Gola · Natura · Accesso",
+   "fr": "Gorges · Nature · Accès"
   },
   "pin": {
    "ru": "Репрезентативная точка доступа в ущелье Кегети",
    "en": "Access point in Kegeti Gorge",
-   "it": "Punto di accesso alla gola di Kegeti"
+   "it": "Punto di accesso alla gola di Kegeti",
+   "fr": "Point d’accès aux gorges de Kegeti"
   },
   "image": true,
   "scene": "",
@@ -1523,17 +1751,20 @@
   "kind": {
    "ru": "ОБЗОРНАЯ ТОЧКА",
    "en": "VIEWPOINT",
-   "it": "BELVEDERE"
+   "it": "BELVEDERE",
+   "fr": "POINT DE VUE"
   },
   "high": {
    "ru": "Панорама ущелья · 33 попугая",
    "en": "Gorge panorama · 33 Parrots",
-   "it": "Panorama sulla gola · 33 Pappagalli"
+   "it": "Panorama sulla gola · 33 Pappagalli",
+   "fr": "Panorama de la gorge · 33 perroquets"
   },
   "pin": {
    "ru": "Обзорная точка у дороги по метке гида",
    "en": "Roadside viewpoint marked by the guide",
-   "it": "Belvedere lungo la strada indicato dalla guida"
+   "it": "Belvedere lungo la strada indicato dalla guida",
+   "fr": "Point de vue sur la route marqué par le guide"
   },
   "image": false,
   "scene": "",
@@ -1543,17 +1774,20 @@
   "kind": {
    "ru": "СЕЛО",
    "en": "Village",
-   "it": "Villaggio"
+   "it": "Villaggio",
+   "fr": "Village"
   },
   "high": {
    "ru": "Кичи-Кемин · История горного дела",
    "en": "Kichi-Kemin · Mining history",
-   "it": "Kichi-Kemin · Storia mineraria"
+   "it": "Kichi-Kemin · Storia mineraria",
+   "fr": "Kichi-Kemin · Histoire minière"
   },
   "pin": {
    "ru": "Центр села Ак-Тюз",
    "en": "Ak-Tyuz village centre",
-   "it": "Centro di Ak-Tyuz"
+   "it": "Centro di Ak-Tyuz",
+   "fr": "Centre d’Ak-Tyuz"
   },
   "image": false,
   "scene": "",
@@ -1563,17 +1797,20 @@
   "kind": {
    "ru": "ОЗЕРО",
    "en": "Lake",
-   "it": "Lago"
+   "it": "Lago",
+   "fr": "Lac"
   },
   "high": {
    "ru": "Ак-Көл · К западу от Миң-Куша",
    "en": "Ak-Kol · West of Min-Kush",
-   "it": "Ak-Kol · A ovest di Min-Kush"
+   "it": "Ak-Kol · A ovest di Min-Kush",
+   "fr": "Ak-Kol · Ouest de Min-Kush"
   },
   "pin": {
    "ru": "Метка на воде. Подъезд к берегу не проверен.",
    "en": "The pin is on the water. Road access to the shore is unverified.",
-   "it": "Il segnaposto è sull’acqua. L’accesso alla riva in auto è da verificare."
+   "it": "Il segnaposto è sull’acqua. L’accesso alla riva in auto è da verificare.",
+   "fr": "Le repère est sur l’eau. L’accès routier à la rive n’est pas vérifié."
   },
   "image": false,
   "scene": "",
@@ -1583,17 +1820,20 @@
   "kind": {
    "ru": "МУЗЕЙ-МАГАЗИН",
    "en": "MUSEUM AND SHOP",
-   "it": "MUSEO E NEGOZIO"
+   "it": "MUSEO E NEGOZIO",
+   "fr": "MUSÉE ET BOUTIQUE"
   },
   "high": {
    "ru": "Кочкор · Изделия из войлока",
    "en": "Kochkor · Felt crafts",
-   "it": "Kochkor · Artigianato in feltro"
+   "it": "Kochkor · Artigianato in feltro",
+   "fr": "Kochkor · artisanat"
   },
   "pin": {
    "ru": "Ориентир в Кочкоре по метке гида. Вход не уточнён.",
    "en": "Guide’s reference point in Kochkor. Entrance unconfirmed.",
-   "it": "Punto indicato dalla guida a Kochkor. Ingresso da verificare."
+   "it": "Punto indicato dalla guida a Kochkor. Ingresso da verificare.",
+   "fr": "Repère indiqué par le guide à Kochkor. Entrée à confirmer."
   },
   "image": false,
   "scene": "",
@@ -1603,17 +1843,20 @@
   "kind": {
    "ru": "ПЕРЕВАЛ",
    "en": "Pass",
-   "it": "Passo"
+   "it": "Passo",
+   "fr": "Col"
   },
   "high": {
    "ru": "Сөөк · Седловина 4 028 м",
    "en": "Söök · Saddle at 4,028 m",
-   "it": "Söök · Sella a 4.028 m"
+   "it": "Söök · Sella a 4.028 m",
+   "fr": "Söök · Selle à 4 028 m"
   },
   "pin": {
    "ru": "Ориентир примерно в 400 м к северу от седловины. Метка вне дороги.",
    "en": "Reference point about 400 m north of the saddle. The pin is off the road.",
-   "it": "Punto di riferimento a circa 400 m a nord della sella. Il segnaposto è fuori dalla strada."
+   "it": "Punto di riferimento a circa 400 m a nord della sella. Il segnaposto è fuori dalla strada.",
+   "fr": "Point de référence à environ 400 m au nord de la selle. Le repère est hors de la route."
   },
   "image": false,
   "scene": "",
@@ -1623,17 +1866,20 @@
   "kind": {
    "ru": "ГОРЯЧИЕ ИСТОЧНИКИ",
    "en": "HOT SPRINGS",
-   "it": "SORGENTI TERMALI"
+   "it": "SORGENTI TERMALI",
+   "fr": "SOURCES CHAUDES"
   },
   "high": {
    "ru": "Иссык-Кульская область",
    "en": "Issyk-Kul Region",
-   "it": "Regione di Issyk-Kul"
+   "it": "Regione di Issyk-Kul",
+   "fr": "Région de l’Issyk-Koul"
   },
   "pin": {
    "ru": "Горячие источники",
    "en": "Hot springs",
-   "it": "Sorgenti termali"
+   "it": "Sorgenti termali",
+   "fr": "Sources chaudes"
   },
   "image": false,
   "scene": "",
@@ -1643,17 +1889,20 @@
   "kind": {
    "ru": "ГОРЯЧИЕ ИСТОЧНИКИ",
    "en": "HOT SPRINGS",
-   "it": "SORGENTI TERMALI"
+   "it": "SORGENTI TERMALI",
+   "fr": "SOURCES CHAUDES"
   },
   "high": {
    "ru": "Алтын-Арашан · У реки",
    "en": "Altyn-Arashan · Riverside",
-   "it": "Altyn-Arashan · Riva del fiume"
+   "it": "Altyn-Arashan · Riva del fiume",
+   "fr": "Altyn-Arashan · Bord de la rivière"
   },
   "pin": {
    "ru": "Природные источники на берегу реки Арашан",
    "en": "Natural springs on the Arashan riverbank",
-   "it": "Sorgenti naturali sulle rive dell’Arashan"
+   "it": "Sorgenti naturali sulle rive dell’Arashan",
+   "fr": "Sources naturelles sur la rive de l’Arashan"
   },
   "image": false,
   "scene": "",
@@ -1663,17 +1912,20 @@
   "kind": {
    "ru": "ГОРЯЧИЕ ИСТОЧНИКИ",
    "en": "HOT SPRINGS",
-   "it": "SORGENTI TERMALI"
+   "it": "SORGENTI TERMALI",
+   "fr": "SOURCES CHAUDES"
   },
   "high": {
    "ru": "Алтын-Арашан · Термальные воды",
    "en": "Altyn-Arashan · Thermal waters",
-   "it": "Altyn-Arashan · Acque termali"
+   "it": "Altyn-Arashan · Acque termali",
+   "fr": "Altyn-Arashan · Eaux thermales"
   },
   "pin": {
    "ru": "Термальный источник в долине Алтын-Арашан",
    "en": "Thermal spring in the Altyn-Arashan valley",
-   "it": "Sorgente termale nella valle di Altyn-Arashan"
+   "it": "Sorgente termale nella valle di Altyn-Arashan",
+   "fr": "Source thermale dans la vallée de l’Altyn-Arashan"
   },
   "image": false,
   "scene": "",
@@ -1683,17 +1935,20 @@
   "kind": {
    "ru": "ШТОЛЬНЯ",
    "en": "MINE TUNNEL",
-   "it": "GALLERIA MINERARIA"
+   "it": "GALLERIA MINERARIA",
+   "fr": "GALERIE MINIÈRE"
   },
   "high": {
    "ru": "Энильчек · Бывший рудник",
    "en": "Enilchek · Former mine",
-   "it": "Enilchek · Ex miniera"
+   "it": "Enilchek · Ex miniera",
+   "fr": "Enilchek · Ancienne mine"
   },
   "pin": {
    "ru": "Ориентир у горячей штольни бывшего рудника. Место остановки уточните у гида.",
    "en": "Landmark near the former mine’s hot tunnel. Confirm where to stop with your guide.",
-   "it": "Punto di riferimento vicino alla galleria calda dell’ex miniera. Concorda con la guida dove fermarti."
+   "it": "Punto di riferimento vicino alla galleria calda dell’ex miniera. Concorda con la guida dove fermarti.",
+   "fr": "C’est un repère près de l’ancienne mine. Confirmez où vous arrêter avec votre guide."
   },
   "image": false,
   "scene": "",
@@ -1703,17 +1958,20 @@
   "kind": {
    "ru": "ГОРЯЧИЕ ИСТОЧНИКИ",
    "en": "HOT SPRINGS",
-   "it": "SORGENTI TERMALI"
+   "it": "SORGENTI TERMALI",
+   "fr": "SOURCES CHAUDES"
   },
   "high": {
    "ru": "Кара-Таш · Сары-Джаз",
    "en": "Kara-Tash · Sary-Jaz",
-   "it": "Kara-Tash · Sary-Jaz"
+   "it": "Kara-Tash · Sary-Jaz",
+   "fr": "Kara-Tash · Sary-Jaz"
   },
   "pin": {
    "ru": "Источники Кара-Таш на берегу Сары-Джаза",
    "en": "Kara-Tash springs on the Sary-Jaz riverbank",
-   "it": "Sorgenti di Kara-Tash sulle rive del fiume Sary-Jaz"
+   "it": "Sorgenti di Kara-Tash sulle rive del fiume Sary-Jaz",
+   "fr": "Sources Kara-Tash sur la rive de la rivière Sary-Jaz"
   },
   "image": false,
   "scene": "",
@@ -1723,17 +1981,20 @@
   "kind": {
    "ru": "УЩЕЛЬЕ",
    "en": "Gorge",
-   "it": "Gola"
+   "it": "Gola",
+   "fr": "Gorges"
   },
   "high": {
    "ru": "Джайлоо · Северный берег Иссык-Куля",
    "en": "Summer pasture · Northern Issyk-Kul",
-   "it": "Pascoli estivi · Issyk-Kul settentrionale"
+   "it": "Pascoli estivi · Issyk-Kul settentrionale",
+   "fr": "Pâtisserie d’été · Issyk-Koul du Nord"
   },
   "pin": {
    "ru": "Джайлоо Кырчын в Семёновском ущелье",
    "en": "Kyrchyn summer pasture in Semyonovka Gorge",
-   "it": "Pascolo estivo di Kyrchyn nella gola di Semyonovka"
+   "it": "Pascolo estivo di Kyrchyn nella gola di Semyonovka",
+   "fr": "Pâturage d’été de Kyrchyn dans les gorges de Semyonovka"
   },
   "image": false,
   "scene": "",
@@ -1743,17 +2004,20 @@
   "kind": {
    "ru": "ЛЕДНИК",
    "en": "GLACIER",
-   "it": "GHIACCIAIO"
+   "it": "GHIACCIAIO",
+   "fr": "GLACIER"
   },
   "high": {
    "ru": "Западный Кокшаал-Тоо · Ледник",
    "en": "Western Kokshaal-Too · Glacier",
-   "it": "Kokshaal-Too occidentale · Ghiacciaio"
+   "it": "Kokshaal-Too occidentale · Ghiacciaio",
+   "fr": "Glacier de Western Kokshaal-Too ·"
   },
   "pin": {
    "ru": "Западная ветвь ледника, не точка подъезда",
    "en": "Western branch of the glacier, not a road access point",
-   "it": "Ramo occidentale del ghiacciaio. Il punto non è raggiungibile in auto."
+   "it": "Ramo occidentale del ghiacciaio. Il punto non è raggiungibile in auto.",
+   "fr": "Branche ouest du glacier, pas un point d’accès routier"
   },
   "image": false,
   "scene": "",
@@ -1763,17 +2027,20 @@
   "kind": {
    "ru": "КАНЬОНЫ",
    "en": "Canyons",
-   "it": "Canyon"
+   "it": "Canyon",
+   "fr": "Canyons"
   },
   "high": {
    "ru": "Скалы · Песчаные стены",
    "en": "Rocks · Sand walls",
-   "it": "Rocce · Pareti di sabbia"
+   "it": "Rocce · Pareti di sabbia",
+   "fr": "Rochers · parois de sable"
   },
   "pin": {
    "ru": "Отметка каньона Лаглан, не парковка",
    "en": "Laglan Canyon. Parking is separate",
-   "it": "Canyon di Laglan. Il parcheggio si trova altrove."
+   "it": "Canyon di Laglan. Il parcheggio si trova altrove.",
+   "fr": "Canyon de Laglan. Parking à un autre endroit."
   },
   "image": true,
   "scene": "",
@@ -1783,17 +2050,20 @@
   "kind": {
    "ru": "ОЗЕРО",
    "en": "Lake",
-   "it": "Lago"
+   "it": "Lago",
+   "fr": "Lac"
   },
   "high": {
    "ru": "Кара-Суу · Лесистые склоны",
    "en": "Kara-Suu · Wooded slopes",
-   "it": "Kara-Suu · Versanti boscosi"
+   "it": "Kara-Suu · Versanti boscosi",
+   "fr": "Kara-Suu · Pistes boisées"
   },
   "pin": {
    "ru": "Южная кромка озера Кара-Суу (Кара-Камыш), не точка подъезда",
    "en": "Southern shore of Kara-Kamysh (Kara-Suu). Vehicle access unverified",
-   "it": "Sponda meridionale del Kara-Kamysh (Kara-Suu). Accesso in auto da verificare."
+   "it": "Sponda meridionale del Kara-Kamysh (Kara-Suu). Accesso in auto da verificare.",
+   "fr": "Rive sud de Kara-Kamysh (Kara-Suu). Accès en voiture à confirmer."
   },
   "image": true,
   "scene": "",
@@ -1803,17 +2073,20 @@
   "kind": {
    "ru": "ВОДОПАД",
    "en": "Waterfall",
-   "it": "Cascata"
+   "it": "Cascata",
+   "fr": "Cascade"
   },
   "high": {
    "ru": "Река Кара-Суу · Ущелье",
    "en": "Kara-Suu River · Gorge",
-   "it": "Fiume Kara-Suu · Gola"
+   "it": "Fiume Kara-Suu · Gola",
+   "fr": "Gorges de Kara-Suu River ·"
   },
   "pin": {
    "ru": "Водопад на реке Кара-Суу ниже южного берега озера",
    "en": "Kara-Suu River waterfall below the south shore",
-   "it": "Cascata del fiume Kara-Suu a valle della sponda sud"
+   "it": "Cascata del fiume Kara-Suu a valle della sponda sud",
+   "fr": "Cascade de la rivière Kara-Suu sous la rive sud"
   },
   "image": true,
   "scene": "",
@@ -1823,17 +2096,20 @@
   "kind": {
    "ru": "ПЕРЕВАЛ",
    "en": "Pass",
-   "it": "Passo"
+   "it": "Passo",
+   "fr": "Col"
   },
   "high": {
    "ru": "Сары-Челек · Кара-Камыш",
    "en": "Sary-Chelek · Kara-Kamysh",
-   "it": "Sary-Chelek · Kara-Kamysh"
+   "it": "Sary-Chelek · Kara-Kamysh",
+   "fr": "Sary-Chelek · Kara-Kamysh"
   },
   "pin": {
    "ru": "Седловина перевала Кутурма (Которма), пеший переход",
    "en": "Kuturma (Kotorma) Pass on the hiking route",
-   "it": "Passo Kuturma (Kotorma) lungo il sentiero"
+   "it": "Passo Kuturma (Kotorma) lungo il sentiero",
+   "fr": "Col de Kuturma (Kotorma) sur le sentier de randonnée"
   },
   "image": true,
   "scene": "",
@@ -1843,17 +2119,20 @@
   "kind": {
    "ru": "",
    "en": "",
-   "it": ""
+   "it": "",
+   "fr": ""
   },
   "high": {
    "ru": "",
    "en": "",
-   "it": ""
+   "it": "",
+   "fr": ""
   },
   "pin": {
    "ru": "Главный пассажирский терминал аэропорта Манас",
    "en": "Main passenger terminal",
-   "it": "Terminal passeggeri principale"
+   "it": "Terminal passeggeri principale",
+   "fr": "Terminal principal pour passagers"
   },
   "image": false,
   "scene": "",
@@ -1863,17 +2142,20 @@
   "kind": {
    "ru": "Площадь",
    "en": "Square",
-   "it": "Piazza"
+   "it": "Piazza",
+   "fr": "Place"
   },
   "high": {
    "ru": "",
    "en": "",
-   "it": ""
+   "it": "",
+   "fr": ""
   },
   "pin": {
    "ru": "Площадь Ала-Тоо, центр контура площади",
    "en": "Centre of Ala-Too Square",
-   "it": "Centro di piazza Ala-Too"
+   "it": "Centro di piazza Ala-Too",
+   "fr": "Centre de la place Ala-Too"
   },
   "image": false,
   "scene": "",
@@ -1883,17 +2165,20 @@
   "kind": {
    "ru": "ГОРОД",
    "en": "City",
-   "it": "Città"
+   "it": "Città",
+   "fr": "Ville"
   },
   "high": {
    "ru": "",
    "en": "",
-   "it": ""
+   "it": "",
+   "fr": ""
   },
   "pin": {
    "ru": "Площадь Республики",
    "en": "Republic Square",
-   "it": "Piazza della Repubblica"
+   "it": "Piazza della Repubblica",
+   "fr": "Place de la République"
   },
   "image": false,
   "scene": "",
@@ -1903,17 +2188,20 @@
   "kind": {
    "ru": "КАНЬОН",
    "en": "Canyon",
-   "it": "Canyon"
+   "it": "Canyon",
+   "fr": "Canyon"
   },
   "high": {
    "ru": "",
    "en": "",
-   "it": ""
+   "it": "",
+   "fr": ""
   },
   "pin": {
    "ru": "Долина замков",
    "en": "Valley of Castles",
-   "it": "Valle dei Castelli"
+   "it": "Valle dei Castelli",
+   "fr": "Vallée des châteaux"
   },
   "image": false,
   "scene": "",
@@ -1923,17 +2211,20 @@
   "kind": {
    "ru": "ОЗЕРО",
    "en": "Lake",
-   "it": "Lago"
+   "it": "Lago",
+   "fr": "Lac"
   },
   "high": {
    "ru": "",
    "en": "",
-   "it": ""
+   "it": "",
+   "fr": ""
   },
   "pin": {
    "ru": "Первое Кольсайское озеро",
    "en": "First Kolsai Lake",
-   "it": "Primo lago Kolsai"
+   "it": "Primo lago Kolsai",
+   "fr": "Premier lac de Kolsai"
   },
   "image": false,
   "scene": "",
@@ -1943,17 +2234,20 @@
   "kind": {
    "ru": "ОЗЕРО",
    "en": "Lake",
-   "it": "Lago"
+   "it": "Lago",
+   "fr": "Lac"
   },
   "high": {
    "ru": "",
    "en": "",
-   "it": ""
+   "it": "",
+   "fr": ""
   },
   "pin": {
    "ru": "Озеро с затопленным лесом",
    "en": "Sunken forest lake",
-   "it": "Lago della foresta sommersa"
+   "it": "Lago della foresta sommersa",
+   "fr": "Lac à la forêt engloutie"
   },
   "image": false,
   "scene": "",
@@ -1963,17 +2257,20 @@
   "kind": {
    "ru": "ПОГРАНПЕРЕХОД",
    "en": "BORDER CROSSING",
-   "it": "VALICO DI FRONTIERA"
+   "it": "VALICO DI FRONTIERA",
+   "fr": "POSTE-FRONTIÈRE"
   },
   "high": {
    "ru": "",
    "en": "",
-   "it": ""
+   "it": "",
+   "fr": ""
   },
   "pin": {
    "ru": "КПП Кеген, Казахстан",
    "en": "Kegen checkpoint, Kazakhstan",
-   "it": "Posto di controllo di Kegen, Kazakistan"
+   "it": "Posto di controllo di Kegen, Kazakistan",
+   "fr": "Point de contrôle de Kegen (Kazakhstan)"
   },
   "image": false,
   "scene": "",
@@ -1983,17 +2280,20 @@
   "kind": {
    "ru": "ПОГРАНПЕРЕХОД",
    "en": "BORDER CROSSING",
-   "it": "VALICO DI FRONTIERA"
+   "it": "VALICO DI FRONTIERA",
+   "fr": "POSTE-FRONTIÈRE"
   },
   "high": {
    "ru": "",
    "en": "",
-   "it": ""
+   "it": "",
+   "fr": ""
   },
   "pin": {
    "ru": "КПП Кордай, Казахстан",
    "en": "Korday checkpoint, Kazakhstan",
-   "it": "Posto di controllo di Korday, Kazakistan"
+   "it": "Posto di controllo di Korday, Kazakistan",
+   "fr": "Point de contrôle de Korday, Kazakhstan"
   },
   "image": false,
   "scene": "",
@@ -2003,17 +2303,20 @@
   "kind": {
    "ru": "Рынок",
    "en": "Market",
-   "it": "Mercato"
+   "it": "Mercato",
+   "fr": "Marché"
   },
   "high": {
    "ru": "",
    "en": "",
-   "it": ""
+   "it": "",
+   "fr": ""
   },
   "pin": {
    "ru": "Ошский базар, со стороны ул. Токтогула",
    "en": "Osh Bazaar, Toktogul Street side",
-   "it": "Bazar di Osh, lato via Toktogul"
+   "it": "Bazar di Osh, lato via Toktogul",
+   "fr": "Bazar d’Och, côté rue Toktogul"
   },
   "image": false,
   "scene": "",
@@ -2023,17 +2326,20 @@
   "kind": {
    "ru": "Музей",
    "en": "Museum",
-   "it": "Museo"
+   "it": "Museo",
+   "fr": "Musée"
   },
   "high": {
    "ru": "",
    "en": "",
-   "it": ""
+   "it": "",
+   "fr": ""
   },
   "pin": {
    "ru": "ул. Фрунзе, 364",
    "en": "364 Frunze Street",
-   "it": "Via Frunze 364"
+   "it": "Via Frunze 364",
+   "fr": "364, rue Frounzé"
   },
   "image": false,
   "scene": "",
@@ -2043,17 +2349,20 @@
   "kind": {
    "ru": "Музей",
    "en": "Museum",
-   "it": "Museo"
+   "it": "Museo",
+   "fr": "Musée"
   },
   "high": {
    "ru": "",
    "en": "",
-   "it": ""
+   "it": "",
+   "fr": ""
   },
   "pin": {
    "ru": "пр. Чуй, 203 · площадь Ала-Тоо",
    "en": "203 Chuy Avenue · Ala-Too Square",
-   "it": "Viale Chuy 203 · Piazza Ala-Too"
+   "it": "Viale Chuy 203 · Piazza Ala-Too",
+   "fr": "203, avenue Chuy · Place Ala-Too"
   },
   "image": false,
   "scene": "",
@@ -2063,17 +2372,20 @@
   "kind": {
    "ru": "Бар",
    "en": "Bar",
-   "it": "Bar"
+   "it": "Bar",
+   "fr": "Bar"
   },
   "high": {
    "ru": "",
    "en": "",
-   "it": ""
+   "it": "",
+   "fr": ""
   },
   "pin": {
    "ru": "ул. Киевская, 203/2",
    "en": "203/2 Kievskaya Street",
-   "it": "Via Kievskaya 203/2"
+   "it": "Via Kievskaya 203/2",
+   "fr": "203/2, rue Kievskaya"
   },
   "image": false,
   "scene": "",
@@ -2083,17 +2395,20 @@
   "kind": {
    "ru": "Бар",
    "en": "Bar",
-   "it": "Bar"
+   "it": "Bar",
+   "fr": "Bar"
   },
   "high": {
    "ru": "",
    "en": "",
-   "it": ""
+   "it": "",
+   "fr": ""
   },
   "pin": {
    "ru": "ул. Боконбаева, 92",
    "en": "92 Bokonbaeva Street",
-   "it": "Via Bokonbaeva 92"
+   "it": "Via Bokonbaeva 92",
+   "fr": "92, rue Bokonbaeva"
   },
   "image": false,
   "scene": "",
@@ -2103,17 +2418,20 @@
   "kind": {
    "ru": "Бар",
    "en": "Bar",
-   "it": "Bar"
+   "it": "Bar",
+   "fr": "Bar"
   },
   "high": {
    "ru": "",
    "en": "",
-   "it": ""
+   "it": "",
+   "fr": ""
   },
   "pin": {
    "ru": "ул. Боконбаева, 126/1",
    "en": "126/1 Bokonbaeva Street",
-   "it": "Via Bokonbaeva 126/1"
+   "it": "Via Bokonbaeva 126/1",
+   "fr": "126/1, rue Bokonbaeva"
   },
   "image": false,
   "scene": "",
@@ -2123,17 +2441,20 @@
   "kind": {
    "ru": "КЕМПИНГ",
    "en": "Campsite",
-   "it": "Campeggio"
+   "it": "Campeggio",
+   "fr": "Camping"
   },
   "high": {
    "ru": "Южный берег · Иссык-Куль",
    "en": "South shore · Issyk-Kul",
-   "it": "Sponda sud · Issyk-Kul"
+   "it": "Sponda sud · Issyk-Kul",
+   "fr": "Côte sud · Issyk-Koul"
   },
   "pin": {
    "ru": "Место для кемпинга на юге Иссык-Куля",
    "en": "Camping spot on the south shore of Issyk-Kul",
-   "it": "Area per campeggiare sulla sponda sud dell’Issyk-Kul"
+   "it": "Area per campeggiare sulla sponda sud dell’Issyk-Kul",
+   "fr": "Coin de camping sur la rive sud de l’Issyk-Koul"
   },
   "image": true,
   "scene": "",
@@ -2143,17 +2464,20 @@
   "kind": {
    "ru": "ПЕРЕВАЛ",
    "en": "Pass",
-   "it": "Passo"
+   "it": "Passo",
+   "fr": "Col"
   },
   "high": {
    "ru": "Горная дорога · Нарынская область",
    "en": "Mountain road · Naryn Region",
-   "it": "Strada di montagna · Regione di Naryn"
+   "it": "Strada di montagna · Regione di Naryn",
+   "fr": "Route de montagne · Région de Naryn"
   },
   "pin": {
    "ru": "Перевал Кара-Коо",
    "en": "Kara-Koo Pass",
-   "it": "Passo Kara-Koo"
+   "it": "Passo Kara-Koo",
+   "fr": "Col de Kara-Koo"
   },
   "image": true,
   "scene": "",
@@ -2163,17 +2487,20 @@
   "kind": {
    "ru": "СМОТРОВАЯ ТОЧКА",
    "en": "Viewpoint",
-   "it": "Belvedere"
+   "it": "Belvedere",
+   "fr": "Point de vue"
   },
   "high": {
    "ru": "Рядом с перевалом Кара-Коо",
    "en": "Near Kara-Koo Pass",
-   "it": "Vicino al passo Kara-Koo"
+   "it": "Vicino al passo Kara-Koo",
+   "fr": "À proximité du col de Kara-Koo"
   },
   "pin": {
    "ru": "Панорама Нарынской области",
    "en": "Naryn Region Panorama",
-   "it": "Panorama sulla regione di Naryn"
+   "it": "Panorama sulla regione di Naryn",
+   "fr": "Panorama sur la région de Naryn"
   },
   "image": true,
   "scene": "",
@@ -2183,17 +2510,20 @@
   "kind": {
    "ru": "КЕМПИНГ",
    "en": "Campsite",
-   "it": "Campeggio"
+   "it": "Campeggio",
+   "fr": "Camping"
   },
   "high": {
    "ru": "Северный берег · Иссык-Куль",
    "en": "North shore · Issyk-Kul",
-   "it": "Sponda nord · Issyk-Kul"
+   "it": "Sponda nord · Issyk-Kul",
+   "fr": "Côte Nord · Issyk-Koul"
   },
   "pin": {
    "ru": "Тихое место для кемпинга на севере Иссык-Куля",
    "en": "Quiet camping spot on the north shore of Issyk-Kul",
-   "it": "Posto tranquillo per campeggiare sulla sponda nord dell’Issyk-Kul"
+   "it": "Posto tranquillo per campeggiare sulla sponda nord dell’Issyk-Kul",
+   "fr": "Coin de camping paisible sur la rive nord de l’Issyk-Koul"
   },
   "image": true,
   "scene": "",
@@ -2203,17 +2533,20 @@
   "kind": {
    "ru": "ПОГРАНЗАСТАВА",
    "en": "Border post",
-   "it": "Posto di controllo di frontiera"
+   "it": "Posto di controllo di frontiera",
+   "fr": "Poste-frontière"
   },
   "high": {
    "ru": "У поворота на Каркыру",
    "en": "Near the Karkyra turnoff",
-   "it": "Vicino al bivio per Karkyra"
+   "it": "Vicino al bivio per Karkyra",
+   "fr": "Près de la sortie de Karkyra"
   },
   "pin": {
    "ru": "Погранзастава в долине Сары-Джаз",
    "en": "Sary-Jaz Valley border post",
-   "it": "Posto di controllo nella valle di Sary-Jaz"
+   "it": "Posto di controllo nella valle di Sary-Jaz",
+   "fr": "Poste-frontière de la vallée de Sary-Jaz"
   },
   "image": true,
   "scene": "",
@@ -2223,17 +2556,20 @@
   "kind": {
    "ru": "СМОТРОВАЯ ТОЧКА",
    "en": "Viewpoint",
-   "it": "Belvedere"
+   "it": "Belvedere",
+   "fr": "Point de vue"
   },
   "high": {
    "ru": "Над рекой Кок-Кыя",
    "en": "Above the Kok-Kyya River",
-   "it": "Sopra il fiume Kok-Kyya"
+   "it": "Sopra il fiume Kok-Kyya",
+   "fr": "Au-dessus de la rivière Kok-Kyya"
   },
   "pin": {
    "ru": "Вид на реку Кок-Кыя со скал",
    "en": "Kok-Kyya River cliff viewpoint",
-   "it": "Belvedere a picco sul fiume Kok-Kyya"
+   "it": "Belvedere a picco sul fiume Kok-Kyya",
+   "fr": "Vue sur la rivière Kok-Kyya depuis les falaises"
   },
   "image": true,
   "scene": "",
@@ -2243,17 +2579,20 @@
   "kind": {
    "ru": "ПОГРАНЗАСТАВА",
    "en": "Border post",
-   "it": "Posto di controllo di frontiera"
+   "it": "Posto di controllo di frontiera",
+   "fr": "Poste-frontière"
   },
   "high": {
    "ru": "По пути в долину Кок-Кыя",
    "en": "On the way to the Kok-Kyya Valley",
-   "it": "Sulla strada per la valle di Kok-Kyya"
+   "it": "Sulla strada per la valle di Kok-Kyya",
+   "fr": "Vallée d’On the way to the Kok-Kyya"
   },
   "pin": {
    "ru": "Погранзастава Каинды",
    "en": "Kaindy border post",
-   "it": "Posto di controllo di Kaindy"
+   "it": "Posto di controllo di Kaindy",
+   "fr": "Poste-frontière de Kaindy"
   },
   "image": true,
   "scene": "",
@@ -2263,17 +2602,20 @@
   "kind": {
    "ru": "КАНЬОНЫ",
    "en": "Canyons",
-   "it": "Canyon"
+   "it": "Canyon",
+   "fr": "Canyons"
   },
   "high": {
    "ru": "Боомское ущелье",
    "en": "Boom Gorge",
-   "it": "Gola di Boom"
+   "it": "Gola di Boom",
+   "fr": "Gorges de Boom"
   },
   "pin": {
    "ru": "Каньоны Кок-Мойнок",
    "en": "Kok-Moynok Canyons",
-   "it": "Canyon di Kok-Moynok"
+   "it": "Canyon di Kok-Moynok",
+   "fr": "Canyons de Kok-Moynok"
   },
   "image": true,
   "scene": "",
@@ -2283,17 +2625,20 @@
   "kind": {
    "ru": "СЕЛО",
    "en": "Village",
-   "it": "Villaggio"
+   "it": "Villaggio",
+   "fr": "Village"
   },
   "high": {
    "ru": "Долина Нарына · Путь к Саймалуу-Ташу",
    "en": "Naryn Valley · Road to Saimaluu-Tash",
-   "it": "Valle di Naryn · Strada per Saimaluu-Tash"
+   "it": "Valle di Naryn · Strada per Saimaluu-Tash",
+   "fr": "Naryn Valley · Route vers Saimaluu-Tash"
   },
   "pin": {
    "ru": "Центр Казармана",
    "en": "Kazarman village centre",
-   "it": "Centro di Kazarman"
+   "it": "Centro di Kazarman",
+   "fr": "Centre de Kazarman"
   },
   "image": true,
   "scene": "",
@@ -2303,17 +2648,20 @@
   "kind": {
    "ru": "СМОТРОВАЯ ТОЧКА",
    "en": "Viewpoint",
-   "it": "Belvedere"
+   "it": "Belvedere",
+   "fr": "Point de vue"
   },
   "high": {
    "ru": "Токтогульское водохранилище · Панорама",
    "en": "Toktogul Reservoir · Panorama",
-   "it": "Bacino di Toktogul · Panorama"
+   "it": "Bacino di Toktogul · Panorama",
+   "fr": "Réservoir de Toktogul · Panorama"
   },
   "pin": {
    "ru": "Смотровая над водохранилищем",
    "en": "Viewpoint above the reservoir",
-   "it": "Belvedere sul bacino"
+   "it": "Belvedere sul bacino",
+   "fr": "Point de vue au-dessus du réservoir"
   },
   "image": true,
   "scene": "",
@@ -2323,17 +2671,20 @@
   "kind": {
    "ru": "КЕМПИНГ",
    "en": "Campsite",
-   "it": "Campeggio"
+   "it": "Campeggio",
+   "fr": "Camping"
   },
   "high": {
    "ru": "Токтогульское водохранилище · Со своей палаткой",
    "en": "Toktogul Reservoir · Bring your own tent",
-   "it": "Bacino di Toktogul · Porta la tua tenda"
+   "it": "Bacino di Toktogul · Porta la tua tenda",
+   "fr": "Réservoir de Toktogul · Apportez votre propre tente"
   },
   "pin": {
    "ru": "Съезд к месту для кемпинга",
    "en": "Turnoff for camping by the reservoir",
-   "it": "Bivio per campeggiare in riva al bacino"
+   "it": "Bivio per campeggiare in riva al bacino",
+   "fr": "Bifurcation vers le camping au bord du lac de retenue"
   },
   "image": true,
   "scene": "",
@@ -2343,17 +2694,20 @@
   "kind": {
    "ru": "УЩЕЛЬЕ",
    "en": "Gorge",
-   "it": "Gola"
+   "it": "Gola",
+   "fr": "Gorges"
   },
   "high": {
    "ru": "Чон-Ак-Суу · Северный берег Иссык-Куля",
    "en": "Chon-Ak-Suu · North shore of Issyk-Kul",
-   "it": "Chon-Ak-Suu · Sponda nord dell’Issyk-Kul"
+   "it": "Chon-Ak-Suu · Sponda nord dell’Issyk-Kul",
+   "fr": "Chon-Ak-Suu · Côte nord d’Issyk-Koul"
   },
   "pin": {
    "ru": "Нижняя часть Григорьевского ущелья",
    "en": "Lower Grigoriev Gorge",
-   "it": "Tratto inferiore della gola di Grigoriev"
+   "it": "Tratto inferiore della gola di Grigoriev",
+   "fr": "Partie basse des gorges de Grigoriev"
   },
   "image": true,
   "scene": "",

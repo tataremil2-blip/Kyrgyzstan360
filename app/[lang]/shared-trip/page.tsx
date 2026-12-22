@@ -14,7 +14,7 @@ export const metadata = {
 
 export default async function SharedTripPage({params}:{params:Promise<{lang:string}>}) {
   const {lang} = await params;
-  if (lang!=="ru" && lang!=="en" && lang !== "it") notFound();
+  if (lang!=="ru" && lang!=="en" && lang !== "it" && lang !== "fr") notFound();
   const {enabled,unavailable,active,account}=await travelSession();
   if(!enabled&&!unavailable)notFound();
   const mode=unavailable?"unavailable":active?"active":account?"expired":"guest";

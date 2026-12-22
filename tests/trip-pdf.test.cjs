@@ -465,6 +465,7 @@ test('Ala-Archa PDF combines the day and all three GPS links, retaining the retu
   assert.equal(pdf.getPageCount(),2);
   checkStopLinks(pdf,ids);
  }
+ assert.match(render.drivingSummary('fr',ids,legs),/85,3 km.*2 h 15 min sans arrêt/);
  assert.match(render.drivingSummary('it',ids,legs),/85,3 km.*2 h 15 min senza soste/);
  assert.match(render.drivingSummary('ru',ids,legs),/85,3 км.*2 ч 15 мин без остановок/);
  assert.match(render.drivingSummary('en',ids,legs),/85.3 km.*2 hr 15 min without stops/);
@@ -509,11 +510,11 @@ test('All commercial tours have verified catalogue stops and full bilingual prog
  const tours=require('../lib/trip-pdf/tour-routes.json');
  assert.deepEqual(tours.map(r=>r.days.length),[3,3,3,3,8,6,7,10]);
  for(const tour of tours){
-  for(const lang of ['ru','en','it']){
+  for(const lang of ['ru','en','it','fr']){
    const plan=render.resolveTrip({lang,tour:tour.id});
    assert.equal(plan.guide.days.length,tour.days.length);
    assert.deepEqual(plan.ids,tour.days.flatMap(day=>day.ids).filter((id,i,ids)=>id!==ids[i-1]));
-   assert.ok(plan.guide.days.every(d=>d[lang].includes(lang==='ru'?'Ночёвка:':lang==='it'?'Pernottamento:':'Overnight:')));
+   assert.ok(plan.guide.days.every(d=>d[lang].includes(lang==='ru'?'Ночёвка:':lang==='it'?'Pernottamento:':lang==='fr'?'Nuitée ·':'Overnight:')));
    for (const d of tour.days) assert.ok(d.title[lang]&&d.description[lang]&&d.overnight[lang]);
   }
   const route=render.resolveTrip({lang:'ru',tour:tour.id});
@@ -657,7 +658,7 @@ test('Highland loop retains all road legs, daily distances, lodging links and GP
    return draw.call(this,str,options);
  });
  const origin='https://preview.example.org';
- for(const lang of ['ru','en','it']){
+ for(const lang of ['ru','en','it','fr']){
    printed.length=0;
    const plan=render.resolveTrip({lang,tour:tour.id});
    const pdf=await PDFDocument.load(await render.renderTrip(plan,legs,origin));

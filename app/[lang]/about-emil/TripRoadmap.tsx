@@ -22,40 +22,40 @@ type Path = {
 };
 
 export default function TripRoadmap({ lang }: { lang: Locale }) {
-  const t = (en: string, ru: string, it = en) => lang === "it" ? it : lang === "ru" ? ru : en;
-  const plan = { href: "/plan-your-trip", label: t("Plan your trip", "Спланировать поездку", "Organizza il tuo viaggio") };
-  const map = { href: "/map", label: t("Explore the map", "Открыть карту", "Apri la mappa") };
-  const booking = { href: "/terms#payment", label: t("Booking and payment terms", "Условия бронирования и оплаты", "Condizioni di prenotazione e pagamento") };
+  const t = (en: string, ru: string, it = en, fr = en) => lang === "fr" ? fr : lang === "it" ? it : lang === "ru" ? ru : en;
+  const plan = { href: "/plan-your-trip", label: t("Plan your trip", "Спланировать поездку", "Organizza il tuo viaggio", "Préparer mon voyage") };
+  const map = { href: "/map", label: t("Explore the map", "Открыть карту", "Apri la mappa", "Explorez la carte") };
+  const booking = { href: "/terms#payment", label: t("Booking and payment terms", "Условия бронирования и оплаты", "Condizioni di prenotazione e pagamento", "Conditions de réservation et de paiement") };
   const confirmation: Step[] = [
     {
       marker: "chat",
-      title: t("Agree on the details", "Обсуждаем детали", "Definiamo i dettagli"),
+      title: t("Agree on the details", "Обсуждаем детали", "Definiamo i dettagli", "D’accord sur les détails"),
       text: t("I’ll contact you on WhatsApp, Telegram or by email. We’ll agree on the dates, itinerary and price.",
-        "Я свяжусь с вами в WhatsApp, Telegram или по почте. Согласуем даты, программу и стоимость тура.", "Ti scriverò su WhatsApp, Telegram o via email. Concorderemo insieme le date, l’itinerario e il prezzo del tour."),
+        "Я свяжусь с вами в WhatsApp, Telegram или по почте. Согласуем даты, программу и стоимость тура.", "Ti scriverò su WhatsApp, Telegram o via email. Concorderemo insieme le date, l’itinerario e il prezzo del tour.", "Vous serez contacté par téléphone ou par email sur WhatsApp. Nous sommes d’accord sur les dates, l’itinéraire et le prix."),
     },
     {
       marker: "wallet",
-      title: t("Pay a 20% deposit", "Вносите 20%", "Versa un acconto del 20%"),
+      title: t("Pay a 20% deposit", "Вносите 20%", "Versa un acconto del 20%", "Payer un dépôt de 20%"),
       text: t("Once we confirm the details in writing, I’ll explain how to pay the deposit. Online payments aren’t available yet.",
-        "Когда согласуем всё письменно, я расскажу, как внести предоплату за тур. Онлайн-оплата пока недоступна.", "Dopo la conferma scritta ti spiegherò come versare l’acconto. I pagamenti online non sono ancora disponibili."),
+        "Когда согласуем всё письменно, я расскажу, как внести предоплату за тур. Онлайн-оплата пока недоступна.", "Dopo la conferma scritta ti spiegherò come versare l’acconto. I pagamenti online non sono ancora disponibili.", "Une fois que nous avons confirmé les détails par écrit, je vais expliquer comment payer le dépôt. Les paiements en ligne ne sont pas encore disponibles."),
     },
     {
       marker: "flag",
-      title: t("Meet your guide", "Встречаем вас", "Incontra la tua guida"),
+      title: t("Meet your guide", "Встречаем вас", "Incontra la tua guida", "Voici votre guide"),
       text: t("We’ll pick you up at the agreed meeting point on day one. Pay the remaining 80% before we set off.",
-        "В первый день встречаем вас в условленном месте. Вы оплачиваете оставшиеся 80%, и мы отправляемся в путь.", "Il primo giorno verremo a prenderti nel luogo concordato. Prima di partire verserai il restante 80%."),
+        "В первый день встречаем вас в условленном месте. Вы оплачиваете оставшиеся 80%, и мы отправляемся в путь.", "Il primo giorno verremo a prenderti nel luogo concordato. Prima di partire verserai il restante 80%.", "Nous vous prendrons au point de rencontre convenu le premier jour. Payer les 80% restants avant de partir."),
     },
   ];
   const paths: Path[] = [
     {
       id: "request",
-      title: t("I know where I want to go", "Уже знаю, куда хочу", "So dove voglio andare"),
+      title: t("I know where I want to go", "Уже знаю, куда хочу", "So dove voglio andare", "Je sais où je veux aller."),
       steps: [
         {
           marker: "pin",
-          title: t("Send your idea", "Заполняете заявку", "Raccontami il tuo viaggio"),
+          title: t("Send your idea", "Заполняете заявку", "Raccontami il tuo viaggio", "Envoyez votre idée"),
           text: t("In the free “Plan your trip” form, tell me what you’d like to see, how many of you are travelling and for how long.",
-            "В форме «Спланировать поездку» напишите, что хотите увидеть, сколько вас и на сколько дней приезжаете. Заявка бесплатна.", "Nel modulo «Organizza il tuo viaggio» indicami cosa vuoi vedere, il numero di partecipanti e quanti giorni hai a disposizione. La richiesta è gratuita."),
+            "В форме «Спланировать поездку» напишите, что хотите увидеть, сколько вас и на сколько дней приезжаете. Заявка бесплатна.", "Nel modulo «Organizza il tuo viaggio» indicami cosa vuoi vedere, il numero di partecipanti e quanti giorni hai a disposizione. La richiesta è gratuita.", "Dans le formulaire gratuit -Planifiez votre voyage, dites-moi ce que vous aimeriez voir, combien d’entre vous voyagez et pour combien de temps."),
         },
         ...confirmation,
       ],
@@ -64,19 +64,19 @@ export default function TripRoadmap({ lang }: { lang: Locale }) {
     },
     {
       id: "explore",
-      title: t("I’d like to pick stops on the map", "Хочу выбрать места на карте", "Voglio scegliere le tappe sulla mappa"),
+      title: t("I’d like to pick stops on the map", "Хочу выбрать места на карте", "Voglio scegliere le tappe sulla mappa", "J’aimerais choisir des arrêts sur la carte"),
       steps: [
         {
           marker: "pin",
-          title: t("Choose your stops", "Выбираете места", "Scegli le tappe"),
+          title: t("Choose your stops", "Выбираете места", "Scegli le tappe", "Choisissez vos arrêts"),
           text: t("Explore the map and add at least two stops. Check the driving time and distance between them.",
-            "Откройте карту, добавьте в маршрут хотя бы две точки и посмотрите расстояние и время в пути.", "Aggiungi almeno due tappe sulla mappa e controlla la distanza e il tempo di percorrenza fra una tappa e l’altra."),
+            "Откройте карту, добавьте в маршрут хотя бы две точки и посмотрите расстояние и время в пути.", "Aggiungi almeno due tappe sulla mappa e controlla la distanza e il tempo di percorrenza fra una tappa e l’altra.", "Explorez la carte et ajoutez au moins deux arrêts. Vérifiez le temps de conduite et la distance entre eux."),
         },
         {
           marker: "send",
-          title: t("Ask for an estimate", "Отправляете маршрут", "Chiedi un preventivo"),
+          title: t("Ask for an estimate", "Отправляете маршрут", "Chiedi un preventivo", "Demander une estimation"),
           text: t("Select “Ask Emil for a quote” and send the form. I’ll put together a day plan and an estimate.",
-              "Нажмите «Узнать стоимость у Эмиля» и отправьте форму. Я составлю программу по дням и рассчитаю примерную стоимость.", "Seleziona «Chiedi un preventivo a Emil» e invia il modulo. Ti preparerò un programma giorno per giorno con una stima dei costi."),
+              "Нажмите «Узнать стоимость у Эмиля» и отправьте форму. Я составлю программу по дням и рассчитаю примерную стоимость.", "Seleziona «Chiedi un preventivo a Emil» e invia il modulo. Ti preparerò un programma giorno per giorno con una stima dei costi.", "Sélectionnez - -Ask Emil pour un devis et envoyez le formulaire. Je vais préparer un plan de jour et une estimation."),
         },
         ...confirmation,
       ],
@@ -85,39 +85,39 @@ export default function TripRoadmap({ lang }: { lang: Locale }) {
     },
     {
       id: "independent",
-      title: t("I’ll travel independently", "Поеду самостоятельно", "Preferisco viaggiare in autonomia"),
+      title: t("I’ll travel independently", "Поеду самостоятельно", "Preferisco viaggiare in autonomia", "I.V. voyagent indépendamment"),
       steps: [
         {
           marker: "pin",
-          title: t("Pick your stops", "Выбираете места", "Scegli le tappe"),
-          text: t("Open the map and choose your first stop, or start with a ready-made route.", "Откройте карту и выберите первую остановку или возьмите за основу готовый маршрут.", "Apri la mappa e scegli la prima tappa oppure parti da un itinerario già pronto."),
+          title: t("Pick your stops", "Выбираете места", "Scegli le tappe", "Choisissez vos arrêts"),
+          text: t("Open the map and choose your first stop, or start with a ready-made route.", "Откройте карту и выберите первую остановку или возьмите за основу готовый маршрут.", "Apri la mappa e scegli la prima tappa oppure parti da un itinerario già pronto.", "Ouvrez la carte et choisissez votre premier arrêt, ou commencez par un itinéraire prêt à l’emploi."),
         },
         {
           marker: "map",
-          title: t("Plan each day", "Планируете по дням", "Organizza le giornate"),
-          text: t("Check driving distances and times. Allow extra time for mountain roads and walks.", "Сверьте расстояния и время в пути. Оставьте запас на горные дороги и прогулки.", "Controlla le distanze e i tempi di percorrenza. Lascia un po’ di tempo in più per le strade di montagna e le passeggiate."),
+          title: t("Plan each day", "Планируете по дням", "Organizza le giornate", "Planifier chaque jour"),
+          text: t("Check driving distances and times. Allow extra time for mountain roads and walks.", "Сверьте расстояния и время в пути. Оставьте запас на горные дороги и прогулки.", "Controlla le distanze e i tempi di percorrenza. Lascia un po’ di tempo in più per le strade di montagna e le passeggiate.", "Vérifiez les distances et les temps de conduite. Laissez plus de temps pour les routes de montagne et les promenades."),
         },
         {
           marker: "budget",
-          title: t("Choose where to stay", "Выбираете ночлег", "Decidi dove dormire"),
-          text: t("Follow the Booking.com links in the itineraries to compare stays and prices.", "Откройте ссылки на Booking.com в программах туров и сравните варианты проживания и цены.", "Apri i link a Booking.com nel programma del viaggio per confrontare gli alloggi e le tariffe."),
+          title: t("Choose where to stay", "Выбираете ночлег", "Decidi dove dormire", "Choisissez où séjourner"),
+          text: t("Follow the Booking.com links in the itineraries to compare stays and prices.", "Откройте ссылки на Booking.com в программах туров и сравните варианты проживания и цены.", "Apri i link a Booking.com nel programma del viaggio per confrontare gli alloggi e le tariffe.", "Suivez les liens Booking.com dans les itinéraires pour comparer les séjours et les prix."),
         },
         {
           marker: "flag",
-          title: t("Take the route with you", "Берёте маршрут с собой", "Porta con te l’itinerario"),
-          text: t("Copy the route link and open each section in Google Maps before you set off.", "Сохраните ссылку на маршрут. Перед выездом откройте нужные участки в Google Maps.", "Salva il link all’itinerario. Prima di partire apri su Google Maps i tratti che ti interessano."),
+          title: t("Take the route with you", "Берёте маршрут с собой", "Porta con te l’itinerario", "Prenez le chemin avec vous"),
+          text: t("Copy the route link and open each section in Google Maps before you set off.", "Сохраните ссылку на маршрут. Перед выездом откройте нужные участки в Google Maps.", "Salva il link all’itinerario. Prima di partire apri su Google Maps i tratti che ti interessano.", "Copiez le lien de route et ouvrez chaque section de Google Maps avant de partir."),
         },
       ],
       start: map,
-      more: { href: "/guide-book", label: t("Explore the guidebook", "Посмотреть гайдбук", "Esplora la guida") },
+      more: { href: "/guide-book", label: t("Explore the guidebook", "Посмотреть гайдбук", "Esplora la guida", "Explorez le guide") },
     },
   ];
 
   return (
     <section id="travel-options" className="about-options" aria-labelledby="travel-options-title">
-      <h2 id="travel-options-title">{t("How would you like to travel?", "Как вы хотите путешествовать?", "Come vorresti viaggiare?")}</h2>
+      <h2 id="travel-options-title">{t("How would you like to travel?", "Как вы хотите путешествовать?", "Come vorresti viaggiare?", "Vous voulez voyager ?")}</h2>
       <fieldset className="about-paths">
-        <legend className="sr-only">{t("Choose your starting point", "Выберите, с чего начать", "Scegli da dove cominciare")}</legend>
+        <legend className="sr-only">{t("Choose your starting point", "Выберите, с чего начать", "Scegli da dove cominciare", "Choisissez votre point de départ")}</legend>
         {paths.map(({ id, title, steps, start, more }, index) => (
           <Fragment key={id}>
             <input className="sr-only" type="radio" name="travel-path" id={id} defaultChecked={index === 0} aria-controls={id + "-steps"} />
@@ -132,7 +132,7 @@ export default function TripRoadmap({ lang }: { lang: Locale }) {
                     </span>
                     {i < steps.length - 1 && <span className="about-arrow" aria-hidden="true" />}
                     <span className="about-stage">
-                      {i === 0 ? t("Start", "Старт", "Inizio") : i === steps.length - 1 ? t("Finish", "Финиш", "Ultimo passo") : t("Step ", "Шаг ", "Passo ") + (i + 1)}
+                      {i === 0 ? t("Start", "Старт", "Inizio", "Démarrer") : i === steps.length - 1 ? t("Finish", "Финиш", "Ultimo passo", "Finition") : t("Step ", "Шаг ", "Passo ", "Étape ") + (i + 1)}
                     </span>
                     <h3>{step.title}</h3>
                     <p>{step.text}</p>

@@ -5,7 +5,7 @@ function escapeHtml(value: string) { return value.replace(/[&<>'"]/g, (character
 
 export async function POST(request: Request) {
   const language = request.headers.get("Accept-Language")?.split(/[,;-]/)[0];
-  const locale = language === "it" || language === "ru" ? language : "en";
+  const locale = language === "it" || language === "ru" || language === "fr" ? language : "en";
   const translate = createTranslator(locale);
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.RESEND_FROM_EMAIL;

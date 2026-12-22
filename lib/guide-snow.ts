@@ -4,7 +4,7 @@ export const snowGuide: TravelGuide = {
   published: "2026-12-20", updated: "2026-12-20",
   inquiry: {
     ru: { label: "Обсудить катание в Караколе и Жыргалане", context: "Хочу подобрать зимнюю программу в Караколе или Жыргалане с учётом уровня катания нашей группы." },
-    en: { label: "Plan a ski trip to Karakol and Jyrgalan", context: "I’d like to plan a ski trip to Karakol or Jyrgalan that suits our group’s experience." }, it: { label: "Organizza un viaggio in sci a Karakol e Jyrgalan", context: "Vorrei pianificare un viaggio in sci a Karakol o Jyrgalan che si adatta all'esperienza del nostro gruppo." },
+    en: { label: "Plan a ski trip to Karakol and Jyrgalan", context: "I’d like to plan a ski trip to Karakol or Jyrgalan that suits our group’s experience." }, fr: { label: "Planifiez une sortie ski à Karakol et Jyrgalan", context: "J’aimerais planifier un voyage en ski à Karakol ou Jyrgalan qui convient à notre expérience de groupe." }, it: { label: "Organizza un viaggio in sci a Karakol e Jyrgalan", context: "Vorrei pianificare un viaggio in sci a Karakol o Jyrgalan che si adatta all'esperienza del nostro gruppo." },
   },
   slug: "karakol-jyrgalan-skiing",
   image: "/field/ski-forest.webp",
@@ -73,6 +73,35 @@ export const snowGuide: TravelGuide = {
     tip: "Send your guide a short clip of each person skiing or riding a typical run. It makes matching terrain to the group much easier when everyone says they’re a confident intermediate.",
     mapLabel: "Map the winter route",
     relatedLabel: "See the 8-day trip",
+  },
+  fr: {
+    title: "Le ski au Kirghizistan — Karakol ou Jyrgalan ?",
+    category: "Ski et snowboard",
+    description: "Comparez le ski desservi par ascenseur à Karakol avec freeride guidé à Jyrgalan. Comptez les jours réels sur la neige, décidez où dormir et planifiez ce que vous devez demander à votre guide.",
+    alt: "Un skieur en veste orange à côté de la forêt d’épinettes à Karakol",
+    lead: "Avec deux jours de neige et des amis qui skient à des vitesses différentes, je me base sur le voyage à Karakol. Si tout le monde est à l’aise dans la neige profonde, non groomed, I,d faire place pour une journée à Jyrgalan aussi. Voici comment je divise la semaine.",
+    tableTitle: "Quel domaine correspond à votre groupe ?",
+    rows: [
+      ["M. Karakol", "Des ascenseurs et des pistes damées. Se partager par la capacité et se retrouver à nouveau en bas."],
+      ["Jyrgalan", "Une journée guidée dans l’arrière-pays. Terrain dépend des conditions de neige et de l’expérience de tout le groupe."],
+      ["Ala-Too", "Un changement de décor pour une autre journée de resort, avec un retour à Karakol ce soir-là."],
+    ],
+    sections: [
+      { heading: "Comptez les jours où vous allez skier", paragraphs: [
+        "Notre expédition de huit jours comprend quatre jours de ski ou d’équitation. On se retrouve à Bichkek le premier jour. Le lendemain, la promenade le long d’Issyk-Koul nous emmène au-delà des canyons Ak-Sai et des falaises rouges de Jeti-Oguz. Nous atteignons Karakol dans la soirée.",
+        "Je garde notre premier matin sur la neige pour les pistes de Karakol. Quelques tours me disent qui aime les longs virages, qui a besoin de pauses fréquentes et à quelle vitesse le groupe se retrouve. Il y a le temps d’ajuster les fixations ou d’échanger une paire de bottes avant de partir plus loin.",
+      ] },
+      { heading: "Quelle journée à Jyrgalan implique", paragraphs: [
+        "Nous avons réservé le quatrième jour pour Karakol Gorge et le cinquième jour pour la vallée de Jyrgalan. Un chat-neige peut nous mener jusqu’à un point de départ. Notre guide choisit le terrain après évaluation du temps, de la stabilité de la neige, des conditions d’avalanche et de la capacité de groupe. Nous changeons de plan si les conditions excluent une descente.",
+        "Avant de réserver, décrivez votre dernière journée de congé. Tout le monde qui se rend sur le terrain d’avalanche a besoin d’un émetteur, d’une sonde et d’une pelle, et de l’entraînement pour les utiliser. Demandez à votre guide des renseignements sur la location d’équipement et les exigences en matière de formation bien avant de voyager.",
+      ] },
+      { heading: "Vous devez déplacer des hôtels ?", paragraphs: [
+        "Pour une journée, je préfère laisser les bagages principaux à Karakol. Si vous restez dans la vallée, convenez de qui déplacera les sacs de ski et où vous pourrez sécher vos bottes. Nous suivons Jyrgalan avec une journée de resort à Ala-Too et une soirée aux sources thermales.",
+      ] },
+    ],
+    tip: "Envoyez à votre guide un court clip de chaque personne qui skie ou qui fait une course typique. Cela facilite beaucoup le jumelage avec le groupe quand tout le monde dit qu’il est un intermédiaire confiant.",
+    mapLabel: "Carte de l’itinéraire hivernal",
+    relatedLabel: "Voir le voyage de 8 jours",
   },
   it: {
     title: "Sciare in Kirghizistan — Karakol o Jyrgalan?",

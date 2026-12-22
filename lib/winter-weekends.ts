@@ -14,9 +14,33 @@ export const weekendImages: Record<WeekendSlug, string> = {
 
 export function weekendCopy(slug: WeekendSlug, lang: Locale) {
   const bishkek = slug === "ski-weekend-bishkek";
-  const city = bishkek ? (lang === "ru" ? "Бишкек" : "Bishkek") : (lang === "ru" ? "Алматы" : "Almaty");
+  const city = bishkek ? (lang === "ru" ? "Бишкек" : lang === "fr" ? "Bichkek" : "Bishkek") : (lang === "ru" ? "Алматы" : "Almaty");
   const from = bishkek ? "Бишкека" : "Алматы";
   const image = weekendImages[slug];
+  if (lang === "fr") {
+    const route = tourRoutes.find(item => item.id === slug)!;
+    return {
+    city, image, title: route.title.fr,
+    subtitle: `Deux jours de ski ou de snowboard, avec une halte aux sources chaudes en option. Départ de ${city} le vendredi${bishkek ? " soir" : ""}, retour tard le dimanche soir.`,
+    photoAlt: bishkek ? "Télésiège au-dessus d’une forêt enneigée au Kirghizistan" : "Snowboardeur sur une pente enneigée", price: bishkek ? "17 000 KGS (≈ 194 $)" : "à partir de 26 200 KGS (≈ 300 $)",
+    priceLabel: "par personne", duration: "3 jours / 2 nuits", group: "Jusqu’à 4 personnes",
+    priceNote: bishkek ? "17 000 KGS (environ 194 $) par personne en dehors des fêtes. Pour le Nouvel An et les jours fériés, demandez un devis." : "À partir de 26 200 KGS (environ 300 $) par personne. Tarif à confirmer selon vos dates.",
+    days: route.days.map(day => [day.title.fr, day.description.fr]),
+    includes: ["Transport aller-retour et transferts dans un Lexus LX 470 4×4.", "Deux nuits d’hébergement à Karakol.", "Accompagnement de l’instructeur de planche à neige.", "Voyage en petit groupe."],
+    excludes: ["Passage de l’ascenseur.", "Déjeuners et dîners.", "Sources chaudes et sauna en option."],
+    extra: "Veuillez confirmer la location d’équipement, les petits déjeuners et les leçons supplémentaires lors de la réservation.",
+    customTitle: "Voyages privés de ski sur demande",
+    custom: bishkek ? "Départ de Bichkek pour vos dates choisies pour 3 jours ou plus, de KGS 17 000 (soit 194$) par personne pour un groupe de 4 personnes. Nous vous confirmerons l’itinéraire, les dates et le prix final." : "Des départs privés d’Almaty sont disponibles sur demande. Nous vous indiquerons les dates, la durée, l’itinéraire et le prix.",
+    faq: [
+      ["Puis-je voyager à d’autres dates ?", "Oui, des départs privés sont disponibles sur demande."],
+      ["Les passes de télécabine sont-elles incluses ?", "Non, les cartes d’accès sont payées séparément."],
+      ["Quand est-ce qu’on revient ?", "Tard le dimanche soir, selon les conditions routières."],
+      ...(bishkek ? [] : [["Comment fonctionne le passage des frontières ?", "Avant le départ, nous confirmons l’itinéraire, les exigences actuelles du passage de la frontière et les documents de voyage nécessaires."]]),
+    ],
+    context: `Je voudrais le week-end de ski Ala-Too Resort et Karakol ${city}.`,
+    customContext: `Je voudrais un voyage privé de ski Ala-Too Resort ${city}. Merci de me proposer un tarif pour ces dates.`,
+    };
+  }
   if (lang === "it") {
     const route = tourRoutes.find(item => item.id === slug)!;
     return {

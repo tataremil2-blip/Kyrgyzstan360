@@ -80,7 +80,7 @@ test("only validated invitation fragments go into the separate request field",as
 test("confirmation restores a shared trip on another device with or without a local flow",async()=>{
   const sender=browser();
   await sender.request(modern);
-  for(const lang of ["en","it"])for(const flow of [sender.calls[0].flow,undefined]){
+  for(const lang of ["en","it","fr"])for(const flow of [sender.calls[0].flow,undefined]){
     const receiver=browser(modern);
     await receiver.confirm(flow,lang,"sealed-value");
     assert.deepEqual(receiver.calls,[{action:"confirm",key:"key",lang,invite:"sealed-value",reminder:false}]);

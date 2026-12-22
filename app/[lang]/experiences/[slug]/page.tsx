@@ -32,7 +32,7 @@ export default async function ExperiencePage({ params }: { params: Promise<{ lan
       <Image src={activity.image} alt="" fill priority sizes="100vw" />
       <div>
         <LocalizedAnchor href="/#styles">← {copy.back}</LocalizedAnchor>
-        <p>{lang === "it" ? "ESPERIENZE" : ru ? "ВПЕЧАТЛЕНИЯ" : "EXPERIENCES"}</p>
+        <p>{lang === "fr" ? "EXPÉRIENCES" : lang === "it" ? "ESPERIENZE" : ru ? "ВПЕЧАТЛЕНИЯ" : "EXPERIENCES"}</p>
         <h1>{copy.title}</h1>
       </div>
     </section>
@@ -43,8 +43,8 @@ export default async function ExperiencePage({ params }: { params: Promise<{ lan
       <LocalizedAnchor className="experience-cta" href={`/plan-your-trip?trip=${encodeURIComponent(copy.title)}&from=/${lang}/experiences/${slug}`}>{copy.cta} →</LocalizedAnchor>
       <Messengers trip={copy.title} />
     </section>
-    {photos && <JourneyPhotoAlbum field heading={lang === "it" ? "Foto dei nostri viaggi" : ru ? "Фотографии из поездок" : "Photos from our trips"} images={photos} locale={lang} />}
+    {photos && <JourneyPhotoAlbum field heading={lang === "fr" ? "Photos de nos voyages" : lang === "it" ? "Foto dei nostri viaggi" : ru ? "Фотографии из поездок" : "Photos from our trips"} images={photos} locale={lang} />}
     {slug === "nature-photography" && <FieldClips lang={lang} clips={eastClips}
-      title={lang === "it" ? "Le valli intorno a Issyk-Kul" : ru ? "По ущельям Иссык-Куля" : "The valleys around Issyk-Kul"} />}
+      title={lang === "fr" ? "Les vallées autour d’Issyk-Koul" : lang === "it" ? "Le valli intorno a Issyk-Kul" : ru ? "По ущельям Иссык-Куля" : "The valleys around Issyk-Kul"} />}
   </main>;
 }

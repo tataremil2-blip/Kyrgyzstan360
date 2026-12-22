@@ -5,7 +5,7 @@ import "./map-sheet.css";
 
 type Size = "min" | "mid" | "max";
 type Props = {
-  lang: "ru" | "en" | "it";
+  lang: "ru" | "en" | "it" | "fr";
   label: string;
   className: string;
   children: ReactNode;
@@ -54,9 +54,9 @@ export default function MapSheet({lang, label, className, children, movable=true
   const moved = useRef(false);
   const ru = lang === "ru";
   const small = size === "min", large = size === "max";
-  const restore = ru ? "Вернуть обычный размер" : lang === "it" ? "Ripristina dimensioni del pannello" : "Restore panel size";
-  const fold = small ? (ru ? "Открыть панель" : lang === "it" ? "Apri pannello" : "Open panel") : (ru ? "Свернуть панель" : lang === "it" ? "Comprimi pannello" : "Collapse panel");
-  const grow = large ? restore : (ru ? "Развернуть панель" : lang === "it" ? "Espandi pannello" : "Expand panel");
+  const restore = ru ? "Вернуть обычный размер" : lang === "fr" ? "Rétablir la taille du volet" : lang === "it" ? "Ripristina dimensioni del pannello" : "Restore panel size";
+  const fold = small ? (ru ? "Открыть панель" : lang === "fr" ? "Ouvrir le volet" : lang === "it" ? "Apri pannello" : "Open panel") : (ru ? "Свернуть панель" : lang === "fr" ? "Réduire le volet" : lang === "it" ? "Comprimi pannello" : "Collapse panel");
+  const grow = large ? restore : (ru ? "Развернуть панель" : lang === "fr" ? "Agrandir le volet" : lang === "it" ? "Espandi pannello" : "Expand panel");
   function start(e:PointerEvent<HTMLButtonElement>) {
     if (!e.isPrimary || e.button !== 0) return;
     const side = matchMedia("(orientation:landscape) and (max-height:500px)").matches;

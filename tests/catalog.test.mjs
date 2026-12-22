@@ -16,7 +16,7 @@ function readSource(source) {
   return readFileSync(new URL('../' + source.file, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 }
 
-test('imported catalogue has consistent IDs, trilingual days and intact source snapshots', () => {
+test('imported catalogue has consistent IDs, multilingual days and intact source snapshots', () => {
   assert.equal(validateCatalog().length, 0);
   assert.deepEqual(Array.from(routeCatalog.routes, (route) => route.durationDays), [6, 7, 8]);
   for (const source of routeCatalog.sources) {
@@ -24,7 +24,7 @@ test('imported catalogue has consistent IDs, trilingual days and intact source s
   }
 });
 
-test('draft itineraries match the trilingual map and PDF, including the winter return and airport transfer', () => {
+test('draft itineraries match the multilingual map and PDF, including the winter return and airport transfer', () => {
   const tours = JSON.parse(readSource(routeCatalog.sources.find(source => source.id === 'tour-map')));
   const placeId = {
     sonkol: 'song-kul', tashrabat: 'tash-rabat', 'skazka-canyon': 'skazka',
@@ -36,8 +36,8 @@ test('draft itineraries match the trilingual map and PDF, including the winter r
     assert.equal(route.days.length, tour.days.length);
     route.days.forEach((day, i) => {
       const source = tour.days[i];
-      for (const lang of ['en', 'ru', 'it']) {
-        assert.equal(day.title[lang], source.title[lang].replace(/^Day \d+ — |^День \d+\. |^Giorno \d+\s*[.·:—–-]\s*/, ''));
+      for (const lang of ['en', 'ru', 'it', 'fr']) {
+        assert.equal(day.title[lang], source.title[lang].replace(/^Day \d+ — |^День \d+\. |^(?:Jour|Giorno) \d+\s*[.·:—–-]\s*/, ''));
         assert.equal(day.description[lang], source.description[lang]);
       }
       assert.deepEqual(day.stopIds, source.ids.map(stop => placeId[stop] ?? stop));
@@ -68,7 +68,7 @@ test('draft prices preserve the currency and billing unit of every offer', () =>
   assert.deepEqual({ amount, currency, minGuests }, offer.price);
   assert.equal(seats, null);
   assert.equal(unit, 'person');
-  for (const lang of ['ru', 'en']) {
+  for (const lang of ['ru', 'en', 'it', 'fr']) {
     assert.equal(offer[lang].amount.replace(/\D/g, ''), String(amount));
     assert.match(offer[lang].amount, /€|EUR/);
     assert.doesNotMatch(offer[lang].amount, /от |from |KGS|сом|USD|\$/i);
@@ -94,7 +94,7 @@ test('all imported records remain drafts; advertised season never implies readin
 // Deliberately synthetic values: this fixture must never become travel data.
 function verifiedFixture() {
   const review = { status: 'verified', verifiedAt: '2026-11-01', validUntil: '2026-12-01', verifiedBy: 'synthetic test' };
-  const name = { en: 'Test', ru: 'Тест', it: 'Prova' };
+  const name = { en: 'Test', ru: 'Тест', it: 'Prova', fr: 'Essai' };
   return {
     schemaVersion: 1, sources: [{ id: 'test', file: 'test', locator: 'test', capturedAt: '2026-11-01', sha256: '' }],
     places: [{ id: 'p', name, coordinates: { latitude: 0, longitude: 0 }, visitMinutes: 60, openMonths: [6, 7], permit: { requirement: 'not-required', leadDays: null }, sourceIds: ['test'], review }],

@@ -7,7 +7,7 @@ import {sharedPath} from "./links.mjs";
 import "./share-link.css";
 
 type Props={
-  lang:"ru" | "en" | "it"; ids:string[]; guide?:string; tour?:string;
+  lang:"ru" | "en" | "it" | "fr"; ids:string[]; guide?:string; tour?:string;
   days?:number; km?:number; nights?:number[]; via?:ViaNight[];
 };
 
@@ -28,40 +28,40 @@ export default function ShareLink({lang,ids,guide,tour,days,km,nights,via}:Props
     if(!link)return;
     try{
       await navigator.clipboard.writeText(link);
-      tell(ru?"Ссылка скопирована.":lang === "it" ? "Link copiato." : "Link copied.");
+      tell(ru?"Ссылка скопирована.":lang === "fr" ? "Lien copié." : lang === "it" ? "Link copiato." : "Link copied.");
     }catch{
       field.current?.focus();
       field.current?.select();
-      tell(ru?"Скопируйте выделенную ссылку вручную.":lang === "it" ? "Copia manualmente il link selezionato." : "Copy the selected link manually.");
+      tell(ru?"Скопируйте выделенную ссылку вручную.":lang === "fr" ? "Copiez le lien sélectionné manuellement." : lang === "it" ? "Copia manualmente il link selezionato." : "Copy the selected link manually.");
     }
   }
-  const message=ru?"Посмотрите мой маршрут по Кыргызстану в KyrgyzMap":lang === "it" ? "Guarda il mio itinerario in Kirghizistan su KyrgyzMap" : "See my Kyrgyzstan itinerary in KyrgyzMap";
+  const message=ru?"Посмотрите мой маршрут по Кыргызстану в KyrgyzMap":lang === "fr" ? "Découvrez mon itinéraire au Kirghizistan sur KyrgyzMap" : lang === "it" ? "Guarda il mio itinerario in Kirghizistan su KyrgyzMap" : "See my Kyrgyzstan itinerary in KyrgyzMap";
   return <>
     <button type="button" className="km-soft k360-share-trigger" aria-haspopup="dialog" onClick={open}>
-      {ru?"Поделиться":lang === "it" ? "Condividi" : "Share"}
+      {ru?"Поделиться":lang === "fr" ? "Partager" : lang === "it" ? "Condividi" : "Share"}
     </button>
     {link!==undefined&&createPortal(
       <dialog ref={node=>{if(node&&!node.open)node.showModal()}} className="k360-share-dialog"
         aria-labelledby={heading} onClose={()=>setLink(undefined)}>
         <div className="k360-share-head">
-          <h2 id={heading}>{ru?"Поделиться маршрутом":lang === "it" ? "Condividi itinerario" : "Share itinerary"}</h2>
-          <button type="button" onClick={e=>e.currentTarget.closest("dialog")?.close()} aria-label={ru?"Закрыть":lang === "it" ? "Chiudi" : "Close"}>×</button>
+          <h2 id={heading}>{ru?"Поделиться маршрутом":lang === "fr" ? "Partager l’itinéraire" : lang === "it" ? "Condividi itinerario" : "Share itinerary"}</h2>
+          <button type="button" onClick={e=>e.currentTarget.closest("dialog")?.close()} aria-label={ru?"Закрыть":lang === "fr" ? "Fermer" : lang === "it" ? "Chiudi" : "Close"}>×</button>
         </div>
         {link?<><p>{ru
           ?"Любой, у кого есть ссылка и полный доступ к карте, может открыть и сохранить копию маршрута. Пробный месяц тоже подходит."
-          :lang === "it" ? "Chi ha il link e l’accesso alla mappa completa può aprire e salvare una copia, anche durante il mese gratuito." : "Anyone with the link and full map access can open and save a copy, including during their free month."}</p>
+          :lang === "fr" ? "Toute personne disposant du lien et de l’accès complet à la carte peut ouvrir et enregistrer une copie, y compris pendant son mois gratuit." : lang === "it" ? "Chi ha il link e l’accesso alla mappa completa può aprire e salvare una copia, anche durante il mese gratuito." : "Anyone with the link and full map access can open and save a copy, including during their free month."}</p>
           <input ref={field} readOnly value={link} onFocus={e=>e.currentTarget.select()}
-            aria-label={ru?"Ссылка на маршрут":lang === "it" ? "Link dell’itinerario" : "Itinerary link"}/>
-          <button type="button" className="k360-share-copy" onClick={copy}>{ru?"Скопировать ссылку":lang === "it" ? "Copia link" : "Copy link"}</button>
+            aria-label={ru?"Ссылка на маршрут":lang === "fr" ? "Lien de l’itinéraire" : lang === "it" ? "Link dell’itinerario" : "Itinerary link"}/>
+          <button type="button" className="k360-share-copy" onClick={copy}>{ru?"Скопировать ссылку":lang === "fr" ? "Copier le lien" : lang === "it" ? "Copia link" : "Copy link"}</button>
           <p role="status">{notice}</p>
           <div className="k360-share-apps">
             <a href={"https://wa.me/?text="+encodeURIComponent(message+"\n"+link)} target="_blank" rel="noopener noreferrer">WhatsApp ↗</a>
             <a href={"https://t.me/share/url?url="+encodeURIComponent(link)+"&text="+encodeURIComponent(message)} target="_blank" rel="noopener noreferrer">Telegram ↗</a>
           </div>
           <p>{ru?"Смета и личные данные останутся у вас. Изменение или удаление поездки не отменит ссылку."
-            :lang === "it" ? "La stima e i tuoi dati personali restano privati. Modificare o eliminare il viaggio non disattiva il link." : "Your estimate and personal details stay private. Editing or deleting the trip won’t revoke the link."}</p>
-          <a className="k360-share-preview" href={link} target="_blank" rel="noopener noreferrer">{ru?"Открыть ссылку":lang === "it" ? "Anteprima del link" : "Preview link"} ↗</a>
-        </>:<p role="alert">{ru?"Не удалось создать ссылку. Проверьте остановки и ночёвки.":lang === "it" ? "Impossibile creare il link. Verifica le tappe e i pernottamenti." : "Couldn’t create the link. Check the stops and overnight stays."}</p>}
+            :lang === "fr" ? "Votre budget et vos données personnelles restent privés. Le lien restera actif même si vous modifiez ou supprimez le voyage." : lang === "it" ? "La stima e i tuoi dati personali restano privati. Modificare o eliminare il viaggio non disattiva il link." : "Your estimate and personal details stay private. Editing or deleting the trip won’t revoke the link."}</p>
+          <a className="k360-share-preview" href={link} target="_blank" rel="noopener noreferrer">{ru?"Открыть ссылку":lang === "fr" ? "Aperçu du lien" : lang === "it" ? "Anteprima del link" : "Preview link"} ↗</a>
+        </>:<p role="alert">{ru?"Не удалось создать ссылку. Проверьте остановки и ночёвки.":lang === "fr" ? "Création du lien impossible. Vérifiez les étapes et les nuitées." : lang === "it" ? "Impossibile creare il link. Verifica le tappe e i pernottamenti." : "Couldn’t create the link. Check the stops and overnight stays."}</p>}
       </dialog>,document.body)}
   </>;
 }

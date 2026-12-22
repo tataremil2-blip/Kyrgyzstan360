@@ -13,7 +13,7 @@ export const comparisonGuide: TravelGuide = {
   published: "2026-12-20", updated: "2026-12-20",
   inquiry: {
     ru: { label: "Сравнить варианты на мои даты", context: "Хотим за пять дней съездить из Бишкека через Чолпон-Ату и Каракол к скалам «Семь Быков» и обратно. Помогите сравнить аренду внедорожника и джип-тур с водителем-гидом на наши даты с одинаковыми ночёвками и питанием." },
-    en: { label: "Compare both options for my dates", context: "We have five days to travel from Bishkek to the Seven Bulls via Cholpon-Ata and Karakol and back. Please quote a rental 4×4 and a private jeep tour with a driver-guide for our dates, allowing for the same meals and overnight stays." }, it: { label: "Confronta entrambe le opzioni per le mie date", context: "Abbiamo cinque giorni per viaggiare da Bishkek ai Sette Bulls via Cholpon-Ata e Karakol e ritorno. Vi preghiamo di citare un noleggio 4×4 e un tour privato in jeep con guida per le nostre date, permettendo gli stessi pasti e pernottamenti." },
+    en: { label: "Compare both options for my dates", context: "We have five days to travel from Bishkek to the Seven Bulls via Cholpon-Ata and Karakol and back. Please quote a rental 4×4 and a private jeep tour with a driver-guide for our dates, allowing for the same meals and overnight stays." }, fr: { label: "Comparer les deux options pour mes dates", context: "Nous avons cinq jours pour voyager de Bichkek aux Sept Bulls via Cholpon-Ata et Karakol et retour. Veuillez citer une location 4×4 et un circuit privé en jeep avec chauffeur-guide pour nos dates, permettant les mêmes repas et nuitées." }, it: { label: "Confronta entrambe le opzioni per le mie date", context: "Abbiamo cinque giorni per viaggiare da Bishkek ai Sette Bulls via Cholpon-Ata e Karakol e ritorno. Vi preghiamo di citare un noleggio 4×4 e un tour privato in jeep con guida per le nostre date, permettendo gli stessi pasti e pernottamenti." },
   },
   image: "/journeys/12-days/route-planning.jpeg",
   imagePosition: "50% 40%",
@@ -132,6 +132,61 @@ export const comparisonGuide: TravelGuide = {
     tip: "Under dates and overnight stays, assign one night to each Karakol pin. That keeps a full day on the map for Jeti-Oguz. At the hotel, book two consecutive nights.",
     mapLabel: "Open the five-day route",
     relatedLabel: "Compare costs in the calculator",
+  },
+  fr: {
+    title: "Voyager en voiture de location ou en 4×4 avec un guide au Kirghizistan ?",
+    description: "Comparez une location 4×4 avec un chauffeur-guide privé pour deux ou quatre personnes le même jour, 860 km de Bichkek à Issyk-Koul et Jeti-Oguz.",
+    category: "Budget des voyages",
+    alt: "Un voyageur et son guide étudiant une carte répartie sur le capot d’une voiture",
+    lead: "Pour un couple qui voyage de Bichkek aux falaises rouges de Jeti-Oguz, un chauffeur-guide ajoute 325 $ chacun à ce voyage de cinq jours. Invitez un autre couple et la différence tombe à 162,50 $ chacun. Voici comment les chiffres fonctionnent avec quatre nuits dans les mêmes endroits de chaque façon.",
+    tableTitle: "Cinq jours à KyrgyzMap taux d’échantillonnage",
+    rows: [
+      ["Deux invités, auto-drive", "1 386,63 $ au total, soit environ 693 $ chacun."],
+      ["Deux invités avec chauffeur-guide", "2 036,63 $ au total, soit environ 1 018 $ chacun."],
+      ["Quatre invités, auto-conduite", "1 876,63 $ au total, soit environ 469 $ chacun."],
+      ["Quatre invités avec chauffeur-guide", "2 526,63 $ au total, soit environ 632 $ chacun."],
+      ["Dépôt de loyer", "700 $ par véhicule. Ces totaux supposent un remboursement complet."],
+    ],
+    sections: [
+      {
+        heading: "Un itinéraire avec quatre nuitées",
+        paragraphs: [
+          "Jour 1. Conduire à environ 257 km de Bichkek à Cholpon-Ata et passer la nuit au bord du lac Issyk-Koul. Le lendemain, suivez la rive nord pendant 141 km jusqu’à Karakol. Reste là-bas deux nuits consécutives.",
+          "Jour 3. Rendez-vous sur les falaises des Seven Bulls par Jeti-Oguz Resort. Le trajet aller-retour est d’environ 63 km. Faites un pique-nique et marchez dans la vallée ou retournez à Karakol à temps pour un bol de frêne-fu à Bugu Bazaar.",
+          "Jour 4. Retourne à Cholpon-Ata pour ta dernière nuit. Cela laisse environ 258 km à Bichkek le cinquième jour. La carte place tout le voyage à environ 860 km et 141⁄2 heures de conduite avant les pauses.",
+        ],
+        photo: {
+          ...cliffs, alt: "La crête rouge des Sept Taureaux au-dessus des épinettes à Jeti-Oguz",
+          caption: "Les deux voyages atteignent les falaises le troisième jour. Si vous voulez marcher plus loin dans la vallée, acceptez votre guide quand et où se retrouver à la voiture.",
+        },
+      },
+      {
+        heading: "Qu’est-ce qui se passe dans chaque estimation ?",
+        paragraphs: [
+          "Utilisation KyrgyzMap, les tarifs de base de décembre 2026, quatre nuits à 30 $ et cinq jours de repas à 25 $ s’élèvent à 245 $ par invité. Ça fait 490 $ pour deux personnes ou 980 $ pour quatre.",
+          "Une location de 4×4 à 140 $ par jour coûte 700 $. La calculatrice ajoute 196,63 $ pour le kilométrage à 20 som par kilomètre, en utilisant un taux de planification de 87,5 som au dollar. Cela porte le transport automoteur à 896,63 $.",
+          "Lors du voyage guidé, les mêmes cinq jours de transport s’élèvent à 1 546,63 $. Cela couvre le kilométrage pour une jeep et le chauffeur-guide, temps, repas et nuit séjours. Dans les deux cas, ajoutez le budget de nourriture et d’hébergement pour votre groupe.",
+        ],
+      },
+      {
+        heading: "Pourquoi le dépôt peut rendre la location plus cher",
+        paragraphs: [
+          "Quatre personnes doivent permettre 2 576,63 $ pour le voyage en auto-conduite, y compris le dépôt. Ça vous donne 50 $ au-dessus du voyage guidé. Une fois que la compagnie de location a retourné le montant complet de 700 $, votre groupe a dépensé 1 876,63 $. Vous conduire vous-mêmes économise 650 $.",
+          "Un couple partage ça 650 $ de deux façons. Quatre personnes l’ont divisée de quatre façons, à condition que chacun et ses bagages soient en forme dans une jeep. À six invités, la calculatrice ajoute une seconde jeep et un chauffeur à la visite. Vous devrez également payer une deuxième location si vous prenez deux voitures.",
+        ],
+      },
+      {
+        heading: "Quand un chauffeur-guide vaut-il le coût supplémentaire ?",
+        paragraphs: [
+          "Si vous aimez conduire, comme choisir vos propres plages et sont heureux de réserver vos séjours, je commencerais par une location. Demandez un deuxième pilote. Vérifiez le total une fois que vous avez inclus toute assurance supplémentaire, frais de livraison et frais de kilométrage.",
+          "Si une personne conduisait tous les 860 km, parlez de ce que vous voulez faire le troisième jour. En visite, vous pouvez demander au guide de planifier une promenade depuis la station vers Kok-Jayik. Vérifiez s’ils vous rejoindront sur le sentier, combien de temps vous aurez et ce qui coûte plus.",
+          "Cet exemple laisse de côté les vols, les excursions payées, les frais d’entrée, l’assurance supplémentaire et la livraison de véhicules. Demandez deux devis pour vos dates et vérifiez d’abord le petit déjeuner. Si votre tarif de chambre l’inclut, réduisez l’indemnité de repas dans les deux budgets.",
+        ],
+      },
+    ],
+    tip: "Sous les dates et les nuitées, assignez une nuit à chaque épingle Karakol. Ça fait une journée entière sur la carte pour Jeti-Oguz. À l’hôtel, réservez deux nuits consécutives.",
+    mapLabel: "Ouvrir le parcours de cinq jours",
+    relatedLabel: "Comparer les coûts dans la calculatrice",
   },
   it: {
     title: "Auto-guida o un tour guidato in jeep in Kirghizistan?",

@@ -48,6 +48,38 @@ const copy = {
     email: "Email", send: "Send request", sending: "Sending…", privacy: "By sending, you agree to our", policy: "Privacy Policy",
     errors: { name: "Enter your name.", email: "Enter a valid email address.", contact: "Enter an email address, phone number or @username.", duration: "Enter a number of days from 1 to 365, or leave it blank.", travelers: "Enter a whole number from 1 to 100, or leave it blank.", preferences: "Use 3,000 characters or fewer.", challenge: "Please complete the verification again.", rate: "Too many attempts. Please wait 15 minutes and try again.", unavailable: "We couldn't confirm your request. Please try again.", conflict: "This submission was already used. Please try again." },
   },
+  fr: {
+    preview: "Aperçu du PDF ci-dessous. Aucun e-mail envoyé et aucune adresse enregistrée.",
+    download: "Télécharger le mini-guide",
+    confirm: "Consultez votre boîte de réception. Si vous recevez un e-mail de confirmation, cliquez sur le lien dans les 48 heures pour recevoir le PDF.",
+    standalone: "Votre mini-guide est en route. Si vous ne le recevez pas dans les prochaines minutes, vérifiez vos courriers indésirables.",
+    waitlistThanks: "Merci ! Nous vous préviendrons par e-mail dès la mise en vente du guide.",
+    waitlistIntro: "Vous recevrez un seul e-mail à la mise en vente du guide, sans inscription à la newsletter.",
+    heading: "Votre voyage",
+    days: "Jours — ",
+    guests: "Voyageurs — ",
+    editRoute: "Modifier l’itinéraire sur la carte",
+    chooseTrip: "Choisir un autre voyage",
+    name: "Nom",
+    contact: "E-mail, téléphone ou Telegram",
+    wishes: "Vos envies de voyage (facultatif)",
+    placeholder: "Dates, nombre de voyageurs ou questions sur l’itinéraire",
+    consent: "Je souhaite recevoir trois autres e-mails d’Emil avec un récit de voyage et des offres pour le guide et un circuit. Je confirmerai mon inscription par e-mail et pourrai me désabonner à tout moment.",
+    miniSubmit: "Recevoir le PDF gratuit",
+    waitlistSubmit: "Me prévenir à la mise en vente",
+    support: "Besoin d’aide ? Écrivez-nous à ",
+    email: "Adresse e-mail", send: "Envoyer ma demande", sending: "Envoi en cours…", privacy: "En envoyant ce formulaire, vous acceptez notre", policy: "politique de confidentialité",
+    errors: {
+      name: "Indiquez votre nom.", email: "Indiquez une adresse e-mail valide.",
+      contact: "Indiquez une adresse e-mail, un numéro de téléphone ou un identifiant Telegram commençant par @.",
+      duration: "Indiquez une durée de 1 à 365 jours ou laissez ce champ vide.",
+      travelers: "Indiquez un nombre entier de 1 à 100 ou laissez ce champ vide.",
+      preferences: "Limitez votre message à 3 000 caractères.", challenge: "Veuillez refaire la vérification.",
+      rate: "Trop de tentatives. Veuillez réessayer dans 10 minutes.",
+      unavailable: "Impossible de confirmer votre demande. Veuillez réessayer.",
+      conflict: "Cette demande a déjà été envoyée. Veuillez réessayer."
+    },
+  },
   it: {
     preview: "Questa è un’anteprima. Puoi controllare il PDF qui sotto. Nessuna email inviata e nessun indirizzo salvato.",
     download: "Scarica la miniguida",
@@ -280,7 +312,9 @@ export default function TripRequestForm({
             id={launch ? "guide-waitlist-email" : undefined} ref={launch ? waitlistEmail : undefined}
             inputMode={launch ? "email" : undefined} spellCheck={launch ? false : undefined}
             list={suggestions.length ? "guide-email-domains" : undefined}
-            placeholder={waitlist ? "you@example.com" : "you@example.com  /  +996…  /  @username"} maxLength={254} required
+            placeholder={locale === "fr"
+              ? waitlist ? "vous@exemple.fr" : "vous@exemple.fr  /  +33…  /  @identifiant"
+              : waitlist ? "you@example.com" : "you@example.com  /  +996…  /  @username"} maxLength={254} required
             value={launch ? undefined : form.email} onChange={event => update("email", event.target.value)}
             aria-invalid={Boolean(errorFor("email") || errorFor("contact"))} aria-describedby={describedBy("email") || describedBy("contact")} />{error("email")}{error("contact")}
         </label>

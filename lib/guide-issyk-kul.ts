@@ -4,7 +4,7 @@ export const issykKulGuide: TravelGuide = {
   published: "2026-12-20", updated: "2026-12-20",
   inquiry: {
     ru: { label: "Подобрать маршрут по Иссык-Кулю", context: "Хочу съездить из Бишкека на Иссык-Куль и в Каракол. Помогите выбрать берег, остановки и ночёвки под наши даты и бюджет." },
-    en: { label: "Plan my Issyk-Kul trip", context: "I’d like to travel from Bishkek to Issyk-Kul and Karakol. Please help me choose a shore, stops and overnight stays for our dates and budget." }, it: { label: "Organizza il mio viaggio Issyk-Kul", context: "Vorrei viaggiare da Bishkek a Issyk-Kul e Karakol. Per favore, aiutami a scegliere una spiaggia, fermate e pernottamenti per le nostre date e budget." },
+    en: { label: "Plan my Issyk-Kul trip", context: "I’d like to travel from Bishkek to Issyk-Kul and Karakol. Please help me choose a shore, stops and overnight stays for our dates and budget." }, fr: { label: "Planifiez mon voyage d’Issyk-Koul", context: "J’aimerais voyager de Bichkek à Issyk-Koul et Karakol. Aidez-moi à choisir un rivage, des arrêts et des nuitées pour nos dates et notre budget." }, it: { label: "Organizza il mio viaggio Issyk-Kul", context: "Vorrei viaggiare da Bishkek a Issyk-Kul e Karakol. Per favore, aiutami a scegliere una spiaggia, fermate e pernottamenti per le nostre date e budget." },
   },
   slug: "issyk-kul-north-or-south",
   image: "/field/issyk-kul-evening.webp",
@@ -98,6 +98,48 @@ export const issykKulGuide: TravelGuide = {
     tip: "If a beach photo catches your eye, ask the host to mark the gate down to the water on a map. Trace the walking route back to your room to see how easy it will be with children or beach gear.",
     mapLabel: "North shore via Cholpon-Ata",
     relatedLabel: "Group tour covering both shores",
+  },
+  fr: {
+    title: "Le lac Issyk-Koul — rive nord ou rive sud ?",
+    category: "Itinéraires à flanc de lac",
+    description: "Comparez deux trajets depuis Bichkek jusqu’à Karakol, des plages de Cholpon-Ata aux falaises rouges de Jeti-Oguz. Choisissez une base et planifiez vos arrêts autour d’Issyk-Koul.",
+    alt: "Coucher de soleil reflété dans l’eau sur la rive sud d’Issyk-Koul",
+    lead: "Imaginez votre premier matin au lac. Voulez-vous descendre à la plage après le petit déjeuner et quitter la voiture à l’hôtel ? Je resterais à Cholpon-Ata sur la rive nord. Si vous aviez votre appareil photo emballé et être prêt à vous diriger vers les falaises rouges, essayez une nuit à Kadji-Sai sur la rive sud.",
+    tableTitle: "Bichkek à Karakol",
+    rows: [
+      ["Nord via Cholpon-Ata", "Environ 399 km et 6 h 30 de conduite."],
+      ["Au sud, par les falaises des Seven Bulls", "Environ 429 km et 7 h 15 minutes de conduite."],
+      ["Ce que les temps couvrent", "KyrgyzMap estime le temps de conduite en sens unique entre les arrêts sélectionnés. Laissez un temps supplémentaire pour les promenades, le déjeuner et les détours."],
+      ["Une nuit en route", "Cholpon-Ata dans le nord et Kadji-Sai ou Tosor dans le sud."],
+    ],
+    sections: [
+      { heading: "La rive nord pendant des jours sur la plage", paragraphs: [
+        "A Balykchy, prendre la route de Cholpon-Ata, à environ 257 km de Bichkek. Si vous voyagez avec des enfants ou si vous voulez simplement quelques jours sur la plage, demandez à votre hôtel où se trouve l’entrée, si vous devez traverser la route principale et si l’accès à la plage est inclus dans votre tarif de chambre.",
+        "Passez une heure au musée du pétroglyphe en plein air, puis retournez à l’eau. Pour atteindre Karakol le soir, laissez environ deux heures et demie pour la conduite de Cholpon-Ata, plus une marge pour les arrêts et la circulation.",
+      ] },
+      { heading: "La rive sud pour les promenades et les formations de roches rouges",
+        photo: {
+          src: "/journeys/birthday-45/skazka-canyon.jpeg", position: "50% 57%",
+          alt: "Les visiteurs sur un sentier à travers les crêtes colorées du Canyon de Skazka",
+          caption: "Le canyon de Skazka près de Tosor. Laissez le temps de vous promener à cet arrêt sur la rive sud.",
+        },
+        paragraphs: [
+        "De Balykchy, traversez Bokonbaevo en direction de Kadji-Sai. J’ai divisé ce voyage sur deux jours et passé la première soirée à marcher le long de la côte. Le lendemain matin, arrêtez-vous à Skazka, également connu sous le nom de Canyon Fairytale, près du village de Tosor. Les sentiers de randonnée serpentent entre les crêtes de couleur rouille.",
+        "Plus près de Karakol, tournez vers la vallée de Jeti-Oguz jusqu’aux falaises des Seven Bulls. Vous aurez environ 32 km à gauche pour conduire à la ville. Si vous souhaitez remonter la vallée, donnez à Jeti-Oguz une journée de son propre côté de Karakol.",
+        "La carte suit la rive sud par les Sept Bulls. Autoriser une distance supplémentaire pour le virage en Skazka et la conduite à votre logement. Restez sur la route du lac à travers le village de Tosor. Pas besoin de grimper au col Tosor.",
+      ], map: "/map?stops=bishkek,seven-bulls,karakol", mapLabel: "Côte sud par les Sept Bulls" },
+      { heading: "Combien de plus coûte le trajet plus long ?", paragraphs: [
+        "Les deux itinéraires diffèrent d’environ 30 km. Pour une voiture d’une moyenne de 10 litres par 100 km, cela représente environ 40 litres sur la rive nord et 43 sur le sud. Multipliez les trois litres supplémentaires par le prix à la pompe, puis comparez le coût d’une chambre et les repas dans chaque village pour vos dates.",
+        "Déjà à Karakol sans voiture ? Destination Karakol liste un taxi privé pour Jeti-Oguz à environ 1500–2000 KGS par voiture d’un seul côté. Quatre personnes qui partageaient le tarif paieraient chacun 375 à 500 KGS. Vérifiez le coût de l’attente et le voyage de retour avant de partir. Demandez le Jeti-Oguz Resort près des falaises. Le village du même nom vient en premier.",
+      ] },
+      { heading: "Une boucle de quatre jours prenant dans les deux rives", paragraphs: [
+        "Passez la première journée à Cholpon-Ata et profitez de la plage. Visitez les pétroglyphes le deuxième jour et continuez à Karakol pour la nuit. Le troisième jour, direction ouest le long de la rive sud via Jeti-Oguz et dormir à Tosor. Visitez Skazka le quatrième matin avant de retourner à Bichkek via Balykchy.",
+        "Avec juste un week-end, je choisirais un rivage et deux arrêts. Au nord, jumeler la plage avec les sculptures rocheuses à Cholpon-Ata. Au sud, passez une soirée à Kadji-Sai et une matinée à Skazka. Sauvez Karakol pour un autre voyage.",
+      ] },
+    ],
+    tip: "Si une photo de plage attire votre attention, demandez à l’hôte de marquer la porte vers l’eau sur une carte. Tracez le chemin de marche vers votre chambre pour voir à quel point il sera facile avec les enfants ou les équipements de plage.",
+    mapLabel: "Côte Nord via Cholpon-Ata",
+    relatedLabel: "Visite en groupe couvrant les deux rives",
   },
   it: {
     title: "Issyk-Kul Lake — la riva nord o sud?",

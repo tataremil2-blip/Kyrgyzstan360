@@ -24,7 +24,7 @@ export default function InquiryForm({ tour, preferredDates, duration, message, w
   if (winter) query.set("source", "winter-freeride-8-days");
   else if (/\/tours\/(group|individual)$/.test(from)) query.set("source", from.split("/").pop()!);
   return <div className="inquiry-form">
-    <p>{locale === "it" ? "Raccontaci del tuo viaggio nella nostra breve forma. Emil si metterà in contatto." : locale === "ru" ? "Расскажите о поездке в короткой форме — Эмиль свяжется с вами." : "Tell us about your trip in our short form. Emil will get in touch."}</p>
-    <Link className={groupBooking ? "button k360-primary-button" : "button"} data-build-adventure href={"/plan-your-trip" + "?" + query.toString()}>{(groupBooking && submitLabel) || (locale === "it" ? "Crea la tua avventura" : locale === "ru" ? "Создать путешествие" : "Build your adventure")} →</Link>
+    <p>{locale === "fr" ? "Parlez-nous de votre voyage sous notre forme courte. Emil va entrer en contact." : locale === "it" ? "Raccontaci del tuo viaggio nella nostra breve forma. Emil si metterà in contatto." : locale === "ru" ? "Расскажите о поездке в короткой форме — Эмиль свяжется с вами." : "Tell us about your trip in our short form. Emil will get in touch."}</p>
+    <Link className={groupBooking ? "button k360-primary-button" : "button"} data-build-adventure href={"/plan-your-trip" + "?" + query.toString()}>{(groupBooking && submitLabel) || (locale === "fr" ? "Construisez votre aventure" : locale === "it" ? "Crea la tua avventura" : locale === "ru" ? "Создать путешествие" : "Build your adventure")} →</Link>
   </div>;
 }

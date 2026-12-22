@@ -43,10 +43,11 @@ export async function POST(req: NextRequest) {
     const body = type === "application/json" ? await req.json().catch(() => null) : Object.fromEntries(await req.formData());
     if (!body || Array.isArray(body) || typeof body.action !== "string") return deny(400);
     const {action, lang} = body;
+    const language = lang === "fr" || lang === "ru" || lang === "it" || lang === "en" ? lang : undefined;
     const key = req.cookies.get(sessionName)?.value;
     if (action === "logout") {
       await logout(key);
-      const result = NextResponse.redirect(new URL(lang === "ru" ? "/ru/my-travel" : lang === "it" ? "/it/my-travel" : "/en/my-travel", origin), {status:303, headers});
+      const result = NextResponse.redirect(new URL(`/${language ?? "en"}/my-travel`, origin), {status:303, headers});
       result.cookies.set(sessionName, "", {...cookie, maxAge:0});
       return result;
     }
@@ -54,17 +55,17 @@ export async function POST(req: NextRequest) {
       const user = await identify(key);
       if (!user || user.uid !== body.owner) return deny(403);
       await cancelReminder(user.uid, user.account.mapAccessUntil);
-      return NextResponse.redirect(new URL(lang === "ru" ? "/ru/my-travel" : lang === "it" ? "/it/my-travel" : "/en/my-travel", origin), {status:303, headers});
+      return NextResponse.redirect(new URL(`/${language ?? "en"}/my-travel`, origin), {status:303, headers});
     }
     if (type !== "application/json") return deny(415);
     if (action === "request") {
       const ip = req.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim() || "";
-      if ((lang !== "ru" && lang !== "en" && lang !== "it") || !await verifyLogin(body.token, hostname, ip)) return deny(400);
-      await requestLink(body.email, ip, origin, lang, body.next, body.flow, body.invitation);
+      if (!language || !await verifyLogin(body.token, hostname, ip)) return deny(400);
+      await requestLink(body.email, ip, origin, language, body.next, body.flow, body.invitation);
       return json({ok:true});
     }
     if (action === "confirm") {
-      const session = await confirmLink(body.key, body.reminder === true && (lang === "ru" || lang === "en" || lang === "it") ? lang : undefined);
+      const session = await confirmLink(body.key, body.reminder === true ? language : undefined);
       const invitation = body.invite ? openInvitation(body.key, body.invite) : undefined;
       const result = json({ok:true, invitation});
       result.cookies.set(sessionName, session, {...cookie, maxAge:lifetime});

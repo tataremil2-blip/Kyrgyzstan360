@@ -259,7 +259,7 @@ test("an empty form and missing Turnstile token report distinct client failures 
 });
 
 test("guide launch uses saved email, optional domain completions and explicit submission only", async () => {
-  for (const locale of ["en", "ru"]) {
+  for (const locale of ["en", "ru", "it", "fr"]) {
     const form = setupForm({ locale, waitlist: true, consent: "accepted" });
     const field = () => form.elements("input")[0].props;
     assert.equal(field().name, "email");
@@ -286,7 +286,7 @@ test("guide launch uses saved email, optional domain completions and explicit su
 });
 
 test("travel inquiries display the confirmed number without adding it to links or analytics", async () => {
-  const labels = { en: "Request number", ru: "Номер заявки", it: "Numero della richiesta" };
+  const labels = { en: "Request number", ru: "Номер заявки", it: "Numero della richiesta", fr: "Numéro de demande" };
   for (const [locale, label] of Object.entries(labels)) {
     const form = setupForm({ locale, consent: locale === "ru" ? "rejected" : "accepted" });
     const required = form.elements("input").filter((node) => node.props.required).map((node) => node.props.autoComplete);

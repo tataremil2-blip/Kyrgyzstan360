@@ -7,8 +7,8 @@ const {points} = JSON.parse(readFileSync(new URL("../lib/trip-pdf/catalog.json",
 const search = createPlaceSearch(points);
 
 test("every map point is discoverable by any display name regardless of UI language", () => {
-  for (const [id, {ru, en, it}] of Object.entries(points)) {
-    for (const name of [ru, en, it]) {
+  for (const [id, {ru, en, it, fr}] of Object.entries(points)) {
+    for (const name of [ru, en, it, fr]) {
       assert.ok(search(name).includes(id), name);
       assert.ok(search(name.toUpperCase().replace(/[-–—]/g, " ")).includes(id), name);
     }

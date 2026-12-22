@@ -26,7 +26,7 @@ const all = Object.keys(points), guest = Object.keys(guestPoints);
 test("every catalogue point belongs to one multilingual group, including cards without an explicit kind", () => {
   const options = categoryOptions(all, "all", details);
   const groups = options.flatMap(option => {
-    assert.ok(option.en && option.ru && option.it && option.count > 0);
+    assert.ok(option.en && option.ru && option.it && option.fr && option.count > 0);
     const members = filterPlaces(all, option.id, details);
     assert.equal(members.length, option.count);
     return members;
@@ -49,7 +49,7 @@ test("members can search the Issyk-Kul camps, Kara-Koo and the Naryn viewpoint w
     assert.deepEqual([points[id].lat, points[id].lng], [lat, lng]);
     assert.ok(filterPlaces(all, category, details).includes(id));
     assert.ok(!guest.includes(id));
-    for (const name of [points[id].ru, points[id].en]) {
+    for (const name of [points[id].ru, points[id].en, points[id].fr]) {
       assert.equal(search(name)[0], id);
       assert.deepEqual(guestSearch(name), []);
     }

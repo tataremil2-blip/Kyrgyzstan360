@@ -43,7 +43,7 @@ export function validateLead(input: Record<string, unknown>) {
   if ((email || kind !== "trip" || !phone) && !validEmail(email)) errors.add("email");
   if (phone && !validMessenger(phone) && !(email && /^[a-zA-Z][a-zA-Z0-9_]{4,31}$/.test(phone))) errors.add("contact");
   const trip = read("trip", 1500, "preferences", true);
-  const page = typeof input.page === "string" && /^\/(en|ru|it)(?:\/[a-z0-9-]+){0,3}$/.test(input.page) && input.page.length <= 180 ? input.page : "";
+  const page = typeof input.page === "string" && /^\/(en|ru|it|fr)(?:\/[a-z0-9-]+){0,3}$/.test(input.page) && input.page.length <= 180 ? input.page : "";
   const campaign: string[] = [];
   if (input.utm && typeof input.utm === "object") {
     for (const key of ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "first_source", "first_medium", "first_campaign"]) {
@@ -81,6 +81,6 @@ export function validateLead(input: Record<string, unknown>) {
   const preferences = read("preferences", 3000, "preferences", true);
   const source = leadSources.find(id => id === input.source) ?? "";
   const data: Lead = { kind, page, campaign, trip, name, email, phone, travelDates, dateMode: mode as Lead["dateMode"], startDate, endDate, preferredPeriod, durationDays,
-    adults, budget, preferences, locale: input.locale === "ru" || input.locale === "it" ? input.locale : "en", source };
+    adults, budget, preferences, locale: input.locale === "ru" || input.locale === "it" || input.locale === "fr" ? input.locale : "en", source };
   return { data, errors: [...errors] };
 }

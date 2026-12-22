@@ -36,6 +36,12 @@ export function message(job:Job, reader:Reader) {
     ["Из Оша к горным озёрам за 12 дней", "Даниэль из Швейцарии хотел засыпать на природе и проехать по горным перевалам. Мы встретились в Оше, загрузили снаряжение и отправились в путь. За 12 дней проехали около 3 000 км. В путевых заметках — фотографии стоянок и дорога к Сары-Челеку.", "Прочитать историю", url+"/journeys/12-days-kyrgyzstan"],
     ["Как выбрать маршрут по Кыргызстану", "Сколько дней хочется провести у озера, а сколько в дороге? Начните с этого вопроса. В полном гайдбуке Эмиля Закирова собраны маршруты на срок от 2 до 21 дня. Посмотрите примеры страниц на английском и выберите свой темп.", "Посмотреть гайдбук", url+"/guide-book"],
     ["Обсудим вашу поездку?", "Если уже знаете примерные даты, расскажите, сколько вас будет и какое место вы особенно хотите увидеть. Команда Kyrgyzstan360 поможет оценить время на переезды и предложит маршрут. Заявка не обязывает бронировать тур. Это последнее письмо серии.", "Обсудить маршрут", url+"/plan-your-trip"]
+  ] : job.locale==="fr" ? [
+    ["Confirmez votre inscription à Kyrgyzstan360", "Vous avez demandé le mini-guide et trois autres e-mails avec un récit de voyage et les offres de Kyrgyzstan360. Confirmez votre inscription dans les 48 heures. Si vous n’êtes pas à l’origine de cette demande, ignorez cet e-mail.", "Confirmer mon inscription", manage+"&confirm="+job.id],
+    ["Votre mini-guide du Kirghizistan en 2–3 jours", "Dans le PDF ci-joint, je vous propose cinq itinéraires au départ de Bichkek. En deux jours, je vous conseille de découvrir la ville puis de vous promener au bord de la rivière à Ala-Archa. Avec un jour de plus, vous pouvez dormir en montagne ou faire le tour du lac Issyk-Koul. Enregistrez le PDF sur votre téléphone pour consulter le programme même sans connexion. Bon voyage ! Emil", "", ""],
+    ["D’Och aux lacs de montagne en 12 jours", "Daniel est venu de Suisse pour franchir des cols et passer la nuit à la belle étoile. Nous nous sommes retrouvés à Och, avons chargé le matériel et parcouru près de 3 000 km en 12 jours. Dans notre carnet de voyage, suivez la route de Sary-Tchelek et découvrez nos bivouacs en images.", "Lire le récit", url+"/journeys/12-days-kyrgyzstan"],
+    ["Combien de temps voulez-vous passer au bord du lac ?", "Avant de choisir vos étapes, décidez du nombre de jours que vous souhaitez passer au bord de l’eau et sur la route. Dans son guide, Emil Zakirov propose des itinéraires de 2 à 21 jours. Feuilletez quelques pages pour trouver le rythme qui vous convient.", "Feuilleter le guide", url+"/guide-book"],
+    ["Et si nous préparions votre voyage ensemble ?", "Indiquez-nous vos dates, le nombre de voyageurs et un lieu que vous aimeriez absolument visiter. Notre équipe locale vous aidera à estimer les temps de trajet et vous proposera un itinéraire, sans obligation de réserver. C’est le dernier e-mail de cette série.", "Parler de mon voyage", url+"/plan-your-trip"]
   ] : job.locale==="it" ? [
     ["Conferma l’iscrizione a Kyrgyzstan360", "Hai richiesto la miniguida e altre tre email con un racconto di viaggio e le proposte di Kyrgyzstan360. Conferma l’iscrizione entro 48 ore. Se non hai fatto tu la richiesta, ignora questa email.", "Conferma l’iscrizione", manage+"&confirm="+job.id],
     ["La tua miniguida al Kirghizistan in 2–3 giorni", "Nel PDF allegato trovi cinque itinerari con partenza da Bishkek. In due giorni ti consiglio di esplorare la città e passeggiare lungo il fiume ad Ala-Archa. Se hai un giorno in più, puoi dormire in montagna o fare il giro del lago Issyk-Kul. Salva il PDF sul telefono per consultare il programma anche senza connessione. Buon viaggio! Emil", "", ""],
@@ -50,7 +56,7 @@ export function message(job:Job, reader:Reader) {
     ["Shall we plan your trip together?", "Tell us when you might visit, how many people are coming and one place you’d love to see. Our local team will help you estimate driving time and suggest a route. There’s no obligation to book. This is the last email in the series.", "Discuss a trip", url+"/plan-your-trip"]
   ])[guide ? 1 : job.step];
   const href=job.step>=2 ? link+"?utm_source=newsletter&utm_medium=email&utm_campaign=mini_guide&utm_content="+["story","guidebook","tour"][job.step-2] : link;
-  const leave=ru?"Отписаться":job.locale==="it"?"Annulla l’iscrizione":"Unsubscribe";
+  const leave=ru?"Отписаться":job.locale==="it"?"Annulla l’iscrizione":job.locale==="fr"?"Me désabonner":"Unsubscribe";
   const button=(href:string,label:string)=>'<a style="color:white;background:#b65c20;padding:12px 18px;display:inline-block;border-radius:12px;text-decoration:none" href="'+href.replaceAll("&","&amp;")+'">'+label+'</a>';
   return {from:sender,to:[reader.email],subject,
     text:[subject,body,href && cta+" — "+href,"Kyrgyzstan360",leave+" — "+stop].filter(Boolean).join("\n\n"),
@@ -60,7 +66,7 @@ export function message(job:Job, reader:Reader) {
 }
 
 export async function guideAttachment(locale: string) {
-  const edition = locale === "ru" ? "RU" : locale === "it" ? "IT" : "EN";
+  const edition = locale === "ru" ? "RU" : locale === "it" ? "IT" : locale === "fr" ? "FR" : "EN";
   const filename = `Kyrgyzstan360-Mini-Guide-${edition}.pdf`;
   const file = await readFile(join(process.cwd(), "lib/email-leads", filename));
   return { filename, content: file.toString("base64") };
@@ -85,8 +91,8 @@ async function send(job:Job) {
     if(purchase.error)throw Error("Purchase lookup");
     if(purchase.data){
       const ru=job.locale==="ru";
-      const subject=ru?"Как пользоваться гайдбуком в дороге":job.locale==="it"?"Come usare la guida offline":"Using your guidebook offline";
-      const tip=ru?"Сохраните PDF в файлах телефона. Перед выездом откройте его без интернета и сделайте снимки экрана нужных участков карты.":job.locale==="it"?"Salva il PDF sul telefono. Prima di partire, aprilo senza connessione e fai degli screenshot delle zone della mappa che ti servono.":"Save the PDF to your phone. Before leaving, open it offline and take screenshots of the map sections you need.";
+      const subject=ru?"Как пользоваться гайдбуком в дороге":job.locale==="it"?"Come usare la guida offline":job.locale==="fr"?"Comment consulter votre guide hors connexion":"Using your guidebook offline";
+      const tip=ru?"Сохраните PDF в файлах телефона. Перед выездом откройте его без интернета и сделайте снимки экрана нужных участков карты.":job.locale==="it"?"Salva il PDF sul telefono. Prima di partire, aprilo senza connessione e fai degli screenshot delle zone della mappa che ti servono.":job.locale==="fr"?"Enregistrez le PDF sur votre téléphone. Avant de partir, vérifiez qu’il s’ouvre sans connexion et faites des captures d’écran des portions de carte dont vous aurez besoin.":"Save the PDF to your phone. Before leaving, open it offline and take screenshots of the map sections you need.";
       mail={...mail,subject,text:subject+"\n\n"+tip+"\n\n"+mail.text.split("\n\n").slice(-2).join("\n\n"),
         html:mail.html.replace(/<h1[\s\S]*?<p style="margin-top:/,"<h1>"+subject+"</h1><p>"+tip+'</p><p style="margin-top:')};
     }

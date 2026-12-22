@@ -1,7 +1,9 @@
+import french from "./translations/fr.json";
 import italian from "./translations/it.json";
 import russian from "./translations/ru.json";
 import type { Locale } from "./i18n";
 
+const fr: Record<string, string> = french;
 const it: Record<string, string> = italian;
 const messages: Record<string, string> = russian;
 const entities: Record<string, string> = { apos: "'", quot: '"', amp: "&", nbsp: " ", middot: "·", euro: "€", rarr: "→", times: "×", ndash: "–", mdash: "—" };
@@ -15,7 +17,7 @@ export function createTranslator(locale: Locale) {
   return function t<T>(value: T, values?: Record<string, string | number>): T {
     if (typeof value !== "string") return value;
     const key = normalizeMessage(value);
-    const translated = locale === "ru" ? messages[key] : locale === "it" ? it[key] : undefined;
+    const translated = locale === "ru" ? messages[key] : locale === "it" ? it[key] : locale === "fr" ? fr[key] : undefined;
     let text = translated === undefined
       ? value.replace(/&([a-z]+);/g, (match, entity: string) => entities[entity] ?? match)
       : (value.match(/^\s*/)?.[0] ?? "") + translated + (value.match(/\s*$/)?.[0] ?? "");

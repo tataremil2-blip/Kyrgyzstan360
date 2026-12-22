@@ -89,79 +89,79 @@ export type Journey = {
 export const freerideFieldPhotos: JourneyArticleImage[] = [
   {
     src: "/field/ski-forest.webp",
-    alt: { en: "A skier in an orange jacket beside the spruce trees at Karakol", it: "Uno sciatore in una giacca arancione accanto agli alberi di abete a Karakol", ru: "Лыжник в оранжевой куртке у елей на склоне в Караколе" },
+    alt: { en: "A skier in an orange jacket beside the spruce trees at Karakol", fr: "Un skieur en veste orange à côté des épinettes à Karakol", it: "Uno sciatore in una giacca arancione accanto agli alberi di abete a Karakol", ru: "Лыжник в оранжевой куртке у елей на склоне в Караколе" },
   },
   {
     src: "/field/jyrgalan-valley.webp",
-    alt: { en: "A small group crossing the snow below the forest in Jyrgalan Valley", it: "Un piccolo gruppo che attraversa la neve sotto la foresta nella valle di Jyrgalan", ru: "Группа идёт по снегу у кромки леса в долине Жыргалан" },
+    alt: { en: "A small group crossing the snow below the forest in Jyrgalan Valley", fr: "Un petit groupe traversant la neige sous la forêt de la vallée de Jyrgalan", it: "Un piccolo gruppo che attraversa la neve sotto la foresta nella valle di Jyrgalan", ru: "Группа идёт по снегу у кромки леса в долине Жыргалан" },
   },
   {
     src: "/field/jyrgalan-approach.webp",
-    alt: { en: "Riders carrying snowboards up a narrow track through deep snow in Jyrgalan", it: "I piloti che trasportano snowboard su una stretta pista attraverso la neve profonda in Jyrgalan", ru: "Райдеры со сноубордами поднимаются по узкой тропе в глубоком снегу в Жыргалане" },
+    alt: { en: "Riders carrying snowboards up a narrow track through deep snow in Jyrgalan", fr: "Des cavaliers transportant des snowboards sur une piste étroite à travers la neige profonde à Jyrgalan", it: "I piloti che trasportano snowboard su una stretta pista attraverso la neve profonda in Jyrgalan", ru: "Райдеры со сноубордами поднимаются по узкой тропе в глубоком снегу в Жыргалане" },
   },
 ];
 
 export const winterHorsebackPhotos: JourneyArticleImage[] = [
   {
     src: "/field/mountain-riders.webp",
-    alt: { en: "A rider on a black and white horse between tall spruce trees near Karakol", it: "Un cavaliere su un cavallo bianco e nero tra alberi di abete alto vicino a Karakol", ru: "Всадник на чёрно-белой лошади среди высоких елей под Караколом" },
+    alt: { en: "A rider on a black and white horse between tall spruce trees near Karakol", fr: "Un cavalier sur un cheval noir et blanc entre de grands épinettes près de Karakol", it: "Un cavaliere su un cavallo bianco e nero tra alberi di abete alto vicino a Karakol", ru: "Всадник на чёрно-белой лошади среди высоких елей под Караколом" },
   },
   {
     src: "/field/snowy-trail.webp",
-    alt: { en: "A rider follows the bends of a partly frozen river in a snowy valley", it: "Un cavaliere segue le curve di un fiume parzialmente ghiacciato in una valle nevosa", ru: "Всадник едет по заснеженной долине вдоль извилистой реки с полыньями" },
+    alt: { en: "A rider follows the bends of a partly frozen river in a snowy valley", fr: "Un cavalier suit les virages d’une rivière partiellement gelée dans une vallée enneigée", it: "Un cavaliere segue le curve di un fiume parzialmente ghiacciato in una valle nevosa", ru: "Всадник едет по заснеженной долине вдоль извилистой реки с полыньями" },
   },
   {
     src: "/field/horses-in-snow.webp",
-    alt: { en: "A horse and rider cast a long shadow on the snowy trail to the forest", it: "Un cavallo e un cavaliere gettano una lunga ombra sul sentiero innevato verso la foresta", ru: "Длинная тень всадника на заснеженной тропе к лесу" },
+    alt: { en: "A horse and rider cast a long shadow on the snowy trail to the forest", fr: "Un cheval et un cavalier ont jeté une longue ombre sur le sentier enneigé jusqu’à la forêt", it: "Un cavallo e un cavaliere gettano una lunga ombra sul sentiero innevato verso la foresta", ru: "Длинная тень всадника на заснеженной тропе к лесу" },
   },
 ];
 
 const birthdayArticleImages: JourneyArticleImage[] = [
-  { src: "/journeys/birthday-45/arrival-transport.jpeg", alt: { en: "Transport welcoming the group in Kyrgyzstan", it: "Trasporti che accolgono il gruppo in Kirghizistan", ru: "Транспорт для встречи группы в Кыргызстане" } },
-  { src: "/journeys/birthday-45/skazka-canyon.jpeg", alt: { en: "Guests exploring Skazka Canyon", it: "Gli ospiti che esplorano il Canyon di Skazka", ru: "Гости в каньоне Сказка" } },
-  { src: "/journeys/birthday-45/eagle-show-audience.jpeg", alt: { en: "Guests watching an eagle-hunting demonstration", it: "Gli ospiti che guardano una dimostrazione di caccia di aquile", ru: "Гости смотрят демонстрацию охоты с беркутом" } },
-  { src: "/journeys/birthday-45/eagle-show.jpeg", alt: { en: "Horse riders at a cultural demonstration", it: "Cavalieri in una manifestazione culturale", ru: "Всадники на культурном представлении" } },
-  { src: "/journeys/birthday-45/group-photo.jpeg", alt: { en: "The group together during their Kyrgyzstan journey", it: "Il gruppo si unì durante il loro viaggio in Kirghizistan", ru: "Группа вместе во время путешествия по Кыргызстану" } },
+  { src: "/journeys/birthday-45/arrival-transport.jpeg", alt: { en: "Transport welcoming the group in Kyrgyzstan", fr: "Transport accueillant le groupe au Kirghizistan", it: "Trasporti che accolgono il gruppo in Kirghizistan", ru: "Транспорт для встречи группы в Кыргызстане" } },
+  { src: "/journeys/birthday-45/skazka-canyon.jpeg", alt: { en: "Guests exploring Skazka Canyon", fr: "Invités à explorer le Canyon de Skazka", it: "Gli ospiti che esplorano il Canyon di Skazka", ru: "Гости в каньоне Сказка" } },
+  { src: "/journeys/birthday-45/eagle-show-audience.jpeg", alt: { en: "Guests watching an eagle-hunting demonstration", fr: "Les invités regardent une démonstration de chasse à l’aigle", it: "Gli ospiti che guardano una dimostrazione di caccia di aquile", ru: "Гости смотрят демонстрацию охоты с беркутом" } },
+  { src: "/journeys/birthday-45/eagle-show.jpeg", alt: { en: "Horse riders at a cultural demonstration", fr: "Cavaliers lors d’une manifestation culturelle", it: "Cavalieri in una manifestazione culturale", ru: "Всадники на культурном представлении" } },
+  { src: "/journeys/birthday-45/group-photo.jpeg", alt: { en: "The group together during their Kyrgyzstan journey", fr: "Le groupe ensemble pendant son voyage au Kirghizistan", it: "Il gruppo si unì durante il loro viaggio in Kirghizistan", ru: "Группа вместе во время путешествия по Кыргызстану" } },
 ];
 
 export const twelveDayExpeditionImages: JourneyArticleImage[] = [
-  { src: "/journeys/12-days/hero-mountain-road.jpeg", alt: { en: "A mountain road winding through the Kyrgyz landscape", it: "Una strada di montagna che si snoda attraverso il paesaggio di Kyrgyz", ru: "Горная дорога среди пейзажей Кыргызстана" } },
-  { src: "/journeys/12-days/camp-by-lake.jpeg", alt: { en: "A tent beside Sary-Chelek Lake", it: "Una tenda accanto al lago di Sary-Chelek", ru: "Палатка у озера Сары-Челек" } },
-  { src: "/journeys/12-days/yurt-sunset.jpeg", alt: { en: "Yurts beneath a colorful sunset", it: "Idee sotto un tramonto colorato", ru: "Юрты на фоне яркого заката" } },
-  { src: "/journeys/12-days/guide-map-bishkek.jpeg", alt: { en: "Daniel and his guide looking at a map before the expedition", it: "Daniel e la sua guida che guardano una mappa prima della spedizione", ru: "Даниэль и гид изучают карту перед экспедицией" } },
-  { src: "/journeys/12-days/mountain-rain.jpeg", alt: { en: "Rain over a green mountain valley", it: "Pioggia su una verde valle di montagna", ru: "Дождь над зелёной горной долиной" } },
-  { src: "/journeys/12-days/route-planning.jpeg", alt: { en: "Daniel and his guide planning the journey by a map", it: "Daniel e la sua guida che pianificano il viaggio con una mappa", ru: "Даниэль и гид планируют путешествие по карте" } },
-  { src: "/journeys/12-days/waterfall-canyon.jpeg", alt: { en: "Waterfall flowing through a rocky canyon", it: "Cascata che scorre attraverso un canyon roccioso", ru: "Водопад в скалистом ущелье" } },
-  { src: "/journeys/12-days/winding-mountain-road.jpeg", alt: { en: "Winding road through Kyrgyz mountain highlands", it: "Strada di avvolgimento attraverso le montagne di Kyrgyz", ru: "Извилистая дорога в высокогорье Кыргызстана" } },
-  { src: "/journeys/12-days/son-kul-lake.jpeg", alt: { en: "A lake and distant mountains beneath a blue sky", it: "Un lago e montagne lontane sotto un cielo blu", ru: "Озеро и далёкие горы под голубым небом" } },
-  { src: "/journeys/12-days/mountain-overlook.jpeg", alt: { en: "A traveller looking over a dramatic mountain valley", it: "Un viaggiatore che guarda sopra una drammatica valle di montagna", ru: "Путешественник смотрит на горную долину" } },
-  { src: "/journeys/12-days/highland-sky.jpeg", alt: { en: "A traveller beneath a wide highland sky", it: "Un viaggiatore sotto un cielo alto", ru: "Путешественник под широким высокогорным небом" } },
-  { src: "/journeys/12-days/green-waterfall.jpeg", alt: { en: "Waterfall in a green mountain ravine", it: "Cascata in una gola di montagna verde", ru: "Водопад в зелёном горном ущелье" } },
-  { src: "/journeys/12-days/forest-waterfall.jpeg", alt: { en: "Forest waterfall in the mountains", it: "Cascata forestale in montagna", ru: "Лесной водопад в горах" } },
-  { src: "/journeys/12-days/sary-chelek-lake.jpeg", alt: { en: "Sary-Chelek Lake", it: "Lago di Sary-Chelek", ru: "Озеро Сары-Челек" } },
-  { src: "/journeys/12-days/campfire.jpeg", alt: { en: "Campfire by the lake at night", it: "Il fuoco di Campfire vicino al lago di notte", ru: "Ночной костёр у озера" } },
-  { src: "/journeys/12-days/mountain-trail.jpeg", alt: { en: "A traveller on a mountain trail", it: "Un viaggiatore su un sentiero di montagna", ru: "Путешественник на горной тропе" } },
+  { src: "/journeys/12-days/hero-mountain-road.jpeg", alt: { en: "A mountain road winding through the Kyrgyz landscape", fr: "Une route de montagne serpentant dans le paysage kirghize", it: "Una strada di montagna che si snoda attraverso il paesaggio di Kyrgyz", ru: "Горная дорога среди пейзажей Кыргызстана" } },
+  { src: "/journeys/12-days/camp-by-lake.jpeg", alt: { en: "A tent beside Sary-Chelek Lake", fr: "Une tente près du lac Sary-Chelek", it: "Una tenda accanto al lago di Sary-Chelek", ru: "Палатка у озера Сары-Челек" } },
+  { src: "/journeys/12-days/yurt-sunset.jpeg", alt: { en: "Yurts beneath a colorful sunset", fr: "Des yurtes sous un coucher de soleil coloré", it: "Idee sotto un tramonto colorato", ru: "Юрты на фоне яркого заката" } },
+  { src: "/journeys/12-days/guide-map-bishkek.jpeg", alt: { en: "Daniel and his guide looking at a map before the expedition", fr: "Daniel et son guide regardant une carte avant l’expédition", it: "Daniel e la sua guida che guardano una mappa prima della spedizione", ru: "Даниэль и гид изучают карту перед экспедицией" } },
+  { src: "/journeys/12-days/mountain-rain.jpeg", alt: { en: "Rain over a green mountain valley", fr: "Pluie sur une vallée de montagne verte", it: "Pioggia su una verde valle di montagna", ru: "Дождь над зелёной горной долиной" } },
+  { src: "/journeys/12-days/route-planning.jpeg", alt: { en: "Daniel and his guide planning the journey by a map", fr: "Daniel et son guide planifient le voyage par une carte", it: "Daniel e la sua guida che pianificano il viaggio con una mappa", ru: "Даниэль и гид планируют путешествие по карте" } },
+  { src: "/journeys/12-days/waterfall-canyon.jpeg", alt: { en: "Waterfall flowing through a rocky canyon", fr: "Cascades traversant un canyon rocheux", it: "Cascata che scorre attraverso un canyon roccioso", ru: "Водопад в скалистом ущелье" } },
+  { src: "/journeys/12-days/winding-mountain-road.jpeg", alt: { en: "Winding road through Kyrgyz mountain highlands", fr: "Route à voile à travers les hauts plateaux de montagne kirghizes", it: "Strada di avvolgimento attraverso le montagne di Kyrgyz", ru: "Извилистая дорога в высокогорье Кыргызстана" } },
+  { src: "/journeys/12-days/son-kul-lake.jpeg", alt: { en: "A lake and distant mountains beneath a blue sky", fr: "Un lac et des montagnes lointaines sous un ciel bleu", it: "Un lago e montagne lontane sotto un cielo blu", ru: "Озеро и далёкие горы под голубым небом" } },
+  { src: "/journeys/12-days/mountain-overlook.jpeg", alt: { en: "A traveller looking over a dramatic mountain valley", fr: "Un voyageur qui regarde au-dessus d’une vallée de montagne spectaculaire", it: "Un viaggiatore che guarda sopra una drammatica valle di montagna", ru: "Путешественник смотрит на горную долину" } },
+  { src: "/journeys/12-days/highland-sky.jpeg", alt: { en: "A traveller beneath a wide highland sky", fr: "Un voyageur sous un ciel large", it: "Un viaggiatore sotto un cielo alto", ru: "Путешественник под широким высокогорным небом" } },
+  { src: "/journeys/12-days/green-waterfall.jpeg", alt: { en: "Waterfall in a green mountain ravine", fr: "Cascade dans un ravin vert de montagne", it: "Cascata in una gola di montagna verde", ru: "Водопад в зелёном горном ущелье" } },
+  { src: "/journeys/12-days/forest-waterfall.jpeg", alt: { en: "Forest waterfall in the mountains", fr: "cascade forestière dans les montagnes", it: "Cascata forestale in montagna", ru: "Лесной водопад в горах" } },
+  { src: "/journeys/12-days/sary-chelek-lake.jpeg", alt: { en: "Sary-Chelek Lake", fr: "Lac Sary-Chelek", it: "Lago di Sary-Chelek", ru: "Озеро Сары-Челек" } },
+  { src: "/journeys/12-days/campfire.jpeg", alt: { en: "Campfire by the lake at night", fr: "Feu de camp au bord du lac la nuit", it: "Il fuoco di Campfire vicino al lago di notte", ru: "Ночной костёр у озера" } },
+  { src: "/journeys/12-days/mountain-trail.jpeg", alt: { en: "A traveller on a mountain trail", fr: "Un voyageur sur un sentier de montagne", it: "Un viaggiatore su un sentiero di montagna", ru: "Путешественник на горной тропе" } },
 ];
 
 export const centralAsiaExpeditionImages: JourneyArticleImage[] = [
-  { src: "/journeys/25-days/central-asia-tiled-arch-orange.jpg", alt: { en: "Traveler beneath a tiled historic arch", it: "Viaggiatore sotto un arco storico incagliato", ru: "Путешественник под мозаичной исторической аркой" } },
-  { src: "/journeys/25-days/central-asia-turquoise-lake-boat.jpg", alt: { en: "Travelers in a boat on a turquoise mountain lake", it: "Viaggiatori in una barca su un lago di montagna turchese", ru: "Путешественники в лодке на бирюзовом горном озере" } },
-  { src: "/journeys/25-days/central-asia-aral-ship-desert.jpg", alt: { en: "Traveler beside a shipwreck in the desert", it: "Viaggiatore accanto a un naufragio nel deserto", ru: "Путешественник рядом с кораблём в пустыне" } },
-  { src: "/journeys/25-days/central-asia-group-bridge.jpg", alt: { en: "Travelers standing on a wooden bridge above a mountain river", it: "Viaggiatori in piedi su un ponte di legno sopra un fiume di montagna", ru: "Путешественники на деревянном мосту над горной рекой" } },
-  { src: "/journeys/25-days/central-asia-tiled-arch-entrance.jpg", alt: { en: "Tiled entrance of a historic building", it: "Ingresso in piastrelle di un edificio storico", ru: "Мозаичный вход в историческое здание" } },
-  { src: "/journeys/25-days/central-asia-river-road-4x4.jpg", alt: { en: "A 4×4 on a cliffside road beside a mountain river", it: "A 4×4 su una strada a scoglio accanto a un fiume di montagna", ru: "Внедорожник на горной дороге у реки" } },
-  { src: "/journeys/25-days/central-asia-donkey-mountains.jpg", alt: { en: "Local people with a donkey in a mountain valley", it: "Persone locali con un asino in una valle di montagna", ru: "Местные жители с ослом в горной долине" } },
-  { src: "/journeys/25-days/central-asia-lakeside-cliff-road.jpg", alt: { en: "Travelers in a 4×4 on a narrow road beside a mountain lake", it: "Viaggiatori in un 4×4 su una strada stretta accanto a un lago di montagna", ru: "Путешественники на внедорожнике на узкой дороге у горного озера" } },
-  { src: "/journeys/25-days/central-asia-market-hat.jpg", alt: { en: "Traveler at a market wearing a traditional fur hat", it: "Viaggiatore in un mercato con un cappello di pelliccia tradizionale", ru: "Путешественник на рынке в традиционной меховой шапке" } },
-  { src: "/journeys/25-days/central-asia-desert-ruins.jpg", alt: { en: "Ancient ruins in a desert landscape", it: "Antiche rovine in un paesaggio desertico", ru: "Древние руины в пустынном пейзаже" } },
-  { src: "/journeys/25-days/central-asia-aral-ship-top.jpg", alt: { en: "A shipwreck on the dry seabed near the former Aral Sea", it: "Un naufragio sul fondale secco vicino all'ex Mare d'Aral", ru: "Корабль на высохшем дне бывшего Аральского моря" } },
-  { src: "/journeys/25-days/central-asia-desert-canyon.jpg", alt: { en: "Desert canyon landscape", it: "Paesaggio del canyon del deserto", ru: "Пустынный каньон" } },
-  { src: "/journeys/25-days/central-asia-horses-river-road.jpg", alt: { en: "Horses on a road beside a mountain river", it: "Cavalli su una strada accanto a un fiume di montagna", ru: "Лошади на дороге у горной реки" } },
-  { src: "/journeys/25-days/central-asia-highland-road.jpg", alt: { en: "Off-road vehicle on a highland track", it: "Autoveicolo fuoristrada su una pista di alto livello", ru: "Внедорожник на высокогорной дороге" } },
-  { src: "/journeys/25-days/central-asia-mountain-panorama.jpg", alt: { en: "Snowy mountain range above a high plateau", it: "Gamma di montagna nevosa sopra un altopiano", ru: "Заснеженный горный хребет над высокогорным плато" } },
-  { src: "/journeys/25-days/central-asia-eagle-hunting-demo.jpg", alt: { en: "Traditional eagle-hunting demonstration", it: "Manifestazione tradizionale dell'aquila", ru: "Традиционная демонстрация охоты с беркутом" } },
-  { src: "/journeys/25-days/central-asia-river-crossing.jpg", alt: { en: "Off-road vehicle crossing a mountain river", it: "Autoveicoli fuori strada che attraversa un fiume di montagna", ru: "Внедорожник пересекает горную реку" } },
-  { src: "/journeys/25-days/central-asia-eagle-hunter.jpg", alt: { en: "Local eagle hunter with a golden eagle", it: "Cacciatore di aquile locale con un'aquila d'oro", ru: "Местный беркутчи с беркутом" } },
+  { src: "/journeys/25-days/central-asia-tiled-arch-orange.jpg", alt: { en: "Traveler beneath a tiled historic arch", fr: "Voyageur sous une arche historique carrelée", it: "Viaggiatore sotto un arco storico incagliato", ru: "Путешественник под мозаичной исторической аркой" } },
+  { src: "/journeys/25-days/central-asia-turquoise-lake-boat.jpg", alt: { en: "Travelers in a boat on a turquoise mountain lake", fr: "Voyageurs en bateau sur un lac de montagne turquoise", it: "Viaggiatori in una barca su un lago di montagna turchese", ru: "Путешественники в лодке на бирюзовом горном озере" } },
+  { src: "/journeys/25-days/central-asia-aral-ship-desert.jpg", alt: { en: "Traveler beside a shipwreck in the desert", fr: "Voyageur à côté d’un naufrage dans le désert", it: "Viaggiatore accanto a un naufragio nel deserto", ru: "Путешественник рядом с кораблём в пустыне" } },
+  { src: "/journeys/25-days/central-asia-group-bridge.jpg", alt: { en: "Travelers standing on a wooden bridge above a mountain river", fr: "Des voyageurs debout sur un pont en bois au-dessus d’une rivière de montagne", it: "Viaggiatori in piedi su un ponte di legno sopra un fiume di montagna", ru: "Путешественники на деревянном мосту над горной рекой" } },
+  { src: "/journeys/25-days/central-asia-tiled-arch-entrance.jpg", alt: { en: "Tiled entrance of a historic building", fr: "Entrée carrelée d’un bâtiment historique", it: "Ingresso in piastrelle di un edificio storico", ru: "Мозаичный вход в историческое здание" } },
+  { src: "/journeys/25-days/central-asia-river-road-4x4.jpg", alt: { en: "A 4×4 on a cliffside road beside a mountain river", fr: "A 4×4 sur une route en bord de falaise à côté d’une rivière de montagne", it: "A 4×4 su una strada a scoglio accanto a un fiume di montagna", ru: "Внедорожник на горной дороге у реки" } },
+  { src: "/journeys/25-days/central-asia-donkey-mountains.jpg", alt: { en: "Local people with a donkey in a mountain valley", fr: "Les gens du coin avec un âne dans une vallée de montagne", it: "Persone locali con un asino in una valle di montagna", ru: "Местные жители с ослом в горной долине" } },
+  { src: "/journeys/25-days/central-asia-lakeside-cliff-road.jpg", alt: { en: "Travelers in a 4×4 on a narrow road beside a mountain lake", fr: "Voyageurs dans un 4×4 sur une route étroite à côté d’un lac de montagne", it: "Viaggiatori in un 4×4 su una strada stretta accanto a un lago di montagna", ru: "Путешественники на внедорожнике на узкой дороге у горного озера" } },
+  { src: "/journeys/25-days/central-asia-market-hat.jpg", alt: { en: "Traveler at a market wearing a traditional fur hat", fr: "Voyageur sur un marché portant un chapeau de fourrure traditionnel", it: "Viaggiatore in un mercato con un cappello di pelliccia tradizionale", ru: "Путешественник на рынке в традиционной меховой шапке" } },
+  { src: "/journeys/25-days/central-asia-desert-ruins.jpg", alt: { en: "Ancient ruins in a desert landscape", fr: "Des ruines anciennes dans un paysage désertique", it: "Antiche rovine in un paesaggio desertico", ru: "Древние руины в пустынном пейзаже" } },
+  { src: "/journeys/25-days/central-asia-aral-ship-top.jpg", alt: { en: "A shipwreck on the dry seabed near the former Aral Sea", fr: "Un naufrage sur le fond sec près de l’ancienne mer d’Aral", it: "Un naufragio sul fondale secco vicino all'ex Mare d'Aral", ru: "Корабль на высохшем дне бывшего Аральского моря" } },
+  { src: "/journeys/25-days/central-asia-desert-canyon.jpg", alt: { en: "Desert canyon landscape", fr: "Paysage du canyon du désert", it: "Paesaggio del canyon del deserto", ru: "Пустынный каньон" } },
+  { src: "/journeys/25-days/central-asia-horses-river-road.jpg", alt: { en: "Horses on a road beside a mountain river", fr: "Chevaux sur une route près d’une rivière de montagne", it: "Cavalli su una strada accanto a un fiume di montagna", ru: "Лошади на дороге у горной реки" } },
+  { src: "/journeys/25-days/central-asia-highland-road.jpg", alt: { en: "Off-road vehicle on a highland track", fr: "Véhicule hors route sur une voie de haute altitude", it: "Autoveicolo fuoristrada su una pista di alto livello", ru: "Внедорожник на высокогорной дороге" } },
+  { src: "/journeys/25-days/central-asia-mountain-panorama.jpg", alt: { en: "Snowy mountain range above a high plateau", fr: "Montagne enneigée au-dessus d’un haut plateau", it: "Gamma di montagna nevosa sopra un altopiano", ru: "Заснеженный горный хребет над высокогорным плато" } },
+  { src: "/journeys/25-days/central-asia-eagle-hunting-demo.jpg", alt: { en: "Traditional eagle-hunting demonstration", fr: "Manifestation traditionnelle de chasse à l’aigle", it: "Manifestazione tradizionale dell'aquila", ru: "Традиционная демонстрация охоты с беркутом" } },
+  { src: "/journeys/25-days/central-asia-river-crossing.jpg", alt: { en: "Off-road vehicle crossing a mountain river", fr: "Véhicule hors route traversant une rivière de montagne", it: "Autoveicoli fuori strada che attraversa un fiume di montagna", ru: "Внедорожник пересекает горную реку" } },
+  { src: "/journeys/25-days/central-asia-eagle-hunter.jpg", alt: { en: "Local eagle hunter with a golden eagle", fr: "Chasseur d’aigle local avec un aigle doré", it: "Cacciatore di aquile locale con un'aquila d'oro", ru: "Местный беркутчи с беркутом" } },
 ];
 
 // This stays deliberately empty until the owner supplies approved cultural-experience photographs.
@@ -270,6 +270,98 @@ export const journeys: Journey[] = [
         ctaLinks: [
           { label: "Explore the 25-day tour", href: "/tours/central-asia-25-days" },
           { label: "Get a Custom Quote", href: "/plan-your-trip?trip=I%20would%20like%20a%20custom%20Central%20Asia%20expedition.&duration=25&source=journey-25-days-central-asia", variant: "secondary" },
+        ],
+      },
+      fr: {
+        title: "25 jours en Asie centrale à travers quatre pays",
+        subtitle: "Des anciennes villes de la Route de la Soie aux montagnes à couper le souffle du Tian Shan. Vingt-cinq jours, quatre pays et des milliers de kilomètres de routes inoubliables.",
+        cardTitle: "25 jours en Asie centrale",
+        cardSubtitle: "Quatre pays, une expédition privée par voie terrestre",
+        heroAlt: "Voyageurs en bateau sur un lac de montagne turquoise",
+        facts: [
+          { label: "Durée", value: "25 jours" },
+          { label: "Pays", value: "4" },
+          { label: "Départ", value: "Tachkent" },
+          { label: "Arrivée", value: "Almaty" },
+        ],
+        sections: [
+          {
+            heading: "Un voyage, quatre pays",
+            paragraphs: [
+              "À l’automne 2026, j’ai entrepris l’une des expéditions les plus ambitieuses de ma carrière de guide, un voyage de 25 jours en Asie centrale avec une famille de quatre voyageurs.",
+              "J’ai accompagné le groupe comme guide-pilote, aidant à coordonner la route, le transport, la logistique et les expériences en cours de route.",
+              "Notre expédition a réuni quatre pays incroyables : l’Ouzbékistan, le Tadjikistan, le Kirghizistan et le Kazakhstan.",
+              "Des villes anciennes, des déserts, des cols de montagne, des lacs turquoise, des villages reculés et des paysages magnifiques, tous sont devenus une aventure extraordinaire.",
+            ],
+          },
+          {
+            heading: "Ouzbékistan — Suivre la route de la soie",
+            paragraphs: [
+              "Notre voyage a commencé à Tachkent.",
+              "L’Ouzbékistan est un pays aux contrastes fascinants, où les villes modernes se dressent aux côtés de chefs-d'œuvre architecturaux centenaires.",
+              "Samarkand est célèbre pour ses majestueuses madrasas et sa place du Régistan. Bukhara vous ramène aux jours des anciens commerçants de Route de la Soie, tandis que Khiva accueille les voyageurs avec ses murs de ville historiques et le labyrinthe de rues étroites.",
+              "Mais nous voulions découvrir plus que les célèbres points forts touristiques.",
+              "Notre voyage s’est poursuivi vers le Karakalpakstan, vers Nukus, Muynak et l’ancienne mer d’Aral.",
+              "Les navires abandonnés près de Muynak racontent une histoire puissante sur l’une des catastrophes environnementales les plus importantes au monde.",
+              "Se tenant là où la mer autrefois étendue à travers le paysage vous donne une perspective complètement différente sur la région.",
+              "Notre itinéraire comprenait également le musée Savitsky et les anciennes forteresses désertiques de Khorezm.",
+            ],
+          },
+          {
+            heading: "Tadjikistan — Dans les montagnes de Fann",
+            paragraphs: [
+              "En passant par Khujand, notre itinéraire a conduit vers les spectaculaires montagnes de Fann et les célèbres sept lacs.",
+              "Le Tadjikistan révèle un autre côté de l’Asie centrale : paysages de montagne spectaculaires, routes sinueuses, villages traditionnels et vallées paisibles.",
+              "C’est le genre d’endroit où vous pouvez laisser le bruit de la ville derrière et tout simplement profiter de la beauté de la nature.",
+            ],
+          },
+          {
+            heading: "Kirghizistan — Le cœur des montagnes",
+            paragraphs: [
+              "Après les villes antiques et les paysages désertiques de l’Ouzbékistan, notre expédition a continué dans un monde complètement différent.",
+              "Le Kirghizistan est un pays de routes de montagne, de lacs incroyables et de paysages en constante évolution.",
+              "Notre itinéraire relie Osh, Arslanbob, la vallée de Suusamyr, Kyzyl-Oi et les hauts plateaux spectaculaires autour de Naryn.",
+              "Les principaux points saillants prévus comprenaient également les lacs Son-Koul et Kel-Suu, la rive sud d’Issyk-Koul, le Canyon de Skazka, Barskoon et Karakol.",
+              "Des expériences de montagne comme Altyn-Arashan, célèbre pour ses sources thermales, et la région éloignée de Sary-Jaz faisaient également partie du programme d’expédition.",
+              "Le voyage à travers le Kirghizistan exige une certaine souplesse. La météo en montagne, les conditions routières et l’accès saisonnier peuvent parfois changer les plans.",
+              "Mais ces défis font partie de ce qui rend une véritable expédition terrestre si spéciale.",
+            ],
+          },
+          {
+            heading: "Kazakhstan — Le dernier chapitre",
+            paragraphs: [
+              "La dernière étape de notre itinéraire a conduit de l’est du Kirghizistan au Kazakhstan.",
+              "L’itinéraire comprenait la région des lacs Kolsai, le village de montagne de Saty et les paysages extraordinaires du canyon Charyn.",
+              "Notre aventure s’est achevée à Almaty.",
+              "En seulement 25 jours, nous avons vécu la diversité incroyable de l’Asie centrale, des anciennes villes de Silk Road et de vastes déserts aux vallées vertes, aux sommets enneigés et aux lacs de haute altitude.",
+            ],
+          },
+          {
+            heading: "Plus qu’une simple visite",
+            paragraphs: [
+              "Au fil des ans, j’ai appris que les voyages les plus mémorables ne suivent pas toujours les itinéraires touristiques traditionnels.",
+              "Une véritable expédition est beaucoup plus que de vérifier des endroits célèbres hors d’une liste.",
+              "Il s’agit des routes entre les destinations, des personnes que vous rencontrez, des découvertes inattendues et de la liberté d’explorer quelque part de nouveau.",
+              "C’est exactement le genre d’expérience de voyage personnalisée que nous créons chez Kyrgyzstan360.",
+            ],
+          },
+        ],
+        galleryHeading: "Photos de l’expédition",
+        ctaHeading: "Découvrez l’Asie centrale",
+        ctaParagraphs: [
+          "Vous souhaitez explorer quatre pays dans une expédition privée inoubliable ?",
+          "Nous pouvons organiser un voyage personnalisé de 25 jours à travers l’Asie centrale, conçu autour de vos intérêts, dates préférées, et la taille du groupe.",
+          "Commence à Tachkent, Ouzbékistan. Terminer à Almaty, Kazakhstan.",
+          "Que vous soyez intéressé par l’histoire de la Route de la Soie, les aventures de montagne, les voyages routiers, les expériences culturelles ou les destinations éloignées, nous vous aiderons à créer le bon itinéraire.",
+          "Notre équipe peut vous aider à planifier vos itinéraires, à transporter, à organiser vos logements, à organiser vos activités locales et à vous guider tout au long de votre aventure.",
+          "Dites-nous quand vous voulez voyager et avec qui vous voyagez, et nous préparerons une proposition personnalisée.",
+        ],
+        ctaLabel: "Choisissez cette route",
+        pricingSummary: `25 jours · 4 pays · Tachkent à Almaty · Prix estimé ${offers["central-asia-25-days"].fr.amount} pour un groupe privé de 4 voyageurs au maximum.`,
+        photoAlbum: { heading: "Photos de l’expédition", images: centralAsiaExpeditionImages },
+        ctaLinks: [
+          { label: "Découvrez la visite de 25 jours", href: "/tours/central-asia-25-days" },
+          { label: "Obtenez une citation personnalisée", href: "/plan-your-trip?trip=I%20would%20like%20a%20custom%20Central%20Asia%20expedition.&duration=25&source=journey-25-days-central-asia", variant: "secondary" },
         ],
       },
       it: {
@@ -515,6 +607,49 @@ export const journeys: Journey[] = [
           { label: "Get a Custom Quote", href: "/plan-your-trip?trip=I%20would%20like%20a%20similar%20private%20journey%20through%20Kyrgyzstan.&duration=12&source=journey-12-days-kyrgyzstan", variant: "secondary" },
         ],
       },
+      fr: {
+        title: "12 jours au Kirghizistan, d’Osh à Bichkek",
+        subtitle: "Daniel a voyagé de Suisse pour passer une nuit près d’un lac de montagne. J’ai planifié un voyage à travers les noyers du sud, sur les cols de Son-Koul et dans la vallée de Sary-Jaz.",
+        cardTitle: "12 jours au Kirghizistan",
+        cardSubtitle: "3000 km de montagnes, lacs et routes éloignées",
+        heroAlt: "Une route de montagne serpentant à travers les hauts plateaux kirghizes",
+        facts: [
+          { label: "Durée", value: "12 jours" },
+          { label: "Distance", value: "Environ 3 000 km" },
+          { label: "Départ", value: "Osh" },
+          { label: "Arrivée", value: "Bichkek" },
+        ],
+        sections: [
+          {
+            heading: "Le matin après la pluie",
+            paragraphs: [
+              "Quand Daniel m’a écrit, il a eu deux requêtes. Il voulait descendre des routes principales et passer une nuit près d’un lac de montagne. Nous nous sommes rencontrés à Osh, avons chargé le train et nous sommes dirigés vers Sary-Chelek.",
+              "Le deuxième soir, la pluie a commencé tout comme nous avons installé le camp. Nous avons grillé shashlik et nous sommes assis en parlant de nos voyages. La pluie a traîné sur la tente toute la nuit.",
+              "Le matin, j’ai déverrouillé la tente. Le ciel s’était dégagé et les montagnes se reflétaient dans l’eau juste devant nous. C’est le moment où je me souviens le plus clairement de ces trois mille kilomètres.",
+            ],
+          },
+          {
+            heading: "Deux nuits près de Kel-Suu",
+            paragraphs: [
+              "À Kel-Suu, nous avons quitté toute une journée entre le trajet et le trajet. Nous pourrions laisser nos sacs dans la yourte, marcher dans la vallée et rester près de l’eau aussi longtemps que le temps le permet.",
+              "Cette nuit supplémentaire a fait une différence. Le lendemain matin, nous étions prêts pour la longue route vers Issyk-Koul, avec le temps de sortir et de marcher à travers les canyons rouges d’Ak-Sai.",
+            ],
+          },
+        ],
+        galleryHeading: "Moments de l’expédition",
+        ctaHeading: "Planifiez votre propre voyage de Osh à Bichkek",
+        ctaParagraphs: [
+          "Nous pouvons ajuster les promenades, les nuitées et le rythme pour vous. L’estimation couvre un voyage privé pour votre groupe. Le prix final dépend de vos dates, de la taille de votre groupe, de votre véhicule, de votre hébergement et de vos activités.",
+          "Dites-nous quand vous voulez voyager, combien de personnes viennent et qui vous arrête, vous voulez passer plus de temps à.",
+        ],
+        ctaLabel: "Choisissez cette route",
+        pricingSummary: `12 jours · Environ 3000 km · Prix estimé par voyage privé ${offers["osh-to-bishkek"].fr.amount}.`,
+        photoAlbum: { heading: "Photos de notre expédition", images: twelveDayExpeditionImages },
+        ctaLinks: [
+          { label: "Découvrez la tournée de 12 jours", href: "/tours/osh-to-bishkek" },
+          { label: "Obtenez une citation personnalisée", href: "/plan-your-trip?trip=I%20would%20like%20a%20similar%20private%20journey%20through%20Kyrgyzstan.&duration=12&source=journey-12-days-kyrgyzstan", variant: "secondary" },
+        ],
+      },
       it: {
         title: "12 giorni in Kirghizistan, da Osh a Bishkek",
         subtitle: "Daniel viaggiò dalla Svizzera per trascorrere una notte accanto a un lago di montagna. Ho pianificato un viaggio attraverso i nociti del sud, sopra i passi di Song-Kul e nella valle di Sary-Jaz.",
@@ -662,6 +797,56 @@ export const journeys: Journey[] = [
           "Tell us your idea, and let's turn it into an unforgettable adventure.",
         ],
         ctaLabel: "Plan your group adventure",
+      },
+      fr: {
+        title: "Une aventure anniversaire au Kirghizistan pour 45 invités",
+        subtitle: "45 invités, des montagnes à couper le souffle, des aventures inoubliables et une célébration extraordinaire d’anniversaire.",
+        cardTitle: "Une aventure anniversaire au Kirghizistan",
+        cardSubtitle: "Une célébration spéciale, 45 invités, et des aventures inoubliables",
+        heroAlt: "Invités équitation dans les montagnes vertes du Kirghizistan",
+        sections: [
+          {
+            heading: "Un anniversaire qui a fait une aventure",
+            paragraphs: [
+              "Nous avons reçu une demande spéciale : pour aider à organiser une fête d’anniversaire au Kirghizistan pour un groupe de 45 invités.",
+              "L’idée était de créer quelque chose de plus qu’une fête traditionnelle, un voyage rempli de paysages magnifiques, de culture locale, d’activités passionnantes et d’expériences partagées inoubliables.",
+              "Notre équipe a aidé à coordonner les transports, les activités, les arrangements de voyage et les conseils tout au long du voyage.",
+              "Nous avons accueilli les 45 invités à l’aéroport, et l’aventure a commencé!",
+            ],
+          },
+          {
+            heading: "De Issyk-Koul Lake aux montagnes",
+            paragraphs: [
+              "Tout au long du voyage, nos invités ont découvert certains des plus beaux endroits au Kirghizistan.",
+              "Nous avons exploré les formations rocheuses colorées du Canyon de Skazka, avons apprécié la natation dans les eaux du lac Issyk-Koul, et l’équitation expérimenté à travers des paysages de montagne luxuriants et des forêts de pins.",
+              "Un autre point fort a été une manifestation traditionnelle de chasse à l’aigle, qui a présenté le groupe à l’une des traditions culturelles les plus fascinantes du Kirghizistan.",
+            ],
+          },
+          {
+            heading: "Une célébration avec les traditions kirghizes",
+            paragraphs: [
+              "Une performance culturelle spéciale a également été organisée dans une grande yourte traditionnelle entourée de montagnes.",
+              "C’était une merveilleuse occasion de découvrir l’hospitalité kirghize, de découvrir les coutumes locales et de célébrer ensemble dans un cadre extraordinaire.",
+              "Mais la partie la plus mémorable du voyage a été les gens — leurs sourires, leurs rires, leurs aventures partagées, et les souvenirs qu’ils ont créés ensemble.",
+            ],
+          },
+          {
+            heading: "45 invités, innombrables souvenirs",
+            paragraphs: [
+              "Faire partie de cette expérience en tant que guides et aider à organiser une telle célébration spéciale a été incroyablement gratifiant.",
+              "À la fin du voyage, nos invités partageaient des commentaires enthousiastes. Beaucoup ont dit qu’ils aimeraient retourner au Kirghizistan.",
+              "Des moments comme ceux-ci sont exactement la raison pour laquelle nous aimons créer des expériences de voyage.",
+            ],
+          },
+        ],
+        galleryHeading: "Moments du voyage",
+        ctaHeading: "Vous préparez votre propre événement spécial au Kirghizistan ?",
+        ctaParagraphs: [
+          "Que vous organisiez une fête d’anniversaire, une retraite d’entreprise, une expérience de team-building, une réunion de famille ou un voyage privé avec un grand groupe, nous sommes là pour vous aider.",
+          "Nous pouvons vous aider avec des itinéraires personnalisés, le transport, l’hébergement, les activités de plein air, les expériences culturelles et le guidage local.",
+          "Dites-nous votre idée, et faisons de cette aventure une aventure inoubliable.",
+        ],
+        ctaLabel: "Planifiez votre aventure en groupe",
       },
       it: {
         title: "Un'avventura di compleanno in Kirghizistan per 45 ospiti",
@@ -857,6 +1042,92 @@ export const journeys: Journey[] = [
         pricingSummary: "On request",
         ctaLinks: [
           { label: "Plan Your Cultural Experience", href: "/plan-your-trip?trip=I%20would%20like%20a%20custom%20Kyrgyz%20cultural%20experience%20with%20yurt%20stays%2C%20horseback%20riding%20and%20living%20traditions.&source=journey-colors-and-traditions" },
+        ],
+      },
+      fr: {
+        title: "Couleurs et traditions du Kirghizistan",
+        subtitle: "Séjournez dans une yourte kirghize traditionnelle, faites du cheval dans des paysages de montagne spectaculaires et vivez l’héritage vivant de la culture nomade de l’Asie centrale.",
+        cardTitle: "Couleurs et traditions du Kirghizistan",
+        cardSubtitle: "Vie nomade, séjours à la yourte, équitation et expériences culturelles",
+        heroAlt: "",
+        sections: [
+          {
+            heading: "Découvrez l’âme du Kirghizistan",
+            paragraphs: [
+              "Le Kirghizistan est bien plus que des montagnes à couper le souffle, des lacs cristallins et de beaux paysages naturels.",
+              "C’est un pays façonné par des siècles de traditions, d’hospitalité et de liens profonds entre les gens, les animaux et la terre.",
+              "Pendant des générations, les communautés nomades et semi-nomades se sont déplacées entre les pâturages saisonniers, ont vécu dans des yourtes, ont élevé des chevaux et ont transmis leurs connaissances et leurs coutumes d’une génération à l’autre.",
+              "Aujourd’hui, ce patrimoine remarquable reste une part importante de l’identité kirghize.",
+              "À Kyrgyzstan360, nous croyons que la meilleure façon de découvrir une culture est de l’expérimenter directement.",
+              "Nous pouvons vous aider à créer un voyage où vous ne vous contentez pas d’observer les traditions locales — vous devenez partie intégrante de l’expérience.",
+            ],
+          },
+          {
+            heading: "Dormir sous les étoiles dans une junte traditionnelle",
+            paragraphs: [
+              "Imaginez vous réveiller entouré de montagnes vertes, sortir de votre yourte, et regarder le soleil du matin se répandre dans les pâturages alpins sans fin.",
+              "La yourte est une maison traditionnelle et l’un des symboles les plus reconnaissables de la culture nomade kirghize.",
+              "Nous pouvons organiser des séjours dans des camps de yourtes authentiques, où vous aurez l’occasion de vivre l’hospitalité locale, la nourriture traditionnelle et le rythme paisible de la vie dans les montagnes.",
+              "Vous voulez apprendre comment une yourte est construite ?",
+              "Nous pouvons également organiser une introduction au processus traditionnel de yourte-assemblage, de son cadre en bois à son revêtement feutre, lorsque les hôtes locaux et les conditions saisonnières le permettent.",
+            ],
+          },
+          {
+            heading: "Explorez les montagnes sur le cheval",
+            paragraphs: [
+              "Les chevaux ont joué un rôle essentiel dans l’histoire et la vie quotidienne du Kirghizistan.",
+              "Pendant des générations, ils étaient bien plus que des transports, ils étaient des compagnons dans les montagnes et une partie vitale de la culture nomade.",
+              "Nous pouvons organiser des voyages à cheval guidés à travers des vallées pittoresques, des prairies alpines et des paysages de montagne à couper le souffle.",
+              "Que vous soyez un cavalier ou un passionné de chevaux expérimenté, nous pouvons vous aider à choisir un itinéraire et une expérience d’équitation adaptés.",
+            ],
+          },
+          {
+            heading: "Essayez les jeux traditionnels d’arc et de nomades",
+            paragraphs: [
+              "Avez-vous déjà demandé quelles compétences étaient importantes dans la vie des nomades d’Asie centrale ?",
+              "Découvrez le tir à l’arc traditionnel, les jeux culturels et les manifestations inspirées par le riche patrimoine nomade de la région.",
+              "Avec des instructeurs expérimentés, vous pouvez essayer le tir à l’arc et en apprendre davantage sur sa signification historique.",
+              "Selon la disponibilité, nous pouvons également organiser des spectacles à cheval traditionnels et des démonstrations de jeux nationaux.",
+            ],
+          },
+          {
+            heading: "Vêtements traditionnels, artisanat et patrimoine kirghize",
+            paragraphs: [
+              "Les costumes traditionnels colorés, les vêtements brodés, les tapis en feutre et les ornements complexes font tous partie de l’identité culturelle remarquable du Kirghizistan.",
+              "Découvrez les vêtements traditionnels, découvrez les significations des motifs locaux et essayez des costumes nationaux pour des photographies mémorables lorsqu’ils sont organisés avec des hôtes locaux.",
+              "Nous pouvons également vous présenter des artisans locaux qui continuent à préserver les métiers et techniques traditionnels.",
+            ],
+          },
+          {
+            heading: "Goûtez les saveurs du Kirghizistan",
+            paragraphs: [
+              "Aucun voyage culturel n’est complet sans découvrir la cuisine locale.",
+              "Boorsok fraîchement préparé, beshbarmak traditionnel, plats faits maison, thé, et kumis sont juste quelques-unes des saveurs associées à l’hospitalité kirghize.",
+              "Nous pouvons organiser des repas traditionnels dans les yourtes, des introductions aux traditions culinaires locales et des occasions de rencontrer les personnes qui gardent ces coutumes vivantes.",
+            ],
+          },
+          {
+            heading: "Votre propre expérience culturelle nomade",
+            paragraphs: [
+              "Chaque voyage peut être différent.",
+              "Vous pourriez vouloir passer une nuit dans un camp de yourtes de montagne, profiter d’une promenade à cheval paisible, ou rejoindre un programme culturel qui réunit la cuisine locale, les jeux traditionnels, l’artisanat, et le patrimoine nomade quotidien.",
+              "Certains voyageurs préfèrent une courte expérience culturelle. D’autres veulent plusieurs jours de vie authentique en montagne.",
+              "Nous vous aiderons à concevoir un itinéraire personnalisé en fonction de vos intérêts, dates de voyage et taille de groupe.",
+              "Découvrez le Kirghizistan à travers ses habitants, ses histoires et ses traditions vivantes.",
+            ],
+          },
+        ],
+        galleryHeading: "Photos d’expériences culturelles",
+        photoAlbum: { heading: "Photos d’expériences culturelles", images: colorsAndTraditionsImages },
+        ctaHeading: "Créez votre propre aventure culturelle",
+        ctaParagraphs: [
+          "Dites-nous ce que vous aimeriez vivre, quand vous prévoyez de visiter, et combien de personnes voyageront.",
+          "Nous vous aiderons à organiser des activités, un hébergement, un transport et un itinéraire personnalisé.",
+        ],
+        ctaLabel: "Planifiez votre expérience culturelle",
+        pricingSummary: "Sur demande",
+        ctaLinks: [
+          { label: "Planifiez votre expérience culturelle", href: "/plan-your-trip?trip=I%20would%20like%20a%20custom%20Kyrgyz%20cultural%20experience%20with%20yurt%20stays%2C%20horseback%20riding%20and%20living%20traditions.&source=journey-colors-and-traditions" },
         ],
       },
       it: {

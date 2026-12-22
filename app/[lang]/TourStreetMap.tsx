@@ -9,7 +9,7 @@ import 'leaflet/dist/leaflet.css';
 const latLng=([lon,lat]:RoadPoint):LatLngTuple=>[lat,lon];
 
 type MapProps = {
-  points: Record<string, {lat:number; lng:number; ru:string; en:string; it: string}>;
+  points: Record<string, {lat:number; lng:number; ru:string; en:string; fr: string; it: string}>;
   ids: string[];
   fitIds: string[];
   lang: Locale;
@@ -44,7 +44,7 @@ export default function TourStreetMap({ids,fitIds,lang,fallback,roads,fitRoads=r
         const map=L.map(node,{zoomControl:false,scrollWheelZoom:false,minZoom:3,zoomSnap:0.25,maxZoom:17,attributionControl:true});
         mapRef.current=map;
         map.attributionControl.setPrefix(false);
-        L.control.zoom({position:'topright',zoomInTitle:lang === "it" ? "Ingrandisci" : ru?'Приблизить':'Zoom in',zoomOutTitle:lang === "it" ? "Riduci" : ru?'Отдалить':'Zoom out'}).addTo(map);
+        L.control.zoom({position:'topright',zoomInTitle:lang === "fr" ? "Zoom dans" : lang === "it" ? "Ingrandisci" : ru?'Приблизить':'Zoom in',zoomOutTitle:lang === "fr" ? "Zoom arrière" : lang === "it" ? "Riduci" : ru?'Отдалить':'Zoom out'}).addTo(map);
         L.control.scale({imperial:false}).addTo(map);
         const tile=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
           maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>',
@@ -157,8 +157,8 @@ export default function TourStreetMap({ids,fitIds,lang,fallback,roads,fitRoads=r
   },[ready,ids,fitIds,lang,roads,fitRoads,explore,points,overviewLabels,spreadPins,detour]);
   return <div className="tour-map-frame">
     {/* Keep className stable so React preserves Leaflet's container and touch classes. */}
-    <div className="tour-map-leaflet" data-ready={ready} ref={host} aria-label={explore?(lang === "it" ? "Mappa dei luoghi" : ru?'Карта всех мест':'Map of places'):lang === "it" ? "Mappa interattiva dell’itinerario" : ru?'Интерактивная карта маршрута по дорогам':'Interactive map of the road route'} />
+    <div className="tour-map-leaflet" data-ready={ready} ref={host} aria-label={explore?(lang === "fr" ? "Carte des lieux" : lang === "it" ? "Mappa dei luoghi" : ru?'Карта всех мест':'Map of places'):lang === "fr" ? "Carte interactive de l’itinéraire routier" : lang === "it" ? "Mappa interattiva dell’itinerario" : ru?'Интерактивная карта маршрута по дорогам':'Interactive map of the road route'} />
     {!ready&&fallback}
-    {ready&&tileError&&<p className="tour-map-tile-status" role="status">{lang === "it" ? "Alcune parti della mappa non sono state caricate. Il percorso resta visibile." : ru?'Часть подложки не загрузилась. Маршрут остаётся на карте.':'Some map tiles did not load. The route is still visible.'}</p>}
+    {ready&&tileError&&<p className="tour-map-tile-status" role="status">{lang === "fr" ? "Certaines tuiles de carte ne se sont pas chargées. La route est encore visible." : lang === "it" ? "Alcune parti della mappa non sono state caricate. Il percorso resta visibile." : ru?'Часть подложки не загрузилась. Маршрут остаётся на карте.':'Some map tiles did not load. The route is still visible.'}</p>}
   </div>;
 }

@@ -19,11 +19,11 @@ const lockIcon='<svg aria-hidden="true" viewBox="0 0 16 16"><rect x="3" y="7" wi
 const noCity:ActiveCatalog["city"]={sights:[],bars:[]};
 type Leaflet=typeof import("leaflet");
 type MapState={map:LeafletMap;L:Leaflet};
-type Props={stopOffset?:number;city?:ActiveCatalog["city"];approach?:[number,number][];guest?:boolean;routeOnly:boolean;showOverview?:boolean;suggestions:string[];choosing:boolean;collection:Collection|null;lang:"ru" | "en" | "it";ids:string[];segments:TourRoadSegment[];selected:string;preserveView?:boolean;onPlace:(id:string,compact?:boolean)=>void;overview:number};
+type Props={stopOffset?:number;city?:ActiveCatalog["city"];approach?:[number,number][];guest?:boolean;routeOnly:boolean;showOverview?:boolean;suggestions:string[];choosing:boolean;collection:Collection|null;lang:"ru" | "en" | "it" | "fr";ids:string[];segments:TourRoadSegment[];selected:string;preserveView?:boolean;onPlace:(id:string,compact?:boolean)=>void;overview:number};
 const leader=(dx:number,dy:number)=>dx||dy?'<i style="width:'+Math.hypot(dx,dy)+'px;transform:rotate('+Math.atan2(-dy,-dx)+'rad)"></i>':"";
 const latLng=([lng,lat]:[number,number]):LatLngTuple=>[lat,lng];
 export default function MapCanvas({stopOffset=0,city=noCity,approach,guest=false,routeOnly,showOverview=false,points,matches,suggestions:nearby,choosing,collection,lang,ids,segments,selected,preserveView=false,onPlace,overview,lockedPins}:Props & {
-  matches?:string[];points:Record<string,{lat:number;lng:number;ru:string;en:string;it:string}>;
+  matches?:string[];points:Record<string,{lat:number;lng:number;ru:string;en:string;it:string; fr:string}>;
   lockedPins?:[number,number][];
 }){
   useMapViewport();
@@ -58,7 +58,7 @@ export default function MapCanvas({stopOffset=0,city=noCity,approach,guest=false
       };
       view.on("zoomend",scalePins);
       view.attributionControl.setPrefix(false);
-      L.control.zoom({position:"topright",zoomInTitle:ru?"Приблизить":lang === "it" ? "Ingrandisci" : "Zoom in",zoomOutTitle:ru?"Отдалить":lang === "it" ? "Riduci" : "Zoom out"}).addTo(view);
+      L.control.zoom({position:"topright",zoomInTitle:ru?"Приблизить":lang === "fr" ? "Zoom avant" : lang === "it" ? "Ingrandisci" : "Zoom in",zoomOutTitle:ru?"Отдалить":lang === "fr" ? "Zoom arrière" : lang === "it" ? "Riduci" : "Zoom out"}).addTo(view);
       L.control.scale({imperial:false}).addTo(view);
       const frame=()=>{
         const reset=!view.getZoom()||view.getZoom()<=view.getMinZoom()+.01;
@@ -204,7 +204,7 @@ export default function MapCanvas({stopOffset=0,city=noCity,approach,guest=false
           continue;
         }
         occupied.push({x:pos.x,y:pos.y,width:44,height:44});
-        const label=lang==="ru"?"Приблизить группу мест ("+group.length+")":lang === "it" ? "Ingrandisci il gruppo di "+group.length+" luoghi" : "Zoom in on "+group.length+" places";
+        const label=lang==="ru"?"Приблизить группу мест ("+group.length+")":lang === "fr" ? "Agrandir le groupe de " + group.length + " lieux" : lang === "it" ? "Ingrandisci il gruppo di "+group.length+" luoghi" : "Zoom in on "+group.length+" places";
         const marker=L.marker(area.getCenter(),{
           title:label,keyboard:true,
           icon:L.divIcon({className:"km-pin-group",iconSize:[44,44],iconAnchor:[22,22],
@@ -322,7 +322,7 @@ export default function MapCanvas({stopOffset=0,city=noCity,approach,guest=false
     autoZoom.current=map.getZoom();
   },[instance,ids,segments,selected,preserveView,overview,showOverview,tripLayout,collection,suggestions,choosing,point,matches,approach,city,inCity]);
   return <>
-    <div className="km-canvas" ref={node} aria-label={ru?"Карта Кыргызстана и юго-востока Казахстана":lang === "it" ? "Kirghizistan e Kazakistan sudorientale" : "Kyrgyzstan and south-eastern Kazakhstan"}/>
-    {(!instance||error)&&<div className="km-hint" role="status">{error?(ru?"Не удалось загрузить часть карты. Обновите страницу.":lang === "it" ? "Impossibile caricare alcuni dati della mappa. Ricarica la pagina." : "Some map data could not load. Reload the page."):(ru?"Загружаем карту…":lang === "it" ? "Caricamento della mappa…" : "Loading map…")}</div>}
+    <div className="km-canvas" ref={node} aria-label={ru?"Карта Кыргызстана и юго-востока Казахстана":lang === "fr" ? "Kirghizistan et sud-est du Kazakhstan" : lang === "it" ? "Kirghizistan e Kazakistan sudorientale" : "Kyrgyzstan and south-eastern Kazakhstan"}/>
+    {(!instance||error)&&<div className="km-hint" role="status">{error?(ru?"Не удалось загрузить часть карты. Обновите страницу.":lang === "fr" ? "Certaines données de la carte n’ont pas pu être chargées. Actualisez la page." : lang === "it" ? "Impossibile caricare alcuni dati della mappa. Ricarica la pagina." : "Some map data could not load. Reload the page."):(ru?"Загружаем карту…":lang === "fr" ? "Chargement de la carte…" : lang === "it" ? "Caricamento della mappa…" : "Loading map…")}</div>}
   </>;
 }

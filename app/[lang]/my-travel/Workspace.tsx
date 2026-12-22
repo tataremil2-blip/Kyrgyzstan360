@@ -35,10 +35,10 @@ import Premium,{InstallMap} from "../map/Premium";
 import {enqueue} from "@/public/km/store.mjs";
 import "./trip-sync.css";
 
-type AuthorGuide=ActiveCatalog["guides"][number]&{season:{ru:string;en:string;it:string}};
+type AuthorGuide=ActiveCatalog["guides"][number]&{season:{ru:string;en:string;it:string; fr:string}};
 type MapRoute=Route & {preset?:string};
 type Panel=Collection|"menu"|"trip"|"places"|"place"|"tours"|"contacts"|null;
-type Props={incoming?:boolean;fromFile:boolean;loadFile:(route:Route)=>boolean;premiumUntil:number;catalog:ActiveCatalog;lang:"ru" | "en" | "it";initialTour:string;emil:AuthorGuide[];directory:ReactNode;descriptions:Record<string,string>;
+type Props={incoming?:boolean;fromFile:boolean;loadFile:(route:Route)=>boolean;premiumUntil:number;catalog:ActiveCatalog;lang:"ru" | "en" | "it" | "fr";initialTour:string;emil:AuthorGuide[];directory:ReactNode;descriptions:Record<string,string>;
  previews:Record<string,PreviewData>;options:RoadTable;initialTool?:"pdf"|"budget";source?:SavedBudget;
  initialView:"trip"|"places"|"tours"|Collection|null;initialPlace:string;initialData:Snapshot & {route:MapRoute}};
 const empty:string[]=[];
@@ -64,7 +64,7 @@ export default function Workspace({incoming,fromFile,loadFile,premiumUntil,catal
   const [programmeId,setProgramme]=useState(initialTour);
   const [draw,drawTrip]=useState(initialView==="trip"||!!initialTour);
   const ru=lang==="ru";
-  const t=(en:string,russian:string, it: string)=>lang === "ru" ? russian : lang === "it" ? it : en;
+  const t=(en:string,russian:string, it: string, fr: string)=>lang === "ru" ? russian : lang === "fr" ? fr : lang === "it" ? it : en;
   const [route,setRoute]=useState<MapRoute>(initialData.route.tour?{ids:[]}:initialData.route);
   const [expanded,expand]=useState(!initialTool&&!route.guide&&!route.preset);
   const [choosing,chooseOnMap]=useState(false);
@@ -84,7 +84,7 @@ export default function Workspace({incoming,fromFile,loadFile,premiumUntil,catal
   const [onlyStars,filter]=useState(false);
   const [busy,loading]=useState(false);
   const [message,notify]=useState("");
-  const sync=phase==="saved"?t("Saved in this browser","Сохранено в этом браузере", "Salvato in questo browser"):"";
+  const sync=phase==="saved"?t("Saved in this browser","Сохранено в этом браузере", "Salvato in questo browser", "Enregistré dans ce navigateur"):"";
   function set(next:Route){
     setRoute(next);
     if(incoming){
@@ -216,7 +216,7 @@ export default function Workspace({incoming,fromFile,loadFile,premiumUntil,catal
   function choose(g:ActiveCatalog["guides"][number]){
     const next={guide:g.id,ids:tourStopIds(g)};
     if(route.ids.length&&route.ids.join()!==next.ids.join()&&!window.confirm(t(
-      "Replace all stops in My trip with this route?","Заменить все остановки в «Моём маршруте» выбранным маршрутом?", "Vuoi sostituire tutte le tappe del tuo viaggio con questo itinerario?")))return;
+      "Replace all stops in My trip with this route?","Заменить все остановки в «Моём маршруте» выбранным маршрутом?", "Vuoi sostituire tutte le tappe del tuo viaggio con questo itinerario?", "Remplacer toutes les étapes de mon voyage par cet itinéraire ?")))return;
     set(next);open("trip");expand(false);
   }
   async function switchLanguage(next:Props["lang"]){
@@ -246,7 +246,7 @@ export default function Workspace({incoming,fromFile,loadFile,premiumUntil,catal
           ...(tour?{tour:tour.id}:guide?{guide:guide.id}:{stops:ids})})});
       if(res.status===412){
         notify(t("The estimate changed. Recalculate in the budget panel, then download again.",
-          "Сумма или тарифы изменились. Нажми «Пересчитать» в калькуляторе и скачай PDF ещё раз.", "La stima è cambiata. Ricalcola i costi nel pannello del budget, poi ripeti il download."));
+          "Сумма или тарифы изменились. Нажми «Пересчитать» в калькуляторе и скачай PDF ещё раз.", "La stima è cambiata. Ricalcola i costi nel pannello del budget, poi ripeti il download.", "Le budget a changé. Recalculez-le dans le volet Budget, puis relancez le téléchargement."));
         return;
       }
       if(!res.ok)throw Error();
@@ -254,7 +254,7 @@ export default function Workspace({incoming,fromFile,loadFile,premiumUntil,catal
       const slug=tour?.id||guide?.id||ids.slice(0,3).join("-")||"trip";
       a.href=URL.createObjectURL(await res.blob());a.download="KyrgyzMap-"+slug+"-"+lang+".pdf";a.click();
       setTimeout(()=>URL.revokeObjectURL(a.href),30000);
-    }catch{notify(t("Download failed. Refresh and check your access.","Не удалось скачать PDF. Обновите страницу и проверьте доступ.", "Download non riuscito. Ricarica la pagina e controlla l’accesso."));}
+    }catch{notify(t("Download failed. Refresh and check your access.","Не удалось скачать PDF. Обновите страницу и проверьте доступ.", "Download non riuscito. Ricarica la pagina e controlla l’accesso.", "Échec du téléchargement. Actualisez la page et vérifiez votre accès."));}
     finally{loading(false);}
   }
 
@@ -268,9 +268,9 @@ export default function Workspace({incoming,fromFile,loadFile,premiumUntil,catal
 
   const transportNote=guide?.id==="capital-foothills"&&<p className="km-guide-fare">{t(
     "Bus and park entry on day 2 cost 330 KGS per adult. The calculator estimates the alternative by car.",
-    "Автобус и вход в парк во второй день — 330 сомов за взрослого. Калькулятор считает вариант поездки на машине.", "Il secondo giorno l’autobus e l’ingresso al parco costano 330 KGS per adulto. Il calcolatore stima l’alternativa in auto."
+    "Автобус и вход в парк во второй день — 330 сомов за взрослого. Калькулятор считает вариант поездки на машине.", "Il secondo giorno l’autobus e l’ingresso al parco costano 330 KGS per adulto. Il calcolatore stima l’alternativa in auto.", "Le deuxième jour, le bus et l’entrée au parc coûtent 330 KGS par adulte. Le calculateur estime la variante en voiture."
   )}</p>;
-  const labels={sights:collectionTitle.sights[lang],bars:collectionTitle.bars[lang],menu:t("Menu","Меню", "Menu"),trip:t("My route","Мой маршрут", "Il mio itinerario"),places:t("Search places","Поиск мест", "Cerca luoghi"),place:t("Selected place","Выбранное место", "Luogo selezionato"),contacts:t("Contacts","Контакты", "Contatti")};
+  const labels={sights:collectionTitle.sights[lang],bars:collectionTitle.bars[lang],menu:t("Menu","Меню", "Menu", "Menu"),trip:t("My route","Мой маршрут", "Il mio itinerario", "Mon itinéraire"),places:t("Search places","Поиск мест", "Cerca luoghi", "Rechercher un lieu"),place:t("Selected place","Выбранное место", "Luogo selezionato", "Lieu sélectionné"),contacts:t("Contacts","Контакты", "Contatti", "Contacts")};
   const toggleFavourite=(id:string)=>{
     const selected=!stars.includes(id);
     change({action:"star",id,selected});
@@ -280,15 +280,15 @@ export default function Workspace({incoming,fromFile,loadFile,premiumUntil,catal
     }
   };
   const premiumButton=!!premiumUntil&&<InstallMap lang={lang}/>;
-  const starLabel=(id:string)=>t("Favourite ","В избранное ", "Preferito ")+name(id);
+  const starLabel=(id:string)=>t("Favourite ","В избранное ", "Preferito ", "Favori ")+name(id);
   const pdf=()=>{
     const budget=budgetKey===exportState?.key ? exportState.budget : undefined;
     const calculating=!!calculator && budget===undefined;
-    const label=budget ? budget.amount===null ? t("PDF with partial costs","PDF с неполной сметой", "PDF con costi parziali") :
-      t("Download PDF with costs","Скачать PDF со сметой", "Scarica PDF con i costi") : calculator ?
-      t("PDF without costs","PDF без сметы", "PDF senza costi") : t("Download PDF","Скачать PDF", "Scarica PDF");
+    const label=budget ? budget.amount===null ? t("PDF with partial costs","PDF с неполной сметой", "PDF con costi parziali", "PDF avec budget partiel") :
+      t("Download PDF with costs","Скачать PDF со сметой", "Scarica PDF con i costi", "Télécharger le PDF avec budget") : calculator ?
+      t("PDF without costs","PDF без сметы", "PDF senza costi", "PDF sans budget") : t("Download PDF","Скачать PDF", "Scarica PDF", "Télécharger le PDF");
     return <button className="km-primary km-pdf" disabled={busy||calculating||(!tour&&!ids.length)}
-      onClick={()=>download(budget)}>{busy?t("Preparing…","Готовим…", "Preparazione…"):calculating?t("Calculating…","Считаем…", "Calcolo…"):label}</button>;
+      onClick={()=>download(budget)}>{busy?t("Preparing…","Готовим…", "Preparazione…", "Préparation…"):calculating?t("Calculating…","Считаем…", "Calcolo…", "Calcul en cours…"):label}</button>;
   };
   // The map can be saved immediately, before the first estimate arrives.
   const original=tour?initialData.route:route;
@@ -304,7 +304,7 @@ export default function Workspace({incoming,fromFile,loadFile,premiumUntil,catal
   const share=!!ids.length && <ShareLink lang={lang} {...plan}
     km={roadMeters===undefined?undefined:roadMeters/1000}/>;
   const count=new Intl.PluralRules(lang).select(ids.length);
-  const stops=ru?(count==="one"?"место":count==="few"?"места":"мест"):lang === "it" ? (ids.length===1?"tappa":"tappe") : (ids.length===1?"stop":"stops");
+  const stops=ru?(count==="one"?"место":count==="few"?"места":"мест"):lang === "fr" ? (ids.length===1 ? "étape" : "étapes") : lang === "it" ? (ids.length===1?"tappa":"tappe") : (ids.length===1?"stop":"stops");
   // Only the map is cropped to a day. The estimate, PDF, Google Maps and
   // shared snapshot all retain the full sequence, including return visits.
   const days=itineraryDays(ids,tour?.days??guide?.days,schedule);
@@ -326,7 +326,7 @@ export default function Workspace({incoming,fromFile,loadFile,premiumUntil,catal
       const editable=ids.filter(id=>Object.hasOwn(points,id)).filter((id,i,list)=>i===0||id!==list[i-1]);
       if(editable.length!==ids.length&&!window.confirm(t(
         "Some waypoints are only available on the guided tour. Create an editable copy using the regular map stops? The original link will still open the full tour.",
-        "На маршруте есть служебные точки тура. Создать копию только с доступными для редактирования остановками? По исходной ссылке останется полный тур.", "Alcune tappe intermedie sono disponibili solo nel tour con guida. Vuoi creare una copia modificabile con le tappe della mappa standard? Il link originale continuerà ad aprire il tour completo.")))return;
+        "На маршруте есть служебные точки тура. Создать копию только с доступными для редактирования остановками? По исходной ссылке останется полный тур.", "Alcune tappe intermedie sono disponibili solo nel tour con guida. Vuoi creare una copia modificabile con le tappe della mappa standard? Il link originale continuerà ad aprire il tour completo.", "Certaines étapes sont réservées au circuit avec guide. Créer une copie modifiable avec les lieux disponibles sur la carte ? Le lien d’origine ouvrira toujours le circuit complet.")))return;
       const copy={ids:editable,days:plan.days,...(ids.length===editable.length && schedule)};
       setDrafts(prev=>({...prev,...planDraft(copy)}));
       set(copy);open("trip");
@@ -349,21 +349,21 @@ export default function Workspace({incoming,fromFile,loadFile,premiumUntil,catal
       if(change({action:receiving && !fromFile?"copy":"save",route:data}))setCopied(planKey);
     }}/>;
   const invite=receiving && !!ids.length && (!fromFile || tour) && <section className="km-received">
-    {!fromFile&&<h2>{t("Shared itinerary","Маршрут по ссылке", "Itinerario condiviso")}</h2>}
+    {!fromFile&&<h2>{t("Shared itinerary","Маршрут по ссылке", "Itinerario condiviso", "Itinéraire partagé")}</h2>}
     {!fromFile&&!isSaved&&<p>{t("Your draft is untouched. Save this copy to keep it in this browser.",
-      "Ваш черновик остался на месте. Сохраните копию, чтобы вернуться к ней в этом браузере.", "La bozza resta invariata. Salva questa copia per conservarla nel browser.")}</p>}
-    <button className="km-soft" onClick={startEditing}>{t("Edit route","Изменить маршрут", "Modifica itinerario")}</button>
+      "Ваш черновик остался на месте. Сохраните копию, чтобы вернуться к ней в этом браузере.", "La bozza resta invariata. Salva questa copia per conservarla nel browser.", "Votre brouillon reste inchangé. Enregistrez cette copie pour la conserver dans ce navigateur.")}</p>}
+    <button className="km-soft" onClick={startEditing}>{t("Edit route","Изменить маршрут", "Modifica itinerario", "Modifier l’itinéraire")}</button>
   </section>;
   const confirmation=clearing&&<div className="km-confirm" role="alert">
-    <p>{tour||preview?t("Close this programme? Your draft will stay unchanged.","Закрыть программу? Ваш черновик останется на месте.", "Vuoi chiudere questo programma? La bozza resterà invariata."):
-      t("Remove all stops? Saved routes and favourites will stay in this browser.","Убрать все остановки? Сохранённые маршруты и избранное останутся в этом браузере.", "Vuoi rimuovere tutte le tappe? Gli itinerari salvati e i preferiti resteranno in questo browser.")}</p>
+    <p>{tour||preview?t("Close this programme? Your draft will stay unchanged.","Закрыть программу? Ваш черновик останется на месте.", "Vuoi chiudere questo programma? La bozza resterà invariata.", "Fermer ce programme ? Votre brouillon reste inchangé."):
+      t("Remove all stops? Saved routes and favourites will stay in this browser.","Убрать все остановки? Сохранённые маршруты и избранное останутся в этом браузере.", "Vuoi rimuovere tutte le tappe? Gli itinerari salvati e i preferiti resteranno in questo browser.", "Supprimer toutes les étapes ? Vos favoris et vos itinéraires enregistrés resteront dans ce navigateur.")}</p>
     <div className="km-buttons">
       <button className="km-clear" onClick={()=>{
         if(!tour&&!preview){edit([]);return}
         if(receiving)window.history.replaceState(null,"","/"+lang+"/map");
         overview();
-      }}>{t("Clear","Очистить", "Cancella")}</button>
-      <button className="km-soft" onClick={()=>confirmClear(false)}>{t("Cancel","Отмена", "Annulla")}</button>
+      }}>{t("Clear","Очистить", "Cancella", "Effacer")}</button>
+      <button className="km-soft" onClick={()=>confirmClear(false)}>{t("Cancel","Отмена", "Annulla", "Annuler")}</button>
     </div>
   </div>;
   const planFirst=!guide && !tour && (!receiving || fromFile);
@@ -371,14 +371,14 @@ export default function Workspace({incoming,fromFile,loadFile,premiumUntil,catal
   const itinerary=!!ids.length&&<Itinerary key={budgetKey} lang={lang}
     title={(personal&&original.name)||tour?.title[lang]||guide?.[lang]||""}
     fromFile={fromFile && receiving} planner={planFirst&&<>{planning}{files}</>}
-    count={ids.length+" "+stops+" "+t("in your trip","в маршруте", "nel tuo viaggio")} ids={ids} name={name}
+    count={ids.length+" "+stops+" "+t("in your trip","в маршруте", "nel tuo viaggio", "dans votre voyage")} ids={ids} name={name}
     guide={guide} tour={tour} days={days} selected={span?day:-1} select={showDay}
     pdf={pdf()} google={googleLinks} clear={()=>confirmClear(true)} confirmation={confirmation} message={message}
     stop={i=>{
       const id=ids[i];
       return Object.hasOwn(tourOnly,id)?
         <button type="button" className="km-waypoint" key={i} onClick={()=>onPlace(id)} aria-pressed={selected===id}>
-          <small>{t("Stop","Остановка", "Tappa")} {i+1}</small>{name(id)}
+          <small>{t("Stop","Остановка", "Tappa", "Étape")} {i+1}</small>{name(id)}
         </button>:
         <TripStop key={i} lang={lang} ids={ids} index={i} name={name(id)}
           description={descriptions[id]} preview={previews[id]} open={()=>onPlace(id)} edit={tour||preview?undefined:edit}/>;
@@ -396,38 +396,38 @@ export default function Workspace({incoming,fromFile,loadFile,premiumUntil,catal
   const floating=panel==="menu"||panel==="place";
   const placeList=<>
     <div className="km-search-row">
-      <input type="search" placeholder={t("Search places","Поиск по названию", "Cerca luoghi")} aria-label={t("Search places","Поиск мест", "Cerca luoghi")} value={query} onChange={e=>search(e.target.value)}/>
-      <button className="km-filter" aria-label={t("Favourites","Избранное", "Preferiti")+" · "+stars.length} title={t("Favourites","Избранное", "Preferiti")}
+      <input type="search" placeholder={t("Search places","Поиск по названию", "Cerca luoghi", "Rechercher un lieu")} aria-label={t("Search places","Поиск мест", "Cerca luoghi", "Rechercher un lieu")} value={query} onChange={e=>search(e.target.value)}/>
+      <button className="km-filter" aria-label={t("Favourites","Избранное", "Preferiti", "Favoris")+" · "+stars.length} title={t("Favourites","Избранное", "Preferiti", "Favoris")}
         aria-pressed={onlyStars} onClick={()=>filter(!onlyStars)}><span aria-hidden="true">★</span> {stars.length}</button>
     </div>
     {filtered?.map(id=><div className="km-row" key={id}><button onClick={()=>onPlace(id)}>{name(id)}</button>
       <Favourite active={stars.includes(id)} label={starLabel(id)} toggle={()=>toggleFavourite(id)}/></div>)}
-    {filtered?.length===0&&<><p role="status">{onlyStars&&!stars.length?t("No favourites yet.","В избранном пока нет мест.", "Nessun preferito per ora."):t("No places found.","Ничего не найдено.", "Nessun luogo trovato.")}</p>
-      <button className="km-soft" onClick={()=>{filter(false);search("")}}>{t("Clear search","Очистить поиск", "Cancella ricerca")}</button></>}
+    {filtered?.length===0&&<><p role="status">{onlyStars&&!stars.length?t("No favourites yet.","В избранном пока нет мест.", "Nessun preferito per ora.", "Aucun favori pour le moment."):t("No places found.","Ничего не найдено.", "Nessun luogo trovato.", "Aucun lieu trouvé.")}</p>
+      <button className="km-soft" onClick={()=>{filter(false);search("")}}>{t("Clear search","Очистить поиск", "Cancella ricerca", "Effacer la recherche")}</button></>}
   </>;
   if(phase==="expired")return <main className="mt"><section className="mt-title" role="alert">
-    <h1>{t("Check your access","Проверьте доступ", "Controlla l’accesso")}</h1>
-    <p>{t("Your session or map access has ended. Sign in again with the same email.","Сессия или доступ к карте истекли. Войдите снова с той же почтой.", "La sessione o l’accesso alla mappa è scaduto. Accedi di nuovo con la stessa email.")}</p>
-    <a className="mt-link" href={account}>{t("My account","Личный кабинет", "Il mio account")} →</a>
+    <h1>{t("Check your access","Проверьте доступ", "Controlla l’accesso", "Vérifier votre accès")}</h1>
+    <p>{t("Your session or map access has ended. Sign in again with the same email.","Сессия или доступ к карте истекли. Войдите снова с той же почтой.", "La sessione o l’accesso alla mappa è scaduto. Accedi di nuovo con la stessa email.", "Votre session ou votre accès à la carte a expiré. Reconnectez-vous avec la même adresse e-mail.")}</p>
+    <a className="mt-link" href={account}>{t("My account","Личный кабинет", "Il mio account", "Mon compte")} →</a>
   </section></main>;
   const blocked=phase==="conflict";
   return <main className={"km"+(panel?" km-open km-"+panel+"-open":"")}>
     {!!premiumUntil&&<Premium owner={initialData.owner} until={premiumUntil} lang={lang} ids={ids}
       tour={tour?.id} day={day} saved={saved.filter(r=>!r.tour)} stars={stars}
       showFavorites={()=>{open("places");search("");filter(true)}}/>}
-    <h1 className="sr-only">{t("Map of Kyrgyzstan","Карта Кыргызстана", "Mappa del Kirghizistan")}</h1>
+    <h1 className="sr-only">{t("Map of Kyrgyzstan","Карта Кыргызстана", "Mappa del Kirghizistan", "Carte du Kirghizistan")}</h1>
     {(blocked||phase==="error"||phase==="full")&&<div className={blocked?"km-sync-block":"km-sync-warning"}>
       <div role="alert">
         {blocked?<><p>{t("Another tab changed this draft. Save your stops separately or load the newer draft.",
-          "Черновик изменён в другой вкладке. Сохраните свои остановки отдельно или откройте новую версию.", "La bozza è stata modificata in un’altra scheda. Salva le tue tappe a parte o carica la bozza più recente.")}</p>
-          <button onClick={preserve}>{t("Save separately","Сохранить отдельно", "Salva a parte")}</button>
-          <button onClick={discard}>{t("Reload draft","Загрузить черновик", "Ricarica bozza")}</button>
+          "Черновик изменён в другой вкладке. Сохраните свои остановки отдельно или откройте новую версию.", "La bozza è stata modificata in un’altra scheda. Salva le tue tappe a parte o carica la bozza più recente.", "Ce brouillon a changé dans un autre onglet. Enregistrez vos étapes séparément ou chargez la dernière version.")}</p>
+          <button onClick={preserve}>{t("Save separately","Сохранить отдельно", "Salva a parte", "Enregistrer séparément")}</button>
+          <button onClick={discard}>{t("Reload draft","Загрузить черновик", "Ricarica bozza", "Recharger le brouillon")}</button>
         </>:<>
-          <p>{phase==="full"?t("30 routes saved. Remove one in My account to save another.","Сохранено 30 маршрутов. Чтобы добавить новый, удалите один в кабинете.", "Hai salvato 30 itinerari. Eliminane uno da «Il mio account» per salvarne un altro."):
+          <p>{phase==="full"?t("30 routes saved. Remove one in My account to save another.","Сохранено 30 маршрутов. Чтобы добавить новый, удалите один в кабинете.", "Hai salvato 30 itinerari. Eliminane uno da «Il mio account» per salvarne un altro.", "Vous avez enregistré 30 itinéraires. Supprimez-en un dans Mon compte pour en ajouter un autre."):
             t("Browser storage is unavailable. Changes won’t be saved. Allow site storage or download your route file.",
-              "Хранилище браузера недоступно. Изменения не сохранятся. Разрешите хранение данных сайта или скачайте файл маршрута.", "Il browser non può salvare le modifiche. Consenti al sito di memorizzare dati o scarica il file dell’itinerario.")}</p>
-          {phase==="error"&&<button onClick={flush}>{t("Retry","Повторить", "Riprova")}</button>}
-          <button onClick={dismiss}>{t("Continue without saving","Продолжить без сохранения", "Continua senza salvare")}</button>
+              "Хранилище браузера недоступно. Изменения не сохранятся. Разрешите хранение данных сайта или скачайте файл маршрута.", "Il browser non può salvare le modifiche. Consenti al sito di memorizzare dati o scarica il file dell’itinerario.", "Stockage indisponible. Les modifications ne seront pas enregistrées. Autorisez le stockage du site ou téléchargez le fichier de votre itinéraire.")}</p>
+          {phase==="error"&&<button onClick={flush}>{t("Retry","Повторить", "Riprova", "Réessayer")}</button>}
+          <button onClick={dismiss}>{t("Continue without saving","Продолжить без сохранения", "Continua senza salvare", "Continuer sans enregistrer")}</button>
         </>}
       </div>
     </div>}
@@ -437,8 +437,8 @@ export default function Workspace({incoming,fromFile,loadFile,premiumUntil,catal
       <MapBrand lang={lang} switchLanguage={switchLanguage}/>
       {!panel&&!choosing&&<button className="km-menu" onClick={()=>{if(collectionOf(current,city))setCurrent("bishkek");open("menu")}}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h12"/></svg>{labels.menu}</button>}
       {choosing&&!panel?<div className="km-locate km-picking">
-        <button className="km-back" onClick={()=>open("trip")}>{t("Back","Назад", "Indietro")}</button>
-        <span>{route.ids.length?t("Choose the next stop","Выберите следующую точку", "Scegli la prossima tappa"):t("Choose a starting point","Выберите точку старта", "Scegli il punto di partenza")}</span>
+        <button className="km-back" onClick={()=>open("trip")}>{t("Back","Назад", "Indietro", "Retour")}</button>
+        <span>{route.ids.length?t("Choose the next stop","Выберите следующую точку", "Scegli la prossima tappa", "Choisir la prochaine étape"):t("Choose a starting point","Выберите точку старта", "Scegli il punto di partenza", "Choisir le départ")}</span>
       </div>:!quick&&panel!=="trip"&&<MapLocation lang={lang} current={tour&&selected?name(selected):name(collectionOf(current,city)?"bishkek":current)} overview={overview}/>}
     </div>
 
@@ -446,7 +446,7 @@ export default function Workspace({incoming,fromFile,loadFile,premiumUntil,catal
       choose={id=>{pick("");confirmClear(false);setProgramme(id);selectDay(-1);drawTrip(!!id);notify("")}} close={overview} custom={()=>open("trip")}
       name={name} applyPreset={preset=>{
         if(route.ids.length&&route.ids.join()!==preset.ids.join()&&!window.confirm(t(
-          "Replace your current stops with this route?","Заменить текущие остановки выбранным маршрутом?", "Vuoi sostituire le tappe attuali con questo itinerario?")))return;
+          "Replace your current stops with this route?","Заменить текущие остановки выбранным маршрутом?", "Vuoi sostituire le tappe attuali con questo itinerario?", "Remplacer vos étapes actuelles par cet itinéraire ?")))return;
         window.history.replaceState(null,"","/"+lang+"/map?preset="+preset.id);
         setDrafts(prev=>({...prev,custom:{ids:preset.ids,input:{}}}));
         setRoute({ids:preset.ids,preset:preset.id});open("trip");expand(false);
@@ -468,8 +468,8 @@ export default function Workspace({incoming,fromFile,loadFile,premiumUntil,catal
       <div ref={body} className="km-body">
         {floating&&<>
           {panel==="menu"&&premiumButton}
-          {panel==="menu"&&<nav className="km-actions" aria-label={t("Map navigation","Навигация по карте", "Navigazione sulla mappa")}>
-            <a className="km-soft" href={account}>{t("My account","Личный кабинет", "Il mio account")}</a>
+          {panel==="menu"&&<nav className="km-actions" aria-label={t("Map navigation","Навигация по карте", "Navigazione sulla mappa", "Navigation sur la carte")}>
+            <a className="km-soft" href={account}>{t("My account","Личный кабинет", "Il mio account", "Mon compte")}</a>
             <button className="km-soft" onClick={()=>open("places")}>{labels.places}</button>
             <button className="km-soft" onClick={()=>open("contacts")}>{labels.contacts}</button>
           </nav>}
@@ -484,7 +484,7 @@ export default function Workspace({incoming,fromFile,loadFile,premiumUntil,catal
           {!ids.length?<div className="km-start">
             <h2>{labels.trip}</h2>
             <RouteStartHint lang={lang}/>
-            <button className="km-primary" onClick={browseMap}>{t("Choose on the map","Выбрать на карте", "Scegli sulla mappa")}</button>
+            <button className="km-primary" onClick={browseMap}>{t("Choose on the map","Выбрать на карте", "Scegli sulla mappa", "Choisir sur la carte")}</button>
             <button className="km-soft" onClick={browsePlaces}>{labels.places}</button>
             {files}
           </div>:<>
@@ -494,16 +494,16 @@ export default function Workspace({incoming,fromFile,loadFile,premiumUntil,catal
             <NextChoices lang={lang} options={options} ids={ids} expanded={expanded} toggle={()=>expand(value=>!value)}
               suggestions={suggestions} name={name} choose={onPlace}>
               <div className="km-other">
-                <button className="km-soft" onClick={browseMap}>{t("Choose on the map","Выбрать на карте", "Scegli sulla mappa")}</button>
+                <button className="km-soft" onClick={browseMap}>{t("Choose on the map","Выбрать на карте", "Scegli sulla mappa", "Choisir sur la carte")}</button>
                 <button className="km-soft" onClick={browsePlaces}>{labels.places}</button>
               </div>
             </NextChoices>
             <div className="km-save-info">{sync||(premiumUntil
-              ? t("Favourites sync across devices. Routes and estimates stay in this browser.","Избранное синхронизируется между устройствами. Маршруты и сметы остаются в этом браузере.", "I preferiti si sincronizzano tra dispositivi. Itinerari e stime restano in questo browser.")
-              : t("Routes and favourites stay in this browser only. Download a PDF before clearing site data.","Маршруты и избранное хранятся только в этом браузере. Скачайте PDF до очистки данных сайта.", "Itinerari e preferiti restano solo in questo browser. Scarica un PDF prima di cancellare i dati del sito."))}</div>
+              ? t("Favourites sync across devices. Routes and estimates stay in this browser.","Избранное синхронизируется между устройствами. Маршруты и сметы остаются в этом браузере.", "I preferiti si sincronizzano tra dispositivi. Itinerari e stime restano in questo browser.", "Les favoris sont synchronisés entre vos appareils. Les itinéraires et les budgets restent dans ce navigateur.")
+              : t("Routes and favourites stay in this browser only. Download a PDF before clearing site data.","Маршруты и избранное хранятся только в этом браузере. Скачайте PDF до очистки данных сайта.", "Itinerari e preferiti restano solo in questo browser. Scarica un PDF prima di cancellare i dati del sito.", "Les itinéraires et les favoris restent dans ce navigateur. Téléchargez un PDF avant d’effacer les données du site."))}</div>
           </>}
           {premiumButton}
-          {!!saved.length&&<h3>{t("Saved routes","Сохранённые маршруты", "Itinerari salvati")}</h3>}
+          {!!saved.length&&<h3>{t("Saved routes","Сохранённые маршруты", "Itinerari salvati", "Itinéraires enregistrés")}</h3>}
           {saved.map((r,i)=><button key={i} className="km-choice" onClick={()=>selectRoute(r)}>{title(r)}</button>)}
         </>}
         {sync&&(!ids.length||panel!=="trip")&&<p role="status">{sync}</p>}

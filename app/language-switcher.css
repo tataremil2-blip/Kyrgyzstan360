@@ -10,3 +10,21 @@
   body .k360-header:has(.language-switcher-inline){gap:4px;padding-inline:8px}
   body .k360-header .k360-mobile-actions:has(.language-switcher-inline){gap:4px}
 }
+
+/* Keep the four language links and the menu accessible on compact screens. */
+@media (max-width: 440px) {
+  html body .k360-header:has(.language-switcher-inline) { gap: 5px; padding-inline: 10px; }
+  html body .k360-header .k360-mobile-actions { gap: 5px; }
+  html body .k360-header .language-switcher-inline,
+  html body .mobile-site-header > .language-switcher-inline { padding: 3px; gap: 0; }
+  html body .k360-header .language-switcher-inline a,
+  html body .mobile-site-header > .language-switcher-inline a {
+    padding: 9px 6px; font-size: 12px; letter-spacing: .04em;
+  }
+}
+@media (max-width: 359px) {
+  html body .k360-header:has(.language-switcher-inline) { padding-inline: 6px; }
+  html body .k360-header .k360-brand { font-size: 15px; }
+  html body .k360-header .language-switcher-inline a,
+  html body .mobile-site-header > .language-switcher-inline a { padding-inline: 4px; }
+}

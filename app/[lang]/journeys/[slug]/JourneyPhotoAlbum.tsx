@@ -23,7 +23,7 @@ export default function JourneyPhotoAlbum({ heading, images, locale, cover = fal
   const returnFocusRef = useRef<HTMLButtonElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const touchStartX = useRef<number | null>(null);
-  const copy = locale === "it" ? { close: "Chiudi album", previous: "Foto precedente", next: "La foto successiva", view: "Open photo" } : locale === "ru"
+  const copy = locale === "fr" ? { close: "Fermer l’album", previous: "Photo précédente", next: "Photo suivante", view: "Open photo" } : locale === "it" ? { close: "Chiudi album", previous: "Foto precedente", next: "La foto successiva", view: "Open photo" } : locale === "ru"
     ? { close: "Закрыть альбом", previous: "Предыдущая фотография", next: "Следующая фотография", view: "Открыть фотографию" }
     : { close: "Close album", previous: "Previous photo", next: "Next photo", view: "Open photo" };
 

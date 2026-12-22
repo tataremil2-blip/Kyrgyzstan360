@@ -14,6 +14,11 @@
       "amount": "17.000 KGS (≈ 194 $)",
       "unit": "a persona · weekend ordinari",
       "source": "ski-weekend-bishkek"
+    },
+    "fr": {
+      "amount": "17 000 KGS (≈ 194 $)",
+      "unit": "par personne · hors jours fériés",
+      "source": "ski-weekend-bishkek"
     }
   },
   "ski-weekend-almaty": {
@@ -30,6 +35,11 @@
     "it": {
       "amount": "da 26.200 KGS (≈ 300 $)",
       "unit": "a persona",
+      "source": "ski-weekend-almaty"
+    },
+    "fr": {
+      "amount": "à partir de 26 200 KGS (≈ 300 $)",
+      "unit": "par personne",
       "source": "ski-weekend-almaty"
     }
   },
@@ -48,6 +58,11 @@
       "amount": "da 262.300 KGS (≈ 3.000 $)",
       "unit": "per spedizione",
       "source": "kel-suu-winter-expedition"
+    },
+    "fr": {
+      "amount": "à partir de 262 300 KGS (≈ 3 000 $)",
+      "unit": "par expédition",
+      "source": "kel-suu-winter-expedition"
     }
   },
   "enilchek-winter-expedition": {
@@ -64,6 +79,11 @@
     "it": {
       "amount": "da 104.900 KGS (≈ 1.200 $)",
       "unit": "per spedizione",
+      "source": "enilchek-winter-expedition"
+    },
+    "fr": {
+      "amount": "à partir de 104 900 KGS (≈ 1 200 $)",
+      "unit": "par expédition",
       "source": "enilchek-winter-expedition"
     }
   },
@@ -82,6 +102,11 @@
       "amount": "196.300 KGS (≈ 2.245 $ / 2.090 €)",
       "unit": "per spedizione privata",
       "source": "winter-freeride-8-days"
+    },
+    "fr": {
+      "amount": "196 300 KGS (≈ 2 245 $ / 2 090 €)",
+      "unit": "par expédition privée",
+      "source": "winter-freeride-8-days"
     }
   },
   "individual": {
@@ -96,6 +121,10 @@
     "it": {
       "amount": "da 157.400 KGS (≈ 1.800 $)",
       "unit": "programma privato · preventivo su richiesta"
+    },
+    "fr": {
+      "amount": "à partir de 157 400 KGS (≈ 1 800 $)",
+      "unit": "circuit privé · devis sur demande"
     }
   },
   "central-asia-25-days": {
@@ -112,6 +141,11 @@
     "it": {
       "amount": "da 1.408.900 KGS (≈ 16.111 $ / 15.000 €)",
       "unit": "stima per un massimo di 4 ospiti",
+      "source": "central-asia-25-days"
+    },
+    "fr": {
+      "amount": "à partir de 1 408 900 KGS (≈ 16 111 $ / 15 000 €)",
+      "unit": "estimation pour 4 voyageurs maximum",
       "source": "central-asia-25-days"
     }
   },
@@ -130,6 +164,11 @@
       "amount": "306.100 KGS (≈ 3.500 $)",
       "unit": "stima per l’intero gruppo",
       "source": "osh-to-bishkek"
+    },
+    "fr": {
+      "amount": "306 100 KGS (≈ 3 500 $)",
+      "unit": "estimation pour tout le groupe",
+      "source": "osh-to-bishkek"
     }
   },
   "highland-loop": {
@@ -146,6 +185,11 @@
     "it": {
       "amount": "Prezzo su richiesta",
       "unit": "per veicolo · fino a 4 ospiti",
+      "source": "highland-loop"
+    },
+    "fr": {
+      "amount": "Prix sur demande",
+      "unit": "par véhicule · 4 voyageurs maximum",
       "source": "highland-loop"
     }
   },
@@ -168,6 +212,11 @@
     "it": {
       "amount": "1.750 €",
       "unit": "a persona · gruppi da 3 persone",
+      "source": "group"
+    },
+    "fr": {
+      "amount": "1 750 €",
+      "unit": "par personne · groupes de 3 ou plus",
       "source": "group"
     }
   }

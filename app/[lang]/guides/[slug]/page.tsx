@@ -31,16 +31,16 @@ export default async function GuidePage({ params }: Props) {
   if (!isLocale(lang) || !guide) notFound();
   const ru = lang === "ru";
   const text = guide[lang];
-  const formatDate = new Intl.DateTimeFormat(lang === "it" ? "it-IT" : ru ? "ru-RU" : "en-GB", { dateStyle: "long", timeZone: "UTC" });
+  const formatDate = new Intl.DateTimeFormat(lang === "fr" ? "fr-FR" : lang === "it" ? "it-IT" : ru ? "ru-RU" : "en-GB", { dateStyle: "long", timeZone: "UTC" });
   const more = relatedGuides(guide);
   return <main className="k360-home k360-landing advice">
     <SeoJsonLd data={pageSchema(lang, "/guides/" + slug)} />
     <LandingHeader lang={lang} guides />
     <div className="k360-container">
-      <nav className="advice-crumbs" aria-label={lang === "it" ? "Pancromo" : ru ? "Навигация" : "Breadcrumb"}>
+      <nav className="advice-crumbs" aria-label={lang === "fr" ? "Fil d’Ariane" : lang === "it" ? "Pancromo" : ru ? "Навигация" : "Breadcrumb"}>
         <LocalizedAnchor href="/">{ru ? "Главная" : "Home"}</LocalizedAnchor>
         <span aria-hidden="true">/</span>
-        <LocalizedAnchor href="/guides">{lang === "it" ? "Consigli di viaggio di Emil" : ru ? "Советы Эмиля" : "Emil’s travel tips"}</LocalizedAnchor>
+        <LocalizedAnchor href="/guides">{lang === "fr" ? "Emil, conseils de voyage" : lang === "it" ? "Consigli di viaggio di Emil" : ru ? "Советы Эмиля" : "Emil’s travel tips"}</LocalizedAnchor>
       </nav>
       <article>
         <header className="advice-split">
@@ -52,9 +52,9 @@ export default async function GuidePage({ params }: Props) {
               {ru ? "Эмиль Закиров" : "Emil Zakirov"} <span aria-hidden="true">↗</span>
             </LocalizedAnchor>
             <div className="advice-dates">
-              {guide.published === guide.updated ? (lang === "it" ? "Pubblicato e aggiornato " : ru ? "Опубликовано и обновлено " : "Published and updated ") : (lang === "it" ? "Pubblicato " : ru ? "Опубликовано " : "Published ")}
+              {guide.published === guide.updated ? (lang === "fr" ? "Publié et mis à jour " : lang === "it" ? "Pubblicato e aggiornato " : ru ? "Опубликовано и обновлено " : "Published and updated ") : (lang === "fr" ? "Publié " : lang === "it" ? "Pubblicato " : ru ? "Опубликовано " : "Published ")}
               <time dateTime={guide.published}>{formatDate.format(new Date(guide.published))}</time>
-              {guide.updated !== guide.published && <> · {lang === "it" ? "Aggiornato " : ru ? "Обновлено " : "Updated "}
+              {guide.updated !== guide.published && <> · {lang === "fr" ? "Mise à jour " : lang === "it" ? "Aggiornato " : ru ? "Обновлено " : "Updated "}
                 <time dateTime={guide.updated}>{formatDate.format(new Date(guide.updated))}</time></>}
             </div>
           </div>
@@ -65,8 +65,8 @@ export default async function GuidePage({ params }: Props) {
           </figure>
         </header>
         {text.sections.length >= 4 && <details className="advice-contents">
-          <summary>{lang === "it" ? "In questa guida" : ru ? "В этой статье" : "In this guide"} <span aria-hidden="true">+</span></summary>
-          <nav aria-label={lang === "it" ? "Profilazioni" : ru ? "Разделы статьи" : "Guide sections"}>
+          <summary>{lang === "fr" ? "Dans ce guide" : lang === "it" ? "In questa guida" : ru ? "В этой статье" : "In this guide"} <span aria-hidden="true">+</span></summary>
+          <nav aria-label={lang === "fr" ? "Sections directrices" : lang === "it" ? "Profilazioni" : ru ? "Разделы статьи" : "Guide sections"}>
             {text.sections.map(({ heading }, i) => <a key={heading} href={"#part-" + (i + 1)}>{heading}</a>)}
           </nav>
         </details>}
@@ -99,28 +99,28 @@ export default async function GuidePage({ params }: Props) {
               </LocalizedAnchor>}
             </section>)}
             <aside className="advice-note">
-              <strong>{lang === "it" ? "La punta di Emil" : ru ? "Совет Эмиля" : "Emil’s tip"}</strong>
+              <strong>{lang === "fr" ? "Emil, pointe" : lang === "it" ? "La punta di Emil" : ru ? "Совет Эмиля" : "Emil’s tip"}</strong>
               <p>{text.tip}</p>
             </aside>
             {guide.sources && <div className="advice-sources">
-              <strong>{lang === "it" ? "Ulteriori informazioni" : ru ? "По теме" : "Further reading"}</strong>
+              <strong>{lang === "fr" ? "Pour en savoir plus" : lang === "it" ? "Ulteriori informazioni" : ru ? "По теме" : "Further reading"}</strong>
               {guide.sources.map(s => <a href={s.href} key={s.href}>{s.label} ↗</a>)}
             </div>}
             <div className="advice-links">
               <LocalizedAnchor className="k360-primary-button" data-build-adventure href={`/plan-your-trip?guide=${guide.slug}`}>{guide.inquiry[lang].label} →</LocalizedAnchor>
-              <LocalizedAnchor className="k360-text-link" href="/tours">{lang === "it" ? "Sfoglia i tour" : ru ? "Готовые туры" : "Browse tours"} →</LocalizedAnchor>
+              <LocalizedAnchor className="k360-text-link" href="/tours">{lang === "fr" ? "Parcourir les visites" : lang === "it" ? "Sfoglia i tour" : ru ? "Готовые туры" : "Browse tours"} →</LocalizedAnchor>
             </div>
           </div>
         </div>
       </article>
       {slug === "karakol-jyrgalan-skiing" && <FieldClips lang={lang} clips={winterClips}
-        title={lang === "it" ? "Dalla seggiovia alla neve fresca" : ru ? "От подъёмника до целины" : "From the chairlift to fresh snow"} />}
+        title={lang === "fr" ? "Du télésiège à la neige fraîche" : lang === "it" ? "Dalla seggiovia alla neve fresca" : ru ? "От подъёмника до целины" : "From the chairlift to fresh snow"} />}
       {slug === "kyrgyzstan-itinerary-7-or-10-days" && <FieldClips lang={lang} clips={eastClips}
-        title={lang === "it" ? "Si ferma intorno a Issyk-Kul" : ru ? "Остановки у Иссык-Куля" : "Stops around Issyk-Kul"} />}
+        title={lang === "fr" ? "Arrête autour d’Issyk-Koul" : lang === "it" ? "Si ferma intorno a Issyk-Kul" : ru ? "Остановки у Иссык-Куля" : "Stops around Issyk-Kul"} />}
       <section className="k360-section advice-next">
         <div className="home-heading">
-          <h2>{lang === "it" ? "Continua a leggere" : ru ? "Читайте дальше" : "Keep reading"}</h2>
-          <LocalizedAnchor href="/guides" className="k360-text-link">{lang === "it" ? "Tutti gli articoli" : ru ? "Все статьи" : "All guides"} →</LocalizedAnchor>
+          <h2>{lang === "fr" ? "Continuez à lire" : lang === "it" ? "Continua a leggere" : ru ? "Читайте дальше" : "Keep reading"}</h2>
+          <LocalizedAnchor href="/guides" className="k360-text-link">{lang === "fr" ? "Tous les conseils" : lang === "it" ? "Tutti gli articoli" : ru ? "Все статьи" : "All guides"} →</LocalizedAnchor>
         </div>
         <GuideCards lang={lang} items={more} compact />
       </section>

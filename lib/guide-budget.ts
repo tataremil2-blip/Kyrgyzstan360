@@ -4,7 +4,7 @@ export const budgetGuide: TravelGuide = {
   published: "2026-12-20", updated: "2026-12-20",
   inquiry: {
     ru: { label: "Узнать стоимость тура на 8 дней", context: "Прошу рассчитать 8-дневную поездку на внедорожнике через Сон-Куль и Кёль-Суу с водителем для нашей группы." },
-    en: { label: "Get a quote for the 8-day trip", context: "Please quote the 8-day 4×4 trip via Song-Kul and Kel-Suu with a driver for our group." }, it: { label: "Richiedi un preventivo per il viaggio di 8 giorni", context: "Vi preghiamo di citare il viaggio di 8 giorni 4×4 via Song-Kul e Kel-Suu con un driver per il nostro gruppo." },
+    en: { label: "Get a quote for the 8-day trip", context: "Please quote the 8-day 4×4 trip via Song-Kul and Kel-Suu with a driver for our group." }, fr: { label: "Obtenez une soumission pour le voyage de 8 jours", context: "Veuillez citer le voyage de 8 jours 4×4 via Son-Koul et Kel-Suu avec un chauffeur pour notre groupe." }, it: { label: "Richiedi un preventivo per il viaggio di 8 giorni", context: "Vi preghiamo di citare il viaggio di 8 giorni 4×4 via Song-Kul e Kel-Suu con un driver per il nostro gruppo." },
   },
   slug: "kyrgyzstan-road-trip-cost",
   image: "/field/mountain-bend.webp",
@@ -106,6 +106,54 @@ export const budgetGuide: TravelGuide = {
     tip: "Ask your yurt host whether dinner is included. If it is, adjust your food budget so you only count it once. Download the PDF estimate and check it with your travel companions.",
     relatedLabel: "A 10-day alternative with a guide",
     mapLabel: "Estimate the 10-day alternative on the map",
+  },
+  fr: {
+    title: "Combien coûte un voyage de 8 jours en voiture au Kirghizistan ?",
+    description: "Comment quatre voyageurs ont divisé le coût d’une location 4×4, sept nuits et un dépôt remboursable lors d’un voyage en voiture de Bichkek à Son-Koul et Kel-Suu.",
+    category: "Budget des voyages",
+    alt: "Deux 4×4s arrondissant un virage sur une montagne enneigée",
+    lead: "Quatre personnes partageant une location 4×4 dépenseraient environ 909 $ chacune sur cette boucle de huit jours. Dans notre exemple, le groupe a également besoin de 700 $ pour un dépôt remboursable lors de la prise de la voiture.",
+    tableTitle: "A KyrgyzMap pour quatre voyageurs",
+    rows: [
+      ["A/R de Bichkek", "1,726 km"],
+      ["Total du groupe, y compris le dépôt", "$4,334.54"],
+      ["Dépôt remboursable pour un véhicule", "$700"],
+      ["Frais de groupe après remboursement intégral", "$3,634.54"],
+      ["Par personne pour le voyage", "≈ $908.64"],
+      ["Par personne et par jour", "≈ $113.58"],
+    ],
+    sections: [
+      {
+        heading: "Comment diviser le dépôt de location",
+        paragraphs: [
+          "Si vous partagez tout également, réservez 175 $ de plus chacun. D’accord sur qui versera le dépôt au bureau de location et comment ils retourneront chacun, partagez une fois le remboursement arrive.",
+          "Soustrayez le montant total de 700 $ de 4 334,54 $ et vous obtenez 3 634,54 $ en frais de voyage. Diviser par quatre voyageurs, puis par huit jours, pour une moyenne quotidienne de 113,58 $ chacun.",
+        ],
+      },
+      {
+        heading: "Pourquoi tu t'arrêtes ?",
+        paragraphs: [
+          "Notre première carte n’a eu que 12 arrêts. Il s’est établi à 1668 km et 3621.26 $ après le remboursement. Dans l’itinéraire complet, nous avons également marqué Naryn, Kaji-Sai et le retour à Karakol après Altyn Arashan. Ces changements ont ajouté environ 58 km et 13,28 $ pour l’ensemble du groupe.",
+          "Un choix chez Kel-Suu peut faire une plus grande différence. À environ 50 $ par cavalier, quatre chevaux coûtent 200 $. Un transfert local pour le groupe coûte environ 150 $. Vérifiez les prix au camp et voyez quelle option vous avez déjà inclus dans la calculatrice.",
+        ],
+      },
+      {
+        heading: "Où ajouter une nuit supplémentaire",
+        paragraphs: [
+          "Nous passons les quatre premières nuits à Chon-Kemin, à Son-Koul, à Tash Rabat et à Kok-Kiya. Nous restons ensuite à Naryn, Kaji-Sai et Karakol. Si vos hôtes facturent par invité, multipliez le tarif moyen par nuit par sept nuits et quatre invités.",
+          "Tu veux une journée complète à Kel-Suu ? Sous -Dates et séjours, prolonger le voyage à neuf jours et ajouter une deuxième nuit à Kok-Kiya. En plus de cette nuit supplémentaire, permettre un jour de plus de location de voiture et de repas pour quatre.",
+        ],
+      },
+      {
+        heading: "Comment comparer un voyage guidé",
+        paragraphs: [
+          "Gardez les mêmes dates et la même taille de groupe et passez à -Jeep guided tour. Le montant prévu couvre désormais le temps, les repas et le logement du conducteur ainsi que le kilométrage du véhicule. Comparez ce chiffre avec votre total auto-drive après le remboursement du dépôt. Emil confirmera le prix du tour sur demande.",
+        ],
+      },
+    ],
+    tip: "Demandez à votre hôte de yourte si le dîner est inclus. Si c’est le cas, ajustez votre budget alimentaire pour que vous ne le comptiez qu’une seule fois. Téléchargez l’estimation au format PDF et vérifiez-la auprès de vos compagnons de voyage.",
+    relatedLabel: "Une alternative de 10 jours avec un guide",
+    mapLabel: "Estimer l’alternative de 10 jours sur la carte",
   },
   it: {
     title: "Quanto costa un viaggio di 8 giorni in Kirghizistan?",

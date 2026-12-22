@@ -39,7 +39,8 @@ function parseService(input: unknown, ids: Set<string>): Activity {
   ids.add(id);
   // Legacy rate sheets only stored English and Russian labels.
   const hasItalian = !!input.label && Object.hasOwn(input.label, "it");
-  fields(input.label, hasItalian ? ["en", "ru", "it"] : ["en", "ru"]);
+  const hasFrench = !!input.label && Object.hasOwn(input.label, "fr");
+  fields(input.label, ["en", "ru", ...(hasItalian ? ["it"] : []), ...(hasFrench ? ["fr"] : [])]);
   valid(typeof selected === "boolean" && (unit === "person" || unit === "group") &&
     (kind === "activity" || kind === "ticket") && (!base || base.kind === kind));
   valid(Array.isArray(places) && new Set(places).size === places.length &&
@@ -52,7 +53,8 @@ function parseService(input: unknown, ids: Set<string>): Activity {
       places.length === 1 && places[0] === "altyn-arashan");
   }
   return { id, unit, selected, kind, price: amount(input.price), places: [...places],
-    label: { ru: label(input.label.ru), en: label(input.label.en), it: label(hasItalian ? input.label.it : base?.label.it ?? input.label.en) } };
+    label: { ru: label(input.label.ru), en: label(input.label.en), it: label(hasItalian ? input.label.it : base?.label.it ?? input.label.en),
+      fr: label(hasFrench ? input.label.fr : base?.label.fr ?? input.label.en) } };
 }
 
 export function parseRates(input: unknown): Rates {

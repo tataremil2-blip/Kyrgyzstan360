@@ -4,7 +4,7 @@ export const kelSuuGuide: TravelGuide = {
   published: "2026-12-20", updated: "2026-12-20",
   inquiry: {
     ru: { label: "Спланировать поездку на Кёль-Суу", context: "Хочу поехать на Кёль-Суу с ночёвкой в Кок-Кие. Подскажите, как организовать пропуск и дорогу к озеру." },
-    en: { label: "Plan my trip to Kel-Suu", context: "I’d like to visit Kel-Suu and stay in Kok-Kiya. Please advise on permits and getting to the lake." }, it: { label: "Organizza il mio viaggio a Kel-Suu", context: "Vorrei visitare Kel-Suu e rimanere a Kok-Kiya. Si prega di consigliare su permessi e arrivare al lago." },
+    en: { label: "Plan my trip to Kel-Suu", context: "I’d like to visit Kel-Suu and stay in Kok-Kiya. Please advise on permits and getting to the lake." }, fr: { label: "Prévoyez mon voyage à Kel-Suu", context: "J’aimerais visiter Kel-Suu et rester à Kok-Kiya. Veuillez donner des conseils sur les permis et aller au lac." }, it: { label: "Organizza il mio viaggio a Kel-Suu", context: "Vorrei visitare Kel-Suu e rimanere a Kok-Kiya. Si prega di consigliare su permessi e arrivare al lago." },
   },
   slug: "kel-suu-kok-kiya",
   image: "/field/kel-suu-cliffs.webp",
@@ -82,6 +82,42 @@ export const kelSuuGuide: TravelGuide = {
     tip: "Save two pins on your phone, one for your yurt and one for the pickup point. It’s much easier to agree on where to meet after the walk when you can point to both.",
     mapLabel: "Find Kel-Suu on the map",
     relatedLabel: "See the loop via Kok-Kiya",
+  },
+  fr: {
+    title: "Comment atteindre le lac Kel-Suu depuis Kok-Kiya",
+    category: "Lacs de montagne",
+    description: "Prévoyez une nuit à Kok-Kiya, comparez la marche, l’équitation et les transferts locaux au lac Kel-Suu, et décidez de rester une deuxième nuit avant de conduire à Naryn.",
+    alt: "Des falaises sombres se reflètent dans l’eau du lac Kel-Suu",
+    lead: "De la rive de Kel-Suu, vous ne pouvez voir que le premier virage. J’aime garder une matinée libre pour une promenade en bateau pour voir ce qui se trouve autour de ce coin. C’est pour ça qu’on dort dans la vallée de Kok-Kiya la veille.",
+    tableTitle: "Aller au lac depuis notre camp",
+    rows: [
+      ["À pied", "Environ 5 km par chemin. Le sentier peut commencer plus loin si vous restez dans un autre camp."],
+      ["A cheval", "Autoriser environ 50 USD par personne. Réservez des chevaux la veille."],
+      ["Transfert local", "Environ 150 USD pour le groupe au point de chute. Vérifier la capacité des sièges et les dispositions de retour."],
+    ],
+    sections: [
+      { heading: "Avant de voyager", paragraphs: [
+        "Kel-Suu est dans une zone frontalière. Lors de nos voyages, nous organisons un permis pour chaque voyageur et une escorte. Prenez contact au moins deux semaines avant le départ. Mon service de permis coûte 40 € par personne pour 2026–27. Si vous avez réservé une visite, vérifiez si les frais sont inclus.",
+        "Vérifiez les dates et la zone du permis délivré et emballez votre passeport original. Demandez au camp ou à la maison d’hôtes de la yourte d’envoyer une épingle pour le point de rencontre. La broche de lac ne vous emmène pas à votre logement.",
+      ] },
+      { heading: "Que demander au dîner",
+        photo: {
+          src: "/field/kel-suu-trail.webp", position: "50% 47%",
+          alt: "Des pentes rocheuses sur l’approche de Kel-Suu",
+          caption: "Les falaises entrent en vue bien avant que vous puissiez voir le lac.",
+        },
+        paragraphs: [
+        "Laissez votre voiture dans la vallée et marchez jusqu’au sentier. Demandez à vos hôtes de prendre le petit déjeuner, quand les chevaux seront prêts, le point de retour et si les bateaux sont susceptibles de courir. Les excursions en bateau dépendent du temps et du niveau de l’eau.",
+        "Pour trois personnes, le cheval et un véhicule fonctionnent à peu près pareil. Pour quatre, un véhicule pourrait sauver le groupe autour de 50 USD si tout le monde correspond. Vérifiez si le devis inclut le temps d’attente et le voyage de retour. Budget séparément pour une promenade en bateau à moins qu’il ne fasse partie de votre forfait.",
+      ] },
+      { heading: "Une nuit ou deux ?", paragraphs: [
+        "Quand nous restons à Kok-Kiya, nous nous en sommes sortis tôt, nous sommes retournés au camp avant le déjeuner et nous sommes partis pour Naryn. Nous avons mis de côté environ sept heures pour cette promenade. La carte montre seulement 142 km, ce qui fait de ce point l’un des plus faciles à sous-estimer.",
+        "Si vous voulez marcher les deux côtés et passer un moment sur l’eau, je vous réserve une deuxième nuit à Kok-Kiya. Vous pouvez attendre un bateau sans regarder l’horloge et commencer la route vers Naryn le lendemain matin.",
+      ] },
+    ],
+    tip: "Garde deux broches sur ton téléphone, une pour ta yourte et une pour le point de ramassage. Il est beaucoup plus facile de s’entendre sur l’endroit où se rencontrer après la promenade quand vous pouvez pointer vers les deux.",
+    mapLabel: "Retrouvez Kel-Suu sur la carte",
+    relatedLabel: "Voir la boucle via Kok-Kiya",
   },
   it: {
     title: "Come raggiungere il lago Kel-Suu da Kok-Kiya",

@@ -773,16 +773,22 @@ test("only a matching paid annual map record extends Premium beyond the trial",a
   assert.equal(api.canExplore((await login(customer)).user.account),false);
 });
 
-test("Italian login email preserves the invitation and the requested language",async()=>{
+for(const [lang,subject,cta] of [
+  ["it","Accedi a Kyrgyzstan360",/Apri itinerario/],
+  ["fr","Connexion à Kyrgyzstan360",/Ouvrir l’itinéraire/],
+])test("login email preserves the invitation and the requested language in "+lang,async()=>{
   const {post,messages}=routeFixture();
-  const result=await post({action:"request",email:customer,lang:"it",token:"ok",invitation:sharedPlan});
+  const result=await post({action:"request",email:customer,lang,token:"ok",invitation:sharedPlan});
   assert.equal(result.status,200);
   const {message}=messages.at(-1);
-  assert.equal(message.subject,"Accedi a Kyrgyzstan360");
-  assert.match(message.html,/Apri itinerario/);
+  assert.equal(message.subject,subject);
+  assert.match(message.html,cta);
   const url=new URL(message.text.trim().split("\n").at(-1));
-  assert.equal(url.origin+url.pathname+url.search,origin+"/it/my-travel");
+  assert.equal(url.origin+url.pathname+url.search,origin+"/"+lang+"/my-travel");
   const params=new URLSearchParams(url.hash.slice(1));
-  const confirmed=await post({action:"confirm",lang:"it",key:params.get("login"),invite:params.get("invite"),reminder:true});
+  const confirmed=await post({action:"confirm",lang,key:params.get("login"),invite:params.get("invite"),reminder:true});
   assert.deepEqual(await confirmed.json(),{ok:true,invitation:sharedPlan});
+  const logout=await post({action:"logout",lang});
+  assert.equal(logout.status,303);
+  assert.equal(logout.headers.get("location"),origin+"/"+lang+"/my-travel");
 });

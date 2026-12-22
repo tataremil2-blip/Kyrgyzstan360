@@ -11,11 +11,11 @@ import TripRoadmap from "./TripRoadmap";
 import "./about-emil.css";
 
 const moments = [
-  { src: "/journeys/12-days/camp-by-lake.jpeg", width: 916, height: 1280, ru: "Вид из палатки на озеро Сары-Челек", en: "Lake Sary-Chelek seen from our tent", it: "Il lago Sary-Chelek visto dalla nostra tenda" },
-  { src: "/journeys/12-days/mountain-trail.jpeg", width: 915, height: 1280, ru: "Путешественник переходит ручей по брёвнам", en: "A hiker crossing a stream on a log bridge", it: "Un escursionista attraversa un torrente su una passerella di tronchi" },
-  { src: "/winter/horses.jpg", width: 1400, height: 904, ru: "Два всадника на зелёном холме", en: "Two riders on a grassy hill", it: "Due cavalieri su una collina erbosa" },
-  { src: "/winter/expedition/group-ski-tour.jpg", width: 590, height: 1280, ru: "Группа лыжников на заснеженном склоне", en: "A group of skiers on a snowy slope", it: "Un gruppo di sciatori su un pendio innevato" },
-  { src: "/hero-kyrgyzstan.jpg", width: 2400, height: 1594, ru: "Горная долина Кыргызстана", en: "A mountain valley in Kyrgyzstan", it: "Una valle di montagna in Kirghizistan" },
+  { src: "/journeys/12-days/camp-by-lake.jpeg", width: 916, height: 1280, ru: "Вид из палатки на озеро Сары-Челек", en: "Lake Sary-Chelek seen from our tent", fr: "Lac Sary-Chelek vu de notre tente", it: "Il lago Sary-Chelek visto dalla nostra tenda" },
+  { src: "/journeys/12-days/mountain-trail.jpeg", width: 915, height: 1280, ru: "Путешественник переходит ручей по брёвнам", en: "A hiker crossing a stream on a log bridge", fr: "Un randonneur traversant un ruisseau sur un pont en bois rond", it: "Un escursionista attraversa un torrente su una passerella di tronchi" },
+  { src: "/winter/horses.jpg", width: 1400, height: 904, ru: "Два всадника на зелёном холме", en: "Two riders on a grassy hill", fr: "Deux coureurs sur une colline herbeuse", it: "Due cavalieri su una collina erbosa" },
+  { src: "/winter/expedition/group-ski-tour.jpg", width: 590, height: 1280, ru: "Группа лыжников на заснеженном склоне", en: "A group of skiers on a snowy slope", fr: "Un groupe de skieurs sur une pente enneigée", it: "Un gruppo di sciatori su un pendio innevato" },
+  { src: "/hero-kyrgyzstan.jpg", width: 2400, height: 1594, ru: "Горная долина Кыргызстана", en: "A mountain valley in Kyrgyzstan", fr: "Une vallée de montagne au Kirghizistan", it: "Una valle di montagna in Kirghizistan" },
 ];
 
 const copy = {
@@ -50,6 +50,22 @@ const copy = {
     journeys: "All stories",
     callout: "What would you love to see in Kyrgyzstan?",
     plan: "Plan your trip",
+  },
+  fr: {
+    byline: "Emil Zakirov · Fondateur de Kyrgyzstan360",
+    title: "De la ville aux montagnes",
+    story: [
+      "J’ai géré des affaires en ville. Puis je suis tombé amoureux des routes de montagne. I.V. a travaillé dans le tourisme depuis 2020, montrant des invités autour du Kirghizistan et de ses voisins.",
+      "Quand Daniel écrit de Suisse pour dire qu’il avait toujours voulu camper par un lac de montagne, j’ai suggéré à Sary-Chelek. Tout comme nous avons fini de lancer notre tente, il a commencé à pleuvoir. Le matin, j’ai dézippé la tente et j’ai vu les montagnes se refléter dans l’eau juste devant nous.",
+      "C’est pourquoi je commence par demander ce qui vous amène ici. Parfois, un trajet plus court vaut le coup pour un coucher de soleil ou une nuit de plus près du lac.",
+    ],
+    storyLink: "Voyages avec moi",
+    registration: "Certificat d’enregistrement d’entreprise",
+    options: "Comment planifier un voyage",
+    gallery: "Sur la route avec mes invités",
+    journeys: "Tous les récits",
+    callout: "Que voudriez-vous voir au Kirghizistan ?",
+    plan: "Préparer mon voyage",
   },
   it: {
     byline: "Emil Zakirov · Fondatore di Kyrgyzstan360",

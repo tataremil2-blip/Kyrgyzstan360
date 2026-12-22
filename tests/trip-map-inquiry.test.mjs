@@ -98,7 +98,7 @@ const empty = () => null;
 const page = load("app/[lang]/plan-your-trip/page.tsx", {
   "@/lib/travel-guides": guides, "@/lib/trip-pdf/catalog.json": catalog,
   "@/lib/travel/map-intent": map, "@/lib/trip-pdf/tour-routes.json": tours,
-  "@/lib/i18n": { isLocale: lang => ["ru", "en"].includes(lang) }, "@/lib/seo": {},
+  "@/lib/i18n": { isLocale: lang => ["ru", "en", "it", "fr"].includes(lang) }, "@/lib/seo": {},
   "./TripRequestForm": props => { selection = props; return null; },
   "../MiniGuide": empty, "../SiteMark": empty, "./TripBackLink": empty, "../HomeNavLinks": empty,
   "../Messengers": empty, "../MobileNav": empty, "@/app/LanguageSwitcher": empty,
@@ -112,6 +112,25 @@ async function inspect(lang, query) {
   assert.ok(selection);
   return selection;
 }
+
+test("French enquiries preserve the itinerary, map selection and French tour source", async () => {
+  const route = await inspect("fr", { stops: "bishkek,burana,bishkek" });
+  assert.equal(route.context, "Je souhaite un devis pour cet itinéraire. Bichkek → Tour de Bourana → Bichkek");
+  assert.equal(route.page, "/fr/map");
+  assert.equal(route.routeHref, "/fr/map?stops=bishkek,burana,bishkek");
+
+  const guide = catalog.guides.find(item => item.id === "three-issyk-kul");
+  const fromBook = await inspect("fr", { bookRoute: guide.id });
+  assert.equal(fromBook.initialDuration, "3");
+  assert.equal(fromBook.context, "Circuit en 4×4 avec guide · " + guide.fr);
+  assert.equal(fromBook.routeHref, "/fr/map?guide=" + guide.id + "&view=tours");
+
+  const group = tours.find(item => item.id === "group");
+  const fromMap = await inspect("fr", { trip: group.title.fr, from: "/fr/tours/group" });
+  assert.equal(fromMap.source, "group");
+  assert.equal(fromMap.page, "/fr/tours/group");
+  assert.equal(fromMap.initialDuration, String(group.days.length));
+});
 
 test("compact map cards allow a first stop or return visit, but never adjacent duplicates or a stop over the limit", () => {
   const PlaceQuick = load("app/[lang]/map/PlaceQuick.tsx", {

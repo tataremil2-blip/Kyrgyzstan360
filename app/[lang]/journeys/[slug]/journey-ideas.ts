@@ -47,6 +47,24 @@ const ideas: Record<string, Record<Locale, Idea>> = {
       prompt: "Tell me your group size, how many days you have and what each friend would love to do. We’ll work out where to stay and what the trip would cost.",
       ctaLabel: "Plan a trip to the lakes",
     },
+    fr: {
+      title: "Sur la route des lacs du Kirghizistan entre amis",
+      subtitle: "Donnez à vos amis une matinée gratuite. L’un veut monter, l’autre veut prendre une caméra jusqu’à la rive. Quel lac voulez-vous rester ?",
+      photos: ["A 4×4 sur une piste de montagne", "Paysages montagneux au Kirghizistan"],
+      sections: [
+        { heading: "La première nuit à Son-Koul", paragraphs: [
+          "Notre itinéraire privé de six jours est un point de départ utile. De Bichkek, la route traverse Kochkor et monte jusqu’à Son-Koul. Je garderais la soirée libre pour une promenade le long de la rive et le dîner dans une yourte.",
+          "Si vous voulez monter, dites-le-moi avant de partir. Nous pouvons demander aux hôtes du camp des chevaux et choisir un point de rencontre avec des amis qui restent près de l’eau.",
+        ] },
+        { heading: "Quand un jour supplémentaire fait une différence", paragraphs: [
+          "A Kok-Kiya, vous avez toujours le voyage à Kel-Suu devant vous. De notre camp il est environ cinq kilomètres par chemin. Certains amis pourraient marcher pendant que d’autres roulent. Acceptez une réunion au lac la veille.",
+          "On va généralement à Naryn cet après-midi-là. Pour une journée complète au lac, je voudrais ajouter une deuxième nuit à Kok-Kiya. C’est comme ça que nous avons organisé ce voyage de Daniel d’Osh à Bichkek.",
+        ] },
+      ],
+      ctaHeading: "Dans quel lac resteriez-vous plus longtemps ?",
+      prompt: "Dites-moi votre taille de groupe, combien de jours vous avez et ce que chaque ami aimerait faire. Nous allons travailler où rester et ce que le voyage coûterait.",
+      ctaLabel: "Planifiez un voyage dans les lacs",
+    },
     it: {
       title: "Una gita in strada ai laghi del Kirghizistan con gli amici",
       subtitle: "Date ai vostri amici una mattinata libera. Uno vuole cavalcare, un altro vuole portare una telecamera giù alla riva. A quale lago soggiorneresti?",
@@ -103,6 +121,24 @@ const ideas: Record<string, Record<Locale, Idea>> = {
       prompt: "Tell me the month, how many friends are coming and who would like to drive. We can compare the costs of driving yourselves and travelling with a driver-guide.",
       ctaLabel: "Estimate my 4×4 trip",
     },
+    fr: {
+      title: "Entre amis sur les hauts plateaux du Kirghizistan en 4×4",
+      subtitle: "Seulement quelques pins séparent Son-Koul et Tash Rabat sur la carte. J’ai réservé une journée complète pour les lacets du col de MELS.",
+      photos: ["A 4×4 traversant une rivière de montagne", "Des interrupteurs au-dessus d’une vallée fluviale au Kirghizistan"],
+      sections: [
+        { heading: "Une boucle de huit jours", paragraphs: [
+          "De Bichkek, arrêtez-vous à la tour Burana et passez la première nuit à Chon-Kemin. Le lendemain, vous passerez par Kochkor et Kalmak-Ashuu Pass à Son-Koul. Le troisième soir, vous pourrez vous installer près du caravansérail en pierre à Tash Rabat.",
+          "Pour Kel-Suu, I-D scindé le disque et la promenade sur deux jours. Séjournez à Kok-Kiya, visitez le lac le matin et partez pour Naryn après le déjeuner. Disposer les permis de frontière pour tout le monde à l’avance.",
+        ] },
+        { heading: "Avant de louer un véhicule", paragraphs: [
+          "La location et le carburant sont partagés entre amis. Budget pour les lits, repas et promenades à cheval par personne. Énumérez le dépôt remboursable séparément afin que vous sachiez combien vous aurez besoin lorsque vous recueillez les clés.",
+          "La route de Naryn à Issyk-Koul via Tosor Pass a besoin d’un conducteur expérimenté et d’un 4×4. Nous vérifierons l’accès avant le départ et recalculerons la distance et les arrêts de nuit si un détour est nécessaire.",
+        ] },
+      ],
+      ctaHeading: "Quel serait le coût du disque ?",
+      prompt: "Dites-moi le mois, combien d’amis viennent et qui voudrait conduire. Nous pouvons comparer les coûts de la conduite vous-même et de voyager avec un chauffeur-guide.",
+      ctaLabel: "Estimez mon voyage 4×4",
+    },
     it: {
       title: "Un viaggio 4×4 attraverso le alte sfere del Kirghizistan con gli amici",
       subtitle: "Solo pochi perni separano Song-Kul e Tash Rabat sulla mappa. Mi sarei messo da parte una giornata intera per i riscontri sul MELS Pass.",
@@ -154,6 +190,22 @@ const ideas: Record<string, Record<Locale, Idea>> = {
       ctaHeading: "Want to join our camp?",
       prompt: "Tell us how many people are coming, whether you’ll bring a tent and if you need a transfer. This is an enquiry only. It won’t reserve a spot.",
       ctaLabel: "Ask about the camp",
+    },
+    fr: {
+      title: "KOLFEST et le camp Kyrgyzstan 360",
+      subtitle: "KOLFEST est un festival international de musique et d’arts situé sur la rive sud du lac Issyk-Koul. Visitez la galerie ou essayez un atelier pendant la journée, puis allez sur les scènes pour la musique live et DJ sets après le coucher du soleil.",
+      photos: ["Coucher de soleil sur le lac Issyk-Koul", "Campez parmi les rochers ocres près du Canyon de Skazka", "Des voyageurs d’Emil explorent le canyon de Skazka", "Un voyageur sur une crête au-dessus des falaises rouges d’un canyon"],
+      sections: [
+        { heading: "Apportez votre propre tente", paragraphs: [
+          "Apportez votre tente, votre tapis de sol et votre sac de couchage. Vous pourrez louer un emplacement dans notre camp et passer le festival avec nous.",
+        ] },
+        { heading: "Séjournez dans une tente équipée", paragraphs: [
+          "Voyagez léger. Votre séjour comprend une tente confortable, des matelas de camping épais, des sacs de couchage confortables, une table et des chaises.",
+        ] },
+      ],
+      ctaHeading: "Envie de rejoindre notre camp ?",
+      prompt: "Précisez combien vous serez, si vous apportez une tente et si vous souhaitez un transfert. Cette demande ne réserve pas de place.",
+      ctaLabel: "Se renseigner sur le camp",
     },
     it: {
       title: "KOLFEST e il campo Kyrgyzstan 360",
@@ -208,6 +260,24 @@ const ideas: Record<string, Record<Locale, Idea>> = {
       ctaHeading: "Would you like a day in Jyrgalan?",
       prompt: "Tell me who skis, who snowboards and how much off-piste experience each person has. We’ll discuss which itinerary fits.",
       ctaLabel: "Discuss a Jyrgalan trip",
+    },
+    fr: {
+      title: "Freeride à Jyrgalan au départ de Karakol",
+      subtitle: "Avant de se rendre à Jyrgalan, I,d passer une journée ensemble sur les pistes de Karakol. Quelques courses donnent au groupe la possibilité de trouver un rythme qui fonctionne pour tout le monde.",
+      photos: ["Skieurs traversant une vallée de montagne enneigée", "Un snowboarder qui tourne en poudre fraîche", ...freerideFieldPhotos.map(photo => photo.alt.en)],
+      sections: [
+        { heading: "Quatre jours sur neige", paragraphs: [
+          "Notre itinéraire hivernal de huit jours commence à faire de la randonnée à la station de ski Karakol. Deux jours de catas de neige prévus, l’un dans la gorge de Karakol et l’autre dans la vallée de Jyrgalan.",
+          "Après Jyrgalan nous sommes de retour sur les pistes de toilettage à Ala-Too, avec le temps pour les sources chaudes après. Si vous avez seulement un week-end sur la neige, I,d choisir les deux stations et économiser freeride pour un voyage séparé.",
+        ] },
+        { heading: "Que dire à votre guide", paragraphs: [
+          "Pensez à votre dernier jour de congé. Comment était la neige ? Combien de temps avez-vous fait le tour et où avez-vous besoin d’une pause ? Il aide à entendre chaque personne de réponse.",
+          "On peut organiser une soirée à Karakol ou à Jyrgalan. Le guide évalue l’expérience de la neige, du temps et du groupe avant de décider s’il faut se retirer et quel terrain prendre en considération.",
+        ] },
+      ],
+      ctaHeading: "Tu veux une journée à Jyrgalan ?",
+      prompt: "Dites-moi qui skie, qui snowboard et combien d’expérience hors piste chaque personne a. Nous allons discuter de l’itinéraire qui convient.",
+      ctaLabel: "Discutez d’un voyage en Jyrgalan",
     },
     it: {
       title: "Freeriding in Jyrgalan da Karakol",
@@ -265,6 +335,24 @@ const ideas: Record<string, Record<Locale, Idea>> = {
       prompt: "Tell me how many people are coming and who wants to ski, walk or take photos. We can plan shared stops and separate outings.",
       ctaLabel: "Plan a winter route",
     },
+    fr: {
+      title: "L’hiver au Kirghizistan pour les non-skieurs",
+      subtitle: "Que pouvez-vous faire pendant que vos amis sont sur les pistes de Karakol ? Passez une matinée à cheval et cherchez des rochers rouges qui se lèvent au-dessus de la neige sur la route en ville.",
+      photos: ["Panorama montagneux enneigé avec un snowboard au premier plan", "Les coureurs suivent un sentier forestier enneigé", ...winterHorsebackPhotos.map(photo => photo.alt.en)],
+      sections: [
+        { heading: "Le long de la rive sud d’Issyk-Koul", paragraphs: [
+          "En voiture de Bichkek à Karakol, faites un détour dans les canyons Ak-Sai. Si la photographie est une priorité, je choisirais une promenade et sauverais un peu de lumière pour les falaises rouges à Jeti-Oguz.",
+          "Séjournez à Karakol et décidez qui veut monter à la station de ski le lendemain matin et qui veut explorer la ville. Accepter une heure et un lieu de ramassage pour chaque groupe avec le conducteur.",
+        ] },
+        { heading: "Un jour que tout le monde peut partager", paragraphs: [
+          "Notre programme d’hiver comprend une promenade guidée à cheval dans la gorge de Karakol. Mentionnez quiconque n’a jamais monté avant afin que les guides locaux puissent suggérer une longueur appropriée pour la promenade.",
+          "Si vous préférez passer un long week-end sur la route, envisagez un voyage de trois jours de Bichkek via Karakol à Enilchek. Nous vérifierons les permis et les conditions sur le laissez-passer à l’avance.",
+        ] },
+      ],
+      ctaHeading: "Comment passeriez-vous une journée d’hiver ?",
+      prompt: "Dites-moi combien de personnes viennent et qui veulent skier, marcher ou prendre des photos. Nous pouvons planifier des arrêts partagés et séparer les sorties.",
+      ctaLabel: "Planifiez une route hivernale",
+    },
     it: {
       title: "Inverno in Kirghizistan per non-skiers",
       subtitle: "Cosa puoi fare mentre i tuoi amici sono sulle piste di Karakol? Passare una mattina a cavallo e cercare rocce rosse che si alzano sopra la neve sulla guida in città.",
@@ -321,6 +409,24 @@ const ideas: Record<string, Record<Locale, Idea>> = {
       prompt: "Share your schedule and group size so we can plan the travel. FWTQ registration is handled separately by the organisers.",
       ctaLabel: "Discuss travel around FWTQ",
     },
+    fr: {
+      title: "Organiser son séjour en montagne autour du FWTQ au Kirghizistan",
+      subtitle: "Commencez par confirmer le lieu et les dates avec les organisateurs de l’événement. Nous pouvons vous aider dans vos voyages et le ski pendant vos journées gratuites.",
+      photos: ["Un skieur descendant une pente ensoleillée", "Un snowboarder à travers la neige fraîche"],
+      sections: [
+        { heading: "Que vérifier avant de réserver un transfert", paragraphs: [
+          "Envoyez un lien vers l’événement FWTQ que vous avez à l’esprit et dites-moi si vous êtes en compétition ou soutien d’amis. Notez toute réunion obligatoire et le temps que vous devez être sur place. Gardez les jours de réserve dans le programme libre.",
+          "Avec ces détails, nous pouvons travailler sur les heures de ramassage, où rester et combien de temps pour permettre l’emballage. Confirmer les dates de l’événement, l’inscription et l’accès au lieu avec les organisateurs.",
+        ] },
+        { heading: "Deux jours libres pour monter ?", paragraphs: [
+          "Si Karakol correspond à vos plans de voyage, notre week-end de ski est une option. L’itinéraire est en couple samedi à Ala-Too avec dimanche à la station de ski Karakol avant la route de retour.",
+          "Pour une journée de freeride à Jyrgalan, prévoyez une sortie séparée avec un guide. Inclure le nombre de coureurs et chaque personne expérience dans la neige fraîche dans votre demande.",
+        ] },
+      ],
+      ctaHeading: "Besoin de transport et d’hébergement autour de l’événement ?",
+      prompt: "Partagez votre horaire et la taille du groupe afin que nous puissions planifier le voyage. L’enregistrement FWTQ est géré séparément par les organisateurs.",
+      ctaLabel: "Discutez des voyages autour de FWTQ",
+    },
     it: {
       title: "Pianifica un viaggio di montagna intorno a FWTQ in Kirghizistan",
       subtitle: "Inizia confermando la sede e le date con gli organizzatori dell'evento. Possiamo aiutare con le modalità di viaggio e sciare nei vostri giorni liberi.",
@@ -346,7 +452,7 @@ export function journeyIdea(journey: Journey, lang: Locale): Article | undefined
   const copy = ideas[journey.slug];
   if (!copy) return;
   const { photos, prompt, ...article } = copy[lang];
-  const galleryHeading = lang === "it" ? "Dall’archivio fotografico di Emil" : lang === "ru" ? "Из фотоархива Эмиля" : "From Emil’s photo archive";
+  const galleryHeading = lang === "fr" ? "De l’archive de photos Emil," : lang === "it" ? "Dall’archivio fotografico di Emil" : lang === "ru" ? "Из фотоархива Эмиля" : "From Emil’s photo archive";
   return {
     ...article,
     cardTitle: article.title,
@@ -356,32 +462,32 @@ export function journeyIdea(journey: Journey, lang: Locale): Article | undefined
     ctaParagraphs: [prompt],
     photoAlbum: {
       heading: galleryHeading,
-      images: journey.galleryImages.map((src, i) => ({ src, alt: { ru: copy.ru.photos[i], en: copy.en.photos[i], it: copy.en.photos[i] } })),
+      images: journey.galleryImages.map((src, i) => ({ src, alt: { ru: copy.ru.photos[i], en: copy.en.photos[i], fr: copy.en.photos[i], it: copy.en.photos[i] } })),
     },
   };
 }
 
 type Reading = { href: string } & Record<Locale, string>;
-const lakes = { href: "/guides/kel-suu-kok-kiya", en: "Getting to Kel-Suu from Kok-Kiya", it: "Come arrivare a Kel-Suu da Kok-Kiya", ru: "Как добраться до Кёль-Суу из Кок-Кии" };
-const skiing = { href: "/guides/karakol-jyrgalan-skiing", en: "Where to ride in Karakol and Jyrgalan", it: "Dove andare a Karakol e Jyrgalan", ru: "Где кататься в Караколе и Жыргалане" };
-const routes = { href: "/guides/central-asia-itinerary", en: "Compare the 12-day and 25-day routes", it: "Confrontare le rotte di 12 giorni e 25 giorni", ru: "Сравнить маршруты на 12 и 25 дней" };
-const winter = { href: "/winter-freeride", en: "Eight-day winter itinerary and prices", it: "Itinerario invernale di otto giorni e prezzi", ru: "Зимняя экспедиция на восемь дней и цены" };
+const lakes = { href: "/guides/kel-suu-kok-kiya", en: "Getting to Kel-Suu from Kok-Kiya", fr: "Aller à Kel-Suu de Kok-Kiya", it: "Come arrivare a Kel-Suu da Kok-Kiya", ru: "Как добраться до Кёль-Суу из Кок-Кии" };
+const skiing = { href: "/guides/karakol-jyrgalan-skiing", en: "Where to ride in Karakol and Jyrgalan", fr: "Où monter à Karakol et Jyrgalan", it: "Dove andare a Karakol e Jyrgalan", ru: "Где кататься в Караколе и Жыргалане" };
+const routes = { href: "/guides/central-asia-itinerary", en: "Compare the 12-day and 25-day routes", fr: "Comparez les itinéraires de 12 jours et de 25 jours", it: "Confrontare le rotte di 12 giorni e 25 giorni", ru: "Сравнить маршруты на 12 и 25 дней" };
+const winter = { href: "/winter-freeride", en: "Eight-day winter itinerary and prices", fr: "Itinéraire et prix de huit jours", it: "Itinerario invernale di otto giorni e prezzi", ru: "Зимняя экспедиция на восемь дней и цены" };
 
 export const journeyReading: Record<string, Reading[]> = {
-  "12-days-kyrgyzstan": [lakes, routes, { href: "/guides/song-kul-lake", ru: "Как доехать до Сон-Куля", en: "Getting to Song-Kul", it: "Come arrivare a Song-Kul" }],
+  "12-days-kyrgyzstan": [lakes, routes, { href: "/guides/song-kul-lake", ru: "Как доехать до Сон-Куля", en: "Getting to Song-Kul", fr: "Aller à Son-Koul", it: "Come arrivare a Song-Kul" }],
   "25-days-central-asia": [routes],
-  "private-adventure-with-friends": [lakes, { href: "/guides/day-trips-from-bishkek", ru: "Куда поехать из Бишкека на день", en: "Day trips from Bishkek", it: "Gite di un giorno da Bishkek" },
-    { href: "/tours/individual", en: "Six-day private tour and prices", it: "Tour privato di sei giorni e prezzi", ru: "Индивидуальный тур на шесть дней и цены" }],
+  "private-adventure-with-friends": [lakes, { href: "/guides/day-trips-from-bishkek", ru: "Куда поехать из Бишкека на день", en: "Day trips from Bishkek", fr: "Excursions d’une journée de Bichkek", it: "Gite di un giorno da Bishkek" },
+    { href: "/tours/individual", en: "Six-day private tour and prices", fr: "Circuit privé de six jours et prix", it: "Tour privato di sei giorni e prezzi", ru: "Индивидуальный тур на шесть дней и цены" }],
   "4x4-adventure-with-friends": [
-    { href: "/guides/kyrgyzstan-road-trip-cost", en: "An eight-day budget for four friends", it: "Un budget di otto giorni per quattro amici", ru: "Смета поездки на восемь дней для четверых" },
-    { href: "/tours/highland-loop", en: "A ten-day private 4×4 tour with Emil", it: "Un tour privato di dieci giorni 4×4 con Emil", ru: "На внедорожнике с Эмилем на 10 дней" },
+    { href: "/guides/kyrgyzstan-road-trip-cost", en: "An eight-day budget for four friends", fr: "Un budget de huit jours pour quatre amis", it: "Un budget di otto giorni per quattro amici", ru: "Смета поездки на восемь дней для четверых" },
+    { href: "/tours/highland-loop", en: "A ten-day private 4×4 tour with Emil", fr: "Dix jours en 4×4 avec Emil en circuit privé", it: "Un tour privato di dieci giorni 4×4 con Emil", ru: "На внедорожнике с Эмилем на 10 дней" },
   ],
   "summer-festival-adventure": [
-    { href: "/guides/issyk-kul-north-or-south", ru: "Какой берег Иссык-Куля выбрать", en: "Choosing a shore of Issyk-Kul", it: "Scegliere una riva di Issyk-Kul" },
-    { href: "/journeys/birthday-in-kyrgyzstan", en: "A birthday by Issyk-Kul for 45 guests", it: "Un compleanno di Issyk-Kul per 45 ospiti", ru: "День рождения на Иссык-Куле для 45 гостей" },
-    { href: "/journeys/colors-and-traditions", en: "Yurt stays and traditional games", it: "Yurt soggiorni e giochi tradizionali", ru: "Ночёвки в юртах и национальные игры" },
+    { href: "/guides/issyk-kul-north-or-south", ru: "Какой берег Иссык-Куля выбрать", en: "Choosing a shore of Issyk-Kul", fr: "Choisir une rive d’Issyk-Koul", it: "Scegliere una riva di Issyk-Kul" },
+    { href: "/journeys/birthday-in-kyrgyzstan", en: "A birthday by Issyk-Kul for 45 guests", fr: "Un anniversaire par Issyk-Koul pour 45 invités", it: "Un compleanno di Issyk-Kul per 45 ospiti", ru: "День рождения на Иссык-Куле для 45 гостей" },
+    { href: "/journeys/colors-and-traditions", en: "Yurt stays and traditional games", fr: "Séjours en yurt et jeux traditionnels", it: "Yurt soggiorni e giochi tradizionali", ru: "Ночёвки в юртах и национальные игры" },
   ],
   "freeride-in-jyrgalan": [skiing, winter],
-  "winter-adventures-kyrgyzstan": [winter, { href: "/tours/enilchek-winter-expedition", en: "A winter drive to Enilchek", it: "Un viaggio invernale a Enilchek", ru: "Зимняя поездка в Энильчек" }],
-  "fwtq-kyrgyzstan": [skiing, { href: "/tours/ski-weekend-bishkek", en: "Ski weekend from Bishkek", it: "Weekend sci da Bishkek", ru: "Горнолыжные выходные из Бишкека" }],
+  "winter-adventures-kyrgyzstan": [winter, { href: "/tours/enilchek-winter-expedition", en: "A winter drive to Enilchek", fr: "Une balade en hiver à Enilchek", it: "Un viaggio invernale a Enilchek", ru: "Зимняя поездка в Энильчек" }],
+  "fwtq-kyrgyzstan": [skiing, { href: "/tours/ski-weekend-bishkek", en: "Ski weekend from Bishkek", fr: "Week-end de ski au départ de Bichkek", it: "Weekend sci da Bishkek", ru: "Горнолыжные выходные из Бишкека" }],
 };

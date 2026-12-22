@@ -8,7 +8,7 @@ export function samePlan(a:Route,b:Route){
   return a.guide===b.guide && a.tour===b.tour && a.ids.join()===b.ids.join() &&
     a.days===b.days && a.nights?.join()===b.nights?.join() && JSON.stringify(a.via)===JSON.stringify(b.via);
 }
-export type LocalEstimate=SavedBudget & {title:{ru:string;en:string;it?:string};travelers:number};
+export type LocalEstimate=SavedBudget & {title:{ru:string;en:string;it?:string; fr?:string};travelers:number};
 export type LocalTrips={
   route:Route;saved:Route[];trash:Route[];stars:string[];revision:number;estimates:LocalEstimate[];
 };
@@ -38,6 +38,7 @@ export function isLocalRoute(v:unknown):v is Route{
 function estimate(v:unknown):v is LocalEstimate{
   if(!object(v)||!key(v.id)||!isLocalRoute(v.route)||v.route.ids.length<2||
     !object(v.snapshot)||!object(v.title)||typeof v.title.en!=="string"||typeof v.title.ru!=="string"||
+    (v.title.fr!==undefined&&typeof v.title.fr!=="string")||
     (v.title.it!==undefined&&typeof v.title.it!=="string"))return false;
   const tour="tour" in v.route?v.route.tour:undefined;
   return (tour===undefined||id(tour)) && revision(v.updated)&&revision(v.revision)&&

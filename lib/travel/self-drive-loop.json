@@ -4,12 +4,14 @@
       "title": {
         "ru": "Бишкек → Башня Бурана → Чон-Кемин",
         "en": "Bishkek → Burana Tower → Chong-Kemin",
-        "it": "Bishkek → Torre di Burana → Chon-Kemin"
+        "it": "Bishkek → Torre di Burana → Chon-Kemin",
+        "fr": "Bichkek → Tour de Bourana → Chon-Kemin"
       },
       "description": {
         "ru": "У башни Бурана пройдите между каменными балбалами. К вечеру приезжайте в долину Чон-Кемин. Остановитесь в гостевом доме и прогуляйтесь вдоль реки.",
         "en": "Walk among the carved stone figures at Burana Tower. In the Chong-Kemin valley, settle into a guesthouse and take a walk by the river.",
-        "it": "Passeggia fra le figure di pietra scolpite ai piedi della torre di Burana. Nella valle di Chon-Kemin, sistemati in una pensione e fai due passi lungo il fiume."
+        "it": "Passeggia fra le figure di pietra scolpite ai piedi della torre di Burana. Nella valle di Chon-Kemin, sistemati in una pensione e fai due passi lungo il fiume.",
+        "fr": "Promenez-vous parmi les statues de pierre de la tour de Bourana. Dans la vallée de Chon-Kemin, installez-vous dans une maison d’hôtes et longez la rivière à pied."
       },
       "ids": [
         "bishkek",
@@ -19,7 +21,8 @@
       "overnight": {
         "ru": "Чон-Кемин",
         "en": "Chon-Kemin",
-        "it": "Chon-Kemin"
+        "it": "Chon-Kemin",
+        "fr": "Chon-Kemin"
       },
       "booking": "https://www.booking.com/searchresults.html?ss=Chon-Kemin%2C%20Kyrgyzstan",
       "km": 169
@@ -28,12 +31,14 @@
       "title": {
         "ru": "Чон-Кемин → Кочкор → Перевал Калмак-Ашуу → Сон-Куль",
         "en": "Chong-Kemin → Kochkor → Kalmak-Ashuu Pass → Song-Kul",
-        "it": "Chon-Kemin → Kochkor → Passo Kalmak-Ashuu → Song-Kul"
+        "it": "Chon-Kemin → Kochkor → Passo Kalmak-Ashuu → Song-Kul",
+        "fr": "Chon-Kemin → Kochkor → Col de Kalmak-Ashuu → Son-Koul"
       },
       "description": {
         "ru": "Остановитесь в Кочкоре на обед и загляните в войлочную мастерскую. За перевалом Калмак-Ашуу покажется Сон-Куль. Заранее уточните координаты своей юрты на берегу.",
         "en": "Stop in Kochkor for lunch and a visit to a felt workshop. Song-Kul comes into view over Kalmak-Ashuu Pass. Ask your hosts for the exact location of your yurt before you set off.",
-        "it": "Fermati a Kochkor per il pranzo e una visita a un laboratorio di feltro. Superato il passo Kalmak-Ashuu vedrai il lago Song-Kul. Prima di partire chiedi a chi ti ospita la posizione esatta della yurta."
+        "it": "Fermati a Kochkor per il pranzo e una visita a un laboratorio di feltro. Superato il passo Kalmak-Ashuu vedrai il lago Song-Kul. Prima di partire chiedi a chi ti ospita la posizione esatta della yurta.",
+        "fr": "Arrêtez-vous à Kochkor pour déjeuner et visiter un atelier de feutre. Au col de Kalmak-Ashuu apparaît le lac Son-Koul. Avant de partir, demandez à vos hôtes où se trouve exactement votre yourte."
       },
       "ids": [
         "chong-kemin",
@@ -44,7 +49,8 @@
       "overnight": {
         "ru": "Сон-Куль",
         "en": "Song-Kul",
-        "it": "Song-Kul"
+        "it": "Song-Kul",
+        "fr": "Son-Koul"
       },
       "booking": "https://www.booking.com/searchresults.html?ss=Song-Kul%20Lake%2C%20Kyrgyzstan",
       "km": 215
@@ -53,12 +59,14 @@
       "title": {
         "ru": "Сон-Куль → Перевал МЭЛС → Таш-Рабат",
         "en": "Song-Kul → MELS Pass → Tash Rabat",
-        "it": "Song-Kul → Passo MELS → Tash Rabat"
+        "it": "Song-Kul → Passo MELS → Tash Rabat",
+        "fr": "Son-Koul → Col de MELS → Tach Rabat"
       },
       "description": {
         "ru": "Оставьте целый день на серпантины перевала МЭЛС. К вечеру спуститесь к каменному караван-сараю Таш-Рабат и оставайтесь на ночлег поблизости.",
         "en": "Allow a full day for the switchbacks of MELS Pass. Spend the night near the stone caravanserai at Tash Rabat.",
-        "it": "Dedica una giornata intera ai tornanti del passo MELS. Pernotta vicino al caravanserraglio di pietra di Tash Rabat."
+        "it": "Dedica una giornata intera ai tornanti del passo MELS. Pernotta vicino al caravanserraglio di pietra di Tash Rabat.",
+        "fr": "Prévoyez toute la journée pour franchir les lacets du col de Mels. Dormez près du caravansérail en pierre de Tach Rabat."
       },
       "ids": [
         "sonkol",
@@ -68,7 +76,8 @@
       "overnight": {
         "ru": "Таш-Рабат",
         "en": "Tash Rabat",
-        "it": "Tash Rabat"
+        "it": "Tash Rabat",
+        "fr": "Tach Rabat"
       },
       "booking": "https://www.booking.com/searchresults.html?ss=Tash%20Rabat%2C%20Kyrgyzstan",
       "km": 181
@@ -77,12 +86,14 @@
       "title": {
         "ru": "Таш-Рабат → ущелье Кок-Кия",
         "en": "Tash Rabat → Kok-Kiya gorge",
-        "it": "Tash Rabat → Gola di Kok-Kiya"
+        "it": "Tash Rabat → Gola di Kok-Kiya",
+        "fr": "Tach Rabat → Gorges de Kok-Kiya"
       },
       "description": {
         "ru": "Заранее оформите пограничные пропуска на всех участников. Выехав утром из Таш-Рабата, оставьте машину в лагере в Кок-Кие и договоритесь с хозяевами о выходе к озеру на следующее утро.",
         "en": "Arrange border permits for everyone in advance. Leave Tash Rabat in the morning, park at your camp in Kok-Kiya and ask your hosts about reaching the lake the next morning.",
-        "it": "Richiedi in anticipo i permessi di frontiera per tutti. Parti da Tash Rabat al mattino e parcheggia al campo di Kok-Kiya. Chiedi a chi ti ospita come raggiungere il lago la mattina seguente."
+        "it": "Richiedi in anticipo i permessi di frontiera per tutti. Parti da Tash Rabat al mattino e parcheggia al campo di Kok-Kiya. Chiedi a chi ti ospita come raggiungere il lago la mattina seguente.",
+        "fr": "Obtenez les permis frontaliers de chaque voyageur à l’avance. Quittez Tach Rabat le matin, garez-vous au camp de Kok-Kiya et organisez avec vos hôtes le trajet du lendemain jusqu’au lac."
       },
       "ids": [
         "tashrabat",
@@ -91,7 +102,8 @@
       "overnight": {
         "ru": "Кок-Кия у Кёль-Суу",
         "en": "Kok-Kiya near Kel-Suu",
-        "it": "Kok-Kiya, vicino a Kel-Suu"
+        "it": "Kok-Kiya, vicino a Kel-Suu",
+        "fr": "Kok-Kiya près de Kel-Suu"
       },
       "booking": "https://www.booking.com/searchresults.html?ss=Kok-Kiya%2C%20Kel-Suu%2C%20Kyrgyzstan",
       "km": 221
@@ -100,12 +112,14 @@
       "title": {
         "ru": "Кёль-Суу → Нарын",
         "en": "Kel-Suu → Naryn",
-        "it": "Kel-Suu → Naryn"
+        "it": "Kel-Suu → Naryn",
+        "fr": "Kel-Suu → Naryn"
       },
       "description": {
         "ru": "От лагеря до озера около 5 км в одну сторону. Можно пройти пешком, взять лошадь или договориться о местном транспорте. Вернитесь к обеду, чтобы осталось время на горную дорогу в Нарын.",
         "en": "It’s about 5 km each way from camp to the lake. Walk, hire a horse or arrange local transport. Get back by lunch to leave enough time for the mountain road to Naryn.",
-        "it": "Dal campo al lago sono circa 5 km per tratta. Puoi andare a piedi, noleggiare un cavallo o organizzare un trasporto locale. Rientra per pranzo per avere tempo di percorrere la strada di montagna fino a Naryn."
+        "it": "Dal campo al lago sono circa 5 km per tratta. Puoi andare a piedi, noleggiare un cavallo o organizzare un trasporto locale. Rientra per pranzo per avere tempo di percorrere la strada di montagna fino a Naryn.",
+        "fr": "Du camp au lac, comptez environ 5 km dans chaque sens. Vous pouvez marcher, louer un cheval ou réserver un transport local. Revenez pour le déjeuner afin de garder assez de temps pour la route de montagne jusqu’à Naryn."
       },
       "ids": [
         "kel-suu",
@@ -114,7 +128,8 @@
       "overnight": {
         "ru": "Нарын",
         "en": "Naryn",
-        "it": "Naryn"
+        "it": "Naryn",
+        "fr": "Naryn"
       },
       "booking": "https://www.booking.com/searchresults.html?ss=Naryn%2C%20Kyrgyzstan",
       "km": 142
@@ -123,12 +138,14 @@
       "title": {
         "ru": "Нарын → Перевал Тосор → Тосор → Каджи-Сай",
         "en": "Naryn → Tosor Pass → Tosor → Kaji-Sai",
-        "it": "Naryn → Passo Tosor → Tosor → Kaji-Sai"
+        "it": "Naryn → Passo Tosor → Tosor → Kaji-Sai",
+        "fr": "Naryn → Col de Tosor → Tosor → Kaji-Sai"
       },
       "description": {
         "ru": "Поездка через Тосор займёт целый день. Здесь нужен подготовленный внедорожник и опыт горного вождения. Если проезд не подтверждён, смените маршрут. Из села Тосор езжайте вдоль Иссык-Куля в Каджи-Сай.",
         "en": "Allow a full day for Tosor Pass. You’ll need a suitable 4×4 and experience on mountain tracks. Reroute unless passage is confirmed. From Tosor village follow the shore of Issyk-Kul to Kaji-Sai.",
-        "it": "Dedica una giornata intera al passo Tosor. Servono un 4×4 adatto e pratica sulle piste di montagna. Se non hai conferma che il passo è aperto, cambia percorso. Dal villaggio di Tosor segui la sponda dell’Issyk-Kul fino a Kaji-Sai."
+        "it": "Dedica una giornata intera al passo Tosor. Servono un 4×4 adatto e pratica sulle piste di montagna. Se non hai conferma che il passo è aperto, cambia percorso. Dal villaggio di Tosor segui la sponda dell’Issyk-Kul fino a Kaji-Sai.",
+        "fr": "Consacrez une journée entière au col de Tosor. Il faut un 4×4 adapté et de l’expérience sur les pistes de montagne. Si le passage n’est pas confirmé, changez d’itinéraire. Du village de Tosor, longez l’Issyk-Koul jusqu’à Kaji-Sai."
       },
       "ids": [
         "naryn",
@@ -139,7 +156,8 @@
       "overnight": {
         "ru": "Каджи-Сай",
         "en": "Kaji-Sai",
-        "it": "Kaji-Sai"
+        "it": "Kaji-Sai",
+        "fr": "Kaji-Sai"
       },
       "booking": "https://www.booking.com/searchresults.html?ss=Kaji-Say%2C%20Kyrgyzstan",
       "km": 237
@@ -148,12 +166,14 @@
       "title": {
         "ru": "Каджи-Сай → Каракол → Алтын-Арашан → Каракол",
         "en": "Kaji-Sai → Karakol → Altyn Arashan → Karakol",
-        "it": "Kaji-Sai → Karakol → Altyn Arashan → Karakol"
+        "it": "Kaji-Sai → Karakol → Altyn Arashan → Karakol",
+        "fr": "Kaji-Sai → Karakol → Altyn Arashan → Karakol"
       },
       "description": {
         "ru": "Оставьте вещи в Караколе и заранее закажите горное такси до источников и обратно. Если хотите подняться и спуститься пешком, добавьте ещё одну ночь в Караколе.",
         "en": "Leave your luggage in Karakol and arrange a return mountain taxi to the springs. Add another night in Karakol if you want to hike both ways.",
-        "it": "Lascia i bagagli a Karakol e organizza un taxi fuoristrada di andata e ritorno per le sorgenti. Se vuoi fare entrambe le tratte a piedi, aggiungi una notte a Karakol."
+        "it": "Lascia i bagagli a Karakol e organizza un taxi fuoristrada di andata e ritorno per le sorgenti. Se vuoi fare entrambe le tratte a piedi, aggiungi una notte a Karakol.",
+        "fr": "Déposez vos bagages à Karakol et réservez un taxi tout-terrain pour l’aller-retour aux sources. Si vous voulez faire les deux trajets à pied, ajoutez une nuit à Karakol."
       },
       "ids": [
         "kadji-sai",
@@ -164,7 +184,8 @@
       "overnight": {
         "ru": "Каракол",
         "en": "Karakol",
-        "it": "Karakol"
+        "it": "Karakol",
+        "fr": "Karakol"
       },
       "booking": "https://www.booking.com/searchresults.html?ss=Karakol%2C%20Kyrgyzstan",
       "km": 161
@@ -173,12 +194,14 @@
       "title": {
         "ru": "Каракол → Бишкек",
         "en": "Karakol → Bishkek",
-        "it": "Karakol → Bishkek"
+        "it": "Karakol → Bishkek",
+        "fr": "Karakol → Bichkek"
       },
       "description": {
         "ru": "На дорогу из Каракола по северному берегу Иссык-Куля оставьте весь день. Заложите время на обед и остановки по пути.",
         "en": "Set aside the day for the drive along the north shore of Issyk-Kul to Bishkek, with time for lunch and stops along the way.",
-        "it": "Dedica la giornata al rientro a Bishkek lungo la sponda nord dell’Issyk-Kul, con tempo per il pranzo e qualche sosta lungo il percorso."
+        "it": "Dedica la giornata al rientro a Bishkek lungo la sponda nord dell’Issyk-Kul, con tempo per il pranzo e qualche sosta lungo il percorso.",
+        "fr": "Prévoyez la journée pour rentrer à Bichkek par la rive nord de l’Issyk-Koul, avec une pause déjeuner et des haltes en chemin."
       },
       "ids": [
         "karakol",
@@ -187,7 +210,8 @@
       "overnight": {
         "ru": "Финиш в Бишкеке",
         "en": "Finish in Bishkek",
-        "it": "Arrivo a Bishkek"
+        "it": "Arrivo a Bishkek",
+        "fr": "Arrivée à Bichkek"
       },
       "booking": "",
       "km": 399

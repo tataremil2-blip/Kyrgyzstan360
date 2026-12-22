@@ -4,7 +4,7 @@ export const arashanGuide: TravelGuide = {
   published: "2026-12-20", updated: "2026-12-20",
   inquiry: {
     ru: { label: "Спланировать выезд в Алтын-Арашан", context: "Хочу попасть из Каракола в Алтын-Арашан. Помогите выбрать между пешим подъёмом и горным такси." },
-    en: { label: "Plan my trip to Altyn Arashan", context: "I’d like to visit Altyn Arashan from Karakol. Please help me choose between hiking and a mountain taxi." }, it: { label: "Organizza il mio viaggio a Altyn Arashan", context: "Vorrei visitare Altyn Arashan da Karakol. Aiutami a scegliere tra escursioni e taxi di montagna." },
+    en: { label: "Plan my trip to Altyn Arashan", context: "I’d like to visit Altyn Arashan from Karakol. Please help me choose between hiking and a mountain taxi." }, fr: { label: "Prévoyez mon voyage à Altyn Arashan", context: "J’aimerais visiter Altyn Arashan depuis Karakol. Aidez-moi à choisir entre la randonnée et un taxi de montagne." }, it: { label: "Organizza il mio viaggio a Altyn Arashan", context: "Vorrei visitare Altyn Arashan da Karakol. Aiutami a scegliere tra escursioni e taxi di montagna." },
   },
   slug: "altyn-arashan-from-karakol",
   image: "/field/arashan-valley.webp",
@@ -83,6 +83,42 @@ export const arashanGuide: TravelGuide = {
     tip: "Zoom in near the springs. The dotted line marks the gap between the driving route and the pin. Check the actual trail and its condition in Ak-Suu before setting out.",
     mapLabel: "Map the approach from Karakol",
     relatedLabel: "Budget for the trip via Altyn Arashan",
+  },
+  fr: {
+    title: "Altyn Arashan depuis Karakol — randonnée ou taxi de montagne ?",
+    category: "Randonnées de jour",
+    description: "Planifiez la montée d’Ak-Suu vers les sources thermales Altyn Arashan, comparez les randonnées et les transferts locaux, et laissez le temps pour le retour à Karakol.",
+    alt: "La rivière serpente entre les pentes couvertes d’épinettes à Altyn Arashan",
+    lead: "Lorsque la route régulière se termine, les sources thermales semblent s’approcher de façon stupéfiante sur la carte. Je laisse environ quatre heures à pied ou deux dans un taxi de montagne local pour les dix derniers kilomètres de notre chute. Les deux estimations concernent la seule montée.",
+    tableTitle: "Temps nécessaire pour chaque partie de la journée",
+    rows: [
+      ["De Karakol", "Disposer d’une promenade séparée jusqu’au départ de la piste de montagne du côté Ak-Suu."],
+      ["À pied", "Environ 4 heures en amont de notre point de chute. Ajoutez du temps pour les pauses au bord de la rivière."],
+      ["Taxi de montagne", "Typiquement 2 heures par chemin. Acceptez un point de ramassage et un temps de retour à l’avance."],
+      ["Après la descente", "Nous restons à Karakol et partons pour Bichkek le lendemain matin."],
+    ],
+    sections: [
+      { heading: "Laissez les gros sacs à Karakol", paragraphs: [
+        "Si vous prévoyez de faire de la randonnée, vérifiez d’abord votre logement à Karakol. Demandez à votre maison d’hôtes de ranger vos bagages et de prendre un sac de jour dans la vallée. Après la descente, vous pouvez retourner directement à un endroit familier, prendre votre équipement et dîner.",
+        "Avant de quitter la ville, demandez à votre chauffeur de marquer le décrochage près d’Ak-Suu sur votre carte. Découvrez exactement jusqu’où ils vont conduire et où ils vont vous recueillir. Les gens citent différentes distances de marche parce que leurs points de départ peuvent être à plusieurs kilomètres d’écart.",
+      ] },
+      { heading: "Choisissez comment monter dans la vallée",
+        photo: {
+          src: "/field/arashan-hike.webp", position: "50% 62%",
+          alt: "Un marcheur sur le sentier rocheux près de la rivière Arashan",
+          caption: "À pied, vous pouvez vous arrêter pour une pause près de la rivière.",
+        },
+        paragraphs: [
+        "Si l’attrait est une longue promenade au bord de la rivière, avec le temps de s’arrêter pour des photos que la vallée s’ouvre, commencer à pied le matin. Décidez quand vous retournerez avant de partir. Laissez le temps de marcher et de prendre votre tour même si vous vous attardez aux sources.",
+        "Après une longue promenade de la rive sud d’Issyk-Koul, I-D réserver un taxi de montagne local à l’avance. Demandez où se termine la course, combien de temps le conducteur attendra et si le prix couvre un siège, un véhicule entier ou un voyage de retour.",
+      ] },
+      { heading: "Pourquoi on dort à Karakol après", paragraphs: [
+        "Altyn Arashan tombe l’avant-dernière journée de notre boucle de huit jours. Nous revenons à Karakol ce soir-là. Il reste environ 450 km à parcourir pour Bichkek. Je laisse généralement environ sept heures avec des arrêts et garde la journée entière libre pour ce disque.",
+      ] },
+    ],
+    tip: "Zoomez près des sources. La ligne pointillée marque l’écart entre le parcours de conduite et l’épingle. Vérifiez le sentier et son état à Ak-Suu avant de partir.",
+    mapLabel: "Carte de l’approche de Karakol",
+    relatedLabel: "Budget pour le voyage via Altyn Arashan",
   },
   it: {
     title: "Altyn Arashan da Karakol — escursione o taxi di montagna?",

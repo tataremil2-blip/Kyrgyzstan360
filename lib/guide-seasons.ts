@@ -5,7 +5,7 @@ export const seasonGuide: TravelGuide = {
   published: "2026-12-20", updated: "2026-12-20",
   inquiry: {
     ru: { label: "Подобрать маршрут на мои даты", context: "Даты отпуска уже примерно известны. Подскажите, куда поехать в это время года и чем заменить горный участок, если дорогу закроют." },
-    en: { label: "Find a route for my dates", context: "I have a travel window in mind. Which places would you recommend for that time of year, and what could we do if a mountain road closes?" }, it: { label: "Trova un percorso per le mie date", context: "Ho in mente una finestra di viaggio. Quali posti consigliare per quel periodo dell'anno, e cosa potremmo fare se una strada di montagna si chiude?" },
+    en: { label: "Find a route for my dates", context: "I have a travel window in mind. Which places would you recommend for that time of year, and what could we do if a mountain road closes?" }, fr: { label: "Trouver un itinéraire pour mes dates", context: "J’ai une fenêtre de voyage en tête. Quels endroits recommanderiez-vous pour cette période de l’année, et que pourrions-nous faire si une route de montagne se ferme ?" }, it: { label: "Trova un percorso per le mie date", context: "Ho in mente una finestra di viaggio. Quali posti consigliare per quel periodo dell'anno, e cosa potremmo fare se una strada di montagna si chiude?" },
   },
   image: "/journeys/12-days/highland-sky.jpeg",
   imagePosition: "50% 88%",
@@ -118,6 +118,57 @@ export const seasonGuide: TravelGuide = {
     tip: "Pick the one night you’d be sorry to miss. If it’s the yurt by the lake, keep a day free on either side of that stay so you can swap plans if the weather turns.",
     mapLabel: "Bishkek to Karakol via Issyk-Kul",
     relatedLabel: "Summer and winter tours",
+  },
+  fr: {
+    title: "Meilleur moment pour visiter le Kirghizistan, mois par mois",
+    description: "Choisissez un mois pour skier à Karakol, un séjour à la yourte au Son-Koul ou un road trip autour d’Issyk-Koul. Trouvez des alternatives lorsque les cols élevés sont encore sous la neige.",
+    category: "Saisons",
+    alt: "Un voyageur par une route de terre regardant vers le lac sous des nuages bas",
+    lead: "Si vous voulez vous réveiller dans une yourte de Son-Koul, je choisirais juillet ou août. Pour skier à Karakol, je vous invite à regarder janvier et février. Si votre seule semaine de congé est en mai, vous pouvez prendre la route au-delà de la tour Burana et passer une journée entière sur la rive d’Issyk-Koul.",
+    tableTitle: "Choisissez un mois pour le voyage que vous avez en tête",
+    rows: [
+      ["Janvier et février", "Neige à Karakol. Commencez par les pistes desservies par ascenseur si vous êtes nouveau dans les montagnes."],
+      ["Mars et avril", "Bichkek, Burana Tower et une nuit à Chong-Kemin."],
+      ["Mai et juin", "La rive nord d’Issyk-Koul et de Karakol. Demandez-nous localement sur les sentiers supérieurs."],
+      ["Juillet et août", "Yurt reste à Son-Koul et se balade dans les montagnes."],
+      ["Septembre et octobre", "Vallées près de Karakol et les rochers rouges de Jeti-Oguz."],
+      ["Novembre et décembre", "Villes et arrêts au bord du lac. Attendez que la station confirme les conditions de ski."],
+    ],
+    sections: [
+      { heading: "Janvier et février. Donnez-vous deux jours sur la neige", paragraphs: [
+        "Pour une courte pause ski I, réservez trois nuits à Karakol. Utilisez le premier jour pour le trajet depuis Bichkek. Cela vous donne deux jours complets sur la montagne et un départ matinal pour la ville, sans avoir à retourner en voiture après le dernier ascenseur.",
+        "Si certains de vos amis apprennent à skier, choisissez un endroit près de la base pour se réunir pour le déjeuner. Disposer toute sortie hors piste à Jyrgalan séparément avec un guide local. Discutez de l’expérience de chacun et des conditions d’avalanche pour ce jour-là.",
+      ], map: "/map?tour=winter-freeride", mapLabel: "Voir l’expédition d’hiver sur la carte" },
+      { heading: "Mars et avril. Passez un week-end dans la vallée du Chuy", paragraphs: [
+        "En mars, vérifiez le calendrier des célébrations du printemps de Nooruz le 21 mars. En avril, il faut deux jours pour la tour Burana et Chong-Kemin. Recherchez les figures de pierre sculptées autour de la tour en sortant, puis sauvez le lendemain matin pour une promenade dans la vallée.",
+        "Après la pluie, demandez à vos hôtes de se promener à quelques pas du village. Si les sentiers sont boueux, vous pourriez passer l’après-midi à préparer le dîner. Demandez-lui de cuisiner ensemble quand vous réservez.",
+      ], map: "/map?stops=bishkek,burana,chong-kemin,bishkek", mapLabel: "Ouvrir le parcours du week-end" },
+      { heading: "Mai et juin. Où aller si Son-Koul est toujours hors de portée", paragraphs: [
+        "En mai I-Id prendre la rive nord d’Issyk-Koul. Arrêtez-vous à Burana le premier jour et continuez à Cholpon-Ata pour la nuit. Laissez la voiture à votre maison d’hôtes le lendemain matin et prenez votre temps le long de la côte. Allez à Karakol le troisième jour.",
+        "En juin, appelez votre camp de yourtes à Son-Koul avant de partir. Posez deux questions. Quel laissez-passer les invités ont-ils utilisé aujourd’hui ? Le camp accueillera-t-il des gens pendant la nuit à vos dates ? Une route peut bien s’ouvrir avant que la famille n’ait installé ses yourtes.",
+      ] },
+      { heading: "Juillet et août. Sauvez une matinée pour Son-Koul", paragraphs: [
+        "Pour attraper le feu du matin sur le lac, arrivez la veille. Passez la nuit précédente à Kochkor, vérifiez la route au-dessus du col Kalmak-Ashuu au petit déjeuner et laissez beaucoup de lumière du jour pour trouver votre camp. Si vous souhaitez aller à cheval, vous devez vous entendre sur une durée de trajet et un temps de retour avec le guide de cheval local.",
+        "Même en été, je fais une couche chaude et une veste de pluie. Donnez-vous le temps pour le petit déjeuner et une promenade au bord de l’eau avant de charger la voiture. Si vous partez à l’aube, vous manquerez le matin où vous êtes venu.",
+      ], map: "/map?stops=kochkor,kalmak-ashuu-pass,sonkol", mapLabel: "Kochkor à Son-Koul via Kalmak-Ashuu" },
+      { heading: "Septembre et octobre. Quand déménager votre base en ville", paragraphs: [
+        "Au début de septembre, le pays peut encore travailler pour le haut niveau si les conditions météorologiques et les routes coopèrent. Vérifiez la date de fermeture du camp d’abord. En octobre, je dormais à Karakol et je me rendais à la suite des sept taureaux, une rangée de falaises rouges à Jeti-Oguz.",
+        "Si vous apportez une caméra, rester en ville vous donne un choix de matins. Choisissez le plus clair pour les falaises et passez un pluvieux au marché pendant un long déjeuner. Si vous engagez un chauffeur, acceptez le ramassage avant de quitter la ville.",
+      ], map: "/map?stops=karakol,seven-bulls,karakol", mapLabel: "Karakol à Jeti-Oguz et retour" },
+      { heading: "Novembre et décembre. Planifiez un voyage qui fonctionne avant l’ouverture des ascenseurs",
+        photo: {
+          src: "/winter/expedition/winter-lake-walk.jpg", position: "50% 50%",
+          alt: "Traces dans la neige sur la rive d’Issyk-Koul avec des pics neigeux à travers l’eau",
+          caption: "L’hiver sur Issyk-Koul. En de courtes journées d’hiver, prévoyez d’atteindre le lac pendant qu’il est léger.",
+        },
+        paragraphs: [
+        "Pour novembre I, il a passé quelques jours à Bichkek et Karakol, en voyageant entre eux le long d’Issyk-Koul. C’est l’heure de votre arrêt de jour. En décembre, vérifiez quels ascenseurs et quels parcours sont ouverts avant de vous engager à louer des équipements.",
+        "Comparez les voyages guidés pour la même taille de groupe et le même nombre de jours. Par exemple, le prix indicatif de notre expédition hivernale de huit jours est de 196 300 KGS pour tout le voyage privé. C’est un programme pour les freeriders expérimentés. Confirmez le devis pour vos dates et demandez des informations sur les locations et les laissez-passer avant de réserver.",
+      ] },
+    ],
+    tip: "Choisissez la nuit que vous auriez à manquer. Si elle est près du lac, gardez une journée libre de chaque côté de ce séjour afin que vous puissiez échanger des plans si le temps tourne.",
+    mapLabel: "Bichkek à Karakol via Issyk-Koul",
+    relatedLabel: "Circuits d’été et d’hiver",
   },
   it: {
     title: "Il periodo migliore per un viaggio in Kirghizistan, mese per mese",

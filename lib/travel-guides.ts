@@ -57,13 +57,13 @@ export type TravelGuide = Record<Locale, GuideText> & {
 };
 
 export const guideTopics = [
-  { id: "start", ru: "Первая поездка", en: "Your first trip", it: "Il tuo primo viaggio",
+  { id: "start", ru: "Первая поездка", en: "Your first trip", fr: "Votre premier voyage", it: "Il tuo primo viaggio",
     guides: [seasonGuide, essentialsGuide, placesGuide, centralAsiaGuide] },
-  { id: "drive", ru: "За рулём и с гидом", en: "Driving and costs", it: "Guida e costi",
+  { id: "drive", ru: "За рулём и с гидом", en: "Driving and costs", fr: "Conduite et coûts", it: "Guida e costi",
     guides: [rentalGuide, comparisonGuide, jeepGuide, budgetGuide] },
-  { id: "cities", ru: "Города и выезды на день", en: "Cities and day trips", it: "Città e gite di un giorno",
+  { id: "cities", ru: "Города и выезды на день", en: "Cities and day trips", fr: "Villes et excursions d’une journée", it: "Città e gite di un giorno",
     guides: [cityGuide, bishkekGuide, karakolGuide, alayGuide] },
-  { id: "mountains", ru: "Горы и озёра", en: "Mountains and lakes", it: "Montagne e laghi",
+  { id: "mountains", ru: "Горы и озёра", en: "Mountains and lakes", fr: "Montagnes et lacs", it: "Montagne e laghi",
     guides: [sonKulGuide, issykKulGuide, kelSuuGuide, arashanGuide, horsesGuide, hikingGuide, snowGuide] },
 ];
 export const travelGuides = [weekGuide, ...guideTopics.flatMap(topic => topic.guides)];

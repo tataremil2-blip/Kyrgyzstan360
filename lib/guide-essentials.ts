@@ -13,7 +13,7 @@ export const essentialsGuide: TravelGuide = {
   published: "2026-12-20", updated: "2026-12-20",
   inquiry: {
     ru: { label: "Спланировать первую поездку", context: "Планирую первую поездку в Кыргызстан из Бишкека через Иссык-Куль в Каракол. Помогите выбрать ночёвки, организовать встречу по прилёте и рассчитать расходы на дорогу и проживание." },
-    en: { label: "Plan my first trip", context: "I’m planning my first trip to Kyrgyzstan, from Bishkek via Issyk-Kul to Karakol. Please suggest overnight stops, help arrange an airport pickup and estimate transport and accommodation costs." }, it: { label: "Organizza il mio primo viaggio", context: "Sto pianificando il mio primo viaggio in Kirghizistan, da Bishkek via Issyk-Kul a Karakol. Si prega di suggerire fermate di notte, aiutare a organizzare un pick-up aeroporto e stimare i costi di trasporto e alloggio." },
+    en: { label: "Plan my first trip", context: "I’m planning my first trip to Kyrgyzstan, from Bishkek via Issyk-Kul to Karakol. Please suggest overnight stops, help arrange an airport pickup and estimate transport and accommodation costs." }, fr: { label: "Prévoyez mon premier voyage", context: "Je prévois mon premier voyage au Kirghizistan, de Bichkek en passant par Issyk-Koul à Karakol. Veuillez suggérer des arrêts de nuit, vous aider à organiser un ramassage à l’aéroport et estimer les frais de transport et d’hébergement." }, it: { label: "Organizza il mio primo viaggio", context: "Sto pianificando il mio primo viaggio in Kirghizistan, da Bishkek via Issyk-Kul a Karakol. Si prega di suggerire fermate di notte, aiutare a organizzare un pick-up aeroporto e stimare i costi di trasporto e alloggio." },
   },
   image: "/map-photos/11689054.jpg",
   credit: {
@@ -152,6 +152,67 @@ export const essentialsGuide: TravelGuide = {
     tip: "Send your host one message with your group size, dates and deposit paid. Ask for the balance in som for the whole group, including dinners and pickup from the main road. Save the reply with the address.",
     mapLabel: "Bishkek to Jyrgalan via Karakol",
     relatedLabel: "Estimate your trip costs",
+  },
+  fr: {
+    title: "Conseils pour un premier voyage au Kirghizistan",
+    description: "Vérifiez les règles d’entrée pour votre passeport, calculez le montant d’argent à transporter en som kirghize, choisissez une SIM ou eSIM et planifiez pour les étirements sans couverture téléphonique.",
+    category: "Planification des voyages",
+    alt: "Stalls empilés de noix et de fruits secs à Osh Bazaar à Bichkek",
+    lead: "Vous sortez de l’aéroport de Manas et votre téléphone cherche toujours un signal. Où rencontrez-vous votre chauffeur ? Quelle adresse donneriez-vous si vous deviez vous rendre en ville ? J’ai d’abord écrit ces deux détails, puis je vérifie la paperasse, l’argent et la couverture téléphonique pour le reste du voyage.",
+    tableTitle: "Quoi vérifier et quand",
+    rows: [
+      ["Avant la réservation", "Les exigences relatives à la validité du passeport, aux règles d’entrée, au séjour autorisé et à l’inscription pour chaque voyageur."],
+      ["Avant de voler", "Point de rencontre, première nuit Adresse, numéro d’hôte et comment payer."],
+      ["En ville", "Testez votre carte, réservez suffisamment de som pour le voyage de retour et essayez un appel à partir de votre numéro local."],
+      ["Avant de partir dans les collines", "Vérifiez la prévision et la carte hors ligne. Réglez un moment pour vous enregistrer. Le numéro d’urgence est 112."],
+    ],
+    sections: [
+      {
+        heading: "Comment vérifier les règles de votre passeport",
+        paragraphs: [
+          "Ouvrez le vérificateur de visa sur le portail e-Visa du ministère des Affaires étrangères kirghize et sélectionnez le pays qui a délivré le document sur lequel vous voyagez. Vérifiez les exigences de validité du passeport et la durée de séjour permise pour votre voyage. Si des enfants voyagent avec vous, vérifiez séparément les documents de chaque enfant.",
+          "Vous prévoyez un voyage au Kazakhstan et retour ? Indiquer au consulat les dates d’entrée et les noms des postes frontière. Si vous voyagez sur une carte électronique, vérifiez que les passages à niveau l’acceptent et qu’ils couvrent le nombre d’entrées dont vous avez besoin.",
+          "Vérifiez l’inscription à votre lieu de séjour séparément. Les délais et les exemptions varient selon la nationalité. Si vous devez vous inscrire, demandez à votre hôte avant l’arrivée qui le traitera et quand. Le portail eReg vous permet de vérifier votre état et d’imprimer le feuillet d’inscription.",
+        ],
+      },
+      {
+        heading: "Combien d’argent prendre hors de la ville",
+        paragraphs: [
+          "Kirghizistan est la monnaie du som, abrégé KGS. Utilisez le taux de change de la Banque nationale pour une estimation initiale. Dans un bureau d’échange, demandez combien de som vous recevrez après les frais. Avant de quitter la maison, vérifiez auprès de votre banque que vous pouvez utiliser votre carte pour les achats et les retraits de guichet automatique au Kirghizistan.",
+          "Testez votre carte avec un petit achat à Bichkek. Demandez une partie de votre argent en petits billets pour le marché et les dépenses quotidiennes. Votre hôtel peut prendre des cartes tandis que le vendeur d’abricot séché ou votre conducteur peut préférer de l’argent liquide.",
+          "Supposons que vous quittiez Karakol deux nuits à Jyrgalan. Multipliez un tarif de nuit par personne par quatre, ou un tarif de nuit par chambre par deux si vous êtes partagez. Ajoutez des repas qui coûtent plus cher, transportez les deux façons et une petite réserve. Soustrayez tout dépôt et demandez quelle partie du solde vous aurez besoin en espèces.",
+        ],
+      },
+      {
+        heading: "SIM locale, eSIM ou roaming ?",
+        paragraphs: [
+          "Si vous avez seulement besoin de quelques jours de service, vérifiez si votre plan d’habitation inclut l’itinérance au Kirghizistan. Prenez votre passeport à un opérateur mobile pour une SIM locale. Si votre téléphone prend en charge eSIM, vérifiez comment l’activer et si le plan inclut un numéro local pour les appels et les SMS. Certains plans de voyage ne sont que des données.",
+          "Pendant que vous êtes en ville, éteignez le Wi-Fi, chargez une carte sur les données mobiles et appelez votre hôte. Si vous utilisez une SIM locale pour un séjour prolongé, demandez à l’opérateur si vous devez enregistrer votre téléphone, son identifiant d’appareil et quand.",
+        ],
+        photo: {
+          ...airport,
+          alt: "Un stand avec une carte SIM dans le terminal de l’aéroport de Manas",
+          caption: "Aéroport de Manas. Sauvegardez votre adresse d’hébergement et acceptez un point de collecte avant de voler au cas où vous ne vous connecteriez qu’en ville.",
+        },
+      },
+      {
+        heading: "Comment rencontrer votre conducteur sans signal",
+        paragraphs: [
+          "Téléchargez une carte de l’ensemble du lecteur, y compris le tour vers votre maison d’hôtes. Demandez à votre hôte une photo de la porte et du nom du village en cyrillique. Enregistrez l’image sur votre téléphone et vérifiez que la carte et la photo s’ouvrent en mode vol.",
+          "Convenir d’un point de repère unique et d’un moment pour le ramassage de retour. Essayez ‘Samedi à 9 heures du matin sur le côté de la porte de la maison d’hôtes. Décidez combien de temps attendre et ce qu’il faut faire si l’un de vous est en retard.",
+        ],
+      },
+      {
+        heading: "Avant de vous diriger dans les montagnes",
+        paragraphs: [
+          "Dites à votre assureur le point le plus haut de votre itinéraire et ce que vous allez faire. Vérifiez si votre police couvre la randonnée à cette altitude, la recherche et le sauvetage, et l’évacuation. Inscrivez votre numéro de police et le numéro d’assistance de l’assureur sur papier.",
+          "Vérifiez les alertes du ministère des situations d’urgence avant de vous présenter. Laissez votre itinéraire, le numéro de guide et le temps d’enregistrement prévu avec quelqu’un en qui vous avez confiance. D’accord sur ce qu’il faut faire s’ils n’ont pas de nouvelles de vous. Dans un appel d’urgence 112 et donner votre emplacement, ce qui s’est passé et combien de personnes ont besoin d’aide. La couverture mobile peut être inégale dans les montagnes.",
+        ],
+      },
+    ],
+    tip: "Envoyez à votre hôte un message avec votre taille de groupe, dates et dépôt payé. Demandez l’équilibre en som pour tout le groupe, y compris les dîners et la cueillette de la route principale. Enregistrez la réponse avec l’adresse.",
+    mapLabel: "Bichkek à Jyrgalan via Karakol",
+    relatedLabel: "Estimez les frais de voyage",
   },
   it: {
     title: "Consigli di viaggio Kirghizistan per il tuo primo viaggio",

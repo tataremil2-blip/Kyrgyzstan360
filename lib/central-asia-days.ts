@@ -10,7 +10,7 @@ type DayCopy = {
 export type ExpeditionDay = {
   day: number;
   km: number | null;
-  en: DayCopy; it: DayCopy;
+  en: DayCopy; fr: DayCopy; it: DayCopy;
   ru: DayCopy;
 };
 
@@ -24,6 +24,12 @@ export const expeditionDays: ExpeditionDay[] = [
       route: "Arrival in Tashkent",
       overnight: "City Line Boutique Hotel, Tashkent",
       description: "We meet at Tashkent Airport on the evening of 8 October. It’s about a five-minute drive to City Line Boutique Hotel, where we check in and rest before our first long drive.",
+    },
+    fr: {
+      date: "8-9 oct.",
+      route: "Arrivée à Tachkent",
+      overnight: "Hôtel Boutique City Line, Tachkent",
+      description: "Nous nous rencontrons à l’aéroport de Tachkent le soir du 8 octobre. Il est à environ cinq minutes en voiture de City Line Boutique Hotel, où nous nous installons et nous nous reposons avant notre premier long trajet.",
     },
     it: {
       date: "8–9 Ott",
@@ -47,6 +53,12 @@ export const expeditionDays: ExpeditionDay[] = [
       overnight: "Dilovar Homestay, Fann Mountains",
       description: "After an early breakfast, we cross into Tajikistan at the Aibek border and drive through Khujand into the Fann Mountains. We stop for a picnic along the way and check in at Dilovar Homestay in time for dinner.",
     },
+    fr: {
+      date: "9-10 octobre",
+      route: "Tachkent → Frontière d’Aibek → Khujand → Montagnes de Fann",
+      overnight: "Famille d’accueil Dilovar, Montagnes du Fann",
+      description: "Après un petit déjeuner, nous traversons le Tadjikistan à la frontière d’Aibek et traversons Khujand dans les montagnes de Fann. Nous nous arrêtons pour un pique-nique le long du chemin et nous occupons au Dilovar Homestay à temps pour le dîner.",
+    },
     it: {
       date: "9-10 ott",
       route: "Tashkent → confine Aibek → Khujand → Monti Fann",
@@ -68,6 +80,12 @@ export const expeditionDays: ExpeditionDay[] = [
       route: "Fann Mountains → Seven Lakes",
       overnight: "Seven Lakes area",
       description: "After breakfast we head for the Seven Lakes, stopping along the shores to take in the mountain views. We have a picnic on the way and reach our accommodation by evening.",
+    },
+    fr: {
+      date: "10-11 oct.",
+      route: "Fann Mountains → Sept lacs",
+      overnight: "Sept lacs",
+      description: "Après le petit déjeuner, nous nous dirigeons vers les sept lacs, en s’arrêtant le long des rives pour prendre la vue sur la montagne. Nous avons un pique-nique sur le chemin et atteindre notre logement le soir.",
     },
     it: {
       date: "10–11 ott",
@@ -91,6 +109,12 @@ export const expeditionDays: ExpeditionDay[] = [
       overnight: "Samarkand",
       description: "After breakfast we spend a little more time exploring the area around the lakes before crossing back into Uzbekistan. We stop for lunch along the way and reach Samarkand in time for dinner, hotel check-in and an evening walk.",
     },
+    fr: {
+      date: "11-12 octobre",
+      route: "Sept lacs → Samarkand",
+      overnight: "Samarkand",
+      description: "Après le petit déjeuner, nous passons un peu plus de temps à explorer la région autour des lacs avant de revenir en Ouzbékistan. Nous nous arrêtons pour le déjeuner le long du chemin et nous atteignons Samarkand à temps pour le dîner, l’enregistrement de l’hôtel et une promenade du soir.",
+    },
     it: {
       date: "11-12 ott",
       route: "Sette laghi → Samarkand",
@@ -112,6 +136,12 @@ export const expeditionDays: ExpeditionDay[] = [
       route: "Samarkand → Bukhara",
       overnight: "Bukhara",
       description: "We spend the morning exploring Samarkand after breakfast. After lunch we set off for Bukhara, where we check in at the hotel and head out for an evening walk.",
+    },
+    fr: {
+      date: "12-13 octobre",
+      route: "Samarkand → Boukhara",
+      overnight: "Boukhara",
+      description: "Nous passons la matinée à explorer Samarkand après le petit déjeuner. Après le déjeuner, nous nous sommes mis en route pour Bukhara, où nous nous sommes enregistrés à l’hôtel et nous sommes partis pour une promenade du soir.",
     },
     it: {
       date: "12–13 Ott",
@@ -135,6 +165,12 @@ export const expeditionDays: ExpeditionDay[] = [
       overnight: "Khiva",
       description: "After breakfast we explore the sights of Bukhara. We leave for Khiva after lunch, check in at the hotel in the evening and take a walk through the city.",
     },
+    fr: {
+      date: "13-14 octobre",
+      route: "Boukhara → Khiva",
+      overnight: "Khiva",
+      description: "Après le petit déjeuner, nous explorons les sites de Bukhara. Nous partons pour Khiva après le déjeuner, nous embarquons à l’hôtel le soir et nous nous promenons dans la ville.",
+    },
     it: {
       date: "13-14 ott",
       route: "Bukhara → Khiva",
@@ -156,6 +192,12 @@ export const expeditionDays: ExpeditionDay[] = [
       route: "Khiva → Toprak-Kala → Ayaz-Kala → Nukus",
       overnight: "Nukus",
       description: "We take a short walk around Khiva after breakfast and leave before lunch. We visit Toprak-Kala first, then aim to reach Ayaz-Kala by sunset. We continue to Nukus for dinner, hotel check-in and an evening walk.",
+    },
+    fr: {
+      date: "14-15 octobre",
+      route: "Khiva → Toprak-Kala → Ayaz-Kala → Nukus",
+      overnight: "Nukus",
+      description: "Nous allons faire une courte promenade autour de Khiva après le petit déjeuner et partir avant le déjeuner. Nous visitons d’abord Toprak-Kala, puis nous visons à atteindre Ayaz-Kala au coucher du soleil. Nous continuons à Nukus pour le dîner, l’enregistrement de l’hôtel et une promenade en soirée.",
     },
     it: {
       date: "14-15 ott",
@@ -179,6 +221,12 @@ export const expeditionDays: ExpeditionDay[] = [
       overnight: "Nukus",
       description: "After breakfast at the hotel, we drive to Muynak to walk among the ships on the dry bed of the Aral Sea. We have a picnic before heading back to our hotel in Nukus and taking an evening stroll through the city.",
     },
+    fr: {
+      date: "15-16 octobre",
+      route: "Nukus → Cimetière de navires de Muynak → Nukus",
+      overnight: "Nukus",
+      description: "Après le petit déjeuner à l’hôtel, nous conduisons à Muynak pour marcher parmi les bateaux sur le lit sec de la mer d’Aral. Nous avons un pique-nique avant de retourner à notre hôtel à Nukus et de faire une promenade dans la ville en soirée.",
+    },
     it: {
       date: "15–16 Ott",
       route: "Nukus → Cimitero delle navi di Muynak → Nukus",
@@ -200,6 +248,12 @@ export const expeditionDays: ExpeditionDay[] = [
       route: "Nukus → Navoi",
       overnight: "Navoi",
       description: "We visit the Savitsky Museum after breakfast, then set off towards Bukhara and Navoi. We’ll take the northern route across Uzbekistan only if local advice confirms the road is in good condition. We have dinner and check in at our hotel in Navoi.",
+    },
+    fr: {
+      date: "16-17 octobre",
+      route: "Nukus → Navoi",
+      overnight: "Navoi",
+      description: "Nous visitons le musée Savitsky après le petit déjeuner, puis nous partons vers Bukhara et Navoi. Nous ne prendrons la route nord en Ouzbékistan que si les conseils locaux confirment que la route est en bon état. Nous dînons et nous nous installons à notre hôtel de Navoi.",
     },
     it: {
       date: "16–17 Ott",
@@ -223,6 +277,12 @@ export const expeditionDays: ExpeditionDay[] = [
       overnight: "Tashkent",
       description: "We leave for Tashkent after breakfast and stop for lunch on the way. Once we’ve checked in at our hotel, we head out for an evening walk through the capital.",
     },
+    fr: {
+      date: "17-18 octobre",
+      route: "Navoi → Tachkent",
+      overnight: "Tachkent",
+      description: "Nous partons pour Tachkent après le petit déjeuner et nous arrêtons pour le déjeuner sur le chemin. Une fois que nous sommes arrivés à notre hôtel, nous allons faire une promenade dans la capitale.",
+    },
     it: {
       date: "17-18 ott",
       route: "Navoi → Tashkent",
@@ -244,6 +304,12 @@ export const expeditionDays: ExpeditionDay[] = [
       route: "Tashkent → Osh",
       overnight: "Osh",
       description: "After breakfast we leave Tashkent and cross the border from Uzbekistan into Kyrgyzstan. We arrive in Osh in the evening for dinner and hotel check-in.",
+    },
+    fr: {
+      date: "18-19 octobre",
+      route: "Tachkent → Osh",
+      overnight: "Osh",
+      description: "Après le petit déjeuner, nous quittons Tachkent et traversons la frontière de l’Ouzbékistan au Kirghizistan. Nous arrivons à Osh le soir pour le dîner et l’enregistrement de l’hôtel.",
     },
     it: {
       date: "18-19 ottobre",
@@ -267,6 +333,12 @@ export const expeditionDays: ExpeditionDay[] = [
       overnight: "Manas (Jalal-Abad)",
       description: "After breakfast we drive to Arslanbob to see the waterfalls and have a picnic in the forest. We spend the night in Manas, formerly known as Jalal-Abad.",
     },
+    fr: {
+      date: "19-20 oct.",
+      route: "Osh → Arslanbob → Manas (Jalal-Abad)",
+      overnight: "Manas (Jalal-Abad)",
+      description: "Après le petit déjeuner, nous conduisons à Arslanbob pour voir les cascades et faire un pique-nique dans la forêt. Nous passons la nuit à Manas, anciennement connu sous le nom de Jalal-Abad.",
+    },
     it: {
       date: "19-20 ott",
       route: "Osh → Arslanbob → Manas (Jalal-Abad)",
@@ -288,6 +360,12 @@ export const expeditionDays: ExpeditionDay[] = [
       route: "Manas (Jalal-Abad) → Kyzyl-Oi",
       overnight: "Kyzyl-Oi",
       description: "We set out for Kyzyl-Oi after breakfast. We stop for lunch in Chychkan Gorge, then drive through the Suusamyr Valley and reach the village in time for dinner.",
+    },
+    fr: {
+      date: "20-21 octobre",
+      route: "Manas (Jalal-Abad) → Kyzyl-Oi",
+      overnight: "Kyzyl-Oi",
+      description: "Nous sommes partis pour Kyzyl-Oi après le petit déjeuner. Nous nous arrêtons pour le déjeuner dans la gorge de Chychkan, puis nous traversons la vallée de Suusamyr et nous arrivons au village à temps pour le dîner.",
     },
     it: {
       date: "20–21 Ott",
@@ -311,6 +389,13 @@ export const expeditionDays: ExpeditionDay[] = [
       overnight: "Naryn",
       description: "After breakfast we drive over Kalmak-Ashuu Pass to Song-Kul for a lakeside picnic. We leave the lake via Moldo-Ashuu Pass and continue to Naryn to check in and have dinner.",
       note: "The visit to Song-Kul and both pass crossings depend on the day’s weather and road conditions.",
+    },
+    fr: {
+      date: "21-22 octobre",
+      route: "Kyzyl-Oi → Son-Koul → Naryn",
+      overnight: "NARYN",
+      description: "Après le petit déjeuner, nous passons par Kalmak-Ashuu Pass à Son-Koul pour un pique-nique au bord du lac. Nous quittons le lac via le col Moldo-Ashuu et continuons à Naryn pour nous enregistrer et dîner.",
+      note: "La visite de Son-Koul et des deux passages à niveau dépend du temps et des conditions routières du jour.",
     },
     it: {
       date: "21–22 Ott",
@@ -337,6 +422,13 @@ export const expeditionDays: ExpeditionDay[] = [
       description: "We leave early and drive to the yurt camps. From there we walk about 5 km each way to Kel-Suu, a 10 km round trip. Most of the walk is straightforward, with an uphill stretch just before the lake. Afterwards we drive back to Naryn.",
       note: "The drive to the camps and the walk to the lake depend on local weather and road conditions.",
     },
+    fr: {
+      date: "22-23 oct.",
+      route: "Naryn → Kel-Suu → Naryn",
+      overnight: "NARYN",
+      description: "Nous partons tôt et nous conduisons vers les camps de yourtes. De là, nous marchons à environ 5 km de chaque chemin jusqu’à Kel-Suu, un aller-retour de 10 km. La plupart de la promenade est simple, avec une inclinaison juste avant le lac. Ensuite, nous retournons à Naryn.",
+      note: "La route vers les camps et la promenade vers le lac dépendent des conditions météorologiques et routières locales.",
+    },
     it: {
       date: "22–23 ott",
       route: "Naryn → Kel-Suu → Naryn",
@@ -361,6 +453,12 @@ export const expeditionDays: ExpeditionDay[] = [
       overnight: "Kaji-Sai",
       description: "After breakfast we head for the southern shore of Issyk-Kul. We explore the Ak-Sai Canyons and have a picnic by the lake before driving on to our hotel in Kaji-Sai.",
     },
+    fr: {
+      date: "23-24 octobre",
+      route: "Naryn → Canyons Ak-Sai → Kaji-Sai",
+      overnight: "Kaji-Sai",
+      description: "Après le petit déjeuner, nous nous dirigeons vers la rive sud d’Issyk-Koul. Nous explorons les canyons Ak-Sai et nous prenons un pique-nique au bord du lac avant de nous rendre à notre hôtel à Kaji-Sai.",
+    },
     it: {
       date: "23–24 Ott",
       route: "Naryn → Canyon Ak-Sai → Kaji-Sai",
@@ -382,6 +480,12 @@ export const expeditionDays: ExpeditionDay[] = [
       route: "Kaji-Sai → Skazka Canyon → Barskoon → Karakol",
       overnight: "Karakol",
       description: "We visit Skazka Canyon after breakfast, then continue to Barskoon for a walk to the waterfall. We stop for lunch on the way to Karakol and arrive in the evening for dinner and hotel check-in.",
+    },
+    fr: {
+      date: "24-25 octobre",
+      route: "Kaji-Sai → Canyon de Skazka → Barskoon → Karakol",
+      overnight: "M. Karakol",
+      description: "Nous visitons le canyon de Skazka après le petit déjeuner, puis nous continuons à Barskoon pour une promenade vers la cascade. Nous nous arrêtons pour le déjeuner sur le chemin de Karakol et arrivons le soir pour le dîner et l’enregistrement de l’hôtel.",
     },
     it: {
       date: "24–25 ott",
@@ -405,6 +509,12 @@ export const expeditionDays: ExpeditionDay[] = [
       overnight: "Karakol",
       description: "After breakfast we explore Jeti-Oguz Gorge and head to Karakol Gorge. Here you can choose between a walk and an optional horse ride. We have a picnic outdoors and return to Karakol for dinner and a quiet evening.",
     },
+    fr: {
+      date: "25-26 octobre",
+      route: "Karakol → Jeti-Oguz → Karakol Gorges → Karakol",
+      overnight: "M. Karakol",
+      description: "Après le petit déjeuner, nous visitons la gorge de Jeti-Oguz et nous nous dirigeons vers la gorge de Karakol. Ici vous pouvez choisir entre une promenade et une promenade à cheval en option. Nous avons un pique-nique en plein air et retour à Karakol pour le dîner et une soirée tranquille.",
+    },
     it: {
       date: "25–26 ott",
       route: "Karakol → Jeti-Oguz → Gorge Karakol → Karakol",
@@ -426,6 +536,12 @@ export const expeditionDays: ExpeditionDay[] = [
       route: "Karakol → Altyn-Arashan",
       overnight: "Altyn-Arashan",
       description: "We ride up to Altyn-Arashan Gorge in a vehicle equipped for mountain roads. After check-in we visit the hot springs, with time to explore the gorge on foot and relax.",
+    },
+    fr: {
+      date: "26-27 octobre",
+      route: "Karakol → Altyn-Arashan",
+      overnight: "Altyn-Arashan",
+      description: "Nous montons à Altyn-Arashan Gorge dans un véhicule équipé pour les routes de montagne. Après l’enregistrement, nous visitons les sources thermales, avec le temps d’explorer la gorge à pied et de se détendre.",
     },
     it: {
       date: "26–27 Ott",
@@ -449,6 +565,12 @@ export const expeditionDays: ExpeditionDay[] = [
       overnight: "Karakol",
       description: "We drive down from Altyn-Arashan to Karakol in the same type of mountain vehicle we used for the ascent.",
     },
+    fr: {
+      date: "27-28 octobre",
+      route: "Altyn-Arashan → Karakol",
+      overnight: "M. Karakol",
+      description: "Nous descendons d’Altyn-Arashan à Karakol dans le même type de véhicule de montagne que nous avons utilisé pour l’ascension.",
+    },
     it: {
       date: "27–28 ott",
       route: "Altyn-Arashan → Karakol",
@@ -471,6 +593,13 @@ export const expeditionDays: ExpeditionDay[] = [
       overnight: "Karakol",
       description: "We leave early for the Sary-Jaz Valley. If the road ahead is open and clear, we continue to the hot springs at Enilchek. Otherwise we spend the day exploring Sary-Jaz. We return to Karakol either way.",
       note: "Even the first leg to Sary-Jaz depends on local weather and road conditions.",
+    },
+    fr: {
+      date: "28-29 oct.",
+      route: "Karakol → Sary-Jaz → Enilchek → Karakol",
+      overnight: "M. Karakol",
+      description: "Nous partons tôt pour la vallée de Sary-Jaz. Si la route est ouverte et dégagée, nous continuons jusqu’aux sources thermales d’Enilchek. Sinon, nous passons la journée à explorer Sary-Jaz. Nous revenons à Karakol de toute façon.",
+      note: "Même la première étape jusqu’à Sary-Jaz dépend des conditions météorologiques et routières locales.",
     },
     it: {
       date: "28–29 ott",
@@ -496,6 +625,12 @@ export const expeditionDays: ExpeditionDay[] = [
       overnight: "Saty",
       description: "After breakfast we drive through Karkyra Gorge and cross from Kyrgyzstan into Kazakhstan at Kegen. We walk by the Kolsai Lakes before checking in at our hotel in Saty and having dinner.",
     },
+    fr: {
+      date: "29-30 octobre",
+      route: "Karakol → Karkyra → Frontière de Kegen → Saty",
+      overnight: "Saty",
+      description: "Après le petit déjeuner, nous traversons la gorge de Karkyra et traversons le Kirghizistan au Kazakhstan à Kegen. Nous nous promenons à côté des lacs Kolsai avant de nous enregistrer à notre hôtel à Saty et de dîner.",
+    },
     it: {
       date: "29-30 ott",
       route: "Karakol → Karkyra → confine Kegen → Saty",
@@ -517,6 +652,12 @@ export const expeditionDays: ExpeditionDay[] = [
       route: "Saty → Charyn Canyon → Almaty",
       overnight: "Almaty",
       description: "After breakfast we drive to Charyn Canyon for a walk among the rock formations. We continue to Almaty, check in at the hotel and head out for an evening walk.",
+    },
+    fr: {
+      date: "30-31 oct.",
+      route: "Saty → Charyn Canyon → Almaty",
+      overnight: "Almaty",
+      description: "Après le petit déjeuner, nous nous rendons au Canyon de Charyn pour une promenade parmi les formations rocheuses. Nous continuons à Almaty, nous sommes à l’hôtel et nous allons à une promenade du soir.",
     },
     it: {
       date: "30–31 ott",
@@ -540,6 +681,13 @@ export const expeditionDays: ExpeditionDay[] = [
       overnight: "Almaty",
       description: "If we’re on schedule, we spend the day touring Almaty. We’ve kept this day in reserve in case the journey takes up to a day longer than planned.",
       note: "We may use this day earlier in the trip for an optional visit to Jyrgalan Gorge around day 20 or 21.",
+    },
+    fr: {
+      date: "31 octobre-1er novembre",
+      route: "Visite de la ville d’Almaty ou journée d’urgence",
+      overnight: "Almaty",
+      description: "Si nous sommes à l’heure, nous passons la journée à visiter Almaty. Nous avons gardé ce jour en réserve au cas où le voyage prendrait jusqu’à un jour de plus que prévu.",
+      note: "Nous pouvons utiliser cette journée plus tôt dans le voyage pour une visite facultative à la gorge de Jyrgalan autour du jour 20 ou 21.",
     },
     it: {
       date: "31 ott–1 nov",
@@ -565,6 +713,12 @@ export const expeditionDays: ExpeditionDay[] = [
       overnight: "Departure, overnight stay not specified",
       description: "We take you from your hotel to Almaty Airport for your flight.",
     },
+    fr: {
+      date: "1-2 nov.",
+      route: "Hôtel Almaty → Aéroport d’Almaty",
+      overnight: "Départ, nuitée non spécifiée",
+      description: "Nous vous emmenons de votre hôtel à l’aéroport d’Almaty pour votre vol.",
+    },
     it: {
       date: "1–2 Nov",
       route: "Hotel ad Almaty → Aeroporto di Almaty",
@@ -582,31 +736,31 @@ export const expeditionDays: ExpeditionDay[] = [
 
 // The travel story keeps the original dates and hotels. The summer tour can
 // start on another date, with accommodation confirmed for each group.
-export function centralAsiaSummerDays(lang: "ru" | "en" | "it") {
+export function centralAsiaSummerDays(lang: "ru" | "en" | "it" | "fr") {
   const ru = lang === "ru";
   return expeditionDays.map(({ day, km, ...copy }) => {
     const stop = { day, km, ...copy[lang], date: "" };
     if (day === 1) {
-      stop.description = lang === "it" ? "Ci incontriamo all'aeroporto di Tashkent e guidiamo all'hotel. Durante la cena passeremo il giorno dopo in auto per il Tagikistan, poi lasciare la sera libero di riposare." : ru
+      stop.description = lang === "fr" ? "Nous vous rencontrons à l’aéroport de Tachkent et nous conduisons à l’hôtel. Le soir, nous allons au Tadjikistan, puis nous nous reposerons." : lang === "it" ? "Ci incontriamo all'aeroporto di Tashkent e guidiamo all'hotel. Durante la cena passeremo il giorno dopo in auto per il Tagikistan, poi lasciare la sera libero di riposare." : ru
         ? "Встречаемся в аэропорту Ташкента и едем в отель. За ужином обсудим завтрашний выезд в Таджикистан. Впереди длинная дорога, поэтому на первый вечер оставим время отдохнуть."
         : "We meet you at Tashkent Airport and drive to the hotel. Over dinner we’ll go over the next day’s drive to Tajikistan, then leave the evening free to rest.";
-      stop.overnight = lang === "it" ? "Hotel a Tashkent" : ru ? "Отель в Ташкенте" : "Hotel in Tashkent";
+      stop.overnight = lang === "fr" ? "Hôtel à Tachkent" : lang === "it" ? "Hotel a Tashkent" : ru ? "Отель в Ташкенте" : "Hotel in Tashkent";
     }
     if (day === 2) {
-      stop.description = lang === "it" ? "Dopo una prima colazione, ci incrociamo nel Tagikistan ad Aibek. Oltre Khujand la strada sale nelle montagne Fann. Ci fermiamo per un picnic e raggiungiamo la nostra pensione in tempo per cena." : ru
+      stop.description = lang === "fr" ? "Après un petit déjeuner, nous traversons le Tadjikistan à Aibek. Au-delà de Khujand, la route monte dans les montagnes de Fann. Nous nous arrêtons pour un pique-nique et nous atteignons notre maison d’hôtes à temps pour le dîner." : lang === "it" ? "Dopo una prima colazione, ci incrociamo nel Tagikistan ad Aibek. Oltre Khujand la strada sale nelle montagne Fann. Ci fermiamo per un picnic e raggiungiamo la nostra pensione in tempo per cena." : ru
         ? "После раннего завтрака едем через КПП «Айбек» в Таджикистан. За Худжандом дорога уходит в Фанские горы. По пути устроим пикник, а к ужину доберёмся до гостевого дома."
         : "After an early breakfast we cross into Tajikistan at Aibek. Beyond Khujand the road climbs into the Fann Mountains. We stop for a picnic and reach our guesthouse in time for dinner.";
-      stop.overnight = lang === "it" ? "Pensione nelle montagne Fann" : ru ? "Гостевой дом в Фанских горах" : "Guesthouse in the Fann Mountains";
+      stop.overnight = lang === "fr" ? "Maison d’hôtes dans les montagnes Fann" : lang === "it" ? "Pensione nelle montagne Fann" : ru ? "Гостевой дом в Фанских горах" : "Guesthouse in the Fann Mountains";
     }
-    if (day === 25) stop.overnight = lang === "it" ? "Aeroporto di Almaty" : ru ? "Аэропорт Алматы" : "Almaty Airport";
+    if (day === 25) stop.overnight = lang === "fr" ? "Aéroport d’Almaty" : lang === "it" ? "Aeroporto di Almaty" : ru ? "Аэропорт Алматы" : "Almaty Airport";
     return stop;
   });
 }
 
 export const expeditionStages = [
-  { start: 1, end: 4, ru: "Ташкент и Фанские горы", en: "Tashkent & the Fann Mountains", it: "Tashkent & le montagne Fann" },
-  { start: 5, end: 10, ru: "От Самарканда до Арала", en: "Samarkand to the Aral Sea", it: "Samarkand al mare d'Aral" },
-  { start: 11, end: 15, ru: "Ош и горные озёра", en: "Osh & the high lakes", it: "Osh & i laghi alti" },
-  { start: 16, end: 21, ru: "Иссык-Куль и Каракол", en: "Issyk-Kul & Karakol", it: "Issyk-Kul & Karakol" },
-  { start: 22, end: 25, ru: "Кольсай и Алматы", en: "Kolsai & Almaty", it: "Kolsai & Almaty" },
+  { start: 1, end: 4, ru: "Ташкент и Фанские горы", en: "Tashkent & the Fann Mountains", fr: "Tachkent et les montagnes de Fann", it: "Tashkent & le montagne Fann" },
+  { start: 5, end: 10, ru: "От Самарканда до Арала", en: "Samarkand to the Aral Sea", fr: "Samarkand à la mer d’Aral", it: "Samarkand al mare d'Aral" },
+  { start: 11, end: 15, ru: "Ош и горные озёра", en: "Osh & the high lakes", fr: "Osh & les lacs élevés", it: "Osh & i laghi alti" },
+  { start: 16, end: 21, ru: "Иссык-Куль и Каракол", en: "Issyk-Kul & Karakol", fr: "Issyk-Koul et Karakol", it: "Issyk-Kul & Karakol" },
+  { start: 22, end: 25, ru: "Кольсай и Алматы", en: "Kolsai & Almaty", fr: "Kolsai et Almaty", it: "Kolsai & Almaty" },
 ];

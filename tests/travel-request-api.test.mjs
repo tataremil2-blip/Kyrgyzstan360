@@ -80,6 +80,13 @@ test("valid request passes rate limit and Turnstile before the idempotent create
   assert.equal(calls.after.length, 1);
 });
 
+test("the travel request RPC receives the French locale", async () => {
+  const { route, calls } = loadRoute();
+  const response = await route.POST(request(validInput({locale: "fr"})));
+  assert.equal(response.status, 201);
+  assert.equal(calls.rpc.find(({name}) => name === "create_travel_request").args.p_data.locale, "fr");
+});
+
 test("rate limited, duplicate, conflict, and failed challenge requests stop before creation", async () => {
   const limited = loadRoute({ rateAllowed: false });
   assert.equal((await limited.route.POST(request(validInput()))).status, 429);
@@ -118,4 +125,64 @@ test("a new request requires a token and the verified hostname and action", asyn
     assert.deepEqual(calls.rpc.map(({ name }) => name), ["consume_trip_request_limit"]);
     assert.equal(calls.after.length, 0);
   }
+});
+
+test("an existing French customer notification uses French copy and escapes user text", async () => {
+  const trip = { id: "test", locale: "fr", reference_number: "K360-FR", customer_name: "Camille",
+    customer_email: "camille@example.invalid", adults: 2, budget: null, preferred_period: "mai <2027>" };
+  const messages = [], updates = [];
+  const db = {
+    rpc: () => ({ data: [{ id: "job", request_id: trip.id, kind: "customer_email", attempts: 1 }] }),
+    from() { return {
+      select() { return this; }, eq() { return this; }, single: () => ({ data: trip }),
+      update(values) { updates.push(values); return this; },
+    }; },
+  };
+  const notifications = {};
+  const file = readFileSync(new URL("../lib/travel-requests/notifications.ts", import.meta.url), "utf8");
+  vm.runInNewContext(transpile(file), {
+    exports: notifications, URL, AbortSignal,
+    require: name => name === "./database" ? { database: () => db } : {},
+    process: { env: { APP_BASE_URL: "https://preview.invalid", RESEND_FROM_EMAIL: "host@example.invalid", RESEND_API_KEY: "mock" } },
+    fetch: async (_, request) => {
+      messages.push(JSON.parse(request.body));
+      return Response.json({ id: "00000000-0000-4000-8000-000000000001" });
+    },
+  });
+  await notifications.deliverTripNotifications(trip.reference_number);
+  assert.equal(messages.length, 1);
+  assert.equal(messages[0].subject, "Votre demande de voyage au Kirghizistan");
+  assert.deepEqual(messages[0].to, [trip.customer_email]);
+  assert.match(messages[0].text, /Nombre de voyageurs — 2/);
+  assert.match(messages[0].html, /mai &lt;2027&gt;/);
+  assert.equal(updates[0].state, "sent");
+});
+
+test("the route PDF notification keeps the French language and the selected attachment", async () => {
+  const origin = "https://preview.invalid", messages = [], api = {};
+  const file = readFileSync(new URL("../app/api/route-pdf/route.ts", import.meta.url), "utf8");
+  const mocks = {
+    "@/lib/trip-pdf/access": { hasPaidPdfAccess: () => true },
+    "@/lib/trip-pdf/render": { resolveTrip: input => ({ lang: input.lang }), renderTrip: plan => Buffer.from("pdf-" + plan.lang) },
+    "@vercel/firewall": { checkRateLimit: () => ({ rateLimited: false }) },
+  };
+  vm.runInNewContext(transpile(file), {
+    exports: api, URL, URLSearchParams, Headers, Response, Buffer, AbortSignal,
+    require: name => name.startsWith("node:") ? require(name) : mocks[name],
+    process: { env: { APP_BASE_URL: origin, VERCEL_ENV: "production", TURNSTILE_SECRET_KEY: "mock", RESEND_FROM_EMAIL: "host@example.invalid", RESEND_API_KEY: "mock" } },
+    fetch: async (url, request) => {
+      if (url.endsWith("siteverify")) return Response.json({ success: true, action: "trip_pdf", hostname: "preview.invalid" });
+      messages.push(JSON.parse(request.body));
+      return Response.json({ id: "test" });
+    },
+  });
+  const body = JSON.stringify({ action: "send", lang: "fr", email: "camille@example.invalid", token: "mock" });
+  const response = await api.POST(new Request(origin + "/api/route-pdf", { method: "POST", body,
+    headers: { origin, "content-type": "application/json", "content-length": String(Buffer.byteLength(body)), "x-vercel-forwarded-for": "192.0.2.1" },
+  }));
+  assert.equal(response.status, 200);
+  assert.equal(messages.length, 1);
+  assert.equal(messages[0].subject, "Votre itinéraire au Kirghizistan");
+  assert.match(messages[0].text, /coordonnées GPS/);
+  assert.equal(Buffer.from(messages[0].attachments[0].content, "base64").toString(), "pdf-fr");
 });

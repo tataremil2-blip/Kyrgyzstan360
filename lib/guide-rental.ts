@@ -9,7 +9,7 @@ export const rentalGuide: TravelGuide = {
   published: "2026-12-20", updated: "2026-12-20",
   inquiry: {
     ru: { label: "Подобрать машину для маршрута", context: "Планирую взять машину в Бишкеке и поехать через Чолпон-Ату в Каракол и обратно. Подскажите условия аренды, страховку, залог и лимит пробега. Отдельно интересует трансфер в Алтын-Арашан." },
-    en: { label: "Find a car for my route", context: "I’d like to rent a car in Bishkek for a return trip to Karakol via Cholpon-Ata. Please confirm rental terms, insurance, deposit and mileage allowance, and quote a separate transfer to Altyn Arashan." }, it: { label: "Trova una macchina per il mio percorso", context: "Vorrei noleggiare un'auto in Bishkek per un viaggio di ritorno a Karakol via Cholpon-Ata. Si prega di confermare i termini di noleggio, assicurazione, deposito e assegni di chilometraggio, e citare un trasferimento separato a Altyn Arashan." },
+    en: { label: "Find a car for my route", context: "I’d like to rent a car in Bishkek for a return trip to Karakol via Cholpon-Ata. Please confirm rental terms, insurance, deposit and mileage allowance, and quote a separate transfer to Altyn Arashan." }, fr: { label: "Trouver une voiture pour mon itinéraire", context: "J’aimerais louer une voiture à Bichkek pour un voyage de retour à Karakol via Cholpon-Ata. Veuillez confirmer les conditions de location, l’assurance, le dépôt et l’indemnité de kilométrage, et devisez un transfert séparé à Altyn Arashan." }, it: { label: "Trova una macchina per il mio percorso", context: "Vorrei noleggiare un'auto in Bishkek per un viaggio di ritorno a Karakol via Cholpon-Ata. Si prega di confermare i termini di noleggio, assicurazione, deposito e assegni di chilometraggio, e citare un trasferimento separato a Altyn Arashan." },
   },
   image: "/field/jeep-road.webp",
   imagePosition: "50% 59%",
@@ -132,6 +132,62 @@ export const rentalGuide: TravelGuide = {
     tip: "Give the rental company the exact pickup and return times. If you collect the car in the morning and return it in the evening on your last day, check how many rental days they’ll charge.",
     mapLabel: "Map the return trip to Karakol",
     relatedLabel: "Compare a five-day rental and tour",
+  },
+  fr: {
+    title: "Location de voiture au Kirghizistan — prix, assurance et routes",
+    description: "Prix une location de quatre jours de Bichkek à Karakol, comparez trois classes de véhicules et vérifiez votre dépôt, l’excédent d’assurance et les restrictions de la route de montagne.",
+    category: "Location de voiture",
+    alt: "A 4×4 sur une route de terre dans les contreforts au sud de Bichkek",
+    lead: "Vous voulez conduire le long du lac Issyk-Koul à Karakol, puis vous dirigez vers les sources thermales d’Altyn Arashan. Est-ce que ça vaut la peine d’engager un 4×4 pour tout le voyage juste pour cette vallée ? Je commencerais par la liste des routes que la société de location exclut même pour les quatre roues motrices.",
+    tableTitle: "Une location de quatre jours chez Bichkek",
+    rows: [
+      ["Sedan", "60 $ par jour, 240 $ pour quatre jours."],
+      ["Transbordement", "100 $ par jour, 400 $ pour quatre jours."],
+      ["4×4", "140 $ par jour, 560 $ pour quatre jours."],
+      ["Retour en voiture à Karakol", "Environ 797 km. Nous permettons 182,26 $ pour le kilométrage."],
+      ["Dépôt remboursable", "KyrgyzMap permet un autre $700 par voiture. Vérifiez le montant et la date de sortie auprès de la société de location."],
+    ],
+    sections: [
+      {
+        heading: "Combien devriez-vous réserver pour la voiture ?",
+        paragraphs: [
+          "Conservez quatre jours de location payés. Conduire de Bichkek à Cholpon-Ata le premier jour et continuer à Karakol le deuxième jour. Retour à Cholpon-Ata le troisième jour et déposer la voiture à Bichkek le quatrième jour. Le tableau utilise KyrgyzMap, décembre 2026 taux de base. Demandez à la location un devis pour vos dates.",
+          "Ajoutez 182,26 $ pour le kilométrage de la location de 400 $ de crossover. La calculatrice permet 20 som par kilomètre à un taux de planification de 87,5 som par rapport au dollar. Cela porte les frais de voiture et d’exploitation à 582,26 $. Dédommager 1 282,26 $, y compris le dépôt. Budget séparé pour l’hébergement, la nourriture, l’assurance supplémentaire et la livraison.",
+          "Vérifiez comment la compagnie compte des kilomètres. Supposons que votre accord permet 200 km par jour. Si vous pouvez faire une piscine de 800 km sur quatre jours, vous avez moins de 3 km à épargner avant même d’éteindre votre hôtel. Avec un plafond quotidien strict, vous iriez le premier jour. Il est à environ 257 km de Cholpon-Ata.",
+        ],
+      },
+      {
+        heading: "Où passer à un véhicule local",
+        paragraphs: [
+          "Pour la conduite sur la rive nord, je vous demande des citations sur une berline et un crossover. Avant de choisir, demandez à vos hôtes de vous montrer le dernier tronçon entre la route principale et le parking, surtout si la maison est en bas de l’eau.",
+          "Vérifiez la route de montagne d’Ak-Suu aux sources séparément. Par exemple, la section 5.1 de l’accord CarRental.KG, liste Altyn Arashan comme hors limites. Chaque entreprise fixe ses propres conditions. Envoyez votre itinéraire au bureau de location et obtenez l’approbation écrite de la voiture que vous prévoyez louer.",
+          "Pour visiter les sources, ajoutez un cinquième jour et une deuxième nuit à Karakol. Placez un parking avec vos hôtes et réservez un 4×4 local et un chauffeur pour le voyage de retour. Ajoutez un autre jour à votre budget. Demandez si le chauffeur vous recueillera à Karakol ou vous rencontrera à Ak-Suu.",
+        ],
+        photo: {
+          ...arashan, alt: "La rivière Arashan, qui coule rapidement sous les nuages d’été",
+          caption: "Choisissez un pont ou une maison d’hôtes à Altyn Arashan pour le voyage de retour. Sauvez le point de rencontre sur votre téléphone avant de quitter Karakol.",
+        },
+      },
+      {
+        heading: "Couverture de tiers, excédent d’assurance et dépôt",
+        paragraphs: [
+          "L’assurance obligatoire de tiers, OSAGO, couvre la responsabilité pour le préjudice causé à autrui et le dommage à leurs biens dans les limites légales. Demandez à voir la couverture de la voiture de location elle-même pour savoir qui paie pour les réparations.",
+          "L’excédent, ou franchise, est votre part d’une perte couverte. Le dépôt est de l’argent que la société de location détient en garantie. Demandez si vous pourriez devoir plus que le dépôt et comment fonctionne l’excédent si vous avez deux incidents distincts.",
+          "Essayez une question spécifique. Une pierre vole d’un camion passant et fissure le pare-brise. Qui paie ? AutoPark, par exemple, exclut le pare-brise et les pneus du couvercle de base. Vérifiez vos propres conditions pour le dessous, les dommages d’eau et la récupération d’une route non pavée ainsi.",
+        ],
+      },
+      {
+        heading: "Que faire pour enregistrer à la cueillette et retour",
+        paragraphs: [
+          "Avant de payer, vérifiez l’âge minimum, l’expérience de conduite et la paperasse pour chaque conducteur. Si votre permis a été délivré à l’étranger, vérifiez si vous avez besoin d’un permis de conduire international ou d’une traduction. Que tous ceux qui vont conduire portent le nom de l’accord.",
+          "Photographier tous les côtés de la voiture en plein jour, avec des gros plans du verre, des jantes et des pneus. Marquer les jetons et les rayures sur le rapport de condition. Photographiez l’odomètre et le jaugeur de carburant, puis vérifiez la roue de secours, le vérin et la clé de roue.",
+          "Sauvegardez le numéro d’assistance et les instructions de la compagnie pour une panne ou une collision. Prenez les mêmes photos à la dépose, demandez un rapport de retour signé et obtenez le montant et le moment de votre remboursement par écrit.",
+        ],
+      },
+    ],
+    tip: "Donnez à la société de location les heures exactes de ramassage et de retour. Si vous ramassez la voiture le matin et la retournez le soir de votre dernier jour, vérifiez combien de jours de location ils vont payer.",
+    mapLabel: "Carte du voyage de retour à Karakol",
+    relatedLabel: "Comparez une location de cinq jours et une visite",
   },
   it: {
     title: "Noleggio auto in Kirghizistan — prezzi, assicurazione e strade",

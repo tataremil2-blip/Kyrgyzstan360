@@ -6,7 +6,8 @@
     "season": {
       "ru": "Круглый год",
       "en": "Year-round",
-      "it": "Tutto l’anno"
+      "it": "Tutto l’anno",
+      "fr": "Toute l’année"
     },
     "days": [
       {
@@ -17,10 +18,12 @@
         ],
         "ru": "Из Бишкека выезжайте пораньше. Первую половину дня оставьте на прогулку вдоль реки в Ала-Арче. После обеда возвращайтесь в город, к вечеру успеете на ужин в центре.",
         "en": "Leave Bishkek early and spend the morning following the river in Ala-Archa. Head back after lunch for dinner in the city centre.",
-        "it": "Parti presto da Bishkek e trascorri la mattina lungo il fiume ad Ala-Archa. Rientra dopo pranzo e cena in centro a Bishkek."
+        "it": "Parti presto da Bishkek e trascorri la mattina lungo il fiume ad Ala-Archa. Rientra dopo pranzo e cena in centro a Bishkek.",
+        "fr": "Quittez Bichkek de bonne heure et remontez la rivière d’Ala-Archa à pied dans la matinée. Rentrez après le déjeuner et dînez en centre-ville."
       }
     ],
-    "it": "Una mattina ad Ala-Archa"
+    "it": "Una mattina ad Ala-Archa",
+    "fr": "Une matinée à Ala-Archa"
   },
   {
     "id": "emil-kemin",
@@ -29,7 +32,8 @@
     "season": {
       "ru": "По договорённости",
       "en": "By arrangement",
-      "it": "Su richiesta"
+      "it": "Su richiesta",
+      "fr": "Sur demande"
     },
     "days": [
       {
@@ -41,10 +45,12 @@
         ],
         "ru": "Утром остановитесь у башни Бурана. После обеда в долине Чон-Кемин посмотрите кок-бору или отправьтесь на конную прогулку. Заранее согласуйте время с хозяевами и возвращайтесь в Бишкек вечером.",
         "en": "Stop at Burana Tower in the morning. After lunch in Chon-Kemin, watch a kok-boru match or ride with a local guide. Arrange a time in advance and return to Bishkek in the evening.",
-        "it": "Fermati alla torre di Burana al mattino. Dopo pranzo a Chon-Kemin, assisti a una partita di kok-boru oppure fai una passeggiata a cavallo con una guida locale. Concorda l’orario in anticipo e torna a Bishkek in serata."
+        "it": "Fermati alla torre di Burana al mattino. Dopo pranzo a Chon-Kemin, assisti a una partita di kok-boru oppure fai una passeggiata a cavallo con una guida locale. Concorda l’orario in anticipo e torna a Bishkek in serata.",
+        "fr": "Visitez la tour de Bourana le matin. Après le déjeuner à Chon-Kemin, assistez à un match de kok-borou ou partez à cheval avec un guide local. Convenez d’un horaire à l’avance. Retour à Bichkek en soirée."
       }
     ],
-    "it": "Burana e i cavalieri di Chon-Kemin"
+    "it": "Burana e i cavalieri di Chon-Kemin",
+    "fr": "Bourana et les cavaliers de Chon-Kemin"
   },
   {
     "id": "emil-gorges",
@@ -53,7 +59,8 @@
     "season": {
       "ru": "Май — октябрь",
       "en": "May–October",
-      "it": "Maggio–ottobre"
+      "it": "Maggio–ottobre",
+      "fr": "Mai à octobre"
     },
     "days": [
       {
@@ -64,7 +71,8 @@
         ],
         "ru": "Начните с красных скал Джеты-Огуза. После прогулки вернитесь в Каракол и оставьте вечер на местную кухню. Попробуйте ашлян-фу.",
         "en": "Walk below the red cliffs of Jeti-Oguz. Head back to Karakol and try a bowl of local ashlyan-fu in the evening.",
-        "it": "Cammina ai piedi delle pareti rosse di Jeti-Oguz. Torna a Karakol e a cena prova una ciotola di ashlyan-fu, una specialità locale."
+        "it": "Cammina ai piedi delle pareti rosse di Jeti-Oguz. Torna a Karakol e a cena prova una ciotola di ashlyan-fu, una specialità locale.",
+        "fr": "Marchez au pied des falaises rouges de Jeti-Oguz. Le soir, de retour à Karakol, goûtez un bol d’achlian-fou."
       },
       {
         "ids": [
@@ -74,10 +82,12 @@
         ],
         "ru": "В Жыргалане выберите пешую или конную прогулку по долине. Обратный выезд планируйте после обеда, чтобы не спешить утром.",
         "en": "Choose a valley walk or a horse ride in Jyrgalan. Plan your return to Karakol for the afternoon so you can take your time.",
-        "it": "A Jyrgalan scegli fra una passeggiata nella valle e un’escursione a cavallo. Programma il rientro a Karakol nel pomeriggio per goderti la mattinata con calma."
+        "it": "A Jyrgalan scegli fra una passeggiata nella valle e un’escursione a cavallo. Programma il rientro a Karakol nel pomeriggio per goderti la mattinata con calma.",
+        "fr": "À Jyrgalan, choisissez entre une marche dans la vallée et une promenade à cheval. Prévoyez le retour à Karakol dans l’après-midi pour profiter de la journée."
       }
     ],
-    "it": "Da Karakol ai Sette Tori e a Jyrgalan"
+    "it": "Da Karakol ai Sette Tori e a Jyrgalan",
+    "fr": "Les Sept Taureaux et Jyrgalan au départ de Karakol"
   },
   {
     "id": "emil-yurt",
@@ -86,7 +96,8 @@
     "season": {
       "ru": "Май — сентябрь",
       "en": "May–September",
-      "it": "Maggio–settembre"
+      "it": "Maggio–settembre",
+      "fr": "Mai à septembre"
     },
     "days": [
       {
@@ -96,7 +107,8 @@
         ],
         "ru": "По южному берегу доберитесь до Боконбаево. После обеда погуляйте у озера. Ночуйте в гостевом доме и закажите на завтра встречу с беркутчи.",
         "en": "Follow the south shore to Bokonbaevo. Enjoy the lakeshore after lunch. Stay in a guesthouse and arrange tomorrow’s eagle demonstration.",
-        "it": "Segui la sponda sud fino a Bokonbaevo e dopo pranzo goditi il lago. Sistemati in una pensione e organizza per domani una dimostrazione di caccia con l’aquila."
+        "it": "Segui la sponda sud fino a Bokonbaevo e dopo pranzo goditi il lago. Sistemati in una pensione e organizza per domani una dimostrazione di caccia con l’aquila.",
+        "fr": "Longez la rive sud jusqu’à Bokonbaevo et profitez du bord du lac après le déjeuner. Passez la nuit dans une maison d’hôtes et réservez la démonstration de chasse à l’aigle du lendemain."
       },
       {
         "ids": [
@@ -107,10 +119,12 @@
         ],
         "ru": "В Кызыл-Туу соберите юрту вместе с мастером. К обеду вернитесь в Боконбаево на встречу с беркутчи, затем выезжайте в Бишкек.",
         "en": "Join a yurt builder in Kyzyl-Tuu for a hands-on workshop. Return to Bokonbaevo for an eagle demonstration around lunchtime before driving back to Bishkek.",
-        "it": "A Kyzyl-Tuu aiuta un artigiano a montare una yurta. Torna a Bokonbaevo verso l’ora di pranzo per la dimostrazione con l’aquila, poi riparti per Bishkek."
+        "it": "A Kyzyl-Tuu aiuta un artigiano a montare una yurta. Torna a Bokonbaevo verso l’ora di pranzo per la dimostrazione con l’aquila, poi riparti per Bishkek.",
+        "fr": "Participez à un atelier avec un fabricant de yourtes à Kyzyl-Tuu. Revenez à Bokonbaevo vers midi pour la démonstration de chasse à l’aigle, puis reprenez la route de Bichkek."
       }
     ],
-    "it": "Nel laboratorio di un artigiano che costruisce yurte"
+    "it": "Nel laboratorio di un artigiano che costruisce yurte",
+    "fr": "Dans l’atelier d’un fabricant de yourtes"
   },
   {
     "id": "emil-snow",
@@ -119,7 +133,8 @@
     "season": {
       "ru": "Зима",
       "en": "Winter",
-      "it": "Inverno"
+      "it": "Inverno",
+      "fr": "Hiver"
     },
     "days": [
       {
@@ -129,7 +144,8 @@
         ],
         "ru": "В пятницу выезжайте после работы. Ночёвку в Караколе и позднее заселение согласуйте заранее.",
         "en": "Leave Bishkek on Friday after work. Arrange late check-in at your Karakol accommodation.",
-        "it": "Parti da Bishkek il venerdì dopo il lavoro. Concorda con la struttura di Karakol un arrivo in tarda serata."
+        "it": "Parti da Bishkek il venerdì dopo il lavoro. Concorda con la struttura di Karakol un arrivo in tarda serata.",
+        "fr": "Quittez Bichkek le vendredi après le travail. Prévenez votre hébergement de Karakol de votre arrivée tardive."
       },
       {
         "ids": [
@@ -139,7 +155,8 @@
         ],
         "ru": "Первый день проведите на склонах Каракола. Вечером вернитесь в город, поужинайте и отдохните перед вторым днём.",
         "en": "Spend the first day on the slopes above Karakol. Return to town for dinner and a good night’s sleep.",
-        "it": "Trascorri il primo giorno sulle piste sopra Karakol. Torna in città per la cena e una buona notte di riposo."
+        "it": "Trascorri il primo giorno sulle piste sopra Karakol. Torna in città per la cena e una buona notte di riposo.",
+        "fr": "Passez la première journée sur les pistes de Karakol. Rentrez en ville pour dîner et vous reposer."
       },
       {
         "ids": [
@@ -149,10 +166,12 @@
         ],
         "ru": "Вернитесь на базу к открытию. После катания выезжайте в Бишкек по северному берегу. Оставьте запас времени на зимнюю дорогу.",
         "en": "Get to the resort for the first lift. After skiing, return to Bishkek along the north shore and allow extra time for winter roads.",
-        "it": "Arriva alla stazione sciistica per la prima risalita. Dopo aver sciato rientra a Bishkek lungo la sponda nord. Tieni un margine di tempo per le condizioni invernali delle strade."
+        "it": "Arriva alla stazione sciistica per la prima risalita. Dopo aver sciato rientra a Bishkek lungo la sponda nord. Tieni un margine di tempo per le condizioni invernali delle strade.",
+        "fr": "Soyez à la station dès l’ouverture des remontées. Après le ski, regagnez Bichkek par la rive nord en prévoyant une marge pour les routes d’hiver."
       }
     ],
-    "it": "Due giorni sulla neve a Karakol"
+    "it": "Due giorni sulla neve a Karakol",
+    "fr": "Deux jours de ski à Karakol"
   },
   {
     "id": "emil-ice",
@@ -161,7 +180,8 @@
     "season": {
       "ru": "По состоянию перевала",
       "en": "Subject to pass conditions",
-      "it": "In base alle condizioni del passo"
+      "it": "In base alle condizioni del passo",
+      "fr": "Selon l’état des cols"
     },
     "days": [
       {
@@ -171,7 +191,8 @@
         ],
         "ru": "Доберитесь до Каракола и встретьтесь с местным водителем. Пропуска в погранзону оформите до поездки, накануне проверьте проезд через Чон-Ашуу.",
         "en": "Meet your local driver in Karakol. Arrange border permits before the trip and confirm access over Chon-Ashuu the day before departure.",
-        "it": "Incontra l’autista locale a Karakol. Richiedi i permessi di frontiera prima del viaggio e verifica la percorribilità del passo Chon-Ashuu il giorno prima di partire."
+        "it": "Incontra l’autista locale a Karakol. Richiedi i permessi di frontiera prima del viaggio e verifica la percorribilità del passo Chon-Ashuu il giorno prima di partire.",
+        "fr": "Retrouvez votre chauffeur à Karakol. Obtenez vos permis frontaliers avant le voyage et vérifiez la veille du départ si le col de Chon-Ashuu est ouvert."
       },
       {
         "ids": [
@@ -183,7 +204,8 @@
         ],
         "ru": "Ранний старт через Чон-Ашуу в долину Сары-Джаз. В Энильчеке осмотрите посёлок. Заезд к штольне и источникам согласуйте с гидом с учётом времени возвращения в Каракол.",
         "en": "Leave early over Chon-Ashuu for Sary-Jaz and Enilchek. Ask the guide whether a stop by the old adit and hot springs fits the drive back to Karakol.",
-        "it": "Parti presto e attraversa il passo Chon-Ashuu verso Sary-Jaz ed Enilchek. Chiedi alla guida se c’è tempo per una sosta vicino alla vecchia galleria mineraria e alle sorgenti termali prima di tornare a Karakol."
+        "it": "Parti presto e attraversa il passo Chon-Ashuu verso Sary-Jaz ed Enilchek. Chiedi alla guida se c’è tempo per una sosta vicino alla vecchia galleria mineraria e alle sorgenti termali prima di tornare a Karakol.",
+        "fr": "Partez tôt vers Sary-Jaz et Enilchek par Chon-Ashuu. Demandez au guide si vous pouvez vous arrêter près de l’ancienne galerie et des sources chaudes avant le retour à Karakol."
       },
       {
         "ids": [
@@ -192,10 +214,12 @@
         ],
         "ru": "Утром прогуляйтесь по старым улицам Каракола, затем выезжайте в Бишкек. Остановку на берегу выберите по погоде.",
         "en": "Walk through old Karakol before heading back to Bishkek. Choose a lakeside stop based on the weather.",
-        "it": "Passeggia per il centro storico di Karakol prima di ripartire per Bishkek. Scegli una sosta sul lago in base al meteo."
+        "it": "Passeggia per il centro storico di Karakol prima di ripartire per Bishkek. Scegli una sosta sul lago in base al meteo.",
+        "fr": "Promenez-vous dans le vieux Karakol avant de rentrer à Bichkek. Choisissez une halte au bord du lac selon la météo."
       }
     ],
-    "it": "Enilchek e la valle di Sary-Jaz"
+    "it": "Enilchek e la valle di Sary-Jaz",
+    "fr": "Enilchek et la vallée de Sary-Jaz"
   },
   {
     "id": "emil-kel-suu",
@@ -204,7 +228,8 @@
     "season": {
       "ru": "По пропуску",
       "en": "Border permit required",
-      "it": "Serve il permesso di frontiera"
+      "it": "Serve il permesso di frontiera",
+      "fr": "Permis frontalier obligatoire"
     },
     "days": [
       {
@@ -214,7 +239,8 @@
         ],
         "ru": "Переезд в Нарын. До поездки оформите погранпропуска. В городе встретьтесь с водителями двух внедорожников и согласуйте время старта.",
         "en": "Travel to Naryn. Arrange border permits before departure. Meet both 4×4 drivers in town and agree on the start time.",
-        "it": "Raggiungi Naryn dopo aver richiesto i permessi di frontiera. In città incontra i due autisti dei 4×4 e concorda l’orario di partenza."
+        "it": "Raggiungi Naryn dopo aver richiesto i permessi di frontiera. In città incontra i due autisti dei 4×4 e concorda l’orario di partenza.",
+        "fr": "Rejoignez Naryn après avoir obtenu les permis frontaliers. En ville, retrouvez les chauffeurs des deux 4×4 et convenez d’une heure de départ."
       },
       {
         "ids": [
@@ -224,7 +250,8 @@
         ],
         "ru": "Выезжайте до рассвета в сторону Кок-Кыя. Карта показывает автомобильную часть пути. Оставшийся участок до озера обсудите с местным гидом. Вечером вернитесь в Нарын.",
         "en": "Leave for Kok-Kiya before sunrise. The map covers the drive. Confirm the final approach to the lake with a local guide and return to Naryn in the evening.",
-        "it": "Parti per Kok-Kiya prima dell’alba. La mappa mostra il tratto in auto. Concorda con una guida locale come raggiungere il lago nell’ultimo tratto e rientra a Naryn in serata."
+        "it": "Parti per Kok-Kiya prima dell’alba. La mappa mostra il tratto in auto. Concorda con una guida locale come raggiungere il lago nell’ultimo tratto e rientra a Naryn in serata.",
+        "fr": "Partez pour Kok-Kiya avant le lever du soleil. La carte indique la partie routière. Confirmez la dernière étape vers le lac avec un guide local, puis regagnez Naryn le soir."
       },
       {
         "ids": [
@@ -233,10 +260,12 @@
         ],
         "ru": "После завтрака отправляйтесь в Бишкек. Не привязывайте обратный переезд к вылету в тот же вечер.",
         "en": "After breakfast, drive back to Bishkek. Leave a night in the city before your flight.",
-        "it": "Dopo colazione torna a Bishkek. Prevedi una notte in città prima del volo."
+        "it": "Dopo colazione torna a Bishkek. Prevedi una notte in città prima del volo.",
+        "fr": "Après le petit-déjeuner, reprenez la route de Bichkek. Gardez une nuit en ville avant votre vol."
       }
     ],
-    "it": "A Kel-Suu con base a Naryn"
+    "it": "A Kel-Suu con base a Naryn",
+    "fr": "Kel-Suu au départ de Naryn"
   },
   {
     "id": "emil-song",
@@ -245,7 +274,8 @@
     "season": {
       "ru": "Лето",
       "en": "Summer",
-      "it": "Estate"
+      "it": "Estate",
+      "fr": "Été"
     },
     "days": [
       {
@@ -255,7 +285,8 @@
         ],
         "ru": "Остановитесь на ночь в Кочкоре. Подтвердите у хозяев юрты, что оба запланированных подъезда к озеру открыты.",
         "en": "Stay in Kochkor and check with your yurt hosts that both planned access roads are open.",
-        "it": "Pernotta a Kochkor. Chiedi a chi ti ospiterà nella yurta di verificare che entrambe le strade di accesso previste siano aperte."
+        "it": "Pernotta a Kochkor. Chiedi a chi ti ospiterà nella yurta di verificare che entrambe le strade di accesso previste siano aperte.",
+        "fr": "Dormez à Kochkor. Demandez à vos hôtes du camp de yourtes si les deux voies d’accès prévues sont ouvertes."
       },
       {
         "ids": [
@@ -264,7 +295,8 @@
         ],
         "ru": "Поднимайтесь на Сон-Куль после завтрака. Первую половину дня проведите в дороге, вторую оставьте для прогулки верхом и заката у юрты.",
         "en": "Drive up to Song-Köl after breakfast. Set aside the afternoon for a horse ride and watch sunset from your yurt.",
-        "it": "Dopo colazione sali a Song-Köl. Dedica il pomeriggio a una passeggiata a cavallo e guarda il tramonto dalla tua yurta."
+        "it": "Dopo colazione sali a Song-Köl. Dedica il pomeriggio a una passeggiata a cavallo e guarda il tramonto dalla tua yurta.",
+        "fr": "Montez à Son-Koul après le petit-déjeuner. Réservez l’après-midi pour une balade à cheval et admirez le coucher de soleil depuis votre yourte."
       },
       {
         "ids": [
@@ -273,7 +305,8 @@
         ],
         "ru": "Встретьте рассвет на берегу и спускайтесь в сторону Нарына. На серпантинах заложите время для остановок на смотровых площадках.",
         "en": "Watch sunrise by the lake, then descend towards Naryn. Leave time for the viewpoints along the switchbacks.",
-        "it": "Guarda l’alba in riva al lago, poi scendi verso Naryn. Lascia tempo per qualche sosta nei punti panoramici lungo i tornanti."
+        "it": "Guarda l’alba in riva al lago, poi scendi verso Naryn. Lascia tempo per qualche sosta nei punti panoramici lungo i tornanti.",
+        "fr": "Regardez le soleil se lever sur le lac, puis redescendez vers Naryn. Gardez du temps pour les belvédères le long des lacets."
       },
       {
         "ids": [
@@ -282,10 +315,12 @@
         ],
         "ru": "Вернитесь в Бишкек через Кочкор. По пути остановитесь на обед и за войлочными сувенирами.",
         "en": "Return to Bishkek via Kochkor. Stop for lunch and browse locally made felt crafts.",
-        "it": "Torna a Bishkek via Kochkor. Fermati per pranzo e dai un’occhiata ai manufatti in feltro degli artigiani locali."
+        "it": "Torna a Bishkek via Kochkor. Fermati per pranzo e dai un’occhiata ai manufatti in feltro degli artigiani locali.",
+        "fr": "Revenez à Bichkek par Kochkor. Faites une pause pour déjeuner et découvrir les objets en feutre des artisans locaux."
       }
     ],
-    "it": "Due passi di montagna per il lago Song-Köl"
+    "it": "Due passi di montagna per il lago Song-Köl",
+    "fr": "Deux cols vers Son-Koul"
   },
   {
     "id": "emil-shores",
@@ -294,7 +329,8 @@
     "season": {
       "ru": "Лето",
       "en": "Summer",
-      "it": "Estate"
+      "it": "Estate",
+      "fr": "Été"
     },
     "days": [
       {
@@ -304,7 +340,8 @@
         ],
         "ru": "Начните с южного берега. По приезде в Боконбаево запланируйте встречу с беркутчи и ужин в гостевом доме.",
         "en": "Start on the south shore. Arrange a demonstration with an eagle hunter and dinner in a Bokonbaevo guesthouse.",
-        "it": "Parti dalla sponda sud. Organizza una dimostrazione con un falconiere e una cena in una pensione a Bokonbaevo."
+        "it": "Parti dalla sponda sud. Organizza una dimostrazione con un falconiere e una cena in una pensione a Bokonbaevo.",
+        "fr": "Commencez par la rive sud. Organisez une démonstration avec un chasseur à l’aigle et réservez un dîner dans une maison d’hôtes à Bokonbaevo."
       },
       {
         "ids": [
@@ -315,7 +352,8 @@
         ],
         "ru": "До жары пройдитесь по каньону Сказка. После обеда сверните к водопадам Барскоона и продолжите путь до Каракола.",
         "en": "Explore Skazka Canyon before the heat, then turn towards the Barskoon waterfalls and continue to Karakol.",
-        "it": "Visita il canyon Skazka prima che faccia caldo, poi devia verso le cascate di Barskoon e prosegui fino a Karakol."
+        "it": "Visita il canyon Skazka prima che faccia caldo, poi devia verso le cascate di Barskoon e prosegui fino a Karakol.",
+        "fr": "Explorez le canyon de Skazka avant les fortes chaleurs, puis gagnez les cascades de Barskoon et poursuivez jusqu’à Karakol."
       },
       {
         "ids": [
@@ -323,7 +361,8 @@
         ],
         "ru": "Оставьте день для E-foil или JetSurf. Точку встречи у воды и время подтвердите у организатора. Если погода изменится, проведите день в Караколе.",
         "en": "Keep a day open for e-foiling or JetSurf. Confirm the lakeside meeting point and time with the organiser. Spend the day in town if conditions change.",
-        "it": "Tieni libera una giornata per l’eFoil o il JetSurf. Conferma con chi organizza l’attività il punto d’incontro sul lago e l’orario. Se le condizioni cambiano, trascorri la giornata in città."
+        "it": "Tieni libera una giornata per l’eFoil o il JetSurf. Conferma con chi organizza l’attività il punto d’incontro sul lago e l’orario. Se le condizioni cambiano, trascorri la giornata in città.",
+        "fr": "Gardez une journée pour l’eFoil ou le JetSurf. Confirmez l’heure et le lieu de rendez-vous au bord du lac avec l’organisateur. Si les conditions changent, passez la journée en ville."
       },
       {
         "ids": [
@@ -333,7 +372,8 @@
         ],
         "ru": "По северному берегу доберитесь до ущелья Кырчын. После прогулки переезжайте в Чолпон-Ату и ночуйте у озера.",
         "en": "Follow the north shore to Kyrchyn Gorge. After a walk, continue to Cholpon-Ata and stay by the lake.",
-        "it": "Segui la sponda nord fino alla gola di Kyrchyn. Dopo una passeggiata prosegui per Cholpon-Ata e pernotta vicino al lago."
+        "it": "Segui la sponda nord fino alla gola di Kyrchyn. Dopo una passeggiata prosegui per Cholpon-Ata e pernotta vicino al lago.",
+        "fr": "Suivez la rive nord jusqu’aux gorges de Kyrchyn. Après la promenade, continuez jusqu’à Cholpon-Ata et dormez au bord du lac."
       },
       {
         "ids": [
@@ -342,10 +382,12 @@
         ],
         "ru": "Начните с утреннего купания или прогулки по пляжу. После завтрака выезжайте в Бишкек.",
         "en": "Start with a swim or a beach walk before breakfast, then return to Bishkek.",
-        "it": "Prima di colazione fai una nuotata o due passi sulla spiaggia, poi torna a Bishkek."
+        "it": "Prima di colazione fai una nuotata o due passi sulla spiaggia, poi torna a Bishkek.",
+        "fr": "Avant le petit-déjeuner, baignez-vous ou promenez-vous sur la plage, puis rentrez à Bichkek."
       }
     ],
-    "it": "Le due sponde dell’Issyk-Kul e una giornata sull’acqua"
+    "it": "Le due sponde dell’Issyk-Kul e una giornata sull’acqua",
+    "fr": "Les deux rives et une journée sur l’eau"
   },
   {
     "id": "emil-silk",
@@ -354,7 +396,8 @@
     "season": {
       "ru": "Лето · по пропуску",
       "en": "Summer · border permit",
-      "it": "Estate · permesso di frontiera"
+      "it": "Estate · permesso di frontiera",
+      "fr": "Été · permis frontalier"
     },
     "days": [
       {
@@ -364,7 +407,8 @@
         ],
         "ru": "Езжайте до Кочкора. Вечером проверьте состояние горных дорог и брони юрт. Пропуск для Кель-Суу оформите до начала поездки.",
         "en": "Drive to Kochkor and reconfirm mountain roads and yurt bookings. Obtain the Kel-Suu border permit before the trip.",
-        "it": "Raggiungi Kochkor e verifica le condizioni delle strade di montagna e le prenotazioni delle yurte. Richiedi il permesso di frontiera per Kel-Suu prima del viaggio."
+        "it": "Raggiungi Kochkor e verifica le condizioni delle strade di montagna e le prenotazioni delle yurte. Richiedi il permesso di frontiera per Kel-Suu prima del viaggio.",
+        "fr": "Prenez la route de Kochkor et confirmez l’état des routes de montagne et vos réservations en yourte. Obtenez le permis frontalier pour Kel-Suu avant le voyage."
       },
       {
         "ids": [
@@ -373,7 +417,8 @@
         ],
         "ru": "Поднимитесь к Сон-Кулю. Запланируйте короткую конную прогулку и ночь у озера.",
         "en": "Climb towards Song-Köl for a short ride on horseback and a night by the water.",
-        "it": "Sali a Song-Köl per una breve passeggiata a cavallo e una notte in riva al lago."
+        "it": "Sali a Song-Köl per una breve passeggiata a cavallo e una notte in riva al lago.",
+        "fr": "Montez à Son-Koul pour une courte promenade à cheval et une nuit au bord du lac."
       },
       {
         "ids": [
@@ -382,7 +427,8 @@
         ],
         "ru": "Отправляйтесь к караван-сараю Таш-Рабат. На осмотр каменных залов оставьте время до ужина в юрточном лагере.",
         "en": "Travel to Tash Rabat caravanserai. Explore the stone chambers before dinner at the yurt camp.",
-        "it": "Raggiungi il caravanserraglio di Tash Rabat. Esplora le sale di pietra prima della cena al campo di yurte."
+        "it": "Raggiungi il caravanserraglio di Tash Rabat. Esplora le sale di pietra prima della cena al campo di yurte.",
+        "fr": "Rejoignez le caravansérail de Tach Rabat. Explorez ses chambres en pierre avant le dîner au camp de yourtes."
       },
       {
         "ids": [
@@ -391,7 +437,8 @@
         ],
         "ru": "С местным водителем переезжайте в долину Кок-Кыя. Ночуйте в лагере у начала пешего маршрута. Метка озера находится дальше дороги.",
         "en": "Travel with a local driver to Kok-Kiya Valley. Stay at a camp by the trailhead. The lake marker lies beyond the road.",
-        "it": "Vai nella valle di Kok-Kiya con un autista locale. Pernotta in un campo vicino all’inizio del sentiero. Il punto del lago sulla mappa si trova oltre la fine della strada."
+        "it": "Vai nella valle di Kok-Kiya con un autista locale. Pernotta in un campo vicino all’inizio del sentiero. Il punto del lago sulla mappa si trova oltre la fine della strada.",
+        "fr": "Rejoignez la vallée de Kok-Kiya avec un chauffeur local. Dormez dans un camp au départ du sentier. Le repère du lac se trouve au-delà de la route."
       },
       {
         "ids": [
@@ -400,7 +447,8 @@
         ],
         "ru": "Утро оставьте для подхода к Кель-Суу с гидом. Вернувшись в лагерь, выезжайте в Нарын.",
         "en": "Reserve the morning for a guided approach to Kel-Suu. Return to camp and drive to Naryn.",
-        "it": "Dedica la mattinata all’escursione con guida a Kel-Suu. Torna al campo e riparti in auto per Naryn."
+        "it": "Dedica la mattinata all’escursione con guida a Kel-Suu. Torna al campo e riparti in auto per Naryn.",
+        "fr": "Réservez la matinée à une excursion avec guide jusqu’à Kel-Suu. Revenez au camp et reprenez la route de Naryn."
       },
       {
         "ids": [
@@ -409,9 +457,11 @@
         ],
         "ru": "Завершите путешествие переездом в Бишкек. На последний день не планируйте дополнительных горных выездов.",
         "en": "Finish with the drive back to Bishkek. Keep the last day free of mountain detours.",
-        "it": "Concludi il viaggio con il rientro a Bishkek. Evita di aggiungere deviazioni in montagna all’ultima giornata."
+        "it": "Concludi il viaggio con il rientro a Bishkek. Evita di aggiungere deviazioni in montagna all’ultima giornata.",
+        "fr": "Rentrez à Bichkek. Évitez les détours en montagne le dernier jour."
       }
     ],
-    "it": "Caravanserraglio e laghi di montagna"
+    "it": "Caravanserraglio e laghi di montagna",
+    "fr": "Caravansérail et lacs d’altitude"
   }
 ]

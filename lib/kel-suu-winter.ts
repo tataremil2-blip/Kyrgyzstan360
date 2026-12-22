@@ -21,12 +21,36 @@ export const narynPhotoCredit = {
 
 export const kelSuuPhotoText = {
   ru: { lakeAlt: "Озеро Кель-Суу между скалами с заснеженными вершинами", imageNote: "Сентябрь 2013 (осень)" },
-  en: { lakeAlt: "Kel-Suu Lake framed by cliffs and snow-dusted peaks", imageNote: "September 2013 (autumn)" }, it: { lakeAlt: "Il lago Kel-Suu tra pareti di roccia e cime innevate", imageNote: "Settembre 2013 (autunno)" },
+  en: { lakeAlt: "Kel-Suu Lake framed by cliffs and snow-dusted peaks", imageNote: "September 2013 (autumn)" }, fr: { lakeAlt: "Lac Kel-Suu encadré par des falaises et des sommets enneigés", imageNote: "Septembre 2013 (automne)" }, it: { lakeAlt: "Il lago Kel-Suu tra pareti di roccia e cime innevate", imageNote: "Settembre 2013 (autunno)" },
 } as const;
 // Add user-owned YouTube videos here when their IDs are supplied.
-export const kelSuuWinterVideos: { id: string; title: { en: string; it: string; ru: string } }[] = [];
+export const kelSuuWinterVideos: { id: string; title: { en: string; fr: string; it: string; ru: string } }[] = [];
 
 export function kelSuuWinterCopy(lang: Locale) {
+  if (lang === "fr") return {
+    title: "En 4×4 jusqu’au lac gelé de Kel-Suu",
+    subtitle: "Trois jours dans les montagnes du Kirghizistan. Deux véhicules tout-terrain, des sentiers enneigés et un lac encadré par des falaises spectaculaires.",
+    duration: "3 jours / 2 nuits", difficulty: "Extrême", price: "à partir de 262 300 KGS (environ 3 000 $)", priceLabel: "par expédition, pas par personne",
+    route: "Bichkek → Naryn → Kel-Suu → Naryn → Bichkek",
+    leadTime: "Réservez au moins 14 jours à l’avance",
+    permit: "Chaque participant a besoin d’un permis frontalier. Emil facture 40 € pour l’arranger en 2026-2027. Nous vous confirmerons les frais en KGS avant de commander. Contactez-le au moins deux semaines avant et demandez si le prix du tour inclut ce service. Nous organisons habituellement un permis d’un mois pour les visiteurs étrangers. L’entrée nécessite une autorisation préalable.",
+    intro: "C’est une véritable expédition hors route hivernale dans les montagnes éloignées de Naryn, pas une excursion touristique standard. Voyagez avec deux véhicules 4×4, un guide anglophone, un mécanicien et un véhicule de soutien. Notre objectif est le lac gelé Kel-Suu (Kol-Suu) sous des falaises imposantes.",
+    itinerary: [
+      ["Jour 1 — Bichkek → Naryn", "Départ Bichkek pour Naryn, vérifiez dans vos chambres d’hôtel à l’arrivée, reposez-vous et préparez-vous pour le départ anticipé du lendemain."],
+      ["Jour 2 — Naryn → Kel-Suu → Naryn", "Départ tôt avec deux véhicules tout-terrain. Découvrez les routes enneigées, les paysages montagneux accidentés et les terrains hors route exigeants, qui peuvent inclure des cours d’eau gelés. Nous prévoyons déjeuner au bord du lac sous les falaises avant de retourner à Naryn le soir pour un séjour de nuit à l’hôtel."],
+      ["Jour 3 — Naryn → Bichkek", "Après le petit déjeuner, quittez Naryn et retournez à Bichkek."],
+    ],
+    includes: ["Deux véhicules tout-terrain, y compris un véhicule de soutien.", "Deux nuits d’hôtel à Naryn avec des petits déjeuners.", "Guide anglophone.", "Mécanicien et soutien à l’expédition."],
+    clarify: "Le prix final pour votre groupe, les déjeuners, les dîners et les arrangements de permis de frontière sont confirmés lors de la réservation.",
+    safety: "C’est la route la plus difficile. L’accès au lac, aux passages à niveau et à l’itinéraire dépend de la météo, de la neige, des conditions routières et de l’eau, et des permis. L’équipe évalue les conditions avant et pendant le voyage; les conditions dangereuses peuvent nécessiter un autre itinéraire ou un report. L’accès aux passages à niveau de la glace et de l’eau du lac n’est pas garanti.",
+    faq: [
+      ["Combien coûte l’expédition ?", "À partir de 262 300 KGS (3 000 $) pour toute l’expédition, pas par personne. Nous confirmons le prix final en fonction de la taille du groupe et des dates."],
+      ["Jusqu’où dois-je réserver ?", "Au moins deux semaines avant le départ. Un permis de zone frontalière est requis et doit être approuvé avant le voyage."],
+      ["Est-ce que l’accès au lac est garanti ?", "Non, c’est pas vrai. C’est une expédition hivernale lointaine et extrême; l’accès dépend des conditions réelles et des décisions de sécurité de l’équipe."],
+    ],
+    context: "Je voudrais réserver l’expédition d’hiver Bichkek–Naryn–Kel-Suu de 3 jours. Veuillez confirmer les dates, la taille du groupe, le prix final et les modalités de permis à la frontière.",
+    ...kelSuuPhotoText.fr,
+  };
   if (lang === "it") return {
     title: "Spedizione invernale in 4×4 al lago ghiacciato Kel-Suu",
     subtitle: "Tre giorni sulle montagne del Kirghizistan. Con due fuoristrada seguiremo le piste innevate d’alta quota verso il lago, racchiuso fra pareti di roccia a picco.",

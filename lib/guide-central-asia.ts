@@ -4,7 +4,7 @@ export const centralAsiaGuide: TravelGuide = {
   published: "2026-12-20", updated: "2026-12-20",
   inquiry: {
     ru: { label: "Подобрать маршрут по Центральной Азии", context: "Помогите выбрать между поездкой по Кыргызстану на 12 дней и экспедицией по Центральной Азии на 25 дней." },
-    en: { label: "Plan my Central Asia itinerary", context: "Please help me choose between 12 days in Kyrgyzstan and the 25-day Central Asia expedition." }, it: { label: "Organizza il mio itinerario in Asia Centrale", context: "Aiutami a scegliere tra 12 giorni in Kirghizistan e la spedizione dell'Asia Centrale di 25 giorni." },
+    en: { label: "Plan my Central Asia itinerary", context: "Please help me choose between 12 days in Kyrgyzstan and the 25-day Central Asia expedition." }, fr: { label: "Planifiez mon itinéraire pour l’Asie centrale", context: "Aidez-moi à choisir entre 12 jours au Kirghizistan et l’expédition de 25 jours en Asie centrale." }, it: { label: "Organizza il mio itinerario in Asia Centrale", context: "Aiutami a scegliere tra 12 giorni in Kirghizistan e la spedizione dell'Asia Centrale di 25 giorni." },
   },
   slug: 'central-asia-itinerary',
   image: '/journeys/25-days/central-asia-aral-ship-desert.jpg',
@@ -83,6 +83,43 @@ export const centralAsiaGuide: TravelGuide = {
     tip: 'Pick two mornings when you know exactly where you want to wake up. Check where you’ll sleep the night before and how long the next drive takes. That’s a good way to spot where an extra night would help.',
     relatedLabel: '12 days from Osh to Bishkek',
     mapLabel: '25 days from Tashkent to Almaty',
+  },
+  fr: {
+    title: "12 jours au Kirghizistan ou 25 jours en Asie centrale ?",
+    description: "Comparez les routes Osh à Bichkek et Tachkent à Almaty. Voyez combien de temps vous obtenez à Kel-Suu, dans les villes de la Route de la Soie et avant votre vol de retour.",
+    category: "Asie centrale",
+    alt: "Voyageurs sur le pont d’un navire entouré de sable sur le lit sec de la mer d’Aral",
+    lead: "Où voulez-vous vous réveiller le 7ème jour ? Au Kirghizistan, vous laissez vos bagages dans une yourte et vous montez la vallée en direction de Kel-Suu. Lors de notre voyage à quatre pays, vous prendrez le petit déjeuner à Khiva et une dernière promenade dans la vieille ville avant de vous rendre aux forteresses désertiques de Khorezm.",
+    tableTitle: "Comment les deux itinéraires se comparent",
+    rows: [
+      ["12 jours au Kirghizistan", "Osh → Sary-Chelek → Son-Koul → Kel-Suu → Karakol → Bichkek"],
+      ["25 jours dans quatre pays", "Tachkent → Montagnes de Fann → Samarkand → Muynak → Osh → Karakol → Almaty"],
+    ],
+    sections: [
+      {
+        heading: "Combien de temps voulez-vous passer près de l’eau ?",
+        paragraphs: [
+          "Si vous voulez vous réveiller près d’un lac de montagne, je choisirais les 12 jours de Osh à Bichkek. Le deuxième jour à Sary-Chelek, un sentier forestier vous emmène au-dessus des baies étroites. Quand Daniel et moi avons campé ici, il a plu toute la nuit. Le matin, nous pouvions voir les montagnes reflétées dans le lac de notre tente.",
+          "À Kel-Suu, nous avons passé deux nuits dans la vallée de Kok-Kiya, nous donnant une journée entière pour atteindre le lac à pied ou à cheval. L’itinéraire de 25 jours visite le même lac lors d’une excursion d’une journée de Naryn. Cela signifie environ 300 km de conduite et 10 km de marche en une journée.",
+        ],
+      },
+      {
+        heading: "Qu’est-ce qui s’inscrit dans les dix premiers jours de l’expédition ?",
+        paragraphs: [
+          "Le 8 octobre 2026, j’ai rencontré une famille de quatre personnes à Tachkent. Notre plan nous a conduits aux sept lacs du Tadjikistan et de retour en Ouzbékistan pour une promenade en soirée à Samarkand le quatrième jour. Nous avons programmé la route à Boukhara pour l’après-midi suivant et Khiva pour le lendemain. Pour une journée complète pour explorer Samarkand, ajoutez une deuxième nuit là.",
+          "Deux nuits à Nukus rendent facile de passer la journée huit à visiter les bateaux sur le lit sec de la mer d’Aral à Muynak. Vous revenez dans le même hôtel et avez le lendemain matin pour le musée Savitsky avant la longue route vers Navoi.",
+        ],
+      },
+      {
+        heading: "Quelles sont les dates importantes pour la réservation des vols ?",
+        paragraphs: [
+          "Le 12ème jour au Kirghizistan vous emmène de Karakol à Bichkek le long d’Issyk-Koul. Sur le long voyage, les lacs Kolsai et Charyn Canyon du Kazakhstan sont toujours en tête après Karakol. Nous avons gardé la 24e journée libre à Almaty pour permettre des retards. Arrivez à temps et vous aurez une journée pour explorer la ville avant de rentrer chez vous.",
+        ],
+      },
+    ],
+    tip: "Choisissez deux matins quand vous savez exactement où vous voulez vous réveiller. Vérifiez où vous dormirez la nuit avant et combien de temps le prochain trajet prend. C’est une bonne façon de repérer où une nuit supplémentaire aiderait.",
+    relatedLabel: "12 jours de Osh à Bichkek",
+    mapLabel: "25 jours de Tachkent à Almaty",
   },
   it: {
     title: "Un viaggio in Asia centrale in 25 giorni o 12 giorni in Kirghizistan?",

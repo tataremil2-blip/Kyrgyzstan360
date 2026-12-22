@@ -46,8 +46,8 @@ function takeRoute(flow:string){
   }catch{return ""}
 }
 
-export default function EmailLogin({lang,next,previewLogin=false,signedIn=false}:{lang:"ru"|"en"|"it";next:string;previewLogin?:boolean;signedIn?:boolean}){
-  const t=(en:string,russian:string, it: string)=>lang === "ru" ? russian : lang === "it" ? it : en;
+export default function EmailLogin({lang,next,previewLogin=false,signedIn=false}:{lang:"ru"|"en"|"it" | "fr";next:string;previewLogin?:boolean;signedIn?:boolean}){
+  const t=(en:string,russian:string, it: string, fr: string)=>lang === "ru" ? russian : lang === "fr" ? fr : lang === "it" ? it : en;
   const [token,setToken]=useState("");
   const [reset,setReset]=useState(0);
   const [fragment,setFragment]=useState(()=>new URLSearchParams(typeof window==="undefined"?"":window.location.hash.slice(1)));
@@ -108,17 +108,17 @@ export default function EmailLogin({lang,next,previewLogin=false,signedIn=false}
         setSent(true);
         setMessage(invitation?t(
           "Check your inbox and spam folder. Open the link within 15 minutes and confirm sign-in on the device where you want to view the trip.",
-          "Проверьте почту и папку «Спам». В течение 15 минут откройте ссылку и подтвердите вход на том устройстве, где хотите посмотреть маршрут.", "Controlla la posta in arrivo e lo spam. Apri il link entro 15 minuti e conferma l’accesso sul dispositivo su cui vuoi vedere il viaggio."
-        ):t("Check your inbox and spam folder. Open the link in this browser and confirm sign-in within 15 minutes.","Проверьте почту и папку «Спам». Откройте ссылку в этом браузере и подтвердите вход в течение 15 минут.", "Controlla la posta in arrivo e lo spam. Apri il link in questo browser e conferma l’accesso entro 15 minuti."));
-      }else if(res.status===429)setMessage(t("Too many attempts. Please wait before trying again.","Слишком много попыток. Подождите перед повторной отправкой.", "Troppi tentativi. Attendi prima di riprovare."));
+          "Проверьте почту и папку «Спам». В течение 15 минут откройте ссылку и подтвердите вход на том устройстве, где хотите посмотреть маршрут.", "Controlla la posta in arrivo e lo spam. Apri il link entro 15 minuti e conferma l’accesso sul dispositivo su cui vuoi vedere il viaggio.", "Vérifiez votre boîte de réception et vos courriers indésirables. Dans les 15 minutes, ouvrez le lien et confirmez la connexion sur l’appareil où vous souhaitez consulter le voyage."
+        ):t("Check your inbox and spam folder. Open the link in this browser and confirm sign-in within 15 minutes.","Проверьте почту и папку «Спам». Откройте ссылку в этом браузере и подтвердите вход в течение 15 минут.", "Controlla la posta in arrivo e lo spam. Apri il link in questo browser e conferma l’accesso entro 15 minuti.", "Vérifiez votre boîte de réception et vos courriers indésirables. Ouvrez le lien dans ce navigateur et confirmez la connexion sous 15 minutes."));
+      }else if(res.status===429)setMessage(t("Too many attempts. Please wait before trying again.","Слишком много попыток. Подождите перед повторной отправкой.", "Troppi tentativi. Attendi prima di riprovare.", "Trop de tentatives. Patientez avant de réessayer."));
       else if(key&&[400,410,409].includes(res.status)){
         setFragment(new URLSearchParams());
-        setMessage(t("This link has expired or was used. Request another.","Ссылка устарела или уже использована. Запросите новую.", "Questo link è scaduto o è già stato usato. Richiedine un altro."));
+        setMessage(t("This link has expired or was used. Request another.","Ссылка устарела или уже использована. Запросите новую.", "Questo link è scaduto o è già stato usato. Richiedine un altro.", "Ce lien a expiré ou a déjà servi. Demandez-en un nouveau."));
       }else if(!key&&res.status===400){
-        setMessage(t("Check your email address and repeat the verification.","Проверьте адрес электронной почты и пройдите проверку ещё раз.", "Controlla il tuo indirizzo email e ripeti la verifica."));
+        setMessage(t("Check your email address and repeat the verification.","Проверьте адрес электронной почты и пройдите проверку ещё раз.", "Controlla il tuo indirizzo email e ripeti la verifica.", "Vérifiez votre adresse e-mail et relancez la vérification."));
       }else throw Error();
     }catch{
-      setMessage(t("Sign-in is unavailable. Try again later.","Сейчас войти не удалось. Попробуйте ещё раз.", "Accesso non disponibile. Riprova più tardi."));
+      setMessage(t("Sign-in is unavailable. Try again later.","Сейчас войти не удалось. Попробуйте ещё раз.", "Accesso non disponibile. Riprova più tardi.", "Connexion indisponible. Réessayez plus tard."));
     }finally{
       if(!key){setToken("");setReset(value=>value+1)}
       setBusy(false);
@@ -128,39 +128,39 @@ export default function EmailLogin({lang,next,previewLogin=false,signedIn=false}
   if(signedIn&&!key)return message?<p role="alert">{message}</p>:null;
   const form=<form className="mt-email" method="post" onSubmit={submit}>
     {!key&&!sent&&<>
-      <label>{t("Email address","Электронная почта", "Indirizzo email")}
-        <input type="email" name="email" autoComplete="email" autoCapitalize="none" required maxLength={254} placeholder={lang==="it"?"nome@example.com":"name@example.com"}/>
+      <label>{t("Email address","Электронная почта", "Indirizzo email", "Adresse e-mail")}
+        <input type="email" name="email" autoComplete="email" autoCapitalize="none" required maxLength={254} placeholder={lang === "fr" ? "nom@example.com" : lang==="it"?"nome@example.com":"name@example.com"}/>
       </label>
-      {previewLogin&&<p>{t("Preview sign-in is limited to approved test email addresses.","В предпросмотре вход доступен только для разрешённых тестовых адресов.", "Nell’anteprima puoi accedere solo con gli indirizzi email di prova autorizzati.")}</p>}
+      {previewLogin&&<p>{t("Preview sign-in is limited to approved test email addresses.","В предпросмотре вход доступен только для разрешённых тестовых адресов.", "Nell’anteprima puoi accedere solo con gli indirizzi email di prova autorizzati.", "En mode aperçu, seules les adresses e-mail de test autorisées peuvent se connecter.")}</p>}
       {key!==null&&<Turnstile action="travel_login" previewLogin={previewLogin} locale={lang} reset={reset} onToken={setToken}/>}
     </>}
     {key&&<label className="mt-reminder">
       <input type="checkbox" name="reminder" disabled={busy}/>
       <span>{t("Email me once when my trial month ends with an offer for full map access and a complimentary guidebook. I can cancel in my account.",
-        "Хочу получить одно письмо в конце пробного месяца с предложением купить полную карту и получить гайдбук в подарок. Отменить напоминание можно в кабинете.", "Alla fine del mese di prova desidero ricevere una sola email con l’offerta per acquistare la mappa completa e ricevere la guida in omaggio. Posso annullare il promemoria dal mio account.")}</span>
+        "Хочу получить одно письмо в конце пробного месяца с предложением купить полную карту и получить гайдбук в подарок. Отменить напоминание можно в кабинете.", "Alla fine del mese di prova desidero ricevere una sola email con l’offerta per acquistare la mappa completa e ricevere la guida in omaggio. Posso annullare il promemoria dal mio account.", "À la fin de mon mois d’essai, je souhaite recevoir un seul e-mail proposant l’accès à la carte complète avec le guide offert. Je peux me désinscrire depuis mon compte.")}</span>
     </label>}
     {!sent&&<button type="submit" className="mt-primary" disabled={busy||key===null}>
-      {busy?t("Please wait…","Подождите…", "Attendi…"):key?t("Confirm sign-in","Подтвердить вход", "Conferma accesso"):t("Email me a sign-in link","Получить ссылку для входа", "Inviami il link di accesso")}
+      {busy?t("Please wait…","Подождите…", "Attendi…", "Veuillez patienter…"):key?t("Confirm sign-in","Подтвердить вход", "Conferma accesso", "Confirmer la connexion"):t("Email me a sign-in link","Получить ссылку для входа", "Inviami il link di accesso", "Recevoir un lien de connexion")}
     </button>}
     <p role="status">{verificationNeeded&&!token
-      ? t("Complete the verification, then try again.","Пройдите проверку и попробуйте ещё раз.", "Completa la verifica e riprova.") : message}</p>
+      ? t("Complete the verification, then try again.","Пройдите проверку и попробуйте ещё раз.", "Completa la verifica e riprova.", "Terminez la vérification, puis réessayez.") : message}</p>
     {signedIn&&<button type="button" disabled={busy} onClick={()=>{setMessage("");setFragment(new URLSearchParams())}}>
-      {t("Keep my current session","Остаться в текущем аккаунте", "Mantieni la sessione attuale")}
+      {t("Keep my current session","Остаться в текущем аккаунте", "Mantieni la sessione attuale", "Garder ma session actuelle")}
     </button>}
     {sent&&<button type="button" onClick={()=>{setSent(false);setMessage("")}}>
-      {t("Request another link","Запросить другую ссылку", "Richiedi un altro link")}
+      {t("Request another link","Запросить другую ссылку", "Richiedi un altro link", "Demander un autre lien")}
     </button>}
     {!message&&<p>{key
-      ? t("Confirm sign-in on this device. The link works once and expires after 15 minutes.","Подтвердите вход на этом устройстве. Ссылка действует один раз в течение 15 минут.", "Conferma l’accesso su questo dispositivo. Il link è valido una sola volta e scade dopo 15 minuti.")
-      : t("No password required. We’ll send you a single-use sign-in link.","Пароль не нужен. Отправим на почту одноразовую ссылку для входа.", "Non serve una password. Ti invieremo un link di accesso monouso.")}</p>}
-    <p><a href={"/"+lang+"/privacy"}>{t("Privacy policy","Конфиденциальность", "Informativa sulla privacy")}</a></p>
+      ? t("Confirm sign-in on this device. The link works once and expires after 15 minutes.","Подтвердите вход на этом устройстве. Ссылка действует один раз в течение 15 минут.", "Conferma l’accesso su questo dispositivo. Il link è valido una sola volta e scade dopo 15 minuti.", "Confirmez la connexion sur cet appareil. Le lien est valable une seule fois pendant 15 minutes.")
+      : t("No password required. We’ll send you a single-use sign-in link.","Пароль не нужен. Отправим на почту одноразовую ссылку для входа.", "Non serve una password. Ti invieremo un link di accesso monouso.", "Aucun mot de passe nécessaire. Vous recevrez un lien de connexion à usage unique.")}</p>}
+    <p><a href={"/"+lang+"/privacy"}>{t("Privacy policy","Конфиденциальность", "Informativa sulla privacy", "Politique de confidentialité")}</a></p>
   </form>;
   if(!signedIn)return form;
   return <section className="mt-welcome mt-access mt-login">
     <div>
-      <h2>{invite?t("Open the shared trip","Открыть маршрут по приглашению", "Apri il viaggio condiviso"):t("Sign in by email","Вход по почте", "Accedi via email")}</h2>
+      <h2>{invite?t("Open the shared trip","Открыть маршрут по приглашению", "Apri il viaggio condiviso", "Ouvrir le voyage partagé"):t("Sign in by email","Вход по почте", "Accedi via email", "Se connecter par e-mail")}</h2>
       <p>{t("You’re already signed in. Confirming will switch this browser to the account that received the email. Only continue if you requested this link.",
-        "Вы уже вошли. После подтверждения в этом браузере откроется аккаунт, на почту которого пришла ссылка. Продолжайте, только если сами запросили вход.", "Hai già effettuato l’accesso. Confermando, passerai in questo browser all’account che ha ricevuto l’email. Procedi solo se hai richiesto tu il link.")}</p>
+        "Вы уже вошли. После подтверждения в этом браузере откроется аккаунт, на почту которого пришла ссылка. Продолжайте, только если сами запросили вход.", "Hai già effettuato l’accesso. Confermando, passerai in questo browser all’account che ha ricevuto l’email. Procedi solo se hai richiesto tu il link.", "Vous êtes déjà connecté. En confirmant, ce navigateur utilisera le compte associé à l’e-mail reçu. Continuez uniquement si vous avez demandé ce lien.")}</p>
     </div>
     {form}
   </section>;

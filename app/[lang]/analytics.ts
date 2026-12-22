@@ -63,8 +63,8 @@ function articleContext(url: URL, newCampaign: boolean) {
   const path = url.pathname;
   const now = Date.now();
   const guide = publicArticleId(path);
-  const form = /^\/(en|ru|it)\/plan-your-trip\/?$/.test(path);
-  const tour = knownTour(path) || /^\/(en|ru|it)\/(tours|journeys\/(12-days-kyrgyzstan|25-days-central-asia))\/?$/.test(path);
+  const form = /^\/(en|ru|it|fr)\/plan-your-trip\/?$/.test(path);
+  const tour = knownTour(path) || /^\/(en|ru|it|fr)\/(tours|journeys\/(12-days-kyrgyzstan|25-days-central-asia))\/?$/.test(path);
   if (lastPath !== path || newCampaign) {
     let previous = lastPath;
     if (!previous && !guide && !newCampaign && (tour || form)) {
@@ -78,7 +78,7 @@ function articleContext(url: URL, newCampaign: boolean) {
     }
     if (guide) articleTrail = { article: path, via: path, at: now };
     else if (!newCampaign && (tour || form) && previous && articleTrail?.via === previous &&
-             !/^\/(en|ru|it)\/plan-your-trip\/?$/.test(previous)) {
+             !/^\/(en|ru|it|fr)\/plan-your-trip\/?$/.test(previous)) {
       articleTrail = { ...articleTrail, via: path };
     } else articleTrail = undefined;
   }
@@ -236,7 +236,7 @@ type PublicEvent = "begin_checkout" | "map_open" | "map_pdf_click" | "route_pdf_
   "trip_request_submit_attempted" | "trip_request_validation_failed" | "trip_request_failed" |
   "trip_request_verification_failed";
 
-export function trackPublicEvent(name: PublicEvent, language: "en" | "ru" | "it",
+export function trackPublicEvent(name: PublicEvent, language: "en" | "ru" | "it" | "fr",
   reason?: "challenge" | "rate" | "conflict" | "validation" | "unavailable" | "network" | "expired",
   stage?: "client" | "transport" | "api") {
   const context = syncPublicAnalytics();
@@ -252,7 +252,7 @@ export function trackPublicEvent(name: PublicEvent, language: "en" | "ru" | "it"
 }
 
 export function trackAcceptedTripRequest(status: number, result: { reference: string; replayed?: unknown },
-  language: "en" | "ru" | "it", source = "") {
+  language: "en" | "ru" | "it" | "fr", source = "") {
   if (status !== 201 || result.replayed !== false || !/^WEB-[A-F0-9]{16}$/.test(result.reference)) return;
   if (countedReferences.has(result.reference)) return;
   const context = syncPublicAnalytics();
@@ -300,7 +300,7 @@ export function inquiryCampaign() {
   return latest;
 }
 
-export function trackBookPurchase(transaction:string,language:"en"|"ru" | "it"){
+export function trackBookPurchase(transaction:string,language:"en"|"ru" | "it" | "fr"){
   if(!/^k360-[a-f0-9]{32}$/.test(transaction) || countedReferences.has(transaction))return;
   const context=syncPublicAnalytics();
   if(!context?.browser.gtag)return;

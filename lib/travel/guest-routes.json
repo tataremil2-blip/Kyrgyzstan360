@@ -10,7 +10,8 @@
       "issyk",
       "karakol"
     ],
-    "it": "La sponda nord dell’Issyk-Kul"
+    "it": "La sponda nord dell’Issyk-Kul",
+    "fr": "Issyk-Koul, rive nord"
   },
   {
     "id": "around-karakol",
@@ -22,7 +23,8 @@
       "karakol",
       "jyrgalan"
     ],
-    "it": "Nei dintorni di Karakol"
+    "it": "Nei dintorni di Karakol",
+    "fr": "Autour de Karakol"
   },
   {
     "id": "tash-rabat",
@@ -34,7 +36,8 @@
       "naryn",
       "tashrabat"
     ],
-    "it": "La strada per Tash Rabat"
+    "it": "La strada per Tash Rabat",
+    "fr": "La route vers Tach Rabat"
   },
   {
     "id": "alay",
@@ -47,6 +50,7 @@
       "sary-tash",
       "sary-mogol"
     ],
-    "it": "Da Osh alla valle di Alay"
+    "it": "Da Osh alla valle di Alay",
+    "fr": "D’Och à la vallée de l’Alaï"
   }
 ]

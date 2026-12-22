@@ -49,6 +49,16 @@ const copy = {
     guide: "Ваш гид по Кыргызстану",
     intro: "Оставьте email, и я пришлю мини-гид с пятью маршрутами из Бишкека. Внутри — планы по дням, карты и советы по ночлегу.",
   },
+  fr: {
+    gift: "Un cadeau d’Emil",
+    title: "Le Kirghizistan en 2 à 3 jours",
+    summary: "En deux jours, découvrez Bichkek et le parc d’Ala-Archa. Avec une journée de plus, passez la nuit en montagne ou faites le tour du lac Issyk-Koul. Choisissez parmi cinq itinéraires avec cartes et conseils d’hébergement.",
+    trigger: "Recevoir le PDF gratuit",
+    close: "Fermer",
+    name: "Emil Zakirov",
+    guide: "Votre guide local",
+    intro: "Indiquez votre adresse e-mail et je vous enverrai cinq itinéraires au départ de Bichkek, avec le programme jour par jour, des cartes et des idées pour passer la nuit.",
+  },
   it: {
     gift: "Un regalo di Emil",
     title: "Il Kirghizistan in 2–3 giorni",

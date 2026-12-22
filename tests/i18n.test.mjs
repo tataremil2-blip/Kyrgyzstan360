@@ -20,5 +20,6 @@ test('page identity remains stable for home and winter inquiry handling', () => 
   assert.equal(stripLocale('/en/'), '/');
   assert.equal(stripLocale('/ru/winter-freeride'), '/winter-freeride');
   assert.equal(stripLocale('/rent'), '/rent');
-  assert.equal(isLocale('fr'), false);
+  assert.equal(isLocale('fr'), true);
+  assert.equal(isLocale('de'), false);
 });

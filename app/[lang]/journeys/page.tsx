@@ -13,7 +13,7 @@ import "../phase4-home.css";
 export default async function JourneysPage({ params }: PageProps<"/[lang]/journeys">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
-  const plan = lang === "it" ? "Organizza il viaggio" : lang === "ru" ? "Спланировать поездку" : "Plan your trip";
+  const plan = lang === "fr" ? "Préparer mon voyage" : lang === "it" ? "Organizza il viaggio" : lang === "ru" ? "Спланировать поездку" : "Plan your trip";
   return <main className="journeys-page">
     <SeoJsonLd data={pageSchema(lang, "/journeys")} />
     <header className="k360-header journeys-site-header">

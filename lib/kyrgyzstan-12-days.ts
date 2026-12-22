@@ -1,10 +1,10 @@
 import type { ExpeditionDay } from "./central-asia-days";
 
 export const kyrgyzstanStages = [
-  { start: 1, end: 3, ru: "От Оша до Кара-Алмы", en: "Osh to Kara-Alma", it: "Osh to Kara-Alma" },
-  { start: 4, end: 6, ru: "Перевалы и юрты", en: "Passes and yurts", it: "Passi e yurts" },
-  { start: 7, end: 9, ru: "От Кёль-Суу до Каракола", en: "Kel-Suu to Karakol", it: "Kel-Suu a Karakol" },
-  { start: 10, end: 12, ru: "Энылчек и Бишкек", en: "Enilchek and Bishkek", it: "Enilchek e Bishkek" },
+  { start: 1, end: 3, ru: "От Оша до Кара-Алмы", en: "Osh to Kara-Alma", fr: "Osh à Kara-Alma", it: "Osh to Kara-Alma" },
+  { start: 4, end: 6, ru: "Перевалы и юрты", en: "Passes and yurts", fr: "Passés et yourtes", it: "Passi e yurts" },
+  { start: 7, end: 9, ru: "От Кёль-Суу до Каракола", en: "Kel-Suu to Karakol", fr: "Kel-Suu à Karakol", it: "Kel-Suu a Karakol" },
+  { start: 10, end: 12, ru: "Энылчек и Бишкек", en: "Enilchek and Bishkek", fr: "Enilchek et Bichkek", it: "Enilchek e Bishkek" },
 ];
 
 // The guide provides ranges for selected days, without fixed calendar dates.
@@ -20,6 +20,11 @@ export const kyrgyzstanDays: ExpeditionDay[] = [
       route: "Osh → Arkyt → Sary-Chelek", date: "",
       description: "We meet in Osh, pack the vehicle and head north. Beyond Tash-Kumyr we turn towards Arkyt. From the village, a forest road climbs to Sary-Chelek Lake. Before dinner we walk along the shore and watch the last light move across the slopes.",
       overnight: "Sary-Chelek area",
+    },
+    fr: {
+      route: "Osh → Arkyt → Sary-Chelek", date: "",
+      description: "On se retrouve à Osh, on fait le plein et on se dirige vers le nord. Au-delà de Tash-Kumyr, nous nous tournons vers Arkyt. De la ville, une route forestière monte jusqu’au lac Sary-Chelek. Avant le dîner, nous marchons le long de la rive et nous regardons la dernière lumière traverser les pentes.",
+      overnight: "Zone de Sary-Chelek",
     },
     it: {
       route: "Osh → Arkyt → Sary-Chelek", date: "",
@@ -41,6 +46,12 @@ export const kyrgyzstanDays: ExpeditionDay[] = [
       note: "At the reserve entrance, ask the ranger where camping is permitted and how to register your stay.",
       overnight: "Campsite at Sary-Chelek",
     },
+    fr: {
+      route: "Une journée au lac Sary-Chelek", date: "",
+      description: "Nous nous dirigeons vers l’eau tôt pour attraper les montagnes reflétées dans le lac. Un sentier forestier mène à un point de vue où vous pouvez voir des baies étroites qui s’étendent dans les bois. Après notre promenade, nous passons l’après-midi près de l’eau et nous posons nos tentes sur un site désigné.",
+      note: "À l’entrée de la réserve, demandez au ranger où le camping est permis et comment enregistrer votre séjour.",
+      overnight: "Camping à Sary-Chelek",
+    },
     it: {
       route: "Una giornata al lago di Sary-Chelek", date: "",
       description: "Ci dirigeremo presto all'acqua per prendere le montagne riflesse nel lago. Un sentiero forestale conduce fino a un punto di vista dove si possono vedere piccole baie che raggiungono il bosco. Dopo la nostra passeggiata passiamo il pomeriggio in acqua e mettiamo le nostre tende in un sito designato.",
@@ -59,6 +70,11 @@ export const kyrgyzstanDays: ExpeditionDay[] = [
       route: "Sary-Chelek → Kara-Kamysh → Kara-Alma", date: "",
       description: "We break camp and drive to Kara-Kamysh Gorge. We walk the last few hundred metres along the river, hearing the waterfall before the trail opens out beneath the cliffs. Back in the vehicle, we pass villages and grazing herds on the way to the apple orchards and walnut groves of Kara-Alma.",
       overnight: "Kok Art guesthouse, Kara-Alma",
+    },
+    fr: {
+      route: "Sary-Chelek → Kara-Kamysh → Kara-Alma", date: "",
+      description: "Nous partons en camp et nous conduisons jusqu’à la gorge Kara-Kamysh. Nous marchons les derniers centaines de mètres le long de la rivière, entendant la cascade avant que le sentier s’ouvre sous les falaises. De retour dans le véhicule, nous passons des villages et des troupeaux de pâturages sur le chemin des vergers de pommes et des noyers de Kara-Alma.",
+      overnight: "Maison d’hôtes Kok Art, Kara-Alma",
     },
     it: {
       route: "Sary-Chelek → Kara-Kamysh → Kara-Alma", date: "",
@@ -79,6 +95,12 @@ export const kyrgyzstanDays: ExpeditionDay[] = [
       description: "We leave early. Beyond Kazarman we stop at Kara-Goo Pass to look across the layers of mountain ridges. The road winds up Moldo-Ashuu, where the trees give way to open pastures. We aim to reach the yurts an hour before sunset.",
       note: "The guide allows 330–360 km. The mapped route is about 280 km. We check the Kazarman road and the passes before leaving.",
       overnight: "Yurt camp on Song-Kul Lake",
+    },
+    fr: {
+      route: "Kara-Alma → Kazarman → Moldo-Ashuu → Son-Koul", date: "8-10 h",
+      description: "Nous partons tôt. Au-delà de Kazarman, nous nous arrêtons au col Kara-Goo pour regarder les couches de crêtes de montagne. La route s’enroule vers Moldo-Ashuu, où les arbres laissent place à des pâturages ouverts. Nous visons à atteindre les yourtes une heure avant le coucher du soleil.",
+      note: "Le guide permet 330 à 360 km. L’itinéraire tracé est d’environ 280 km. Nous vérifions la route de Kazarman et les cols avant de partir.",
+      overnight: "Camp de yurtes sur le lac Son-Koul",
     },
     it: {
       route: "Kara-Alma → Kazarman → Moldo-Ashuu → Song-Kul", date: "8-10 ore",
@@ -101,6 +123,12 @@ export const kyrgyzstanDays: ExpeditionDay[] = [
       description: "After breakfast overlooking the lake we climb Terskey-Torpok Pass. From the top, you can trace the hairpin bends of the road nicknamed 33 Parrots. We stop by the waterfall below and continue through the At-Bashy Valley to the stone caravanserai of Tash Rabat.",
       overnight: "Yurt camp near Tash Rabat",
     },
+    fr: {
+      route: "Son-Koul → 33 Perroquets Pass → Tash Rabat", date: "6 à 8 h",
+      note: "Le guide permet de parcourir 250-280 km pour cette journée. Le trajet varie selon l’emplacement de votre camp au bord du lac.",
+      description: "Après le petit déjeuner donnant sur le lac, nous montons le col Terskey-Torpok. Du haut, vous pouvez tracer les virages de l’épingle à cheveux de la route surnommée 33 perroquets. Nous nous arrêtons par la cascade en bas et continuons à travers la vallée d’At-Bashy jusqu’au caravansérail de pierre de Tash Rabat.",
+      overnight: "Camp de Yurt près de Tash Rabat",
+    },
     it: {
       route: "Song-Kul → 33 Parrots Pass → Tash Rabat", date: "6–8 h",
       note: "La guida permette di 250-280 km per questo giorno. La guida varia con la posizione del vostro campo sul lago.",
@@ -122,6 +150,12 @@ export const kyrgyzstanDays: ExpeditionDay[] = [
       note: "Arrange a border zone permit in advance. Bring your original passport and keep the permit until you leave the zone.",
       overnight: "Yurt camp in the Kok-Kiya Valley",
     },
+    fr: {
+      route: "Tash Rabat → Naryn → camp de base Kel-Suu", date: "",
+      description: "Nous stockons à Naryn et nous partons à travers Ak-Muz et Bosogo vers les yourtes dans la vallée de Kok-Kiya. Des falaises pâles s’élèvent à côté de la route à l’approche du camp. Emil les appelle les Dolomites Kirghizes. Nous nous installons dans nos yourtes et nous mettons du feu pour le lac demain.",
+      note: "Disposer un permis de zone frontalière à l’avance. Apportez votre passeport original et conservez le permis jusqu’à ce que vous quittiez la zone.",
+      overnight: "Camp de yurtes dans la vallée de Kok-Kiya",
+    },
     it: {
       route: "Tash Rabat → Naryn → Campo base Kel-Suu", date: "",
       description: "Ci riforniamo a Naryn e andiamo attraverso Ak-Muz e Bosogo agli yurts nella valle di Kok-Kiya. Le scogliere pallide si innalzano accanto alla strada mentre ci avviciniamo al campo. Emil li chiama le Dolomiti di Kyrgyz. Ci accontentiamo dei nostri yurt e facciamo luce per il lago domani.",
@@ -140,6 +174,11 @@ export const kyrgyzstanDays: ExpeditionDay[] = [
       route: "Kok-Kiya → Kel-Suu Lake → Kok-Kiya", date: "", distance: "Trail ≈ 12.5 km",
       description: "We leave the vehicle at camp and follow the valley on foot or horseback. At the shore, the cliffs draw so close together that the lake disappears around the first bend. If weather and water levels allow, we arrange a boat ride before returning to our yurts.",
       overnight: "Second night at Kok-Kiya camp",
+    },
+    fr: {
+      route: "Kok-Kiya → Lac Kel-Suu → Kok-Kiya", date: "", distance: "Sentier - 12,5 km",
+      description: "Nous quittons le véhicule au camp et suivons la vallée à pied ou à cheval. Sur la rive, les falaises s’approchent si près que le lac disparaît autour du premier virage. Si le temps et les niveaux d’eau le permettent, nous organisons une promenade en bateau avant de retourner à nos yourtes.",
+      overnight: "Deuxième nuit au camp de Kok-Kiya",
     },
     it: {
       route: "Kok-Kiya → Kel-Suu Lago → Kok-Kiya", date: "", distance: "Trail ≈ 12,5 km",
@@ -161,6 +200,12 @@ export const kyrgyzstanDays: ExpeditionDay[] = [
       note: "The guide estimates 430–470 km and 8–10 hours. The route from the camp shown on the map via Naryn and the canyons is longer. Leave early and allow extra time.",
       overnight: "Karakol",
     },
+    fr: {
+      route: "Kel-Suu → Naryn → Canyons Ak-Sai → Karakol", date: "",
+      description: "Nous retraçons notre route via Ak-Muz à Naryn. Au-delà de Kochkor, nous atteignons la rive sud d’Issyk-Koul. Nous mettons de côté 40 à 60 minutes pour marcher entre les murs rouges des canyons Ak-Sai, puis suivre la route bord de lac à travers BokoNBaevo à Karakol.",
+      note: "Le guide estime 430-470 km et 8-10 heures. L’itinéraire depuis le camp indiqué sur la carte via Naryn et les canyons est plus long. Laissez-vous aller tôt et laissez-vous aller plus longtemps.",
+      overnight: "M. Karakol",
+    },
     it: {
       route: "Kel-Suu → Naryn → Canyon Ak-Sai → Karakol", date: "",
       description: "Ripercorriamo il nostro percorso attraverso Ak-Muz a Naryn. Oltre Kochkor raggiungiamo la riva sud di Issyk-Kul. Ci siamo messi da parte 40–60 minuti per camminare tra le pareti rosse dei Canyon Ak-Sai, poi seguire la strada lungo il lago attraverso Bokonbaevo a Karakol.",
@@ -179,6 +224,11 @@ export const kyrgyzstanDays: ExpeditionDay[] = [
       route: "Karakol → Jeti-Oguz → Maiden’s Braids → Karakol", date: "2–4 h on site",
       description: "Our first stops are the red sandstone formations of Seven Bulls and Broken Heart. Farther up the gorge we park and follow a trail through the spruce forest to Maiden’s Braids waterfall. Allow around 40–60 minutes for the climb. We return to Karakol in the evening.",
       overnight: "Karakol",
+    },
+    fr: {
+      route: "Karakol → Jeti-Oguz → Maiden, les tresses → Karakol", date: "2 à 4 h sur place",
+      description: "Nos premiers arrêts sont les formations de grès rouge de Seven Bulls et de Broken Heart. Plus loin dans la gorge, nous partons et suivons un sentier à travers la forêt d’épinettes jusqu’à la cascade de Maiden. Laisser environ 40 à 60 minutes pour la montée. Nous revenons à Karakol dans la soirée.",
+      overnight: "M. Karakol",
     },
     it: {
       route: "Karakol → Jeti-Oguz → I Braids della Vergine → Karakol", date: "2–4 h sul sito",
@@ -200,6 +250,12 @@ export const kyrgyzstanDays: ExpeditionDay[] = [
       note: "Check that your border permit covers the Enilchek area and travel dates. Have your original passport with you.",
       overnight: "Enilchek area",
     },
+    fr: {
+      route: "Karakol → Chin-Ashuu → Sary-Jaz → Enilchek", date: "",
+      description: "Nous traversons le col Chon-Ashuu et descendons dans la vallée de Sary-Jaz. À Enilchek, nous explorons l’ancienne colonie minière, puis nous poursuivons les sources thermales près de la rivière. De là, nous pouvons regarder en arrière les pentes que nous venons de conduire entre.",
+      note: "Vérifiez que votre permis de frontière couvre la zone d’Enilchek et les dates de voyage. Ayez votre passeport original avec vous.",
+      overnight: "Enilchek zone",
+    },
     it: {
       route: "Karakol → Chon-Ashuu → Sary-Jaz → Enilchek", date: "",
       description: "Attraversiamo il Passo Chon-Ashuu e scendono nella valle di Sary-Jaz. In Enilchek esploriamo l'ex insediamento minerario, poi continuiamo alle sorgenti calde vicino al fiume. Da qui possiamo guardare indietro alle piste che abbiamo appena guidato tra.",
@@ -219,6 +275,11 @@ export const kyrgyzstanDays: ExpeditionDay[] = [
       description: "We follow the Sary-Jaz back towards Chon-Ashuu Pass. In this direction you can watch the bare slopes give way to spruce forest. We leave time for stops on the descent to Karakol, where the evening is yours.",
       overnight: "Karakol",
     },
+    fr: {
+      route: "Enilchek → Sary-Jaz → Karakol", date: "",
+      description: "Nous suivons le Sary-Jaz en direction du col de Chon-Ashuu. Dans cette direction, vous pouvez regarder les pentes nues céder la place à la forêt d’épinettes. Nous laissons le temps pour les arrêts sur la descente à Karakol, où la soirée est à vous.",
+      overnight: "M. Karakol",
+    },
     it: {
       route: "Enilchek → Sary-Jaz → Karakol", date: "",
       description: "Seguiamo il Sary-Jaz in direzione del Passo Chon-Ashuu. In questa direzione è possibile guardare le piste nude dare modo alla foresta di abete. Lasciamo il tempo per le fermate in discesa a Karakol, dove la sera è vostra.",
@@ -236,6 +297,11 @@ export const kyrgyzstanDays: ExpeditionDay[] = [
       route: "Karakol → Issyk-Kul → Bishkek", date: "",
       description: "We spend our last morning following the shore of Issyk-Kul, stopping by the water for one more view of the mountains across the lake. Beyond Balykchy we turn into Boom Gorge and emerge into the Chuy Valley. The expedition ends in Bishkek.",
       overnight: "Bishkek",
+    },
+    fr: {
+      route: "Karakol → Issyk-Koul → Bichkek", date: "",
+      description: "Nous passons notre dernier matin sur la rive d’Issyk-Koul, nous arrêtant près de l’eau pour une vue de plus des montagnes à travers le lac. Au-delà de Balykchy, nous nous transformons en gorge de Boom et émergeons dans la vallée de Chuy. L’expédition se termine à Bichkek.",
+      overnight: "Bichkek",
     },
     it: {
       route: "Karakol → Issyk-Kul → Bishkek", date: "",

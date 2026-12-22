@@ -4,7 +4,7 @@ export const sonKulGuide: TravelGuide = {
   published: "2026-12-20", updated: "2026-12-20",
   inquiry: {
     ru: { label: "Подобрать поездку на Сон-Куль", context: "Хочу провести ночь в юрте на Сон-Куле. Помогите выбрать подъезд на наши даты и посчитать дорогу, проживание и прогулку верхом." },
-    en: { label: "Plan my stay at Song-Kul", context: "I’d like to spend a night in a yurt at Song-Kul. Please suggest an approach for our dates and quote transport, accommodation and a horse ride." }, it: { label: "Organizza il mio soggiorno a Song-Kul", context: "Vorrei trascorrere una notte in una yurt a Song-Kul. Si prega di suggerire un approccio per le nostre date e il trasporto preventivo, alloggio e un giro a cavallo." },
+    en: { label: "Plan my stay at Song-Kul", context: "I’d like to spend a night in a yurt at Song-Kul. Please suggest an approach for our dates and quote transport, accommodation and a horse ride." }, fr: { label: "Prévoyez mon séjour à Son-Koul", context: "J’aimerais passer une nuit dans une yourte à Son-Koul. Veuillez suggérer une approche pour nos dates et devis transport, hébergement et un cheval." }, it: { label: "Organizza il mio soggiorno a Song-Kul", context: "Vorrei trascorrere una notte in una yurt a Song-Kul. Si prega di suggerire un approccio per le nostre date e il trasporto preventivo, alloggio e un giro a cavallo." },
   },
   slug: "song-kul-lake",
   image: "/map-photos/77617743.jpg",
@@ -100,6 +100,48 @@ export const sonKulGuide: TravelGuide = {
     tip: "Ask your host for two pins before you book. One should mark the yurt and the other the parking spot. Save both on your phone along with your host’s name and the dinner time.",
     mapLabel: "Map the drive via Kochkor",
     relatedLabel: "10-day tour with a night at Song-Kul",
+  },
+  fr: {
+    title: "De Bichkek à Son-Koul — quand partir et où dormir ?",
+    category: "Lacs de montagne",
+    description: "Suivez la route via Kochkor et Kalmak-Ashuu Pass, faites le coût d’une yourte à Son-Koul et choisissez entre un court trajet et un trek de Kyzart.",
+    alt: "Un cavalier sur le pâturage au-dessus du lac Son-Koul avec des sommets enneigés au-delà",
+    lead: "Lorsque Son-Koul entre en vue au-delà du col, vous pouvez encore avoir une heure de route vers les yourtes bord de lac. Je laisse au moins une nuit au lac. Ce qui laisse la soirée pour une promenade le long de la rive et le lendemain matin pour une promenade à travers les pâturages.",
+    tableTitle: "La route vers la rive sud",
+    rows: [
+      ["Meilleur moment pour une première visite", "I.d choisir juillet ou août."],
+      ["Bichkek → Kochkor", "Environ 194 km. Arrêtez-vous ici pour le déjeuner et une mise à jour de la route."],
+      ["Kochkor → Kalmak-Ashuu → Son-Koul", "Environ 125 km de plus au point d’accès routier pour notre épingle du lac."],
+      ["Temps de conduite", "KyrgyzMap estime à 5 h 30 la température de Bichkek avant les pauses. Réservez une journée entière."],
+      ["Élévation du lac", "3 016 mètres. Gardez une couche chaude à portée de main."],
+    ],
+    sections: [
+      { heading: "Quand pouvez-vous traverser le col et rester dans une yourte ?", paragraphs: [
+        "L’accès routier et les dates d’ouverture du camp peuvent varier. De mai à novembre, je vérifie les laissez-passer ouverts pour les dates de chaque voyage. Ak-Sai Travel, par exemple, liste une saison de juin à septembre. En mai ou octobre, confirmez qu’un hôte peut vous mettre en place même si la route est ouverte.",
+        "La veille de votre départ, demandez à votre hôte si un véhicule est arrivé de Kochkor ce jour-là et quelle approche ils recommandent. Si la neige a fermé le col, je resterais à Kochkor. Les routes d’accès ne sont pas régulièrement déneigement en hiver. Discutez d’une visite d’hiver séparément avec un guide local.",
+      ] },
+      { heading: "Trouver votre camp via Kochkor", paragraphs: [
+        "De Bichkek, suivre la gorge de Boom en direction de Balykchy, puis prendre la route jusqu’à Kochkor. De là, le parcours monte au-dessus du col Kalmak-Ashuu. Je préfère une haute clairance 4×4 pour cette étirement. Si vous voyagez sans voiture, organisez un transfert à Kochkor vers votre camp et acceptez une heure de retour.",
+        "Notre épingle marque une place sur la rive sud. Obtenez les coordonnées de votre hôte avant de quitter Kochkor. Lorsque plusieurs grappes de yourtes blanches entrent en vue à la fois, une réservation qui dit juste Son-Koul vous donne très peu de pour continuer.",
+      ] },
+      { heading: "Quelle nuit dans une yourte coûte",
+        photo: {
+          src: "/journeys/12-days/yurt-sunset.jpeg", position: "50% 88%",
+          alt: "Yurtes à côté de l’eau contre un coucher de soleil orange",
+          caption: "Arrivez en plein jour pour trouver votre yourte et descendez jusqu’au rivage avant le coucher du soleil.",
+        },
+        paragraphs: [
+        "Vérifiez si vous payez pour un lit ou toute la yourte. Demandez comment la yourte est chauffée le soir, où se trouvent les douches et quand le dîner est servi. Les familles peuvent vouloir vérifier combien de lits seront prêts et si les enfants peuvent manger plus tôt.",
+        "Pour un exemple de rive sud, UlushYurts liste une yourte entière à 100 $ par jour sans petit déjeuner. Pour deux personnes qui partagent le loyer, cela représente 50 $ chacun pour l’hébergement. Le même camp prévoit une promenade à cheval à 10 $ l’heure. Demandez un devis pour vos dates, y compris les repas et un guide pour votre groupe.",
+      ] },
+      { heading: "Une heure en selle ou trois jours en montagne ?", paragraphs: [
+        "Pour une première promenade, commencez au camp après le petit déjeuner et retournez à votre yourte. Si vous souhaitez une journée complète dans les pâturages d’été, réservez une deuxième nuit. De cette façon, vous pouvez revenir au camp pour déjeuner et décider comment passer l’après-midi.",
+        "Vous pouvez également atteindre le lac à cheval sur un trek de trois jours du côté Kyzart. Le premier jour vous emmène dans les pâturages de Kilemche. Le deuxième jour, vous traversez les montagnes jusqu’à Son-Koul, avec le voyage de retour le troisième jour. Dites au guide combien chaque personne a fait et d’accord sur la façon dont vos bagages vont voyager.",
+      ] },
+    ],
+    tip: "Demandez à votre hôte deux broches avant de réserver. L’un devrait marquer la yourte et l’autre la place de parking. Gardez les deux sur votre téléphone avec votre nom d’hôte et l’heure du dîner.",
+    mapLabel: "Carte du lecteur via Kochkor",
+    relatedLabel: "Visite de 10 jours avec une nuit à Son-Koul",
   },
   it: {
     title: "Song-Kul Lake da Bishkek — quando andare e dove rimanere",

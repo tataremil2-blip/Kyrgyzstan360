@@ -68,6 +68,24 @@ const copy = {
     guideText: preview ? `My guidebook includes ${standardRoutes} itineraries and local contacts. Use my map to choose stops, plan overnight stays and estimate costs.` : "My guidebook includes nine routes and tips on where to stay. Use my map to pick your stops and check driving times.",
     teamLink: "My story and trip options",
   },
+  fr: {
+    introTitle: "L’Asie centrale à votre rythme",
+    introText: "Partez en petit groupe ou entre proches. Choisissez un circuit pour découvrir le programme jour par jour.",
+    seeTours: "Tous les circuits",
+    plan: "Préparer mon voyage",
+    countries: "Kirghizistan · Kazakhstan · Ouzbékistan · Tadjikistan",
+    experiences: "Que faire sur place ?",
+    activityLabels: ["Montagnes", "Chevaux", "4×4", "Culture", "Randonnée", "Hiver", "Eau", "Chasse à l’aigle"],
+    stories: "Nos voyageurs",
+    storySubtitle: "Trois récits de voyage pour découvrir comment nous avons imaginé chaque itinéraire avec nos voyageurs.",
+    readStory: "Lire le récit",
+    allStories: "Tous les récits",
+    team: "Bonjour, je m’appelle Emil Zakirov",
+    role: "Guide en Asie centrale · Fondateur de Kyrgyzstan360",
+    teamText: "Depuis 2020, j’accompagne des voyageurs en Asie centrale. Des centaines de personnes m’ont confié leur voyage. Pour chaque groupe, je prépare un itinéraire adapté à ses envies et à son rythme.",
+    guideText: preview ? `Dans mon guide, vous trouverez 9 itinéraires, 3 circuits en 4×4 et les coordonnées de prestataires locaux. Sur ma carte, choisissez vos étapes, repérez où dormir et estimez votre budget.` : "Dans mon guide, vous trouverez 9 itinéraires, 3 circuits en 4×4 et des contacts locaux. Sur ma carte, choisissez vos étapes et estimez votre budget.",
+    teamLink: "Mon parcours et mes voyages",
+  },
   it: {
     introTitle: "L’Asia centrale al tuo ritmo",
     introText: "Unisciti a un gruppo o parti per le montagne con chi vuoi tu. Scegli il tour e scopri il programma giorno per giorno.",
@@ -95,7 +113,7 @@ const stories = [
     position: "50% 61%",
     ru: { title: "12 дней по Кыргызстану", alt: "Путешественник фотографирует горы", text: "Даниэль приехал из Швейцарии ради горных дорог и ночёвок под открытым небом. Из Оша мы поехали к Сары-Челеку и разбили лагерь у воды." },
     en: { title: "12 days in Kyrgyzstan", alt: "A traveller photographing the mountains", text: "Daniel came from Switzerland for mountain roads and nights under the stars. Our 3,000 km journey took us to a quiet camp by Lake Sary-Chelek." },
-    it: { title: "12 giorni in Kirghizistan", alt: "Un viaggiatore fotografa le montagne", text: "Daniel è arrivato dalla Svizzera per le strade di montagna e le notti sotto le stelle. Da Osh siamo andati al lago Sary-Chelek e abbiamo montato le tende in riva all’acqua." },
+    fr: { title: "12 jours au Kirghizistan", alt: "Un voyageur photographie les montagnes", text: "Daniel est venu de Suisse pour les routes de montagne et les nuits sous les étoiles. Notre voyage de 3 000 km nous a conduits dans un camp tranquille près du lac Sary-Chelek." }, it: { title: "12 giorni in Kirghizistan", alt: "Un viaggiatore fotografa le montagne", text: "Daniel è arrivato dalla Svizzera per le strade di montagna e le notti sotto le stelle. Da Osh siamo andati al lago Sary-Chelek e abbiamo montato le tende in riva all’acqua." },
   },
   {
     slug: "birthday-in-kyrgyzstan",
@@ -103,7 +121,7 @@ const stories = [
     position: "50% 50%",
     ru: { title: "День рождения для 45 гостей", alt: "Участники праздника вместе со всадниками", text: "Большой компанией мы отправились на Иссык-Куль. В программу праздника вошли прогулка по каньону Сказка и поездка верхом." },
     en: { title: "A birthday for 45 guests", alt: "Birthday guests and riders together", text: "We brought a big group to Issyk-Kul for a birthday, with time for a walk through Skazka Canyon and a horseback ride." },
-    it: { title: "Un compleanno per 45 ospiti", alt: "Gli invitati alla festa insieme ai cavalieri", text: "Per festeggiare un compleanno siamo andati sul lago Issyk-Kul. Abbiamo camminato nel canyon Skazka e fatto un giro a cavallo." },
+    fr: { title: "Un anniversaire pour 45 invités", alt: "Invités et cavaliers anniversaire ensemble", text: "Nous avons amené un grand groupe à Issyk-Koul pour un anniversaire, avec le temps d’une promenade à travers le Canyon de Skazka et une promenade à cheval." }, it: { title: "Un compleanno per 45 ospiti", alt: "Gli invitati alla festa insieme ai cavalieri", text: "Per festeggiare un compleanno siamo andati sul lago Issyk-Kul. Abbiamo camminato nel canyon Skazka e fatto un giro a cavallo." },
   },
   {
     slug: "25-days-central-asia",
@@ -111,7 +129,7 @@ const stories = [
     position: "50% 58%",
     ru: { title: "25 дней по Центральной Азии", alt: "Гости в лодке между скалами на горном озере", text: "С семьёй из четырёх человек мы проехали из Ташкента в Алматы через Фанские горы и Кыргызстан. В одной поездке соединили четыре страны." },
     en: { title: "25 days across Central Asia", alt: "Guests on a boat between rocky cliffs", text: "We travelled with a family of four from Tashkent to Almaty via the Fann Mountains and Kyrgyzstan, crossing four countries in one trip." },
-    it: { title: "25 giorni in Asia centrale", alt: "I nostri ospiti in barca fra le pareti di roccia di un lago di montagna", text: "Da Tashkent ad Almaty con una famiglia di quattro persone. Abbiamo attraversato quattro Paesi, passando per i monti Fann e il Kirghizistan." },
+    fr: { title: "25 jours en Asie centrale", alt: "Les clients sur un bateau entre falaises rocheuses", text: "Nous avons voyagé avec une famille de quatre personnes, de Tachkent à Almaty, en passant par les montagnes Fann et le Kirghizistan, traversant quatre pays en un seul voyage." }, it: { title: "25 giorni in Asia centrale", alt: "I nostri ospiti in barca fra le pareti di roccia di un lago di montagna", text: "Da Tashkent ad Almaty con una famiglia di quattro persone. Abbiamo attraversato quattro Paesi, passando per i monti Fann e il Kirghizistan." },
   },
 ];
 
@@ -130,7 +148,7 @@ function ActivityIcon({ kind }: { kind: ActivityIcon }) {
 export default async function Home({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
-  const fieldEdition = preview || lang === "it";
+  const fieldEdition = preview || lang === "it" || lang === "fr";
   const guidePages = fieldEdition ? 94 : standardPages, guideRoutes = fieldEdition ? 12 : standardRoutes;
   const text = copy[lang];
   const mapUrl = "/" + lang + "/map";
@@ -153,17 +171,17 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
     </section>
     <section className="k360-container k360-atlas" id="map" aria-labelledby="atlas-title">
       <div className="atlas-copy">
-        <h2 id="atlas-title">{lang === "it" ? "Crea il tuo itinerario in Kirghizistan" : lang === "ru" ? "Соберите свой маршрут по Кыргызстану" : "Map your own trip through Kyrgyzstan"}</h2>
-        <a className="k360-primary-button" href={mapUrl}>{lang === "it" ? "Apri la mappa" : lang === "ru" ? "Открыть карту" : "Explore the map"}<span aria-hidden="true">→</span></a>
+        <h2 id="atlas-title">{lang === "fr" ? "Créez votre itinéraire au Kirghizistan" : lang === "it" ? "Crea il tuo itinerario in Kirghizistan" : lang === "ru" ? "Соберите свой маршрут по Кыргызстану" : "Map your own trip through Kyrgyzstan"}</h2>
+        <a className="k360-primary-button" href={mapUrl}>{lang === "fr" ? "Explorez la carte" : lang === "it" ? "Apri la mappa" : lang === "ru" ? "Открыть карту" : "Explore the map"}<span aria-hidden="true">→</span></a>
         <div><a className="k360-text-link" href={"/"+lang+"/kyrgyzmap"}>
-          {lang === "it" ? "Prova KyrgyzMap gratis per un mese" : lang === "ru" ? "Как открыть карту на месяц бесплатно" : "Try KyrgyzMap free for a month"} →
+          {lang === "fr" ? "Essayer KyrgyzMap gratuitement pendant un mois" : lang === "it" ? "Prova KyrgyzMap gratis per un mese" : lang === "ru" ? "Как открыть карту на месяц бесплатно" : "Try KyrgyzMap free for a month"} →
         </a></div>
         {accountsEnabled() && <a className="k360-text-link" href={"/"+lang+"/my-travel"}>
-          {lang === "it" ? "Il mio profilo" : lang === "ru" ? "Личный кабинет" : "My account"} →
+          {lang === "fr" ? "Mon compte" : lang === "it" ? "Il mio profilo" : lang === "ru" ? "Личный кабинет" : "My account"} →
         </a>}
       </div>
       <div className="atlas-picture">
-        <a href={mapUrl} aria-label={lang === "it" ? "Apri la mappa interattiva del Kirghizistan" : lang === "ru" ? "Открыть интерактивную карту Кыргызстана" : "Open the interactive map of Kyrgyzstan"}>
+        <a href={mapUrl} aria-label={lang === "fr" ? "Ouvrir la carte interactive du Kirghizistan" : lang === "it" ? "Apri la mappa interattiva del Kirghizistan" : lang === "ru" ? "Открыть интерактивную карту Кыргызстана" : "Open the interactive map of Kyrgyzstan"}>
           <Image src="/kyrgyzstan-map.png" width={1290} height={710} sizes="(max-width: 760px) 100vw, (max-width: 1200px) 60vw, 720px" alt="" />
         </a>
         <a className="atlas-credit" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
@@ -171,21 +189,21 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
     </section>
     <section className="k360-container k360-home-guide" aria-labelledby="home-guide-title">
       <LocalizedAnchor href="/guide-book" className="home-guide-link">
-        <Image src={lang === "it" ? "/guidebook-sample/it/cover.png" : "/guide-2027.webp"} alt="" width={128} height={lang === "it" ? 181 : 128}
+        <Image src={lang === "fr" ? "/guidebook-sample/fr/cover.png" : lang === "it" ? "/guidebook-sample/it/cover.png" : "/guide-2027.webp"} alt="" width={128} height={lang === "fr" ? 181 : lang === "it" ? 181 : 128}
           sizes="(max-width: 600px) 26vw, 128px" />
         <div className="home-guide-copy">
           <h2 id="home-guide-title">
-            {lang === "it" ? "Guida del Kirghizistan" : lang === "ru" ? "Гайдбук по Кыргызстану" : "Kyrgyzstan guidebook"} {guideBookProduct.updateYear}
+            {lang === "fr" ? "Guide du Kirghizistan" : lang === "it" ? "Guida del Kirghizistan" : lang === "ru" ? "Гайдбук по Кыргызстану" : "Kyrgyzstan guidebook"} {guideBookProduct.updateYear}
           </h2>
-          <p>{lang === "it" ? `70 luoghi e ${guideRoutes} proposte di viaggio da 2 a 21 giorni. Scopri quando partire, dove dormire e quanto tempo dedicare alle escursioni.` : lang === "ru"
+          <p>{lang === "fr" ? `70 lieux, 9 itinéraires de 2 à 21 jours et 3 circuits en 4×4. Quand partir, où dormir et combien de temps prévoir à chaque étape.` : lang === "it" ? `70 luoghi e ${guideRoutes} proposte di viaggio da 2 a 21 giorni. Scopri quando partire, dove dormire e quanto tempo dedicare alle escursioni.` : lang === "ru"
             ? `70 мест и ${guideRoutes} маршрутов от 2 до 21 дня. Когда ехать, где остановиться и сколько времени оставить на прогулки.`
             : `70 places and ${guideRoutes} itineraries from 2 to 21 days. Find out when to go, where to stay and how much time to allow for walks.`}</p>
-          <small>{lang === "it" ? `${guidePages} pagine · PDF in italiano` : lang === "ru" ? `${guidePages} страницы · PDF на английском языке` : `${guidePages} pages · PDF in English`}</small>
+          <small>{lang === "fr" ? `${guidePages} pages · PDF en français` : lang === "it" ? `${guidePages} pagine · PDF in italiano` : lang === "ru" ? `${guidePages} страницы · PDF на английском языке` : `${guidePages} pages · PDF in English`}</small>
         </div>
         <span className="home-guide-action">
           <span>
-            {lang === "it" ? "Scopri la guida" : lang === "ru" ? "Смотреть гайдбук" : "View guidebook"}
-            <small>{lang === "it" ? "Presto disponibile" : lang === "ru" ? guideBookProduct.priceRu : guideBookProduct.price}</small>
+            {lang === "fr" ? "Découvrir le guide" : lang === "it" ? "Scopri la guida" : lang === "ru" ? "Смотреть гайдбук" : "View guidebook"}
+            <small>{lang === "fr" ? "Bientôt disponible" : lang === "it" ? "Presto disponibile" : lang === "ru" ? guideBookProduct.priceRu : guideBookProduct.price}</small>
           </span>
           <span aria-hidden="true">→</span>
         </span>
@@ -199,7 +217,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         <LocalizedAnchor className="k360-primary-button" href="/tours">{text.seeTours} <span aria-hidden="true">→</span></LocalizedAnchor>
         <small>{text.countries}</small>
       </div>
-      <Image src="/field/arashan-valley.webp" width={740} height={480} sizes="(max-width: 760px) 100vw, 50vw" alt={lang === "it" ? "Il fiume e il bosco di abeti ad Altyn Arashan" : lang === "ru" ? "Река и еловый лес в долине Алтын-Арашан" : "River and spruce forest in Altyn Arashan"} />
+      <Image src="/field/arashan-valley.webp" width={740} height={480} sizes="(max-width: 760px) 100vw, 50vw" alt={lang === "fr" ? "Forêt de rivières et d’épinettes à Altyn Arashan" : lang === "it" ? "Il fiume e il bosco di abeti ad Altyn Arashan" : lang === "ru" ? "Река и еловый лес в долине Алтын-Арашан" : "River and spruce forest in Altyn Arashan"} />
     </section>
     <section className="k360-section k360-container home-activities" id="styles">
       <h2>{text.experiences}</h2>
@@ -227,11 +245,11 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         </LocalizedAnchor>)}
       </div>
     </section>
-    <FieldClips lang={lang} clips={homeClips} title={lang === "it" ? "Dai miei viaggi in Kirghizistan" : lang === "ru" ? "Из моих поездок по Кыргызстану" : "From my trips across Kyrgyzstan"} />
+    <FieldClips lang={lang} clips={homeClips} title={lang === "fr" ? "De mes voyages à travers le Kirghizistan" : lang === "it" ? "Dai miei viaggi in Kirghizistan" : lang === "ru" ? "Из моих поездок по Кыргызстану" : "From my trips across Kyrgyzstan"} />
     <section className="k360-section k360-container" id="guides">
       <div className="home-heading">
-        <h2>{lang === "it" ? "I consigli di Emil" : lang === "ru" ? "Советы Эмиля" : "Travel tips from Emil"}</h2>
-        <LocalizedAnchor href="/guides" className="k360-text-link">{lang === "it" ? "Tutti gli articoli" : lang === "ru" ? "Все статьи" : "All guides"} →</LocalizedAnchor>
+        <h2>{lang === "fr" ? "Les conseils d’Emil" : lang === "it" ? "I consigli di Emil" : lang === "ru" ? "Советы Эмиля" : "Travel tips from Emil"}</h2>
+        <LocalizedAnchor href="/guides" className="k360-text-link">{lang === "fr" ? "Tous les conseils" : lang === "it" ? "Tutti gli articoli" : lang === "ru" ? "Все статьи" : "All guides"} →</LocalizedAnchor>
       </div>
       <GuideCards lang={lang} items={travelGuides.slice(0, 2)} compact />
     </section>

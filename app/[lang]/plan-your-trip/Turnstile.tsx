@@ -52,6 +52,11 @@ const copy = {
     expired: "Verification expired. Please verify again.",
     retry: "Retry verification",
   },
+  fr: {
+    unavailable: "La vérification du formulaire est temporairement indisponible.",
+    expired: "La vérification a expiré. Veuillez la refaire.",
+    retry: "Relancer la vérification",
+  },
   it: {
     unavailable: "La verifica del modulo è temporaneamente indisponibile.",
     expired: "La verifica è scaduta. Ripeti la verifica.",

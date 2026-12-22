@@ -21,7 +21,7 @@ export const horsesGuide: TravelGuide = {
   related: "/experiences/horse-riding-nomadic-life",
   inquiry: {
     ru: { label: "Подобрать первую конную прогулку", context: "Мы впервые садимся в седло. Помогите подобрать короткую прогулку шагом с инструктором в Чон-Кемине или Жыргалане. Хотим заранее уточнить размеры шлемов, рельеф, время в седле и цену за всю группу." },
-    en: { label: "Plan my first horse ride", context: "We’re first-time riders looking for a short, guided ride at a walk in Chong-Kemin or Jyrgalan. Please help us check helmet sizes, terrain, time in the saddle and the total cost for our group." }, it: { label: "Organizza il mio primo giro a cavallo", context: "Siamo piloti di prima volta alla ricerca di una breve, guidata a una passeggiata a Chong-Kemin o Jyrgalan. Per favore, aiutaci a controllare le dimensioni del casco, il terreno, il tempo in sella e il costo totale per il nostro gruppo." },
+    en: { label: "Plan my first horse ride", context: "We’re first-time riders looking for a short, guided ride at a walk in Chong-Kemin or Jyrgalan. Please help us check helmet sizes, terrain, time in the saddle and the total cost for our group." }, fr: { label: "Prévoyez mon premier cheval", context: "Nous sommes les premiers à chercher une promenade guidée à Chong-Kemin ou à Jyrgalan. Aidez-nous à vérifier les tailles de casque, le terrain, le temps en selle et le coût total pour notre groupe." }, it: { label: "Organizza il mio primo giro a cavallo", context: "Siamo piloti di prima volta alla ricerca di una breve, guidata a una passeggiata a Chong-Kemin o Jyrgalan. Per favore, aiutaci a controllare le dimensioni del casco, il terreno, il tempo in sella e il costo totale per il nostro gruppo." },
   },
   sources: [
     { label: "Kemin Guest House · Activities", href: "https://www.kemin.kg/activities" },
@@ -163,6 +163,73 @@ export const horsesGuide: TravelGuide = {
     tip: "If experienced riders are coming too, agree to meet for lunch. They can book a separate outing with another guide, leaving the first-timers free to learn at their own pace.",
     mapLabel: "Bishkek to Chong-Kemin",
     relatedLabel: "Horse riding and life on the summer pastures",
+  },
+  fr: {
+    title: "Première randonnée à cheval au Kirghizistan",
+    category: "Équitation",
+    description: "Planifiez une première balade à Chong-Kemin ou Jyrgalan. Demandez un court itinéraire à une promenade, vérifiez la forme du casque et découvrez ce que le prix du groupe couvre.",
+    alt: "Un cheval qui paît près d’une tente blanche et une yourte près du lac Son-Koul",
+    lead: "Une photo des pâturages de Son-Koul permet d’imaginer facilement toute une journée en selle. Pour une première promenade, I-D cueille une prairie près d’une maison d’hôtes à Chong-Kemin. En sachant que vous pouvez demander à votre guide de vous tourner pour la maison à tout moment, il est beaucoup plus facile de s’installer et de profiter de la vue.",
+    tableTitle: "Accord sur les principes de base",
+    rows: [
+      ["Temps en selle", "Je vous demande 30 à 60 minutes pour commencer. Vérifiez que vous pouvez finir plus tôt."],
+      ["Itinéraire", "Restez à une promenade sur le sol en palier, sautez les passages à niveau et les descentes raides, et revenez au départ."],
+      ["Surveillance", "Un instructeur qui peut expliquer les repères dans une langue que vous comprenez et rester à proximité."],
+      ["Matériel", "Un casque d’équitation correctement équipé et des bottes appropriées pour chaque cavalier."],
+    ],
+    sections: [
+      {
+        heading: "Un voyage de nuit de Bichkek à Chong-Kemin",
+        photo: {
+          ...kemin,
+          alt: "Collines vertes dans le parc national Chong-Kemin avec une crête enneigée au-delà",
+          caption: "À Chong-Kemin, demandez à votre guide de vous montrer sur une carte où se termine le doux sol et où commence la montée.",
+        },
+        paragraphs: [
+          "KyrgyzMap place le village de Shabdan dans la vallée de Chong-Kemin à environ 142 km de la route de Bichkek. I-d arrive à temps pour le dîner, rencontre le guide et garde le lendemain matin libre pour l’équitation. L’épingle marque le village. Demandez aussi le point de rencontre précis.",
+          "Découvrez ce que les hôtes signifient par « débutant ». Par exemple, Kemin Guest House décrit un trajet de deux à trois heures et comprend un passage à niveau. Si vous voulez un goût d’équitation, demandez-lui si vous pouvez organiser une session plus courte dans une prairie. Vous devrez vous entendre sur ce point séparément.",
+        ],
+      },
+      {
+        heading: "Associez chaque cavalier à un cheval",
+        paragraphs: [
+          "Dites au guide qui n’a jamais monté, qui s’est assis sur un cheval avec quelqu’un qui le dirige et qui peut s’arrêter et diriger indépendamment. Si vous emmenez un enfant, donnez leur âge et vérifiez qui va conduire leur cheval.",
+          "Partagez chaque cavalier de la taille et du poids avec l’instructeur. La quantité de cheval qu’un cheval peut transporter dépend de l’animal, de son état et de sa condition physique. Demandez combien de guides vous rejoindront et qui peut escorter un nouveau chez vous si le reste du groupe veut continuer.",
+          "Demandez un prix total pour votre groupe. Vérifiez si elle inclut l’heure du guide, leur cheval, casques et le transport à la tête de sentier. Découvrez si vous pouvez reporter votre paiement par temps humide et ce qui arrive à votre dépôt.",
+        ],
+      },
+      {
+        heading: "Que porter et vérifier avant de monter",
+        photo: {
+          src: "/field/horses-in-snow.webp", position: "50% 55%",
+          alt: "Un cavalier suit un sentier enneigé le long de la forêt",
+          caption: "Une balade hivernale peut avoir plus froid qu’une promenade. Faites une paire de gants chauds.",
+        },
+        paragraphs: [
+          "Demandez des tailles de casque avant de voyager. A l’arrivée, demandez à l’instructeur de vérifier l’ajustement de votre casque de conduite et de fixer la sangle du menton. S’il n’y a pas de casque qui correspond, reportez la course.",
+          "Portez un pantalon long confortable et des bottes d’équitation avec un petit talon et une semelle lisse. La marche profonde sur les bottes de randonnée peut attraper dans un étrier. Si les bottes de randonnée sont tout ce que vous faites pour les montagnes, vérifiez à l’avance si vous pouvez emprunter ou louer des bottes d’équitation.",
+          "Vérifiez que votre assurance couvre la randonnée à l’altitude que vous atteindrez. Demandez au guide comment le groupe pourrait appeler à l’aide s’il n’y a pas de signal mobile sur le sentier.",
+        ],
+      },
+      {
+        heading: "Vos premières minutes en selle",
+        paragraphs: [
+          "Demandez à l’instructeur de vérifier la selle, de vous aider à monter et à régler les étriers. Pratiquer la marche, arrêter et tourner les deux voies sous surveillance dans un niveau, zone fermée. Avant de partir pour la piste, convenez d’un mot ou d’un signal qui arrêtera tout le groupe.",
+          "Si vous luttez pour arrêter ou vous sentez inquiet au sujet du guide qui lâche, parlez-en. Vous pouvez rester dans la zone d’entraînement et demander à être conduit. Ça peut être assez pour une première balade.",
+        ],
+      },
+      {
+        heading: "Déjà à Karakol ? Regardez les manèges à Jyrgalan",
+        map: jyrgalan, mapLabel: "De Karakol à Jyrgalan",
+        paragraphs: [
+          "Jyrgalan est à environ 65 km de la route de Karakol. Destination Jyrgalan liste un guide et un casque parmi les inclusions sur ses treks de cheval. Confirmez les tailles et le temps d’équitation avant de réserver.",
+          "Le trajet de retour au lac Turnaluu-Kol, par exemple, prend une demi-journée. Les organisateurs considèrent que ce sentier de 12 km est modérément difficile. Si vous commencez, demandez une leçon près du village. I-D sauver le lac pour quand vous et votre instructeur êtes confiants vous pouvez gérer les montées et les descentes.",
+        ],
+      },
+    ],
+    tip: "Si des coureurs expérimentés viennent aussi, acceptez de vous rencontrer pour le déjeuner. Ils peuvent réserver une sortie séparée avec un autre guide, laissant les premiers temps libres d’apprendre à leur propre rythme.",
+    mapLabel: "Bichkek à Chong-Kemin",
+    relatedLabel: "Équitation et vie sur les pâturages d’été",
   },
   it: {
     title: "Equitazione in Kirghizistan per la prima volta",

@@ -86,17 +86,18 @@ test("package size, private responses, route validation and real catalogue expor
   console.log("EN pack bytes (one route without geometry)",bytes);
 });
 
-test("Italian offline packs and GPS exports use the Italian catalogue and links",async()=>{
+for(const [lang,gap] of [["it",/Tratto non verificato/],["fr",/Tronçon non vérifié/]])
+test("offline packs and GPS exports use the local catalogue and links in "+lang,async()=>{
   const {as,call}=fixture();
   as(a);
-  const pack=await (await call("pack",{lang:"it",routes:[]})).json();
-  assert.equal(pack.lang,"it");
+  const pack=await (await call("pack",{lang,routes:[]})).json();
+  assert.equal(pack.lang,lang);
   for(const place of pack.places){
     assert.ok(place.name);
-    assert.equal(place.name,catalog.points[place.id].it);
-    assert.equal(place.url,origin+"/it/map?place="+encodeURIComponent(place.id));
+    assert.equal(place.name,catalog.points[place.id][lang]);
+    assert.equal(place.url,origin+"/"+lang+"/map?place="+encodeURIComponent(place.id));
   }
-  const gpx=await (await call("gpx",{lang:"it",scope:"trip",ids:["bishkek","burana"]})).text();
-  assert.match(gpx,/Tratto non verificato/);
+  const gpx=await (await call("gpx",{lang,scope:"trip",ids:["bishkek","burana"]})).text();
+  assert.match(gpx,gap);
   assert.equal((await call("check",{lang:"unknown"})).status,400);
 });

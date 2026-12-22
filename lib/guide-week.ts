@@ -9,7 +9,7 @@ export const weekGuide: TravelGuide = {
   published: "2026-12-20", updated: "2026-12-20",
   inquiry: {
     ru: { label: "Подобрать маршрут на 7 или 10 дней", context: "Хочу поехать из Бишкека через Чон-Кемин и Иссык-Куль в Каракол. Помогите выбрать между неделей в пути и поездкой на 10 дней с двумя ночами в Жыргалане и рассчитать стоимость для нашей группы." },
-    en: { label: "Plan my 7 or 10 days in Kyrgyzstan", context: "I’d like to travel from Bishkek to Karakol via Chong-Kemin and Issyk-Kul. Could you help our group choose between a week on the road and a 10-day trip with two nights in Jyrgalan, and give us a quote?" }, it: { label: "Organizza i miei 7 o 10 giorni in Kirghizistan", context: "Vorrei viaggiare da Bishkek a Karakol via Chong-Kemin e Issyk-Kul. Potresti aiutare il nostro gruppo a scegliere tra una settimana sulla strada e un viaggio di 10 giorni con due notti a Jyrgalan, e darci un preventivo?" },
+    en: { label: "Plan my 7 or 10 days in Kyrgyzstan", context: "I’d like to travel from Bishkek to Karakol via Chong-Kemin and Issyk-Kul. Could you help our group choose between a week on the road and a 10-day trip with two nights in Jyrgalan, and give us a quote?" }, fr: { label: "Planifiez mes 7 ou 10 jours au Kirghizistan", context: "J’aimerais voyager de Bichkek à Karakol via Chong-Kemin et Issyk-Koul. Pouvez-vous aider notre groupe à choisir entre une semaine sur la route et un voyage de 10 jours avec deux nuits à Jyrgalan, et nous donner une citation ?" }, it: { label: "Organizza i miei 7 o 10 giorni in Kirghizistan", context: "Vorrei viaggiare da Bishkek a Karakol via Chong-Kemin e Issyk-Kul. Potresti aiutare il nostro gruppo a scegliere tra una settimana sulla strada e un viaggio di 10 giorni con due notti a Jyrgalan, e darci un preventivo?" },
   },
   image: "/field/seven-bulls.webp",
   imagePosition: "50% 52%",
@@ -149,6 +149,71 @@ export const weekGuide: TravelGuide = {
     tip: "Check both stops in Cholpon-Ata when you set your overnight stays on the map. You’ll need two separate one-night bookings with Karakol in between. On the longer trip, let your Karakol hosts know you’ll be back for one more night after Jyrgalan.",
     mapLabel: "Open the 7-day route on the map",
     relatedLabel: "How a private tour works",
+  },
+  fr: {
+    title: "Le Kirghizistan en voiture depuis Bichkek en 7 ou 10 jours",
+    description: "Comparez deux excursions en route estivales via Chong-Kemin, Issyk-Koul et Karakol, avec des arrêts de nuit, des temps de conduite et un budget pour deux avec ou sans Jyrgalan.",
+    category: "Voyages routiers",
+    alt: "Les falaises rouges de Jeti-Oguz vues depuis le belvédère",
+    lead: "Imaginez votre sixième matin à Karakol. Avec une semaine à passer au Kirghizistan, il est temps de retourner aux plages d’Issyk-Koul. Avec trois jours à perdre, I'Id tourner vers l’est pour Jyrgalan. Séjournez deux nuits dans le village et vous obtenez une journée entière pour marcher dans les pâturages d’été pendant que la voiture reste à la maison d’hôtes.",
+    tableTitle: "Deux itinéraires d’été",
+    rows: [
+      ["7 jours et 6 nuits", "Environ 927 km et 15 h 45 min de conduite. Environ 1622$ pour deux."],
+      ["10 jours et 9 nuits", "Environ 1 057 km et 20 heures de conduite. Environ 2 282 $ pour deux."],
+      ["Début et fin", "- Bichkek. Suivez la rive nord d’Issyk-Koul dans les deux sens, avec une nuit près du lac sur la route de retour."],
+      ["Ce que les chiffres couvrent", "KyrgyzMap temps de conduite excluent les arrêts. L’échantillon de budget comprend un croisement de location. Le dépôt remboursable est énuméré séparément."],
+    ],
+    sections: [
+      {
+        heading: "Les trois premiers jours de Burana à Karakol",
+        paragraphs: [
+          "Jour 1. Quittez Bichkek le matin et donnez-vous une heure à la tour Burana pour voir le minaret et les figures de pierre sculptées dans le terrain. Continuez jusqu’à la vallée de Chong-Kemin pour la nuit. Laisser environ trois heures de conduite pour le jour 169 km.",
+          "Jour 2. Je passerais la matinée à Chong-Kemin. Demandez à vos hôtes de vous diriger vers la rivière ou organisez une promenade à cheval à l’avance. Après le déjeuner, il se trouve à environ 155 km de Cholpon-Ata, une promenade d’environ deux heures et demie. Restez près du lac Issyk-Koul ce soir.",
+          "Jour 3. Cherchez l’ibex sculpté dans les rochers au musée de pétroglyphes en plein air de Cholpon-Ata. Après le déjeuner, suivez la rive nord jusqu’à Karakol. Le trajet de 141 km dure environ deux heures et demie. Réservez la même chambre en ville pour trois nuits.",
+        ],
+      },
+      {
+        heading: "Deux jours à Karakol",
+        photo: {
+          src: "/map-photos/1482318.jpg", position: "50% 44%", credit: photoCredit,
+          alt: "La cathédrale de la Sainte Trinité en bois à Karakol avec des dômes verts",
+          caption: "Laissez la voiture derrière le cinquième jour et marchez dans le centre de Karakol jusqu’à la cathédrale Sainte-Trinité.",
+        },
+        paragraphs: [
+          "Jour 4. Conduisez à Jeti-Oguz pour voir la crête de grès rouge connue sous le nom de Sept Taureau. Choisissez l’épingle de Sept Bulls sur la carte. Les rochers se trouvent au-delà du village sur la route de la station. Le voyage aller-retour couvre environ 63 km et prend environ une heure et demie au volant. Faites un pique-nique et revenez à Karakol pour la soirée.",
+          "Jour 5. Laissez la voiture à votre maison d’hôtes. Marchez de la mosquée Dungan à la cathédrale de la Sainte Trinité en bois, puis dirigez-vous vers Bugu Bazaar pour un bol de frêne-fu, Karakol. Si vous allez dans les montagnes demain, réservez-vous ici. Passez la nuit à Karakol.",
+        ],
+      },
+      {
+        heading: "Comment terminer le voyage de 7 jours",
+        paragraphs: [
+          "Jour 6. Retracez le 141 km jusqu’à Cholpon-Ata. Même après deux heures et demie sur la route, vous aurez une grande partie de la journée à gauche pour la plage. J’aime passer la dernière nuit à l’eau pour rompre le long trajet vers la capitale.",
+          "Jour 7. Il est à environ 258 km de Cholpon-Ata à Bichkek. La carte estime à un peu plus de quatre heures de conduite. Laissez plus de temps pour la circulation en quittant le lac, le déjeuner et la promenade dans la ville. Si vous cherchez un vol du matin, réservez-le le lendemain.",
+        ],
+      },
+      {
+        heading: "L’itinéraire de 10 jours avec deux nuits à Jyrgalan",
+        map: tenDays,
+        mapLabel: "Ouvrir le parcours de 10 jours sur la carte",
+        paragraphs: [
+          "Suivez le même plan pour les jours 1 à 5. Le jour 6, conduisez à l’est de Karakol à Jyrgalan. I.D. permet un peu plus de deux heures pour la 65 km de route. Vérifiez pour deux nuits et demandez à vos hôtes de dîner et un déjeuner pour demain.",
+          "Jour 7. Marchez du village à Tulpar Tash, le rocher dont le héros Manas, cheval est dit avoir sauté de. Vous pouvez retourner ici ou continuer vers les pâturages d’été d’Eki Chat. Vérifiez le sentier et les prévisions avec un guide local le soir précédent et convenez d’un moment pour faire demi-tour. Reste à Jyrgalan ce soir.",
+          "Jour 8. Si il pleuvait hier, vous avez encore un matin pour une courte promenade dans la vallée. Après le déjeuner, repartez à 65 km et passez la nuit à Karakol.",
+          "Le jour 9, retournez au lac pour une nuit à Cholpon-Ata. Le jour 10 vous ramène à Bichkek. Ce sont les mêmes deux disques qui ferment le court voyage.",
+        ],
+      },
+      {
+        heading: "Ce que coûtent les trois jours supplémentaires",
+        paragraphs: [
+          "Utilisation KyrgyzMap, les tarifs de base de décembre 2026, cet exemple permet $100 par jour pour un croisement de location, $30 par personne par nuit pour le logement et $25 par personne par jour pour la nourriture. Nous utilisons 20 som par kilomètre pour les coûts d’exploitation à un taux de planification de 87,5 som par rapport au dollar américain.",
+          "Pour deux personnes, une semaine coûte 700 $ pour la voiture, 360 $ pour six nuits, 350 $ pour la nourriture et environ 212 $ pour le kilométrage. Sur dix jours qui devient 1 000 $ pour la voiture, 540 $ pour neuf nuits, 500 $ pour la nourriture et environ 242 $ pour le kilométrage. Le voyage plus long ajoute environ 660 $ entre vous.",
+          "C’est un exemple de budget autodidacte. Réserver un autre 700 $ pour le dépôt de voiture remboursable et permettre l’assurance, les frais d’entrée, les guides locaux et les promenades à cheval. Entrez les prix de vos propres dates dans la calculatrice avant de réserver.",
+        ],
+      },
+    ],
+    tip: "Vérifiez les deux arrêts à Cholpon-Ata lorsque vous placez vos nuitées sur la carte. Vous aurez besoin de deux réservations d’une nuit avec Karakol entre les deux. Lors du voyage plus long, faites savoir à vos hôtes Karakol que vous serez de retour pour une nuit de plus après Jyrgalan.",
+    mapLabel: "Ouvrir le parcours de 7 jours sur la carte",
+    relatedLabel: "Comment fonctionne un circuit privé",
   },
   it: {
     title: "Itinerario Kirghizistan per 7 o 10 giorni in auto da Bishkek",

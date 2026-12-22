@@ -54,7 +54,7 @@ export function openAddress(sealed:string, hexKey:string, scope:string) {
 }
 
 export type Reminder =
-  | {state:"pending"; sealed:string; lang:"ru" | "en" | "it"; consentAt:number; consentVersion:1; leaseUntil?:number}
+  | {state:"pending"; sealed:string; lang:"ru" | "en" | "it" | "fr"; consentAt:number; consentVersion:1; leaseUntil?:number}
   | {state:"cancelled"|"sent"|"expired"};
 
 export function reminderPath(uid:string, due:number) {

@@ -22,6 +22,15 @@ const copy = {
     tours: "Посмотреть туры",
     ideas: "Идеи для путешествия",
   },
+  fr: {
+    kicker: "Demande envoyée",
+    reference: "Numéro de demande",
+    thanks: "Merci, nous avons bien reçu votre demande !",
+    next: "Nous vous contacterons au plus vite aux coordonnées indiquées pour discuter de l’itinéraire, des dates et du tarif.",
+    guide: "Feuilleter le guide",
+    tours: "Découvrir les circuits",
+    ideas: "Idées de voyage",
+  },
   it: {
     kicker: "Richiesta inviata",
     reference: "Numero della richiesta",

@@ -151,8 +151,15 @@ async function deliverJobs(db: ReturnType<typeof database>, jobs: Job[]) {
           adults: trip.adults, budget: trip.budget, locale: trip.locale,
         }, webReference, new URL(card).origin, String(details.travelDates || dates), card),
       } : null;
-      const title = operator ? "New travel request · " + trip.reference_number : "Your Kyrgyzstan360 adventure starts here";
-      const body = operator ? operatorText : [
+      const frenchCustomer = job.kind === "customer_email" && trip.locale === "fr";
+      const title = frenchCustomer ? "Votre demande de voyage au Kirghizistan" : operator ? "New travel request · " + trip.reference_number : "Your Kyrgyzstan360 adventure starts here";
+      const body = operator ? operatorText : frenchCustomer ? [
+        "Merci pour votre demande. Nous vous contacterons bientôt pour préparer votre voyage.",
+        trip.start_date ? "Dates du voyage — " + dates : trip.preferred_period || (trip.flexible_dates ? "Dates flexibles" : ""),
+        trip.adults === null ? "" : "Nombre de voyageurs — " + trip.adults,
+        "Votre demande est enregistrée. Vous n’avez pas besoin de la renvoyer.",
+        "Kyrgyzstan360",
+      ].filter(Boolean).join("\n\n") : [
         "Your Kyrgyzstan360 adventure starts here", "",
         "We've received your travel request. Our team will review your preferences and contact you shortly to start building your personalized Central Asia itinerary.", "",
         dates !== "Not specified" ? "Dates: " + dates : null,
@@ -166,6 +173,7 @@ async function deliverJobs(db: ReturnType<typeof database>, jobs: Job[]) {
           ["Phone / WhatsApp", text(details.phone)], ["Countries", formatCountries(trip.countries ?? [])], ["Dates", dates],
           ["Travelers", travelers], ["Budget", budget], ["Interests", interests || "—"],
         ].map(([label, value]) => `<tr><td style="padding:9px 0;border-bottom:1px solid #eee;color:#64748b;width:38%">${escapeHtml(label)}</td><td style="padding:9px 0;border-bottom:1px solid #eee">${escapeHtml(value)}</td></tr>`).join("")}</table><h2 style="font-size:16px;margin:24px 0 8px">Special requests</h2><p style="white-space:pre-wrap;margin:0 0 26px">${escapeHtml(details.preferences)}</p><a href="${escapeHtml(card)}" style="display:inline-block;background:#d97706;color:#fff;text-decoration:none;padding:12px 18px;border-radius:8px;font-weight:700">Open in CRM</a>`)
+        : frenchCustomer ? emailShell(title, body.split("\n\n").map(line => "<p>" + escapeHtml(line) + "</p>").join(""))
         : emailShell("Your Kyrgyzstan360 adventure starts here", `<p style="font-size:16px;line-height:1.6;margin-top:0">Thanks, ${escapeHtml(trip.customer_name)}. We&rsquo;ve received your request and will get back to you by email.</p><p style="margin:28px 0 0"><strong>Kyrgyzstan360</strong><br><span style="color:#64748b">Adventure starts where the road ends.</span></p>`);
       const telegramToken = telegram ? required(process.env.TELEGRAM_BOT_TOKEN?.trim()) : null;
       if (telegram && shouldVerifyPreviewTelegramIdentity()) {

@@ -2,14 +2,43 @@ import type { Locale } from "./i18n";
 
 export const enilchekWinterSlug = "enilchek-winter-expedition";
 export const enilchekWinterPhotos = [
-  { image: "/winter/enilchek/enilchek-photo-1.jpg", source: "https://commons.wikimedia.org/wiki/File:K160462_Juergen_Groesel_Kirgisistan_2016.jpg", caption: { en: "The former mining settlement, September 2016", it: "L’ex villaggio minerario di Enilchek, settembre 2016", ru: "Бывший шахтёрский посёлок, сентябрь 2016" } },
-  { image: "/winter/enilchek/enilchek-photo-2.jpg", source: "https://commons.wikimedia.org/wiki/File:K160483_Juergen_Groesel_Kirgisistan_2016.jpg", caption: { en: "The valley around Enilchek, September 2016", it: "La valle intorno a Enilchek, settembre 2016", ru: "Долина вокруг Энильчека, сентябрь 2016" } },
+  { image: "/winter/enilchek/enilchek-photo-1.jpg", source: "https://commons.wikimedia.org/wiki/File:K160462_Juergen_Groesel_Kirgisistan_2016.jpg", caption: { en: "The former mining settlement, September 2016", fr: "L’ancien établissement minier, septembre 2016", it: "L’ex villaggio minerario di Enilchek, settembre 2016", ru: "Бывший шахтёрский посёлок, сентябрь 2016" } },
+  { image: "/winter/enilchek/enilchek-photo-2.jpg", source: "https://commons.wikimedia.org/wiki/File:K160483_Juergen_Groesel_Kirgisistan_2016.jpg", caption: { en: "The valley around Enilchek, September 2016", fr: "La vallée autour d’Enilchek, septembre 2016", it: "La valle intorno a Enilchek, settembre 2016", ru: "Долина вокруг Энильчека, сентябрь 2016" } },
 ] as const;
 export const enilchekWinterImage = enilchekWinterPhotos[0].image;
 export const enilchekPhotoCredit = { author: "Jürgen Grösel", license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/", source: enilchekWinterPhotos[0].source };
 
 
 export function enilchekWinterCopy(lang: Locale) {
+  if (lang === "fr") return {
+    title: "Enilchek en hiver, une ville fantôme en 4×4",
+    subtitle: "Trois jours en véhicule hors route : les canyons de la côte sud d’Issyk-Koul, Karakol, le col de Chong-Ashuu, la vallée de Sary-Jaz et l’ancienne colonie minière d’Enilchek.",
+    duration: "3 jours / 2 nuits",
+    price: "à partir de 104 900 KGS (environ 1 200 $)",
+    priceLabel: "par expédition (pas par personne)",
+    priceNote: "Le prix final est confirmé une fois que vos dates et la taille du groupe sont convenues.",
+    route: "Bichkek → Karakol → Enilchek → Karakol → Bichkek",
+    difficulty: "Route de montagne d’hiver",
+    leadTime: "Réservez au moins 14 jours à l’avance",
+    intro: "Découvrez un autre côté de l’hiver Kirghizistan, des canyons rouges d’Issyk-Koul aux montagnes accidentées de Sary-Jaz. Enilchek (engilchek, inylchek) est une ancienne colonie minière connue pour ses bâtiments de l’ère soviétique et son environnement montagneux désaffectés. Apprenez-en davantage sur l’histoire de la région, respectez les résidents locaux et profitez des sources thermales naturelles lorsque les conditions le permettent.",
+    itinerary: [
+      ["Jour 1 — Bichkek → Karakol", "Départ Bichkek le long de la rive sud d’Issyk-Koul. Visitez le canyon Ak-Sai et le canyon Skazka (Tale Fairy) pour des promenades dans le paysage hivernal. Arrivée à Karakol le soir, vous pourrez vous installer à votre hôtel et vous reposer."],
+      ["Jour 2 — Karakol → Enilchek → Karakol", "Départ tôt sur le col Chong-Ashuu et la vallée de Sary-Jaz vers Enilchek. Explorez l’ancien établissement minier à partir de zones sûres et accessibles, voyez l’extérieur de l’adit minier à eau chaude et visitez les sources thermales naturelles si les conditions sont sûres. Profitez d’un goûter avant de retourner à Karakol pour votre deuxième nuit d’hôtel."],
+      ["Jour 3 — Karakol → Bichkek", "Après le petit déjeuner, voyagez le long de la rive nord d’Issyk-Koul. Arrêt pour une promenade dans la forêt enneigée de la gorge de Semenov, déjeuner à Cholpon-Ata et retour à Bichkek le soir."],
+    ],
+    includes: ["Transferts de véhicules tout au long de l’itinéraire.", "Guide d’accompagnement.", "Deux nuits d’hôtel à Karakol avec des petits déjeuners."],
+    clarify: "Les autres frais et arrangements, y compris le permis de zone frontalière, les déjeuners, les dîners et les services supplémentaires, sont confirmés lors de la réservation.",
+    permit: "Vous avez besoin d’un permis pour Enilchek. Contactez Emil au moins deux semaines avant le départ. Nous organisons habituellement un permis d’un mois pour les visiteurs étrangers. Le voyage peut se faire une fois le permis approuvé.",
+    safety: "Cette route montagneuse d’hiver est tributaire de la neige, du temps, des conditions de passage et de route, et de l’accès aux zones frontalières. Les bâtiments désaffectés et l’adit minier à eau chaude sont vus dans des zones sûres; l’entrée dans des structures instables et les travaux miniers ne sont pas inclus. La baignade à source chaude est soumise à des conditions de sécurité. L’itinéraire peut changer ou le voyage peut être reporté si nécessaire.",
+    faq: [
+      ["Un permis frontalier est-il requis ?", "Oui. Les modalités et le calendrier des permis sont confirmés lors de la réservation; demandez votre voyage au moins 14 jours à l’avance."],
+      ["Combien coûte le voyage ?", "De 104 900 KGS (soit 1 200 $) pour toute l’expédition, pas par personne. Nous confirmons le prix final en fonction des dates et de la taille de votre groupe."],
+      ["L’accès hivernal à Enilchek est-il garanti ?", "Non, c’est pas vrai. L’accès dépend des permis, des conditions météorologiques et des routes de montagne; l’itinéraire peut changer si les conditions sont dangereuses."],
+    ],
+    context: "Je voudrais l’expédition d’hiver Bichkek–Karakol–Enilchek de trois jours. Veuillez confirmer les prix, les dates et les modalités de permis à la frontière.",
+    imageAlt: "Photographie de l’ancienne colonie minière d’Enilchek en automne",
+    imageNote: "Photographies documentaires d’Enilchek, septembre 2016; pas de photos d’hiver.",
+  };
   if (lang === "it") return {
     title: "Spedizione invernale in 4×4 a Enilchek",
     subtitle: "Tre giorni in fuoristrada dai canyon sulla sponda sud dell’Issyk-Kul al vecchio villaggio minerario di Enilchek, passando per Karakol, il passo innevato di Chong-Ashuu e la valle del Sary-Jaz.",

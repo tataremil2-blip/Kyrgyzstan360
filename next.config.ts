@@ -16,7 +16,7 @@ const nextConfig: NextConfig = {
     '/api/route-pdf': tripPdfAssets },
   async redirects() {
     return [
-      { source: "/:lang(en|ru)/plan-my-trip", destination: "/:lang/plan-your-trip", permanent: true },
+      { source: "/:lang(en|ru|it|fr)/plan-my-trip", destination: "/:lang/plan-your-trip", permanent: true },
       { source: "/plan-my-trip", destination: "/en/plan-your-trip", permanent: true },
     ];
   },

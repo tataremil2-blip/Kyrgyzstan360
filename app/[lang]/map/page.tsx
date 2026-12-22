@@ -21,11 +21,11 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({params}:PageProps<"/[lang]/map">){
   const {lang}=await params;
   return {title:"KyrgyzMap · Kyrgyzstan360",robots:{index:false,follow:false},
-    manifest:"/km/"+(lang==="ru"?"ru":lang==="it"?"it":"en")+".webmanifest",icons:{apple:"/km/icon192.png"}};
+    manifest:"/km/"+(lang==="ru"?"ru":lang === "fr" ? "fr" : lang==="it"?"it":"en")+".webmanifest",icons:{apple:"/km/icon192.png"}};
 }
 
 // Only send the active catalogue and the requested language to the browser.
-function placePreviews(points:object,lang:"ru" | "en" | "it"):Record<string,PreviewData>{
+function placePreviews(points:object,lang:"ru" | "en" | "it" | "fr"):Record<string,PreviewData>{
   const files:Record<number,string[]>=photos.files;
   return Object.fromEntries(Object.keys(points).map(key=>{
     const id=key as keyof typeof intros;
@@ -37,7 +37,7 @@ function placePreviews(points:object,lang:"ru" | "en" | "it"):Record<string,Prev
 
 export default async function MapPage({params,searchParams}:PageProps<"/[lang]/map">){
   const {lang}=await params;
-  if(lang!=="ru"&&lang!=="en" && lang !== "it")notFound();
+  if(lang!=="ru"&&lang!=="en" && lang !== "it" && lang !== "fr")notFound();
   const {enabled,active,account}=await travelSession();
   const query=await searchParams;
   const destination=selection(query);

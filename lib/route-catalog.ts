@@ -1,6 +1,6 @@
 import data from "../data/routes/catalog.json";
 
-type Localized = { en: string; it: string; ru: string };
+type Localized = { en: string; fr: string; it: string; ru: string };
 export type Review = { status: "draft" | "verified"; verifiedAt: string | null; validUntil: string | null; verifiedBy: string | null };
 type Sourced = { sourceIds: string[]; review: Review };
 export type Place = Sourced & { id: string; name: Localized; coordinates: { latitude: number; longitude: number } | null; visitMinutes: number | null; openMonths: number[] | null; permit: { requirement: "unknown" | "reported-required" | "required" | "not-required"; leadDays: number | null } };
@@ -47,14 +47,14 @@ export function validateCatalog(catalog: RouteCatalog = routeCatalog): string[] 
     if (!["draft", "verified"].includes(record.review.status)) errors.push(`${record.id}: invalid review status`);
   }
   for (const place of catalog.places) {
-    if (!place.name.en || !place.name.ru || !place.name.it) errors.push(`${place.id}: missing translation`);
+    if (!place.name.en || !place.name.ru || !place.name.it || !place.name.fr) errors.push(`${place.id}: missing translation`);
     if (place.coordinates && (!Number.isFinite(place.coordinates.latitude) || Math.abs(place.coordinates.latitude) > 90 || !Number.isFinite(place.coordinates.longitude) || Math.abs(place.coordinates.longitude) > 180)) errors.push(`${place.id}: invalid coordinates`);
   }
   for (const edge of catalog.segments) if (!places.has(edge.from) || !places.has(edge.to) || edge.from === edge.to) errors.push(`${edge.id}: invalid endpoints`);
   for (const route of catalog.routes) {
-    if (!route.name.en || !route.name.ru || !route.name.it || route.days.length !== route.durationDays || route.durationDays < 1) errors.push(`${route.id}: invalid duration or name`);
+    if (!route.name.en || !route.name.ru || !route.name.it || !route.name.fr || route.days.length !== route.durationDays || route.durationDays < 1) errors.push(`${route.id}: invalid duration or name`);
     route.days.forEach((day, index) => {
-      if (day.day !== index + 1 || !day.title.en || !day.title.ru || !day.description.en || !day.description.ru || !day.title.it || !day.description.it) errors.push(`${route.id}/${index + 1}: invalid day or translation`);
+      if (day.day !== index + 1 || !day.title.en || !day.title.ru || !day.description.en || !day.description.ru || !day.title.it || !day.title.fr || !day.description.it || !day.description.fr) errors.push(`${route.id}/${index + 1}: invalid day or translation`);
       if (day.stopIds.some((id) => !places.has(id)) || (day.overnightPlaceId && !places.has(day.overnightPlaceId))) errors.push(`${route.id}/${index + 1}: unknown place`);
       for (let i = 1; i < day.stopIds.length; i++) if (!catalog.segments.some((edge) => edge.from === day.stopIds[i - 1] && edge.to === day.stopIds[i])) errors.push(`${route.id}/${index + 1}: missing directed segment`);
     });

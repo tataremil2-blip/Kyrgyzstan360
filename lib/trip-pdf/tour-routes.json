@@ -4,19 +4,22 @@
     "title": {
       "en": "Ala-Too Resort & Karakol Ski Weekend from Bishkek",
       "ru": "Ала-Тоо Резорт и Каракол — горнолыжный тур из Бишкека",
-      "it": "Weekend sugli sci ad Ala-Too Resort e Karakol da Bishkek"
+      "it": "Weekend sugli sci ad Ala-Too Resort e Karakol da Bishkek",
+      "fr": "Week-end de ski à Ala-Too Resort et Karakol au départ de Bichkek"
     },
     "days": [
       {
         "title": {
           "en": "Friday — travel to Karakol",
           "ru": "Пятница — дорога в Каракол",
-          "it": "Venerdì — viaggio verso Karakol"
+          "it": "Venerdì — viaggio verso Karakol",
+          "fr": "Vendredi — voyage à Karakol"
         },
         "description": {
           "en": "Leave Bishkek in the evening, arrive in Karakol and check into your hotel.",
           "ru": "Вечером выезжаем из Бишкека, приезжаем в Каракол и размещаемся в гостинице.",
-          "it": "Partiamo da Bishkek la sera. All’arrivo a Karakol ci sistemiamo in hotel."
+          "it": "Partiamo da Bishkek la sera. All’arrivo a Karakol ci sistemiamo in hotel.",
+          "fr": "Départ de Bichkek dans la soirée. À l’arrivée à Karakol, installation à l’hôtel."
         },
         "ids": [
           "bishkek",
@@ -25,7 +28,8 @@
         "overnight": {
           "en": "Karakol",
           "ru": "Каракол",
-          "it": "Karakol"
+          "it": "Karakol",
+          "fr": "Karakol"
         },
         "booking": "https://www.booking.com/searchresults.html?ss=Karakol%2C%20Kyrgyzstan"
       },
@@ -33,12 +37,14 @@
         "title": {
           "en": "Saturday — Ala-Too Resort",
           "ru": "Суббота — Ala-Too Resort",
-          "it": "Sabato — Ala-Too Resort"
+          "it": "Sabato — Ala-Too Resort",
+          "fr": "Samedi — Ala-Too Resort"
         },
         "description": {
           "en": "Spend a full day skiing or snowboarding at the resort near Jyrgalan. Relax at optional hot springs or a sauna in the evening.",
           "ru": "Полноценный день катания на новом курорте в районе Жыргалана. Вечером по желанию отдыхаем в горячих источниках или бане.",
-          "it": "Giornata intera sugli sci o sullo snowboard nel comprensorio vicino a Jyrgalan. La sera, se vuoi, puoi rilassarti alle terme o in sauna."
+          "it": "Giornata intera sugli sci o sullo snowboard nel comprensorio vicino a Jyrgalan. La sera, se vuoi, puoi rilassarti alle terme o in sauna.",
+          "fr": "Journée complète de ski ou de snowboard à la station proche de Jyrgalan. Le soir, vous pouvez vous détendre aux sources chaudes ou au sauna."
         },
         "ids": [
           "karakol",
@@ -48,7 +54,8 @@
         "overnight": {
           "en": "Karakol",
           "ru": "Каракол",
-          "it": "Karakol"
+          "it": "Karakol",
+          "fr": "Karakol"
         },
         "booking": "https://www.booking.com/searchresults.html?ss=Karakol%2C%20Kyrgyzstan"
       },
@@ -56,12 +63,14 @@
         "title": {
           "en": "Sunday — Karakol Ski Resort",
           "ru": "Воскресенье — горнолыжная база Каракол",
-          "it": "Domenica — stazione sciistica di Karakol"
+          "it": "Domenica — stazione sciistica di Karakol",
+          "fr": "Dimanche — station de ski de Karakol"
         },
         "description": {
           "en": "A second riding day at Karakol Ski Resort. After riding, return to Bishkek, arriving late on Sunday night, subject to road and travel conditions.",
           "ru": "Второй день катания на базе Каракол. После катания выезжаем обратно; возвращаемся в Бишкек ночью. Время зависит от дороги и условий поездки.",
-          "it": "Seconda giornata sulla neve, sulle piste di Karakol. Dopo le ultime discese ripartiamo per Bishkek. L’arrivo è previsto domenica in tarda serata, compatibilmente con il traffico e le condizioni della strada."
+          "it": "Seconda giornata sulla neve, sulle piste di Karakol. Dopo le ultime discese ripartiamo per Bishkek. L’arrivo è previsto domenica in tarda serata, compatibilmente con il traffico e le condizioni della strada.",
+          "fr": "Deuxième journée de glisse sur les pistes de Karakol. Nous reprenons ensuite la route vers Bichkek, où nous arriverons dimanche en fin de soirée selon les conditions de circulation."
         },
         "ids": [
           "karakol",
@@ -71,7 +80,8 @@
         "overnight": {
           "en": "No overnight stay",
           "ru": "Без ночёвки",
-          "it": "Nessun pernottamento"
+          "it": "Nessun pernottamento",
+          "fr": "Sans nuitée"
         }
       }
     ],
@@ -79,12 +89,14 @@
       {
         "en": "The mapped road route is for planning, not turn-by-turn navigation. Weather, mountain roads, permits and accommodation can change the programme.",
         "ru": "Показан дорожный маршрут для планирования, не навигационный GPS-трек. Погода, горные дороги, разрешения и размещение могут изменить программу.",
-        "it": "Il tracciato sulla mappa serve per pianificare il viaggio. Per la navigazione svolta per svolta usa un navigatore. Il programma può cambiare in base al meteo, allo stato delle strade di montagna, ai permessi e alla disponibilità degli alloggi."
+        "it": "Il tracciato sulla mappa serve per pianificare il viaggio. Per la navigazione svolta per svolta usa un navigatore. Il programma può cambiare in base al meteo, allo stato delle strade di montagna, ai permessi e alla disponibilità degli alloggi.",
+        "fr": "Le tracé routier sert à préparer le voyage. Il ne fournit pas de guidage GPS. La météo, l’état des routes, les permis et les hébergements peuvent modifier le programme."
       },
       {
         "en": "Ala-Too Resort is represented by the Jyrgalan area, not a verified lift entrance. Hot springs and the border crossing (Almaty) are agreed before departure.",
         "ru": "Ala-Too Resort отмечен районом Жыргалан, а не проверенным входом к подъёмнику. Горячие источники и КПП (для Алматы) согласуются перед выездом.",
-        "it": "Per l’Ala-Too Resort la mappa indica la zona di Jyrgalan. L’accesso agli impianti è da verificare. Prima della partenza concordiamo la scelta delle terme e, per chi parte da Almaty, del valico di frontiera."
+        "it": "Per l’Ala-Too Resort la mappa indica la zona di Jyrgalan. L’accesso agli impianti è da verificare. Prima della partenza concordiamo la scelta delle terme e, per chi parte da Almaty, del valico di frontiera.",
+        "fr": "Le repère d’Ala-Too Resort indique la zone de Jyrgalan. L’emplacement des remontées reste à vérifier. Le choix des sources chaudes et, au départ d’Almaty, du poste-frontière se fait avant le départ."
       }
     ]
   },
@@ -93,19 +105,22 @@
     "title": {
       "en": "Ala-Too Resort & Karakol Ski Weekend from Almaty",
       "ru": "Ала-Тоо Резорт и Каракол — горнолыжный тур из Алматы",
-      "it": "Weekend sugli sci ad Ala-Too Resort e Karakol da Almaty"
+      "it": "Weekend sugli sci ad Ala-Too Resort e Karakol da Almaty",
+      "fr": "Week-end de ski à Ala-Too Resort et Karakol au départ d’Almaty"
     },
     "days": [
       {
         "title": {
           "en": "Friday — travel to Karakol",
           "ru": "Пятница — дорога в Каракол",
-          "it": "Venerdì — viaggio verso Karakol"
+          "it": "Venerdì — viaggio verso Karakol",
+          "fr": "Vendredi — voyage à Karakol"
         },
         "description": {
           "en": "We confirm the departure time from Almaty in advance based on the opening hours of the chosen border crossing. Check into your hotel in Karakol.",
           "ru": "Время выезда из Алматы согласуем заранее с учётом графика выбранного КПП. В Караколе заселяемся в гостиницу.",
-          "it": "Confermiamo in anticipo l’orario di partenza da Almaty in base agli orari del valico di frontiera scelto. A Karakol ci sistemiamo in hotel."
+          "it": "Confermiamo in anticipo l’orario di partenza da Almaty in base agli orari del valico di frontiera scelto. A Karakol ci sistemiamo in hotel.",
+          "fr": "Nous fixons l’heure de départ d’Almaty en fonction des horaires du poste-frontière retenu. À Karakol, installation à l’hôtel."
         },
         "ids": [
           "almaty",
@@ -114,7 +129,8 @@
         "overnight": {
           "en": "Karakol",
           "ru": "Каракол",
-          "it": "Karakol"
+          "it": "Karakol",
+          "fr": "Karakol"
         },
         "booking": "https://www.booking.com/searchresults.html?ss=Karakol%2C%20Kyrgyzstan"
       },
@@ -122,12 +138,14 @@
         "title": {
           "en": "Saturday — Ala-Too Resort",
           "ru": "Суббота — Ala-Too Resort",
-          "it": "Sabato — Ala-Too Resort"
+          "it": "Sabato — Ala-Too Resort",
+          "fr": "Samedi — Ala-Too Resort"
         },
         "description": {
           "en": "Spend a full day skiing or snowboarding at the resort near Jyrgalan. Relax at optional hot springs or a sauna in the evening.",
           "ru": "Полноценный день катания на новом курорте в районе Жыргалана. Вечером по желанию отдыхаем в горячих источниках или бане.",
-          "it": "Giornata intera sugli sci o sullo snowboard nel comprensorio vicino a Jyrgalan. La sera, se vuoi, puoi rilassarti alle terme o in sauna."
+          "it": "Giornata intera sugli sci o sullo snowboard nel comprensorio vicino a Jyrgalan. La sera, se vuoi, puoi rilassarti alle terme o in sauna.",
+          "fr": "Journée complète de ski ou de snowboard à la station proche de Jyrgalan. Le soir, vous pouvez vous détendre aux sources chaudes ou au sauna."
         },
         "ids": [
           "karakol",
@@ -137,7 +155,8 @@
         "overnight": {
           "en": "Karakol",
           "ru": "Каракол",
-          "it": "Karakol"
+          "it": "Karakol",
+          "fr": "Karakol"
         },
         "booking": "https://www.booking.com/searchresults.html?ss=Karakol%2C%20Kyrgyzstan"
       },
@@ -145,12 +164,14 @@
         "title": {
           "en": "Sunday — Karakol Ski Resort",
           "ru": "Воскресенье — горнолыжная база Каракол",
-          "it": "Domenica — stazione sciistica di Karakol"
+          "it": "Domenica — stazione sciistica di Karakol",
+          "fr": "Dimanche — station de ski de Karakol"
         },
         "description": {
           "en": "Ski at Karakol Ski Resort. We plan the return journey around border opening hours, allowing time for the drive and queues. Expect to reach Almaty late on Sunday.",
           "ru": "Катаемся на базе Каракол. Время выезда выбираем по графику КПП, оставляя запас на дорогу и очередь на границе. В Алматы возвращаемся ночью.",
-          "it": "Scieremo nel comprensorio di Karakol. Per il rientro terremo conto degli orari del valico, del tempo di guida e delle code alla frontiera. L’arrivo ad Almaty è previsto domenica in tarda serata."
+          "it": "Scieremo nel comprensorio di Karakol. Per il rientro terremo conto degli orari del valico, del tempo di guida e delle code alla frontiera. L’arrivo ad Almaty è previsto domenica in tarda serata.",
+          "fr": "Nous skions à Karakol. Pour le retour, nous tenons compte des horaires de la frontière et prévoyons du temps pour la route et les files d’attente. Arrivée à Almaty dimanche en fin de soirée."
         },
         "ids": [
           "karakol",
@@ -160,7 +181,8 @@
         "overnight": {
           "en": "No overnight stay",
           "ru": "Без ночёвки",
-          "it": "Nessun pernottamento"
+          "it": "Nessun pernottamento",
+          "fr": "Sans nuitée"
         }
       }
     ],
@@ -168,12 +190,14 @@
       {
         "en": "The mapped road route is for planning, not turn-by-turn navigation. Weather, mountain roads, permits and accommodation can change the programme.",
         "ru": "Показан дорожный маршрут для планирования, не навигационный GPS-трек. Погода, горные дороги, разрешения и размещение могут изменить программу.",
-        "it": "Il tracciato sulla mappa serve per pianificare il viaggio. Per la navigazione svolta per svolta usa un navigatore. Il programma può cambiare in base al meteo, allo stato delle strade di montagna, ai permessi e alla disponibilità degli alloggi."
+        "it": "Il tracciato sulla mappa serve per pianificare il viaggio. Per la navigazione svolta per svolta usa un navigatore. Il programma può cambiare in base al meteo, allo stato delle strade di montagna, ai permessi e alla disponibilità degli alloggi.",
+        "fr": "Le tracé routier sert à préparer le voyage. Il ne fournit pas de guidage GPS. La météo, l’état des routes, les permis et les hébergements peuvent modifier le programme."
       },
       {
         "en": "Ala-Too Resort is represented by the Jyrgalan area, not a verified lift entrance. Hot springs and the border crossing (Almaty) are agreed before departure.",
         "ru": "Ala-Too Resort отмечен районом Жыргалан, а не проверенным входом к подъёмнику. Горячие источники и КПП (для Алматы) согласуются перед выездом.",
-        "it": "Per l’Ala-Too Resort la mappa indica la zona di Jyrgalan. L’accesso agli impianti è da verificare. Prima della partenza concordiamo la scelta delle terme e, per chi parte da Almaty, del valico di frontiera."
+        "it": "Per l’Ala-Too Resort la mappa indica la zona di Jyrgalan. L’accesso agli impianti è da verificare. Prima della partenza concordiamo la scelta delle terme e, per chi parte da Almaty, del valico di frontiera.",
+        "fr": "Le repère d’Ala-Too Resort indique la zone de Jyrgalan. L’emplacement des remontées reste à vérifier. Le choix des sources chaudes et, au départ d’Almaty, du poste-frontière se fait avant le départ."
       }
     ]
   },
@@ -182,19 +206,22 @@
     "title": {
       "en": "Frozen Kel-Suu Lake Winter 4×4 Expedition",
       "ru": "Зимняя экспедиция на замёрзшее озеро Кель-Суу",
-      "it": "Spedizione invernale in 4×4 al lago ghiacciato di Kel-Suu"
+      "it": "Spedizione invernale in 4×4 al lago ghiacciato di Kel-Suu",
+      "fr": "Expédition hivernale en 4×4 au lac gelé de Kel-Suu"
     },
     "days": [
       {
         "title": {
           "en": "Day 1 — Bishkek → Naryn",
           "ru": "День 1 — Бишкек → Нарын",
-          "it": "Giorno 1 — Bishkek → Naryn"
+          "it": "Giorno 1 — Bishkek → Naryn",
+          "fr": "Jour 1 — Bichkek → Naryn"
         },
         "description": {
           "en": "Depart Bishkek for Naryn, check into your hotel rooms on arrival, rest and prepare for the next day's early departure.",
           "ru": "Выезжаем из Бишкека в Нарын. По прибытии размещаемся в номерах отеля, отдыхаем и готовимся к раннему выезду следующего дня.",
-          "it": "Partiamo da Bishkek per Naryn. All’arrivo ci sistemiamo in hotel, ci riposiamo e ci prepariamo a ripartire presto l’indomani."
+          "it": "Partiamo da Bishkek per Naryn. All’arrivo ci sistemiamo in hotel, ci riposiamo e ci prepariamo a ripartire presto l’indomani.",
+          "fr": "Départ de Bichkek pour Naryn. Installation à l’hôtel, repos et préparatifs pour le départ matinal du lendemain."
         },
         "ids": [
           "bishkek",
@@ -203,7 +230,8 @@
         "overnight": {
           "en": "Naryn",
           "ru": "Нарын",
-          "it": "Naryn"
+          "it": "Naryn",
+          "fr": "Naryn"
         },
         "booking": "https://www.booking.com/searchresults.html?ss=Naryn%2C%20Kyrgyzstan"
       },
@@ -211,12 +239,14 @@
         "title": {
           "en": "Day 2 — Naryn → Kel-Suu → Naryn",
           "ru": "День 2 — Нарын → Кель-Суу → Нарын",
-          "it": "Giorno 2 — Naryn → Kel-Suu → Naryn"
+          "it": "Giorno 2 — Naryn → Kel-Suu → Naryn",
+          "fr": "Jour 2 — Naryn → Kel-Suu → Naryn"
         },
         "description": {
           "en": "Set out early with two off-road vehicles. Experience snow-covered highland roads, rugged mountain scenery and demanding off-road terrain, which may include frozen streams. We plan lunch by the lake beneath the cliffs before returning to Naryn in the evening for an overnight hotel stay.",
           "ru": "Ранним утром отправляемся к озеру на двух внедорожниках. Нас ждут заснеженные дороги, суровые высокогорные пейзажи и сложные участки бездорожья, включая возможные замёрзшие речки. У озера планируем обед среди высоких скал. Вечером возвращаемся в Нарын и ночуем в отеле.",
-          "it": "Partiamo presto con due fuoristrada. Attraversiamo altopiani innevati e tratti impegnativi tra le montagne, dove potremmo incontrare torrenti ghiacciati. Prevediamo di pranzare sulle rive del lago, ai piedi delle pareti rocciose. La sera rientriamo a Naryn per la notte in hotel."
+          "it": "Partiamo presto con due fuoristrada. Attraversiamo altopiani innevati e tratti impegnativi tra le montagne, dove potremmo incontrare torrenti ghiacciati. Prevediamo di pranzare sulle rive del lago, ai piedi delle pareti rocciose. La sera rientriamo a Naryn per la notte in hotel.",
+          "fr": "Nous partons tôt à bord de deux véhicules tout-terrain. Les routes d’altitude enneigées traversent des paysages escarpés. La piste est exigeante et certains ruisseaux peuvent être gelés. Nous prévoyons de déjeuner au bord du lac au pied des falaises, puis de rentrer à Naryn dans la soirée pour dormir à l’hôtel."
         },
         "ids": [
           "naryn",
@@ -226,7 +256,8 @@
         "overnight": {
           "en": "Naryn",
           "ru": "Нарын",
-          "it": "Naryn"
+          "it": "Naryn",
+          "fr": "Naryn"
         },
         "booking": "https://www.booking.com/searchresults.html?ss=Naryn%2C%20Kyrgyzstan"
       },
@@ -234,12 +265,14 @@
         "title": {
           "en": "Day 3 — Naryn → Bishkek",
           "ru": "День 3 — Нарын → Бишкек",
-          "it": "Giorno 3 — Naryn → Bishkek"
+          "it": "Giorno 3 — Naryn → Bishkek",
+          "fr": "Jour 3 — Naryn → Bichkek"
         },
         "description": {
           "en": "After breakfast, leave Naryn and return to Bishkek.",
           "ru": "После завтрака выезжаем из Нарына и возвращаемся в Бишкек.",
-          "it": "Dopo colazione lasciamo Naryn e rientriamo a Bishkek."
+          "it": "Dopo colazione lasciamo Naryn e rientriamo a Bishkek.",
+          "fr": "Après le petit-déjeuner, nous quittons Naryn pour rentrer à Bichkek."
         },
         "ids": [
           "naryn",
@@ -248,7 +281,8 @@
         "overnight": {
           "en": "No overnight stay",
           "ru": "Без ночёвки",
-          "it": "Nessun pernottamento"
+          "it": "Nessun pernottamento",
+          "fr": "Sans nuitée"
         }
       }
     ],
@@ -256,17 +290,20 @@
       {
         "en": "The mapped road route is for planning, not turn-by-turn navigation. Weather, mountain roads, permits and accommodation can change the programme.",
         "ru": "Показан дорожный маршрут для планирования, не навигационный GPS-трек. Погода, горные дороги, разрешения и размещение могут изменить программу.",
-        "it": "Il tracciato sulla mappa serve per pianificare il viaggio. Per la navigazione svolta per svolta usa un navigatore. Il programma può cambiare in base al meteo, allo stato delle strade di montagna, ai permessi e alla disponibilità degli alloggi."
+        "it": "Il tracciato sulla mappa serve per pianificare il viaggio. Per la navigazione svolta per svolta usa un navigatore. Il programma può cambiare in base al meteo, allo stato delle strade di montagna, ai permessi e alla disponibilità degli alloggi.",
+        "fr": "Le tracé routier sert à préparer le voyage. Il ne fournit pas de guidage GPS. La météo, l’état des routes, les permis et les hébergements peuvent modifier le programme."
       },
       {
         "en": "Every participant needs an approved border permit. Book at least two weeks ahead and check whether your tour includes permit arrangements.",
         "ru": "У каждого участника должен быть оформлен погранпропуск. Бронируйте минимум за две недели и уточните, входит ли оформление в стоимость тура.",
-        "it": "Ogni partecipante deve avere un permesso valido per la zona di frontiera. Prenota con almeno due settimane di anticipo e verifica se il tour comprende le pratiche per il permesso."
+        "it": "Ogni partecipante deve avere un permesso valido per la zona di frontiera. Prenota con almeno due settimane di anticipo e verifica se il tour comprende le pratiche per il permesso.",
+        "fr": "Chaque voyageur doit avoir obtenu son permis frontalier. Réservez au moins deux semaines à l’avance et vérifiez si votre circuit comprend ces démarches."
       },
       {
         "en": "Extreme route. Access to the lake, crossings and the itinerary depend on weather, snow, road and water conditions, and permits. The team assesses conditions before and during the trip; unsafe conditions may require an alternative itinerary or postponement. Access onto lake ice and water crossings are not guaranteed.",
         "ru": "Экстремальный маршрут. Доступность озера, переезды и программа зависят от погоды, снежной обстановки, состояния дорог, водных препятствий и разрешений. Команда оценивает условия перед выездом и по пути; при небезопасной обстановке маршрут меняется или поездка переносится. Выход на лёд озера и пересечение водных препятствий не гарантируются.",
-        "it": "Percorso estremo. L’accesso al lago, i guadi e l’itinerario dipendono dal meteo, dalla neve, dalle condizioni della strada e dei corsi d’acqua e dai permessi. Valutiamo la situazione prima e durante il viaggio. Per motivi di sicurezza potremmo cambiare itinerario o rinviare l’uscita. L’accesso alla superficie ghiacciata del lago e l’attraversamento dei guadi non sono garantiti."
+        "it": "Percorso estremo. L’accesso al lago, i guadi e l’itinerario dipendono dal meteo, dalla neve, dalle condizioni della strada e dei corsi d’acqua e dai permessi. Valutiamo la situazione prima e durante il viaggio. Per motivi di sicurezza potremmo cambiare itinerario o rinviare l’uscita. L’accesso alla superficie ghiacciata del lago e l’attraversamento dei guadi non sono garantiti.",
+        "fr": "Itinéraire difficile. L’accès au lac et les traversées dépendent du temps, de la neige, des pistes, du niveau de l’eau et des permis. L’équipe évalue les conditions avant et pendant le trajet. Elle peut modifier l’itinéraire ou reporter le départ. Ni l’accès à la glace du lac ni le passage des gués ne sont garantis."
       }
     ]
   },
@@ -275,19 +312,22 @@
     "title": {
       "en": "Enilchek Ghost Town Winter 4×4 Expedition",
       "ru": "Зимняя экспедиция в заброшенный город Энильчек",
-      "it": "Spedizione invernale in 4×4 alla città fantasma di Enilchek"
+      "it": "Spedizione invernale in 4×4 alla città fantasma di Enilchek",
+      "fr": "Expédition hivernale en 4×4 à la ville fantôme d’Enilchek"
     },
     "days": [
       {
         "title": {
           "en": "Day 1 — Bishkek → Karakol",
           "ru": "День 1 — Бишкек → Каракол",
-          "it": "Giorno 1 — Bishkek → Karakol"
+          "it": "Giorno 1 — Bishkek → Karakol",
+          "fr": "Jour 1 — Bichkek → Karakol"
         },
         "description": {
           "en": "Depart Bishkek along the southern shore of Issyk-Kul. Visit Ak-Sai Canyon and Skazka (Fairy Tale) Canyon for walks through the winter landscape. Arrive in Karakol in the evening, check into your hotel and rest.",
           "ru": "Выезжаем из Бишкека вдоль южного берега Иссык-Куля. Посещаем каньоны Ак-Сай и Сказка, гуляем среди зимних пейзажей. Вечером приезжаем в Каракол, заселяемся в отель и отдыхаем.",
-          "it": "Da Bishkek raggiungiamo la sponda sud dell’Issyk-Kul. Nei canyon di Ak-Sai e Skazka, il «canyon delle fiabe», passeggiamo nel paesaggio invernale. La sera arriviamo a Karakol, ci sistemiamo in hotel e ci riposiamo."
+          "it": "Da Bishkek raggiungiamo la sponda sud dell’Issyk-Kul. Nei canyon di Ak-Sai e Skazka, il «canyon delle fiabe», passeggiamo nel paesaggio invernale. La sera arriviamo a Karakol, ci sistemiamo in hotel e ci riposiamo.",
+          "fr": "De Bichkek, nous rejoignons la rive sud de l’Issyk-Koul. Nous nous promenons dans les paysages d’hiver des canyons d’Ak-Sai et de Skazka, le « conte de fées ». Arrivée le soir à Karakol, installation à l’hôtel et repos."
         },
         "ids": [
           "bishkek",
@@ -298,7 +338,8 @@
         "overnight": {
           "en": "Karakol",
           "ru": "Каракол",
-          "it": "Karakol"
+          "it": "Karakol",
+          "fr": "Karakol"
         },
         "booking": "https://www.booking.com/searchresults.html?ss=Karakol%2C%20Kyrgyzstan"
       },
@@ -306,12 +347,14 @@
         "title": {
           "en": "Day 2 — Karakol → Enilchek → Karakol",
           "ru": "День 2 — Каракол → Энильчек → Каракол",
-          "it": "Giorno 2 — Karakol → Enilchek → Karakol"
+          "it": "Giorno 2 — Karakol → Enilchek → Karakol",
+          "fr": "Jour 2 — Karakol → Enilchek → Karakol"
         },
         "description": {
           "en": "Set out early across Chong-Ashuu Pass and Sary-Jaz Valley towards Enilchek. Explore the former mining settlement from safe, accessible areas, see the exterior of the hot-water mine adit and visit the natural hot springs if conditions are safe. Enjoy a snack before returning to Karakol for your second hotel night.",
           "ru": "Ранним утром отправляемся через перевал Чон-Ашуу и долину Сары-Джаз к бывшему шахтёрскому посёлку Энильчек. Осматриваем заброшенные здания с безопасных доступных участков, знакомимся с горячей штольней снаружи и посещаем природные горячие источники при безопасных условиях. Перекусываем и возвращаемся в Каракол на вторую ночь.",
-          "it": "Partiamo presto per Enilchek attraverso il passo Chong-Ashuu e la valle di Sary-Jaz. Esploriamo le zone sicure e accessibili dell’ex villaggio minerario. Osserviamo dall’esterno la galleria della miniera con acqua calda e, se le condizioni lo permettono, visitiamo le sorgenti termali naturali. Dopo uno spuntino rientriamo a Karakol per la seconda notte in hotel."
+          "it": "Partiamo presto per Enilchek attraverso il passo Chong-Ashuu e la valle di Sary-Jaz. Esploriamo le zone sicure e accessibili dell’ex villaggio minerario. Osserviamo dall’esterno la galleria della miniera con acqua calda e, se le condizioni lo permettono, visitiamo le sorgenti termali naturali. Dopo uno spuntino rientriamo a Karakol per la seconda notte in hotel.",
+          "fr": "Départ matinal pour Enilchek par le col de Chong-Ashuu et la vallée de Sary-Jaz. Depuis les zones accessibles et sûres, nous découvrons l’ancien village minier et l’entrée de la galerie aux eaux chaudes. Nous visitons les sources thermales si les conditions le permettent. Après une collation, nous regagnons Karakol pour la deuxième nuit à l’hôtel."
         },
         "ids": [
           "karakol",
@@ -323,7 +366,8 @@
         "overnight": {
           "en": "Karakol",
           "ru": "Каракол",
-          "it": "Karakol"
+          "it": "Karakol",
+          "fr": "Karakol"
         },
         "booking": "https://www.booking.com/searchresults.html?ss=Karakol%2C%20Kyrgyzstan"
       },
@@ -331,12 +375,14 @@
         "title": {
           "en": "Day 3 — Karakol → Bishkek",
           "ru": "День 3 — Каракол → Бишкек",
-          "it": "Giorno 3 — Karakol → Bishkek"
+          "it": "Giorno 3 — Karakol → Bishkek",
+          "fr": "Jour 3 — Karakol → Bichkek"
         },
         "description": {
           "en": "After breakfast, travel along the northern shore of Issyk-Kul. Stop for a walk through the snowy forest of Semenov Gorge, have lunch in Cholpon-Ata and return to Bishkek in the evening.",
           "ru": "После завтрака отправляемся по северному берегу Иссык-Куля. Заезжаем в Семёновское ущелье, гуляем по зимнему лесу, обедаем в Чолпон-Ате и вечером возвращаемся в Бишкек.",
-          "it": "Dopo colazione percorriamo la sponda nord dell’Issyk-Kul. Ci fermiamo per una passeggiata nel bosco innevato della gola di Semyonovka, pranziamo a Cholpon-Ata e rientriamo a Bishkek in serata."
+          "it": "Dopo colazione percorriamo la sponda nord dell’Issyk-Kul. Ci fermiamo per una passeggiata nel bosco innevato della gola di Semyonovka, pranziamo a Cholpon-Ata e rientriamo a Bishkek in serata.",
+          "fr": "Après le petit-déjeuner, nous longeons la rive nord de l’Issyk-Koul. Nous nous promenons dans la forêt enneigée des gorges de Semenov et déjeunons à Cholpon-Ata. Retour à Bichkek dans la soirée."
         },
         "ids": [
           "karakol",
@@ -347,7 +393,8 @@
         "overnight": {
           "en": "No overnight stay",
           "ru": "Без ночёвки",
-          "it": "Nessun pernottamento"
+          "it": "Nessun pernottamento",
+          "fr": "Sans nuitée"
         }
       }
     ],
@@ -355,22 +402,26 @@
       {
         "en": "The mapped road route is for planning, not turn-by-turn navigation. Weather, mountain roads, permits and accommodation can change the programme.",
         "ru": "Показан дорожный маршрут для планирования, не навигационный GPS-трек. Погода, горные дороги, разрешения и размещение могут изменить программу.",
-        "it": "Il tracciato sulla mappa serve per pianificare il viaggio. Per la navigazione svolta per svolta usa un navigatore. Il programma può cambiare in base al meteo, allo stato delle strade di montagna, ai permessi e alla disponibilità degli alloggi."
+        "it": "Il tracciato sulla mappa serve per pianificare il viaggio. Per la navigazione svolta per svolta usa un navigatore. Il programma può cambiare in base al meteo, allo stato delle strade di montagna, ai permessi e alla disponibilità degli alloggi.",
+        "fr": "Le tracé routier sert à préparer le voyage. Il ne fournit pas de guidage GPS. La météo, l’état des routes, les permis et les hébergements peuvent modifier le programme."
       },
       {
         "en": "A border-zone permit is required for Enilchek. Book at least two weeks before departure; the trip can proceed only once the permit has been approved.",
         "ru": "Для посещения Энильчека необходим пограничный пропуск. Бронируйте минимум за две недели до выезда; отправление возможно после получения разрешения.",
-        "it": "Per Enilchek serve un permesso per la zona di frontiera. Prenota almeno due settimane prima della partenza. Il viaggio può iniziare solo dopo l’approvazione del permesso."
+        "it": "Per Enilchek serve un permesso per la zona di frontiera. Prenota almeno due settimane prima della partenza. Il viaggio può iniziare solo dopo l’approvazione del permesso.",
+        "fr": "L’accès à Enilchek nécessite un permis frontalier. Réservez au moins deux semaines avant le départ. Le voyage ne peut avoir lieu qu’une fois le permis accordé."
       },
       {
         "en": "This remote winter mountain route depends on snow, weather, pass and road conditions, and border-zone access. Disused buildings and the hot-water mine adit are viewed from safe areas; entry into unstable structures and mine workings is not included. Hot-spring bathing is subject to safe conditions. The itinerary may change or the trip may be postponed when necessary.",
         "ru": "Маршрут проходит через удалённые горы и зависит от снега, погоды, состояния перевала, дороги и доступа в пограничную зону. Осмотр заброшенных зданий и горячей штольни проводится с безопасной территории; вход в аварийные сооружения и шахтные выработки не входит в программу. Купание в источниках возможно только при подходящих условиях. При необходимости маршрут меняется или поездка переносится.",
-        "it": "Questo percorso invernale in una zona remota di montagna dipende dalla neve, dal meteo, dalle condizioni del passo e della strada e dall’accesso alla zona di frontiera. Osserviamo da luoghi sicuri gli edifici abbandonati e la galleria con acqua calda. Non entriamo nelle strutture pericolanti né nella miniera. Il bagno alle sorgenti termali è possibile solo in condizioni di sicurezza. Se necessario, potremmo cambiare itinerario o rinviare il viaggio."
+        "it": "Questo percorso invernale in una zona remota di montagna dipende dalla neve, dal meteo, dalle condizioni del passo e della strada e dall’accesso alla zona di frontiera. Osserviamo da luoghi sicuri gli edifici abbandonati e la galleria con acqua calda. Non entriamo nelle strutture pericolanti né nella miniera. Il bagno alle sorgenti termali è possibile solo in condizioni di sicurezza. Se necessario, potremmo cambiare itinerario o rinviare il viaggio.",
+        "fr": "Sur cette route de montagne isolée, le trajet dépend de la neige, de la météo, de l’état du col et des routes ainsi que de l’accès à la zone frontalière. Nous observons les bâtiments désaffectés et la galerie aux eaux chaudes depuis des zones sûres, sans entrer dans les bâtiments instables ni dans la mine. La baignade dépend des conditions de sécurité. Le programme peut être modifié ou le départ reporté."
       },
       {
         "en": "Chong-Ashuu Pass and Sary-Jaz Valley are in the daily program; exact map pins have not been verified. Kyrchyn represents the upper Semenov Gorge.",
         "ru": "Перевал Чон-Ашуу и долина Сары-Джаз указаны в программе; точные точки на карте пока не проверены. Кырчын обозначает верховья Семёновского ущелья.",
-        "it": "Il programma comprende il passo Chong-Ashuu e la valle di Sary-Jaz. Le posizioni esatte sulla mappa sono da verificare. Kyrchyn indica la parte alta della gola di Semyonovka."
+        "it": "Il programma comprende il passo Chong-Ashuu e la valle di Sary-Jaz. Le posizioni esatte sulla mappa sono da verificare. Kyrchyn indica la parte alta della gola di Semyonovka.",
+        "fr": "Le col de Chong-Ashuu et la vallée de Sary-Jaz figurent au programme. Leurs coordonnées précises restent à vérifier. Le repère de Kyrchyn indique le haut des gorges de Semenov."
       }
     ]
   },
@@ -379,19 +430,22 @@
     "title": {
       "en": "Jyrgalan & Karakol Freeride",
       "ru": "Фрирайд в Джыргалане и Караколе",
-      "it": "Freeride a Jyrgalan e Karakol"
+      "it": "Freeride a Jyrgalan e Karakol",
+      "fr": "Freeride à Jyrgalan et Karakol"
     },
     "days": [
       {
         "title": {
           "en": "Day 1 — Welcome to Kyrgyzstan",
           "ru": "День 1. Добро пожаловать в Кыргызстан",
-          "it": "Giorno 1 — Benvenuti in Kirghizistan"
+          "it": "Giorno 1 — Benvenuti in Kirghizistan",
+          "fr": "Jour 1 — Bienvenue au Kirghizistan"
         },
         "description": {
           "en": "Meet your local guide at Manas International Airport and transfer to Bishkek. Check into your hotel, relax after your flight, and get to know your guide. If you arrive late at night, we'll arrange accommodation so you can rest before the adventure begins. We'll discuss the itinerary, check equipment, and prepare for the upcoming riding days.",
           "ru": "Встреча в международном аэропорту Манас и трансфер в Бишкек. Заселение в отель, отдых после перелёта и знакомство с гидом. Если вы прилетаете ночью, организуем размещение и отдых перед началом путешествия. Обсуждаем программу предстоящей экспедиции, проверяем снаряжение и готовимся к катанию.",
-          "it": "La guida locale ti accoglie all’aeroporto internazionale di Manas e ti accompagna a Bishkek. In hotel avrai tempo per riposarti dopo il volo e conoscere la guida. Anche se arrivi a notte fonda, organizzeremo il pernottamento perché tu possa riposare prima della partenza. Rivedremo insieme l’itinerario e controlleremo l’attrezzatura per le giornate sulla neve."
+          "it": "La guida locale ti accoglie all’aeroporto internazionale di Manas e ti accompagna a Bishkek. In hotel avrai tempo per riposarti dopo il volo e conoscere la guida. Anche se arrivi a notte fonda, organizzeremo il pernottamento perché tu possa riposare prima della partenza. Rivedremo insieme l’itinerario e controlleremo l’attrezzatura per le giornate sulla neve.",
+          "fr": "Votre guide vous accueille à l’aéroport international de Manas et vous conduit à votre hôtel à Bichkek. Reposez-vous après le vol et faites connaissance avec votre guide. Nous prévoyons aussi l’hébergement en cas d’arrivée tardive. Ensemble, nous passons en revue l’itinéraire et vérifions le matériel pour les prochains jours de glisse."
         },
         "ids": [
           "manas",
@@ -400,7 +454,8 @@
         "overnight": {
           "en": "Bishkek",
           "ru": "Бишкек",
-          "it": "Bishkek"
+          "it": "Bishkek",
+          "fr": "Bichkek"
         },
         "booking": "https://www.booking.com/searchresults.html?ss=Bishkek%2C%20Kyrgyzstan"
       },
@@ -408,12 +463,14 @@
         "title": {
           "en": "Day 2 — Bishkek, Ak-Sai Canyons, Jeti-Oguz and Karakol",
           "ru": "День 2. Бишкек — Ак-Сай — Джеты-Огуз — Каракол",
-          "it": "Giorno 2 — Bishkek, canyon di Ak-Sai, Jeti-Oguz e Karakol"
+          "it": "Giorno 2 — Bishkek, canyon di Ak-Sai, Jeti-Oguz e Karakol",
+          "fr": "Jour 2 — Bichkek, canyons d’Ak-Sai, Jeti-Oguz et Karakol"
         },
         "description": {
           "en": "In the morning, we begin our journey toward Issyk-Kul Lake. Along the southern shore, we'll explore the fascinating Ak-Sai Canyons and enjoy Kyrgyzstan's dramatic winter landscapes. We'll also visit the famous Jeti-Oguz Gorge, known for its impressive red rock formations. By evening, we'll reach Karakol and check into our accommodation.",
           "ru": "Утром отправляемся на восток Кыргызстана, в сторону Иссык-Куля. По дороге посетим живописные каньоны Ак-Сай, полюбуемся зимними пейзажами южного побережья озера и заедем в знаменитое ущелье Джеты-Огуз с его красными скалами. К вечеру прибываем в Каракол и размещаемся в отеле или гостевом доме.",
-          "it": "Al mattino partiamo per il lago Issyk-Kul. Lungo la sponda sud esploriamo i canyon di Ak-Sai nel paesaggio invernale del Kirghizistan. Visitiamo anche la gola di Jeti-Oguz, famosa per le sue imponenti formazioni di roccia rossa. In serata arriviamo a Karakol e ci sistemiamo per la notte."
+          "it": "Al mattino partiamo per il lago Issyk-Kul. Lungo la sponda sud esploriamo i canyon di Ak-Sai nel paesaggio invernale del Kirghizistan. Visitiamo anche la gola di Jeti-Oguz, famosa per le sue imponenti formazioni di roccia rossa. In serata arriviamo a Karakol e ci sistemiamo per la notte.",
+          "fr": "Le matin, départ pour le lac Issyk-Koul. Sur la rive sud, nous explorons les canyons d’Ak-Sai dans leur décor hivernal, puis les gorges de Jeti-Oguz, célèbres pour leurs falaises rouges. Arrivée à Karakol et installation en soirée."
         },
         "ids": [
           "bishkek",
@@ -424,7 +481,8 @@
         "overnight": {
           "en": "Karakol",
           "ru": "Каракол",
-          "it": "Karakol"
+          "it": "Karakol",
+          "fr": "Karakol"
         },
         "booking": "https://www.booking.com/searchresults.html?ss=Karakol%2C%20Kyrgyzstan"
       },
@@ -432,12 +490,14 @@
         "title": {
           "en": "Day 3 — Karakol Ski Resort",
           "ru": "День 3. Горнолыжная база Каракол",
-          "it": "Giorno 3 — Stazione sciistica di Karakol"
+          "it": "Giorno 3 — Stazione sciistica di Karakol",
+          "fr": "Jour 3 — Station de ski de Karakol"
         },
         "description": {
           "en": "Our first full day of skiing and snowboarding. We'll start on the groomed slopes of Karakol Ski Resort, warm up, and assess everyone's riding level. We'll explore suitable runs and, if conditions and skills allow, introduce you to accessible off-piste terrain. This day helps us prepare for the freeride adventures ahead.",
           "ru": "Первый полноценный день катания. Начинаем с подготовленных трасс горнолыжной базы Каракол, разминаемся и оцениваем уровень катания каждого участника. Изучаем трассы, подбираем подходящий темп и, если позволяют подготовка группы и снежные условия, знакомимся с доступными зонами внетрассового катания. Это день адаптации перед настоящим горным фрирайдом.",
-          "it": "Prima giornata intera sugli sci o sullo snowboard. Sulle piste battute di Karakol ci riscaldiamo e valutiamo il livello di ciascuno. Scegliamo le discese più adatte e, se le condizioni e le capacità del gruppo lo consentono, proviamo qualche facile tratto fuori pista. Ci prepariamo così alle giornate di freeride."
+          "it": "Prima giornata intera sugli sci o sullo snowboard. Sulle piste battute di Karakol ci riscaldiamo e valutiamo il livello di ciascuno. Scegliamo le discese più adatte e, se le condizioni e le capacità del gruppo lo consentono, proviamo qualche facile tratto fuori pista. Ci prepariamo così alle giornate di freeride.",
+          "fr": "Première journée complète de ski et de snowboard. Nous commençons sur les pistes damées de Karakol pour nous échauffer et évaluer le niveau de chacun. Nous choisissons des pistes adaptées et, si les conditions et le niveau le permettent, abordons des secteurs hors piste accessibles pour préparer les journées de freeride."
         },
         "ids": [
           "karakol",
@@ -447,7 +507,8 @@
         "overnight": {
           "en": "Karakol",
           "ru": "Каракол",
-          "it": "Karakol"
+          "it": "Karakol",
+          "fr": "Karakol"
         },
         "booking": "https://www.booking.com/searchresults.html?ss=Karakol%2C%20Kyrgyzstan"
       },
@@ -455,12 +516,14 @@
         "title": {
           "en": "Day 4 — Freeriding in Karakol Gorge",
           "ru": "День 4. Фрирайд в Каракольском ущелье",
-          "it": "Giorno 4 — Freeride nella gola di Karakol"
+          "it": "Giorno 4 — Freeride nella gola di Karakol",
+          "fr": "Jour 4 — Freeride dans les gorges de Karakol"
         },
         "description": {
           "en": "Today, we head into the mountains for our first dedicated freeride day. Surrounded by the spectacular peaks of the Tian Shan, Karakol Gorge offers opportunities for exciting backcountry riding. Our route will depend on the group's ability, snow conditions, weather, and avalanche safety assessment. After an exciting day in the mountains, we'll return for some well-earned rest.",
           "ru": "Отправляемся в горы на первый полноценный день фрирайда. Каракольское ущелье окружено величественными вершинами Тянь-Шаня и предлагает интересные возможности для внетрассового катания. Конкретные линии спусков выбираются с учётом уровня группы, снежных условий, погоды и оценки лавинной обстановки. Вечером возвращаемся на отдых.",
-          "it": "Prima giornata dedicata al freeride. Nella gola di Karakol scendiamo fuori pista tra le cime del Tian Shan. Scegliamo il percorso in base al livello del gruppo, alle condizioni della neve, al meteo e alla valutazione del rischio valanghe. Al rientro ci aspetta un po’ di riposo."
+          "it": "Prima giornata dedicata al freeride. Nella gola di Karakol scendiamo fuori pista tra le cime del Tian Shan. Scegliamo il percorso in base al livello del gruppo, alle condizioni della neve, al meteo e alla valutazione del rischio valanghe. Al rientro ci aspetta un po’ di riposo.",
+          "fr": "Première journée consacrée au freeride dans les gorges de Karakol, au pied des sommets du Tian Shan. Notre choix d’itinéraire dépend du niveau du groupe, de la neige, de la météo et de l’évaluation du risque d’avalanche. Retour à notre hébergement pour nous reposer."
         },
         "ids": [
           "karakol"
@@ -468,7 +531,8 @@
         "overnight": {
           "en": "Karakol",
           "ru": "Каракол",
-          "it": "Karakol"
+          "it": "Karakol",
+          "fr": "Karakol"
         },
         "booking": "https://www.booking.com/searchresults.html?ss=Karakol%2C%20Kyrgyzstan"
       },
@@ -476,12 +540,14 @@
         "title": {
           "en": "Day 5 — Freeriding in Jyrgalan",
           "ru": "День 5. Фрирайд в Жыргалане",
-          "it": "Giorno 5 — Freeride a Jyrgalan"
+          "it": "Giorno 5 — Freeride a Jyrgalan",
+          "fr": "Jour 5 — Freeride à Jyrgalan"
         },
         "description": {
           "en": "Today, we'll discover Jyrgalan Valley, one of Kyrgyzstan's well-known winter mountain destinations. Expect spectacular landscapes and another day of freeride exploration. Riding locations and routes will be selected according to weather, snow stability, and safety conditions.",
           "ru": "Сегодня нас ждёт долина Жыргалан — один из известных районов зимних горных приключений в Кыргызстане. Новые склоны, снежные пейзажи и второй день организованного фрирайда. Выбор района катания и маршрутов зависит от состояния снега, погоды и условий безопасности.",
-          "it": "Esploriamo la valle di Jyrgalan, una delle mete invernali più note del Kirghizistan. Per questa nuova giornata di freeride scegliamo le zone e le discese in base al meteo, alla stabilità del manto nevoso e alle condizioni di sicurezza."
+          "it": "Esploriamo la valle di Jyrgalan, una delle mete invernali più note del Kirghizistan. Per questa nuova giornata di freeride scegliamo le zone e le discese in base al meteo, alla stabilità del manto nevoso e alle condizioni di sicurezza.",
+          "fr": "Nous partons à la découverte de la vallée de Jyrgalan, une destination réputée pour les sports d’hiver au Kirghizistan. Nous choisissons les secteurs de freeride selon la météo, la stabilité du manteau neigeux et les conditions de sécurité."
         },
         "ids": [
           "karakol",
@@ -490,7 +556,8 @@
         "overnight": {
           "en": "Karakol or Jyrgalan",
           "ru": "Каракол или Жыргалан",
-          "it": "Karakol o Jyrgalan"
+          "it": "Karakol o Jyrgalan",
+          "fr": "Karakol ou Jyrgalan"
         },
         "booking": "https://www.booking.com/searchresults.html?ss=Jyrgalan%2C%20Kyrgyzstan"
       },
@@ -498,12 +565,14 @@
         "title": {
           "en": "Day 6 — Ala-Too Resort & Hot Springs",
           "ru": "День 6. Ala-Too Resort и горячие источники",
-          "it": "Giorno 6 — Ala-Too Resort e sorgenti termali"
+          "it": "Giorno 6 — Ala-Too Resort e sorgenti termali",
+          "fr": "Jour 6 — Ala-Too Resort et sources chaudes"
         },
         "description": {
           "en": "After two days of freeriding, we'll return to resort skiing and snowboarding. We'll spend the day exploring the groomed slopes of Ala-Too Resort and enjoying the surrounding mountain scenery. After riding, we'll relax in hot springs.",
           "ru": "После двух насыщенных дней фрирайда возвращаемся к катанию на лыжах и сноубордах на горнолыжном курорте. Проводим день на Ala-Too Resort, исследуем подготовленные трассы и наслаждаемся горными пейзажами. После катания отправляемся отдыхать в горячие источники.",
-          "it": "Dopo due giorni di freeride torniamo sulle piste battute. Passiamo la giornata sugli sci o sullo snowboard tra le montagne dell’Ala-Too Resort. Dopo le ultime discese ci rilassiamo alle sorgenti termali."
+          "it": "Dopo due giorni di freeride torniamo sulle piste battute. Passiamo la giornata sugli sci o sullo snowboard tra le montagne dell’Ala-Too Resort. Dopo le ultime discese ci rilassiamo alle sorgenti termali.",
+          "fr": "Après deux journées de freeride, retour sur les pistes damées d’Ala-Too Resort pour une journée de ski ou de snowboard face aux montagnes. Détente aux sources chaudes après les dernières descentes."
         },
         "ids": [
           "jyrgalan",
@@ -512,7 +581,8 @@
         "overnight": {
           "en": "Karakol",
           "ru": "Каракол",
-          "it": "Karakol"
+          "it": "Karakol",
+          "fr": "Karakol"
         },
         "booking": "https://www.booking.com/searchresults.html?ss=Karakol%2C%20Kyrgyzstan"
       },
@@ -520,12 +590,14 @@
         "title": {
           "en": "Day 7 — Horseback Riding, Eagle Hunting Show & Return to Bishkek",
           "ru": "День 7. Конная прогулка, Eagle Hunting Show и возвращение в Бишкек",
-          "it": "Giorno 7 — A cavallo, dimostrazione con le aquile e rientro a Bishkek"
+          "it": "Giorno 7 — A cavallo, dimostrazione con le aquile e rientro a Bishkek",
+          "fr": "Jour 7 — Balade à cheval, démonstration de chasse à l’aigle et retour à Bichkek"
         },
         "description": {
           "en": "Today, we'll trade skis and snowboards for horses! Enjoy a guided horseback ride through the winter scenery of Karakol Gorge. It's a wonderful way to experience the mountains from a different perspective and discover an important part of Kyrgyz culture. Later, experience a traditional Eagle Hunting Show and learn about the ancient skills of Kyrgyz eagle hunters, known as berkutchi. The Eagle Hunting Show is already included in your tour price at no additional charge. After the program, we'll return to Bishkek.",
           "ru": "Сегодня меняем лыжи и сноуборды на лошадей! Отправляемся на конную прогулку по живописному Каракольскому ущелью. Это возможность увидеть зимние горы с совершенно другой стороны и познакомиться с одной из важных традиций Кыргызстана. Позже организуем традиционное представление с беркутом — Eagle Hunting Show, во время которого вы познакомитесь с искусством кыргызских беркутчи. Eagle Hunting Show уже включено в стоимость тура и не требует дополнительной оплаты. После программы отправляемся обратно в Бишкек.",
-          "it": "Oggi lasciamo da parte sci e snowboard per una passeggiata guidata a cavallo tra i paesaggi innevati della gola di Karakol. Dalla sella scopriamo le montagne da un’altra prospettiva e ci avviciniamo alla cultura kirghisa. Assistiamo poi a una dimostrazione di caccia con l’aquila e conosciamo le antiche tecniche dei falconieri kirghisi, i berkutchi. La dimostrazione è inclusa nel prezzo del tour, senza supplementi. Al termine rientriamo a Bishkek."
+          "it": "Oggi lasciamo da parte sci e snowboard per una passeggiata guidata a cavallo tra i paesaggi innevati della gola di Karakol. Dalla sella scopriamo le montagne da un’altra prospettiva e ci avviciniamo alla cultura kirghisa. Assistiamo poi a una dimostrazione di caccia con l’aquila e conosciamo le antiche tecniche dei falconieri kirghisi, i berkutchi. La dimostrazione è inclusa nel prezzo del tour, senza supplementi. Al termine rientriamo a Bishkek.",
+          "fr": "Aujourd’hui, nous troquons skis et snowboards contre une balade à cheval avec guide dans les gorges enneigées de Karakol. Nous rencontrons ensuite un berkoutchi, un chasseur à l’aigle qui nous présente son savoir-faire. La démonstration est incluse dans le prix du circuit. Retour à Bichkek."
         },
         "ids": [
           "karakol",
@@ -534,7 +606,8 @@
         "overnight": {
           "en": "Bishkek",
           "ru": "Бишкек",
-          "it": "Bishkek"
+          "it": "Bishkek",
+          "fr": "Bichkek"
         },
         "booking": "https://www.booking.com/searchresults.html?ss=Bishkek%2C%20Kyrgyzstan"
       },
@@ -542,12 +615,14 @@
         "title": {
           "en": "Day 8 — Bishkek & Departure",
           "ru": "День 8. Бишкек и трансфер в аэропорт",
-          "it": "Giorno 8 — Bishkek e partenza"
+          "it": "Giorno 8 — Bishkek e partenza",
+          "fr": "Jour 8 — Bichkek et départ"
         },
         "description": {
           "en": "If your flight schedule allows, we'll enjoy a short sightseeing tour of Bishkek. Afterwards, we'll transfer you to Manas International Airport. The final day's schedule depends on your flight time.",
           "ru": "Если время вылета позволит, проведём небольшую экскурсию по Бишкеку. После программы организуем трансфер в международный аэропорт Манас. Программа последнего дня зависит от времени обратного рейса.",
-          "it": "Se l’orario del volo lo permette, facciamo una breve visita di Bishkek. Ti accompagniamo poi all’aeroporto internazionale di Manas. Il programma dell’ultima giornata dipende dall’orario del volo."
+          "it": "Se l’orario del volo lo permette, facciamo una breve visita di Bishkek. Ti accompagniamo poi all’aeroporto internazionale di Manas. Il programma dell’ultima giornata dipende dall’orario del volo.",
+          "fr": "Si l’horaire de votre vol le permet, nous faisons un petit tour de Bichkek. Nous vous conduisons ensuite à l’aéroport international de Manas. Le programme de cette dernière journée dépend de votre vol."
         },
         "ids": [
           "bishkek",
@@ -556,7 +631,8 @@
         "overnight": {
           "en": "No overnight stay",
           "ru": "Без ночёвки",
-          "it": "Nessun pernottamento"
+          "it": "Nessun pernottamento",
+          "fr": "Sans nuitée"
         }
       }
     ],
@@ -564,17 +640,20 @@
       {
         "en": "The mapped road route is for planning, not turn-by-turn navigation. Weather, mountain roads, permits and accommodation can change the programme.",
         "ru": "Показан дорожный маршрут для планирования, не навигационный GPS-трек. Погода, горные дороги, разрешения и размещение могут изменить программу.",
-        "it": "Il tracciato sulla mappa serve per pianificare il viaggio. Per la navigazione svolta per svolta usa un navigatore. Il programma può cambiare in base al meteo, allo stato delle strade di montagna, ai permessi e alla disponibilità degli alloggi."
+        "it": "Il tracciato sulla mappa serve per pianificare il viaggio. Per la navigazione svolta per svolta usa un navigatore. Il programma può cambiare in base al meteo, allo stato delle strade di montagna, ai permessi e alla disponibilità degli alloggi.",
+        "fr": "Le tracé routier sert à préparer le voyage. Il ne fournit pas de guidage GPS. La météo, l’état des routes, les permis et les hébergements peuvent modifier le programme."
       },
       {
         "en": "Ala-Too Resort is represented by the Jyrgalan area, not a verified lift entrance. Hot springs and the border crossing (Almaty) are agreed before departure.",
         "ru": "Ala-Too Resort отмечен районом Жыргалан, а не проверенным входом к подъёмнику. Горячие источники и КПП (для Алматы) согласуются перед выездом.",
-        "it": "Per l’Ala-Too Resort la mappa indica la zona di Jyrgalan. L’accesso agli impianti è da verificare. Prima della partenza concordiamo la scelta delle terme e, per chi parte da Almaty, del valico di frontiera."
+        "it": "Per l’Ala-Too Resort la mappa indica la zona di Jyrgalan. L’accesso agli impianti è da verificare. Prima della partenza concordiamo la scelta delle terme e, per chi parte da Almaty, del valico di frontiera.",
+        "fr": "Le repère d’Ala-Too Resort indique la zone de Jyrgalan. L’emplacement des remontées reste à vérifier. Le choix des sources chaudes et, au départ d’Almaty, du poste-frontière se fait avant le départ."
       },
       {
         "en": "Karakol Gorge, horseback riding and eagle-hunting locations are described in the program; exact meeting points are confirmed locally.",
         "ru": "Каракольское ущелье, конная прогулка и шоу с беркутом описаны в программе; точные точки согласуются на месте.",
-        "it": "La gola di Karakol, la passeggiata a cavallo e la dimostrazione con le aquile sono descritte nel programma. I punti d’incontro esatti si confermano sul posto."
+        "it": "La gola di Karakol, la passeggiata a cavallo e la dimostrazione con le aquile sono descritte nel programma. I punti d’incontro esatti si confermano sul posto.",
+        "fr": "Les lieux de balade à cheval, de chasse à l’aigle et les gorges de Karakol figurent au programme. Les points de rendez-vous sont confirmés sur place."
       }
     ]
   },
@@ -583,19 +662,22 @@
     "title": {
       "en": "Private mountains & lakes · 6 days",
       "ru": "Индивидуальный тур: горы и озёра · 6 дней",
-      "it": "Tour privato tra laghi e montagne · 6 giorni"
+      "it": "Tour privato tra laghi e montagne · 6 giorni",
+      "fr": "Montagnes et lacs · circuit privé de 6 jours"
     },
     "days": [
       {
         "title": {
           "en": "Bishkek → Konorchek Canyons → Song-Kul",
           "ru": "Бишкек → каньоны Конорчек → Сон-Куль",
-          "it": "Bishkek → canyon di Konorchek → Song-Kul"
+          "it": "Bishkek → canyon di Konorchek → Song-Kul",
+          "fr": "Bichkek → Canyons de Konorchek → Son-Koul"
         },
         "description": {
           "en": "We leave Bishkek early and stretch our legs among the red rock formations of Konorchek. After lunch in Kochkor we climb Kalmak-Ashuu Pass. On the other side, Lake Song-Kul comes into view. We settle into yurts and spend the evening getting to know life on a summer pasture. There’s time for an optional ride along the shore before sunset.",
           "ru": "Выезжаем из Бишкека рано утром. Первую остановку сделаем у каньонов Конорчек, чтобы пройтись между красными скалами. На обед заедем в Кочкор, а затем поднимемся на перевал Калмак-Ашуу. За ним открывается высокогорное озеро Сон-Куль. Вечером познакомимся с жизнью кочевников на летнем пастбище и устроимся в юртах. До заката по желанию можно прокатиться верхом вдоль берега.",
-          "it": "Partiamo presto da Bishkek e ci sgranchiamo le gambe tra le rocce rosse di Konorchek. Dopo aver pranzato a Kochkor saliamo al passo Kalmak-Ashuu. Oltre il valico si apre la vista sul lago Song-Kul. Ci sistemiamo nelle yurte e scopriamo come si vive nei pascoli estivi. Prima del tramonto, chi vuole può fare una passeggiata a cavallo in riva al lago."
+          "it": "Partiamo presto da Bishkek e ci sgranchiamo le gambe tra le rocce rosse di Konorchek. Dopo aver pranzato a Kochkor saliamo al passo Kalmak-Ashuu. Oltre il valico si apre la vista sul lago Song-Kul. Ci sistemiamo nelle yurte e scopriamo come si vive nei pascoli estivi. Prima del tramonto, chi vuole può fare una passeggiata a cavallo in riva al lago.",
+          "fr": "Nous quittons Bichkek de bonne heure pour marcher entre les rochers rouges de Konorchek. Après le déjeuner à Kochkor, nous montons au col de Kalmak-Ashuu. De l’autre côté apparaît le lac Son-Koul. Nous nous installons sous les yourtes et découvrons la vie dans les pâturages d’été. Si vous le souhaitez, une promenade à cheval permet de longer la rive avant le coucher du soleil."
         },
         "ids": [
           "bishkek",
@@ -607,7 +689,8 @@
         "overnight": {
           "en": "Yurt at Song-Kul",
           "ru": "Юрта на Сон-Куле",
-          "it": "Yurta sul lago Song-Kul"
+          "it": "Yurta sul lago Song-Kul",
+          "fr": "Yourte à Son-Koul"
         },
         "booking": "https://www.booking.com/searchresults.html?ss=Song-Kul%20Lake%2C%20Kyrgyzstan",
         "km": 318
@@ -616,12 +699,14 @@
         "title": {
           "en": "Song-Kul → 33 Parrots Pass → Kok-Kyya",
           "ru": "Сон-Куль → 33 попугая → Кок-Кыя",
-          "it": "Song-Kul → passo dei 33 Pappagalli → Kok-Kyya"
+          "it": "Song-Kul → passo dei 33 Pappagalli → Kok-Kyya",
+          "fr": "Son-Koul → Col des 33 Perroquets → Kok-Kyya"
         },
         "description": {
           "en": "We leave Song-Kul early for the switchbacks of 33 Parrots Pass. We walk to Sharkyratma waterfall and stop at a viewpoint above the gorge before lunch in Naryn.\nOn the road towards China we show our passports and prearranged permits at the border-zone checkpoint. Look for yaks grazing on the slopes as we enter Kok-Kyya Valley. Tonight we stay in a yurt or a room at camp. The rooms offer a little more comfort, though facilities are simple this far into the mountains.",
           "ru": "Утром пораньше выезжаем с Сон-Куля на серпантин перевала «33 попугая». Спускаемся к тропе, идём пешком к водопаду Шаркыратма и останавливаемся на смотровой над ущельем. В Нарыне обедаем.\nДальше едем к границе с Китаем. Покажем документы и заранее оформленные пропуска на посту. По пути в долину Кок-Кыя присмотритесь к склонам — здесь пасутся яки. К вечеру приедем в лагерь. Здесь можно переночевать в юрте или выбрать комнату. В ней чуть комфортнее, хотя удобства высоко в горах простые.",
-          "it": "Lasciamo presto il Song-Kul per affrontare i tornanti del passo dei 33 Pappagalli. Raggiungiamo a piedi la cascata di Sharkyratma e ci fermiamo a un belvedere sulla gola prima di pranzare a Naryn.\nSulla strada verso la Cina mostriamo i passaporti e i permessi ottenuti in anticipo al posto di controllo della zona di frontiera. Entrando nella valle di Kok-Kyya, cerca gli yak al pascolo sui pendii. Al campo dormiamo in yurta o in camera. Le camere offrono un po’ di comfort in più, anche se in questa zona remota di montagna i servizi sono essenziali."
+          "it": "Lasciamo presto il Song-Kul per affrontare i tornanti del passo dei 33 Pappagalli. Raggiungiamo a piedi la cascata di Sharkyratma e ci fermiamo a un belvedere sulla gola prima di pranzare a Naryn.\nSulla strada verso la Cina mostriamo i passaporti e i permessi ottenuti in anticipo al posto di controllo della zona di frontiera. Entrando nella valle di Kok-Kyya, cerca gli yak al pascolo sui pendii. Al campo dormiamo in yurta o in camera. Le camere offrono un po’ di comfort in più, anche se in questa zona remota di montagna i servizi sono essenziali.",
+          "fr": "Départ matinal de Son-Koul vers les lacets du col des 33 Perroquets. Nous marchons jusqu’à la cascade de Sharkyratma et faisons une halte au belvédère au-dessus des gorges avant de déjeuner à Naryn.\nSur la route de la Chine, nous présentons nos passeports et nos permis au poste de contrôle de la zone frontalière. Observez les yaks sur les pentes de la vallée de Kok-Kyya. Au camp, vous dormez en yourte ou dans une chambre un peu plus confortable, avec des équipements simples à cette altitude."
         },
         "ids": [
           "sonkol",
@@ -634,7 +719,8 @@
         "overnight": {
           "en": "Yurt or room in Kok-Kyya",
           "ru": "Юрта или комната в Кок-Кые",
-          "it": "Yurta o camera a Kok-Kyya"
+          "it": "Yurta o camera a Kok-Kyya",
+          "fr": "Yourte ou chambre à Kok-Kyya"
         },
         "booking": "https://www.booking.com/searchresults.html?ss=Kok-Kiya%2C%20Kel-Suu%2C%20Kyrgyzstan",
         "km": 257
@@ -643,12 +729,14 @@
         "title": {
           "en": "Kok-Kyya → Lake Kel-Suu → Naryn",
           "ru": "Кок-Кыя → озеро Кель-Суу → Нарын",
-          "it": "Kok-Kyya → lago Kel-Suu → Naryn"
+          "it": "Kok-Kyya → lago Kel-Suu → Naryn",
+          "fr": "Kok-Kyya → Lac Kel-Suu → Naryn"
         },
         "description": {
           "en": "After an early breakfast we leave the jeep at camp. It’s a moderate walk across the plateau, about 5 km each way. You can also ride a horse for USD 50 per person or cross the streams and marshes in a Soviet-era GAZ-66 “Shishiga” or Ural truck for USD 150 per group.\nMy tip is to make time for a boat ride. Beyond the first bend, the cliffs hide a stretch of lake you can only see from the water. Bring your camera for the view from the water. We return to Kok-Kyya, pick up our jeep and drive back to Naryn for the night.",
           "ru": "После раннего завтрака оставляем джип в лагере. До Кель-Суу около 5 км в одну сторону по плато. Пешком это прогулка средней сложности. Можно поехать верхом за 50 USD с человека или проехать через броды и заболоченные участки на советском вездеходе ГАЗ-66 («Шишига») или «Урал» за 150 USD за всю группу.\nМой совет — выделите время на лодку. За первым поворотом скалы сходятся так близко, что с берега эту часть озера совсем не видно. Захватите камеру для съёмки с воды. Возвращаемся в Кок-Кыю, пересаживаемся в наш джип и едем на ночь в Нарын.",
-          "it": "Dopo colazione, di buon mattino, lasciamo il fuoristrada al campo. Il percorso a piedi sull’altopiano è di difficoltà moderata, circa 5 km per tratta. Puoi anche andare a cavallo per 50 USD a persona o attraversare torrenti e paludi su un camion sovietico GAZ-66 «Shishiga» o Ural per 150 USD a gruppo.\nTi consiglio di ritagliarti del tempo per un giro in barca. Oltre la prima curva le pareti rocciose nascondono un tratto di lago visibile solo dall’acqua. Porta la macchina fotografica! Rientriamo a Kok-Kyya, riprendiamo il fuoristrada e torniamo a Naryn per la notte."
+          "it": "Dopo colazione, di buon mattino, lasciamo il fuoristrada al campo. Il percorso a piedi sull’altopiano è di difficoltà moderata, circa 5 km per tratta. Puoi anche andare a cavallo per 50 USD a persona o attraversare torrenti e paludi su un camion sovietico GAZ-66 «Shishiga» o Ural per 150 USD a gruppo.\nTi consiglio di ritagliarti del tempo per un giro in barca. Oltre la prima curva le pareti rocciose nascondono un tratto di lago visibile solo dall’acqua. Porta la macchina fotografica! Rientriamo a Kok-Kyya, riprendiamo il fuoristrada e torniamo a Naryn per la notte.",
+          "fr": "Après un petit-déjeuner matinal, nous laissons le véhicule au camp. Comptez environ 5 km à pied dans chaque sens sur le plateau, pour une marche de difficulté modérée. Vous pouvez aussi louer un cheval pour 50 USD par personne ou traverser les gués et marais à bord d’un camion soviétique GAZ-66 « Chichiga » ou Oural pour 150 USD par groupe.\nJe vous conseille de garder du temps pour une sortie en bateau. Après le premier coude, les falaises cachent une partie du lac visible seulement depuis l’eau. Pensez à votre appareil photo. Nous regagnons le camp de Kok-Kyya, reprenons la voiture et rentrons à Naryn pour la nuit."
         },
         "ids": [
           "kok-kiya",
@@ -659,7 +747,8 @@
         "overnight": {
           "en": "Hotel in Naryn",
           "ru": "Отель в Нарыне",
-          "it": "Hotel a Naryn"
+          "it": "Hotel a Naryn",
+          "fr": "Hôtel à Naryn"
         },
         "booking": "https://www.booking.com/searchresults.html?ss=Naryn%2C%20Kyrgyzstan",
         "km": 142
@@ -668,12 +757,14 @@
         "title": {
           "en": "Naryn → Eki-Naryn → Tosor Pass → Tosor",
           "ru": "Нарын → Эки-Нарын → перевал Тосор → Тосор",
-          "it": "Naryn → Eki-Naryn → passo Tosor → Tosor"
+          "it": "Naryn → Eki-Naryn → passo Tosor → Tosor",
+          "fr": "Naryn → Eki-Naryn → Col de Tosor → Tosor"
         },
         "description": {
           "en": "We set off early from Naryn and stop where the two rivers meet at Eki-Naryn. Today brings the toughest off-road driving of the trip. We allow the whole day for the climb to Tosor Pass and the rocky descent to Tosor village, where we stay overnight. If we arrive before dusk, we’ll spend the evening on Issyk-Kul’s south shore.",
           "ru": "Рано утром выезжаем из Нарына и останавливаемся в Эки-Нарыне у слияния двух рек. Впереди самый сложный внедорожный участок поездки. На подъём к перевалу Тосор и спуск по каменистой дороге оставляем весь день. Ночуем в селе Тосор. Если спустимся засветло, успеем провести вечер на южном берегу Иссык-Куля.",
-          "it": "Partiamo presto da Naryn e ci fermiamo alla confluenza dei due fiumi a Eki-Naryn. Oggi ci aspetta il tratto fuoristrada più impegnativo del viaggio. Dedichiamo l’intera giornata alla salita al passo Tosor e alla discesa su fondo roccioso fino al villaggio di Tosor, dove passiamo la notte. Se arriviamo prima del tramonto, trascorriamo la serata sulla sponda sud dell’Issyk-Kul."
+          "it": "Partiamo presto da Naryn e ci fermiamo alla confluenza dei due fiumi a Eki-Naryn. Oggi ci aspetta il tratto fuoristrada più impegnativo del viaggio. Dedichiamo l’intera giornata alla salita al passo Tosor e alla discesa su fondo roccioso fino al villaggio di Tosor, dove passiamo la notte. Se arriviamo prima del tramonto, trascorriamo la serata sulla sponda sud dell’Issyk-Kul.",
+          "fr": "Nous partons tôt de Naryn et nous arrêtons au confluent des rivières à Eki-Naryn. C’est la journée la plus exigeante du circuit en tout-terrain. Nous réservons la journée à l’ascension du col de Tosor et à la descente rocheuse vers le village du même nom, où nous dormons. Si nous arrivons avant la nuit, nous passons la soirée sur la rive sud de l’Issyk-Koul."
         },
         "ids": [
           "naryn",
@@ -684,7 +775,8 @@
         "overnight": {
           "en": "Stay in Tosor village",
           "ru": "Ночлег в селе Тосор",
-          "it": "Pernottamento nel villaggio di Tosor"
+          "it": "Pernottamento nel villaggio di Tosor",
+          "fr": "Village de Tosor"
         },
         "booking": "https://www.booking.com/searchresults.html?ss=Tosor%2C%20Kyrgyzstan",
         "km": 209
@@ -693,12 +785,14 @@
         "title": {
           "en": "Skazka → Barskoon → Jeti-Oguz → Karakol",
           "ru": "Сказка → Барскоон → Джеты-Огуз → Каракол",
-          "it": "Skazka → Barskoon → Jeti-Oguz → Karakol"
+          "it": "Skazka → Barskoon → Jeti-Oguz → Karakol",
+          "fr": "Skazka → Barskoon → Jeti-Oguz → Karakol"
         },
         "description": {
           "en": "From Tosor we head to Skazka, or Fairy Tale Canyon, to explore its colourful clay ridges. In Barskoon Gorge we follow the trail to the first waterfall and walk back the same way. It’s a short, moderate hike. After lunch with mountain views in Barskoon, we turn into Jeti-Oguz Gorge to see the red cliffs of the Seven Bulls. We reach Karakol for dinner and a night at a hotel.",
           "ru": "Из Тосора едем в каньон Сказка. Прогуляемся по гребням из разноцветной глины, а затем отправимся в ущелье Барскоон. Поднимемся по тропе к первому водопаду и вернёмся тем же путём. Поход короткий, средней сложности. Пообедаем в Барскооне с видом на горы. По дороге в Каракол свернём в ущелье Джеты-Огуз к красным скалам «Семь быков». В городе нас ждут ужин и отдых в отеле.",
-          "it": "Da Tosor raggiungiamo Skazka, il «canyon delle fiabe», per esplorare le creste di argilla variopinta. Nella gola di Barskoon seguiamo il sentiero fino alla prima cascata e rientriamo per la stessa via. È un’escursione breve di difficoltà moderata. Dopo un pranzo con vista sui monti a Barskoon, entriamo nella gola di Jeti-Oguz per ammirare le rocce rosse dei Sette Tori. A Karakol ci aspettano la cena e una notte in hotel."
+          "it": "Da Tosor raggiungiamo Skazka, il «canyon delle fiabe», per esplorare le creste di argilla variopinta. Nella gola di Barskoon seguiamo il sentiero fino alla prima cascata e rientriamo per la stessa via. È un’escursione breve di difficoltà moderata. Dopo un pranzo con vista sui monti a Barskoon, entriamo nella gola di Jeti-Oguz per ammirare le rocce rosse dei Sette Tori. A Karakol ci aspettano la cena e una notte in hotel.",
+          "fr": "Nous explorons les crêtes d’argile du canyon de Skazka. Dans les gorges de Barskoon, une courte randonnée de difficulté modérée nous conduit à la première cascade. Retour par le même sentier. Après un déjeuner face aux montagnes à Barskoon, nous rejoignons les gorges de Jeti-Oguz et les falaises rouges des Sept Taureaux. Dîner et nuit à l’hôtel à Karakol."
         },
         "ids": [
           "tosor",
@@ -710,7 +804,8 @@
         "overnight": {
           "en": "Hotel in Karakol",
           "ru": "Отель в Караколе",
-          "it": "Hotel a Karakol"
+          "it": "Hotel a Karakol",
+          "fr": "Hôtel à Karakol"
         },
         "booking": "https://www.booking.com/searchresults.html?ss=Karakol%2C%20Kyrgyzstan",
         "km": 183
@@ -719,12 +814,14 @@
         "title": {
           "en": "Karakol → Kyrchyn → Grigoriev Gorge → Bishkek",
           "ru": "Каракол → Кырчын → Григорьевское ущелье → Бишкек",
-          "it": "Karakol → Kyrchyn → gola di Grigoriev → Bishkek"
+          "it": "Karakol → Kyrchyn → gola di Grigoriev → Bishkek",
+          "fr": "Karakol → Kyrchyn → Gorges de Grigoriev → Bichkek"
         },
         "description": {
           "en": "We leave Karakol early and follow Issyk-Kul’s north shore. Semyonovka Gorge leads us up to the summer pastures of Kyrchyn. We’ll walk across the meadow where the Universe of Nomads village opened for the 2026 World Nomad Games. Our last stop is by the river in Grigoriev Gorge before the drive back to Bishkek.",
           "ru": "Рано утром выезжаем из Каракола вдоль северного берега Иссык-Куля. Через Семёновское ущелье поднимемся на джайлоо Кырчын. Пройдёмся по поляне, где к Всемирным играм кочевников 2026 года открыли этногородок «Вселенная кочевников». Остановимся у горной реки в Григорьевском ущелье и оттуда вернёмся в Бишкек.",
-          "it": "Partiamo presto da Karakol e seguiamo la sponda nord dell’Issyk-Kul. Risaliamo la gola di Semyonovka fino ai pascoli estivi di Kyrchyn. Passeggiamo nel prato dove è stato inaugurato il villaggio «Universo dei nomadi» per i Giochi mondiali dei nomadi del 2026. Ultima sosta lungo il fiume nella gola di Grigoriev prima di tornare a Bishkek."
+          "it": "Partiamo presto da Karakol e seguiamo la sponda nord dell’Issyk-Kul. Risaliamo la gola di Semyonovka fino ai pascoli estivi di Kyrchyn. Passeggiamo nel prato dove è stato inaugurato il villaggio «Universo dei nomadi» per i Giochi mondiali dei nomadi del 2026. Ultima sosta lungo il fiume nella gola di Grigoriev prima di tornare a Bishkek.",
+          "fr": "Nous partons tôt de Karakol et longeons la rive nord de l’Issyk-Koul. Les gorges de Semyonovka mènent aux pâturages d’été de Kyrchyn. Nous nous promenons dans la prairie où le village « Univers des nomades » a ouvert pour les Jeux mondiaux nomades de 2026. Dernière halte au bord de la rivière dans les gorges de Grigoriev avant le retour à Bichkek."
         },
         "ids": [
           "karakol",
@@ -736,7 +833,8 @@
         "overnight": {
           "en": "Evening arrival in Bishkek",
           "ru": "Вечером в Бишкеке",
-          "it": "Arrivo a Bishkek in serata"
+          "it": "Arrivo a Bishkek in serata",
+          "fr": "Arrivée le soir à Bichkek"
         },
         "km": 430
       }
@@ -745,12 +843,14 @@
       {
         "en": "Everyone needs a border-zone permit for Kel-Suu. Contact me at least two weeks before the trip. We’ll confirm accommodation and transport to the lake in advance.",
         "ru": "Для Кель-Суу каждому нужен погранпропуск. Свяжитесь со мной минимум за две недели до поездки. Место ночлега и транспорт к озеру согласуем заранее.",
-        "it": "A Kel-Suu ogni partecipante deve avere un permesso per la zona di frontiera. Contattami almeno due settimane prima del viaggio. Confermeremo in anticipo l’alloggio e il trasporto fino al lago."
+        "it": "A Kel-Suu ogni partecipante deve avere un permesso per la zona di frontiera. Contattami almeno due settimane prima del viaggio. Confermeremo in anticipo l’alloggio e il trasporto fino al lago.",
+        "fr": "Un permis frontalier est obligatoire pour chaque visiteur de Kel-Suu. Contactez-moi au moins deux semaines avant le départ. Nous confirmerons à l’avance l’hébergement et le transport jusqu’au lac."
       },
       {
         "en": "We plan Tosor from May to August only when the pass is open. It requires a properly equipped 4×4 and mountain off-road experience. If the pass is closed, we’ll agree on an alternative route.",
         "ru": "Тосор планируем с мая по август и только при открытом перевале. Нужны подготовленный внедорожник и опыт горного бездорожья. Если проезд закрыт, согласуем другой маршрут.",
-        "it": "Attraversiamo il passo Tosor da maggio ad agosto, solo quando il valico è aperto. Servono un 4×4 ben attrezzato ed esperienza di guida fuoristrada in montagna. Se il passo è chiuso, concorderemo un percorso alternativo."
+        "it": "Attraversiamo il passo Tosor da maggio ad agosto, solo quando il valico è aperto. Servono un 4×4 ben attrezzato ed esperienza di guida fuoristrada in montagna. Se il passo è chiuso, concorderemo un percorso alternativo.",
+        "fr": "Nous prévoyons le passage du col de Tosor de mai à août, sous réserve d’ouverture. Il faut un 4×4 équipé et de l’expérience en tout-terrain en montagne. Si le col est fermé, nous conviendrons d’un autre trajet."
       }
     ]
   },
@@ -759,19 +859,22 @@
     "title": {
       "en": "Group 4×4 expedition · 7 days",
       "ru": "Групповая экспедиция 4×4 · 7 дней",
-      "it": "Spedizione di gruppo in 4×4 · 7 giorni"
+      "it": "Spedizione di gruppo in 4×4 · 7 giorni",
+      "fr": "Expédition en groupe en 4×4 · 7 jours"
     },
     "days": [
       {
         "title": {
           "en": "Bishkek → Konorchek Canyons → Song-Kul",
           "ru": "Бишкек → каньоны Конорчек → Сон-Куль",
-          "it": "Bishkek → canyon di Konorchek → Song-Kul"
+          "it": "Bishkek → canyon di Konorchek → Song-Kul",
+          "fr": "Bichkek → Canyons de Konorchek → Son-Koul"
         },
         "description": {
           "en": "We leave Bishkek early and park at the trailhead in Boom Gorge for a walk among the red cliffs of Konorchek. After lunch in Kochkor, we follow the switchbacks over Kalmak-Ashuu Pass to Lake Song-Kul. We settle into yurts and get a feel for daily life on the summer pastures. An optional horseback ride takes you along the lakeshore before sunset.",
           "ru": "Выезжаем из Бишкека рано утром. В Боомском ущелье оставим машины у начала тропы и прогуляемся среди красных скал Конорчека. На обед остановимся в Кочкоре. Дальше поднимемся по серпантину на перевал Калмак-Ашуу и спустимся к высокогорному озеру Сон-Куль. В лагере познакомимся с бытом кочевников и устроимся в юртах. До заката можно прокатиться верхом вдоль берега.",
-          "it": "Partiamo presto da Bishkek e parcheggiamo all’inizio del sentiero nella gola di Boom per camminare tra le pareti rosse di Konorchek. Dopo aver pranzato a Kochkor seguiamo i tornanti del passo Kalmak-Ashuu fino al lago Song-Kul. Ci sistemiamo nelle yurte e scopriamo la vita quotidiana sui pascoli estivi. Prima del tramonto, chi vuole può fare una passeggiata a cavallo lungo la riva."
+          "it": "Partiamo presto da Bishkek e parcheggiamo all’inizio del sentiero nella gola di Boom per camminare tra le pareti rosse di Konorchek. Dopo aver pranzato a Kochkor seguiamo i tornanti del passo Kalmak-Ashuu fino al lago Song-Kul. Ci sistemiamo nelle yurte e scopriamo la vita quotidiana sui pascoli estivi. Prima del tramonto, chi vuole può fare una passeggiata a cavallo lungo la riva.",
+          "fr": "Nous partons tôt de Bichkek et laissons les véhicules au départ du sentier, dans les gorges de Boom, pour marcher parmi les falaises rouges de Konorchek. Après le déjeuner à Kochkor, nous suivons les lacets du col de Kalmak-Ashuu jusqu’au lac Son-Koul. Installation sous les yourtes et découverte de la vie dans les pâturages d’été. Balade à cheval au bord du lac en option avant le coucher du soleil."
         },
         "ids": [
           "bishkek",
@@ -783,7 +886,8 @@
         "overnight": {
           "en": "Yurt at Song-Kul",
           "ru": "Юрта на Сон-Куле",
-          "it": "Yurta sul lago Song-Kul"
+          "it": "Yurta sul lago Song-Kul",
+          "fr": "Yourte à Son-Koul"
         },
         "booking": "https://www.booking.com/searchresults.html?ss=Song-Kul%20Lake%2C%20Kyrgyzstan",
         "km": 318
@@ -792,12 +896,14 @@
         "title": {
           "en": "Song-Kul → Moldo-Ashuu → Mels → Tash Rabat",
           "ru": "Сон-Куль → Молдо-Ашуу → Мэлс → Таш-Рабат",
-          "it": "Song-Kul → Moldo-Ashuu → MELS → Tash Rabat"
+          "it": "Song-Kul → Moldo-Ashuu → MELS → Tash Rabat",
+          "fr": "Son-Koul → Moldo-Ashuu → Mels → Tach Rabat"
         },
         "description": {
           "en": "After breakfast by the lake we cross Moldo-Ashuu Pass. We’ll stop above the switchbacks to see the road winding down the mountainside. Mels is our second pass of the day. By evening we reach the valley of Tash Rabat. Spend the night in a yurt or choose a more comfortable room. We’ll arrange your preference in advance.",
           "ru": "После завтрака у озера едем через перевал Молдо-Ашуу. Сделаем остановку над серпантином, чтобы рассмотреть, как дорога петляет по склону. Второй перевал дня — Мэлс. К вечеру спустимся в долину Таш-Рабат. Здесь можно провести ночь в юрте или выбрать более комфортабельную комнату. Вариант проживания согласуем заранее.",
-          "it": "Dopo colazione in riva al lago attraversiamo il passo Moldo-Ashuu. Ci fermiamo sopra i tornanti per osservare la strada che serpeggia lungo il fianco della montagna. MELS è il secondo passo della giornata. In serata arriviamo nella valle di Tash Rabat. Puoi dormire in yurta o scegliere una camera più confortevole. Concorderemo la sistemazione in anticipo."
+          "it": "Dopo colazione in riva al lago attraversiamo il passo Moldo-Ashuu. Ci fermiamo sopra i tornanti per osservare la strada che serpeggia lungo il fianco della montagna. MELS è il secondo passo della giornata. In serata arriviamo nella valle di Tash Rabat. Puoi dormire in yurta o scegliere una camera più confortevole. Concorderemo la sistemazione in anticipo.",
+          "fr": "Après le petit-déjeuner au bord du lac, nous franchissons le col de Moldo-Ashuu. Une halte au-dessus des lacets permet de suivre la route du regard à flanc de montagne. Nous passons ensuite le col de Mels et atteignons la vallée de Tach Rabat en soirée. Indiquez-nous à l’avance si vous préférez dormir en yourte ou dans une chambre plus confortable."
         },
         "ids": [
           "sonkol",
@@ -808,7 +914,8 @@
         "overnight": {
           "en": "Yurt or room at Tash Rabat",
           "ru": "Юрта или комната в Таш-Рабате",
-          "it": "Yurta o camera a Tash Rabat"
+          "it": "Yurta o camera a Tash Rabat",
+          "fr": "Yourte ou chambre à Tach Rabat"
         },
         "booking": "https://www.booking.com/searchresults.html?ss=Tash%20Rabat%2C%20Kyrgyzstan",
         "km": 181
@@ -817,12 +924,14 @@
         "title": {
           "en": "Tash Rabat → Ak-Muz → Bosogo → Kok-Kyya",
           "ru": "Таш-Рабат → Ак-Муз → Босого → Кок-Кыя",
-          "it": "Tash Rabat → Ak-Muz → Bosogo → Kok-Kyya"
+          "it": "Tash Rabat → Ak-Muz → Bosogo → Kok-Kyya",
+          "fr": "Tach Rabat → Ak-Muz → Bosogo → Kok-Kyya"
         },
         "description": {
           "en": "We spend the morning exploring Tash Rabat. This stone caravanserai sheltered merchants and their goods on the Silk Road. We’ll step inside the rooms where travellers rested before the next mountain crossing.\nOur road leads through Ak-Muz village and Bosogo Gorge. At the border-zone checkpoint we show our passports and permits. Once we’ve settled into camp in Kok-Kyya Valley, the rest of the day is yours to walk by the river or relax before tomorrow’s trip to the lake.",
           "ru": "Утром осмотрим Таш-Рабат. Этот каменный караван-сарай на Великом шёлковом пути служил укрытием для купцов и их товаров. Заглянем в комнаты, где путники останавливались перед следующим переходом через горы.\nИз Таш-Рабата едем через село Ак-Муз и ущелье Босого. На въезде в пограничную зону покажем документы и пропуска. В долине Кок-Кыя оставим вещи в лагере. Остаток дня свободен для прогулки вдоль реки и отдыха перед выходом к озеру.",
-          "it": "Dedichiamo la mattina a Tash Rabat. Questo caravanserraglio in pietra offriva riparo ai mercanti e alle loro merci lungo la Via della Seta. Entriamo nelle stanze dove i viaggiatori riposavano prima di affrontare il valico successivo.\nPassiamo per il villaggio di Ak-Muz e la gola di Bosogo. Al posto di controllo della zona di frontiera mostriamo passaporti e permessi. Una volta al campo nella valle di Kok-Kyya, hai il resto della giornata per passeggiare lungo il fiume o riposarti prima dell’escursione al lago di domani."
+          "it": "Dedichiamo la mattina a Tash Rabat. Questo caravanserraglio in pietra offriva riparo ai mercanti e alle loro merci lungo la Via della Seta. Entriamo nelle stanze dove i viaggiatori riposavano prima di affrontare il valico successivo.\nPassiamo per il villaggio di Ak-Muz e la gola di Bosogo. Al posto di controllo della zona di frontiera mostriamo passaporti e permessi. Una volta al campo nella valle di Kok-Kyya, hai il resto della giornata per passeggiare lungo il fiume o riposarti prima dell’escursione al lago di domani.",
+          "fr": "Matinée à Tach Rabat. Ce caravansérail en pierre abritait les marchands de la route de la soie et leurs marchandises. Nous visitons les pièces où les voyageurs se reposaient avant de reprendre la route des cols.\nNous traversons Ak-Muz et les gorges de Bosogo. Au poste de contrôle, nous présentons passeports et permis. Une fois au camp de la vallée de Kok-Kyya, profitez de votre temps libre pour marcher au bord de la rivière ou vous reposer avant la sortie au lac."
         },
         "ids": [
           "tashrabat",
@@ -833,7 +942,8 @@
         "overnight": {
           "en": "Camp in Kok-Kyya Valley",
           "ru": "Лагерь в долине Кок-Кыя",
-          "it": "Campo nella valle di Kok-Kyya"
+          "it": "Campo nella valle di Kok-Kyya",
+          "fr": "Camp dans la vallée de Kok-Kyya"
         },
         "booking": "https://www.booking.com/searchresults.html?ss=Kok-Kiya%2C%20Kel-Suu%2C%20Kyrgyzstan",
         "km": 221
@@ -842,12 +952,14 @@
         "title": {
           "en": "Kok-Kyya → Lake Kel-Suu → Naryn",
           "ru": "Кок-Кыя → озеро Кель-Суу → Нарын",
-          "it": "Kok-Kyya → lago Kel-Suu → Naryn"
+          "it": "Kok-Kyya → lago Kel-Suu → Naryn",
+          "fr": "Kok-Kyya → Lac Kel-Suu → Naryn"
         },
         "description": {
           "en": "After an early breakfast we leave the jeep at camp. It’s a moderate walk across the plateau, about 5 km each way. You can also ride a horse for USD 50 per person or cross the streams and marshes in a Soviet-era GAZ-66 “Shishiga” or Ural truck for USD 150 per group.\nMy tip is to make time for a boat ride. Beyond the first bend, the cliffs hide a stretch of lake you can only see from the water. Bring your camera for the view from the water. We return to Kok-Kyya, pick up our jeep and drive back to Naryn for the night.",
           "ru": "После раннего завтрака оставляем джип в лагере. До Кель-Суу около 5 км в одну сторону по плато. Пешком это прогулка средней сложности. Можно поехать верхом за 50 USD с человека или проехать через броды и заболоченные участки на советском вездеходе ГАЗ-66 («Шишига») или «Урал» за 150 USD за всю группу.\nМой совет — выделите время на лодку. За первым поворотом скалы сходятся так близко, что с берега эту часть озера совсем не видно. Захватите камеру для съёмки с воды. Возвращаемся в Кок-Кыю, пересаживаемся в наш джип и едем на ночь в Нарын.",
-          "it": "Dopo colazione, di buon mattino, lasciamo il fuoristrada al campo. Il percorso a piedi sull’altopiano è di difficoltà moderata, circa 5 km per tratta. Puoi anche andare a cavallo per 50 USD a persona o attraversare torrenti e paludi su un camion sovietico GAZ-66 «Shishiga» o Ural per 150 USD a gruppo.\nTi consiglio di ritagliarti del tempo per un giro in barca. Oltre la prima curva le pareti rocciose nascondono un tratto di lago visibile solo dall’acqua. Porta la macchina fotografica! Rientriamo a Kok-Kyya, riprendiamo il fuoristrada e torniamo a Naryn per la notte."
+          "it": "Dopo colazione, di buon mattino, lasciamo il fuoristrada al campo. Il percorso a piedi sull’altopiano è di difficoltà moderata, circa 5 km per tratta. Puoi anche andare a cavallo per 50 USD a persona o attraversare torrenti e paludi su un camion sovietico GAZ-66 «Shishiga» o Ural per 150 USD a gruppo.\nTi consiglio di ritagliarti del tempo per un giro in barca. Oltre la prima curva le pareti rocciose nascondono un tratto di lago visibile solo dall’acqua. Porta la macchina fotografica! Rientriamo a Kok-Kyya, riprendiamo il fuoristrada e torniamo a Naryn per la notte.",
+          "fr": "Après un petit-déjeuner matinal, nous laissons le véhicule au camp. Comptez environ 5 km à pied dans chaque sens sur le plateau, pour une marche de difficulté modérée. Vous pouvez aussi louer un cheval pour 50 USD par personne ou traverser les gués et marais à bord d’un camion soviétique GAZ-66 « Chichiga » ou Oural pour 150 USD par groupe.\nJe vous conseille de garder du temps pour une sortie en bateau. Après le premier coude, les falaises cachent une partie du lac visible seulement depuis l’eau. Pensez à votre appareil photo. Nous regagnons le camp de Kok-Kyya, reprenons la voiture et rentrons à Naryn pour la nuit."
         },
         "ids": [
           "kok-kiya",
@@ -858,7 +970,8 @@
         "overnight": {
           "en": "Hotel in Naryn",
           "ru": "Отель в Нарыне",
-          "it": "Hotel a Naryn"
+          "it": "Hotel a Naryn",
+          "fr": "Hôtel à Naryn"
         },
         "booking": "https://www.booking.com/searchresults.html?ss=Naryn%2C%20Kyrgyzstan",
         "km": 142
@@ -867,12 +980,14 @@
         "title": {
           "en": "Naryn → Eki-Naryn → Tosor Pass → Tosor",
           "ru": "Нарын → Эки-Нарын → перевал Тосор → Тосор",
-          "it": "Naryn → Eki-Naryn → passo Tosor → Tosor"
+          "it": "Naryn → Eki-Naryn → passo Tosor → Tosor",
+          "fr": "Naryn → Eki-Naryn → Col de Tosor → Tosor"
         },
         "description": {
           "en": "We leave Naryn early and stop where two mountain rivers meet at Eki-Naryn. We allow the whole day for the drive over Tosor Pass to the village of Tosor on Issyk-Kul’s south shore. If daylight allows, we’ll take a walk along the lake.\nIn September and whenever the weather changes, we’ll agree on the road to the lake with the group in advance. We’ll cross the pass only if conditions allow.",
           "ru": "Рано утром выезжаем из Нарына. В Эки-Нарыне остановимся у слияния двух горных рек. На дорогу через перевал Тосор отводим весь день. Внизу нас ждёт село Тосор на южном берегу Иссык-Куля. Если приедем засветло, успеем прогуляться у воды.\nВ сентябре и при перемене погоды заранее согласуем с группой дорогу к озеру. Поедем через перевал только при подходящих условиях.",
-          "it": "Partiamo presto da Naryn e ci fermiamo alla confluenza di due fiumi di montagna a Eki-Naryn. Dedichiamo l’intera giornata all’attraversamento del passo Tosor fino al villaggio omonimo, sulla sponda sud dell’Issyk-Kul. Se c’è ancora luce, facciamo una passeggiata in riva al lago.\nA settembre e in caso di cambiamenti del meteo concordiamo in anticipo con il gruppo la strada per il lago. Attraversiamo il passo solo se le condizioni lo consentono."
+          "it": "Partiamo presto da Naryn e ci fermiamo alla confluenza di due fiumi di montagna a Eki-Naryn. Dedichiamo l’intera giornata all’attraversamento del passo Tosor fino al villaggio omonimo, sulla sponda sud dell’Issyk-Kul. Se c’è ancora luce, facciamo una passeggiata in riva al lago.\nA settembre e in caso di cambiamenti del meteo concordiamo in anticipo con il gruppo la strada per il lago. Attraversiamo il passo solo se le condizioni lo consentono.",
+          "fr": "Nous quittons Naryn de bonne heure et faisons halte à Eki-Naryn, au confluent de deux rivières de montagne. Nous réservons la journée au passage du col de Tosor jusqu’au village de Tosor, sur la rive sud de l’Issyk-Koul. Si nous arrivons avant la nuit, nous nous promenons au bord du lac.\nEn septembre et en cas de changement météo, nous convenons du trajet avec le groupe à l’avance. Nous ne franchissons le col que si les conditions le permettent."
         },
         "ids": [
           "naryn",
@@ -883,7 +998,8 @@
         "overnight": {
           "en": "Stay in Tosor village",
           "ru": "Ночлег в селе Тосор",
-          "it": "Pernottamento nel villaggio di Tosor"
+          "it": "Pernottamento nel villaggio di Tosor",
+          "fr": "Village de Tosor"
         },
         "booking": "https://www.booking.com/searchresults.html?ss=Tosor%2C%20Kyrgyzstan",
         "km": 209
@@ -892,12 +1008,14 @@
         "title": {
           "en": "Skazka Canyon → Barskoon → Jeti-Oguz → Karakol",
           "ru": "Каньон Сказка → Барскоон → Джеты-Огуз → Каракол",
-          "it": "Canyon Skazka → Barskoon → Jeti-Oguz → Karakol"
+          "it": "Canyon Skazka → Barskoon → Jeti-Oguz → Karakol",
+          "fr": "Canyon de Skazka → Barskoon → Jeti-Oguz → Karakol"
         },
         "description": {
           "en": "We spend the morning in Skazka Canyon with a berkutchi, a traditional eagle hunter. Watch him work with his golden eagle, learn about the bird’s temperament and ask questions. After the demonstration we head into Barskoon Gorge.\nA short hike takes us to the first waterfall and back to the jeeps. We aim to reach Jeti-Oguz at sunset to see the red cliffs of the Seven Bulls change colour in the evening light. We spend the night in Karakol.",
           "ru": "Утро проведём в каньоне Сказка. Здесь встретимся с беркутчи. Он покажет, как работает с беркутом, расскажет о характере птицы и ответит на вопросы. После показательного выступления отправимся в ущелье Барскоон.\nПройдём по тропе к первому водопаду и вернёмся к машинам. К закату доберёмся до Джеты-Огуза, чтобы увидеть, как меняется цвет скал «Семь быков» в вечернем свете. На ночлег едем в Каракол.",
-          "it": "Trascorriamo la mattina nel canyon Skazka con un berkutchi, un falconiere della tradizione kirghisa. Osserva come lavora con la sua aquila reale, scopri il carattere dell’animale e fai tutte le domande che vuoi. Dopo la dimostrazione raggiungiamo la gola di Barskoon.\nUna breve escursione ci porta alla prima cascata e poi di nuovo ai fuoristrada. Contiamo di arrivare a Jeti-Oguz al tramonto per vedere le pareti rosse dei Sette Tori cambiare colore nella luce della sera. Dormiamo a Karakol."
+          "it": "Trascorriamo la mattina nel canyon Skazka con un berkutchi, un falconiere della tradizione kirghisa. Osserva come lavora con la sua aquila reale, scopri il carattere dell’animale e fai tutte le domande che vuoi. Dopo la dimostrazione raggiungiamo la gola di Barskoon.\nUna breve escursione ci porta alla prima cascata e poi di nuovo ai fuoristrada. Contiamo di arrivare a Jeti-Oguz al tramonto per vedere le pareti rosse dei Sette Tori cambiare colore nella luce della sera. Dormiamo a Karakol.",
+          "fr": "Matinée dans le canyon de Skazka avec un berkoutchi, chasseur à l’aigle. Observez son travail avec l’aigle royal et interrogez-le sur le caractère de l’oiseau. Après la démonstration, direction les gorges de Barskoon.\nUne courte randonnée nous mène à la première cascade et nous ramène aux véhicules. Nous visons le coucher du soleil à Jeti-Oguz pour voir les falaises rouges des Sept Taureaux changer de couleur. Nuit à Karakol."
         },
         "ids": [
           "tosor",
@@ -909,7 +1027,8 @@
         "overnight": {
           "en": "Hotel in Karakol",
           "ru": "Отель в Караколе",
-          "it": "Hotel a Karakol"
+          "it": "Hotel a Karakol",
+          "fr": "Hôtel à Karakol"
         },
         "booking": "https://www.booking.com/searchresults.html?ss=Karakol%2C%20Kyrgyzstan",
         "km": 183
@@ -918,12 +1037,14 @@
         "title": {
           "en": "Karakol → Kyrchyn → Bishkek",
           "ru": "Каракол → Кырчын → Бишкек",
-          "it": "Karakol → Kyrchyn → Bishkek"
+          "it": "Karakol → Kyrchyn → Bishkek",
+          "fr": "Karakol → Kyrchyn → Bichkek"
         },
         "description": {
           "en": "We leave Karakol early and follow the north shore of Issyk-Kul. We turn into the mountains for a walk across the Kyrchyn pastures, where the Universe of Nomads village opened for the 2026 World Nomad Games. After our walk we drive back to Bishkek, aiming to arrive in the evening.",
           "ru": "Рано выезжаем из Каракола вдоль северного берега Иссык-Куля. В горах свернём к пастбищу Кырчын и прогуляемся по поляне, где к Всемирным играм кочевников 2026 года открыли этногородок «Вселенная кочевников». После прогулки отправляемся в Бишкек. Возвращение планируем на вечер.",
-          "it": "Partiamo presto da Karakol lungo la sponda nord dell’Issyk-Kul. Deviamo verso le montagne per passeggiare sui pascoli di Kyrchyn, dove è stato inaugurato il villaggio «Universo dei nomadi» per i Giochi mondiali dei nomadi del 2026. Poi riprendiamo la strada per Bishkek, con arrivo previsto in serata."
+          "it": "Partiamo presto da Karakol lungo la sponda nord dell’Issyk-Kul. Deviamo verso le montagne per passeggiare sui pascoli di Kyrchyn, dove è stato inaugurato il villaggio «Universo dei nomadi» per i Giochi mondiali dei nomadi del 2026. Poi riprendiamo la strada per Bishkek, con arrivo previsto in serata.",
+          "fr": "Nous partons tôt de Karakol et longeons la rive nord de l’Issyk-Koul. Un détour par les montagnes nous conduit aux pâturages de Kyrchyn, où le village « Univers des nomades » a ouvert pour les Jeux mondiaux nomades de 2026. Après la promenade, nous reprenons la route pour Bichkek. Arrivée prévue dans la soirée."
         },
         "ids": [
           "karakol",
@@ -933,7 +1054,8 @@
         "overnight": {
           "en": "Evening arrival in Bishkek",
           "ru": "Возвращение в Бишкек вечером",
-          "it": "Arrivo a Bishkek in serata"
+          "it": "Arrivo a Bishkek in serata",
+          "fr": "Arrivée le soir à Bichkek"
         },
         "km": 430
       }
@@ -942,12 +1064,14 @@
       {
         "en": "Each guest needs a permit for the Kel-Suu border zone. Contact Emil at least two weeks before departure to arrange the paperwork.",
         "ru": "Для Кель-Суу нужен погранпропуск на каждого участника. Свяжитесь с Эмилем минимум за две недели до выезда, чтобы успеть оформить документы.",
-        "it": "Ogni partecipante deve avere un permesso per la zona di frontiera di Kel-Suu. Contatta Emil almeno due settimane prima della partenza per organizzare le pratiche."
+        "it": "Ogni partecipante deve avere un permesso per la zona di frontiera di Kel-Suu. Contatta Emil almeno due settimane prima della partenza per organizzare le pratiche.",
+        "fr": "Un permis frontalier est obligatoire pour chaque visiteur de Kel-Suu. Contactez Emil au moins deux semaines avant le départ pour les démarches."
       },
       {
         "en": "The map shows the route over Tosor Pass. For September departures, we’ll confirm the route and distance according to the weather and road conditions.",
         "ru": "На карте показан маршрут через перевал Тосор. Для сентябрьских заездов дорогу и километраж уточним с учётом погоды и состояния перевала.",
-        "it": "La mappa mostra il percorso attraverso il passo Tosor. Per le partenze di settembre confermeremo il tragitto e la distanza in base al meteo e alle condizioni della strada."
+        "it": "La mappa mostra il percorso attraverso il passo Tosor. Per le partenze di settembre confermeremo il tragitto e la distanza in base al meteo e alle condizioni della strada.",
+        "fr": "La carte indique le passage par le col de Tosor. Pour les départs de septembre, nous confirmerons le trajet et la distance selon la météo et l’état de la route."
       }
     ]
   },
@@ -956,19 +1080,22 @@
     "title": {
       "ru": "Большое путешествие по Кыргызстану",
       "en": "The Grand Kyrgyzstan Road Trip",
-      "it": "Gran tour del Kirghizistan in fuoristrada"
+      "it": "Gran tour del Kirghizistan in fuoristrada",
+      "fr": "Grand tour du Kirghizistan par la route"
     },
     "days": [
       {
         "title": {
           "ru": "Бишкек → Бурана → Чон-Кемин",
           "en": "Bishkek → Burana → Chon-Kemin",
-          "it": "Bishkek → Burana → Chon-Kemin"
+          "it": "Bishkek → Burana → Chon-Kemin",
+          "fr": "Bichkek → Bourana → Chon-Kemin"
         },
         "description": {
           "ru": "Утром выезжаем из Бишкека. У башни Бурана попробуем представить, каким был средневековый Баласагун. Здесь, на одном из путей караванов, стоял целый город. Пройдём от минарета к каменным изваяниям и рассмотрим лица, которые мастера высекли в камне.\n\nВ Чон-Кемине оставим вещи в гостевом доме и пересядем из джипа в седло. Прогуляемся верхом по долине и проведём первую ночь среди гор.",
           "en": "We leave Bishkek in the morning. Burana Tower marks the site of medieval Balasagun, once a town on the Silk Roads. From the minaret we’ll walk over to the carved figures to see how much detail survives in their faces.\n\nIn Chon-Kemin we’ll leave our bags at the guesthouse, saddle up and ride through the valley before our first night in the mountains.",
-          "it": "Partiamo da Bishkek al mattino. La torre di Burana indica il sito dell’antica Balasagun, città medievale lungo la Via della Seta. Dal minareto raggiungiamo a piedi le statue scolpite per osservare i dettagli dei volti ancora visibili.\n\nA Chon-Kemin lasciamo i bagagli in pensione, selliamo i cavalli e attraversiamo la valle. Qui trascorriamo la prima notte in montagna."
+          "it": "Partiamo da Bishkek al mattino. La torre di Burana indica il sito dell’antica Balasagun, città medievale lungo la Via della Seta. Dal minareto raggiungiamo a piedi le statue scolpite per osservare i dettagli dei volti ancora visibili.\n\nA Chon-Kemin lasciamo i bagagli in pensione, selliamo i cavalli e attraversiamo la valle. Qui trascorriamo la prima notte in montagna.",
+          "fr": "Nous partons de Bichkek le matin. La tour de Bourana marque l’emplacement de Balasagun, ville médiévale de la route de la soie. Du minaret, nous rejoignons à pied les statues de pierre dont les visages conservent de nombreux détails.\n\nÀ Chon-Kemin, nous déposons les bagages à la maison d’hôtes et partons à cheval dans la vallée avant notre première nuit en montagne."
         },
         "ids": [
           "bishkek",
@@ -978,7 +1105,8 @@
         "overnight": {
           "ru": "Чон-Кемин",
           "en": "Chon-Kemin",
-          "it": "Chon-Kemin"
+          "it": "Chon-Kemin",
+          "fr": "Chon-Kemin"
         },
         "booking": "https://www.booking.com/searchresults.html?ss=Chon-Kemin%2C%20Kyrgyzstan",
         "km": 169
@@ -987,12 +1115,14 @@
         "title": {
           "ru": "Каньоны Конорчек → Кочкор → Сон-Куль",
           "en": "Konorchek Canyons → Kochkor → Song-Kul",
-          "it": "Canyon di Konorchek → Kochkor → Song-Kul"
+          "it": "Canyon di Konorchek → Kochkor → Song-Kul",
+          "fr": "Canyons de Konorchek → Kochkor → Son-Koul"
         },
         "description": {
           "ru": "Из Чон-Кемина едем к каньонам Конорчек. Пройдём по узкому руслу к красным скалам, а на обед остановимся в Кочкоре. За перевалом Калмак-Ашуу дорога спускается к озеру Сон-Куль.\n\nЗдесь пастухи проводят лето на джайлоо. В нашей юрте посмотрите вверх, как сходятся деревянные жерди и как натянут войлок. Если захотите ещё раз сесть в седло, договоримся о прогулке по берегу.",
           "en": "We’ll drive from Chon-Kemin to Konorchek and walk among the red rock formations before lunch in Kochkor. Beyond Kalmak-Ashuu Pass the road drops towards Song-Kul.\n\nHerders bring their animals to these high pastures for summer. Inside our yurt, look up to see the poles meeting in a circle beneath the felt roof. We can arrange another ride along the lakeshore on request.",
-          "it": "Da Chon-Kemin raggiungiamo Konorchek e passeggiamo tra le formazioni di roccia rossa prima di pranzare a Kochkor. Oltre il passo Kalmak-Ashuu la strada scende verso il Song-Kul.\n\nD’estate i pastori portano gli animali su questi pascoli d’alta quota. Nella nostra yurta alza lo sguardo verso i pali che convergono in un cerchio sotto il tetto di feltro. Su richiesta possiamo organizzare un’altra passeggiata a cavallo lungo il lago."
+          "it": "Da Chon-Kemin raggiungiamo Konorchek e passeggiamo tra le formazioni di roccia rossa prima di pranzare a Kochkor. Oltre il passo Kalmak-Ashuu la strada scende verso il Song-Kul.\n\nD’estate i pastori portano gli animali su questi pascoli d’alta quota. Nella nostra yurta alza lo sguardo verso i pali che convergono in un cerchio sotto il tetto di feltro. Su richiesta possiamo organizzare un’altra passeggiata a cavallo lungo il lago.",
+          "fr": "De Chon-Kemin, route vers Konorchek pour marcher entre les roches rouges avant le déjeuner à Kochkor. Après le col de Kalmak-Ashuu, la route descend vers Son-Koul.\n\nLes éleveurs conduisent leurs troupeaux dans ces pâturages pour l’été. Dans notre yourte, levez les yeux vers les perches qui convergent autour du cercle sous le toit de feutre. Sur demande, nous organisons une autre balade à cheval au bord du lac."
         },
         "ids": [
           "chong-kemin",
@@ -1004,7 +1134,8 @@
         "overnight": {
           "ru": "Юрта на Сон-Куле",
           "en": "Yurt at Song-Kul",
-          "it": "Yurta sul lago Song-Kul"
+          "it": "Yurta sul lago Song-Kul",
+          "fr": "Yourte à Son-Koul"
         },
         "booking": "https://www.booking.com/searchresults.html?ss=Song-Kul%20Lake%2C%20Kyrgyzstan",
         "km": 215
@@ -1013,12 +1144,14 @@
         "title": {
           "ru": "Сон-Куль → перевал Мэлс → Таш-Рабат",
           "en": "Song-Kul → Mels Pass → Tash Rabat",
-          "it": "Song-Kul → passo MELS → Tash Rabat"
+          "it": "Song-Kul → passo MELS → Tash Rabat",
+          "fr": "Son-Koul → Col de Mels → Tach Rabat"
         },
         "description": {
           "ru": "Оставим озеро за спиной и пройдём на внедорожнике серпантины перевала Мэлс. За поворотами откроется долина Таш-Рабат. Наш ночлег совсем рядом с каменным караван-сараем.\n\nНа Шёлковом пути купцы останавливались здесь с караванами. Заглянем в комнаты вдоль узких коридоров и выйдем в центральный зал. Обратите внимание, откуда под купол попадает свет.",
           "en": "We’ll leave Song-Kul behind and follow the switchbacks of Mels Pass into the valley of Tash Rabat. Tonight we stay close to the stone caravanserai.\n\nMerchants once stopped here with their caravans on the Silk Roads. We’ll explore the rooms off the narrow corridors, then step into the central hall and look up to see how daylight finds its way through the dome.",
-          "it": "Lasciamo il Song-Kul e percorriamo i tornanti del passo MELS fino alla valle di Tash Rabat. Questa sera dormiamo vicino al caravanserraglio in pietra.\n\nUn tempo vi sostavano i mercanti con le loro carovane lungo la Via della Seta. Esploriamo le stanze che si aprono sugli stretti corridoi, poi entriamo nella sala centrale e alziamo lo sguardo per vedere la luce filtrare attraverso la cupola."
+          "it": "Lasciamo il Song-Kul e percorriamo i tornanti del passo MELS fino alla valle di Tash Rabat. Questa sera dormiamo vicino al caravanserraglio in pietra.\n\nUn tempo vi sostavano i mercanti con le loro carovane lungo la Via della Seta. Esploriamo le stanze che si aprono sugli stretti corridoi, poi entriamo nella sala centrale e alziamo lo sguardo per vedere la luce filtrare attraverso la cupola.",
+          "fr": "Nous quittons Son-Koul et suivons les lacets du col de Mels jusqu’à la vallée de Tach Rabat. Nous dormons près du caravansérail en pierre.\n\nLes caravanes des marchands de la route de la soie faisaient halte ici. Nous visitons les pièces qui donnent sur les couloirs étroits, puis la salle centrale, où la lumière du jour filtre par le dôme."
         },
         "ids": [
           "sonkol",
@@ -1028,7 +1161,8 @@
         "overnight": {
           "ru": "Таш-Рабат",
           "en": "Tash Rabat",
-          "it": "Tash Rabat"
+          "it": "Tash Rabat",
+          "fr": "Tach Rabat"
         },
         "booking": "https://www.booking.com/searchresults.html?ss=Tash%20Rabat%2C%20Kyrgyzstan",
         "km": 181
@@ -1037,12 +1171,14 @@
         "title": {
           "ru": "Таш-Рабат → Чатыр-Куль → Кок-Кыя",
           "en": "Tash Rabat → Chatyr-Kul → Kok-Kyya",
-          "it": "Tash Rabat → Chatyr-Kul → Kok-Kyya"
+          "it": "Tash Rabat → Chatyr-Kul → Kok-Kyya",
+          "fr": "Tach Rabat → Chatyr-Koul → Kok-Kyya"
         },
         "description": {
           "ru": "Из Таш-Рабата берём курс на Чатыр-Куль. На высоте около 3 530 м лежит солёное озеро, где гнездятся горные гуси. Посмотрим на него с дороги. Если есть бинокль, сегодня он пригодится.\n\nЧерез долину Ак-Сай направимся в Кок-Кыю. На этом участке важны пограничные пропуска и уровень воды на бродах. Вечером устроимся в лагере и выберем, как утром добраться к Кель-Суу.",
           "en": "From Tash Rabat we’ll head towards Chatyr-Kul. Bar-headed geese nest by this salt lake at about 3,530 metres. We’ll look out over the lake from the road, so bring binoculars if you have them.\n\nWe’ll continue across the Ak-Sai valley towards Kok-Kyya. This stretch depends on border permits and water levels at the fords. At camp we’ll decide how to reach Kel-Suu in the morning.",
-          "it": "Da Tash Rabat ci dirigiamo verso il Chatyr-Kul. Sulle rive di questo lago salato, a circa 3.530 metri di quota, nidificano le oche indiane. Osserveremo il lago dalla strada, quindi se hai un binocolo portalo con te.\n\nAttraversiamo la valle di Ak-Sai in direzione di Kok-Kyya. La percorribilità di questo tratto dipende dai permessi di frontiera e dal livello dell’acqua ai guadi. Al campo decidiamo come raggiungere Kel-Suu l’indomani."
+          "it": "Da Tash Rabat ci dirigiamo verso il Chatyr-Kul. Sulle rive di questo lago salato, a circa 3.530 metri di quota, nidificano le oche indiane. Osserveremo il lago dalla strada, quindi se hai un binocolo portalo con te.\n\nAttraversiamo la valle di Ak-Sai in direzione di Kok-Kyya. La percorribilità di questo tratto dipende dai permessi di frontiera e dal livello dell’acqua ai guadi. Al campo decidiamo come raggiungere Kel-Suu l’indomani.",
+          "fr": "De Tach Rabat, nous gagnons le lac salé de Chatyr-Koul. Des oies à tête barrée nichent près de ses rives à environ 3 530 mètres d’altitude. Nous observerons le lac depuis la route. Pensez à prendre vos jumelles.\n\nNous traversons ensuite la vallée d’Ak-Sai vers Kok-Kyya. Ce tronçon dépend des permis frontaliers et du niveau de l’eau aux gués. Au camp, nous décidons comment rejoindre Kel-Suu le lendemain."
         },
         "ids": [
           "tashrabat",
@@ -1052,7 +1188,8 @@
         "overnight": {
           "ru": "Кок-Кыя у Кель-Суу",
           "en": "Kok-Kyya near Kel-Suu",
-          "it": "Kok-Kyya, vicino a Kel-Suu"
+          "it": "Kok-Kyya, vicino a Kel-Suu",
+          "fr": "Kok-Kyya près de Kel-Suu"
         },
         "booking": "https://www.booking.com/searchresults.html?ss=Kok-Kiya%2C%20Kel-Suu%2C%20Kyrgyzstan",
         "km": 206
@@ -1061,12 +1198,14 @@
         "title": {
           "ru": "Кок-Кыя → озеро Кель-Суу → Нарын",
           "en": "Kok-Kyya → Lake Kel-Suu → Naryn",
-          "it": "Kok-Kyya → lago Kel-Suu → Naryn"
+          "it": "Kok-Kyya → lago Kel-Suu → Naryn",
+          "fr": "Kok-Kyya → Lac Kel-Suu → Naryn"
         },
         "description": {
           "ru": "После раннего завтрака отправимся к озеру. От нашего лагеря около 5 км в одну сторону. Можно пройти по плато пешком, поехать верхом или договориться о спецтранспорте.\n\nС берега виден лишь первый изгиб озера. Если позволит погода, пройдём на катере между отвесными скалами. Прогулка на катере входит в стоимость тура. К обеду вернёмся в лагерь, заберём джип и поедем в Нарын.",
           "en": "After an early breakfast we’ll head for the lake, about 5 km each way from our camp. Walk across the plateau, ride a horse or arrange a local off-road transfer.\n\nFrom the shore you see only the first bend. Weather permitting, we’ll take a boat between the cliffs to see what lies beyond. The boat ride is included in the tour price. We’ll return to camp around lunchtime, pick up the jeep and drive to Naryn.",
-          "it": "Dopo colazione, di buon mattino, ci dirigiamo verso il lago. Dal campo sono circa 5 km per tratta. Puoi attraversare l’altopiano a piedi, a cavallo o con un trasferimento in fuoristrada organizzato sul posto.\n\nDalla riva si vede solo la prima curva. Se il meteo lo permette, prendiamo una barca per passare tra le pareti rocciose e vedere cosa c’è oltre. Il giro in barca è incluso nel prezzo del tour. Verso l’ora di pranzo rientriamo al campo, riprendiamo il fuoristrada e partiamo per Naryn."
+          "it": "Dopo colazione, di buon mattino, ci dirigiamo verso il lago. Dal campo sono circa 5 km per tratta. Puoi attraversare l’altopiano a piedi, a cavallo o con un trasferimento in fuoristrada organizzato sul posto.\n\nDalla riva si vede solo la prima curva. Se il meteo lo permette, prendiamo una barca per passare tra le pareti rocciose e vedere cosa c’è oltre. Il giro in barca è incluso nel prezzo del tour. Verso l’ora di pranzo rientriamo al campo, riprendiamo il fuoristrada e partiamo per Naryn.",
+          "fr": "Après un petit-déjeuner matinal, nous rejoignons le lac à environ 5 km du camp dans chaque sens. Traversez le plateau à pied, à cheval ou avec un véhicule tout-terrain local.\n\nDepuis la rive, on ne distingue que le premier coude. Si le temps le permet, nous prenons un bateau entre les falaises pour découvrir la suite du lac. La promenade est comprise dans le prix du circuit. Retour au camp vers midi pour reprendre la voiture et gagner Naryn."
         },
         "ids": [
           "kok-kiya",
@@ -1077,7 +1216,8 @@
         "overnight": {
           "ru": "Нарын",
           "en": "Naryn",
-          "it": "Naryn"
+          "it": "Naryn",
+          "fr": "Naryn"
         },
         "booking": "https://www.booking.com/searchresults.html?ss=Naryn%2C%20Kyrgyzstan",
         "km": 142
@@ -1086,12 +1226,14 @@
         "title": {
           "ru": "Нарын → Эки-Нарын → перевал Тосор",
           "en": "Naryn → Eki-Naryn → Tosor Pass",
-          "it": "Naryn → Eki-Naryn → passo Tosor"
+          "it": "Naryn → Eki-Naryn → passo Tosor",
+          "fr": "Naryn → Eki-Naryn → Col de Tosor"
         },
         "description": {
           "ru": "Сегодня у нас целый день на горную дорогу. Рано выезжаем из Нарына, останавливаемся в Эки-Нарыне у слияния рек и начинаем подъём на перевал Тосор. На каменистых участках едем медленно. Когда покажется Иссык-Куль, сделаем остановку для фотографий.\n\nСпускаемся в село Тосор. Если останется время до ужина, прогуляемся по берегу.",
           "en": "We’ll leave Naryn early and stop where the rivers meet at Eki-Naryn. We’ve set aside the day for Tosor Pass. We’ll take the rocky sections slowly and stop for photographs when Issyk-Kul comes into view.\n\nWe’ll spend the night in Tosor village. If there’s time before dinner, we can walk down to the water.",
-          "it": "Partiamo presto da Naryn e ci fermiamo alla confluenza dei fiumi a Eki-Naryn. Dedichiamo la giornata al passo Tosor. Procediamo lentamente sui tratti rocciosi e ci fermiamo per qualche foto quando appare l’Issyk-Kul.\n\nDormiamo nel villaggio di Tosor. Se resta tempo prima di cena, possiamo scendere a piedi fino all’acqua."
+          "it": "Partiamo presto da Naryn e ci fermiamo alla confluenza dei fiumi a Eki-Naryn. Dedichiamo la giornata al passo Tosor. Procediamo lentamente sui tratti rocciosi e ci fermiamo per qualche foto quando appare l’Issyk-Kul.\n\nDormiamo nel villaggio di Tosor. Se resta tempo prima di cena, possiamo scendere a piedi fino all’acqua.",
+          "fr": "Départ matinal de Naryn et halte au confluent des rivières à Eki-Naryn. Nous consacrons la journée au col de Tosor. Nous avançons lentement sur les tronçons rocheux et faisons une pause photo lorsque l’Issyk-Koul apparaît.\n\nNuit au village de Tosor. S’il nous reste du temps avant le dîner, nous descendons à pied au bord de l’eau."
         },
         "ids": [
           "naryn",
@@ -1102,7 +1244,8 @@
         "overnight": {
           "ru": "Тосор",
           "en": "Tosor",
-          "it": "Tosor"
+          "it": "Tosor",
+          "fr": "Tosor"
         },
         "booking": "https://www.booking.com/searchresults.html?ss=Tosor%2C%20Kyrgyzstan",
         "km": 209
@@ -1111,12 +1254,14 @@
         "title": {
           "ru": "Сказка → Барскоон → Джеты-Огуз → Каракол",
           "en": "Skazka → Barskoon → Jeti-Oguz → Karakol",
-          "it": "Skazka → Barskoon → Jeti-Oguz → Karakol"
+          "it": "Skazka → Barskoon → Jeti-Oguz → Karakol",
+          "fr": "Skazka → Barskoon → Jeti-Oguz → Karakol"
         },
         "description": {
           "ru": "В каньоне Сказка пройдём между гребнями красной глины и встретимся с беркутчи. Увидим показательный полёт беркута и расспросим хозяина, как он учит птицу возвращаться на руку.\n\nВ ущелье Барскоон поднимемся к первому водопаду. Ближе к закату остановимся у «Семи быков» в Джеты-Огузе, когда красные скалы особенно хорошо видны в боковом свете. Ужин и ночлег в Караколе.",
           "en": "We’ll walk among the red ridges at Skazka Canyon and meet a berkutchi, a traditional eagle hunter. Watch the golden eagle fly and ask its handler how he teaches it to return to his glove.\n\nIn Barskoon Gorge we’ll hike to the first waterfall. Towards sunset we’ll stop by the Seven Bulls at Jeti-Oguz to see the low light catch the red cliffs. Dinner and a night in Karakol follow.",
-          "it": "Passeggiamo tra le creste rosse del canyon Skazka e incontriamo un berkutchi, un falconiere della tradizione kirghisa. Osserva l’aquila reale in volo e chiedi al falconiere come le insegna a tornare sul guanto.\n\nNella gola di Barskoon saliamo a piedi fino alla prima cascata. Verso il tramonto ci fermiamo ai Sette Tori di Jeti-Oguz per ammirare la luce radente sulle pareti rosse. Seguono la cena e il pernottamento a Karakol."
+          "it": "Passeggiamo tra le creste rosse del canyon Skazka e incontriamo un berkutchi, un falconiere della tradizione kirghisa. Osserva l’aquila reale in volo e chiedi al falconiere come le insegna a tornare sul guanto.\n\nNella gola di Barskoon saliamo a piedi fino alla prima cascata. Verso il tramonto ci fermiamo ai Sette Tori di Jeti-Oguz per ammirare la luce radente sulle pareti rosse. Seguono la cena e il pernottamento a Karakol.",
+          "fr": "Nous parcourons les crêtes rouges du canyon de Skazka et rencontrons un berkoutchi, chasseur à l’aigle. Observez le vol de l’aigle royal et demandez au chasseur comment il lui apprend à revenir sur son gant.\n\nDans les gorges de Barskoon, nous marchons jusqu’à la première cascade. Vers le coucher du soleil, nous nous arrêtons aux Sept Taureaux de Jeti-Oguz pour admirer les falaises rouges dans la lumière rasante. Dîner et nuit à Karakol."
         },
         "ids": [
           "tosor",
@@ -1128,7 +1273,8 @@
         "overnight": {
           "ru": "Каракол",
           "en": "Karakol",
-          "it": "Karakol"
+          "it": "Karakol",
+          "fr": "Karakol"
         },
         "booking": "https://www.booking.com/searchresults.html?ss=Karakol%2C%20Kyrgyzstan",
         "km": 183
@@ -1137,12 +1283,14 @@
         "title": {
           "ru": "Каракол → Сары-Джаз → Энильчек",
           "en": "Karakol → Sary-Jaz → Enilchek",
-          "it": "Karakol → Sary-Jaz → Enilchek"
+          "it": "Karakol → Sary-Jaz → Enilchek",
+          "fr": "Karakol → Sary-Jaz → Enilchek"
         },
         "description": {
           "ru": "За перевалом Чон-Ашуу попадём в долину Сары-Джаз. В Энильчеке когда-то добывали олово. Часть домов стоит пустой, но в посёлке до сих пор живут люди. Пройдём по старым улицам и посмотрим, что осталось от шахтёрских кварталов.\n\nПодъедем к горячей штольне. Заезд внутрь возможен только с разрешения и после проверки безопасности на месте. Затем отправимся к горячим источникам у реки. На ночь остаёмся в самом Энильчеке.",
           "en": "Beyond Chon-Ashuu Pass we’ll enter the Sary-Jaz valley. Enilchek was once a tin-mining settlement. Many buildings now stand empty, though families still live here. We’ll walk the streets of the former miners’ neighbourhood.\n\nWe’ll drive up to the old mine tunnel and check with the guide whether entry is permitted and safe. Afterwards we’ll visit the hot springs by the river and spend the night in Enilchek itself.",
-          "it": "Oltre il passo Chon-Ashuu entriamo nella valle di Sary-Jaz. A Enilchek un tempo si estraeva stagno. Oggi molti edifici sono vuoti, ma qui abitano ancora alcune famiglie. Passeggiamo per le strade dell’ex quartiere dei minatori.\n\nRaggiungiamo in auto la vecchia galleria della miniera e verifichiamo con la guida se l’ingresso è consentito e sicuro. Visitiamo poi le sorgenti termali lungo il fiume e passiamo la notte a Enilchek."
+          "it": "Oltre il passo Chon-Ashuu entriamo nella valle di Sary-Jaz. A Enilchek un tempo si estraeva stagno. Oggi molti edifici sono vuoti, ma qui abitano ancora alcune famiglie. Passeggiamo per le strade dell’ex quartiere dei minatori.\n\nRaggiungiamo in auto la vecchia galleria della miniera e verifichiamo con la guida se l’ingresso è consentito e sicuro. Visitiamo poi le sorgenti termali lungo il fiume e passiamo la notte a Enilchek.",
+          "fr": "Après le col de Chon-Ashuu, nous entrons dans la vallée de Sary-Jaz. À Enilchek, ancienne cité minière où l’on extrayait l’étain, de nombreux bâtiments sont vides, mais des familles vivent toujours sur place. Nous nous promenons dans l’ancien quartier des mineurs.\n\nDevant l’ancienne galerie, nous vérifions avec le guide si l’accès est autorisé et sûr. Nous rejoignons ensuite les sources chaudes près de la rivière et dormons à Enilchek."
         },
         "ids": [
           "karakol",
@@ -1155,7 +1303,8 @@
         "overnight": {
           "ru": "Энильчек",
           "en": "Enilchek",
-          "it": "Enilchek"
+          "it": "Enilchek",
+          "fr": "Enilchek"
         },
         "booking": "https://www.booking.com/searchresults.html?ss=Enilchek%2C%20Kyrgyzstan",
         "km": 159
@@ -1164,12 +1313,14 @@
         "title": {
           "ru": "Энильчек → лагерь над Сары-Джазом → Каркыра",
           "en": "Enilchek → Sary-Jaz viewpoint → Karkyra",
-          "it": "Enilchek → belvedere sulla valle di Sary-Jaz → Karkyra"
+          "it": "Enilchek → belvedere sulla valle di Sary-Jaz → Karkyra",
+          "fr": "Enilchek → Belvédère sur Sary-Jaz → Karkyra"
         },
         "description": {
           "ru": "У погранзаставы свернём на горную дорогу в сторону Каркыры. По пути остановимся у юрточного лагеря. Отсюда хорошо видно, как внизу между хребтами петляет река Сары-Джаз.\n\nДальше спустимся к пастбищам Каркыры. Вечер оставим для прогулки вдоль реки, а на ночь устроимся в гостевых домах среди гор. Перед выездом проверим пропуска, погоду и уровень воды на бродах.",
           "en": "At the border post we’ll take the mountain road towards Karkyra. We’ll stop at a yurt camp overlooking the Sary-Jaz valley, where you can trace the river winding between the ridges below.\n\nWe’ll continue to the pastures of Karkyra, take an evening walk by the river and stay in guesthouses surrounded by mountains. Before setting out we’ll check permits, the weather and water levels at the fords.",
-          "it": "Al posto di controllo prendiamo la strada di montagna per Karkyra. Ci fermiamo a un campo di yurte affacciato sulla valle di Sary-Jaz, da cui possiamo seguire con lo sguardo le anse del fiume tra le creste.\n\nProseguiamo fino ai pascoli di Karkyra, passeggiamo lungo il fiume in serata e dormiamo in pensioni circondate dalle montagne. Prima di partire controlliamo i permessi, il meteo e il livello dell’acqua ai guadi."
+          "it": "Al posto di controllo prendiamo la strada di montagna per Karkyra. Ci fermiamo a un campo di yurte affacciato sulla valle di Sary-Jaz, da cui possiamo seguire con lo sguardo le anse del fiume tra le creste.\n\nProseguiamo fino ai pascoli di Karkyra, passeggiamo lungo il fiume in serata e dormiamo in pensioni circondate dalle montagne. Prima di partire controlliamo i permessi, il meteo e il livello dell’acqua ai guadi.",
+          "fr": "Au poste-frontière, nous prenons la route de montagne vers Karkyra. Depuis le camp de yourtes surplombant la vallée de Sary-Jaz, le regard suit les méandres de la rivière entre les crêtes.\n\nNous rejoignons ensuite les pâturages de Karkyra. Promenade en soirée le long de la rivière et nuit en maison d’hôtes au milieu des montagnes. Avant le départ, nous vérifions les permis, la météo et le niveau de l’eau aux gués."
         },
         "ids": [
           "enilchek",
@@ -1181,7 +1332,8 @@
         "overnight": {
           "ru": "Гостевые дома в Каркыре",
           "en": "Guesthouses in Karkyra",
-          "it": "Pensioni a Karkyra"
+          "it": "Pensioni a Karkyra",
+          "fr": "Maison d’hôtes à Karkyra"
         },
         "booking": "https://www.booking.com/searchresults.html?ss=Karkyra%2C%20Kyrgyzstan",
         "km": 114
@@ -1190,12 +1342,14 @@
         "title": {
           "ru": "Каркыра → Кырчын → Григорьевское ущелье → Бишкек",
           "en": "Karkyra → Kyrchyn → Grigoriev Gorge → Bishkek",
-          "it": "Karkyra → Kyrchyn → gola di Grigoriev → Bishkek"
+          "it": "Karkyra → Kyrchyn → gola di Grigoriev → Bishkek",
+          "fr": "Karkyra → Kyrchyn → Gorges de Grigoriev → Bichkek"
         },
         "description": {
           "ru": "Выедем пораньше к северному берегу Иссык-Куля. Через Семёновское ущелье поднимемся на джайлоо Кырчын. В 2026 году здесь, среди гор, к Всемирным играм кочевников открыли этногородок «Вселенная кочевников».\n\nПрогуляемся по поляне и через Григорьевское ущелье вернёмся к озеру. Впереди длинная дорога в Бишкек. На вечер лучше не планировать вылет.",
           "en": "We’ll start early for the north shore of Issyk-Kul. Semenov Gorge leads up to the Kyrchyn pastures, where the Universe of Nomads village opened for the 2026 World Nomad Games.\n\nAfter a walk in the meadow we’ll descend through Grigoriev Gorge to the lake. It’s a long drive back to Bishkek, so leave the evening free and plan any flight for the next day.",
-          "it": "Partiamo presto per la sponda nord dell’Issyk-Kul. La gola di Semyonovka sale verso i pascoli di Kyrchyn, dove è stato inaugurato il villaggio «Universo dei nomadi» per i Giochi mondiali dei nomadi del 2026.\n\nDopo una passeggiata nel prato scendiamo al lago attraverso la gola di Grigoriev. La strada per Bishkek è lunga. Tieni libera la serata e, se devi prendere un volo, prenotalo per il giorno dopo."
+          "it": "Partiamo presto per la sponda nord dell’Issyk-Kul. La gola di Semyonovka sale verso i pascoli di Kyrchyn, dove è stato inaugurato il villaggio «Universo dei nomadi» per i Giochi mondiali dei nomadi del 2026.\n\nDopo una passeggiata nel prato scendiamo al lago attraverso la gola di Grigoriev. La strada per Bishkek è lunga. Tieni libera la serata e, se devi prendere un volo, prenotalo per il giorno dopo.",
+          "fr": "Nous partons tôt vers la rive nord de l’Issyk-Koul. Les gorges de Semenov conduisent aux pâturages de Kyrchyn, où le village « Univers des nomades » a ouvert pour les Jeux mondiaux nomades de 2026.\n\nAprès une balade dans la prairie, nous redescendons vers le lac par les gorges de Grigoriev. Le retour à Bichkek est long. Gardez la soirée libre et prévoyez votre vol le lendemain."
         },
         "ids": [
           "karkyra",
@@ -1207,7 +1361,8 @@
         "overnight": {
           "ru": "Финиш в Бишкеке",
           "en": "Finish in Bishkek",
-          "it": "Fine del viaggio a Bishkek"
+          "it": "Fine del viaggio a Bishkek",
+          "fr": "Arrivée à Bichkek"
         },
         "km": 482
       }
@@ -1216,12 +1371,14 @@
       {
         "ru": "Перед выездом проверим перевал Тосор, броды у Чатыр-Куля и дорогу в Каркыру. Если потребуется объезд, заранее согласуем его с вами. Тогда километраж и места ночёвок могут измениться.",
         "en": "Before departure we’ll check Tosor Pass, the fords near Chatyr-Kul and the road to Karkyra. If a detour is needed, we’ll agree on it with you. Distances and overnight stops may change.",
-        "it": "Prima della partenza verifichiamo le condizioni del passo Tosor, dei guadi vicino a Chatyr-Kul e della strada per Karkyra. Se serve una deviazione, la concordiamo con te. Distanze e pernottamenti possono cambiare."
+        "it": "Prima della partenza verifichiamo le condizioni del passo Tosor, dei guadi vicino a Chatyr-Kul e della strada per Karkyra. Se serve una deviazione, la concordiamo con te. Distanze e pernottamenti possono cambiare.",
+        "fr": "Avant le départ, nous vérifions le col de Tosor, les gués près de Chatyr-Koul et la route de Karkyra. En cas de détour, nous choisissons l’itinéraire avec vous. Les distances et les nuitées peuvent changer."
       },
       {
         "ru": "На грунтовых дорогах советуем планировать до 200 км в день. В программе указан весь пробег за день, включая асфальт.",
         "en": "Allow up to 200 km per day on unpaved roads. Daily distances include paved sections too.",
-        "it": "Prevedi fino a 200 km al giorno sulle strade sterrate. Le distanze giornaliere comprendono anche i tratti asfaltati."
+        "it": "Prevedi fino a 200 km al giorno sulle strade sterrate. Le distanze giornaliere comprendono anche i tratti asfaltati.",
+        "fr": "Prévoyez au maximum 200 km par jour sur les pistes. Les distances journalières incluent aussi les routes goudronnées."
       }
     ]
   }

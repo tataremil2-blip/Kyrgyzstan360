@@ -10,5 +10,7 @@ test("GPX retains revisits and omits invented roads and approaches",()=>{
   assert.equal(file.match(/<wpt /g).length,3);
   assert.equal(file.match(/<trkpt /g).length,2);
   assert.match(file,/Unverified.*b → a/);
+  const french=gpx([p,p],[{from:"a",to:"b",gaps:[[[75,41],[74,42]]]}],false,false,true);
+  assert.match(french,/Tronçon non vérifié.*a → b/);
   assert.match(file,/<trkpt lat="41" lon="75"/);
 });
