@@ -11,6 +11,9 @@
 .km .km-visit-note { font-size: 13px; color: var(--secondary); line-height: 1.45; }
 
 @media (max-width:760px), (max-height:500px) and (orientation:landscape) {
+  /* The sheet and location button already show the selected place name. */
+  .km.km-place-open:has(.km-locate:not(.km-picking)) .km-tooltip { display: none; }
+  .km .km-locate:not(.km-picking) > :is(i, span) { flex: none; white-space: nowrap; }
   .km .km-grip {
     display: flex; flex: none; height: 44px; align-items: center;
     margin: 0 7px; position: relative; color: var(--pine);

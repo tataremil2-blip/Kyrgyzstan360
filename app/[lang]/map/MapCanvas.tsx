@@ -176,7 +176,9 @@ export default function MapCanvas({stopOffset=0,city=noCity,approach,guest=false
           iconSize:[width+8,38],iconAnchor:[width/2+4-dx,19-dy],
           html:leader(dx,dy)+"<span>"+label+"</span>"
         });
-        const marker=L.marker(point(id),{title:text,alt:text,icon,zIndexOffset:active?2200:1300})
+        // Draw offset leaders behind badges at their actual coordinates.
+        const zIndexOffset=active?2200:(dx||dy)?1300:1500;
+        const marker=L.marker(point(id),{title:text,alt:text,icon,zIndexOffset})
           .addTo(ordinary).on("click",()=>choose(id));
         const tip=document.createElement("span");tip.textContent=text;
         marker.bindTooltip(tip,{permanent:active&&!preserveView,direction:"top",offset:[dx,dy-14],className:"km-tooltip"});
