@@ -88,8 +88,10 @@ body:has(.gt-dialog[open]) { overflow: hidden; }
   .gt-car img { aspect-ratio: 16 / 9; }
   .gt-nav { column-gap: 18px; }
 }
-@media (max-width: 800px) {
+@media (max-width: 850px) {
   .gt-reserve { display: grid; gap: 18px; }
+}
+@media (max-width: 800px) {
   .group-jeep-tour .tour-map-days { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .group-jeep-tour .tour-map-days button { line-height: 1.2; padding: 6px 3px; }
 

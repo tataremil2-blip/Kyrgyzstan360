@@ -280,6 +280,9 @@ for (const lang of ["ru", "en"]) {
     }
   });
 
+}
+
+for (const lang of ["ru", "en", "fr"]) {
   test(lang + " group dates keep all starts, cover seven days and open the correct enquiry", async () => {
     const { group } = createRequire(import.meta.url)("../lib/travel/tour-offers.json");
     const locale = { useLocale: () => ({ locale: lang }), useTranslator: () => text => text };
@@ -305,7 +308,13 @@ for (const lang of ["ru", "en"]) {
     }).default;
     const html = renderToStaticMarkup(await GroupTour({ lang }));
     assert.ok(html.includes(group[lang].amount));
-    assert.equal(html.includes('id="faq"'), lang === "en");
+    assert.equal(html.includes('id="faq"'), lang === "en" || lang === "fr");
+    if (lang === "fr") {
+      assert.match(html, /Dates de départ en 2027/);
+      assert.match(html, /Faut-il un permis pour le lac Kel-Suu/);
+      assert.ok(html.includes(group.fr.amount + " par personne"));
+      assert.doesNotMatch(html, /trip=Group\+tour|trip=Group\+expedition|2027 départs/);
+    }
     assert.equal(html.includes("Do I need a permit for Kel-Suu?"), lang === "en");
     assert.doesNotMatch(html, /<table|164 400|180 300|204 800|1,880|8 дней|8 days/);
     const dates = Array.from(html.matchAll(/aria-label="([^"]+ 2027)" aria-haspopup="dialog"/g), m => m[1]);
@@ -319,12 +328,16 @@ for (const lang of ["ru", "en"]) {
     }));
     const url = new URL(link.match(/href="([^"]+)"/)[1].replaceAll("&amp;", "&"), "https://example.invalid");
     assert.equal(url.pathname, "/plan-your-trip");
+    if (lang === "fr") assert.match(url.searchParams.get("trip"), /Circuit en groupe/);
     const details = await inspect(lang, Object.fromEntries(url.searchParams));
     assert.equal(details.source, "group");
     assert.equal(details.initialDuration, "7");
     assert.equal(details.initialTravelDates, dates[10]);
   });
 
+}
+
+for (const lang of ["ru", "en"]) {
   test(lang + " flagship page uses all ten day photos and transfers ten days to a quote request", async () => {
     const programme = tours.find(t => t.id === "highland-loop");
     const files = new Set();

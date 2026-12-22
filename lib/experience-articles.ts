@@ -183,14 +183,14 @@ export function experienceArticle(slug: string, lang: Locale, previewGuidebook =
         paragraphs: [
           t("Если хочется дольше погулять в каньонах или встретить рассвет у юрты, поедем вашей компанией. За шесть дней мы проедем от Бишкека к Сон-Кулю и Кёль-Суу, а затем вернёмся вдоль Иссык-Куля. Подберём темп, прогулки и ночёвки вместе.", "For time to explore the canyons or catch sunrise by your yurt, travel with just your own party. Our six-day route runs from Bishkek to Song-Kul and Kel-Suu and back via Issyk-Kul. We’ll choose the pace, walks and overnight stops together.", "Per il tempo di esplorare i canyon o prendere l'alba dal vostro yurt, viaggiare con la vostra festa. Il nostro percorso di sei giorni va da Bishkek a Song-Kul e Kel-Suu e torna attraverso Issyk-Kul. Sceglieremo il ritmo, le passeggiate e le fermate di notte insieme.", "Pour explorer un canyon à votre rythme ou voir le soleil se lever depuis votre yourte, partez entre vous. En six jours, nous rejoignons le Son-Koul et le Kel-Suu depuis Bichkek, puis rentrons par l’Issyk-Koul. Nous choisissons ensemble le rythme, les balades et les étapes pour la nuit."),
         ],
-        links: [[t("Индивидуальный джип-тур", "6-day private jeep tour and cost comparison", "Tour privato di jeep", "Circuit privé en 4×4"), "/tours/individual"]],
+        links: [[t("Индивидуальный джип-тур", "6-day private jeep tour and cost comparison", "Tour privato di jeep", "Circuit privé de 6 jours et budget pour deux"), "/tours/individual"]],
       },
       {
         heading: t("Групповой джип-тур", "A group jeep tour", "Un tour di jeep di gruppo", "En groupe à bord d’un 4×4"),
         paragraphs: [
-          t("Можно забронировать одно место и присоединиться к группе от трёх человек. За семь дней доберёмся до караван-сарая Таш-Рабат, побываем у озера Кёль-Суу и на южном берегу Иссык-Куля. Едем на комфортабельных внедорожниках. Даты и условия участия есть в программе.", "Book one seat and join a group of three or more. Over seven days we’ll visit Tash Rabat caravanserai, Kel-Suu Lake and the south shore of Issyk-Kul in comfortable 4×4s. See the programme for dates and booking details.", "Prenota un posto e unisciti a un gruppo di tre o più. Oltre sette giorni visiteremo Tash Rabat caravanserai, Kel-Suu Lake e la riva sud di Issyk-Kul in confortevole 4×4s. Consulta il programma per date e dettagli di prenotazione.", "Réservez votre place dans un groupe d’au moins trois personnes. En sept jours, nous découvrons le caravansérail de Tash Rabat, le lac Kel-Suu et la rive sud de l’Issyk-Koul à bord de 4×4 confortables. Consultez le programme pour connaître les dates et les modalités de réservation."),
+          t("Можно забронировать одно место и присоединиться к группе от трёх человек. За семь дней доберёмся до караван-сарая Таш-Рабат, побываем у озера Кёль-Суу и на южном берегу Иссык-Куля. Едем на комфортабельных внедорожниках. Даты и условия участия есть в программе.", "Book one seat and join a group of three or more. Over seven days we’ll visit Tash Rabat caravanserai, Kel-Suu Lake and the south shore of Issyk-Kul in comfortable 4×4s. See the programme for dates and booking details.", "Prenota un posto e unisciti a un gruppo di tre o più. Oltre sette giorni visiteremo Tash Rabat caravanserai, Kel-Suu Lake e la riva sud di Issyk-Kul in confortevole 4×4s. Consulta il programma per date e dettagli di prenotazione.", "Vous voyagez en solo ? Demandez une place sur l’un des départs de Bichkek. Le groupe part dès trois participants. En sept jours, nous passons par le caravansérail de Tach Rabat, le lac Kel-Suu et la rive sud de l’Issyk-Koul."),
         ],
-        links: [[t("Программа и даты заездов", "7-day group jeep tour and departure dates", "Date del tour di gruppo e itinerario", "Dates et itinéraire du circuit en groupe"), "/tours/group"]],
+        links: [[t("Программа и даты заездов", "7-day group jeep tour and departure dates", "Date del tour di gruppo e itinerario", "Circuit de 7 jours et dates de départ"), "/tours/group"]],
       },
       {
         heading: t("Если берёте внедорожник напрокат", "If you rent your own 4×4", "Se noleggiate il vostro 4×4", "Si vous louez un 4×4"),
@@ -204,6 +204,14 @@ export function experienceArticle(slug: string, lang: Locale, previewGuidebook =
           [t("Аренда внедорожников", "4×4 rental", "Noleggio di fuoristrada", "Location de 4×4"), "/rent#vehicles"],
         ],
       },
+      ...(lang === "fr" ? [{
+        heading: "Où trouver les traces GPX de ces circuits ?",
+        paragraphs: [
+          "Sur la page du circuit qui vous intéresse, choisissez « Ouvrir KyrgyzMap ». Avec un accès Premium, vous pouvez télécharger la trace GPX du circuit complet ou sélectionner une journée pour exporter cette étape.",
+          "Avant le départ, vérifiez auprès de votre loueur que les pistes prévues sont autorisées. La trace indique le parcours prévu. L’ouverture des cols dépend des conditions sur place.",
+        ],
+        links: [["Découvrir KyrgyzMap et les exports GPX", "/kyrgyzmap"]] as ArticleLink[],
+      }] : []),
     ],
     more: [[t("Маршруты для 4×4", "More 4×4 routes", "Più 4×4 percorsi", "Autres itinéraires en 4×4"), "/guides/kyrgyzstan-4x4-routes"]],
   };
