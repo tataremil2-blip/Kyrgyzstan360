@@ -4,7 +4,7 @@ export const snowGuide: TravelGuide = {
   published: "2026-12-20", updated: "2026-12-20",
   inquiry: {
     ru: { label: "Обсудить катание в Караколе и Жыргалане", context: "Хочу подобрать зимнюю программу в Караколе или Жыргалане с учётом уровня катания нашей группы." },
-    en: { label: "Plan a ski trip to Karakol and Jyrgalan", context: "I’d like to plan a ski trip to Karakol or Jyrgalan that suits our group’s experience." },
+    en: { label: "Plan a ski trip to Karakol and Jyrgalan", context: "I’d like to plan a ski trip to Karakol or Jyrgalan that suits our group’s experience." }, it: { label: "Organizza un viaggio in sci a Karakol e Jyrgalan", context: "Vorrei pianificare un viaggio in sci a Karakol o Jyrgalan che si adatta all'esperienza del nostro gruppo." },
   },
   slug: "karakol-jyrgalan-skiing",
   image: "/field/ski-forest.webp",
@@ -73,5 +73,34 @@ export const snowGuide: TravelGuide = {
     tip: "Send your guide a short clip of each person skiing or riding a typical run. It makes matching terrain to the group much easier when everyone says they’re a confident intermediate.",
     mapLabel: "Map the winter route",
     relatedLabel: "See the 8-day trip",
+  },
+  it: {
+    title: "Sciare in Kirghizistan — Karakol o Jyrgalan?",
+    category: "Sci e snowboard",
+    description: "Confronta sci con ski-served a Karakol con guida gratuita a Jyrgalan. Contare giorni reali sulla neve, decidere dove dormire e pianificare cosa chiedere alla tua guida.",
+    alt: "Uno sciatore in una giacca arancione accanto alla foresta di abete a Karakol",
+    lead: "Con due giorni di neve e amici che sciano a velocità diverse, io baserei il viaggio a Karakol. Se tutti sono comodi in neve profonda e non curata, farei spazio anche per una giornata a Jyrgalan. Ecco come divido la settimana.",
+    tableTitle: "Quale zona si adatta al tuo gruppo?",
+    rows: [
+      ["Karakol", "Sollevamenti e piste curate. Spaccare per abilità e incontrarsi di nuovo in fondo."],
+      ["Jyrgalan", "Una giornata guidata nel paese. Il terreno dipende dalle condizioni della neve e dall’esperienza di tutto il gruppo."],
+      ["Ala-Too", "Un cambio di scenario per un altro giorno di resort, con un ritorno a Karakol quella sera."],
+    ],
+    sections: [
+      { heading: "Contare i giorni che in realtà scierai", paragraphs: [
+        "La nostra spedizione di otto giorni comprende quattro giorni di sci o di equitazione. Ci incontriamo a Bishkek il primo giorno. Il viaggio lungo Issyk-Kul il giorno successivo ci porta oltre i canyon Ak-Sai e le scogliere rosse di Jeti-Oguz. Arriviamo a Karakol la sera.",
+        "Tengo la nostra prima mattina sulla neve per le piste a Karakol. Alcune piste mi dicono che a chi piacciono i lunghi giri, che hanno bisogno di frequenti pause e quanto velocemente il gruppo torna insieme. C'è tempo per regolare le rilegature o scambiare un paio di stivali prima di dirigere più lontano afield.",
+      ] },
+      { heading: "Che giornata in Jyrgalan coinvolge", paragraphs: [
+        "Abbiamo messo da parte il giorno quattro per la gola di Karakol e il giorno cinque per la valle di Jyrgalan. Un gatto di neve può portarci fino a un punto di partenza. La nostra guida sceglie terreno dopo la valutazione del tempo, della stabilità della neve, delle condizioni di valanga e della capacità di gruppo. Cambiamo i piani se le condizioni escludono una discesa.",
+        "Prima di prenotare, descrivere il tuo ultimo giorno di riposo pista. Tutti che entrano in un terreno valanga hanno bisogno di un ricetrasmettitore, sonda e pala, e l'allenamento per usarli. Chiedi alla tua guida circa il noleggio di attrezzature e requisiti di formazione ben prima di viaggiare.",
+      ] },
+      { heading: "Hai bisogno di spostare hotel?", paragraphs: [
+        "Per un giorno fuori, preferisco lasciare i bagagli principali a Karakol. Se rimani nella valle, concorda su chi muoverà le borse da sci e dove è possibile asciugare i stivali. Seguiamo Jyrgalan con una giornata di resort a Ala-Too e una serata alle sorgenti calde.",
+      ] },
+    ],
+    tip: "Invia la tua guida un breve clip di ogni persona sciare o cavalcare una corsa tipica. Rende il terreno corrispondente al gruppo molto più facile quando tutti dicono che sono un intermedio sicuro.",
+    mapLabel: "Mappa del percorso invernale",
+    relatedLabel: "Vedi il viaggio di 8 giorni",
   },
 };

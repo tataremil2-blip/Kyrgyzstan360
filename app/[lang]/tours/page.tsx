@@ -29,39 +29,39 @@ function summerPrograms(lang: Locale): Program[] {
   return [
     {
       href: "/tours/individual", image: tourPhotos.songKul.src, imagePosition: tourPhotos.songKul.position, alt: tourPhotos.songKul.alt[lang],
-      title: ru ? "Горы и озёра Кыргызстана" : "Mountains and lakes of Kyrgyzstan",
-      duration: ru ? "6 дней" : "6 days", format: ru ? "Индивидуальный тур" : "Private tour",
-      description: ru ? "Ночь в юрте у Сон-Куля, прогулка к Кель-Суу и водопады Барскоона. Меняем остановки и темп поездки под вас." :
+      title: lang === "it" ? "Montagne e laghi del Kirghizistan" : ru ? "Горы и озёра Кыргызстана" : "Mountains and lakes of Kyrgyzstan",
+      duration: lang === "it" ? "6 giorni" : ru ? "6 дней" : "6 days", format: lang === "it" ? "Tour privato" : ru ? "Индивидуальный тур" : "Private tour",
+      description: lang === "it" ? "Dormi in yurta sul Song-Kul, raggiungi a piedi il lago Kel-Suu e visita le cascate di Barskoon. Adattiamo le tappe e il ritmo del viaggio alle tue preferenze." : ru ? "Ночь в юрте у Сон-Куля, прогулка к Кель-Суу и водопады Барскоона. Меняем остановки и темп поездки под вас." :
         "Sleep in a yurt by Song-Kul, walk to Kel-Suu and visit the Barskoon waterfalls. We can adapt the stops and pace to suit you.",
     },
     {
       href: "/tours/group", image: tourPhotos.jeep.src, imagePosition: tourPhotos.jeep.position, alt: tourPhotos.jeep.alt[lang],
-      title: ru ? "Экспедиция на внедорожниках" : "Kyrgyzstan by 4×4",
-      duration: ru ? "7 дней" : "7 days", format: ru ? "Групповой тур" : "Group tour",
-      description: ru ? "От Бишкека к Сон-Кулю и караван-сараю Таш-Рабат. Дальше едем к Кель-Суу и через перевал выходим на южный берег Иссык-Куля." :
+      title: lang === "it" ? "Il Kirghizistan in fuoristrada" : ru ? "Экспедиция на внедорожниках" : "Kyrgyzstan by 4×4",
+      duration: lang === "it" ? "7 giorni" : ru ? "7 дней" : "7 days", format: lang === "it" ? "Tour di gruppo" : ru ? "Групповой тур" : "Group tour",
+      description: lang === "it" ? "Da Bishkek alle yurte del Song-Kul e al caravanserraglio di Tash Rabat. Proseguiremo verso Kel-Suu, poi scenderemo dal passo Tosor fino alla sponda sud dell’Issyk-Kul." : ru ? "От Бишкека к Сон-Кулю и караван-сараю Таш-Рабат. Дальше едем к Кель-Суу и через перевал выходим на южный берег Иссык-Куля." :
         "Travel from Bishkek to Song-Kul and the Tash Rabat caravanserai, then on to Kel-Suu and over the pass to Issyk-Kul’s south shore.",
     },
     {
       href: "/tours/highland-loop", image: tourPhotos.cliffs.src, imagePosition: tourPhotos.cliffs.position, alt: ru ? "Скалы у воды на озере Кёль-Суу" : tourPhotos.cliffs.alt.en,
-      title: ru ? "Большое путешествие по Кыргызстану" : "The Grand Kyrgyzstan Road Trip",
-      duration: ru ? "10 дней" : "10 days", format: ru ? "До 4 гостей" : "Up to 4 guests",
-      description: ru ? "Верхом по Чон-Кемину, на катере между скал Кель-Суу и на джипе к горячим источникам Энильчека. Проведём ночь среди гор в долине Каркыра." :
+      title: lang === "it" ? "Il grande viaggio in Kirghizistan" : ru ? "Большое путешествие по Кыргызстану" : "The Grand Kyrgyzstan Road Trip",
+      duration: lang === "it" ? "10 giorni" : ru ? "10 дней" : "10 days", format: lang === "it" ? "Fino a 4 ospiti" : ru ? "До 4 гостей" : "Up to 4 guests",
+      description: lang === "it" ? "A cavallo nella valle di Chon-Kemin, in barca fra le pareti di roccia del Kel-Suu e in fuoristrada fino alle sorgenti calde di Enilchek. Passeremo una notte fra le montagne di Karkyra." : ru ? "Верхом по Чон-Кемину, на катере между скал Кель-Суу и на джипе к горячим источникам Энильчека. Проведём ночь среди гор в долине Каркыра." :
         "Ride through Chon-Kemin on horseback, cruise between the cliffs of Kel-Suu and drive to the hot springs of Enilchek. Spend a night in the Karkyra valley.",
     },
     {
       href: "/tours/osh-to-bishkek", image: "/journeys/12-days/camp-by-lake.jpeg", imagePosition: "center 47%",
-      alt: ru ? "Вид из палатки на озеро Сары-Челек" : "Looking out from a tent at Sary-Chelek Lake",
-      title: ru ? "Из Оша в Бишкек через горные озёра" : "Osh to Bishkek via the mountain lakes",
-      duration: ru ? "12 дней" : "12 days", format: ru ? "Индивидуальный тур" : "Private tour",
-      description: ru ? "Разобьём лагерь у Сары-Челека, переночуем в юрте на Сон-Куле и оставим целый день на Кёль-Суу. Из Каракола поедем к горячим источникам Энылчека." :
+      alt: lang === "it" ? "Il lago Sary-Chelek visto da una tenda" : ru ? "Вид из палатки на озеро Сары-Челек" : "Looking out from a tent at Sary-Chelek Lake",
+      title: lang === "it" ? "Da Osh a Bishkek fra i laghi di montagna" : ru ? "Из Оша в Бишкек через горные озёра" : "Osh to Bishkek via the mountain lakes",
+      duration: lang === "it" ? "12 giorni" : ru ? "12 дней" : "12 days", format: lang === "it" ? "Tour privato" : ru ? "Индивидуальный тур" : "Private tour",
+      description: lang === "it" ? "Campeggeremo sulle rive del Sary-Chelek, dormiremo in yurta sul Song-Kul e dedicheremo una giornata intera al Kel-Suu. Da Karakol saliremo in montagna verso le sorgenti calde di Enilchek." : ru ? "Разобьём лагерь у Сары-Челека, переночуем в юрте на Сон-Куле и оставим целый день на Кёль-Суу. Из Каракола поедем к горячим источникам Энылчека." :
         "Camp by Sary-Chelek, sleep in a yurt on Song-Kul and spend a full day at Kel-Suu. From Karakol, head into the mountains to the hot springs of Enilchek.",
     },
     {
       href: "/tours/central-asia-25-days", image: "/journeys/25-days/central-asia-tiled-arch-orange.jpg", imagePosition: "center 53%",
-      alt: ru ? "Путешественник под мозаичной аркой в Узбекистане" : "A traveller beneath a tiled arch in Uzbekistan",
-      title: ru ? "Из Ташкента в Алматы через четыре страны" : "Four countries from Tashkent to Almaty",
-      duration: ru ? "25 дней" : "25 days", format: ru ? "Индивидуальная экспедиция" : "Private expedition",
-      description: ru ? "От Семи озёр в Таджикистане до старых кварталов Самарканда и кораблей Муйнака. Через горы Кыргызстана поедем к Кольсайским озёрам и Чарынскому каньону в Казахстане." :
+      alt: lang === "it" ? "Un viaggiatore sotto un arco decorato a mosaico in Uzbekistan" : ru ? "Путешественник под мозаичной аркой в Узбекистане" : "A traveller beneath a tiled arch in Uzbekistan",
+      title: lang === "it" ? "Quattro Paesi da Tashkent ad Almaty" : ru ? "Из Ташкента в Алматы через четыре страны" : "Four countries from Tashkent to Almaty",
+      duration: lang === "it" ? "25 giorni" : ru ? "25 дней" : "25 days", format: lang === "it" ? "Spedizione privata" : ru ? "Индивидуальная экспедиция" : "Private expedition",
+      description: lang === "it" ? "Dai Sette Laghi del Tagikistan ai quartieri storici di Samarcanda e alle navi di Muynak. Attraverseremo le montagne del Kirghizistan per raggiungere i laghi di Kolsai e il canyon di Charyn in Kazakistan." : ru ? "От Семи озёр в Таджикистане до старых кварталов Самарканда и кораблей Муйнака. Через горы Кыргызстана поедем к Кольсайским озёрам и Чарынскому каньону в Казахстане." :
         "Visit Tajikistan’s Seven Lakes, walk through Samarkand and see the ships at Muynak. Cross the mountains of Kyrgyzstan to the Kolsai Lakes and Charyn Canyon in Kazakhstan.",
     },
   ];
@@ -71,8 +71,8 @@ function winterPrograms(lang: Locale): Program[] {
   const ru = lang === "ru";
   return winterOffers(lang).map(offer => {
     const weekend = offer.href.includes("/ski-weekend-");
-    const format = weekend ? (ru ? "До 4 гостей" : "Up to 4 guests") :
-      offer.category === "ski" ? (ru ? "Индивидуальный тур" : "Private tour") : (ru ? "Экспедиция 4×4" : "4×4 expedition");
+    const format = weekend ? (lang === "it" ? "Fino a 4 ospiti" : ru ? "До 4 гостей" : "Up to 4 guests") :
+      offer.category === "ski" ? (lang === "it" ? "Tour privato" : ru ? "Индивидуальный тур" : "Private tour") : (lang === "it" ? "Spedizione in 4×4" : ru ? "Экспедиция 4×4" : "4×4 expedition");
     const title = travelIdeas[lang].find(idea => idea.href === offer.href)?.title ?? offer.title;
     return { ...offer, title, format };
   });
@@ -96,7 +96,7 @@ function ProgramCard({ program, lang }: { program: Program; lang: Locale }) {
       </small>}
       <div className="catalog-price">
         <div><strong>{offer.amount}</strong><small>{offer.unit}</small></div>
-        <span className="catalog-open" aria-hidden="true">{lang === "ru" ? "Программа" : "Itinerary"} <span>→</span></span>
+        <span className="catalog-open" aria-hidden="true">{lang === "it" ? "Itinerario" : lang === "ru" ? "Программа" : "Itinerary"} <span>→</span></span>
       </div>
     </div>
   </article>;
@@ -106,20 +106,20 @@ export default async function ToursPage({ params }: PageProps<"/[lang]/tours">) 
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const ru = lang === "ru";
-  const t = (ruCopy: string, enCopy: string) => ru ? ruCopy : enCopy;
-  const summer = t("Летние туры", "Summer tours");
-  const winter = t("Зимние туры", "Winter tours");
-  const together = t("Своей группой", "Custom groups");
+  const t = (ruCopy: string, enCopy: string, it = enCopy) => lang === "it" ? it : ru ? ruCopy : enCopy;
+  const summer = t("Летние туры", "Summer tours", "Tour estivi");
+  const winter = t("Зимние туры", "Winter tours", "Tour invernali");
+  const together = t("Своей группой", "Custom groups", "Con il tuo gruppo");
   return <main className="k360-home k360-landing tour-index">
     <SeoJsonLd data={pageSchema(lang, "/tours")} />
     <LandingHeader lang={lang} catalog />
     <div className="k360-container">
       <section className="catalog-intro">
-        <h1>{t("Туры по Кыргызстану и Центральной Азии", "Tours in Kyrgyzstan and Central Asia")}</h1>
+        <h1>{t("Туры по Кыргызстану и Центральной Азии", "Tours in Kyrgyzstan and Central Asia", "Tour in Kirghizistan e in Asia centrale")}</h1>
         <p>{t("Индивидуальные и групповые поездки с местными гидами. Откройте тур, чтобы увидеть маршрут по дням, условия и даты выезда.",
-          "Private and group trips with local guides. Open a tour to see the daily itinerary, what’s included and departure options.")}</p>
-        <nav aria-label={t("Выбрать тур", "Choose a tour")}>
-          <a href="#summer">{t("Лето", "Summer")}</a><a href="#winter">{t("Зима", "Winter")}</a><a href="#custom">{together}</a>
+          "Private and group trips with local guides. Open a tour to see the daily itinerary, what’s included and departure options.", "Viaggi privati e di gruppo con guide locali. Scegli un tour per scoprire il programma giorno per giorno, i servizi inclusi e le date di partenza.")}</p>
+        <nav aria-label={t("Выбрать тур", "Choose a tour", "Scegli un tour")}>
+          <a href="#summer">{t("Лето", "Summer", "Estate")}</a><a href="#winter">{t("Зима", "Winter", "Inverno")}</a><a href="#custom">{together}</a>
         </nav>
       </section>
       <section id="summer" className="k360-section catalog-season">
@@ -138,15 +138,15 @@ export default async function ToursPage({ params }: PageProps<"/[lang]/tours">) 
         <Image src={tourPhotos.camp.src} width={560} height={350} sizes="(max-width: 700px) 100vw, 42vw"
           alt={tourPhotos.camp.alt[lang]} />
         <div>
-          <p className="k360-kicker">{t("Для своей группы · от 3 гостей", "Custom groups · 3 or more guests")}</p>
-          <h2>{t("Экспедиция по бездорожью", "Off-road expedition")}</h2>
+          <p className="k360-kicker">{t("Для своей группы · от 3 гостей", "Custom groups · 3 or more guests", "Viaggi su misura · da 3 partecipanti")}</p>
+          <h2>{t("Экспедиция по бездорожью", "Off-road expedition", "Spedizione in fuoristrada")}</h2>
           <p>{t("Для тех, кто хочет поехать дальше по горным дорогам. Подберём маршрут под опыт вашей группы. Сроки и стоимость в сомах согласуем по запросу.",
-            "Head farther into the mountains on a route tailored to your group’s experience. Dates, duration and price in KGS are available on request.")}</p>
-          <LocalizedAnchor className="k360-primary-button" href="/tours/extreme-group">{t("Посмотреть тур", "View tour")} <span aria-hidden="true">→</span></LocalizedAnchor>
+            "Head farther into the mountains on a route tailored to your group’s experience. Dates, duration and price in KGS are available on request.", "Spingiti più lontano sulle strade di montagna. Sceglieremo il percorso in base all’esperienza del tuo gruppo. Scrivici per concordare le date, la durata e il prezzo in som kirghisi (KGS).")}</p>
+          <LocalizedAnchor className="k360-primary-button" href="/tours/extreme-group">{t("Посмотреть тур", "View tour", "Scopri il tour")} <span aria-hidden="true">→</span></LocalizedAnchor>
         </div>
       </section>
     </div>
-    <FieldClips lang={lang} clips={tourClips} title={t("Летние остановки на маршрутах", "Summer stops along the way")} />
+    <FieldClips lang={lang} clips={tourClips} title={t("Летние остановки на маршрутах", "Summer stops along the way", "Le tappe dei nostri viaggi estivi")} />
     <ReadingLinks lang={lang} items={["seasons", "week", "length", "budget", "snow"]} />
   </main>;
 }

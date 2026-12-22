@@ -1,5 +1,6 @@
 "use client";
 
+import type { Locale } from "@/lib/i18n";
 import { useEffect, useRef, useState } from "react";
 import { trackPublicEvent } from "../analytics";
 
@@ -51,6 +52,11 @@ const copy = {
     expired: "Verification expired. Please verify again.",
     retry: "Retry verification",
   },
+  it: {
+    unavailable: "La verifica del modulo è temporaneamente indisponibile.",
+    expired: "La verifica è scaduta. Ripeti la verifica.",
+    retry: "Ripeti la verifica",
+  },
   ru: {
     unavailable: "Проверка формы временно недоступна.",
     expired: "Срок проверки истёк. Пройдите её ещё раз.",
@@ -61,7 +67,7 @@ type Failure = "unavailable" | "expired";
 
 export default function Turnstile({ locale, reset, onToken, action = "trip_request", previewLogin = false }: {
   previewLogin?: boolean;
-  action?: "trip_request" | "trip_pdf" | "book_checkout" | "travel_login"; locale: "en" | "ru"; reset: number; onToken: (token: string) => void;
+  action?: "trip_request" | "trip_pdf" | "book_checkout" | "travel_login"; locale: Locale; reset: number; onToken: (token: string) => void;
 }) {
   const siteKey = action === "travel_login" && previewLogin
     ? "1x00000000000000000000AA" : process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;

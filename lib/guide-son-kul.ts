@@ -4,7 +4,7 @@ export const sonKulGuide: TravelGuide = {
   published: "2026-12-20", updated: "2026-12-20",
   inquiry: {
     ru: { label: "Подобрать поездку на Сон-Куль", context: "Хочу провести ночь в юрте на Сон-Куле. Помогите выбрать подъезд на наши даты и посчитать дорогу, проживание и прогулку верхом." },
-    en: { label: "Plan my stay at Song-Kul", context: "I’d like to spend a night in a yurt at Song-Kul. Please suggest an approach for our dates and quote transport, accommodation and a horse ride." },
+    en: { label: "Plan my stay at Song-Kul", context: "I’d like to spend a night in a yurt at Song-Kul. Please suggest an approach for our dates and quote transport, accommodation and a horse ride." }, it: { label: "Organizza il mio soggiorno a Song-Kul", context: "Vorrei trascorrere una notte in una yurt a Song-Kul. Si prega di suggerire un approccio per le nostre date e il trasporto preventivo, alloggio e un giro a cavallo." },
   },
   slug: "song-kul-lake",
   image: "/map-photos/77617743.jpg",
@@ -100,5 +100,47 @@ export const sonKulGuide: TravelGuide = {
     tip: "Ask your host for two pins before you book. One should mark the yurt and the other the parking spot. Save both on your phone along with your host’s name and the dinner time.",
     mapLabel: "Map the drive via Kochkor",
     relatedLabel: "10-day tour with a night at Song-Kul",
+  },
+  it: {
+    title: "Song-Kul Lake da Bishkek — quando andare e dove rimanere",
+    category: "Laghi di montagna",
+    description: "Seguire la strada via Kochkor e Kalmak-Ashuu Pass, espellere il costo di una yurt a Song-Kul e scegliere tra una breve corsa e un trekking da Kyzart.",
+    alt: "Un cavaliere sul pascolo sopra il lago Song-Kul con cime ricoperte di neve oltre",
+    lead: "Quando Song-Kul entra in vista oltre il passaggio, si può ancora avere un'ora di auto per gli yurts lungo il lago. Permetterò almeno una notte al lago. Lascia la sera per una passeggiata lungo la riva e la mattina successiva per un giro attraverso i pascoli.",
+    tableTitle: "La strada verso la riva sud",
+    rows: [
+      ["Miglior tempo per una prima visita", "Io sceglierei luglio o agosto."],
+      ["Bishkek → Kochkor", "Circa 194 km. Fermatevi qui per pranzo e per un aggiornamento stradale."],
+      ["Kochkor → Kalmak-Ashuu → Song-Kul", "Circa 125 km di più al punto di accesso stradale per il nostro pin lago."],
+      ["Tempo di guida", "KyrgyzMap stime 5 hr 30 min da Bishkek prima delle pause. Da parte mia, una giornata intera."],
+      ["Elevazione del lago", "3.016 metri. Tenere uno strato caldo a portata di mano."],
+    ],
+    sections: [
+      { heading: "Quando si può attraversare il pass e rimanere in una yurt?", paragraphs: [
+        "Le date di accesso stradale e di apertura del campo possono differire. Da maggio a novembre, controllo quali passaggi sono aperti per le date di ogni viaggio. Ak-Sai Travel, per esempio, elenca una stagione da giugno a settembre. In maggio o ottobre, confermare che un ospite può mettere su anche se la strada è aperta.",
+        "Il giorno prima di partire, chiedi al tuo ospite se un veicolo ha fatto attraverso da Kochkor quel giorno e quale approccio raccomandano. Se la neve ha chiuso il passaggio, io starei a Kochkor. Le strade di accesso non ottengono sgomberi regolari in inverno. Discutere una visita invernale separatamente con una guida locale.",
+      ] },
+      { heading: "Trovare il vostro campo via Kochkor", paragraphs: [
+        "Da Bishkek, seguire Boom Gorge in direzione di Balykchy, poi prendere la strada per Kochkor. Da lì il percorso sale sul Passo Kalmak-Ashuu. Preferisco un 4×4 ad alta chiarezza per questo tratto. Se viaggiate senza auto, organizzare un trasferimento a Kochkor al vostro campo particolare e concordare su un tempo di recupero di ritorno.",
+        "Il nostro spillo segna un posto sulla riva sud. Ricevi le coordinate del tuo host prima di lasciare Kochkor. Quando diversi gruppi di yurts bianchi vengono immediatamente in vista, una prenotazione che dice solo Song-Kul ti dà molto poco da andare avanti.",
+      ] },
+      { heading: "Che notte in un yurt costa",
+        photo: {
+          src: "/journeys/12-days/yurt-sunset.jpeg", position: "50% 88%",
+          alt: "I brividi accanto all'acqua contro un tramonto arancione",
+          caption: "Arrivare in luce del giorno per trovare il vostro yurt e camminare fino alla riva prima del tramonto.",
+        },
+        paragraphs: [
+        "Controlla se stai pagando per un letto o l'intera yurt. Chiedi come la yurt è riscaldata la sera, dove sono le docce e quando viene servita la cena. Le famiglie possono voler controllare quanti letti saranno pronti e se i bambini possono mangiare prima.",
+        "Per un esempio di riva sud, UlushYurts elenca un intero yurt a $100 al giorno senza colazione. Per due persone che si dividono l'affitto, che è $50 ciascuno per l'alloggio. Lo stesso campo elenca un giro di cavalli a $10 all'ora. Chiedi un preventivo per le tue date, compresi i pasti e una guida per il tuo gruppo.",
+      ] },
+      { heading: "Un'ora in sella o tre giorni in montagna?", paragraphs: [
+        "Per un primo giro, iniziare al campo dopo la colazione e cerchio indietro al vostro yurt. Se volete una giornata piena sui pascoli estivi, prenotate una seconda notte. In questo modo si può tornare al campo per pranzo e decidere come trascorrere il pomeriggio.",
+        "Si può anche raggiungere il lago a cavallo su un trek di tre giorni dal lato Kyzart. Il primo giorno ti porta ai pascoli di Kilemche. Il giorno due si attraversano le montagne a Song-Kul, con il viaggio di ritorno il giorno tre. Dite alla guida quanto guida ogni persona ha fatto e concordate su come i vostri bagagli viaggiano.",
+      ] },
+    ],
+    tip: "Chiedi al tuo ospite due perni prima di prenotare. Si dovrebbe segnare lo yurt e l'altro il posto di parcheggio. Salvare sia sul telefono con il nome del vostro ospite e l'ora di cena.",
+    mapLabel: "Mappa l'unità via Kochkor",
+    relatedLabel: "Tour di 10 giorni con una notte a Song-Kul",
   },
 };

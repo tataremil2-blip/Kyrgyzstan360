@@ -11,7 +11,7 @@ import "./budget-actions.css";
 type Draft = {ids:string[];input:BudgetInput;saved?:SavedBudget};
 export type BudgetCache = Record<string,Draft>;
 type Props = {
-  lang:"ru"|"en"; owner:string; route:BudgetRoute; name:(id:string,locale:"ru"|"en")=>string;
+  lang:"ru" | "en" | "it"; owner:string; route:BudgetRoute; name:(id:string,locale:"ru" | "en" | "it")=>string;
   roadKm?:number; days?:StayDay[]; source?:SavedBudget; resume?:boolean; bookTitle?:string;
   drafts:BudgetCache; remember:(key:string,draft:Draft)=>void;
   busy:boolean;download:(snapshot:EstimateSnapshot)=>Promise<void>;
@@ -20,8 +20,7 @@ type Props = {
 const slot = (route:BudgetRoute)=>route.tour?"tour-"+route.tour:route.guide?"guide-"+route.guide:"custom";
 
 export default function RouteBudget({lang,owner,route,name,roadKm,days,source,resume,bookTitle,drafts,remember,onExport,busy,download}:Props) {
-  const ru=lang==="ru";
-  const t=(en:string,ruText:string)=>ru?ruText:en;
+  const t=(en:string,ruText:string, it: string)=>lang === "ru" ? ruText : lang === "it" ? it : en;
   const key=slot(route);
   const router=useRouter();
   const draft=drafts[key];
@@ -54,9 +53,9 @@ export default function RouteBudget({lang,owner,route,name,roadKm,days,source,re
     function act(action:"save"|"copy"|"rent"|"assist"|"private"|"book"){
       if(busy)return;
       if(action!=="save" && action!=="copy"){
-        const request=action==="rent"?t("Car rental for my route","Аренда автомобиля для моего маршрута"):
-          action==="assist"?t("Help planning a self-drive trip","Помощь с самостоятельной поездкой"):
-          t("Guided 4×4 tour","Джип-тур с гидом");
+        const request=action==="rent"?t("Car rental for my route","Аренда автомобиля для моего маршрута", "Noleggio auto per il mio itinerario"):
+          action==="assist"?t("Help planning a self-drive trip","Помощь с самостоятельной поездкой", "Aiuto per pianificare un viaggio in autonomia"):
+          t("Guided 4×4 tour","Джип-тур с гидом", "Tour in 4×4 con guida");
         const query=bookTitle && route.guide && guided
           ? new URLSearchParams({bookRoute:route.guide,travelers:String(estimate.travelers)})
           : new URLSearchParams({trip:bookTitle?request+" · "+bookTitle:request});
@@ -64,43 +63,43 @@ export default function RouteBudget({lang,owner,route,name,roadKm,days,source,re
         return;
       }
       const storageError=t("Could not save in this browser. Download a PDF or allow site storage.",
-        "Браузер не сохранил расчёт. Скачайте PDF или разрешите хранение данных сайта.");
+        "Браузер не сохранил расчёт. Скачайте PDF или разрешите хранение данных сайта.", "Impossibile salvare in questo browser. Scarica un PDF o consenti al sito di salvare dati.");
       const local=readLocalTrips(owner);
       if(!local)return tell(storageError);
       const existing=action==="save"&&saved;
       if(existing&&local.estimates.find(e=>e.id===existing.id)?.revision!==existing.revision){
-        return tell(t("The estimate changed in another tab. Save a copy.","Смета изменилась в другой вкладке. Сохраните копию."));
+        return tell(t("The estimate changed in another tab. Save a copy.","Смета изменилась в другой вкладке. Сохраните копию.", "La stima è cambiata in un’altra scheda. Salvane una copia."));
       }
       if(!existing&&local.estimates.length>=30){
-        return tell(t("30 estimates saved. Remove one in My account.","Сохранено 30 расчётов. Удалите один в кабинете."));
+        return tell(t("30 estimates saved. Remove one in My account.","Сохранено 30 расчётов. Удалите один в кабинете.", "Hai salvato 30 stime. Eliminane una da «Il mio account»."));
       }
-      const title=(locale:"ru"|"en")=>{
+      const title=(locale:"ru" | "en" | "it")=>{
         const ids=route.ids;
         return (ids.length>3?[ids[0],ids[Math.floor(ids.length/2)],ids[ids.length-1]]:ids)
           .map(id=>name(id,locale)).join(" → ");
       };
       const data:LocalEstimate={
         id:existing?existing.id:localTripId(),revision:existing?existing.revision+1:1,updated:Date.now(),
-        title:{ru:title("ru"),en:title("en")},travelers:estimate.travelers,route,snapshot,
+        title:{ru:title("ru"),en:title("en"),it:title("it")},travelers:estimate.travelers,route,snapshot,
       };
       local.estimates=[data,...local.estimates.filter(e=>e.id!==data.id)];
       if(!writeLocalTrips(owner,local))return tell(storageError);
       remember(key,{ids:route.ids,input,saved:data});
-      tell(t("Estimate saved in this browser.","Расчёт сохранён в этом браузере."));
+      tell(t("Estimate saved in this browser.","Расчёт сохранён в этом браузере.", "Stima salvata in questo browser."));
     }
     return <div className="budget-actions" data-request={onRequest || undefined}>
       <div className="budget-manage">
-        <button type="button" disabled={busy} onClick={()=>act("save")}>{saved?.id?t("Update","Обновить"):t("Save trip","Сохранить")}</button>
-        {saved?.id&&<button type="button" disabled={busy} onClick={()=>act("copy")}>{t("Save a copy","Создать копию")}</button>}
-        <button type="button" disabled={busy} onClick={()=>void download(snapshot)}>{busy?t("Preparing…","Готовим…"):amount===null?t("PDF with available costs","PDF с неполной сметой"):t("PDF with costs","PDF со сметой")}</button>
+        <button type="button" disabled={busy} onClick={()=>act("save")}>{saved?.id?t("Update","Обновить", "Aggiorna"):t("Save trip","Сохранить", "Salva viaggio")}</button>
+        {saved?.id&&<button type="button" disabled={busy} onClick={()=>act("copy")}>{t("Save a copy","Создать копию", "Salva una copia")}</button>}
+        <button type="button" disabled={busy} onClick={()=>void download(snapshot)}>{busy?t("Preparing…","Готовим…", "Preparazione…"):amount===null?t("PDF with available costs","PDF с неполной сметой", "PDF con i costi disponibili"):t("PDF with costs","PDF со сметой", "PDF con i costi")}</button>
       </div>
-      {message&&<p role="status">{message} <a href={"/"+lang+"/my-travel#estimates"}>{t("My estimates","Мои расчёты")} →</a></p>}
+      {message&&<p role="status">{message} <a href={"/"+lang+"/my-travel#estimates"}>{t("My estimates","Мои расчёты", "Le mie stime")} →</a></p>}
       <button className="km-primary" type="button" disabled={busy} onClick={()=>act(guided?"private":"rent")}>
-        {onRequest?t("Request a jeep tour quote","Запросить стоимость джип-тура"):
-          guided?t("Request a private jeep tour","Запросить индивидуальный джип-тур"):t("Rent a car","Арендовать автомобиль")} →</button>
+        {onRequest?t("Request a jeep tour quote","Запросить стоимость джип-тура", "Chiedi un preventivo per un tour in fuoristrada"):
+          guided?t("Request a private jeep tour","Запросить индивидуальный джип-тур", "Richiedi un tour privato in fuoristrada"):t("Rent a car","Арендовать автомобиль", "Noleggia un’auto")} →</button>
       {!onRequest && <button className="km-soft" type="button" disabled={busy} onClick={()=>act(guided?"book":"assist")}>
-        {guided?t("Book this adventure","Забронировать тур"):t("Request assistance","Попросить помощи")}</button>}
-      <small>{bookTitle?t("Your estimate stays on this device. The request includes the route name.","Смета остаётся на устройстве. В заявку попадёт название маршрута."):t("Estimates are saved only in this browser. The inquiry form receives only the service type.","Сметы сохраняются только в этом браузере. В заявку перенесём только тип услуги.")}</small>
+        {guided?t("Book this adventure","Забронировать тур", "Prenota questa avventura"):t("Request assistance","Попросить помощи", "Richiedi assistenza")}</button>}
+      <small>{bookTitle?t("Your estimate stays on this device. The request includes the route name.","Смета остаётся на устройстве. В заявку попадёт название маршрута.", "La stima rimane su questo dispositivo. La richiesta include il nome dell’itinerario."):t("Estimates are saved only in this browser. The inquiry form receives only the service type.","Сметы сохраняются только в этом браузере. В заявку перенесём только тип услуги.", "Le stime si salvano solo in questo browser. Il modulo riceve solo il tipo di servizio.")}</small>
     </div>;
   }
 
@@ -111,7 +110,7 @@ export default function RouteBudget({lang,owner,route,name,roadKm,days,source,re
       {(input,estimate)=><>
         {bookTitle&&<p className="km-guide-fare">{t(
           "Compare a rental 4×4 after the deposit refund with a guided jeep tour. Adjust lodging and meals below. Check hotel rates, taxis, buses and activities separately.",
-          "Сравните аренду 4×4 после возврата залога и джип-тур с гидом. Жильё и питание можно настроить. Цены конкретных отелей, такси, автобуса и экскурсий уточняйте отдельно."
+          "Сравните аренду 4×4 после возврата залога и джип-тур с гидом. Жильё и питание можно настроить. Цены конкретных отелей, такси, автобуса и экскурсий уточняйте отдельно.", "Confronta il costo del noleggio di un 4×4, al netto della cauzione, con un tour in fuoristrada con guida. Personalizza alloggi e pasti qui sotto. Verifica a parte le tariffe di hotel, taxi, autobus e attività."
         )}</p>}
         {options(input,estimate)}
       </>}

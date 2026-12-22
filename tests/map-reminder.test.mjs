@@ -31,3 +31,14 @@ for (const lang of ["ru", "en"]) {
     });
   }
 }
+
+test("Italian reminders distinguish pre-sale from purchase and link back to Italian Premium",()=>{
+  for(const saleOpen of [false,true]){
+    const {text,html}=template.mapReminder("it",saleOpen);
+    for(const body of [text,html]){
+      assert.match(body,/alcun addebito automatico/);
+      assert.ok(body.includes("https://www.kyrgyzstan360.com/it/kyrgyzmap#updates"));
+      assert.ok(body.includes(saleOpen?"Acquista l’accesso alla mappa completa":"Scopri cosa è incluso"));
+    }
+  }
+});

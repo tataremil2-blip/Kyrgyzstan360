@@ -29,18 +29,18 @@ export default function ExperienceArticle({ activity, lang, article, photos }: P
   return <main className="k360-home k360-landing advice field-story">
     <LandingHeader lang={lang} guides />
     <div className="k360-container">
-      <nav className="advice-crumbs" aria-label={ru ? "Навигация" : "Breadcrumb"}>
-        <LocalizedAnchor href="/#styles">← {ru ? "Чем заняться" : "Things to do"}</LocalizedAnchor>
+      <nav className="advice-crumbs" aria-label={lang === "it" ? "Pancromo" : ru ? "Навигация" : "Breadcrumb"}>
+        <LocalizedAnchor href="/#styles">← {lang === "it" ? "Cose da fare" : ru ? "Чем заняться" : "Things to do"}</LocalizedAnchor>
       </nav>
       <article>
         <header className="advice-split">
           <div>
-            <LocalizedAnchor className="advice-tag" href="/about-emil">{ru ? "Эмиль Закиров · Кыргызстан" : "Emil Zakirov · Kyrgyzstan"}</LocalizedAnchor>
+            <LocalizedAnchor className="advice-tag" href="/about-emil">{lang === "it" ? "Emil Zakirov · Kirghizistan" : ru ? "Эмиль Закиров · Кыргызстан" : "Emil Zakirov · Kyrgyzstan"}</LocalizedAnchor>
             <h1>{copy.title}</h1>
             <p>{copy.description}</p>
             <div className="advice-links">
               <LocalizedAnchor className="k360-primary-button" href={plan}>{article.action} <span aria-hidden="true">→</span></LocalizedAnchor>
-              <a className="k360-text-link" href="#contact-emil">{ru ? "Написать Эмилю" : "Message Emil"} ↓</a>
+              <a className="k360-text-link" href="#contact-emil">{lang === "it" ? "Messaggio" : ru ? "Написать Эмилю" : "Message Emil"} ↓</a>
             </div>
           </div>
           <figure className={article.companion ? "story-pair" : undefined}>
@@ -52,8 +52,8 @@ export default function ExperienceArticle({ activity, lang, article, photos }: P
           </figure>
         </header>
         <details className="advice-contents">
-          <summary>{ru ? "В этой статье" : "In this article"} <span aria-hidden="true">+</span></summary>
-          <nav aria-label={ru ? "Разделы статьи" : "Article sections"}>
+          <summary>{lang === "it" ? "In questo articolo" : ru ? "В этой статье" : "In this article"} <span aria-hidden="true">+</span></summary>
+          <nav aria-label={lang === "it" ? "Articolo" : ru ? "Разделы статьи" : "Article sections"}>
             {article.sections.map(({ heading }, i) => <a key={heading} href={"#part-" + (i + 1)}>{heading}</a>)}
           </nav>
         </details>
@@ -77,31 +77,31 @@ export default function ExperienceArticle({ activity, lang, article, photos }: P
               </section>
             )}
             {article.sources && <div className="advice-sources">
-              <strong>{ru ? "Источники" : "Sources"}</strong>
+              <strong>{lang === "it" ? "Fonti" : ru ? "Источники" : "Sources"}</strong>
               {article.sources.map(([label, href]) => <a key={href} href={href}>{label} ↗</a>)}
             </div>}
           </div>
           <aside>
             <section className="advice-facts" id="contact-emil">
-              <h2>{ru ? "Написать Эмилю" : "Message Emil"}</h2>
+              <h2>{lang === "it" ? "Messaggio" : ru ? "Написать Эмилю" : "Message Emil"}</h2>
               <p>{article.contact}</p>
               <Messengers trip={article.message ?? copy.title} />
               <LocalizedAnchor className="k360-primary-button" href={plan}>{article.action} →</LocalizedAnchor>
             </section>
             <section className="advice-note">
-              <h2>{ru ? "Гайдбук по Кыргызстану" : "Kyrgyzstan guidebook"}</h2>
+              <h2>{lang === "it" ? "Guida del Kirghizistan" : ru ? "Гайдбук по Кыргызстану" : "Kyrgyzstan guidebook"}</h2>
               <p>{article.guidebook}</p>
-              <LocalizedAnchor className="k360-text-link" href="/guide-book">{ru ? "Смотреть гайдбук" : "Explore the guidebook"} →</LocalizedAnchor>
+              <LocalizedAnchor className="k360-text-link" href="/guide-book">{lang === "it" ? "Esplora la guida" : ru ? "Смотреть гайдбук" : "Explore the guidebook"} →</LocalizedAnchor>
             </section>
           </aside>
         </div>
       </article>
-      {photos && <JourneyPhotoAlbum field heading={ru ? "Фотографии из поездок" : "Photos from our trips"} images={photos} locale={lang} />}
+      {photos && <JourneyPhotoAlbum field heading={lang === "it" ? "Foto dei nostri viaggi" : ru ? "Фотографии из поездок" : "Photos from our trips"} images={photos} locale={lang} />}
       {activity.slug === "4x4-expeditions" && <FieldClips lang={lang} clips={jeepClips}
-        title={ru ? "Горные дороги с высоты" : "Mountain roads from above"} />}
-      <nav className="advice-links" aria-label={ru ? "По теме" : "Read more"}>
+        title={lang === "it" ? "Strade di montagna dall'alto" : ru ? "Горные дороги с высоты" : "Mountain roads from above"} />}
+      <nav className="advice-links" aria-label={lang === "it" ? "Leggi tutto" : ru ? "По теме" : "Read more"}>
         {article.more.map(([label, href]) => <LocalizedAnchor className="k360-text-link" href={href} key={href}>{label} →</LocalizedAnchor>)}
-        <LocalizedAnchor className="k360-text-link" href="/guides">{ru ? "Все советы Эмиля" : "All of Emil’s tips"} →</LocalizedAnchor>
+        <LocalizedAnchor className="k360-text-link" href="/guides">{lang === "it" ? "Tutti i consigli di Emil" : ru ? "Все советы Эмиля" : "All of Emil’s tips"} →</LocalizedAnchor>
       </nav>
     </div>
   </main>;

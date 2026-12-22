@@ -7,7 +7,7 @@ export type RouteCopy = Record<Locale,string>;
 export type TourDay = {title:RouteCopy;description:RouteCopy;ids:string[];overnight:RouteCopy;guidanceVia?:string[];booking?:string;km?:number};
 export type TourRoute = {id:string;title:RouteCopy;days:TourDay[];notes:RouteCopy[]};
 export const tourRoutes:TourRoute[] = data;
-export const tourPoints:Record<string,{en:string;ru:string;lat:number;lng:number}> = catalog.points;
+export const tourPoints:Record<string,{en:string; it: string;ru:string;lat:number;lng:number}> = catalog.points;
 // Programme waypoints have GPS coordinates but no editable place cards.
 export const routePoints:typeof tourPoints = {...tourPoints,...catalog.tourOnly};
 export const routeRegions = catalog.regions;
@@ -46,5 +46,5 @@ export function tourRoadSegments(ids:string[]):TourRoadSegment[]{
     return {from,to,road,gaps};
   });
 }
-export const roadPlanningNote:RouteCopy={en:'Road geometry is for trip planning, not turn-by-turn navigation. Seasonal access and border crossings must be confirmed before departure.',ru:'Геометрия дорог предназначена для планирования, а не навигации. Состояние дорог, сезонный проезд и работу КПП уточняем перед выездом.'};
-export const almatyCorridorNote:RouteCopy={en:'The map shows the Kegen–Karkyra corridor; the actual border crossing is confirmed before departure.',ru:'На карте показан маршрут через Кеген — Каркыра. Фактический погранпереход уточняем перед выездом.'};
+export const roadPlanningNote:RouteCopy={en:'Road geometry is for trip planning, not turn-by-turn navigation. Seasonal access and border crossings must be confirmed before departure.', it: "La geometria stradale è per la pianificazione del viaggio, non la navigazione a turni. Prima della partenza, è necessario confermare l'accesso stagionale e i passaggi di frontiera.",ru:'Геометрия дорог предназначена для планирования, а не навигации. Состояние дорог, сезонный проезд и работу КПП уточняем перед выездом.'};
+export const almatyCorridorNote:RouteCopy={en:'The map shows the Kegen–Karkyra corridor; the actual border crossing is confirmed before departure.', it: "La mappa mostra il corridoio Kegen-Karkyra; il passaggio effettivo di confine viene confermato prima della partenza.",ru:'На карте показан маршрут через Кеген — Каркыра. Фактический погранпереход уточняем перед выездом.'};

@@ -21,7 +21,7 @@ export default function LocalWorkspace({owner,until,requested,savedKey,estimateK
     queueMicrotask(()=>{if(mounted)load({storage:readLocalTrips(owner),hash:location.hash})});
     return ()=>{mounted=false};
   },[owner]);
-  if(!initial)return <main className="mt"><p role="status">{ru?"Открываем карту…":"Opening map…"}</p></main>;
+  if(!initial)return <main className="mt"><p role="status">{ru?"Открываем карту…":props.lang === "it" ? "Apertura della mappa…" : "Opening map…"}</p></main>;
 
   const local=initial.storage??emptyLocalTrips();
   const known=(id:string)=>Object.hasOwn(props.catalog.points,id);
@@ -47,9 +47,9 @@ export default function LocalWorkspace({owner,until,requested,savedKey,estimateK
     [...Object.keys(props.catalog.points),...Object.keys(props.catalog.tourOnly)],allGuides,tours) : null);
   if(incoming && (!shared || !matches(shared))){
     return <main className="mt"><section className="mt-title" role="alert">
-      <h1>{ru?"Не удалось открыть маршрут":"Unable to open this itinerary"}</h1>
-      <p>{ru?"Ссылка неполная или программа изменилась. Попросите отправителя поделиться маршрутом ещё раз.":"The link is incomplete or the itinerary has changed. Ask the sender for a new link."}</p>
-      <a className="mt-link" href={"/"+props.lang+"/map"}>{ru?"Вернуться на карту":"Back to map"} →</a>
+      <h1>{ru?"Не удалось открыть маршрут":props.lang === "it" ? "Impossibile aprire questo itinerario" : "Unable to open this itinerary"}</h1>
+      <p>{ru?"Ссылка неполная или программа изменилась. Попросите отправителя поделиться маршрутом ещё раз.":props.lang === "it" ? "Il link è incompleto o l’itinerario è cambiato. Chiedi un nuovo link a chi te l’ha inviato." : "The link is incomplete or the itinerary has changed. Ask the sender for a new link."}</p>
+      <a className="mt-link" href={"/"+props.lang+"/map"}>{ru?"Вернуться на карту":props.lang === "it" ? "Torna alla mappa" : "Back to map"} →</a>
     </section></main>;
   }
   const saved=local.saved.filter(matches);
@@ -64,9 +64,9 @@ export default function LocalWorkspace({owner,until,requested,savedKey,estimateK
   const source=candidate && matches(candidate.route)?candidate:undefined;
   if(!shared&&((savedKey!==undefined&&!chosen)||(estimateKey!==undefined&&!source))){
     return <main className="mt"><section className="mt-title" role="alert">
-      <h1>{ru?"Запись не найдена в этом браузере":"Not found in this browser"}</h1>
-      <p>{ru?"Откройте тот же браузер и устройство, где сохранили маршрут или смету. Проверьте, что вошли с той же почтой и разрешили хранение данных сайта.":"Use the same browser, device and email you used to save this trip. Check that site storage is allowed."}</p>
-      <a className="mt-link" href={"/"+props.lang+"/map"}>{ru?"Открыть карту":"Open map"} →</a>
+      <h1>{ru?"Запись не найдена в этом браузере":props.lang === "it" ? "Viaggio non trovato in questo browser" : "Not found in this browser"}</h1>
+      <p>{ru?"Откройте тот же браузер и устройство, где сохранили маршрут или смету. Проверьте, что вошли с той же почтой и разрешили хранение данных сайта.":props.lang === "it" ? "Usa lo stesso browser, dispositivo e indirizzo email con cui hai salvato il viaggio. Verifica che il sito possa salvare dati." : "Use the same browser, device and email you used to save this trip. Check that site storage is allowed."}</p>
+      <a className="mt-link" href={"/"+props.lang+"/map"}>{ru?"Открыть карту":props.lang === "it" ? "Apri mappa" : "Open map"} →</a>
     </section></main>;
   }
   const fromEstimate=source&&!source.route.tour?{ids:source.route.ids,guide:source.route.guide}:undefined;

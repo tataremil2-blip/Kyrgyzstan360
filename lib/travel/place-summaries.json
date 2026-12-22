@@ -1,474 +1,592 @@
 {
   "bishkek": {
     "ru": "Начните с площади Ала-Тоо и музеев, загляните на Ошский рынок, а вечером выберите один из моих любимых баров.",
-    "en": "Start with Ala-Too Square and the museums, visit Osh Bazaar, then spend the evening at one of my favourite bars."
+    "en": "Start with Ala-Too Square and the museums, visit Osh Bazaar, then spend the evening at one of my favourite bars.",
+    "it": "Inizia da piazza Ala-Too e dai musei, visita il bazar di Osh e trascorri la serata in uno dei miei bar preferiti."
   },
   "alaarcha": {
     "ru": "Еловые леса, горная река и снежные вершины. Здесь начинается знакомство с Тянь-Шанем.",
-    "en": "A mountain river runs through spruce forests below the snowy peaks of the Tian Shan."
+    "en": "A mountain river runs through spruce forests below the snowy peaks of the Tian Shan.",
+    "it": "Un fiume di montagna attraversa le abetaie ai piedi delle cime innevate del Tian Shan."
   },
   "burana": {
     "ru": "Древний минарет в Чуйской долине — след города Баласагун на Великом шёлковом пути.",
-    "en": "This minaret in the Chuy Valley once stood in Balasagun, a city on the Silk Road."
+    "en": "This minaret in the Chuy Valley once stood in Balasagun, a city on the Silk Road.",
+    "it": "Questo minareto nella valle del Chuy sorgeva a Balasagun, una città sulla Via della Seta."
   },
   "issyk": {
     "ru": "Огромное горное озеро в окружении снежных хребтов. Берега, простор и невероятные рассветы.",
-    "en": "Watch the sun rise over a vast mountain lake framed by snow-capped peaks."
+    "en": "Watch the sun rise over a vast mountain lake framed by snow-capped peaks.",
+    "it": "Guarda il sole sorgere su un vasto lago di montagna incorniciato da cime innevate."
   },
   "karakol": {
     "ru": "Город у восточного берега Иссык-Куля. Деревянная архитектура, ашлян-фу и начало горных маршрутов.",
-    "en": "Explore wooden architecture and taste ashlyan-fu in this gateway to the mountains east of Issyk-Kul."
+    "en": "Explore wooden architecture and taste ashlyan-fu in this gateway to the mountains east of Issyk-Kul.",
+    "it": "Scopri le case di legno e assaggia l’ashlyan-fu prima di partire verso i monti a est dell’Issyk-Kul."
   },
   "sonkol": {
     "ru": "Юрты на зелёных пастбищах, лошади и открытое небо. Дороги к озеру зависят от сезона и погоды.",
-    "en": "Horses graze around yurts on open summer pastures. Road access depends on the season and weather."
+    "en": "Horses graze around yurts on open summer pastures. Road access depends on the season and weather.",
+    "it": "I cavalli pascolano tra le yurte sui vasti alpeggi estivi. La strada è percorribile solo in certe stagioni e con condizioni meteo favorevoli."
   },
   "naryn": {
     "ru": "Город вдоль бирюзовой реки среди гор. Отправная точка к высокогорным долинам и перевалам.",
-    "en": "This town follows a turquoise river between mountains, with roads to high valleys and passes."
+    "en": "This town follows a turquoise river between mountains, with roads to high valleys and passes.",
+    "it": "La città si estende lungo un fiume turchese tra le montagne. Da qui partono strade per le valli e i valichi d’alta quota."
   },
   "tashrabat": {
     "ru": "Каменный караван-сарай в тихой горной долине. Место, где особенно легко представить путь караванов.",
-    "en": "A stone caravanserai in a quiet mountain valley recalls the caravans that once travelled this way."
+    "en": "A stone caravanserai in a quiet mountain valley recalls the caravans that once travelled this way.",
+    "it": "In una quieta valle di montagna, un caravanserraglio in pietra ricorda le carovane che passavano di qui."
   },
   "kel-suu": {
     "ru": "Высокогорное озеро среди крутых скал. Точка ведёт к смотровому месту на подходе к Кель-Суу.",
-    "en": "Steep cliffs frame this alpine lake. The pin marks a viewpoint on the approach trail."
+    "en": "Steep cliffs frame this alpine lake. The pin marks a viewpoint on the approach trail.",
+    "it": "Pareti a picco incorniciano il lago alpino. Sulla mappa è indicato un belvedere lungo la strada di accesso."
   },
   "eki-naryn": {
     "ru": "Небольшое горное село к востоку от Нарына, окружённое долинами и высокими хребтами.",
-    "en": "A small mountain village east of Naryn, surrounded by valleys and high ridges."
+    "en": "A small mountain village east of Naryn, surrounded by valleys and high ridges.",
+    "it": "Piccolo villaggio di montagna a est di Naryn, circondato da valli e alte creste."
   },
   "kochkor": {
     "ru": "Город в широкой долине, известный ремесленными мастерскими и дорогами к высокогорным озёрам.",
-    "en": "A city in a wide valley, known for its craft workshops and roads to high-altitude lakes."
+    "en": "A city in a wide valley, known for its craft workshops and roads to high-altitude lakes.",
+    "it": "Una cittadina in un’ampia valle, nota per le botteghe artigiane e per le strade che portano ai laghi d’alta quota."
   },
   "shaar-waterfall": {
     "ru": "Высокий водопад в горном ущелье Ат-Башинского района. Точка отмечает смотровое место у водопада.",
-    "en": "The pin marks a viewpoint by a tall waterfall in the mountains of At-Bashy."
+    "en": "The pin marks a viewpoint by a tall waterfall in the mountains of At-Bashy.",
+    "it": "Il segnaposto indica un belvedere accanto a un’alta cascata tra i monti di At-Bashy."
   },
   "at-bashy": {
     "ru": "Город в широкой долине южного Нарына и отправная точка к историческим местам Ат-Башинского района.",
-    "en": "The city in the wide valley of southern Naryn and the starting point to the historical sites of At-Bashinsky district."
+    "en": "The city in the wide valley of southern Naryn and the starting point to the historical sites of At-Bashinsky district.",
+    "it": "Cittadina in un’ampia valle nel sud della regione di Naryn, punto di partenza per i siti storici del distretto di At-Bashy."
   },
   "koshoy-korgon": {
     "ru": "Остатки древней крепости рядом с Кара-Суу. Координата указывает на центр исторического объекта.",
-    "en": "Remains of an ancient fortress near Kara-Suu. The pin marks the centre of the site."
+    "en": "Remains of an ancient fortress near Kara-Suu. The pin marks the centre of the site.",
+    "it": "Resti di un’antica fortezza vicino a Kara-Suu. Il segnaposto indica il centro del sito."
   },
   "salkyn-tor": {
     "ru": "Горный парк к востоку от Нарына. Точка ведёт к обозначенному на карте смотровому месту у дороги.",
-    "en": "A mountain park east of Naryn, a dot leading to the mapped viewing spot by the road."
+    "en": "A mountain park east of Naryn, a dot leading to the mapped viewing spot by the road.",
+    "it": "Un parco montano a est di Naryn. Sulla mappa è indicato il belvedere vicino alla strada."
   },
   "dolon-pass": {
     "ru": "Высокогорный перевал на дороге между Кочкорской долиной и внутренним Тянь-Шанем.",
-    "en": "High mountain pass on the road between Kochkor Valley and the inner Tien Shan."
+    "en": "High mountain pass on the road between Kochkor Valley and the inner Tien Shan.",
+    "it": "Valico d’alta quota sulla strada tra la valle di Kochkor e il Tian Shan interno."
   },
   "moldo-ashuu-pass": {
     "ru": "Перевал с горным серпантином и широкими видами на внутренний Тянь-Шань.",
-    "en": "A winding road climbs to sweeping views of the inner Tian Shan."
+    "en": "A winding road climbs to sweeping views of the inner Tian Shan.",
+    "it": "Una strada a tornanti sale fino a un belvedere sul Tian Shan interno."
   },
   "kara-keche-pass": {
     "ru": "Высокогорный перевал в Жумгальском районе. Координата отмечает саму седловину перевала.",
-    "en": "The pin marks the saddle of this high pass in Jumgal District."
+    "en": "The pin marks the saddle of this high pass in Jumgal District.",
+    "it": "Il segnaposto indica la sella di un valico d’alta quota nel distretto di Jumgal."
   },
   "min-kush": {
     "ru": "Горное поселение в Жумгальском районе, расположенное в узкой долине западного Нарына.",
-    "en": "Mountain settlement in the Zhumgal district, located in a narrow valley of western Naryn."
+    "en": "Mountain settlement in the Zhumgal district, located in a narrow valley of western Naryn.",
+    "it": "Villaggio di montagna nel distretto di Zhumgal, in una valle stretta nella parte occidentale della regione di Naryn."
   },
   "ak-tal": {
     "ru": "Село в Ак-Талаинском районе среди сухих горных долин внутреннего Тянь-Шаня.",
-    "en": "A village in the Ak-Talainsky district among the dry mountain valleys of the inner Tien Shan."
+    "en": "A village in the Ak-Talainsky district among the dry mountain valleys of the inner Tien Shan.",
+    "it": "Villaggio nel distretto di Ak-Talaa, tra le aride valli montane del Tian Shan interno."
   },
   "skazka-canyon": {
     "ru": "Красные скальные формы и тропы каньона Сказка на южном берегу Иссык-Куля.",
-    "en": "Wander among the red rock formations of Fairy Tale Canyon on the south shore of Issyk-Kul."
+    "en": "Wander among the red rock formations of Fairy Tale Canyon on the south shore of Issyk-Kul.",
+    "it": "Passeggia tra le rocce rosse del canyon Skazka, il «canyon delle fiabe», sulla sponda sud dell’Issyk-Kul."
   },
   "song-kol-waterfall": {
     "ru": "В районе перевала «33 попугая» к водопаду ведёт короткая пешая тропа.",
-    "en": "A short walking trail leads to the waterfall near 33 Parrots Pass."
+    "en": "A short walking trail leads to the waterfall near 33 Parrots Pass.",
+    "it": "Un breve sentiero conduce alla cascata vicino al passo dei 33 Pappagalli."
   },
   "big-d-lake-view": {
     "ru": "Красивый панорамный вид на Сон-Куль и высокогорные пастбища.",
-    "en": "A wide view of Song-Kul and the surrounding mountain pastures."
+    "en": "A wide view of Song-Kul and the surrounding mountain pastures.",
+    "it": "Ampia vista sul Song-Kul e sui pascoli d’alta quota circostanti."
   },
   "altyn-arashan": {
     "ru": "Высокогорная долина к юго-востоку от Ак-Суу.",
-    "en": "High-mountain valley southeast of Ak-Suu."
+    "en": "High-mountain valley southeast of Ak-Suu.",
+    "it": "Una valle d’alta quota a sud-est di Ak-Suu."
   },
   "karakol-ski-base": {
     "ru": "Горнолыжная база в горах над Караколом.",
-    "en": "Ski base in the mountains above Karakol."
+    "en": "Ski base in the mountains above Karakol.",
+    "it": "Stazione sciistica sulle montagne sopra Karakol."
   },
   "ala-too-resort": {
     "ru": "Горнолыжный курорт у села Жыргалан на востоке Иссык-Кульской области.",
-    "en": "A ski resort near Jyrgalan village in the east of the Issyk-Kul region."
+    "en": "A ski resort near Jyrgalan village in the east of the Issyk-Kul region.",
+    "it": "Stazione sciistica nei pressi di Jyrgalan, nella parte orientale della regione di Issyk-Kul."
   },
   "jyrgalan": {
     "ru": "Горное село в восточной части Иссык-Кульской области.",
-    "en": "Mountain village in the eastern part of Issyk-Kul region."
+    "en": "Mountain village in the eastern part of Issyk-Kul region.",
+    "it": "Villaggio di montagna nella parte orientale della regione di Issyk-Kul."
   },
   "enilchek": {
     "ru": "Удалённое поселение в восточном Тянь-Шане.",
-    "en": "A remote settlement in the eastern Tien Shan."
+    "en": "A remote settlement in the eastern Tien Shan.",
+    "it": "Un villaggio remoto nel Tian Shan orientale."
   },
   "seven-bulls": {
     "ru": "Смотровая точка на красные скалы у Жети-Огуза.",
-    "en": "Observation point for the red rocks at Jeti-Oguz."
+    "en": "Observation point for the red rocks at Jeti-Oguz.",
+    "it": "Belvedere sulle rocce rosse di Jeti-Oguz."
   },
   "broken-heart": {
     "ru": "Скальное образование рядом с курортом Жети-Огуз.",
-    "en": "Rock formation near the resort of Jeti-Oguz."
+    "en": "Rock formation near the resort of Jeti-Oguz.",
+    "it": "Formazione rocciosa vicino alla località termale di Jeti-Oguz."
   },
   "barskoon-waterfall": {
     "ru": "Водопад в горной части долины Барскоон.",
-    "en": "Waterfall in the mountainous part of the Barskoon Valley."
+    "en": "Waterfall in the mountainous part of the Barskoon Valley.",
+    "it": "Cascata nel tratto montano della valle di Barskoon."
   },
   "tosor": {
     "ru": "Село на южном берегу Иссык-Куля.",
-    "en": "A village on the southern shore of Issyk-Kul."
+    "en": "A village on the southern shore of Issyk-Kul.",
+    "it": "Villaggio sulla sponda meridionale dell’Issyk-Kul."
   },
   "tamga-tash": {
     "ru": "Памятный камень рядом с селом Тамга.",
-    "en": "A memorial stone near the village of Tamga."
+    "en": "A memorial stone near the village of Tamga.",
+    "it": "Una pietra commemorativa vicino al villaggio di Tamga."
   },
   "kadji-sai": {
     "ru": "Посёлок на южном берегу Иссык-Куля.",
-    "en": "A village on the southern shore of Issyk-Kul."
+    "en": "A village on the southern shore of Issyk-Kul.",
+    "it": "Villaggio sulla sponda meridionale dell’Issyk-Kul."
   },
   "bokonbaevo": {
     "ru": "Районный центр на южном берегу Иссык-Куля.",
-    "en": "District center on the southern shore of Issyk-Kul."
+    "en": "District center on the southern shore of Issyk-Kul.",
+    "it": "Capoluogo di distretto sulla sponda meridionale dell’Issyk-Kul."
   },
   "kyzyl-tuu": {
     "ru": "Село на юго-западном берегу Иссык-Куля.",
-    "en": "A village on the southwestern shore of Issyk-Kul."
+    "en": "A village on the southwestern shore of Issyk-Kul.",
+    "it": "Villaggio sulla sponda sud-occidentale dell’Issyk-Kul."
   },
   "cholpon-ata": {
     "ru": "Город на северном берегу Иссык-Куля.",
-    "en": "A city on the northern shore of Issyk-Kul."
+    "en": "A city on the northern shore of Issyk-Kul.",
+    "it": "Città sulla sponda settentrionale dell’Issyk-Kul."
   },
   "cholpon-ata-petroglyphs": {
     "ru": "Музей-заповедник с петроглифами над Чолпон-Атой.",
-    "en": "Museum-reserve with petroglyphs over Cholpon-Ata."
+    "en": "Museum-reserve with petroglyphs over Cholpon-Ata.",
+    "it": "Museo all’aperto con petroglifi sulle alture di Cholpon-Ata."
   },
   "ruh-ordo": {
     "ru": "Культурный центр на берегу Чолпон-Аты.",
-    "en": "Cultural center on the shore of Cholpon-Ata."
+    "en": "Cultural center on the shore of Cholpon-Ata.",
+    "it": "Centro culturale sul lungolago di Cholpon-Ata."
   },
   "grigorievskoe-gorge": {
     "ru": "Горное ущелье к северу от Иссык-Куля.",
-    "en": "The mountain gorge north of Issyk-Kul."
+    "en": "The mountain gorge north of Issyk-Kul.",
+    "it": "Gola montana a nord dell’Issyk-Kul."
   },
   "sarychelek": {
     "ru": "Горное озеро среди лесов и крутых склонов. Уединённый уголок природы на западе страны.",
-    "en": "A mountain lake surrounded by forest and steep slopes in western Kyrgyzstan."
+    "en": "A mountain lake surrounded by forest and steep slopes in western Kyrgyzstan.",
+    "it": "Un lago di montagna circondato da boschi e ripidi versanti nel Kirghizistan occidentale."
   },
   "osh": {
     "ru": "Один из древних городов региона. Поднимись на Сулайман-Тоо и загляни на оживлённый базар.",
-    "en": "Climb Sulaiman-Too and explore the busy bazaar in one of the region’s oldest cities."
+    "en": "Climb Sulaiman-Too and explore the busy bazaar in one of the region’s oldest cities.",
+    "it": "Sali sul Sulaiman-Too ed esplora il vivace bazar di una delle città più antiche della regione."
   },
   "chong-kemin": {
     "ru": "Горная долина, сельские дома и конные традиции. Войди в иллюстрированный мир Чон-Кемина.",
-    "en": "Discover village life and horse riding traditions in the mountain valley of Chong-Kemin."
+    "en": "Discover village life and horse riding traditions in the mountain valley of Chong-Kemin.",
+    "it": "Scopri la vita dei villaggi e le tradizioni equestri nella valle di Chong-Kemin."
   },
   "ratsek-hut": {
     "ru": "Горная хижина на маршрутах Ала-Арчи.",
-    "en": "A mountain hut on the trails of Ala-Archa."
+    "en": "A mountain hut on the trails of Ala-Archa.",
+    "it": "Un rifugio sui pendii di Ala-Archa."
   },
   "supara-chunkurchak": {
     "ru": "Этнокомплекс в горах под Бишкеком. Останься на ночь после прогулки вдоль реки и по лесу.",
-    "en": "A mountain retreat near Bishkek for a walk along the river, a forest stroll and an overnight stay."
+    "en": "A mountain retreat near Bishkek for a walk along the river, a forest stroll and an overnight stay.",
+    "it": "Resort tradizionale tra i monti vicino a Bishkek. Fermati per la notte dopo una passeggiata lungo il fiume e nel bosco."
   },
   "chunkurchak-ski-base": {
     "ru": "Горнолыжная база в ущелье Чункурчак.",
-    "en": "Ski base in the Chunkurchak gorge."
+    "en": "Ski base in the Chunkurchak gorge.",
+    "it": "Stazione sciistica nella gola di Chunkurchak."
   },
   "kashka-suu-ski-base": {
     "ru": "Горнолыжная база к югу от Бишкека.",
-    "en": "Ski base south of Bishkek."
+    "en": "Ski base south of Bishkek.",
+    "it": "Stazione sciistica a sud di Bishkek."
   },
   "kegeti-waterfall": {
     "ru": "Водопад в ущелье Кегети.",
-    "en": "A waterfall in Kegeti Gorge."
+    "en": "A waterfall in Kegeti Gorge.",
+    "it": "Una cascata nella gola di Kegeti."
   },
   "konorchek-access": {
     "ru": "Транспортная точка начала подхода к каньонам.",
-    "en": "The drop-off point for the hike into the Konorchek canyons."
+    "en": "The drop-off point for the hike into the Konorchek canyons.",
+    "it": "Punto di partenza per l’escursione nei canyon di Konorchek."
   },
   "too-ashuu-pass": {
     "ru": "Высокогорный перевал на пути в Суусамырскую долину.",
-    "en": "A high mountain pass on the road to the Suusamyr Valley."
+    "en": "A high mountain pass on the road to the Suusamyr Valley.",
+    "it": "Un alto passo di montagna sulla strada per la valle di Suusamyr."
   },
   "kojomkul": {
     "ru": "Село в Суусамырской долине, где сохранились вещи борца Кожомкула и камни, о которых здесь до сих пор рассказывают легенды.",
-    "en": "A village in the Suusamyr Valley where the wrestler Kojomkul’s belongings and the stones of local legend survive."
+    "en": "A village in the Suusamyr Valley where the wrestler Kojomkul’s belongings and the stones of local legend survive.",
+    "it": "Villaggio nella valle di Suusamyr dove si conservano gli oggetti personali del lottatore Kojomkul e le pietre della leggenda locale."
   },
   "kyzyl-oi": {
     "ru": "Красные горы над Кёкёмереном, гостевые дома и конные прогулки. Здесь удобно переночевать по пути на Сон-Куль.",
-    "en": "Red mountains above the Kökömeren River, family guesthouses and horseback rides make this a natural overnight stop on the way to Song-Kul."
+    "en": "Red mountains above the Kökömeren River, family guesthouses and horseback rides make this a natural overnight stop on the way to Song-Kul.",
+    "it": "Le montagne rosse sul fiume Kökömeren, le pensioni a conduzione familiare e le escursioni a cavallo invitano a fermarsi per la notte sulla strada per Song-Kul."
   },
   "sulaiman-too": {
     "ru": "Священная гора и исторический символ Оша.",
-    "en": "Sacred mountain and historical symbol of Osh."
+    "en": "Sacred mountain and historical symbol of Osh.",
+    "it": "Monte sacro e simbolo storico di Osh."
   },
   "sary-mogol": {
     "ru": "Село и отправная точка к Алайской долине.",
-    "en": "The village and the starting point to the Alai valley."
+    "en": "The village and the starting point to the Alai valley.",
+    "it": "Villaggio da cui partire per esplorare la valle di Alai."
   },
   "lenin-peak-panorama": {
     "ru": "Высокогорная панорамная точка на пик Ленина.",
-    "en": "High-mountain panoramic point at Lenin Peak."
+    "en": "High-mountain panoramic point at Lenin Peak.",
+    "it": "Belvedere d’alta quota sul picco Lenin."
   },
   "sary-tash": {
     "ru": "Дорожный узел и база для путешествий по Алайской долине.",
-    "en": "A road junction and a base for traveling in the Alai Valley."
+    "en": "A road junction and a base for traveling in the Alai Valley.",
+    "it": "Un crocevia e una base per esplorare la valle di Alai."
   },
   "taldyk-pass": {
     "ru": "Высокогорный перевал между Ошем и Алайской долиной.",
-    "en": "High mountain pass between Osh and Alai valley."
+    "en": "High mountain pass between Osh and Alai valley.",
+    "it": "Valico d’alta quota tra Osh e la valle di Alai."
   },
   "abshir-ata": {
     "ru": "Природная достопримечательность у водопада Абшир-Ата.",
-    "en": "Natural attraction at the waterfall of Abshir-Ata."
+    "en": "Natural attraction at the waterfall of Abshir-Ata.",
+    "it": "Sito naturale presso la cascata di Abshir-Ata."
   },
   "daroot-korgon": {
     "ru": "Опорное поселение для маршрутов по западной части Алайской долины.",
-    "en": "A reference settlement for routes in the western part of the Alai valley."
+    "en": "A reference settlement for routes in the western part of the Alai valley.",
+    "it": "Villaggio da cui partire per esplorare la parte occidentale della valle di Alai."
   },
   "arslanbob": {
     "ru": "Посёлок у ореховых лесов и горных маршрутов.",
-    "en": "A village beside walnut forests and mountain trails."
+    "en": "A village beside walnut forests and mountain trails.",
+    "it": "Un villaggio vicino ai boschi di noci e ai sentieri di montagna."
   },
   "saimaluu-tash-access": {
     "ru": "Установленная точка доступа к комплексу петроглифов.",
-    "en": "Established access point to the petroglyph complex."
+    "en": "Established access point to the petroglyph complex.",
+    "it": "Punto di accesso al sito dei petroglifi."
   },
   "padysha-ata-mausoleum": {
     "ru": "Исторический мавзолей в долине Падыша-Ата.",
-    "en": "Historical mausoleum in the valley of Padysha-Ata."
+    "en": "Historical mausoleum in the valley of Padysha-Ata.",
+    "it": "Mausoleo storico nella valle di Padysha-Ata."
   },
   "padysha-ata-yurt-camp": {
     "ru": "Юрточный лагерь у природного резервата Падыша-Ата.",
-    "en": "Yurt camp near the natural reserve Padysha-Ata."
+    "en": "Yurt camp near the natural reserve Padysha-Ata.",
+    "it": "Campo di yurte vicino alla riserva naturale di Padysha-Ata."
   },
   "kan-i-gut": {
     "ru": "Историческая пещера и древний рудник в Баткенской области.",
-    "en": "Historical cave and ancient mine in Batken region."
+    "en": "Historical cave and ancient mine in Batken region.",
+    "it": "Grotta storica e antica miniera nella regione di Batken."
   },
   "manas-ordo": {
     "ru": "Мемориальный и культурный комплекс в Таласской долине.",
-    "en": "Memorial and cultural complex in Talas Valley."
+    "en": "Memorial and cultural complex in Talas Valley.",
+    "it": "Complesso commemorativo e culturale nella valle di Talas."
   },
   "manas-gumbez": {
     "ru": "Исторический мавзолей в комплексе Манас Ордо.",
-    "en": "Historic mausoleum in the Manas Ordo complex."
+    "en": "Historic mausoleum in the Manas Ordo complex.",
+    "it": "Mausoleo storico nel complesso Manas Ordo."
   },
   "33-parrots-pass": {
     "ru": "Горный перевал с известным серпантином на одном из маршрутов к Сон-Кулю.",
-    "en": "A winding mountain pass on one of the roads to Song-Kul."
+    "en": "A winding mountain pass on one of the roads to Song-Kul.",
+    "it": "Un valico dai numerosi tornanti su una delle strade per Song-Kul."
   },
   "kalmak-ashuu-pass": {
     "ru": "Горный перевал на одном из маршрутов к озеру Сон-Куль.",
-    "en": "A mountain pass on one of the routes to Song-Kul Lake."
+    "en": "A mountain pass on one of the routes to Song-Kul Lake.",
+    "it": "Un passo di montagna su una delle vie per il lago Song-Kul."
   },
   "mels-pass": {
     "ru": "Высокогорный перевал в Нарынской области.",
-    "en": "High mountain pass in the Naryn region."
+    "en": "High mountain pass in the Naryn region.",
+    "it": "Valico d’alta quota nella regione di Naryn."
   },
   "kol-tor-naryn": {
     "ru": "Горное озеро Коль-Тор в Нарынской области.",
-    "en": "Mountain lake Kol-Tor in the Naryn region."
+    "en": "Mountain lake Kol-Tor in the Naryn region.",
+    "it": "Lago alpino nella regione di Naryn."
   },
   "tosor-pass": {
     "ru": "Горный перевал к югу от Иссык-Куля.",
-    "en": "The mountain pass south of Issyk-Kul."
+    "en": "The mountain pass south of Issyk-Kul.",
+    "it": "Passo di montagna a sud dell’Issyk-Kul."
   },
   "shatyly-panorama": {
     "ru": "Смотровая точка над южным берегом Иссык-Куля.",
-    "en": "Observation point over the southern shore of Issyk-Kul."
+    "en": "Observation point over the southern shore of Issyk-Kul.",
+    "it": "Belvedere sulla sponda meridionale dell’Issyk-Kul."
   },
   "ak-sai-canyons": {
     "ru": "Каньоны Ак-Сай на южном берегу Иссык-Куля.",
-    "en": "Canyons Ak-Sai on the southern shore of Issyk-Kul."
+    "en": "Canyons Ak-Sai on the southern shore of Issyk-Kul.",
+    "it": "Canyon di Ak-Sai sulla sponda meridionale dell’Issyk-Kul."
   },
   "manjyly-ata": {
     "ru": "Священное место и комплекс источников Манжылы-Ата.",
-    "en": "A sacred site with a cluster of springs near Issyk-Kul."
+    "en": "A sacred site with a cluster of springs near Issyk-Kul.",
+    "it": "Sito sacro con diverse sorgenti vicino all’Issyk-Kul."
   },
   "kol-tor-kegeti": {
     "ru": "Горное озеро Коль-Тор, к которому подходят через район Кегети.",
-    "en": "A mountain lake reached through Kegeti Gorge."
+    "en": "A mountain lake reached through Kegeti Gorge.",
+    "it": "Lago alpino raggiungibile attraverso la gola di Kegeti."
   },
   "kegeti-gorge": {
     "ru": "Ущелье и точка доступа в районе Кегети.",
-    "en": "Gorge and access point in the Kegeti area."
+    "en": "Gorge and access point in the Kegeti area.",
+    "it": "Gola e punto d’accesso nella zona di Kegeti."
   },
   "33-parrots-viewpoint": {
     "ru": "Отсюда можно посмотреть на ущелье в сторону перевала «33 попугая». Сам перевал находится примерно в 15 км к западу-северо-западу по прямой.",
-    "en": "Look along the gorge towards 33 Parrots Pass. The pass is about 15 km west-northwest in a straight line."
+    "en": "Look along the gorge towards 33 Parrots Pass. The pass is about 15 km west-northwest in a straight line.",
+    "it": "Guarda lungo la gola in direzione del passo dei 33 Pappagalli. Il passo si trova circa 15 km a ovest-nord-ovest in linea d’aria."
   },
   "ak-tyuz": {
     "ru": "Ак-Тюз — горное село в долине Кичи-Кемина. Здесь добывали руды редкоземельных металлов.",
-    "en": "Ak-Tyuz is a mountain village in the Kichi-Kemin valley where rare earth ores were mined."
+    "en": "Ak-Tyuz is a mountain village in the Kichi-Kemin valley where rare earth ores were mined.",
+    "it": "Ak-Tyuz è un villaggio montano della valle di Kichi-Kemin dove un tempo si estraevano terre rare."
   },
   "ak-kol-lake": {
     "ru": "Ак-Көл находится к западу от Миң-Куша. От северного края озера до южного около 750 метров.",
-    "en": "Ak-Kol lies west of Min-Kush. The lake spans about 750 metres from north to south."
+    "en": "Ak-Kol lies west of Min-Kush. The lake spans about 750 metres from north to south.",
+    "it": "Ak-Kol si trova a ovest di Min-Kush. Il lago si estende per circa 750 metri da nord a sud."
   },
   "kochkor-felt-museum": {
     "ru": "Кочкор известен войлочными коврами. У шырдака узор складывают из вырезанных деталей, а у ала-кийиза цветную шерсть вваливают в основу.",
-    "en": "Kochkor is known for felt rugs. A shyrdak combines pieces of cut felt, while an ala-kiyiz gets its pattern from coloured wool felted into the base."
+    "en": "Kochkor is known for felt rugs. A shyrdak combines pieces of cut felt, while an ala-kiyiz gets its pattern from coloured wool felted into the base.",
+    "it": "Kochkor è nota per i tappeti in feltro. Lo shyrdak è composto da pezzi di feltro ritagliati, mentre il disegno dell’ala-kiyiz nasce infeltrendo lana colorata insieme alla base."
   },
   "suek-pass": {
     "ru": "Суек (Сөөк) — высокогорный перевал в Иссык-Кульской области. Высота седловины по данным OpenStreetMap — 4 028 м.",
-    "en": "Suek (Söök) is a high mountain pass in the Issyk-Kul Region. OpenStreetMap records the saddle at 4,028 m."
+    "en": "Suek (Söök) is a high mountain pass in the Issyk-Kul Region. OpenStreetMap records the saddle at 4,028 m.",
+    "it": "Suek (Söök) è un valico d’alta quota nella regione di Issyk-Kul. Secondo OpenStreetMap la sella si trova a 4.028 m."
   },
   "issyk-kul-hot-springs": {
     "ru": "Горячие источники к юго-востоку от Каракола. Условия посещения уточняйте перед поездкой.",
-    "en": "Hot springs southeast of Karakol. Check access conditions before visiting."
+    "en": "Hot springs southeast of Karakol. Check access conditions before visiting.",
+    "it": "Sorgente termale a sud-est di Karakol. Verifica le condizioni di accesso prima di partire."
   },
   "altyn-arashan-river-springs": {
     "ru": "Ниже по течению от гостевых домов Алтын-Арашана горячие источники выходят прямо у реки.",
-    "en": "Downstream from the guesthouses of Altyn-Arashan, hot springs emerge right beside the river."
+    "en": "Downstream from the guesthouses of Altyn-Arashan, hot springs emerge right beside the river.",
+    "it": "A valle delle pensioni di Altyn-Arashan, le sorgenti calde emergono proprio accanto al fiume."
   },
   "altyn-arashan-hot-springs": {
     "ru": "В долине Алтын-Арашан среди еловых лесов бьют горячие источники. Метка показывает один из них.",
-    "en": "Hot springs rise among the spruce forests of the Altyn-Arashan valley. The pin marks one of them."
+    "en": "Hot springs rise among the spruce forests of the Altyn-Arashan valley. The pin marks one of them.",
+    "it": "Le acque termali sgorgano tra le abetaie della valle di Altyn-Arashan. Il segnaposto indica una delle sorgenti."
   },
   "enilchek-hot-adit": {
     "ru": "Горячая штольня находится в районе бывшего рудника к юго-востоку от посёлка Энильчек.",
-    "en": "The hot mine tunnel is in the former mining area southeast of Enilchek village."
+    "en": "The hot mine tunnel is in the former mining area southeast of Enilchek village.",
+    "it": "La galleria calda si trova nell’ex zona mineraria a sud-est del villaggio di Enilchek."
   },
   "enilchek-hot-springs": {
     "ru": "У подножия скал Кара-Таш термальная вода выходит на берегу Сары-Джаза, примерно в 6 км по дороге к югу от посёлка Энильчек.",
-    "en": "Thermal water emerges at the foot of the Kara-Tash cliffs on the Sary-Jaz riverbank, about 6 km by road south of Enilchek."
+    "en": "Thermal water emerges at the foot of the Kara-Tash cliffs on the Sary-Jaz riverbank, about 6 km by road south of Enilchek.",
+    "it": "L’acqua termale sgorga ai piedi delle pareti rocciose di Kara-Tash, sulle rive del fiume Sary-Jaz, circa 6 km a sud di Enilchek lungo la strada."
   },
   "kyrchyn-gorge": {
     "ru": "В верховьях Семёновского ущелья еловый лес расступается у пастбищ Кырчына. Здесь ставили юрты для Всемирных игр кочевников.",
-    "en": "High in Semyonovka Gorge, spruce forests give way to the Kyrchyn pastures, where yurts were set up for the World Nomad Games."
+    "en": "High in Semyonovka Gorge, spruce forests give way to the Kyrchyn pastures, where yurts were set up for the World Nomad Games.",
+    "it": "Nella parte alta della gola di Semyonovka le abetaie lasciano spazio ai pascoli di Kyrchyn, dove sono state montate le yurte per i Giochi mondiali dei nomadi."
   },
   "kyzyl-asker-glacier": {
     "ru": "У двух ветвей ледника Кызыл-Аскер есть по озеру. Метка стоит на западной ветви ледника, куда нет автомобильного подъезда.",
-    "en": "Each branch of Kyzyl-Asker Glacier ends near a lake. The pin marks the western branch on the ice, beyond road access."
+    "en": "Each branch of Kyzyl-Asker Glacier ends near a lake. The pin marks the western branch on the ice, beyond road access.",
+    "it": "Ogni ramo del ghiacciaio Kyzyl-Asker termina vicino a un lago. Il segnaposto è sul ghiaccio del ramo occidentale, oltre la fine della strada."
   },
   "laglan-canyon": {
     "ru": "В Ошской области у села Лаглан вода и ветер выточили в песчаных склонах узкие проходы и ребристые стены.",
-    "en": "In the Osh region near the village of Laglan, water and wind carved narrow passages and ribbed walls in the sandy slopes."
+    "en": "In the Osh region near the village of Laglan, water and wind carved narrow passages and ribbed walls in the sandy slopes.",
+    "it": "Vicino al villaggio di Laglan, nella regione di Osh, acqua e vento hanno scavato stretti passaggi e pareti scanalate nei pendii sabbiosi."
   },
   "kara-kamysh-lake": {
     "ru": "На картах Кара-Камыш также называют Кара-Суу. Озеро вытянулось между склонами с арчой и елью Шренка.",
-    "en": "Kara-Kamysh, also called Kara-Suu, stretches between slopes of juniper and Schrenk spruce."
+    "en": "Kara-Kamysh, also called Kara-Suu, stretches between slopes of juniper and Schrenk spruce.",
+    "it": "Kara-Kamysh, chiamato anche Kara-Suu, si estende tra versanti coperti di ginepri e abeti rossi di Schrenk."
   },
   "kara-kamysh-waterfall": {
     "ru": "Ниже озера Кара-Камыш горная река Кара-Суу падает с уступа высотой около 15–18 м.",
-    "en": "Below Kara-Kamysh Lake, the Kara-Suu River drops about 15–18 m over a rock ledge."
+    "en": "Below Kara-Kamysh Lake, the Kara-Suu River drops about 15–18 m over a rock ledge.",
+    "it": "A valle del lago Kara-Kamysh il fiume Kara-Suu supera un salto di roccia con una cascata di circa 15–18 m."
   },
   "kuturma-pass": {
     "ru": "Через Кутурму, которую ещё называют Котормой, проходит пеший путь между озёрной долиной Сары-Челека и Кара-Камышем.",
-    "en": "A hiking trail over Kuturma Pass, also called Kotorma, links the Sary-Chelek lake valley with Kara-Kamysh."
+    "en": "A hiking trail over Kuturma Pass, also called Kotorma, links the Sary-Chelek lake valley with Kara-Kamysh.",
+    "it": "Un sentiero attraversa il passo Kuturma, detto anche Kotorma, e collega la valle del lago Sary-Chelek a Kara-Kamysh."
   },
   "manas": {
     "ru": "Начало путешествия: главный пассажирский терминал.",
-    "en": "The beginning of the journey: the main passenger terminal."
+    "en": "The beginning of the journey: the main passenger terminal.",
+    "it": "Il viaggio comincia al terminal passeggeri principale."
   },
   "ala-too": {
     "ru": "Главная площадь Бишкека. Встретьтесь у большого флагштока и пройдите к Национальному историческому музею на северной стороне площади.",
-    "en": "Bishkek’s central square. Meet by the flagpole and walk across to the National History Museum on the north side."
+    "en": "Bishkek’s central square. Meet by the flagpole and walk across to the National History Museum on the north side.",
+    "it": "La piazza centrale di Bishkek. L’asta della bandiera è un comodo punto di ritrovo per raggiungere a piedi il Museo nazionale di storia sul lato nord."
   },
   "almaty": {
     "ru": "Начните поездку из центра Алматы. К Бишкеку ведёт дорога через Кордай, к восточному Иссык-Кулю — через Кеген.",
-    "en": "Start in central Almaty. Take the Korday route for Bishkek or head towards Kegen for eastern Issyk-Kul."
+    "en": "Start in central Almaty. Take the Korday route for Bishkek or head towards Kegen for eastern Issyk-Kul.",
+    "it": "Parti dal centro di Almaty. Per Bishkek passa da Korday, per la sponda orientale dell’Issyk-Kul dirigiti verso Kegen."
   },
   "charyn-canyon": {
     "ru": "Ориентир в Долине замков. Метка обозначает участок каньона, а не автомобильную парковку.",
-    "en": "The pin marks the Valley of Castles in the canyon, not a car park."
+    "en": "The pin marks the Valley of Castles in the canyon, not a car park.",
+    "it": "Il segnaposto indica la Valle dei Castelli all’interno del canyon. Il parcheggio è altrove."
   },
   "lower-kolsai": {
     "ru": "Ближнее к Саты из трёх Кольсайских озёр. Метка на воде, подъезд к берегу планируйте отдельно.",
-    "en": "The closest of the three Kolsai lakes to Saty. The pin is on the water. Plan access to the shore separately."
+    "en": "The closest of the three Kolsai lakes to Saty. The pin is on the water. Plan access to the shore separately.",
+    "it": "È il più vicino a Saty dei tre laghi Kolsai. Il segnaposto è sull’acqua. Pianifica a parte il percorso fino alla riva."
   },
   "kaindy": {
     "ru": "Из воды выступают стволы затопленного леса. Метка обозначает само озеро. Условия подъезда уточните в Саты.",
-    "en": "Tree trunks rise out of the water here. The pin marks the lake itself. Check access in Saty."
+    "en": "Tree trunks rise out of the water here. The pin marks the lake itself. Check access in Saty.",
+    "it": "Dall’acqua emergono tronchi d’albero. Il segnaposto indica il lago. Informati a Saty sulle condizioni di accesso."
   },
   "kegen-border": {
     "ru": "Переход в сторону восточного Иссык-Куля и Каракола. Перед поездкой уточните режим работы и условия пересечения границы.",
-    "en": "Crossing towards eastern Issyk-Kul and Karakol. Check opening hours and entry requirements before you travel."
+    "en": "Crossing towards eastern Issyk-Kul and Karakol. Check opening hours and entry requirements before you travel.",
+    "it": "Valico di frontiera verso la sponda orientale dell’Issyk-Kul e Karakol. Prima di partire verifica gli orari di apertura e i requisiti d’ingresso."
   },
   "korday-border": {
     "ru": "Погранпереход на дороге из Алматы в Бишкек. Проверьте режим работы перед поездкой. Время прохождения границы в расчёт не входит.",
-    "en": "Border crossing on the road from Almaty to Bishkek. Check opening hours before departure. Driving times exclude border delays."
+    "en": "Border crossing on the road from Almaty to Bishkek. Check opening hours before departure. Driving times exclude border delays.",
+    "it": "Valico di frontiera sulla strada da Almaty a Bishkek. Verifica gli orari di apertura prima di partire. I tempi di guida non includono le attese alla frontiera."
   },
   "osh-bazaar": {
     "ru": "Начните с рядов со специями и сухофруктами. Попробуйте разные виды курута и выберите сушёный абрикос в дорогу.",
-    "en": "Start with the spice and dried fruit stalls. Try a few varieties of kurut, a local dried cheese, and pick up some dried apricots for the road."
+    "en": "Start with the spice and dried fruit stalls. Try a few varieties of kurut, a local dried cheese, and pick up some dried apricots for the road.",
+    "it": "Inizia dai banchi di spezie e frutta secca. Assaggia qualche varietà di kurut, un formaggio locale essiccato, e fai scorta di albicocche secche per il viaggio."
   },
   "frunze-museum": {
     "ru": "Загляните в сохранившийся флигель дома семьи Фрунзе. Он находится внутри музейного здания. Сюда удобно дойти пешком от площади Ала-Тоо.",
-    "en": "Look for the preserved wing of the Frunze family home inside the museum building. It’s a short walk from Ala-Too Square."
+    "en": "Look for the preserved wing of the Frunze family home inside the museum building. It’s a short walk from Ala-Too Square.",
+    "it": "All’interno del museo cerca l’ala originale della casa della famiglia Frunze. È a pochi passi da piazza Ala-Too."
   },
   "history-museum": {
     "ru": "Музей стоит на северной стороне площади Ала-Тоо. Начните с археологических находок и посмотрите, как менялся быт кочевников.",
-    "en": "The museum faces the northern side of Ala-Too Square. Start with the archaeological finds and explore how nomadic life changed over time."
+    "en": "The museum faces the northern side of Ala-Too Square. Start with the archaeological finds and explore how nomadic life changed over time.",
+    "it": "Il museo si affaccia sul lato nord di piazza Ala-Too. Inizia dai reperti archeologici e scopri come è cambiata nel tempo la vita dei nomadi."
   },
   "riad-bar": {
     "ru": "Коктейльный бар в марокканском стиле недалеко от Ошского рынка. К авторскому коктейлю можно взять закуски в духе североафриканской кухни.",
-    "en": "A Moroccan-style cocktail bar near Osh Bazaar. Pair a house cocktail with North African-inspired small plates."
+    "en": "A Moroccan-style cocktail bar near Osh Bazaar. Pair a house cocktail with North African-inspired small plates.",
+    "it": "Cocktail bar in stile marocchino vicino al bazar di Osh. Abbina un cocktail della casa agli assaggi di cucina nordafricana."
   },
   "no-name-bar": {
     "ru": "Для вечера с друзьями в центре Бишкека. Загляните на коктейль, если хочется посидеть за разговором под фоновую музыку.",
-    "en": "A central spot for an evening with friends. Stop by for a cocktail and a conversation over background music."
+    "en": "A central spot for an evening with friends. Stop by for a cocktail and a conversation over background music.",
+    "it": "Un locale in centro per una serata tra amici. Fermati per un cocktail e due chiacchiere con la musica in sottofondo."
   },
   "obshchestvo-bar": {
     "ru": "Здесь проходят камерные концерты, диджей-сеты и вечера настольных игр. Перед визитом посмотрите афишу на выбранную дату.",
-    "en": "The bar hosts intimate gigs, DJ sets and board game nights. Check the programme for your date before heading over."
+    "en": "The bar hosts intimate gigs, DJ sets and board game nights. Check the programme for your date before heading over.",
+    "it": "Il bar ospita piccoli concerti, DJ set e serate di giochi da tavolo. Controlla il programma della serata prima di andare."
   },
   "issyk-kul-south-camp": {
     "ru": "Отличное место для ночёвки со своей палаткой на южном берегу Иссык-Куля.",
-    "en": "A great place to pitch your own tent on the south shore of Issyk-Kul."
+    "en": "A great place to pitch your own tent on the south shore of Issyk-Kul.",
+    "it": "Un ottimo posto per piantare la tenda sulla sponda sud dell’Issyk-Kul."
   },
   "kara-koo-pass": {
     "ru": "Горный перевал в Нарынской области в 2,7 км по дороге от панорамной точки.",
-    "en": "A mountain pass in the Naryn Region, 2.7 km by road from the viewpoint."
+    "en": "A mountain pass in the Naryn Region, 2.7 km by road from the viewpoint.",
+    "it": "Passo di montagna nella regione di Naryn, a 2,7 km di strada dal belvedere."
   },
   "naryn-region-panorama": {
     "ru": "Остановка с панорамным видом на горы Нарынской области рядом с перевалом Кара-Коо.",
-    "en": "A panoramic view of the mountains of the Naryn Region near Kara-Koo Pass."
+    "en": "A panoramic view of the mountains of the Naryn Region near Kara-Koo Pass.",
+    "it": "Panorama sulle montagne della regione di Naryn vicino al passo Kara-Koo."
   },
   "issyk-kul-north-camp": {
     "ru": "Тихое место для ночёвки с палаткой на северном берегу Иссык-Куля.",
-    "en": "A quiet spot for a night in your own tent on the north shore of Issyk-Kul."
+    "en": "A quiet spot for a night in your own tent on the north shore of Issyk-Kul.",
+    "it": "Un posto tranquillo per dormire in tenda sulla sponda nord dell’Issyk-Kul."
   },
   "sary-jaz-border-post": {
     "ru": "Ориентир на дороге между Караколом и Энильчеком, рядом с поворотом на Каркыру.",
-    "en": "A landmark on the road between Karakol and Enilchek, near the turnoff to Karkyra."
+    "en": "A landmark on the road between Karakol and Enilchek, near the turnoff to Karkyra.",
+    "it": "Posto di controllo sulla strada tra Karakol ed Enilchek, vicino al bivio per Karkyra."
   },
   "kok-kiya-river-viewpoint": {
     "ru": "Со скал открывается вид на реку Кок-Кыя и склоны долины.",
-    "en": "The cliffs overlook the Kok-Kyya River and the slopes on either side of the valley."
+    "en": "The cliffs overlook the Kok-Kyya River and the slopes on either side of the valley.",
+    "it": "Dall’alto delle rocce si vedono il fiume Kok-Kyya e i versanti sui due lati della valle."
   },
   "kaindy-border-post": {
     "ru": "Погранзастава на пути из Нарына через ущелье Босого к Кель-Суу.",
-    "en": "A border post on the way from Naryn through Bosogo Gorge towards Kel-Suu."
+    "en": "A border post on the way from Naryn through Bosogo Gorge towards Kel-Suu.",
+    "it": "Posto di controllo sulla strada da Naryn a Kel-Suu attraverso la gola di Bosogo."
   },
   "kok-moynok-canyons": {
     "ru": "Каньоны из красного и жёлтого песчаника в Боомском ущелье.",
-    "en": "Red and yellow sandstone canyons in Boom Gorge."
+    "en": "Red and yellow sandstone canyons in Boom Gorge.",
+    "it": "Canyon di arenaria rossa e gialla nella gola di Boom."
   },
   "kazarman": {
     "ru": "Село в долине реки Нарын. Отсюда можно отправиться к петроглифам Саймалуу-Таша.",
-    "en": "A village in the Naryn River valley and a starting point for trips to the Saimaluu-Tash petroglyphs."
+    "en": "A village in the Naryn River valley and a starting point for trips to the Saimaluu-Tash petroglyphs.",
+    "it": "Villaggio nella valle del fiume Naryn da cui partire per visitare i petroglifi di Saimaluu-Tash."
   },
   "toktogul-viewpoint": {
     "ru": "Остановка с видом на Токтогульское водохранилище и горы на противоположном берегу.",
-    "en": "A stop overlooking Toktogul Reservoir and the mountains on the far shore."
+    "en": "A stop overlooking Toktogul Reservoir and the mountains on the far shore.",
+    "it": "Una sosta con vista sul bacino di Toktogul e sulle montagne della sponda opposta."
   },
   "toktogul-camp": {
     "ru": "Здесь можно свернуть к берегу Токтогульского водохранилища и выбрать место для своей палатки.",
-    "en": "Turn off here towards the shore of Toktogul Reservoir to find a spot for your tent."
+    "en": "Turn off here towards the shore of Toktogul Reservoir to find a spot for your tent.",
+    "it": "Svolta qui verso la riva del bacino di Toktogul per cercare un posto dove piantare la tenda."
   },
   "chon-ak-suu-gorge": {
     "ru": "Нижняя часть Григорьевского ущелья у реки Чон-Ак-Суу, к северу от Иссык-Куля.",
-    "en": "The lower part of Grigoriev Gorge along the Chon-Ak-Suu River, north of Issyk-Kul."
+    "en": "The lower part of Grigoriev Gorge along the Chon-Ak-Suu River, north of Issyk-Kul.",
+    "it": "Il tratto inferiore della gola di Grigoriev lungo il fiume Chon-Ak-Suu, a nord dell’Issyk-Kul."
   }
 }

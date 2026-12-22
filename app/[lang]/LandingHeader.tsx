@@ -9,11 +9,11 @@ import SiteMark from "./SiteMark";
 export default function LandingHeader({ lang, catalog = false, guides = false, guidebook = false }: { lang: Locale; catalog?: boolean; guides?: boolean; guidebook?: boolean }) {
   const ru = lang === "ru";
   const links = <HomeNavLinks onHomepage={!catalog && !guides && !guidebook} catalog={catalog} guidebook={guidebook} />;
-  const plan = ru ? "Спланировать поездку" : "Plan your trip";
+  const plan = lang === "it" ? "Organizza il viaggio" : ru ? "Спланировать поездку" : "Plan your trip";
   const planUrl = guides ? "/plan-your-trip" : "/plan-your-trip?from=/" + lang + (catalog ? "/tours" : "");
   return <header className="k360-header" id="top">
     <LocalizedAnchor className="k360-brand" href="/"><SiteMark /></LocalizedAnchor>
-    <nav className="k360-desktop-nav" aria-label={ru ? "Главное меню" : "Main navigation"}>
+    <nav className="k360-desktop-nav" aria-label={lang === "it" ? "Menu principale" : ru ? "Главное меню" : "Main navigation"}>
       {links}
       <Messengers compact />
       <LanguageSwitcher inline />
@@ -22,7 +22,7 @@ export default function LandingHeader({ lang, catalog = false, guides = false, g
     <div className="k360-mobile-actions">
       <LanguageSwitcher inline />
       <MobileNav className="k360-mobile-menu">
-        <nav aria-label={ru ? "Мобильное меню" : "Mobile navigation"}>
+        <nav aria-label={lang === "it" ? "Menu mobile" : ru ? "Мобильное меню" : "Mobile navigation"}>
           {links}
           <Messengers />
           <LocalizedAnchor className="k360-mobile-menu-cta" href={planUrl}>{plan}</LocalizedAnchor>

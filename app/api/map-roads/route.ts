@@ -14,7 +14,7 @@ export async function POST(req:NextRequest) {
   const size = Number(req.headers.get("content-length"));
   if (!Number.isSafeInteger(size) || size <= 0 || size > 10000) return deny(413);
   const body = await req.json().catch(() => null);
-  if (!body || (body.lang !== "ru" && body.lang !== "en")) return deny(400);
+  if (!body || (body.lang !== "ru" && body.lang !== "en" && body.lang !== "it")) return deny(400);
   let ids:string[] | undefined;
   if (body.action === "guest-roads" && guestStops(body.stops) &&
       Object.keys(body).every(k => ["action", "lang", "stops"].includes(k))) {

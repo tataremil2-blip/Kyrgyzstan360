@@ -93,7 +93,7 @@ function forRoute(ids: string[], rates: Rates): PublicRates {
     if (!available.length) continue;
     const previous = offers.get(id);
     if (previous) previous.places = [...new Set([...previous.places, ...available])];
-    else offers.set(id, {id, label: {ru: label.ru, en: label.en}, unit, price, selected, kind, places: available});
+    else offers.set(id, {id, label: {ru: label.ru, en: label.en, it: label.it}, unit, price, selected, kind, places: available});
   }
   const {version, fx, perKm, deposit, lodging, meal, cars: {sedan, crossover, suv}} = rates;
   return {version, fx, perKm, deposit, lodging, meal, cars: {sedan, crossover, suv}, activities: [...offers.values()]};

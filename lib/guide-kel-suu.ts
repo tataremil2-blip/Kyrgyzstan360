@@ -4,7 +4,7 @@ export const kelSuuGuide: TravelGuide = {
   published: "2026-12-20", updated: "2026-12-20",
   inquiry: {
     ru: { label: "Спланировать поездку на Кёль-Суу", context: "Хочу поехать на Кёль-Суу с ночёвкой в Кок-Кие. Подскажите, как организовать пропуск и дорогу к озеру." },
-    en: { label: "Plan my trip to Kel-Suu", context: "I’d like to visit Kel-Suu and stay in Kok-Kiya. Please advise on permits and getting to the lake." },
+    en: { label: "Plan my trip to Kel-Suu", context: "I’d like to visit Kel-Suu and stay in Kok-Kiya. Please advise on permits and getting to the lake." }, it: { label: "Organizza il mio viaggio a Kel-Suu", context: "Vorrei visitare Kel-Suu e rimanere a Kok-Kiya. Si prega di consigliare su permessi e arrivare al lago." },
   },
   slug: "kel-suu-kok-kiya",
   image: "/field/kel-suu-cliffs.webp",
@@ -82,5 +82,41 @@ export const kelSuuGuide: TravelGuide = {
     tip: "Save two pins on your phone, one for your yurt and one for the pickup point. It’s much easier to agree on where to meet after the walk when you can point to both.",
     mapLabel: "Find Kel-Suu on the map",
     relatedLabel: "See the loop via Kok-Kiya",
+  },
+  it: {
+    title: "Come raggiungere il lago Kel-Suu da Kok-Kiya",
+    category: "Laghi di montagna",
+    description: "Pianifica una notte a Kok-Kiya, confronta cammina, equitazione e trasferimenti locali al lago Kel-Suu, e decide se rimanere una seconda notte prima di guidare a Naryn.",
+    alt: "Le scogliere Sheer riflesse nell'acqua del lago Kel-Suu",
+    lead: "Dalla riva di Kel-Suu si può vedere solo fino alla prima curva. Mi piace tenere una mattinata libera per un giro in barca per vedere cosa si trova intorno a quell'angolo. Ecco perché dormiamo nella valle di Kok-Kiya la notte prima.",
+    tableTitle: "Arrivare al lago dal nostro campo",
+    rows: [
+      ["A piedi", "Circa 5 km a ogni modo. Il sentiero può partire più lontano se si rimane in un campo diverso."],
+      ["A cavallo", "Consentire circa USD 50 a persona. Prenotate i cavalli la sera prima."],
+      ["Trasferimento locale", "Circa 150 USD per il gruppo al punto di partenza. Controllare la capacità dei posti a sedere e le modalità di ritorno."],
+    ],
+    sections: [
+      { heading: "Prima di viaggiare", paragraphs: [
+        "Kel-Suu si trova in una zona di confine. Nei nostri viaggi organizziamo un permesso per ogni viaggiatore e organizziamo una escort. Contattare almeno due settimane prima della partenza. Il mio servizio di permesso costa €40 a persona per 2026–27. Se hai prenotato un tour, controlla se la tassa è inclusa.",
+        "Controlla le date e l'area sul permesso rilasciato e imballa il tuo passaporto originale. Chiedi al campo yurt o alla pensione di inviare un perno per il punto di incontro. Il pin del lago non vi porterà al vostro alloggio.",
+      ] },
+      { heading: "Cosa chiedere a cena",
+        photo: {
+          src: "/field/kel-suu-trail.webp", position: "50% 47%",
+          alt: "Piste rocciose sull'approccio a Kel-Suu",
+          caption: "Le scogliere vengono in vista molto prima di poter vedere il lago.",
+        },
+        paragraphs: [
+        "Lascia la tua auto nella valle e cammina fino alla pista. Chiedi ai tuoi ospiti di colazione, quando i cavalli saranno pronti, il punto di pick-up di ritorno e se le barche sono suscettibili di correre. I viaggi in barca dipendono dal livello di tempo e acqua.",
+        "Per tre persone, il giro di cavallo e un veicolo lavorano circa lo stesso. Per quattro, un veicolo potrebbe salvare il gruppo circa 50 USD se tutti si adattano. Verificare se il preventivo include il tempo di attesa e il viaggio di ritorno. Budget separatamente per un giro in barca a meno che non sia parte del vostro pacchetto.",
+      ] },
+      { heading: "Una notte o due?", paragraphs: [
+        "Quando rimaniamo a Kok-Kiya ci siamo messi presto, torniamo al campo a pranzo e poi andiamo a Naryn. Abbiamo messo da parte circa sette ore per quell'unità. La mappa mostra solo 142 km, che rende questa una delle gambe più facili da sottovalutare.",
+        "Se volete camminare entrambi i sensi e trascorrere un po 'in acqua, Prenoti una seconda notte a Kok-Kiya. Puoi aspettare una barca senza guardare l'orologio e iniziare la guida per Naryn la mattina successiva.",
+      ] },
+    ],
+    tip: "Salva due perni sul tuo telefono, uno per il tuo yurt e uno per il punto di pickup. È molto più facile da accettare su dove incontrarsi dopo la passeggiata quando si può puntare a entrambi.",
+    mapLabel: "Trova Kel-Suu sulla mappa",
+    relatedLabel: "Vedere il loop via Kok-Kiya",
   },
 };

@@ -4,7 +4,7 @@ export const issykKulGuide: TravelGuide = {
   published: "2026-12-20", updated: "2026-12-20",
   inquiry: {
     ru: { label: "Подобрать маршрут по Иссык-Кулю", context: "Хочу съездить из Бишкека на Иссык-Куль и в Каракол. Помогите выбрать берег, остановки и ночёвки под наши даты и бюджет." },
-    en: { label: "Plan my Issyk-Kul trip", context: "I’d like to travel from Bishkek to Issyk-Kul and Karakol. Please help me choose a shore, stops and overnight stays for our dates and budget." },
+    en: { label: "Plan my Issyk-Kul trip", context: "I’d like to travel from Bishkek to Issyk-Kul and Karakol. Please help me choose a shore, stops and overnight stays for our dates and budget." }, it: { label: "Organizza il mio viaggio Issyk-Kul", context: "Vorrei viaggiare da Bishkek a Issyk-Kul e Karakol. Per favore, aiutami a scegliere una spiaggia, fermate e pernottamenti per le nostre date e budget." },
   },
   slug: "issyk-kul-north-or-south",
   image: "/field/issyk-kul-evening.webp",
@@ -98,5 +98,47 @@ export const issykKulGuide: TravelGuide = {
     tip: "If a beach photo catches your eye, ask the host to mark the gate down to the water on a map. Trace the walking route back to your room to see how easy it will be with children or beach gear.",
     mapLabel: "North shore via Cholpon-Ata",
     relatedLabel: "Group tour covering both shores",
+  },
+  it: {
+    title: "Issyk-Kul Lake — la riva nord o sud?",
+    category: "Percorsi di Lakeside",
+    description: "Confronta due unità da Bishkek a Karakol, dalle spiagge di Cholpon-Ata alle scogliere rosse di Jeti-Oguz. Scegli una base e pianifica le tue fermate intorno a Issyk-Kul.",
+    alt: "Tramonto riflesso nell'acqua sulla riva sud di Issyk-Kul",
+    lead: "Immaginate la vostra prima mattina al lago. Passeresti alla spiaggia dopo la colazione e lascerai l'auto in hotel? Io starei a Cholpon-Ata sulla riva nord. Se avessi la tua fotocamera imballata e fossi pronto a testare per le scogliere rosse, prova una notte a Kadji-Sai sulla riva sud.",
+    tableTitle: "Bishkek a Karakol",
+    rows: [
+      ["Nord via Cholpon-Ata", "Circa 399 km e 6 hr 30 min di guida."],
+      ["Sud attraverso le scogliere dei Sette Bulls", "Circa 429 km e 7 ore 15 min di guida."],
+      ["Che tempi coprono", "KyrgyzMap stima il tempo di guida a senso unico tra le fermate selezionate. Permettete di trascorrere delle passeggiate, pranzo e deviazioni."],
+      ["Una notte sulla strada", "Preferirei Cholpon-Ata a nord e Kadji-Sai o Tosor a sud."],
+    ],
+    sections: [
+      { heading: "La riva nord per giorni sulla spiaggia", paragraphs: [
+        "A Balykchy, prendere la strada per Cholpon-Ata, a circa 257 km da Bishkek. Se viaggiate con i bambini o volete semplicemente un paio di giorni in spiaggia, chiedete al vostro hotel dove si trova l'ingresso, se dovete attraversare la strada principale e se l'accesso al mare è incluso nella tariffa della camera.",
+        "Trascorrete un'ora tra le sculture in pietra al museo petroglifico all'aperto al mattino, poi tornate all'acqua. Per raggiungere Karakol di sera, consentire circa due ore e mezza per il viaggio da Cholpon-Ata, più un margine per fermate e traffico.",
+      ] },
+      { heading: "La riva sud per passeggiate e formazioni di roccia rossa",
+        photo: {
+          src: "/journeys/birthday-45/skazka-canyon.jpeg", position: "50% 57%",
+          alt: "Visitatori su un sentiero attraverso le coloratissime creste del Canyon di Skazka",
+          caption: "Skazka Canyon vicino a Tosor. Lasciare il tempo per una passeggiata a questa fermata sulla riva sud.",
+        },
+        paragraphs: [
+        "Da Balykchy, guidare attraverso Bokonbaevo verso Kadji-Sai. Mi dividevo questo viaggio per due giorni e trascorrevo la prima serata a piedi lungo la riva. La mattina seguente, fermata a Skazka, noto anche come Fairytale Canyon, vicino al villaggio di Tosor. I sentieri si snodano tra creste color ruggine.",
+        "Più vicino a Karakol, si alza la valle Jeti-Oguz fino alle scogliere dei Seven Bulls. Avrete circa 32 km di distanza per guidare in città. Se volete fare un’escursione più in alto sulla valle, date a Jeti-Oguz un giorno di sé da Karakol.",
+        "La mappa segue la riva sud attraverso i Seven Bulls. Permettete una distanza extra per la svolta in Skazka e la guida per la vostra sistemazione. Soggiorna sulla strada lungo il lago attraverso il villaggio di Tosor. Non c'è bisogno di salire Tosor Pass.",
+      ], map: "/map?stops=bishkek,seven-bulls,karakol", mapLabel: "La riva sud attraverso i Sette Bulls" },
+      { heading: "Quanto in più costa il drive più lungo?", paragraphs: [
+        "Le due rotte differiscono per circa 30 km. Per una macchina che media 10 litri per 100 km, che è circa 40 litri sulla riva nord e 43 a sud. Moltiplicare i tre litri extra al prezzo alla pompa, quindi confrontare il costo di una camera e pasti in ogni villaggio per le vostre date.",
+        "Già a Karakol senza auto? La destinazione Karakol elenca un taxi privato per Jeti-Oguz a circa 1.500–2,000 KGS per auto in un modo. Quattro persone che dividevano la tariffa pagherebbero 375–500 KGS ciascuno. Controllare il costo di attesa e il viaggio di ritorno prima di partire. Chiedete il Jeti-Oguz Resort vicino alle scogliere. Il villaggio dello stesso nome viene prima.",
+      ] },
+      { heading: "Un ciclo di quattro giorni che si tiene in entrambe le rive", paragraphs: [
+        "Trascorrere il primo giorno per arrivare a Cholpon-Ata e godersi la spiaggia. Visita i petroglifi il giorno due e continuare a Karakol per la notte. Il giorno tre, dirigersi verso ovest lungo la riva sud via Jeti-Oguz e dormire a Tosor. Visita Skazka la quarta mattina prima di tornare a Bishkek via Balykchy.",
+        "Con un solo fine settimana, sceglierei una riva e due fermate. A nord, abbiglia la spiaggia con le sculture in pietra a Cholpon-Ata. A sud, passare una serata a Kadji-Sai e una mattina a Skazka. Salva Karakol per un altro viaggio.",
+      ] },
+    ],
+    tip: "Se una foto sulla spiaggia cattura l'occhio, chiedere all'ospite di segnare il cancello giù per l'acqua su una mappa. Tracciate il percorso a piedi per tornare nella vostra camera per vedere quanto sarà facile con i bambini o attrezzatura da spiaggia.",
+    mapLabel: "La costa settentrionale via Cholpon-Ata",
+    relatedLabel: "Tour di gruppo che copre entrambe le sponde",
   },
 };

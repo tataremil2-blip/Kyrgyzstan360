@@ -2,7 +2,7 @@ import type {ActiveCatalog} from "./active-catalog";
 
 type Day = ActiveCatalog["guides"][number]["days"][number];
 
-export default function Guidebook({lang,day}:{lang:"en"|"ru";day:Day}) {
+export default function Guidebook({lang,day}:{lang:"ru" | "en" | "it";day:Day}) {
   return <>
     {day[lang].split("\n\n").map((paragraph,j)=><p key={j}>{paragraph}</p>)}
     {"links" in day && day.links && <div className="km-guide-links">

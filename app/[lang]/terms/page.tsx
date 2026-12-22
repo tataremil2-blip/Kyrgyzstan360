@@ -31,7 +31,7 @@ const sections = [
 
 export default async function TermsPage() {
   const translate = await getTranslator();
-  const live=await available(),ru=(await lang())==="ru";
+  const locale=await lang(),live=locale!=="it" && await available(),ru=locale==="ru";
   return <LegalLayout eyebrow={translate("KYRGYZSTAN360 · LEGAL")} title={translate("Public offer")} accent={translate("Travel services")} intro={translate("Clear booking, payment and cancellation information for travelling with Kyrgyzstan360.")}>
     <section id="payment" className="policy-summary" aria-labelledby="booking-summary-title">
       <div><p>{translate("BOOKING YOUR TRIP")}</p><h2 id="booking-summary-title">{translate("Simple payment")}<br /><em>{translate("options.")}</em></h2></div>
@@ -39,10 +39,10 @@ export default async function TermsPage() {
     </section>
     <section id="delivery" className="legal-content legal-document" style={{scrollMarginTop:"6rem"}}>
       <article id="guide" style={{scrollMarginTop:"6rem"}}><span>PDF</span><div>
-        <h2>{ru?"Гайдбук 2027":"Guidebook 2027"}</h2>
-        {!live&&<p>{ru?"Продажи пока закрыты. Оставить email можно бесплатно.":"Sales are not open yet. The notification list is free."}</p>}
-        <p>{guidePrice(ru)} {ru?`за PDF на английском языке, ${guidePages} страницы, для личного использования. Оплата на странице Freedom Pay. После подтверждения платежа личная ссылка придёт на указанный email. Скачайте файл в течение 7 дней.`:`for a ${guidePages}-page English PDF for personal use. Pay on Freedom Pay. After confirmation we email a private link to the address you provide. Download within 7 days.`}</p>
-        <p>{ru?"Для повторной выдачи, вопросов о списании или возврате сообщите номер заказа. Условия отмены туров к книге не применяются. Не присылайте данные карты.":"For a replacement link, billing question or refund request, provide your order number. Tour cancellation terms do not apply to the book. Never send card details."} <a href="mailto:travel@kyrgyzstan360.com">travel@kyrgyzstan360.com</a></p>
+        <h2>{locale === "it" ? "Guida 2027" : ru?"Гайдбук 2027":"Guidebook 2027"}</h2>
+        {!live&&<p>{locale === "it" ? "La guida non è ancora in vendita. Puoi lasciare gratuitamente la tua email per ricevere un avviso all’apertura delle vendite." : ru?"Продажи пока закрыты. Оставить email можно бесплатно.":"Sales are not open yet. The notification list is free."}</p>}
+        <p>{guidePrice(ru)} {locale === "it" ? `per il PDF di ${guidePages} pagine in italiano, per uso personale. Il pagamento avverrà tramite Freedom Pay. Dopo la conferma del pagamento riceverai via email un link personale per scaricare la guida entro 7 giorni.` : ru?`за PDF на английском языке, ${guidePages} страницы, для личного использования. Оплата на странице Freedom Pay. После подтверждения платежа личная ссылка придёт на указанный email. Скачайте файл в течение 7 дней.`:`for a ${guidePages}-page English PDF for personal use. Pay on Freedom Pay. After confirmation we email a private link to the address you provide. Download within 7 days.`}</p>
+        <p>{locale === "it" ? "Per richiedere un nuovo link, chiarimenti sulla fatturazione o un rimborso, indica il numero dell’ordine. Le condizioni di cancellazione dei tour non si applicano alla guida. Non inviare mai i dati della carta." : ru?"Для повторной выдачи, вопросов о списании или возврате сообщите номер заказа. Условия отмены туров к книге не применяются. Не присылайте данные карты.":"For a replacement link, billing question or refund request, provide your order number. Tour cancellation terms do not apply to the book. Never send card details."} <a href="mailto:travel@kyrgyzstan360.com">travel@kyrgyzstan360.com</a></p>
       </div></article>
       {translate(sections.map(([title, body], index) => <article id={title === "Cancellations and refunds" ? "refunds" : undefined} style={{scrollMarginTop: "6rem"}} key={title}><span>{translate(String(index + 1).padStart(2, "0"))}</span><div><h2>{translate(title)}</h2><p>{translate(body)}</p></div></article>))}
     </section>

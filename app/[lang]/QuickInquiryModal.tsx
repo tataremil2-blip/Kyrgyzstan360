@@ -15,8 +15,8 @@ export default function QuickInquiryModal({ source, onClose }: Props) {
     return () => window.removeEventListener("keydown", keydown);
   }, [onClose]);
   return <div className="tour-modal-backdrop"><section className="tour-modal" role="dialog" aria-modal="true" aria-labelledby="email-inquiry-title">
-    <button ref={close} type="button" className="tour-modal-close" onClick={onClose} aria-label={locale === "ru" ? "Закрыть" : "Close"}>×</button>
-    <h2 id="email-inquiry-title">{locale === "ru" ? "Ваше приключение" : "Your adventure"}</h2>
+    <button ref={close} type="button" className="tour-modal-close" onClick={onClose} aria-label={locale === "it" ? "Chiudere" : locale === "ru" ? "Закрыть" : "Close"}>×</button>
+    <h2 id="email-inquiry-title">{locale === "it" ? "La tua avventura" : locale === "ru" ? "Ваше приключение" : "Your adventure"}</h2>
     <InquiryForm tour={source} />
   </section></div>;
 }

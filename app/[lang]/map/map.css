@@ -73,6 +73,9 @@ body:has(.km) :is(.language-switcher,.mobile-site-header,.back-button,body>foote
 
 .km-stage{container-type:size}
 .km .km-brand .km-lang{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:48px;min-height:44px;padding:0 5px;color:#164f47;font:650 12px/1 var(--k360-font);border-radius:14px;letter-spacing:.02em}
+.km-lang{position:relative}
+.km-lang select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.km-lang:focus-within{outline:2px solid currentColor;outline-offset:-2px}
 .km-lang svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.6;margin:0}
 .km .km-lang:hover,.km .km-menu:hover,.km .km-soft:hover{background:#daf0e5}
 .km .km-locate{font-size:12px;min-height:31px;gap:5px;padding:6px 11px}

@@ -15,7 +15,7 @@ export const bishkekGuide: TravelGuide = {
   related: "/tours/individual",
   inquiry: {
     ru: { label: "Подобрать поездку из Бишкека", context: "Хочу выехать из Бишкека на день или на выходные. Помогите выбрать маршрут по сезону и рассчитать стоимость поездки с возвращением в город." },
-    en: { label: "Plan a trip from Bishkek", context: "I have a day or a weekend in Bishkek. Please suggest a trip that suits the season and quote for our group, including the return to the city." },
+    en: { label: "Plan a trip from Bishkek", context: "I have a day or a weekend in Bishkek. Please suggest a trip that suits the season and quote for our group, including the return to the city." }, it: { label: "Organizza un viaggio da Bishkek", context: "Ho un giorno o un weekend a Bishkek. Si prega di suggerire un viaggio che si adatta alla stagione e cita per il nostro gruppo, compreso il ritorno alla città." },
   },
   sources: [
     { label: "Ala-Archa", href: "https://alaarchapark.com/ru/visit" },
@@ -141,5 +141,63 @@ export const bishkekGuide: TravelGuide = {
     tip: "If you’re hiring a driver for the day, agree on a meeting point and pickup time before you start walking. Ask for a round-trip quote that includes waiting time at the trailhead so you can compare prices fairly.",
     mapLabel: "Map the trip to Ala-Archa",
     relatedLabel: "See the six-day private tour",
+  },
+  it: {
+    title: "10 posti da visitare in gite e weekend da Bishkek",
+    category: "Viaggi da Bishkek",
+    description: "Scegli una gita di un giorno da Bishkek a Ala-Archa, Kegeti o una stazione sciistica, escursioni a Kol-Tor Lake o trascorrere un weekend alla scoperta di Burana Tower e Chon-Kemin.",
+    alt: "Un fiume roccioso, foreste di abete rosso e cime ricoperte di neve in Ala-Archa Gorge",
+    lead: "Con una giornata libera a Bishkek, mi dirigevo direttamente verso Ala-Archa e camminavo lungo il fiume. Si possono vedere le cime della neve che si innalzano sopra gli alberi di abete scuro proprio dal fondovalle. Con una notte di ricambio, andrei ad est fino alla Burana Tower e starei a Chon-Kemin.",
+    tableTitle: "Scegli il tuo viaggio",
+    rows: [
+      ["Una passeggiata facile", "Ala-Archa o Alamedin. Decidi quanto lontano camminare una volta che sei lì."],
+      ["Una cascata", "Kegeti si trova a pochi passi dalla strada. A Issyk-Ata, permettete circa un'ora a piedi ogni strada."],
+      ["Una giornata intera", "Imbarcatevi a Kol-Tor in estate o esplorate i canyon rossi di Konorchek in tempo secco."],
+      ["Una giornata sugli sci", "Scegli Chunkurchak o Kashka-Suu. Controllare quali piste sono aperte prima di partire."],
+      ["Un viaggio di notte", "Burana e Chon-Kemin. KyrgyzMap mette il viaggio di due giorni a circa 310 km."],
+    ],
+    sections: [
+      { heading: "1. Una passeggiata lungo il fiume nel Parco Nazionale di Ala-Archa", paragraphs: [
+        "Inizia presto, così puoi prenderti il tempo per tornare indietro. Seguire il fiume a monte e fermarsi a pranzo con vista sulle montagne. Se siete desiderosi di salire fino all’Ak-Sai Waterfall, mettetevi da parte il tempo supplementare per l’escursione e verificate le condizioni del sentiero con il personale del parco.",
+        "Il perno sulla mappa segna il sentiero al campo di montagna. Lasciare auto a benzina e diesel all'ingresso e prendere la navetta elettrica del parco. A partire dal dicembre 2026, la tassa di ammissione pubblicata è di 250 KGS per adulto. Sono 500 KGS per due, tra cui la navetta. Bilancio separatamente per il trasporto da e per l'ingresso, parcheggio e cibo.",
+      ] },
+      { heading: "2. Gola di Alamedin", paragraphs: [
+        "A circa 35 km da Bishkek, le montagne si aprono in un'ampia valle di pascoli. Vieni al mattino mentre il sole illumina ancora le piste. Per una breve passeggiata, seguire il fiume lungo il fondovalle. Se stai andando a Teke-Tor Waterfall, permetti di raggiungere circa due ore e lascia molto tempo per la passeggiata indietro.",
+      ] },
+      { heading: "3. Issyk-Ata Gorge e sorgenti calde", paragraphs: [
+        "Camminare a monte dal villaggio termale per vedere una cascata. Ci sono cascate sui lati opposti del fiume, con il ponte di nuovo nel villaggio. Scegli una banca prima di partire e torna lungo lo stesso percorso. Se volete un bagno dopo, chiedete quando la piscina termale è aperta ai visitatori di giorno.",
+      ] },
+      { heading: "4. Cascata di Kegeti", paragraphs: [
+        "Questa è la cascata che sceglierei se avete poco tempo per una salita. La strada asfaltata dà il via ad una pista sterrata verso la fine del drive. Quando la strada di avvicinamento è aperta, le cascate si trovano a circa 200 metri dalla strada. Indossare scarpe con buona presa per le rocce bagnate vicino all'acqua.",
+      ] },
+      { heading: "5. Kol-Tor Lago a Kegeti Gorge", paragraphs: [
+        "Le strade per il lago e la cascata si dividono nella gola. Dare al lago turchese una giornata piena estate propria, idealmente in luglio o agosto. L'escursione in pista attraverso la foresta di abete richiede circa 7-8 ore, più la guida da Bishkek e ritorno. Aspettatevi circa 1.000 metri di salita. Iniziare presto e controllare gli avvisi locali e le condizioni del percorso prima di partire.",
+      ] },
+      { heading: "6. I canyon rossi di Konorchek", paragraphs: [
+        "Sulla strada verso Issyk-Kul, il sentiero inizia vicino al Ponte Rosso nella Gola di Boom. Un piccolo ruscello porta a torri di arenaria rossa. Preparatevi una giornata intera per il viaggio. Postifica l’escursione se la pioggia è prevista o c’è stato un recente downpour. Le inondazioni flash possono attraversare i passaggi stretti.",
+      ] },
+      { heading: "7. Un primo giorno sugli sci a Chunkurchak", paragraphs: [
+        "Per una prima lezione, prenotate un istruttore in anticipo e iniziate sul pendio dei vivai. Arrivare a metà settimana risparmia soldi. Per la stagione 2026/27, un biglietto per adulti di un giorno intero costa 1.700 KGS nei giorni feriali e 2.000 KGS nei fine settimana e nei giorni festivi. Questo è un risparmio di 600 KGS per due adulti. Verificare i prezzi per la carta di sollevamento, noleggio attrezzature e lezioni separatamente.",
+      ], map: chunkurchak, mapLabel: "Mappa un viaggio di ritorno a Chunkurchak" },
+      { heading: "8. Kashka-Suu sulla strada per Ala-Archa", paragraphs: [
+        "A Kashka-Suu potrete trascorrere la giornata sulle piste e soggiornare in hotel vicino all'ascensore. Spegnete prima dell'ingresso al Parco Nazionale Ala-Archa. Gli ultimi quattro chilometri sono su una strada sterrata. Dopo la nevicata, controllare con la località che la strada è stata sgomberata e la seggiovia è in esecuzione.",
+      ], map: kashkaSuu, mapLabel: "Vedi il viaggio a Kashka-Suu" },
+      { heading: "9. Burana Tower vicino a Tokmok",
+        photo: {
+          src: "/map-photos/143150939.jpg", position: "50% 65%", credit: photoCredit,
+          alt: "Burana Torre e figure in pietra su uno sfondo di montagna",
+          caption: "Lasciare il tempo di camminare tra le figure di pietra nel terreno della Torre di Burana.",
+        },
+        paragraphs: [
+        "La nostra mappa mette Burana a circa 80 km da Bishkek. Camminare intorno al minareto di mattoni, guardare a stretto contatto con le figure in pietra scolpite e tracciare il profilo dell'antica Balasagun nei resti delle sue pareti. Per un viaggio di un giorno, fermati a pranzo a Tokmok sulla strada del ritorno. Con un week-end gratuito, continuare a est a Chon-Kemin.",
+      ] },
+      { heading: "10. Un pernottamento in Chon-Kemin Valley", paragraphs: [
+        "Il primo giorno, è circa un altro 90 km da Burana al villaggio di Shabdan. Arrivo alla vostra pensione in tempo per la cena e chiedere ai vostri ospiti circa un giro a cavallo la mattina successiva. Dite loro se qualcuno è nuovo a cavalcare e concordare sulla lunghezza del giro e il prezzo per persona.",
+        "Il giorno due, cavalcare i prati e tornare a Bishkek dopo pranzo. Il perno della mappa segna il villaggio di Shabdan. Chiedi ai tuoi ospiti di inviarti la loro esatta posizione e confermare se la cena e la colazione sono inclusi nella tariffa della camera.",
+      ], map: weekend, mapLabel: "Mappa un weekend a Burana e Chon-Kemin" },
+    ],
+    tip: "Se si sta assumendo un driver per il giorno, concordare su un punto di incontro e il tempo di pick-up prima di iniziare a camminare. Chiedere un preventivo con andata e ritorno che include il tempo di attesa alla pista in modo da poter confrontare i prezzi abbastanza.",
+    mapLabel: "Mappa del viaggio a Ala-Archa",
+    relatedLabel: "Visita il tour privato di sei giorni",
   },
 };

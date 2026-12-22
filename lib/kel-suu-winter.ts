@@ -21,12 +21,39 @@ export const narynPhotoCredit = {
 
 export const kelSuuPhotoText = {
   ru: { lakeAlt: "Озеро Кель-Суу между скалами с заснеженными вершинами", imageNote: "Сентябрь 2013 (осень)" },
-  en: { lakeAlt: "Kel-Suu Lake framed by cliffs and snow-dusted peaks", imageNote: "September 2013 (autumn)" },
+  en: { lakeAlt: "Kel-Suu Lake framed by cliffs and snow-dusted peaks", imageNote: "September 2013 (autumn)" }, it: { lakeAlt: "Il lago Kel-Suu tra pareti di roccia e cime innevate", imageNote: "Settembre 2013 (autunno)" },
 } as const;
 // Add user-owned YouTube videos here when their IDs are supplied.
-export const kelSuuWinterVideos: { id: string; title: { en: string; ru: string } }[] = [];
+export const kelSuuWinterVideos: { id: string; title: { en: string; it: string; ru: string } }[] = [];
 
 export function kelSuuWinterCopy(lang: Locale) {
+  if (lang === "it") return {
+    title: "Spedizione invernale in 4×4 al lago ghiacciato Kel-Suu",
+    subtitle: "Tre giorni sulle montagne del Kirghizistan. Con due fuoristrada seguiremo le piste innevate d’alta quota verso il lago, racchiuso fra pareti di roccia a picco.",
+    duration: "3 giorni / 2 notti",
+    difficulty: "Estrema",
+    price: "da 262.300 KGS (circa 3.000 USD)",
+    priceLabel: "per l’intera spedizione",
+    route: "Bishkek → Naryn → Kel-Suu → Naryn → Bishkek",
+    leadTime: "Prenota con almeno 14 giorni di anticipo",
+    permit: "Ogni partecipante deve avere un permesso per la zona di frontiera. Nel 2026 e 2027 il servizio di Emil per ottenerlo costa 40 €. Prima di richiederlo ti confermeremo l’importo in som kirghisi. Scrivi a Emil almeno due settimane prima della partenza e chiedi se il servizio è incluso nel prezzo del tour. Per i visitatori stranieri di solito richiediamo un permesso valido un mese. Si può entrare nella zona solo dopo aver ottenuto l’autorizzazione.",
+    intro: "Questa spedizione ci porta sulle piste più isolate della regione di Naryn. Viaggiamo con due fuoristrada, uno dei quali di supporto, insieme a una guida che parla inglese e a un meccanico. La nostra meta è il lago ghiacciato Kel-Suu, chiamato anche Kol-Suu, ai piedi di alte pareti rocciose.",
+    itinerary: [
+      ["Giorno 1 · Bishkek → Naryn", "Lasciamo Bishkek in direzione di Naryn. All’arrivo ci sistemiamo in albergo, ci riposiamo e ci prepariamo a partire presto la mattina successiva."],
+      ["Giorno 2 · Naryn → Kel-Suu → Naryn", "Partiamo di buon’ora con i due fuoristrada. Saliamo lungo strade innevate e affrontiamo tratti impegnativi in alta montagna, dove potremmo trovare anche torrenti ghiacciati. Se le condizioni lo permettono, pranzeremo in riva al lago sotto le pareti di roccia. In serata torniamo a Naryn per la seconda notte in albergo."],
+      ["Giorno 3 · Naryn → Bishkek", "Dopo colazione lasciamo Naryn e rientriamo a Bishkek."],
+    ],
+    includes: ["Due fuoristrada, di cui uno di supporto.", "Due notti in albergo a Naryn con colazione.", "Guida di lingua inglese.", "Meccanico e assistenza durante la spedizione."],
+    clarify: "Alla prenotazione confermeremo il prezzo per il tuo gruppo e concorderemo i dettagli dei pranzi, delle cene e delle pratiche per il permesso di frontiera.",
+    safety: "Il percorso è estremo. La possibilità di raggiungere il lago e superare i guadi dipende dal meteo, dalla neve, dallo stato delle strade e dei corsi d’acqua e dai permessi. La squadra valuta le condizioni sia prima della partenza sia durante il viaggio. Se il percorso non è sicuro, potremmo cambiare itinerario o rinviare la spedizione. Non possiamo garantire l’accesso alla superficie ghiacciata del lago né l’attraversamento dei corsi d’acqua.",
+    faq: [
+      ["Quanto costa la spedizione?", "Il prezzo parte da 262.300 KGS (circa 3.000 USD) per tutto il gruppo. Confermeremo il totale in base al numero di partecipanti e alle date."],
+      ["Con quanto anticipo devo prenotare?", "Almeno due settimane prima della partenza. Il permesso per la zona di frontiera deve essere approvato prima del viaggio."],
+      ["È garantito l’arrivo al lago?", "No. In queste montagne isolate l’accesso invernale dipende dalle condizioni che troveremo e dalle decisioni della squadra per la sicurezza del gruppo."],
+    ],
+    context: "Vorrei prenotare la spedizione invernale di tre giorni da Bishkek a Kel-Suu via Naryn. Potete confermarmi le date, il numero di partecipanti, il prezzo finale e le modalità per ottenere il permesso di frontiera?",
+    ...kelSuuPhotoText.it,
+  };
   if (lang === "ru") return {
     title: "Зимняя экспедиция на замёрзшее озеро Кель-Суу",
     subtitle: "Три дня в горах Кыргызстана. Два внедорожника, заснеженный высокогорный маршрут и озеро среди отвесных скал.",

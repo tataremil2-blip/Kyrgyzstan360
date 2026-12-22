@@ -29,7 +29,7 @@ const guideIds = new Set([
 ]);
 
 export function publicArticleId(path: string) {
-  const slug = /^\/(?:en|ru)\/guides\/([a-z0-9-]+)\/?$/.exec(path)?.[1];
+  const slug = /^\/(?:en|ru|it)\/guides\/([a-z0-9-]+)\/?$/.exec(path)?.[1];
   return slug && guideIds.has(slug) ? slug : undefined;
 }
 
@@ -41,7 +41,7 @@ export type Attribution = {
 
 export function publicAnalyticsPath(pathname: string) {
   const [, language, section, slug, ...extra] = pathname.replace(/\/$/, "").split("/");
-  if ((language !== "en" && language !== "ru") || extra.length) return;
+  if ((language !== "en" && language !== "ru" && language !== "it") || extra.length) return;
   if (!section) return `/${language}`;
   if (section==="payment" && (slug==="pending" || slug==="failed")) return `/${language}/payment/${slug}`;
   if (!slug && publicSections.has(section)) return `/${language}/${section}`;

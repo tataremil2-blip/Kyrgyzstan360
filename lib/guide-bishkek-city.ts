@@ -19,7 +19,7 @@ export const cityGuide: TravelGuide = {
   related: "/road-trip-planner",
   inquiry: {
     ru: { label: "Добавить день в Бишкеке", context: "Хочу провести день в Бишкеке до выезда в горы. Помогите совместить прогулку по центру с началом поездки." },
-    en: { label: "Add a day in Bishkek", context: "I’d like a day in Bishkek before heading into the mountains. Help me fit a city walk around our arrival and the start of the trip." },
+    en: { label: "Add a day in Bishkek", context: "I’d like a day in Bishkek before heading into the mountains. Help me fit a city walk around our arrival and the start of the trip." }, it: { label: "Aggiungi un giorno in Bishkek", context: "Vorrei una giornata a Bishkek prima di dirigermi in montagna. Aiutami a adattare una passeggiata in città intorno al nostro arrivo e l'inizio del viaggio." },
   },
   sources: [
     { label: "Visit Silk Road · Ala-Too", href: "https://visitsilkroad.org/destination/ala-too-square/" },
@@ -90,5 +90,38 @@ export const cityGuide: TravelGuide = {
     ],
     tip: "Take a picture of the square from the same spot in the morning and evening. The second shot often reveals details on the buildings you walked right past the first time.",
     mapLabel: "Find Bishkek on the map", relatedLabel: "Plan your next drive",
+  },
+  it: {
+    title: "Un giorno a Bishkek a piedi",
+    category: "Passeggiata in città",
+    description: "A piedi da Ala-Too Square a Oak Park e Erkindik Boulevard. Un primo giorno a Bishkek con una scelta più breve per due ore nel centro della città.",
+    alt: "Piazza Ala-Too nel centro di Bishkek",
+    lead: "All'arrivo anticipato, lasciate le valigie in hotel e dirigetevi verso Ala-Too Square. A pochi minuti dalla distesa aperta della piazza, sarete alla ricerca di sculture in pietra tra le querce. Potrete camminare per il centro durante il pranzo.",
+    tableTitle: "Quanto tempo hai?",
+    rows: [
+      ["Due ore in centro", "Ala-Too Square, Oak Park e l'inizio di Erkindik Boulevard."],
+      ["Una mattina", "Aggiungere il Museo di Storia o una deviazione attraverso Piazza Vecchia."],
+      ["Una giornata piena", "Scendete lungo Erkindik dopo pranzo e tornate alla piazza alla luce della sera."],
+    ],
+    sections: [
+      { heading: "Iniziare a Ala-Too Square", paragraphs: [
+        "Vi presentiamo la statua di Manas. La piazza è abbastanza grande da perdersi a vicenda se si arriva da diversi lati di Chuy Avenue. Cercate il palo di punta e il Museo Nazionale di Storia nelle vicinanze.",
+        "In una mattinata limpida, guarda a sud verso le montagne. Ti aiuteranno a ottenere i tuoi cuscinetti più tardi. Per vedere il museo, controllare gli orari di apertura per la data e mettere da parte un'ora a un'ora e mezza.",
+      ], photo: { ...museum, alt: "Palazzo del Museo di Storia su Ala-Too Square", caption: "Dal museo si può proseguire a piedi fino a Piazza Vecchia." } },
+      { heading: "Piazza Vecchia e Parco di quercia", paragraphs: [
+        "Passeggiata per il museo verso Piazza Vecchia, poi dirigetevi verso est per Oak Park. Può apparire sulla tua mappa come Chinghiz Aitmatov Park. Breve in tempo? Proseguire dritto al parco da Ala-Too.",
+        "Scendi dal viale principale per trovare sculture calcaree e dolomitiche sparse tra gli alberi. Il museo a cielo aperto è stato inaugurato nel 1984. Con i bambini, prova a scegliere una scultura ciascuno e indovinando cosa l'artista ha visto nella pietra.",
+      ] },
+      { heading: "Pranzo e una passeggiata lungo Erkindik", paragraphs: [
+        "Dal parco si dirige verso sud lungo Erkindik Boulevard. Guarda le strade laterali per un caffè. Per un primo assaggio di Bishkek ordinerei manti, gnocchi a vapore, o una ciotola di spaghetti lagman e lasciare il tempo per il tè.",
+        "Se hai solo due ore in città, questo è un buon posto per finire. Con una serata libera, tornate dall'altra parte del viale. La piazza sembra molto diversa al tramonto.",
+      ] },
+      { heading: "Lasciare le montagne per domani", paragraphs: [
+        "Prima di uscire dalla città, confermare il punto di pick-up. Invia al tuo autista un perno per l'ingresso dell'hotel, soprattutto se hai bagagli da caricare. Consentire tempo separato per qualsiasi trasferimento aeroportuale.",
+        "Con un altro giorno libero mi dirigerei ad Ala-Archa. La mappa mostra il drive da Bishkek e ritorno. Da parte il tempo supplementare per la passeggiata lungo il fiume.",
+      ], map: "/map?stops=bishkek,alaarcha,bishkek", mapLabel: "Vedi il viaggio a Ala-Archa" },
+    ],
+    tip: "Fate una foto della piazza dallo stesso posto al mattino e alla sera. Il secondo colpo rivela spesso dettagli sugli edifici che hai camminato proprio oltre la prima volta.",
+    mapLabel: "Trova Bishkek sulla mappa", relatedLabel: "Pianifica il prossimo drive",
   },
 };

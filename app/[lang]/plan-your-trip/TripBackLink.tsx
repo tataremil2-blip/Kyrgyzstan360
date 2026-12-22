@@ -13,6 +13,6 @@ export default function TripBackLink({ locale }: { locale: Locale }) {
       window.history.back();
     }
   }}>
-    <span aria-hidden="true">←</span> {locale === "ru" ? "Назад" : "Back"}
+    <span aria-hidden="true">←</span> {locale === "it" ? "Indietro" : locale === "ru" ? "Назад" : "Back"}
   </a>;
 }

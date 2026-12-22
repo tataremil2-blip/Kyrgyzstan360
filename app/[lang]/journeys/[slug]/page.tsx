@@ -49,7 +49,7 @@ export default async function JourneyDetail({ params }: { params: Promise<{ lang
     const festival = slug === "summer-festival-adventure";
     const kg = slug === "12-days-kyrgyzstan";
     const expedition = slug === "25-days-central-asia" || kg;
-    const labels = lang === "ru"
+    const labels = lang === "it" ? { home: "Home", journeys: "Storia del viaggio", gallery: article.galleryHeading, plan: "Organizza il viaggio" } : lang === "ru"
       ? { home: "Главная", journeys: "Истории путешествий", gallery: article.galleryHeading, plan: "Спланировать поездку" }
       : { home: "Home", journeys: "Travel stories", gallery: article.galleryHeading, plan: "Plan your trip" };
     const introSections = article.galleryAfterIntro ? article.sections.slice(0, 1) : article.sections;
@@ -79,16 +79,16 @@ export default async function JourneyDetail({ params }: { params: Promise<{ lang
         <div className="k360-mobile-actions"><LanguageSwitcher inline /><MobileNav className="k360-mobile-menu"><nav aria-label="Mobile navigation"><HomeNavLinks /><Link className="k360-mobile-menu-cta" href={planUrl}>{labels.plan}</Link></nav></MobileNav></div>
       </header>
       <div className="journey-article-shell">
-        <nav className="journey-article-breadcrumbs" aria-label={lang === "ru" ? "Навигация" : "Breadcrumbs"}>
+        <nav className="journey-article-breadcrumbs" aria-label={lang === "it" ? "Pancroci" : lang === "ru" ? "Навигация" : "Breadcrumbs"}>
           <Link href="/">{labels.home}</Link><span aria-hidden="true">/</span><Link href="/journeys">{labels.journeys}</Link><span aria-hidden="true">/</span><span>{article.cardTitle}</span>
         </nav>
         {festival ? <FestivalCamp lang={lang} article={article} cover={journey.coverImage} /> : <>
           <header className={`journey-article-heading${journey.coverImage ? "" : " journey-article-heading--text-first"}`}>
-            {!journey.article && <span className="k360-kicker">{lang === "ru" ? "Идея поездки" : "Trip idea"}</span>}
+            {!journey.article && <span className="k360-kicker">{lang === "it" ? "Idea di viaggio" : lang === "ru" ? "Идея поездки" : "Trip idea"}</span>}
             <h1>{article.title}</h1>
             <p>{article.subtitle}</p>
             {article.facts && <dl className="journey-article-facts">{article.facts.map((fact) => <div key={fact.label}><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}</dl>}
-            {expedition && <a className="expedition-jump" href="#program">{lang === "ru" ? "Программа по дням и карта" : "Day-by-day itinerary and map"} <span aria-hidden="true">↓</span></a>}
+            {expedition && <a className="expedition-jump" href="#program">{lang === "it" ? "Itinerario giornaliero e mappa" : lang === "ru" ? "Программа по дням и карта" : "Day-by-day itinerary and map"} <span aria-hidden="true">↓</span></a>}
           </header>
           {journey.coverImage && <div className="journey-article-hero-media">
             <Image src={journey.coverImage} alt={article.heroAlt} fill priority sizes="(max-width: 800px) calc(100vw - 34px), 1160px" />
@@ -108,7 +108,7 @@ export default async function JourneyDetail({ params }: { params: Promise<{ lang
       {article.photoAlbum && <JourneyPhotoAlbum field={festival} heading={article.photoAlbum.heading} images={article.photoAlbum.images} locale={lang} />}
       {article.routeMap && <section className="journey-article-route-map" aria-labelledby="journey-route-map-heading"><div className="journey-article-shell"><h2 id="journey-route-map-heading">{article.routeMap.heading[lang]}</h2><figure><Image src={article.routeMap.src} alt={article.routeMap.alt[lang]} width={1920} height={1080} sizes="(max-width: 800px) calc(100vw - 34px), 980px" /><figcaption>{article.routeMap.caption[lang]}</figcaption></figure></div></section>}
       {festival && <FestivalDetour lang={lang} />}
-      {reading && <nav className="journey-article-content journey-reading" aria-label={lang === "ru" ? "Материалы по теме" : "Related reading"}>
+      {reading && <nav className="journey-article-content journey-reading" aria-label={lang === "it" ? "Letture correlate" : lang === "ru" ? "Материалы по теме" : "Related reading"}>
         {reading.map(link => <Link className="k360-text-link" key={link.href} href={link.href}>{link[lang]} <span aria-hidden="true">→</span></Link>)}
       </nav>}
       {!festival && inquiry}

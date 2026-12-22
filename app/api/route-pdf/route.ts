@@ -43,8 +43,8 @@ export async function POST(req:Request){
     const file=await renderTrip(plan);
     const sent=await fetch('https://api.resend.com/emails',{method:'POST',redirect:'error',signal:AbortSignal.timeout(9000),
       headers:{Authorization:'Bearer '+key,'Content-Type':'application/json','Idempotency-Key':hash(JSON.stringify([body.email,plan,Math.floor(Date.now()/300000)]))},
-      body:JSON.stringify({from,to:[body.email],subject:ru?'Ваш маршрут по Кыргызстану':'Your Kyrgyzstan itinerary',
-        text:ru?'В приложении — ваш маршрут с картой, координатами и QR-кодами для Google Карт.':'Your itinerary with a map, GPS coordinates and Google Maps QR codes is attached.',
+      body:JSON.stringify({from,to:[body.email],subject:plan.lang==="it"?"Il tuo itinerario in Kirghizistan":ru?'Ваш маршрут по Кыргызстану':'Your Kyrgyzstan itinerary',
+        text:plan.lang==="it"?"In allegato trovi il tuo itinerario con mappa, coordinate GPS e codici QR per Google Maps.":ru?'В приложении — ваш маршрут с картой, координатами и QR-кодами для Google Карт.':'Your itinerary with a map, GPS coordinates and Google Maps QR codes is attached.',
         attachments:[{filename:'KyrgyzMap.pdf',content:Buffer.from(file).toString('base64')}]})});
     if(!sent.ok||!(await sent.json()).id)return error(502);
     return Response.json({ok:true});

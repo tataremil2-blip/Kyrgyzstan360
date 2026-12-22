@@ -4,7 +4,8 @@ const recipient = "tataremil2@gmail.com";
 function escapeHtml(value: string) { return value.replace(/[&<>'"]/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[character] ?? character); }
 
 export async function POST(request: Request) {
-  const locale = request.headers.get("Accept-Language")?.split(/[,;-]/)[0] === "ru" ? "ru" : "en";
+  const language = request.headers.get("Accept-Language")?.split(/[,;-]/)[0];
+  const locale = language === "it" || language === "ru" ? language : "en";
   const translate = createTranslator(locale);
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.RESEND_FROM_EMAIL;

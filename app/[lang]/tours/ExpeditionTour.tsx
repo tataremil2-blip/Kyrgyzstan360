@@ -21,7 +21,7 @@ import "./expedition-tour.css";
 type Slug = "osh-to-bishkek" | "central-asia-25-days";
 
 function programme(lang: Locale, slug: Slug) {
-  const t = (ru: string, en: string) => lang === "ru" ? ru : en;
+  const t = (ru: string, en: string, it = en) => lang === "it" ? it : lang === "ru" ? ru : en;
   if (slug === "central-asia-25-days") return {
     journey: "25-days-central-asia" as const,
     days: centralAsiaSummerDays(lang),
@@ -35,31 +35,31 @@ function programme(lang: Locale, slug: Slug) {
     ],
     images: centralAsiaExpeditionImages,
     clips: eastClips,
-    videoTitle: t("По Кыргызстану от Барскоона до Алтын-Арашана", "In Kyrgyzstan, from Barskoon to Altyn Arashan"),
-    kicker: t("Центральная Азия · Индивидуальная экспедиция с Эмилем", "Central Asia · Private expedition with Emil"),
-    title: t("Из Ташкента в Алматы через четыре страны", "Four countries from Tashkent to Almaty"),
+    videoTitle: t("По Кыргызстану от Барскоона до Алтын-Арашана", "In Kyrgyzstan, from Barskoon to Altyn Arashan", "In Kirghizistan, da Barskoon a Altyn Arashan"),
+    kicker: t("Центральная Азия · Индивидуальная экспедиция с Эмилем", "Central Asia · Private expedition with Emil", "Asia Centrale · Spedizione privata con Emil"),
+    title: t("Из Ташкента в Алматы через четыре страны", "Four countries from Tashkent to Almaty", "Quattro paesi da Tashkent a Almaty"),
     intro: t("Из Ташкента поедем к Семи озёрам Таджикистана. Вернёмся в Узбекистан ради Самарканда, Бухары, Хивы и кораблей на дне Арала. Через перевалы Кыргызстана выйдем к Иссык-Кулю, а в Казахстане пройдём по Чарынскому каньону.",
-      "From Tashkent we’ll head to the Seven Lakes of Tajikistan. Back in Uzbekistan, we’ll explore Samarkand, Bukhara and Khiva, then walk among ships on the Aral seabed. We’ll cross the mountains of Kyrgyzstan to Issyk-Kul and hike through Charyn Canyon in Kazakhstan."),
-    fact: t("4 страны", "4 countries"),
+      "From Tashkent we’ll head to the Seven Lakes of Tajikistan. Back in Uzbekistan, we’ll explore Samarkand, Bukhara and Khiva, then walk among ships on the Aral seabed. We’ll cross the mountains of Kyrgyzstan to Issyk-Kul and hike through Charyn Canyon in Kazakhstan.", "Da Tashkent ci dirigeremo ai sette laghi del Tagikistan. Tornando in Uzbekistan, esploreremo Samarkand, Bukhara e Khiva, poi passeggiare tra le navi sul fondo marino Aral. Attraverseremo le montagne del Kirghizistan fino a Issyk-Kul e passeremo attraverso il Charyn Canyon in Kazakhstan."),
+    fact: t("4 страны", "4 countries", "4 paesi"),
     storyPhoto: "/journeys/25-days/central-asia-group-bridge.jpg",
-    storyAlt: t("Семья путешественников на мосту над горной рекой", "Travellers on a bridge over a mountain river"),
-    storyTitle: t("Четыре страны глазами гида", "One family’s journey across four countries"),
+    storyAlt: t("Семья путешественников на мосту над горной рекой", "Travellers on a bridge over a mountain river", "Viaggiatori su un ponte su un fiume di montagna"),
+    storyTitle: t("Четыре страны глазами гида", "One family’s journey across four countries", "Un viaggio di famiglia in quattro paesi"),
     story: t("На этом маршруте я сопровождал семью из четырёх человек как гид и водитель. Мы гуляли по Самарканду, прошли между кораблями на песке в Муйнаке и поднялись к горным озёрам. В рассказе я собрал фотографии и заметки из каждой страны.",
-      "I guided a family of four from Tashkent to Almaty. We explored Samarkand, walked between ships stranded in the sand at Muynak and headed up to the mountain lakes. I’ve put together photos and notes from each country."),
-    storyLink: t("Читать историю экспедиции", "Read the expedition story"),
-    priceIntro: t("Ориентир за 25 дней для группы до 4 человек", "Estimated total for 25 days for up to 4 guests"),
+      "I guided a family of four from Tashkent to Almaty. We explored Samarkand, walked between ships stranded in the sand at Muynak and headed up to the mountain lakes. I’ve put together photos and notes from each country.", "Ho guidato una famiglia di quattro da Tashkent ad Almaty. Abbiamo esplorato Samarkand, camminato tra le navi bloccate nella sabbia a Muynak e diretto verso i laghi di montagna. Ho messo insieme foto e note da ogni paese."),
+    storyLink: t("Читать историю экспедиции", "Read the expedition story", "Leggi la storia della spedizione"),
+    priceIntro: t("Ориентир за 25 дней для группы до 4 человек", "Estimated total for 25 days for up to 4 guests", "Totale stimato per 25 giorni fino a 4 persone"),
     booking: t("Напишите, когда вы хотите прилететь в Ташкент, сколько вас будет и где хочется задержаться. Я подберу транспорт и жильё, пришлю расчёт в сомах и отдельно укажу, какие расходы вы оплачиваете на месте.",
-      "Tell me when you’d like to arrive in Tashkent, how many of you are coming and where you’d like more time. I’ll suggest transport and accommodation and send you a quote in Kyrgyz som, including a list of expenses to pay locally."),
+      "Tell me when you’d like to arrive in Tashkent, how many of you are coming and where you’d like more time. I’ll suggest transport and accommodation and send you a quote in Kyrgyz som, including a list of expenses to pay locally.", "Dimmi quando ti piacerebbe arrivare a Tashkent, quanti di voi vengono e dove vorresti più tempo. Suggerirò il trasporto e l'alloggio e vi invierò un preventivo a Kyrgyz som, tra cui un elenco di spese da pagare in loco."),
     extras: <>
-      <li><b>{t("Прилёт и вылет.", "Flights.")}</b>{" "}
+      <li><b>{t("Прилёт и вылет.", "Flights.", "Voli.")}</b>{" "}
         {t("Встречаемся в аэропорту Ташкента. Обратный билет берите из Алматы. Перед вылетом оставим день в запасе на случай задержек в пути.",
-          "We meet at Tashkent Airport. Plan to fly home from Almaty. We keep a spare day before your flight in case of delays.")}</li>
-      <li><b>{t("Ночёвки.", "Accommodation.")}</b>{" "}
+          "We meet at Tashkent Airport. Plan to fly home from Almaty. We keep a spare day before your flight in case of delays.", "Ci incontriamo all'aeroporto di Tashkent. Pianifica di volare a casa da Almaty. Teniamo un giorno di riserva prima del volo in caso di ritardi.")}</li>
+      <li><b>{t("Ночёвки.", "Accommodation.", "Alloggio.")}</b>{" "}
         {t("В городах подберём отели, а в Фанских горах остановимся в гостевом доме. Две ночи в Нукусе позволят съездить в Муйнак налегке.",
-          "We’ll choose city hotels and stay at a guesthouse in the Fann Mountains. With two nights in Nukus, you can leave your bags there for the day trip to Muynak.")}</li>
-      <li><b>{t("Темп.", "Pace.")}</b>{" "}
+          "We’ll choose city hotels and stay at a guesthouse in the Fann Mountains. With two nights in Nukus, you can leave your bags there for the day trip to Muynak.", "Sceglieremo hotel e alloggieremo in una pensione nelle montagne Fann. Con due notti a Nukus, puoi lasciare le tue borse lì per il viaggio di un giorno a Muynak.")}</li>
+      <li><b>{t("Темп.", "Pace.", "Pace.")}</b>{" "}
         {t("Из Нукуса до Навои около 700 км за день. Если хочется сократить переезды или провести больше времени в Самарканде, обсудим, как изменить программу.",
-          "The drive from Nukus to Navoi covers about 700 km in a day. We can adapt the itinerary if you’d prefer shorter drives or more time in Samarkand.")}</li>
+          "The drive from Nukus to Navoi covers about 700 km in a day. We can adapt the itinerary if you’d prefer shorter drives or more time in Samarkand.", "La guida da Nukus a Navoi copre circa 700 km in un giorno. Possiamo adattare l'itinerario se preferite i drive più brevi o più tempo a Samarkand.")}</li>
     </>,
   };
 
@@ -75,37 +75,37 @@ function programme(lang: Locale, slug: Slug) {
     ],
     images: twelveDayExpeditionImages,
     clips: tourClips,
-    videoTitle: t("Кёль-Суу, Сон-Куль и Жети-Огуз", "Kel-Suu, Song-Kul and Jeti-Oguz"),
-    kicker: t("Индивидуальный джип-тур с Эмилем", "Private 4×4 tour with Emil"),
-    title: t("Из Оша в Бишкек через горные озёра", "Osh to Bishkek via the mountain lakes"),
+    videoTitle: t("Кёль-Суу, Сон-Куль и Жети-Огуз", "Kel-Suu, Song-Kul and Jeti-Oguz", "Kel-Suu, Song-Kul e Jeti-Oguz"),
+    kicker: t("Индивидуальный джип-тур с Эмилем", "Private 4×4 tour with Emil", "Tour privato 4×4 con Emil"),
+    title: t("Из Оша в Бишкек через горные озёра", "Osh to Bishkek via the mountain lakes", "Osh a Bishkek attraverso i laghi di montagna"),
     intro: t("Проснёмся в палатке у Сары-Челека, проедем через ореховые леса Кара-Алмы и встретим закат у юрт на Сон-Куле. В долине Кок-Кыя останемся на две ночи, чтобы провести целый день у Кёль-Суу.",
-            "Wake up in a tent by Sary-Chelek, drive through the walnut groves of Kara-Alma and watch the sun set over the yurts at Song-Kul. Two nights in the Kok-Kiya Valley give us a full day to explore Kel-Suu."),
-    fact: t("≈ 3 000 км", "≈ 3,000 km"),
+            "Wake up in a tent by Sary-Chelek, drive through the walnut groves of Kara-Alma and watch the sun set over the yurts at Song-Kul. Two nights in the Kok-Kiya Valley give us a full day to explore Kel-Suu.", "Svegliati in una tenda di Sary-Chelek, guida attraverso i noci di Kara-Alma e guarda il sole posto sopra gli yurts a Song-Kul. Due notti nella valle di Kok-Kiya ci danno una giornata intera per esplorare Kel-Suu."),
+    fact: t("≈ 3 000 км", "≈ 3,000 km", "≈ 3.000 km"),
     storyPhoto: "/journeys/12-days/route-planning.jpeg",
-    storyAlt: t("Эмиль и Даниэль сверяют маршрут по карте", "Emil and Daniel checking their route on a map"),
-    storyTitle: t("Как началось это путешествие", "How this trip came about"),
+    storyAlt: t("Эмиль и Даниэль сверяют маршрут по карте", "Emil and Daniel checking their route on a map", "Emil e Daniel controllano la loro rotta su una mappa"),
+    storyTitle: t("Как началось это путешествие", "How this trip came about", "Come è arrivato questo viaggio"),
     story: t("Даниэль из Швейцарии мечтал переночевать у горного озера. Я предложил Сары-Челек. Едва мы поставили палатку, пошёл дождь. А утром я расстегнул молнию и увидел, как в озере отражаются горы.",
-          "Daniel came from Switzerland with a wish to camp beside a mountain lake. I suggested Sary-Chelek. Rain began just as we pitched our tent. The next morning I unzipped the door to see the mountains reflected in the lake."),
-    storyLink: t("Читать историю Даниэля", "Read Daniel’s story"),
-    priceIntro: t("Ориентир за всю поездку для вашей группы", "Estimated total for your private group"),
+          "Daniel came from Switzerland with a wish to camp beside a mountain lake. I suggested Sary-Chelek. Rain began just as we pitched our tent. The next morning I unzipped the door to see the mountains reflected in the lake.", "Daniele è venuto dalla Svizzera con il desiderio di accamparsi accanto a un lago di montagna. Ho suggerito Sary-Chelek. Pioggia è iniziata proprio mentre abbiamo lanciato la nostra tenda. La mattina dopo ho staccato la porta per vedere le montagne riflesse nel lago."),
+    storyLink: t("Читать историю Даниэля", "Read Daniel’s story", "Leggi la storia di Daniel"),
+    priceIntro: t("Ориентир за всю поездку для вашей группы", "Estimated total for your private group", "Totale stimato per il vostro gruppo privato"),
     booking: t("Даты выбираете вы. Укажите, когда хотите выехать из Оша и сколько вас будет. Я уточню условия проезда и пришлю расчёт в сомах с перечнем услуг и отдельных расходов.",
-          "Choose your dates and tell me how many people will be travelling from Osh. I’ll check road conditions and send a quote in Kyrgyz som listing what’s included and which costs are extra."),
+          "Choose your dates and tell me how many people will be travelling from Osh. I’ll check road conditions and send a quote in Kyrgyz som listing what’s included and which costs are extra.", "Scegli le tue date e dimmi quante persone viaggiano da Osh. Controllo le condizioni della strada e invierò un preventivo in Kyrgyz som che elenca ciò che è incluso e quali costi sono extra."),
     extras: <>
-      <li><b>{t("Ночёвки.", "Where to sleep.")}</b>{" "}
+      <li><b>{t("Ночёвки.", "Where to sleep.", "Dove dormire.")}</b>{" "}
         {t("Палатка у Сары-Челека, гостевой дом в Кара-Алме, юрты на Сон-Куле, у Таш-Рабата и в Кок-Кые. Подберём жильё в Караколе и Энылчеке.",
-          "Camp at Sary-Chelek, stay in a guesthouse in Kara-Alma and sleep in yurts at Song-Kul, Tash Rabat and Kok-Kiya. We’ll choose accommodation in Karakol and Enilchek.")}</li>
-      <li><b>{t("Темп поездки.", "Pace.")}</b>{" "}
+          "Camp at Sary-Chelek, stay in a guesthouse in Kara-Alma and sleep in yurts at Song-Kul, Tash Rabat and Kok-Kiya. We’ll choose accommodation in Karakol and Enilchek.", "Camp a Sary-Chelek, soggiorna in una pensione a Kara-Alma e dormi in yurts a Song-Kul, Tash Rabat e Kok-Kiya. Sceglieremo un alloggio a Karakol e Enilchek.")}</li>
+      <li><b>{t("Темп поездки.", "Pace.", "Pace.")}</b>{" "}
         {t("Самый длинный переезд ведёт от Кёль-Суу в Каракол через каньоны Ак-Сай. Заранее решим, где сделать остановки и сколько времени оставить на прогулку.",
-          "The longest drive takes us from Kel-Suu to Karakol via the Ak-Sai canyons. We’ll plan where to stop and how long to spend walking there.")}</li>
-      <li><b>{t("Прогулки.", "Activities.")}</b>{" "}
+          "The longest drive takes us from Kel-Suu to Karakol via the Ak-Sai canyons. We’ll plan where to stop and how long to spend walking there.", "Il viaggio più lungo ci porta da Kel-Suu a Karakol attraverso i canyon Ak-Sai. Organizzeremo dove fermarci e quanto tempo spendere per camminare lì.")}</li>
+      <li><b>{t("Прогулки.", "Activities.", "Attività.")}</b>{" "}
         {t("К Кёль-Суу можно пройти пешком или поехать верхом. Возможность выйти на лодке зависит от погоды и уровня воды.",
-          "Walk or ride a horse to Kel-Suu. A boat trip depends on the weather and lake level.")}</li>
+          "Walk or ride a horse to Kel-Suu. A boat trip depends on the weather and lake level.", "Cammina o vai a cavallo per Kel-Suu. Una gita in barca dipende dal livello del tempo e del lago.")}</li>
     </>,
   };
 }
 
 export default function ExpeditionTour({ lang, slug }: { lang: Locale; slug: Slug }) {
-  const t = (ru: string, en: string) => lang === "ru" ? ru : en;
+  const t = (ru: string, en: string, it = en) => lang === "it" ? it : lang === "ru" ? ru : en;
   const offer = offers[slug][lang];
   const tour = programme(lang, slug);
   const { days, title } = tour;
@@ -113,7 +113,7 @@ export default function ExpeditionTour({ lang, slug }: { lang: Locale; slug: Slu
   function enquiry(agency = false) {
     const params = new URLSearchParams({
       from: `/${lang}/tours/${offer.source}`, source: offer.source, duration: String(days.length),
-      trip: (agency ? t("Сотрудничество B2B · ", "B2B partnership · ") : "") + title,
+      trip: (agency ? t("Сотрудничество B2B · ", "B2B partnership · ", "B2B partnership · ") : "") + title,
     });
     return `/${lang}/plan-your-trip?${params}`;
   }
@@ -121,31 +121,31 @@ export default function ExpeditionTour({ lang, slug }: { lang: Locale; slug: Slu
   return <main className="k360-home k360-landing highland group-expedition flagship expedition-tour" data-tour={slug}>
     <LandingHeader lang={lang} catalog />
     <div className="k360-container">
-      <a className="hl-back" href={`/${lang}/tours#summer`}>← {t("Все летние туры", "All summer tours")}</a>
+      <a className="hl-back" href={`/${lang}/tours#summer`}>← {t("Все летние туры", "All summer tours", "Tutti i tour estivi")}</a>
       <section className="hl-intro">
         <div>
           <p className="k360-kicker">{tour.kicker}</p>
           <h1>{title}</h1>
           <p>{tour.intro}</p>
           <ul className="hl-facts">
-            <li>{days.length} {t("дней", "days")}</li>
-            <li>{days.length - 1} {t(asia ? "ночи" : "ночей", "nights")}</li>
+            <li>{days.length} {t("дней", "days", "giorni")}</li>
+            <li>{days.length - 1} {t(asia ? "ночи" : "ночей", "nights", "notti")}</li>
             <li>{tour.fact}</li>
           </ul>
           <div className="gt-price"><strong>{offer.amount}</strong><span>{offer.unit}</span></div>
           <div className="hl-links">
-            <a className="k360-primary-button" href="#program">{t("Карта и программа", "Map and itinerary")} <span aria-hidden="true">↓</span></a>
-            <a href="#booking">{t("Стоимость и заявка", "Price and enquiry")} →</a>
+            <a className="k360-primary-button" href="#program">{t("Карта и программа", "Map and itinerary", "Mappa e itinerario")} <span aria-hidden="true">↓</span></a>
+            <a href="#booking">{t("Стоимость и заявка", "Price and enquiry", "Prezzo e richiesta")} →</a>
           </div>
         </div>
         <JourneyPhotoAlbum cover locale={lang} images={tour.images} heading={tour.title} />
       </section>
-      <nav className="gt-nav" aria-label={t("Разделы тура", "Tour sections")}>
-        <a href="#program">{t("По дням", "Itinerary")}</a>
-        <a href="#video">{t("Видео", "Videos")}</a>
-        <a href="#story">{t("История поездки", "Trip story")}</a>
-        <a href="#booking">{t("Стоимость", "Price")}</a>
-        <a href={enquiry()}>{t("Оставить заявку", "Enquire")} →</a>
+      <nav className="gt-nav" aria-label={t("Разделы тура", "Tour sections", "Sezioni di viaggio")}>
+        <a href="#program">{t("По дням", "Itinerary", "Itinerario")}</a>
+        <a href="#video">{t("Видео", "Videos", "Video")}</a>
+        <a href="#story">{t("История поездки", "Trip story", "Storia di viaggio")}</a>
+        <a href="#booking">{t("Стоимость", "Price", "Prezzo")}</a>
+        <a href={enquiry()}>{t("Оставить заявку", "Enquire", "Richiesta")} →</a>
       </nav>
       <ExpeditionProgram lang={lang} summerTour journey={tour.journey} stages={tour.stages}
         days={days} stagePhotos={tour.stagePhotos} />
@@ -158,7 +158,7 @@ export default function ExpeditionTour({ lang, slug }: { lang: Locale; slug: Slu
         sizes="(max-width: 600px) 95vw, 350px"
         alt={tour.storyAlt} />
       <div>
-        <p className="k360-kicker">{t("Из дневника Эмиля", "From Emil’s journal")}</p>
+        <p className="k360-kicker">{t("Из дневника Эмиля", "From Emil’s journal", "Dal diario di Emil")}</p>
         <h2>{tour.storyTitle}</h2>
         <p>{tour.story}</p>
         <a href={`/${lang}/journeys/${tour.journey}`}>{tour.storyLink} →</a>
@@ -170,21 +170,21 @@ export default function ExpeditionTour({ lang, slug }: { lang: Locale; slug: Slu
         <h2>{offer.amount}</h2>
         <p>{tour.booking}</p>
         <div className="hl-links">
-          <a href={enquiry()} className="k360-primary-button">{t("Запросить расчёт тура", "Request a quote")} <span aria-hidden="true">→</span></a>
+          <a href={enquiry()} className="k360-primary-button">{t("Запросить расчёт тура", "Request a quote", "Richiedi un preventivo")} <span aria-hidden="true">→</span></a>
         </div>
         <TourPaymentNote lang={lang} />
       </div>
       <div className="hl-extras">
-        <h3>{t("Что обсудим до бронирования", "What we’ll plan together")}</h3>
+        <h3>{t("Что обсудим до бронирования", "What we’ll plan together", "Cosa pianificheremo insieme")}</h3>
         <ul>{tour.extras}</ul>
       </div>
     </section>
-    <p className="k360-container gt-agency">{t("Работаем с турагентствами и туроператорами.", "We partner with travel agencies and tour operators.")}{" "}
-      <a href={enquiry(true)}>{t("Обсудить сотрудничество B2B", "Discuss a B2B partnership")} →</a>
+    <p className="k360-container gt-agency">{t("Работаем с турагентствами и туроператорами.", "We partner with travel agencies and tour operators.", "Partner con agenzie di viaggio e tour operator.")}{" "}
+      <a href={enquiry(true)}>{t("Обсудить сотрудничество B2B", "Discuss a B2B partnership", "Discutere una partnership B2B")} →</a>
     </p>
     <ReadingLinks lang={lang} items={asia ? ["length", "springs", "lake", "seasons"] : ["songKul", "lake", "seasons", "length"]} />
     {asia && <p className="k360-container expedition-credit">
-      {t("Чарынский каньон, фото", "Charyn Canyon, photo by")}{" "}
+      {t("Чарынский каньон, фото", "Charyn Canyon, photo by", "Charyn Canyon, foto di")}{" "}
       <a href="https://commons.wikimedia.org/wiki/File:КАМЕННЫЕ_НЕБОСКРЕБЫ.jpg">RS128</a>
       {" · "}<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>
     </p>}

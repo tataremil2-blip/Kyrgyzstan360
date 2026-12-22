@@ -11,11 +11,11 @@ import TripRoadmap from "./TripRoadmap";
 import "./about-emil.css";
 
 const moments = [
-  { src: "/journeys/12-days/camp-by-lake.jpeg", width: 916, height: 1280, ru: "Вид из палатки на озеро Сары-Челек", en: "Lake Sary-Chelek seen from our tent" },
-  { src: "/journeys/12-days/mountain-trail.jpeg", width: 915, height: 1280, ru: "Путешественник переходит ручей по брёвнам", en: "A hiker crossing a stream on a log bridge" },
-  { src: "/winter/horses.jpg", width: 1400, height: 904, ru: "Два всадника на зелёном холме", en: "Two riders on a grassy hill" },
-  { src: "/winter/expedition/group-ski-tour.jpg", width: 590, height: 1280, ru: "Группа лыжников на заснеженном склоне", en: "A group of skiers on a snowy slope" },
-  { src: "/hero-kyrgyzstan.jpg", width: 2400, height: 1594, ru: "Горная долина Кыргызстана", en: "A mountain valley in Kyrgyzstan" },
+  { src: "/journeys/12-days/camp-by-lake.jpeg", width: 916, height: 1280, ru: "Вид из палатки на озеро Сары-Челек", en: "Lake Sary-Chelek seen from our tent", it: "Il lago Sary-Chelek visto dalla nostra tenda" },
+  { src: "/journeys/12-days/mountain-trail.jpeg", width: 915, height: 1280, ru: "Путешественник переходит ручей по брёвнам", en: "A hiker crossing a stream on a log bridge", it: "Un escursionista attraversa un torrente su una passerella di tronchi" },
+  { src: "/winter/horses.jpg", width: 1400, height: 904, ru: "Два всадника на зелёном холме", en: "Two riders on a grassy hill", it: "Due cavalieri su una collina erbosa" },
+  { src: "/winter/expedition/group-ski-tour.jpg", width: 590, height: 1280, ru: "Группа лыжников на заснеженном склоне", en: "A group of skiers on a snowy slope", it: "Un gruppo di sciatori su un pendio innevato" },
+  { src: "/hero-kyrgyzstan.jpg", width: 2400, height: 1594, ru: "Горная долина Кыргызстана", en: "A mountain valley in Kyrgyzstan", it: "Una valle di montagna in Kirghizistan" },
 ];
 
 const copy = {
@@ -50,6 +50,22 @@ const copy = {
     journeys: "All stories",
     callout: "What would you love to see in Kyrgyzstan?",
     plan: "Plan your trip",
+  },
+  it: {
+    byline: "Emil Zakirov · Fondatore di Kyrgyzstan360",
+    title: "Dalla città alle montagne",
+    story: [
+      "Prima avevo un’attività in città. Poi mi sono innamorato delle strade di montagna. Dal 2020 accompagno i viaggiatori alla scoperta del Kirghizistan e dei Paesi vicini.",
+      "Daniel mi ha scritto dalla Svizzera. Sognava di dormire in tenda sulla riva di un lago di montagna. Gli ho proposto il Sary-Chelek. Avevamo appena finito di montare la tenda quando ha iniziato a piovere. La mattina dopo ho aperto la cerniera e lì, proprio davanti a noi, c’erano le montagne riflesse nell’acqua.",
+      "Per questo, prima di pianificare le tappe, ti chiedo sempre cosa ti porta qui. A volte basta fare qualche chilometro in meno per arrivare in tempo per il tramonto o fermarsi una notte in più sul lago.",
+    ],
+    storyLink: "I racconti dei miei viaggi",
+    registration: "Certificato di registrazione della ditta individuale",
+    options: "Come viaggiare",
+    gallery: "In viaggio con i miei ospiti",
+    journeys: "Tutte le storie",
+    callout: "Cosa ti piacerebbe vedere in Kirghizistan?",
+    plan: "Organizza il tuo viaggio",
   },
 };
 

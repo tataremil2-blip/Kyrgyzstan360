@@ -24,9 +24,9 @@ function browser(invitation){
     calls.push(JSON.parse(body));
     return {ok:true,json:async()=>({ok:true,invitation})};
   };
-  function open(next,hash,ru=true,signedIn=false){
+  function open(next,hash,lang="ru",signedIn=false){
     let firstState=true;
-    const location={hash,pathname:ru?"/ru/my-travel":"/en/my-travel",replace:href=>redirects.push(href)};
+    const location={hash,pathname:"/"+lang+"/my-travel",replace:href=>redirects.push(href)};
     const mocks={
       react:{
         useState:value=>{
@@ -44,11 +44,11 @@ function browser(invitation){
     new Function("exports","require","window","location","localStorage","fetch",outputText)(
       exports,key=>mocks[key]??require(key),{location},location,localStorage,fetch,
     );
-    return exports.default({ru,next,signedIn});
+    return exports.default({lang,next,signedIn});
   }
   const submit=form=>form.props.onSubmit({preventDefault:()=>{}});
   const request=next=>submit(open(next,""));
-  const confirm=(flow,ru,invite)=>submit(open("","#login=key"+(flow?"&flow="+flow:"")+(invite?"&invite="+invite:""),ru));
+  const confirm=(flow,lang,invite)=>submit(open("","#login=key"+(flow?"&flow="+flow:"")+(invite?"&invite="+invite:""),lang));
   return {calls,redirects,open,request,confirm,submit};
 }
 
@@ -80,18 +80,18 @@ test("only validated invitation fragments go into the separate request field",as
 test("confirmation restores a shared trip on another device with or without a local flow",async()=>{
   const sender=browser();
   await sender.request(modern);
-  for(const flow of [sender.calls[0].flow,undefined]){
+  for(const lang of ["en","it"])for(const flow of [sender.calls[0].flow,undefined]){
     const receiver=browser(modern);
-    await receiver.confirm(flow,false,"sealed-value");
-    assert.deepEqual(receiver.calls,[{action:"confirm",key:"key",lang:"en",invite:"sealed-value",reminder:false}]);
-    assert.deepEqual(receiver.redirects,["/en/shared-trip"+modern]);
+    await receiver.confirm(flow,lang,"sealed-value");
+    assert.deepEqual(receiver.calls,[{action:"confirm",key:"key",lang,invite:"sealed-value",reminder:false}]);
+    assert.deepEqual(receiver.redirects,["/"+lang+"/shared-trip"+modern]);
   }
 });
 
 test("an authenticated browser asks explicitly before switching accounts",async()=>{
   const receiver=browser(legacy);
-  assert.equal(receiver.open("","",true,true),null);
-  const prompt=receiver.open("","#login=key&invite=sealed-value",true,true);
+  assert.equal(receiver.open("","","ru",true),null);
+  const prompt=receiver.open("","#login=key&invite=sealed-value","ru",true);
   const html=renderToStaticMarkup(prompt);
   assert.match(html,/Подтвердить вход/);
   assert.match(html,/Остаться в текущем аккаунте/);
@@ -106,7 +106,7 @@ test("an authenticated browser asks explicitly before switching accounts",async(
 test("a validated response takes precedence over the browser's fallback",async()=>{
   const {calls,request,confirm,redirects}=browser(modern);
   await request(legacy);
-  await confirm(calls[0].flow,true,"sealed-value");
+  await confirm(calls[0].flow,"ru","sealed-value");
   assert.deepEqual(redirects,["/ru/shared-trip"+modern]);
 });
 
@@ -116,9 +116,9 @@ test("older responses and invalid destinations fall back only to the matching br
     await request(modern);
     await request(legacy);
     const [first,second]=calls;
-    await confirm(second.flow,false);
-    await confirm(first.flow,true);
-    await confirm(first.flow,true);
+    await confirm(second.flow,"en");
+    await confirm(first.flow,"ru");
+    await confirm(first.flow,"ru");
     assert.deepEqual(redirects,["/en/shared-trip"+legacy,"/ru/shared-trip"+modern,"/ru/my-travel"]);
   }
 });

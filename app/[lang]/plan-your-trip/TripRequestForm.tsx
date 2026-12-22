@@ -1,5 +1,6 @@
 "use client";
 
+import type { Locale } from "@/lib/i18n";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { validEmail, validMessenger } from "@/lib/email-leads/validation";
 import { inquiryCampaign } from "../analytics";
@@ -25,10 +26,78 @@ function emailCompletions(value: string, ru: boolean) {
 
 const copy = {
   en: {
+    preview: "Preview only. Check the PDF below. No email was sent and no contact was saved.",
+    download: "Download the mini-guide",
+    confirm: "Check your inbox. If we ask you to confirm your subscription, follow the link within 48 hours to receive the PDF.",
+    standalone: "Your mini-guide is on its way. If it hasn’t arrived in a few minutes, check your spam folder.",
+    waitlistThanks: "Thank you! We’ll email you when the guidebook goes on sale.",
+    waitlistIntro: "Get one email when sales open. No newsletter signup.",
+    heading: "Your trip",
+    days: "Days — ",
+    guests: "Guests — ",
+    editRoute: "Edit route on the map",
+    chooseTrip: "Choose another trip",
+    name: "Name",
+    contact: "Email, phone or Telegram",
+    wishes: "Travel wishes (optional)",
+    placeholder: "Dates, group size or questions about the route",
+    consent: "I’d like three more emails from Emil with a travel story and offers for the guidebook and a tour. I’ll confirm by email and can unsubscribe anytime.",
+    miniSubmit: "Email me the free PDF",
+    waitlistSubmit: "Notify me when sales open",
+    support: "Need help? Contact us: ",
     email: "Email", send: "Send request", sending: "Sending…", privacy: "By sending, you agree to our", policy: "Privacy Policy",
     errors: { name: "Enter your name.", email: "Enter a valid email address.", contact: "Enter an email address, phone number or @username.", duration: "Enter a number of days from 1 to 365, or leave it blank.", travelers: "Enter a whole number from 1 to 100, or leave it blank.", preferences: "Use 3,000 characters or fewer.", challenge: "Please complete the verification again.", rate: "Too many attempts. Please wait 15 minutes and try again.", unavailable: "We couldn't confirm your request. Please try again.", conflict: "This submission was already used. Please try again." },
   },
+  it: {
+    preview: "Questa è un’anteprima. Puoi controllare il PDF qui sotto. Nessuna email inviata e nessun indirizzo salvato.",
+    download: "Scarica la miniguida",
+    confirm: "Controlla la posta. Se ricevi una richiesta di conferma dell’iscrizione, apri il link entro 48 ore per ricevere il PDF.",
+    standalone: "La miniguida è in arrivo via email. Se dopo qualche minuto non la trovi, controlla la cartella dello spam.",
+    waitlistThanks: "Grazie! Ti avviseremo via email quando la guida sarà in vendita.",
+    waitlistIntro: "Riceverai una sola email all’apertura delle vendite. Nessuna iscrizione alla newsletter.",
+    heading: "Il tuo viaggio",
+    days: "Giorni — ",
+    guests: "Partecipanti — ",
+    editRoute: "Modifica l’itinerario sulla mappa",
+    chooseTrip: "Scegli un altro tour",
+    name: "Nome",
+    contact: "Email, telefono o Telegram",
+    wishes: "Preferenze di viaggio (facoltative)",
+    placeholder: "Date, numero di persone o domande sull’itinerario",
+    consent: "Desidero ricevere altre tre email da Emil con un racconto di viaggio e le sue proposte per la guida e un tour. Confermerò via email e potrò annullare l’iscrizione in qualsiasi momento.",
+    miniSubmit: "Ricevi il PDF gratuito",
+    waitlistSubmit: "Avvisami quando iniziano le vendite",
+    support: "Hai bisogno di aiuto? Scrivici a ",
+    email: "Email", send: "Invia la richiesta", sending: "Invio in corso…", privacy: "Inviando il modulo accetti la nostra", policy: "informativa sulla privacy",
+    errors: {
+      name: "Inserisci il tuo nome.", email: "Inserisci un indirizzo email valido.",
+      contact: "Inserisci un indirizzo email, un numero di telefono o un @nomeutente.",
+      duration: "Indica da 1 a 365 giorni o lascia il campo vuoto.", travelers: "Inserisci un numero intero da 1 a 100 o lascia il campo vuoto.",
+      preferences: "Usa al massimo 3.000 caratteri.", challenge: "Ripeti la verifica.",
+      rate: "Troppi tentativi. Attendi 15 minuti e riprova.", unavailable: "Non abbiamo potuto confermare la richiesta. Riprova.",
+      conflict: "Questa richiesta è già stata inviata. Riprova."
+    },
+  },
   ru: {
+    preview: "Предпросмотр. Проверьте PDF ниже. Письмо не отправлено, адрес не добавлен в базу.",
+    download: "Скачать мини-гид",
+    confirm: "Проверьте почту. Если пришёл запрос на подтверждение подписки, откройте ссылку в течение 48 часов, чтобы получить PDF.",
+    standalone: "Мини-гид придёт на почту. Если через несколько минут письма нет, проверьте папку «Спам».",
+    waitlistThanks: "Спасибо! Сообщим по почте, когда гайдбук поступит в продажу.",
+    waitlistIntro: "Пришлём одно письмо о начале продаж. Без подписки на рассылку.",
+    heading: "Выбранная поездка",
+    days: "Дней — ",
+    guests: "Гостей — ",
+    editRoute: "Изменить маршрут на карте",
+    chooseTrip: "Выбрать другой тур",
+    name: "Имя",
+    contact: "Email, телефон или Telegram",
+    wishes: "Пожелания (необязательно)",
+    placeholder: "Даты, число гостей или вопросы о маршруте",
+    consent: "Хочу ещё три письма от Эмиля с рассказом о поездке и предложениями гайдбука и тура. Подтвержу по email. Могу отписаться в любой момент.",
+    miniSubmit: "Получить PDF бесплатно",
+    waitlistSubmit: "Сообщить о старте продаж",
+    support: "Нужна помощь? Напишите нам: ",
     email: "Email", send: "Отправить заявку", sending: "Отправляем…", privacy: "Отправляя форму, вы принимаете", policy: "Политику конфиденциальности",
     errors: { name: "Укажите имя.", email: "Проверьте адрес электронной почты.", contact: "Введите email, номер телефона или @username.", duration: "Укажите от 1 до 365 дней или оставьте поле пустым.", travelers: "Укажите целое число от 1 до 100 или оставьте поле пустым.", preferences: "Используйте не более 3 000 символов.", challenge: "Пожалуйста, пройдите проверку ещё раз.", rate: "Слишком много попыток. Повторите через 15 минут.", unavailable: "Не удалось подтвердить отправку. Попробуйте ещё раз.", conflict: "Эта отправка уже использована. Попробуйте ещё раз." },
   },
@@ -38,7 +107,7 @@ export default function TripRequestForm({
   locale, waitlist: launch = false, mini = false, page = "", context = "", routeHref = "",
   initialDuration = "", initialTravelers = "", initialTravelDates = "", source = "",
 }: {
-  locale: "en" | "ru"; waitlist?: boolean; mini?: boolean; page?: string; context?: string; routeHref?: string;
+  locale: Locale; waitlist?: boolean; mini?: boolean; page?: string; context?: string; routeHref?: string;
   initialDuration?: string; initialTravelers?: string; initialTravelDates?: string; source?: string;
 }) {
   const waitlist = launch || mini;
@@ -177,36 +246,36 @@ export default function TripRequestForm({
 
   if (reference && mini) return <div className="mini-result" role="status">
     {previewPdf ? <>
-      {ru ? "Предпросмотр. Проверьте PDF ниже. Письмо не отправлено, адрес не добавлен в базу." : "Preview only. Check the PDF below. No email was sent and no contact was saved."}
+      {text.preview}
       <a className="mini-download" href={`data:application/pdf;base64,${previewPdf}`} download={`Kyrgyzstan360-Mini-Guide-${locale.toUpperCase()}.pdf`}>
-        {ru ? "Скачать мини-гид" : "Download the mini-guide"} ↓
+        {text.download} ↓
       </a>
     </> : marketing
-      ? (ru ? "Проверьте почту. Если пришёл запрос на подтверждение подписки, откройте ссылку в течение 48 часов, чтобы получить PDF." : "Check your inbox. If we ask you to confirm your subscription, follow the link within 48 hours to receive the PDF.")
-      : (ru ? "Мини-гид придёт на почту. Если через несколько минут письма нет, проверьте папку «Спам»." : "Your mini-guide is on its way. If it hasn’t arrived in a few minutes, check your spam folder.")}
+      ? text.confirm
+      : text.standalone}
   </div>;
-  if (reference && waitlist) return <p role="status">{ru ? "Спасибо! Сообщим по почте, когда гайдбук поступит в продажу." : "Thank you! We’ll email you when the guidebook goes on sale."}</p>;
+  if (reference && waitlist) return <p role="status">{text.waitlistThanks}</p>;
   if (reference) return <TripRequestSuccess locale={locale} context={context} />;
   return <section ref={formShell} className="trip-form-shell" id={mini ? "mini-form" : "trip-form"} aria-labelledby={mini ? "mini-heading" : waitlist ? "waitlist-title" : "trip-form-heading"}>
     <form onSubmit={submit} onChange={startedOnce} autoComplete="on" noValidate aria-describedby={generalErrors.length ? idPrefix + "-errors" : undefined}>
       <fieldset disabled={sending} className="trip-fields">
-        {launch && <p id="waitlist-title">{ru ? "Пришлём одно письмо о начале продаж. Без подписки на рассылку." : "Get one email when sales open. No newsletter signup."}</p>}
+        {launch && <p id="waitlist-title">{text.waitlistIntro}</p>}
         {!waitlist && (context || initialTravelDates || initialDuration || initialTravelers) && <div className="trip-choice">
-          <strong>{ru ? "Выбранная поездка" : "Your trip"}</strong>
+          <strong>{text.heading}</strong>
           {context && <p>{context}</p>}
           {(initialDuration || initialTravelers || initialTravelDates) && <p>{[
-            initialDuration && (ru ? "Дней — " : "Days — ") + initialDuration,
-            initialTravelers && (ru ? "Гостей — " : "Guests — ") + initialTravelers,
+            initialDuration && text.days + initialDuration,
+            initialTravelers && text.guests + initialTravelers,
             initialTravelDates,
           ].filter(Boolean).join(" · ")}</p>}
           {routeHref
-            ? <a href={routeHref}>{ru ? "Изменить маршрут на карте" : "Edit route on the map"} →</a>
-            : <a href={`/${locale}/tours`}>{ru ? "Выбрать другой тур" : "Choose another trip"} →</a>}
+            ? <a href={routeHref}>{text.editRoute} →</a>
+            : <a href={`/${locale}/tours`}>{text.chooseTrip} →</a>}
         </div>}
-        {!waitlist && <label className="trip-field">{ru ? "Имя" : "Name"}
+        {!waitlist && <label className="trip-field">{text.name}
           <input name="name" autoComplete="name" maxLength={120} required value={form.name} onChange={event => update("name", event.target.value)} aria-invalid={Boolean(errorFor("name"))} aria-describedby={describedBy("name")} />{error("name")}
         </label>}
-        <label className="trip-field">{waitlist ? text.email : ru ? "Email, телефон или Telegram" : "Email, phone or Telegram"}
+        <label className="trip-field">{waitlist ? text.email : text.contact}
           <input type={waitlist ? "email" : "text"} name="email" autoComplete="email" autoCapitalize="none"
             id={launch ? "guide-waitlist-email" : undefined} ref={launch ? waitlistEmail : undefined}
             inputMode={launch ? "email" : undefined} spellCheck={launch ? false : undefined}
@@ -218,18 +287,18 @@ export default function TripRequestForm({
         {suggestions.length > 0 && <datalist id="guide-email-domains">
           {suggestions.map(address => <option key={address} value={address} />)}
         </datalist>}
-        {!waitlist && <label className="trip-field">{ru ? "Пожелания (необязательно)" : "Travel wishes (optional)"}
-          <textarea rows={3} maxLength={3000} placeholder={ru ? "Даты, число гостей или вопросы о маршруте" : "Dates, group size or questions about the route"} value={form.preferences} onChange={event => update("preferences", event.target.value)} aria-invalid={Boolean(errorFor("preferences"))} aria-describedby={describedBy("preferences")} />{error("preferences")}
+        {!waitlist && <label className="trip-field">{text.wishes}
+          <textarea rows={3} maxLength={3000} placeholder={text.placeholder} value={form.preferences} onChange={event => update("preferences", event.target.value)} aria-invalid={Boolean(errorFor("preferences"))} aria-describedby={describedBy("preferences")} />{error("preferences")}
         </label>}
         {mini && <label className="mini-consent">
           <input type="checkbox" checked={marketing} onChange={event => setMarketing(event.target.checked)} />
-          <span>{ru ? "Хочу ещё три письма от Эмиля с рассказом о поездке и предложениями гайдбука и тура. Подтвержу по email. Могу отписаться в любой момент." : "I’d like three more emails from Emil with a travel story and offers for the guidebook and a tour. I’ll confirm by email and can unsubscribe anytime."}</span>
+          <span>{text.consent}</span>
         </label>}
         <div className="trip-verification"><p className="trip-privacy">{text.privacy} <a href={`/${locale}/privacy`} target="_blank" rel="noopener">{text.policy}</a>.</p><Turnstile locale={locale} reset={reset} onToken={setToken} /></div>
         {generalErrors.length > 0 && <ul id={idPrefix + "-errors"} className="trip-errors" role="alert">{generalErrors.map((code) => <li key={code}>{text.errors[code as keyof typeof text.errors] ?? text.errors.unavailable}</li>)}</ul>}
-        <button className="trip-submit" type="submit" disabled={sending}>{sending ? text.sending : mini ? (ru ? "Получить PDF бесплатно" : "Email me the free PDF") : waitlist ? (ru ? "Сообщить о старте продаж" : "Notify me when sales open") : text.send}</button>
+        <button className="trip-submit" type="submit" disabled={sending}>{sending ? text.sending : mini ? text.miniSubmit : waitlist ? text.waitlistSubmit : text.send}</button>
       </fieldset>
-      {visibleErrors.length > 0 && <p className="trip-privacy">{locale === "ru" ? "Нужна помощь? Напишите нам: " : "Need help? Contact us: "}<a href="mailto:travel@kyrgyzstan360.com">travel@kyrgyzstan360.com</a> · <a href="https://wa.me/996557444225" target="_blank" rel="noopener noreferrer">WhatsApp</a>.</p>}
+      {visibleErrors.length > 0 && <p className="trip-privacy">{text.support}<a href="mailto:travel@kyrgyzstan360.com">travel@kyrgyzstan360.com</a> · <a href="https://wa.me/996557444225" target="_blank" rel="noopener noreferrer">WhatsApp</a>.</p>}
     </form>
   </section>;
 }

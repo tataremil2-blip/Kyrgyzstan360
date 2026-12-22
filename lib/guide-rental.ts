@@ -9,7 +9,7 @@ export const rentalGuide: TravelGuide = {
   published: "2026-12-20", updated: "2026-12-20",
   inquiry: {
     ru: { label: "Подобрать машину для маршрута", context: "Планирую взять машину в Бишкеке и поехать через Чолпон-Ату в Каракол и обратно. Подскажите условия аренды, страховку, залог и лимит пробега. Отдельно интересует трансфер в Алтын-Арашан." },
-    en: { label: "Find a car for my route", context: "I’d like to rent a car in Bishkek for a return trip to Karakol via Cholpon-Ata. Please confirm rental terms, insurance, deposit and mileage allowance, and quote a separate transfer to Altyn Arashan." },
+    en: { label: "Find a car for my route", context: "I’d like to rent a car in Bishkek for a return trip to Karakol via Cholpon-Ata. Please confirm rental terms, insurance, deposit and mileage allowance, and quote a separate transfer to Altyn Arashan." }, it: { label: "Trova una macchina per il mio percorso", context: "Vorrei noleggiare un'auto in Bishkek per un viaggio di ritorno a Karakol via Cholpon-Ata. Si prega di confermare i termini di noleggio, assicurazione, deposito e assegni di chilometraggio, e citare un trasferimento separato a Altyn Arashan." },
   },
   image: "/field/jeep-road.webp",
   imagePosition: "50% 59%",
@@ -132,5 +132,61 @@ export const rentalGuide: TravelGuide = {
     tip: "Give the rental company the exact pickup and return times. If you collect the car in the morning and return it in the evening on your last day, check how many rental days they’ll charge.",
     mapLabel: "Map the return trip to Karakol",
     relatedLabel: "Compare a five-day rental and tour",
+  },
+  it: {
+    title: "Noleggio auto in Kirghizistan — prezzi, assicurazione e strade",
+    description: "Prezzo un noleggio di quattro giorni da Bishkek a Karakol, confrontare tre classi di veicoli e controllare il deposito, eccesso di assicurazione e restrizioni di strada di montagna.",
+    category: "Noleggio auto",
+    alt: "A 4×4 su una strada sterrata ai piedi delle colline a sud di Bishkek",
+    lead: "Si desidera guidare lungo il lago Issyk-Kul a Karakol, poi dirigersi fino alle sorgenti calde a Altyn Arashan. Vale la pena assumere un 4×4 per tutto il viaggio solo per quella valle? Comincierei con l'elenco delle strade che la società di noleggio governa anche per le trazioni a quattro ruote.",
+    tableTitle: "Un noleggio di quattro giorni da Bishkek",
+    rows: [
+      ["Danese", "60 USD al giorno, 240 USD per quattro giorni."],
+      ["Crossover", "100 dollari al giorno, 400 dollari per quattro giorni."],
+      ["4×4", "140 USD al giorno, 560 USD per quattro giorni."],
+      ["Ritorno alla guida per Karakol", "Circa 797 km. Permettiamo di $182.26 per chilometraggio."],
+      ["Deposito rimborsabile", "KyrgyzMap permette un altro $700 per auto. Controllare la data di rilascio e di importo con la società di noleggio."],
+    ],
+    sections: [
+      {
+        heading: "Quanto dovresti mettere da parte per la macchina?",
+        paragraphs: [
+          "Consentire quattro giorni di noleggio pagati. Guidare da Bishkek a Cholpon-Ata il primo giorno e continuare a Karakol il secondo giorno. Torna a Cholpon-Ata il giorno tre e lascia la macchina a Bishkek il giorno quattro. La tabella utilizza KyrgyzMap’s dicembre 2026 tassi base. Chiedi alla società di noleggio un preventivo per le tue date.",
+          "Aggiungi $182.26 per chilometraggio al noleggio crossover $400. Il calcolatore permette 20 som per chilometro ad un tasso di pianificazione di 87.5 som al dollaro. Questo porta l'auto e i costi di esecuzione a $582.26. Consentire $1,282.26 compreso il deposito. Bilancio separatamente per alloggio, cibo, assicurazione extra e consegna.",
+          "Controllare come l'azienda conta chilometri. Supponiamo che il vostro accordo permetta 200 km al giorno. Se è possibile piscina 800 km in quattro giorni, si dispone di meno di 3 km di ricambio prima ancora di spegnersi per il vostro hotel. Con un tappo giornaliero rigoroso, si sarebbe andare avanti il primo giorno. Si trova a circa 257 km da Cholpon-Ata.",
+        ],
+      },
+      {
+        heading: "Dove passare a un veicolo locale",
+        paragraphs: [
+          "Per la guida della riva nord, chiederei preventivi su una berlina e un crossover. Prima di scegliere, chiedi ai tuoi padroni di casa di mostrarti l'ultimo tratto tra la strada principale e il parcheggio, soprattutto se la casa è giù dall'acqua.",
+          "Controllare la strada di montagna da Ak-Suu alle sorgenti separatamente. Per esempio, la sezione 5.1 dell’accordo di CarRental.KG elenca Altyn Arashan come limiti off. Ogni azienda stabilisce i propri termini. Invia il tuo itinerario alla scrivania e ricevi l'approvazione scritta per l'auto che hai intenzione di noleggiare.",
+          "Per visitare le sorgenti, aggiungere un quinto giorno e una seconda notte a Karakol. Organizzare un parcheggio con i padroni di casa e prenotare un locale 4×4 e autista per il viaggio di ritorno. Aggiungi un altro giorno di noleggio, alloggio, cibo e il trasferimento al tuo budget. Chiedi se il conducente ti raccoglierà in Karakol o ti incontrerà in Ak-Suu.",
+        ],
+        photo: {
+          ...arashan, alt: "Il fiume Arashan, che scorre veloce sotto le nuvole estive",
+          caption: "Scegli un ponte o una guesthouse specifici ad Altyn Arashan per il viaggio di ritorno. Salvare il punto di incontro sul telefono prima di lasciare Karakol.",
+        },
+      },
+      {
+        heading: "Copertura di terzi, eccesso di assicurazione e il deposito",
+        paragraphs: [
+          "L’assicurazione obbligatoria di terzi del Kirghizistan, OSAGO, copre la responsabilità per le lesioni agli altri e danni alla loro proprietà fino ai limiti di legge. Chiedere di vedere la copertura per l'auto a noleggio stesso per scoprire chi paga per le riparazioni.",
+          "L'eccesso, o deducibile, è la vostra parte di una perdita coperta. Il deposito è denaro che la società di noleggio detiene come sicurezza. Chiedere se si potrebbe dover più del deposito e come l'eccesso funziona se si dispone di due incidenti separati.",
+          "Prova una domanda specifica. Una pietra vola da un camion di passaggio e rompe il parabrezza. Chi paga? AutoPark, ad esempio, esclude il parabrezza e gli pneumatici dalla copertura di base. Controlla i tuoi termini per il sottocorpo, danni all'acqua e recupero da una strada non asfaltata pure.",
+        ],
+      },
+      {
+        heading: "Cosa registrare al pickup e tornare",
+        paragraphs: [
+          "Prima di pagare, controllare l'età minima, l'esperienza di guida e le carte per ogni driver. Se la licenza è stata rilasciata all'estero, verificare se è necessario un permesso di guida internazionale o una traduzione. Dite a tutti che guideranno il nome dell'accordo.",
+          "Fotografa tutti i lati della vettura in luce del giorno, con chiudi di vetro, cerchi e pneumatici. Mark chip e graffi sul rapporto di condizione. Fotografa l'odometro e il contatore, quindi controlla la ruota di ricambio, la chiave di presa e la ruota.",
+          "Salvare il numero di assistenza e le istruzioni dell'azienda per una rottura o collisione. Prendere le stesse foto al drop-off, chiedere un rapporto di ritorno firmato e ottenere l'importo e la tempistica del rimborso del deposito per iscritto.",
+        ],
+      },
+    ],
+    tip: "Dare alla società di noleggio l'esatto pick-up e tempi di ritorno. Se si raccoglie la macchina al mattino e restituirla la sera il giorno scorso, controllare quanti giorni di noleggio carica.",
+    mapLabel: "Mappa del viaggio di ritorno a Karakol",
+    relatedLabel: "Confronta un noleggio di cinque giorni e tour",
   },
 };

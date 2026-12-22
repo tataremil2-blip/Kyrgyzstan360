@@ -18,23 +18,23 @@ const round = (amount: number) => cents(amount) / 100;
 
 // Only public quote data reaches the renderer. The calculator remains the
 // authority for every subtotal, including mileage, exemptions and the deposit.
-export function renderBudget(layout: Layout, budget: TripBudget, lang: "ru" | "en", ids: string[], days?: StayDay[]) {
+export function renderBudget(layout: Layout, budget: TripBudget, lang: "ru" | "en" | "it", ids: string[], days?: StayDay[]) {
   const { font, heading, ink, pine, soft, muted, white, paper } = layout;
   const { input, estimate: q } = budget;
   const { rates } = q;
   const guided = input.mode === "guided";
   const onRequest = guided && q.guidedCars === null;
   const kgs = input.currency === "KGS";
-  const t = (en: string, ru: string) => lang === "ru" ? ru : en;
-  const unit = kgs ? t("KGS", "сом") : "USD";
+  const t = (en: string, ru: string, it = en) => lang === "it" ? it : lang === "ru" ? ru : en;
+  const unit = kgs ? t("KGS", "сом", "KGS") : "USD";
   const fmt = new Intl.NumberFormat(lang, { maximumFractionDigits: 2 });
-  const km = (n: number) => new Intl.NumberFormat(lang, { maximumFractionDigits: 3 }).format(n) + t(" km", " км");
+  const km = (n: number) => new Intl.NumberFormat(lang, { maximumFractionDigits: 3 }).format(n) + t(" km", " км", " km");
   const display = (usd: number) => kgs ? usd * rates.fx : usd;
   const money = (usd: number) => fmt.format(display(usd)) + " " + unit;
-  const travellers = (n: number) => n + t(n === 1 ? " person" : " people", " чел.");
+  const travellers = (n: number) => n + t(n === 1 ? " person" : " people", " чел.", n === 1 ? " persona" : " persone");
   const perPerson = (n: number, price: number) => travellers(n) + " × " + money(price);
-  const duration = q.days + t(q.days === 1 ? " day" : " days", " дн.");
-  const nights = q.nights + t(q.nights === 1 ? " night" : " nights", " ноч.");
+  const duration = q.days + t(q.days === 1 ? " day" : " days", " дн.", q.days === 1 ? " giorno" : " giorni");
+  const nights = q.nights + t(q.nights === 1 ? " night" : " nights", " ноч.", q.nights === 1 ? " notte" : " notti");
   const durationText = [duration, nights, [input.start, input.end].filter(Boolean).join(" – ")].filter(Boolean).join("   /   ");
   const total = guided ? q.guided : q.budget;
   const costs = guided ? q.guided : q.self;
@@ -45,43 +45,43 @@ export function renderBudget(layout: Layout, budget: TripBudget, lang: "ru" | "e
   const add = (label: string, calculation: string, amount: number | null) =>
     rows.push({ label, calculation, amount });
   const drive = guided ? q.guidedKm : q.driveKm;
-  const distance = drive === null ? t("Mileage pending", "Пробег уточняется") : km(drive);
-  const mileage = guided && drive !== null && q.guidedCars !== 1 ? distance + t(" per vehicle", " на машину") : distance;
-  const excluded = t("Excluded", "Не включено");
-  const group = t("Per group", "За группу");
+  const distance = drive === null ? t("Mileage pending", "Пробег уточняется", "Km da confermare") : km(drive);
+  const mileage = guided && drive !== null && q.guidedCars !== 1 ? distance + t(" per vehicle", " на машину", " per veicolo") : distance;
+  const excluded = t("Excluded", "Не включено", "Escluso");
+  const group = t("Per group", "За группу", "Per gruppo");
   const vehicle = guided ? q.guidedTransport : round(q.rent + q.insurance);
   if (guided) {
     // Quote the bundled service. Never itemise the operator's staff expenses.
-    const label = onRequest ? t("Guided transport", "Транспорт с гидом")
-      : q.guidedCars === 1 ? t("Car with driver-guide", "Авто с водителем-гидом")
-      : t("Jeeps, driver-guide and second driver", "Джипы, водитель-гид и второй водитель");
-    add(label, duration + " · " + mileage + t(" · fuel included", " · топливо включено"), vehicle);
+    const label = onRequest ? t("Guided transport", "Транспорт с гидом", "Trasporto con guida")
+      : q.guidedCars === 1 ? t("Car with driver-guide", "Авто с водителем-гидом", "Auto con autista e guida")
+      : t("Jeeps, driver-guide and second driver", "Джипы, водитель-гид и второй водитель", "Due fuoristrada, guida e secondo autista");
+    add(label, duration + " · " + mileage + t(" · fuel included", " · топливо включено", " · carburante incluso"), vehicle);
   } else {
-    const car = { sedan: t("sedan","легковая"), crossover: t("crossover","кроссовер"),
-      suv: "4×4", custom: t("custom rate","свой тариф") }[input.car ?? "suv"];
-    add(t("Rental","Аренда") + " · " + car, duration + " × " + money(round(q.rent / q.days)), q.rent);
-    if (q.insurance) add(t("Insurance", "Страховка"), duration + " × " + money(input.insurance!), q.insurance);
-    if (q.delivery) add(t("Delivery & return", "Выдача и возврат"), t("Once per trip","Один раз за поездку"), q.delivery);
-    add(t("Fuel", "Топливо"), distance + " × " + fmt.format(rates.perKm) + t(" KGS/km", " сом/км") +
+    const car = { sedan: t("sedan","легковая", "Berlina"), crossover: t("crossover","кроссовер", "crossover"),
+      suv: "4×4", custom: t("custom rate","свой тариф", "tariffa personalizzata") }[input.car ?? "suv"];
+    add(t("Rental","Аренда", "Noleggio") + " · " + car, duration + " × " + money(round(q.rent / q.days)), q.rent);
+    if (q.insurance) add(t("Insurance", "Страховка", "Assicurazione"), duration + " × " + money(input.insurance!), q.insurance);
+    if (q.delivery) add(t("Delivery & return", "Выдача и возврат", "Consegna e riconsegna"), t("Once per trip","Один раз за поездку", "Una volta per viaggio"), q.delivery);
+    add(t("Fuel", "Топливо", "Carburante"), distance + " × " + fmt.format(rates.perKm) + t(" KGS/km", " сом/км", " KGS/km") +
       (kgs ? "" : " ÷ " + fmt.format(rates.fx)), q.fuel);
     if (input.limit) {
       const over = q.excessKm === null ? distance : km(q.excessKm) + " × " + money(input.excess ?? 0);
-      add(t("Excess mileage", "Сверх лимита"), over + t(" · allowance ", " · лимит ") + km(input.limit * q.days), q.excess);
+      add(t("Excess mileage", "Сверх лимита", "Km eccedenti"), over + t(" · allowance ", " · лимит ", " · km inclusi ") + km(input.limit * q.days), q.excess);
     }
   }
-  if (q.nights) add(t("Accommodation", "Проживание"),
+  if (q.nights) add(t("Accommodation", "Проживание", "Alloggio"),
     input.lodging === false ? excluded : nights + " × " + perPerson(guests, room), q.lodging);
-  add(t("Meals", "Питание"), input.food === false ? excluded : duration + " × " + perPerson(diners, meal), q.meals);
+  add(t("Meals", "Питание", "Pasti"), input.food === false ? excluded : duration + " × " + perPerson(diners, meal), q.meals);
   for (const item of q.items) {
     if (!item.enabled) continue;
-    const venue = item.id === "permit" ? t("Whole route", "Весь маршрут") : places[item.place][lang];
-    const charge = item.unit === "person" ? perPerson(item.count, item.price) : money(item.price) + t(" per group", " за группу");
+    const venue = item.id === "permit" ? t("Whole route", "Весь маршрут", "Percorso intero") : places[item.place][lang];
+    const charge = item.unit === "person" ? perPerson(item.count, item.price) : money(item.price) + t(" per group", " за группу", " per gruppo");
     add(item.label[lang], venue + " · " + charge, item.amount);
   }
   if (input.arashan === "walk" && ids.includes("altyn-arashan"))
-    add(places["altyn-arashan"][lang], t("On foot", "Пешком"), 0);
-  if (input.ticket) add(t("Extra tickets", "Доп. билеты"), perPerson(q.travelers, input.ticket), round(input.ticket * q.travelers));
-  if (input.entry) add(t("Group fees", "Сборы на группу"), group, input.entry);
+    add(places["altyn-arashan"][lang], t("On foot", "Пешком", "A piedi"), 0);
+  if (input.ticket) add(t("Extra tickets", "Доп. билеты", "Biglietti extra"), perPerson(q.travelers, input.ticket), round(input.ticket * q.travelers));
+  if (input.entry) add(t("Group fees", "Сборы на группу", "Tasse di gruppo"), group, input.entry);
 
   let page: PDFPage, y = 0;
   const width = (s: string, size: number) => font.widthOfTextAtSize(s, size);
@@ -110,17 +110,17 @@ export function renderBudget(layout: Layout, budget: TripBudget, lang: "ru" | "e
     if (line) result.push(line);
     return result;
   }
-  const quoted = t("Trip estimate", "Смета поездки");
-  const kind = guided ? t("Guided jeep tour", "Джип-тур с гидом") : t("Self-drive", "Самостоятельная поездка");
-  const transport = !guided ? t("1 rental car", "1 арендованная машина")
-    : onRequest ? t("Transport on request", "Транспорт по запросу")
-    : q.guidedCars === 1 ? t("1 jeep with driver", "1 джип с водителем")
-    : t("2 jeeps with drivers", "2 джипа с водителями");
+  const quoted = t("Trip estimate", "Смета поездки", "Preventivo di viaggio");
+  const kind = guided ? t("Guided jeep tour", "Джип-тур с гидом", "Tour in fuoristrada con guida") : t("Self-drive", "Самостоятельная поездка", "In autonomia");
+  const transport = !guided ? t("1 rental car", "1 арендованная машина", "1 auto a noleggio")
+    : onRequest ? t("Transport on request", "Транспорт по запросу", "Trasporti su richiesta")
+    : q.guidedCars === 1 ? t("1 jeep with driver", "1 джип с водителем", "1 jeep con conducente")
+    : t("2 jeeps with drivers", "2 джипа с водителями", "2 jeep con autista");
   const party = travellers(q.travelers) + " · " + transport;
-  const pending = onRequest ? t("On request", "По запросу") : t("To confirm", "Уточняется");
-  const fxNote = t("Calculator exchange rate", "Курс калькулятора") + " · 1 USD = " +
-    fmt.format(rates.fx) + t(" KGS", " сом");
-  const headingText = guided ? t("Group total", "Всего за группу") : t("Budget incl. deposit", "Бюджет с залогом");
+  const pending = onRequest ? t("On request", "По запросу", "Su richiesta") : t("To confirm", "Уточняется", "Per confermare");
+  const fxNote = t("Calculator exchange rate", "Курс калькулятора", "Cambio applicato") + " · 1 USD = " +
+    fmt.format(rates.fx) + t(" KGS", " сом", " KGS");
+  const headingText = guided ? t("Group total", "Всего за группу", "Totale per il gruppo") : t("Budget incl. deposit", "Бюджет с залогом", "Totale con cauzione");
   function summaryPage(first: boolean) {
     page = heading(quoted);
     y = 727;
@@ -134,9 +134,9 @@ export function renderBudget(layout: Layout, budget: TripBudget, lang: "ru" | "e
       y -= 105;
     }
     bar(y, 27, soft);
-    text(t("Expense", "Расходы"), 44, y - 18, 10, pine);
-    text(t("How it’s calculated", "Как считаем"), 211, y - 18, 10, pine);
-    text(t("Amount", "Сумма") + " · " + unit, 551, y - 18, 10, pine, 113, true);
+    text(t("Expense", "Расходы", "Spese"), 44, y - 18, 10, pine);
+    text(t("How it’s calculated", "Как считаем", "Come si calcola"), 211, y - 18, 10, pine);
+    text(t("Amount", "Сумма", "Importo") + " · " + unit, 551, y - 18, 10, pine, 113, true);
     y -= 27;
   }
   summaryPage(true);
@@ -159,8 +159,8 @@ export function renderBudget(layout: Layout, budget: TripBudget, lang: "ru" | "e
     y -= 33;
   }
   if (!guided) {
-    subtotal(t("Trip expenses after refund", "Расходы после возврата залога"), costs);
-    subtotal(t("Refundable deposit", "Возвратный залог"), q.deposit);
+    subtotal(t("Trip expenses after refund", "Расходы после возврата залога", "Spese di viaggio dopo il rimborso"), costs);
+    subtotal(t("Refundable deposit", "Возвратный залог", "Cauzione rimborsabile"), q.deposit);
   }
   subtotal(headingText, total, true);
   y -= 19;
@@ -171,23 +171,23 @@ export function renderBudget(layout: Layout, budget: TripBudget, lang: "ru" | "e
     y -= 6;
   }
   if (onRequest) note(t("For groups of 11 or more, please request a quote for transport and the full trip.",
-    "Для групп от 11 человек стоимость транспорта и всей поездки рассчитываем по запросу."));
+    "Для групп от 11 человек стоимость транспорта и всей поездки рассчитываем по запросу.", "Per gruppi di 11 o più, si prega di richiedere un preventivo per il trasporto e il viaggio completo."));
   if (!guided && q.travelers > 5) note(t("This estimate includes one rental car. Please check that everyone and their luggage will fit.",
-    "В смете учтена аренда одной машины. Уточните, хватит ли места для всех пассажиров и багажа."));
+    "В смете учтена аренда одной машины. Уточните, хватит ли места для всех пассажиров и багажа.", "Il preventivo comprende una sola auto a noleggio. Verifica che ci sia posto per tutti i passeggeri e i bagagli."));
   if (q.roadKm === null && !onRequest) note(t("Some road distances are missing. We can confirm the total once all driving sections are measured.",
-    "Пробег известен не для всех участков. Итоговую стоимость сможем уточнить после расчёта всех дорог."));
+    "Пробег известен не для всех участков. Итоговую стоимость сможем уточнить после расчёта всех дорог.", "Mancano alcune distanze. Possiamo confermare il totale una volta che tutte le sezioni di guida sono misurate."));
   if (q.roadKm !== null && (input.detourKm || (guided && (input.pickupKm || input.returnKm)))) {
-    const distances = [t("Route", "Маршрут") + " " + km(q.roadKm)];
-    if (input.detourKm) distances.push(t("detours", "заезды") + " " + km(input.detourKm));
-    if (guided && input.pickupKm) distances.push(t("pickup", "подача") + " " + km(input.pickupKm));
-    if (guided && input.returnKm) distances.push(t("return", "возврат") + " " + km(input.returnKm));
+    const distances = [t("Route", "Маршрут", "Percorso") + " " + km(q.roadKm)];
+    if (input.detourKm) distances.push(t("detours", "заезды", "deviazioni") + " " + km(input.detourKm));
+    if (guided && input.pickupKm) distances.push(t("pickup", "подача", "consegna") + " " + km(input.pickupKm));
+    if (guided && input.returnKm) distances.push(t("return", "возврат", "riconsegna") + " " + km(input.returnKm));
     note(distances.join(" + ") + " = " + mileage);
   }
   note(fxNote + ". " + t("Amounts are estimates. Conversion and rounding can cause small differences.",
-    "Суммы ориентировочные. При пересчёте валют возможна небольшая разница из-за округления."));
+    "Суммы ориентировочные. При пересчёте валют возможна небольшая разница из-за округления.", "Gli importi sono stime. Conversione e arrotondazione possono causare piccole differenze."));
   if (q.stays?.via.some(stop => stop.count && stop.km > 0 && stop.label)) {
     note(t("Town data · GeoNames (geonames.org, CC BY 4.0, adapted)",
-      "Данные о населённых пунктах · GeoNames (geonames.org, CC BY 4.0, адаптировано)"));
+      "Данные о населённых пунктах · GeoNames (geonames.org, CC BY 4.0, адаптировано)", "Dati della città · GeoNames (geonames.org, CC BY 4.0, adattato)"));
   }
 
   // Recurring costs only. Mileage and once-per-trip fees are not distributed
@@ -209,29 +209,29 @@ export function renderBudget(layout: Layout, budget: TripBudget, lang: "ru" | "e
   const date = (day: number) => input.start ? dates.format(Date.parse(input.start) + day * 86400000) : "";
   const amount = (usd: number) => fmt.format(display(usd));
   const stopWidth = 141;
-  const title = t("Daily expenses", "Расходы по дням");
+  const title = t("Daily expenses", "Расходы по дням", "Spese giornaliere");
   function dailyPage() {
     page = heading(title);
-    const currencyLabel = t("Group costs in ", "На группу, ") + unit;
+    const currencyLabel = t("Group costs in ", "На группу, ", "Costi di gruppo ") + unit;
     text(party + "   /   " + durationText, 34, 718, 11, muted, 515 - width(currencyLabel, 11));
     text(currencyLabel, 561, 718, 11, pine, 175, true);
     y = 698;
     bar(y, 29, soft);
-    text(t("Day", "День"), 44, y - 19, 10, pine);
+    text(t("Day", "День", "Giorno"), 44, y - 19, 10, pine);
     const alongRoad = q.stays?.via.some(stop => stop.count && stop.km > 0);
-    text(alongRoad ? t("Overnight · km from start", "Где ночуем · км от старта") :
-      t("Overnight stop", "Где ночуем"), 101, y - 19, 10, pine, stopWidth);
-    text(t("Stay", "Жильё"), 304, y - 19, 10, pine, 56, true);
-    text(t("Meals", "Питание"), 376, y - 19, 10, pine, 65, true);
-    text(guided ? t("Transport", "Транспорт") : t("Car", "Авто"), 451, y - 19, 10, pine, 65, true);
-    text(t("Subtotal", "За день"), 551, y - 19, 10, pine, 89, true);
+    text(alongRoad ? t("Overnight · km from start", "Где ночуем · км от старта", "Pernottamento · km percorsi") :
+      t("Overnight stop", "Где ночуем", "Pernottamento"), 101, y - 19, 10, pine, stopWidth);
+    text(t("Stay", "Жильё", "Alloggio"), 304, y - 19, 10, pine, 56, true);
+    text(t("Meals", "Питание", "Pasti"), 376, y - 19, 10, pine, 65, true);
+    text(guided ? t("Transport", "Транспорт", "Trasporti") : t("Car", "Авто", "Auto"), 451, y - 19, 10, pine, 65, true);
+    text(t("Subtotal", "За день", "Totale parziale"), 551, y - 19, 10, pine, 89, true);
     y -= 29;
   }
   dailyPage();
   for (let i = 0; i < q.days; i++) {
     const last = i === q.nights;
     const stop = last ? null : stops[i];
-    const stay = last ? t("End of trip", "Конец поездки") : stop?.label ?? t("To be chosen", "Место не выбрано");
+    const stay = last ? t("End of trip", "Конец поездки", "Fine del viaggio") : stop?.label ?? t("To be chosen", "Место не выбрано", "Da scegliere");
     const labels = lines(stay.replace(/ (km|км)$/, "\u00a0$1"), 10.5, stopWidth);
     const booking = stop?.booking?.startsWith("https://www.booking.com/") ? stop.booking : undefined;
     const content = labels.length + (booking ? 1 : 0);
@@ -244,7 +244,7 @@ export function renderBudget(layout: Layout, budget: TripBudget, lang: "ru" | "e
     const first = mid + (content - 1) * 7;
     labels.forEach((line, j) => text(line, 101, first - j * 14, 10.5, ink, stopWidth));
     if (booking) {
-      const caption = t("Find stays on Booking.com ↗", "Жильё на Booking.com ↗");
+      const caption = t("Find stays on Booking.com ↗", "Жильё на Booking.com ↗", "Cerca un alloggio su Booking.com ↗");
       const baseline = first - labels.length * 14;
       text(caption, 101, baseline, 9.5, pine, stopWidth);
       layout.link(booking, 99, baseline - 5, stopWidth + 3, 16);
@@ -257,18 +257,18 @@ export function renderBudget(layout: Layout, budget: TripBudget, lang: "ru" | "e
     y -= height;
     bar(y, 0.7, soft);
   }
-  subtotal(t("Daily costs for the whole trip", "Ежедневные расходы за всю поездку"), dailyTotal, true);
-  subtotal(t("Other trip expenses", "Остальные расходы по смете"),
+  subtotal(t("Daily costs for the whole trip", "Ежедневные расходы за всю поездку", "Costi giornalieri per l'intero viaggio"), dailyTotal, true);
+  subtotal(t("Other trip expenses", "Остальные расходы по смете", "Altre spese di viaggio"),
     guided ? round(q.activities + q.tickets) : costs === null || dailyTotal === null ? null : round(costs - dailyTotal));
-  if (!guided) subtotal(t("Refundable deposit", "Возвратный залог"), q.deposit);
+  if (!guided) subtotal(t("Refundable deposit", "Возвратный залог", "Cauzione rimborsabile"), q.deposit);
   subtotal(headingText, total, true);
   y -= 20;
   if (input.lodging !== false)
-    note(t("Each overnight stay", "Каждая ночёвка") + " · " + perPerson(guests, room) + " = " + money(stayDay) +
-      ". " + t("The same rate applies at every stop.", "Для всех остановок использована одна ставка."));
+    note(t("Each overnight stay", "Каждая ночёвка", "Ogni pernottamento") + " · " + perPerson(guests, room) + " = " + money(stayDay) +
+      ". " + t("The same rate applies at every stop.", "Для всех остановок использована одна ставка.", "La stessa tariffa si applica a ogni tappa."));
   if (onRequest) return;
   note(guided ? t("For planning, we split transport costs, including fuel, evenly across the trip.",
-    "Для планирования бюджета мы распределили стоимость транспорта с топливом поровну по дням.") :
+    "Для планирования бюджета мы распределили стоимость транспорта с топливом поровну по дням.", "Per la stima giornaliera, il costo del trasporto con carburante è ripartito in parti uguali tra i giorni di viaggio.") :
     t("The car column covers rental and any insurance. Mileage and one-off costs are listed in the estimate.",
-      "В графе «Авто» учтены аренда и выбранная страховка. Расходы на пробег и разовые услуги указаны в смете."));
+      "В графе «Авто» учтены аренда и выбранная страховка. Расходы на пробег и разовые услуги указаны в смете.", "La colonna Auto include il noleggio e l’eventuale assicurazione. Le spese una tantum e i costi chilometrici sono indicati nel preventivo."));
 }

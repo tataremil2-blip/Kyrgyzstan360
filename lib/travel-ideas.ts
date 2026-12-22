@@ -22,6 +22,14 @@ export const travelIdeas: Record<Locale, TravelIdea[]> = {
     { title: "Ski weekend from Bishkek", href: "/tours/ski-weekend-bishkek", image: weekendImages["ski-weekend-bishkek"], alt: "Chairlift in a snowy forest" },
     { title: "Ski weekend from Almaty", href: "/tours/ski-weekend-almaty", image: weekendImages["ski-weekend-almaty"], alt: "Snowboarders on a mountain slope" },
   ],
+  it: [
+    { title: "Spedizione invernale alla città fantasma di Enilchek", imageNote: "Settembre 2016 (autunno)", imageCredit: enilchekPhotoCredit, href: "/tours/" + enilchekWinterSlug, image: enilchekWinterImage, alt: "Fotografia dell'ex insediamento minerario di Enilchek in autunno" },
+    { title: "Spedizione invernale al lago ghiacciato di Kel-Suu", imageNote: kelSuuPhotoText.it.imageNote, imageCredit: kelSuuPhotoCredit, href: "/tours/" + kelSuuWinterSlug, image: kelSuuWinterImages.lake, imagePosition: "50% 80%", alt: kelSuuPhotoText.it.lakeAlt },
+    { title: "Montagne e laghi", href: "/tours/individual", image: "/field/song-kul-sunset.webp", imagePosition: "50% 55%", alt: "Tramonto sul lago Song-Kul" },
+    { title: "Freeride a Jyrgalan e Karakol", href: "/winter-freeride", image: "/winter/expedition/group-ski-tour.jpg", alt: "Un gruppo di sciatori e snowboarder su un pendio innevato" },
+    { title: "Weekend sugli sci da Bishkek", href: "/tours/ski-weekend-bishkek", image: weekendImages["ski-weekend-bishkek"], alt: "Seggiovia in un bosco innevato" },
+    { title: "Weekend sugli sci da Almaty", href: "/tours/ski-weekend-almaty", image: weekendImages["ski-weekend-almaty"], alt: "Snowboarder su una pista di montagna" },
+  ],
   ru: [
     { title: "Зимняя экспедиция в Энильчек", imageNote: "Сентябрь 2016 (осень)", imageCredit: enilchekPhotoCredit, href: "/tours/" + enilchekWinterSlug, image: enilchekWinterImage, alt: "Фотография бывшего шахтёрского посёлка Энильчек осенью" },
     { title: "Зимняя экспедиция на Кель-Суу", imageNote: kelSuuPhotoText.ru.imageNote, imageCredit: kelSuuPhotoCredit, href: "/tours/" + kelSuuWinterSlug, image: kelSuuWinterImages.lake, imagePosition: "50% 80%", alt: kelSuuPhotoText.ru.lakeAlt },

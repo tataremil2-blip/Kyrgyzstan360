@@ -32,8 +32,8 @@ export async function POST(req:NextRequest){
     const input=await req.json().catch(()=>null);
     if(input?.owner!==account.id)return deny(403);
     const {action,lang}=input;
-    if(lang!=="ru"&&lang!=="en")return deny(400);
-    const locale:"ru"|"en"=lang;
+    if(lang!=="ru"&&lang!=="en" && lang !== "it")return deny(400);
+    const locale:"ru" | "en" | "it"=lang;
     if(action==="check")return json({until});
     const path="map-stars/"+account.id+".json";
     if(action==="sync"){
@@ -87,7 +87,7 @@ export async function POST(req:NextRequest){
     if(!ids.length)return deny(400);
     const places=ids.map(place);
     const legs=input.scope==="trip"?await travelRoads(ids,false):[];
-    const file=action==="kml"?kml(places):gpx(places,legs,lang==="ru");
+    const file=action==="kml"?kml(places):gpx(places,legs,lang==="ru",lang==="it");
     return new Response(file,{headers:{...headers,
       "Content-Type":action==="kml"?"application/vnd.google-earth.kml+xml":"application/gpx+xml",
       "Content-Disposition":'attachment; filename="KyrgyzMap-'+input.scope+'.'+action+'"'}});

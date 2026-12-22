@@ -13,7 +13,7 @@ export const comparisonGuide: TravelGuide = {
   published: "2026-12-20", updated: "2026-12-20",
   inquiry: {
     ru: { label: "Сравнить варианты на мои даты", context: "Хотим за пять дней съездить из Бишкека через Чолпон-Ату и Каракол к скалам «Семь Быков» и обратно. Помогите сравнить аренду внедорожника и джип-тур с водителем-гидом на наши даты с одинаковыми ночёвками и питанием." },
-    en: { label: "Compare both options for my dates", context: "We have five days to travel from Bishkek to the Seven Bulls via Cholpon-Ata and Karakol and back. Please quote a rental 4×4 and a private jeep tour with a driver-guide for our dates, allowing for the same meals and overnight stays." },
+    en: { label: "Compare both options for my dates", context: "We have five days to travel from Bishkek to the Seven Bulls via Cholpon-Ata and Karakol and back. Please quote a rental 4×4 and a private jeep tour with a driver-guide for our dates, allowing for the same meals and overnight stays." }, it: { label: "Confronta entrambe le opzioni per le mie date", context: "Abbiamo cinque giorni per viaggiare da Bishkek ai Sette Bulls via Cholpon-Ata e Karakol e ritorno. Vi preghiamo di citare un noleggio 4×4 e un tour privato in jeep con guida per le nostre date, permettendo gli stessi pasti e pernottamenti." },
   },
   image: "/journeys/12-days/route-planning.jpeg",
   imagePosition: "50% 40%",
@@ -132,5 +132,60 @@ export const comparisonGuide: TravelGuide = {
     tip: "Under dates and overnight stays, assign one night to each Karakol pin. That keeps a full day on the map for Jeti-Oguz. At the hotel, book two consecutive nights.",
     mapLabel: "Open the five-day route",
     relatedLabel: "Compare costs in the calculator",
+  },
+  it: {
+    title: "Auto-guida o un tour guidato in jeep in Kirghizistan?",
+    description: "Confronta un noleggio 4×4 con guida privata per due o quattro ospiti sulla stessa cinque giorni, 860 km di viaggio da Bishkek a Issyk-Kul e Jeti-Oguz.",
+    category: "Bilancio di viaggio",
+    alt: "Un viaggiatore e la sua guida studiano una mappa diffusa sul cofano di un'auto",
+    lead: "Per una coppia che viaggia da Bishkek alle scogliere rosse di Jeti-Oguz, una guida-autista aggiunge $325 ciascuno a questo viaggio di cinque giorni. Invita un'altra coppia e la differenza scende a $162.50 ciascuno. Ecco come i numeri funzionano con quattro notti negli stessi luoghi in entrambi i modi.",
+    tableTitle: "Cinque giorni KyrgyzMap Tassi di campione",
+    rows: [
+      ["Due ospiti, auto-guida", "$1,386.63 in totale, circa $693 ciascuno."],
+      ["Due ospiti con guida", "2.036,63 USD in totale, circa 1.018 USD a persona."],
+      ["Quattro ospiti, auto-guida", "1.876,63 dollari in totale, circa 469 dollari ciascuno."],
+      ["Quattro ospiti con guida", "$2,526.63 in totale, circa $632 ciascuno."],
+      ["Deposito cauzionale", "700 dollari per veicolo. Questi totali assumono un rimborso completo."],
+    ],
+    sections: [
+      {
+        heading: "Un percorso con quattro pernottamenti",
+        paragraphs: [
+          "Giorno 1. Guidare circa 257 km da Bishkek a Cholpon-Ata e passare la notte da Lake Issyk-Kul. Il giorno dopo, seguire la riva nord per altri 141 km a Karakol. Restate lì per due notti consecutive.",
+          "Giorno 3. Dirigetevi verso le scogliere dei Seven Bulls di Jeti-Oguz Resort. Il giro è di circa 63 km. Fai un picnic e cammina nella valle o torna a Karakol in tempo per una ciotola di ashlan-fu a Bugu Bazaar.",
+          "Giorno 4. Torna a Cholpon-Ata per la tua ultima notte. Questo lascia circa 258 km a Bishkek il giorno 5. La mappa mette l'intero viaggio a circa 860 km e 14 ore e mezzo di guida prima delle pause.",
+        ],
+        photo: {
+          ...cliffs, alt: "La cresta rossa dei Sette Bulls sopra gli alberi di abete a Jeti-Oguz",
+          caption: "Entrambi i viaggi raggiungono le scogliere il giorno tre. Se volete camminare più in alto sulla valle, concordate con la vostra guida quando e dove incontrarvi in macchina.",
+        },
+      },
+      {
+        heading: "Che cosa succede in ogni stima?",
+        paragraphs: [
+          "Utilizzo KyrgyzMapIl dicembre 2026 prezzi base, quattro notti a $30 e cinque giorni di pasti a $25 arrivano a $245 per ospite. Questo è $490 per due persone o $ 980 per quattro.",
+          "Un noleggio 4×4 a $140 al giorno costa $700. Il calcolatore aggiunge $196.63 per chilometraggio a 20 som per chilometro, utilizzando un tasso di pianificazione di 87.5 som al dollaro. Questo porta il trasporto auto-guidato a $ 896.63.",
+          "Durante la visita guidata, gli stessi cinque giorni di trasporto arrivano a $1,546.63. Che copre chilometraggio per una jeep e il tempo della guida del conducente, pasti e pernottamenti. In entrambi i casi, aggiungere il budget per il cibo e l'alloggio per il vostro gruppo.",
+        ],
+      },
+      {
+        heading: "Perché il deposito può rendere il noleggio look più costoso",
+        paragraphs: [
+          "Quattro persone devono consentire $2,576.63 per il viaggio self-drive compreso il deposito. Questo ti mette 50 dollari sopra la visita guidata. Una volta che la società di noleggio restituisce il pieno $700, il gruppo ha speso $1,876.63. Guidare voi stessi risparmia $650.",
+          "Una coppia si divide che $650 due modi. Quattro persone lo hanno diviso quattro modi, a condizione che tutti e i loro bagagli si adattano in una jeep. A sei ospiti la calcolatrice aggiunge una seconda jeep e autista al tour. Dovrai anche pagare un secondo noleggio se prendi due auto.",
+        ],
+      },
+      {
+        heading: "Quando è una guida del conducente vale il costo aggiuntivo?",
+        paragraphs: [
+          "Se entrambi vi piace guidare, come scegliere le vostre spiagge e sono felice di prenotare i vostri soggiorni, io inizierei con un noleggio. Chiedi di aggiungere un secondo autista. Controllare il totale una volta che hai incluso qualsiasi assicurazione extra, spese di consegna e spese di chilometraggio.",
+          "Se una persona guidasse tutti gli 860 km, parla attraverso quello che vuoi fare il terzo giorno. In un tour, si potrebbe chiedere alla guida di pianificare una passeggiata dal resort verso Kok-Jayik. Controlla se ti raggiungeranno sul sentiero, quanto tempo avrai e quali costi extra.",
+          "Questo esempio lascia fuori i voli, le escursioni a pagamento, le tasse di entrata, l'assicurazione extra e la consegna del veicolo. Chiedi due preventivi per le tue date e controlla prima la colazione. Se il tasso di camera include, ridurre l'indennità di pasto in entrambi i bilanci.",
+        ],
+      },
+    ],
+    tip: "Sotto le date e i pernottamenti, assegnare una notte a ogni perno Karakol. Questo continua una giornata intera sulla mappa per Jeti-Oguz. All'hotel, prenota due notti consecutive.",
+    mapLabel: "Aprire la rotta di cinque giorni",
+    relatedLabel: "Confronta i costi nella calcolatrice",
   },
 };

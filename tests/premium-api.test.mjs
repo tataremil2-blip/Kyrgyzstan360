@@ -85,3 +85,18 @@ test("package size, private responses, route validation and real catalogue expor
   assert.equal(kml.match(/<Placemark>/g).length,Object.keys(catalog.points).length);
   console.log("EN pack bytes (one route without geometry)",bytes);
 });
+
+test("Italian offline packs and GPS exports use the Italian catalogue and links",async()=>{
+  const {as,call}=fixture();
+  as(a);
+  const pack=await (await call("pack",{lang:"it",routes:[]})).json();
+  assert.equal(pack.lang,"it");
+  for(const place of pack.places){
+    assert.ok(place.name);
+    assert.equal(place.name,catalog.points[place.id].it);
+    assert.equal(place.url,origin+"/it/map?place="+encodeURIComponent(place.id));
+  }
+  const gpx=await (await call("gpx",{lang:"it",scope:"trip",ids:["bishkek","burana"]})).text();
+  assert.match(gpx,/Tratto non verificato/);
+  assert.equal((await call("check",{lang:"unknown"})).status,400);
+});

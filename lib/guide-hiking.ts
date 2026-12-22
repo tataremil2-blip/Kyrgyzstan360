@@ -15,7 +15,7 @@ export const hikingGuide: TravelGuide = {
   published: "2026-12-20", updated: "2026-12-20",
   inquiry: {
     ru: { label: "Подобрать летний поход", context: "Помогите выбрать однодневный поход в Кыргызстане на наши даты и по силам всей группе. Интересуют «Семь Быков», водопад Ак-Сай или пик Эмиля. Нужен расчёт с гидом и дорогой до старта и обратно." },
-    en: { label: "Find a summer day hike", context: "Please help us choose between the Seven Bulls, Ak-Sai waterfall and Emil’s Peak for our dates and the experience of our group. Could you quote for a local guide and transport to and from the trailhead?" },
+    en: { label: "Find a summer day hike", context: "Please help us choose between the Seven Bulls, Ak-Sai waterfall and Emil’s Peak for our dates and the experience of our group. Could you quote for a local guide and transport to and from the trailhead?" }, it: { label: "Scopri un'escursione estiva", context: "Aiutaci a scegliere tra le Seven Bulls, la cascata Ak-Sai e il picco di Emil per le nostre date e l'esperienza del nostro gruppo. Potrebbe citare per una guida locale e il trasporto da e per la pista?" },
   },
   image: "/map-photos/149563284.jpg",
   credit: {
@@ -156,5 +156,67 @@ export const hikingGuide: TravelGuide = {
     tip: "Work backwards from your ride home. For a 4 pm pickup at Alplager, if you’ve allowed two hours for the descent and an hour to spare, turn back by 1 pm. Set an alarm a little earlier so everyone has time to regroup.",
     mapLabel: "Bishkek to Ala-Archa and back",
     relatedLabel: "Plan the drive with KyrgyzMap",
+  },
+  it: {
+    title: "Escursioni in Kirghizistan — tre passeggiate diurne",
+    description: "Scegli una passeggiata estiva per i Seven Bulls, la cascata Ak-Sai o il picco di Emil. Confronta i percorsi, i tempi di percorrenza e le opzioni per tornare presto.",
+    category: "Escursioni giornaliere",
+    alt: "Le scogliere rosse dei Sette Bulls sopra i verdi pascoli estivi in Jeti-Oguz Gorge",
+    lead: "Dopo due ore di arrampicata, quanto energia hai lasciato per la discesa? Se stai ancora scoprendo, prova il punto di vista di fronte ai Sette Tori. Se di solito siete desiderosi di continuare a salire, prendere in considerazione la cascata Ak-Sai. Per gli escursionisti una lunga giornata sul sentiero, c'è una passeggiata di cresta da Jyrgalan.",
+    tableTitle: "Quanto tempo per consentire a piedi",
+    rows: [
+      ["Corta salita", "Jeti-Oguz. Consentire 1 a 1 ora e mezzo per entrambe le formazioni rocciose, il punto di vista e le foto."],
+      ["Escursione moderata", "Ala-Archa. Consentire 4-6 ore per il ritorno a piedi alla cascata Ak-Sai, con circa 700 m di salita."],
+      ["Giornata lunga", "Jyrgalan. L’anello di 19 km che passa per la cima di Emil richiede una giornata intera e raggiunge i 3.117 m."],
+      ["Utilizzo della mappa", "KyrgyzMap mostra la guida a ogni area di partenza. Permettete di avere tempo extra per la guida e prendete una mappa separata del sentiero per l'escursione."],
+    ],
+    sections: [
+      {
+        heading: "1. Il punto di vista dei Sette Bulls da Karakol",
+        photo: {
+          src: "/field/seven-bulls.webp", position: "50% 47%",
+          alt: "La cresta dei sette Bulls a Jeti-Oguz",
+          caption: "Guardare indietro dal pendio opposto per vedere la linea di scogliere rosse.",
+        },
+        paragraphs: [
+          "Chiedete al vostro autista le scogliere vicino al Jeti-Oguz Resort. Passerete attraverso un villaggio dello stesso nome per primo. Sull'approccio al resort, fermati a Broken Heart rock e cerca la fessura che lo divide in due.",
+          "Ai Sette Bulls, prendere il sentiero sulla collina opposta. Da sotto, gli acrobati rossi si sovrappongono. In breve, puoi inserire tutta la cresta in una foto. Il sentiero è ripido in luoghi. Se la pioggia l'ha lasciata sdrucciolevole, godetevi la vista dal basso.",
+          "Ripercorrete i vostri passi per incontrare il vostro autista. Se siete tentati dai prati fioriti di Kok-Jaiyk più avanti la valle, date la gola un giorno del suo proprio e programmate il vostro trasporto di ritorno di conseguenza.",
+        ],
+        map: sevenBulls, mapLabel: "La strada da Karakol alle scogliere e indietro",
+      },
+      {
+        heading: "2. Cascata Ak-Sai ad Ala-Archa",
+        paragraphs: [
+          "Lascia Bishkek domattina. Parcheggiare auto a benzina o diesel al checkpoint e prendere la navetta elettrica del parco per Alplager, il campo di alpinismo dove le distanze a piedi iniziano. Controllare quando l'ultima navetta torna indietro.",
+          "Si tratta di circa 4–5 km a ogni modo dal campo alla cascata. La salita richiede solitamente 2–3 ore. Passerete un'altra roccia chiamata Cuore spezzato prima di raggiungere l'altopiano di Tepshi che domina la valle. Pausa qui per decidere se continuare a salire.",
+          "Se qualcuno è già stanco, torna indietro. Il parco permette 3-4 ore per il ritorno a piedi a Tepshi. Se si va alle cascate, risparmiare tempo per la discesa rocciosa. Arrivare a Racek Hut aggiunge circa 500 m di arrampicata sopra la cascata. Organizzerei un’escursione separata per questo.",
+        ],
+        photo: {
+          ...forest,
+          alt: "Un sentiero roccioso attraverso gli alberi di abete nel Parco Nazionale di Ala-Archa",
+          caption: "Un sentiero forestale ad Ala-Archa. Le scarpe con buona presa sono utili sulla discesa rocciosa.",
+        },
+      },
+      {
+        heading: "3. Il loop di Emil Peak di Jyrgalan",
+        paragraphs: [
+          "Prenoti due notti a Jyrgalan, a est di Karakol. Incontra una guida locale all'arrivo per andare oltre il percorso. La destinazione Jyrgalan elenca questa escursione come il Canyon di Robber. Inizia presto la mattina successiva e torna alla stessa pensione quella sera.",
+          "Dal villaggio si cammina ai pascoli estivi di Eki Chat. La ripida salita attraverso il canyon fino al picco di Emil arriva dopo. Dalla cima si può guardare giù la valle di Jyrgalan, con un tratto di cresta ancora davanti a voi sulla strada di casa. Il ciclo completo copre 19 km.",
+          "Io salverei questo per gli esperti camminatori che hanno avuto il tempo di adattarsi all'altitudine. Prima di partire, concorda con la tua guida dove rivalutare il tempo e quanto tempo partire per il ritorno. Postifica l'escursione se i temporali sono previsti o c'è un segnale di fango.",
+        ],
+        map: jyrgalan, mapLabel: "La strada da Karakol a Jyrgalan",
+      },
+      {
+        heading: "Prima di partire",
+        paragraphs: [
+          "Controllare le regole di registrazione del gruppo del Ministero delle situazioni di emergenza Kyrgyz durante la pianificazione del viaggio. Il ministero fornisce una scadenza di notifica di 10 giorni lavorativi prima del viaggio. Controllare come le regole si applicano al vostro percorso e che riferirà la partenza del gruppo e il ritorno.",
+          "Controllare gli avvisi del ministero la notte prima e ancora la mattina. Chiedete a livello locale le condizioni del sentiero. Scarica la traccia e una mappa offline. Imballaggio acqua, cibo, uno strato caldo, una giacca impermeabile, un kit di pronto soccorso, protezione solare e un telefono caricato. In caso di emergenza, chiama 112.",
+        ],
+      },
+    ],
+    tip: "Calcola l’ora di rientro a partire dall’appuntamento con l’autista. Se ti aspetta alle 16 ad Alplager, considera due ore di discesa e una di margine. Inizia a scendere entro le 13 e punta la sveglia un po’ prima per dare al gruppo il tempo di riunirsi.",
+    mapLabel: "Bishkek a Ala-Archa e indietro",
+    relatedLabel: "Pianificare l'unità con KyrgyzMap",
   },
 };

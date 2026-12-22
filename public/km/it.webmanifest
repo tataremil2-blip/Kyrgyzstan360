@@ -1,0 +1,22 @@
+{
+  "name": "KyrgyzMap",
+  "short_name": "KyrgyzMap",
+  "lang": "it",
+  "start_url": "/it/map",
+  "scope": "/it/map",
+  "display": "standalone",
+  "theme_color": "#14594e",
+  "background_color": "#fffaf2",
+  "icons": [
+    {
+      "src": "/km/icon192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/km/icon512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

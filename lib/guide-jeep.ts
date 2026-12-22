@@ -15,7 +15,7 @@ export const jeepGuide: TravelGuide = {
   published: "2026-12-20", updated: "2026-12-20",
   inquiry: {
     ru: { label: "Подобрать джип-тур из Бишкека", context: "Выбираем между тремя днями через Суусамыр и Кызыл-Ой и пятью днями через Сон-Куль и Нарын. Подскажите, какие перевалы подойдут на наши даты, и рассчитайте поездку с водителем-гидом и ночёвками." },
-    en: { label: "Plan a 4×4 trip from Bishkek", context: "We’re choosing between three days via Suusamyr and Kyzyl-Oi and five days via Song-Kul and Naryn. Please advise on the passes for our dates and quote a 4×4 with a driver-guide and overnight stays." },
+    en: { label: "Plan a 4×4 trip from Bishkek", context: "We’re choosing between three days via Suusamyr and Kyzyl-Oi and five days via Song-Kul and Naryn. Please advise on the passes for our dates and quote a 4×4 with a driver-guide and overnight stays." }, it: { label: "Pianifica un viaggio 4×4 da Bishkek", context: "Scegliamo tra tre giorni via Suusamyr e Kyzyl-Oi e cinque giorni via Song-Kul e Naryn. Si prega di consigliare sui passaggi per le nostre date e cita un 4×4 con una guida per il conducente e pernottamenti." },
   },
   image: "/map-photos/156899014.jpg",
   imagePosition: "50% 72%",
@@ -146,5 +146,62 @@ export const jeepGuide: TravelGuide = {
     tip: "Before you book a room in Naryn, ask about the cancellation deadline. Set a reminder for the morning of day three while you’re still at the lake and can talk through both roads with your hosts.",
     mapLabel: "Three days via Kyzyl-Oi",
     relatedLabel: "Plan your own road trip",
+  },
+  it: {
+    title: "Due 4×4 percorsi in Kirghizistan per 3 o 5 giorni da Bishkek",
+    description: "Guidare attraverso Suusamyr a Kyzyl-Oi o dirigersi verso Song-Kul e 33 Parrots Pass. Confrontare le distanze giornaliere, le fermate di notte e un percorso di ritorno via Kochkor.",
+    category: "4×4 viaggi",
+    alt: "Le curve strette di 33 Parrots Pass sulla discesa da Song-Kul",
+    lead: "Il giorno tre del viaggio più breve, si sta già tornando da Kochkor a Bishkek. Più a lungo, lascerei la jeep vicino alla yurt e trascorrerò quel giorno a piedi lungo la riva di Song-Kul. La guida che salverei per la mattina seguente è la discesa attraverso le forcine di 33 Parrots Pass.",
+    tableTitle: "Due viaggi estivi da Bishkek",
+    rows: [
+      ["3 giorni via Kyzyl-Oi", "Circa 551 km. Una notte ciascuno a Kyzyl-Oi e Kochkor."],
+      ["5 giorni via Song-Kul", "Circa 747 km. Una notte a Kochkor, due in un yurt di lato lago e uno a Naryn."],
+      ["Quando partire", "Sceglierei luglio o agosto per entrambi i viaggi. Controllare i passaggi prima di impostare."],
+      ["Come leggere le distanze", "KyrgyzMap misura le strade tra perni. Aggiungi i drive alle tue pensioni e al tuo campo di yurt."],
+    ],
+    sections: [
+      {
+        heading: "Tre giorni attraverso Suusamyr e la valle di Kekemeren",
+        paragraphs: [
+          "Giorno 1. Lasciare Bishkek al mattino e seguire la strada Osh attraverso il tunnel al Passo Too-Ashuu. L'ampia valle di Suusamyr si apre dall'altra parte. Sulla strada per Kyzyl-Oi, fermarsi a Kojomkul. Il villaggio ha un piccolo museo dedicato al forte che prende il nome. Chiedi di aprire ore prima di andare.",
+          "Si trova a circa 25 km da Kojomkul a Kyzyl-Oi. Qui i pascoli aperti danno il via alla stretta gola del fiume Kekemeren. La guida della giornata copre circa 193 km. Lasciare il tempo prima di cena per camminare intorno al villaggio come la luce sera cattura i pendii rossi.",
+          "Giorno 2. Chiedete ai vostri padroni di casa circa una breve passeggiata mattutina sopra il villaggio. La strada continua lungo la gola, poi si trasforma in valle del Giumgal. Si tratta di circa 164 km a Kochkor. Controllare la condizione delle sezioni non asfaltate prima di partire e mirare ad arrivare in luce del giorno.",
+          "Giorno 3. Hai circa 194 km per guidare da Kochkor a Bishkek. Risparmiare la mattina per una visita alle donne che fanno shyrdaks, i tappetini in feltro fantasia. Chiedete ai vostri padroni di casa la notte prima se possono organizzare una visita.",
+        ],
+        photo: {
+          ...village, alt: "Una casa di paese con cornici blu finestra e angoli fantasia",
+          caption: "La prima notte in viaggio più breve è a Kyzyl-Oi. Chiedete ai vostri padroni di casa una foto del cancello in modo da poter riconoscere il cortile giusto.",
+        },
+      },
+      {
+        heading: "Cinque giorni con due notti a Song-Kul",
+        map: highLake, mapLabel: "Song-Kul a Naryn via 33 Parrots Pass",
+        paragraphs: [
+          "Giorno 1. Guida da Bishkek a Kochkor per la notte. Riempi, compra i rifornimenti per le tue passeggiate e chiedi al tuo ospite di segnare l'approccio al campo su una mappa. Questo itinerario vi porta sulla riva sud.",
+          "Giorno 2. Si trova a circa 78 km da Kochkor a Kalmak-Ashuu Pass, poi un altro 47 km al nostro pin lago. Prima di girare sulla strada della ghiaia, controllare se un veicolo ha fatto passare dal campo quel giorno. Mantenere strati caldi a portata di mano anche in luglio.",
+          "Giorno 3. Rilassati. Organizza un giro mattutino attraverso i pascoli estivi e passare il pomeriggio a piedi vicino all'acqua. La sera, chiedi ai piloti come la discesa verso Naryn è andata quel giorno.",
+        ],
+      },
+      {
+        heading: "La discesa su 33 Parrots Pass",
+        paragraphs: [
+          "Giorno 4. Si trova a circa 30 km dal nostro pin lacustre a Teskey-Torpok, meglio conosciuto come 33 Parrots Pass. Un altro 85 km vi porta a Naryn. Anche con quella breve distanza, darei questa strada per tutto il giorno. Ritrovo del traffico in arrivo sulle curve strette può richiedere tempo.",
+          "Se avete poca esperienza su piste strette di montagna, prenotate un autista locale che conosce la discesa. Se si sta assumendo un 4×4, verificare che il vostro accordo consente questo passaggio particolare. Per le fotografie, scegliere un pull-off con spazio per l'intero veicolo libero della strada.",
+          "Giorno 5. Dopo una notte a Naryn, torna a Bishkek. A circa 314 km, questa è la più lunga auto del viaggio. Lascerei il volo fino al mattino seguente.",
+        ],
+      },
+      {
+        heading: "Se la discesa verso Naryn è chiusa",
+        map: backViaKochkor, mapLabel: "Passo Kalmak-Ashuu in entrambe le direzioni",
+        paragraphs: [
+          "Se 33 Parrots è chiuso e hai confermato Kalmak-Ashuu è aperto, ripercorrere il vostro percorso a Kochkor il giorno quattro. Sposta la tua ultima notte da Naryn a Kochkor. Questo lascia circa 194 km a Bishkek il giorno cinque e porta il totale fino a 636 km.",
+          "Se siete ancora a Kochkor e non potete confermare che sia la strada che il campo sono aperti, rimanere in città. La neve è possibile in montagna anche in estate. Controllare con le autorità stradali e i vostri ospiti prima di cambiare la rotta.",
+        ],
+      },
+    ],
+    tip: "Prima di prenotare una camera a Naryn, chiedere la scadenza di cancellazione. Impostare un promemoria per la mattina del giorno tre mentre sei ancora al lago e può parlare attraverso entrambe le strade con i vostri padroni di casa.",
+    mapLabel: "Tre giorni via Kyzyl-Oi",
+    relatedLabel: "Pianifica il tuo viaggio su strada",
   },
 };

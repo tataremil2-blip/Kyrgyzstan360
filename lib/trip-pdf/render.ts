@@ -10,14 +10,15 @@ import placeDetails from '../travel/place-details.json';
 import {renderBudget,type TripBudget} from './budget';
 const roadByPair:Record<string,number[][]>=guideRoads;
 
-type Lang='en'|'ru';
-type GuideDay={ids:string[];ru:string;en:string;links?:{url:string;ru:string;en:string}[]};
+type Lang='en'|'ru' | "it";
+type GuideDay={ids:string[];ru:string;en:string; it: string;links?:{url:string;ru:string;en:string; it: string}[]};
 export function resolveTrip(input:{lang?:unknown;guide?:unknown;stops?:unknown;tour?:unknown}){
   const lang=input.lang;
-  if(lang!=='ru' && lang!=='en')return null;
+  if(lang!=='ru' && lang!=='en' && lang!=='it')return null;
   const tour=tourRoutes.find(r=>r.id===input.tour);
   if(input.tour!==undefined&&(!tour||input.guide!==undefined||input.stops!==undefined))return null;
   const guide=tour?{id:tour.id,...tour.title,days:tour.days.map(d=>({ids:d.ids,
+    it:dayHeading(d.title.it)+' — '+d.description.it+' Pernottamento: '+d.overnight.it+'.',
     en:dayHeading(d.title.en)+' — '+d.description.en+' Overnight: '+d.overnight.en+'.',
     ru:dayHeading(d.title.ru)+' — '+d.description.ru+' Ночёвка: '+d.overnight.ru+'.'}))}:catalog.guides.find(g=>g.id===input.guide);
   if(input.guide!==undefined && (!guide || input.stops!==undefined))return null;
@@ -48,20 +49,20 @@ function returnToMap({lang,tour,guide,ids}:Plan,origin?:string){
 function localTips(ids:string[],lang:Lang){
   const en=lang==='en',has=(...keys:string[])=>keys.some(k=>ids.includes(k));
   const food=has('karakol')?
-    (en?'Try ashlyan-fu in the old town of Karakol.':'В старом Караколе попробуйте ашлян-фу.'):
-    has('kochkor')?(en?'Stop in Kochkor for lunch and a visit to the felt workshops.':'В Кочкоре можно пообедать и зайти в войлочные мастерские.'):
-    has('bokonbaevo')?(en?'Ask your guesthouse in Bokonbaevo about dinner.':'Договоритесь об ужине с хозяевами гостевого дома в Боконбаево.'):
-    has('bishkek')?(en?'Visit Osh Bazaar in Bishkek and plan dinner in the city centre.':'В Бишкеке загляните на Ошский рынок, а на ужин отправляйтесь в центр.'):
-    has('tashrabat')?(en?'Ask about dinner at the yurt camp near Tash Rabat.':'Уточните возможность ужина в юрточном лагере у Таш-Рабата.'):'';
+    (lang === "it" ? "Assaggia l’ashlyan-fu nella città vecchia di Karakol." : en?'Try ashlyan-fu in the old town of Karakol.':'В старом Караколе попробуйте ашлян-фу.'):
+    has('kochkor')?(lang === "it" ? "Fermati a Kochkor per pranzare e visitare i laboratori di feltro." : en?'Stop in Kochkor for lunch and a visit to the felt workshops.':'В Кочкоре можно пообедать и зайти в войлочные мастерские.'):
+    has('bokonbaevo')?(lang === "it" ? "Chiedi alla famiglia che ti ospita a Bokonbaevo se puoi cenare da loro." : en?'Ask your guesthouse in Bokonbaevo about dinner.':'Договоритесь об ужине с хозяевами гостевого дома в Боконбаево.'):
+    has('bishkek')?(lang === "it" ? "Visita il bazar di Osh a Bishkek e fermati a cena in centro." : en?'Visit Osh Bazaar in Bishkek and plan dinner in the city centre.':'В Бишкеке загляните на Ошский рынок, а на ужин отправляйтесь в центр.'):
+    has('tashrabat')?(lang === "it" ? "Chiedi se puoi cenare al campo di yurte vicino a Tash Rabat." : en?'Ask about dinner at the yurt camp near Tash Rabat.':'Уточните возможность ужина в юрточном лагере у Таш-Рабата.'):'';
   const stay=has('sonkol')?
-    (en?'At Song-Kul, confirm your yurt and the drop-off point with the camp.':'На Сон-Куле заранее подтвердите бронь юрты и уточните у лагеря точку высадки.'):
-    has('chong-kemin')?(en?'Ask about a yurt stay in Chon-Kemin.':'В Чон-Кемине можно остановиться в юрте.'):
-    has('kyzyl-oi')?(en?'Kyzyl-Oi has guesthouses for an overnight stop.':'В Кызыл-Ое можно переночевать в гостевом доме.'):
-    has('bokonbaevo')&&has('karakol','kochkor')?(en?'Consider a guesthouse in Bokonbaevo.':'Для ночлега подойдёт гостевой дом в Боконбаево.'):'';
+    (lang === "it" ? "A Song-Kul, conferma con il campo la prenotazione della yurta e il punto di arrivo." : en?'At Song-Kul, confirm your yurt and the drop-off point with the camp.':'На Сон-Куле заранее подтвердите бронь юрты и уточните у лагеря точку высадки.'):
+    has('chong-kemin')?(lang === "it" ? "Informati sui pernottamenti in yurta a Chon-Kemin." : en?'Ask about a yurt stay in Chon-Kemin.':'В Чон-Кемине можно остановиться в юрте.'):
+    has('kyzyl-oi')?(lang === "it" ? "A Kyzyl-Oi puoi passare la notte in una pensione." : en?'Kyzyl-Oi has guesthouses for an overnight stop.':'В Кызыл-Ое можно переночевать в гостевом доме.'):
+    has('bokonbaevo')&&has('karakol','kochkor')?(lang === "it" ? "Valuta una pensione a Bokonbaevo." : en?'Consider a guesthouse in Bokonbaevo.':'Для ночлега подойдёт гостевой дом в Боконбаево.'):'';
   const contact=has('altyn-arashan','altyn-arashan-hot-springs','altyn-arashan-river-springs')?
-    (en?'Karakol Tour · 4×4 to Altyn Arashan · +996 556 421 742':'Karakol Tour · Внедорожник в Алтын-Арашан · +996 556 421 742'):
-    has('kyzyl-tuu')?(en?'Yurt Nomad · Yurt workshop in Kyzyl-Tuu · +996 700 411 011':'Yurt Nomad · Сборка юрты в Кызыл-Туу · +996 700 411 011'):
-    has('bokonbaevo')?(en?'Solto Holidays · Eagle demonstration in Bokonbaevo · +996 702 116 582':'Solto Holidays · Встреча с беркутчи в Боконбаево · +996 702 116 582'):'';
+    (lang === "it" ? "Karakol Tour · 4×4 per Altyn Arashan · +996 556 421 742" : en?'Karakol Tour · 4×4 to Altyn Arashan · +996 556 421 742':'Karakol Tour · Внедорожник в Алтын-Арашан · +996 556 421 742'):
+    has('kyzyl-tuu')?(lang === "it" ? "Yurt Nomad · Laboratorio sulla yurta a Kyzyl-Tuu · +996 700 411 011" : en?'Yurt Nomad · Yurt workshop in Kyzyl-Tuu · +996 700 411 011':'Yurt Nomad · Сборка юрты в Кызыл-Туу · +996 700 411 011'):
+    has('bokonbaevo')?(lang === "it" ? "Solto Holidays · Dimostrazione con l’aquila a Bokonbaevo · +996 702 116 582" : en?'Solto Holidays · Eagle demonstration in Bokonbaevo · +996 702 116 582':'Solto Holidays · Встреча с беркутчи в Боконбаево · +996 702 116 582'):'';
   return [food,stay,contact].filter(Boolean).join(' ');
 }
 
@@ -83,18 +84,18 @@ export function drivingSummary(lang:Lang,ids:string[],legs?:TravelLeg[]){
     else hasDuration=false;
   }
   const en=lang==='en';
-  const distance=meters<1000?Math.round(meters)+(en?' m':' м'):
-    (meters/1000).toLocaleString(en?'en-US':'ru-RU',{maximumFractionDigits:1})+(en?' km':' км');
+  const distance=meters<1000?Math.round(meters)+(lang === "it" ? " m" : en?' m':' м'):
+    (meters/1000).toLocaleString(lang,{maximumFractionDigits:1})+(lang==='ru'?' км':' km');
   const minutes=Math.round(seconds/60);
   if(!hasDuration||!minutes)return distance;
-  const duration=[minutes>=60?Math.floor(minutes/60)+(en?' hr':' ч'):'',
-    minutes%60?minutes%60+(en?' min':' мин'):''].filter(Boolean).join(' ');
-  return distance+'    /    ≈ '+duration+(en?' without stops':' без остановок');
+  const duration=[minutes>=60?Math.floor(minutes/60)+(lang==='it'?' h':en?' hr':' ч'):'',
+    minutes%60?minutes%60+(lang==='ru'?' мин':' min'):''].filter(Boolean).join(' ');
+  return distance+'    /    ≈ '+duration+(lang === "it" ? " senza soste" : en?' without stops':' без остановок');
 }
 
 export async function renderTrip(plan:Plan,travel?:TravelLeg[],mapOrigin?:string,budget?:TripBudget){
   const {lang,guide,tour,ids}=plan;
-  const en=lang==='en',title=guide?.[lang]??(en?'My trip':'Мой маршрут');
+  const en=lang==='en',title=guide?.[lang]??(lang === "it" ? "Il mio itinerario" : en?'My trip':'Мой маршрут');
   const back=returnToMap(plan,mapOrigin);
   const pdf=await PDFDocument.create();
   pdf.registerFontkit(fontkit);
@@ -138,7 +139,7 @@ export async function renderTrip(plan:Plan,travel?:TravelLeg[],mapOrigin?:string
   page.pushOperators(popGraphicsState());
   page.drawRectangle({x:0,y:625,width:595,height:38,color:ink});
   text('KyrgyzMap',34,638,15,white);
-  const category=budget?(en?'ITINERARY & COSTS':'МАРШРУТ И СМЕТА'):(en?'TRIP ITINERARY':'МАРШРУТ ПОЕЗДКИ');
+  const category=budget?(lang === "it" ? "ITINERARIO E COSTI" : en?'ITINERARY & COSTS':'МАРШРУТ И СМЕТА'):(lang === "it" ? "ITINERARIO" : en?'TRIP ITINERARY':'МАРШРУТ ПОЕЗДКИ');
   text(category,561-width(category,10),639,10,white);
   let titleSize=28;
   while(wrap(title,titleSize,527).length>2 && titleSize>18)titleSize--;
@@ -148,7 +149,7 @@ export async function renderTrip(plan:Plan,travel?:TravelLeg[],mapOrigin?:string
     const summary=ids.slice(0,3).map(id=>points[id][lang]).join('  →  ')+(ids.length>3?'  …':'');
     text(summary,34,554,Math.min(14,527/width(summary,1)),pine);
   }
-  const stats=[(en?'Stops · ':'Остановки · ')+ids.length,guide?(en?'Days · ':'Дни · ')+guide.days.length:'',
+  const stats=[(lang === "it" ? "Tappe · " : en?'Stops · ':'Остановки · ')+ids.length,guide?(lang === "it" ? "Giorni · " : en?'Days · ':'Дни · ')+guide.days.length:'',
     drivingSummary(lang,ids,travel)].filter(Boolean).join('    /    ');
   text(stats,34,523,Math.min(13,527/width(stats,1)),muted);
   page.drawRectangle({x:34,y:245,width:527,height:257,color:rgb(.8,.886,.864)});
@@ -241,36 +242,36 @@ export async function renderTrip(plan:Plan,travel?:TravelLeg[],mapOrigin?:string
   text('© OpenStreetMap contributors  /  ODbL',34,229,9,muted);
   link('https://www.openstreetmap.org/copyright',34,225,200,15);
   if(roads){
-    const legend=en?'Roads · OSRM':'Дороги · OSRM';
+    const legend=lang === "it" ? "Strade · OSRM" : en?'Roads · OSRM':'Дороги · OSRM';
     text(legend,561-width(legend,9),229,9,muted);
   }
   const incomplete=travel?.some(s=>!s.road);
   const missingRoad=commercial?.some(s=>s.gaps.length);
   const threeDays=!!guide && !tour && guide.days.length===3 && catalog.guides.some(g=>g.id===guide.id);
   const notes=[
-    commercial?(en?'Numbers mark first visits. Lines end at the nearest mapped road access.':'Номер отмечает первый визит. Линия дороги заканчивается у ближайшего подъезда.'):
-      (en?'Numbers mark first visits. Dashes show stop order only.':'Номер отмечает первый визит. Пунктир показывает порядок остановок.'),
-    ...(incomplete?[en?'Sections with no known road are left blank.':'Если дорогу определить не удалось, на карте оставлен разрыв.']:[]),
-    ...(missingRoad?[en?'Orange dashes mark unverified approaches.':'Оранжевый пунктир отмечает неподтверждённые подъезды.']:[]),
-    en?'GPS coordinates are available offline. Tap a stop or scan its QR code to open Google Maps.':
+    commercial?(lang === "it" ? "I numeri indicano la prima visita. Le linee terminano all’accesso stradale più vicino." : en?'Numbers mark first visits. Lines end at the nearest mapped road access.':'Номер отмечает первый визит. Линия дороги заканчивается у ближайшего подъезда.'):
+      (lang === "it" ? "I numeri indicano la prima visita. Il tratteggio mostra solo l’ordine delle tappe." : en?'Numbers mark first visits. Dashes show stop order only.':'Номер отмечает первый визит. Пунктир показывает порядок остановок.'),
+    ...(incomplete?[lang === "it" ? "Gli intervalli vuoti indicano tratti senza una strada nota." : en?'Sections with no known road are left blank.':'Если дорогу определить не удалось, на карте оставлен разрыв.']:[]),
+    ...(missingRoad?[lang === "it" ? "Il tratteggio arancione indica accessi da verificare." : en?'Orange dashes mark unverified approaches.':'Оранжевый пунктир отмечает неподтверждённые подъезды.']:[]),
+    lang === "it" ? "Le coordinate GPS sono disponibili offline. Tocca una tappa o scansiona il codice QR per aprire Google Maps." : en?'GPS coordinates are available offline. Tap a stop or scan its QR code to open Google Maps.':
       'Координаты доступны без сети. Нажмите на точку списка или сканируйте QR-код для Google Maps.',
-    threeDays && budget ? (en?'Car estimate with standard lodging. Check specific hotel prices, taxi fares and extras separately.':
+    threeDays && budget ? (lang === "it" ? "Il preventivo prevede auto e alloggi di categoria standard. Verifica a parte le tariffe degli hotel, i taxi e gli extra." : en?'Car estimate with standard lodging. Check specific hotel prices, taxi fares and extras separately.':
       'Смета для поездки на машине. Цены отелей, такси и дополнительных услуг уточняйте отдельно.') :
     guide?.id==='capital-foothills' && budget
-      ? (en?'Day 2 by bus · 330 KGS per adult with admission. The detailed estimate covers the car option.':
+      ? (lang === "it" ? "Giorno 2 in autobus · 330 KGS per adulto, ingresso incluso. Il preventivo dettagliato si riferisce al viaggio in auto." : en?'Day 2 by bus · 330 KGS per adult with admission. The detailed estimate covers the car option.':
         'День 2 на автобусе · 330 сомов за взрослого со входом в парк. Подробная смета — для поездки на машине.')
-      : (en?'Confirm local access and road conditions before departure.':'Перед выездом уточните состояние дорог и сезонные ограничения.'),
+      : (lang === "it" ? "Prima di partire verifica le condizioni delle strade e degli accessi." : en?'Confirm local access and road conditions before departure.':'Перед выездом уточните состояние дорог и сезонные ограничения.'),
   ];
-  text(en?'Using this itinerary':'Как пользоваться маршрутом',34,195,17,pine);
+  text(lang === "it" ? "Come usare l’itinerario" : en?'Using this itinerary':'Как пользоваться маршрутом',34,195,17,pine);
   notes.forEach((s,i)=>text(s,34,170-i*17,Math.min(11,527/width(s,1)),muted));
   if(back){
     page.drawRectangle({x:34,y:53,width:229,height:43,color:orange});
-    const backLabel=en?'Open route in KyrgyzMap  →':'К маршруту в KyrgyzMap  →';
+    const backLabel=lang === "it" ? "Apri il percorso in KyrgyzMap  →" : en?'Open route in KyrgyzMap  →':'К маршруту в KyrgyzMap  →';
     text(backLabel,148.5-width(backLabel,13)/2,70,13,white);
     link(back,34,53,229,43);
   }
   const contactX=back?296:34;
-  text(en?'Travel questions · Emil Zakirov':'Вопросы о поездке · Эмиль Закиров',contactX,81,11,muted);
+  text(lang === "it" ? "Informazioni sul viaggio · Emil Zakirov" : en?'Travel questions · Emil Zakirov':'Вопросы о поездке · Эмиль Закиров',contactX,81,11,muted);
   text('WhatsApp   +996 557 444 225',contactX,61,13,pine);
   link('https://wa.me/996557444225',contactX,53,239,40);
   if(budget)renderBudget({font,heading,link,ink,pine,soft,muted,white,paper},budget,lang,ids,tour?.days??guide?.days);
@@ -295,9 +296,9 @@ export async function renderTrip(plan:Plan,travel?:TravelLeg[],mapOrigin?:string
       const linkHeight=links.length?(row+1)*20+5:0;
       const overnight=day?.overnight[lang];
       const block=headingLines.length*18+lines.length*16+(overnight?22:0)+linkHeight;
-      if(y<53+block){heading(en?'Day by day':'План по дням');y=706}
-      text((en?'Day ':'День ')+(i+1),34,y,12,orange);
-      if(day?.km)text('≈ '+day.km+(en?' km':' км'),34,y-18,10,muted);
+      if(y<53+block){heading(lang === "it" ? "Programma giorno per giorno" : en?'Day by day':'План по дням');y=706}
+      text((lang === "it" ? "Giorno " : en?'Day ':'День ')+(i+1),34,y,12,orange);
+      if(day?.km)text('≈ '+day.km+(lang==='ru'?' км':' km'),34,y-18,10,muted);
       headingLines.forEach((s,j)=>text(s,114,y-j*18,13,pine));
       if(headingLines.length)y-=headingLines.length*18+4;
       lines.forEach((s,j)=>text(s,114,y-j*16,11.5));
@@ -311,10 +312,10 @@ export async function renderTrip(plan:Plan,travel?:TravelLeg[],mapOrigin?:string
       if(overnight){
         const summary=day.overnight.en==='No overnight stay'||day.overnight.en.startsWith('Evening arrival')||
           day.overnight.en.startsWith('Finish in ');
-        const night=summary?overnight:(en?'Overnight · ':'Ночёвка · ')+overnight;
+        const night=summary?overnight:(lang === "it" ? "Pernottamento · " : en?'Overnight · ':'Ночёвка · ')+overnight;
         let space=446;
         if(day.booking?.startsWith('https://www.booking.com/')){
-          const label=en?'Find stays on Booking.com ↗':'Жильё на Booking.com ↗';
+          const label=lang === "it" ? "Cerca un alloggio su Booking.com ↗" : en?'Find stays on Booking.com ↗':'Жильё на Booking.com ↗';
           const w=width(label,11);
           space-=w+14;
           text(label,560-w,y-5,11,pine);
@@ -328,7 +329,7 @@ export async function renderTrip(plan:Plan,travel?:TravelLeg[],mapOrigin?:string
   const noteBlock=(copy:string, label?:string)=>{
     const lines=wrap(copy,11.5,526);
     if(y<55+lines.length*16+(label?21:0)){
-      heading(en?'Travel notes':'К поездке');y=706;
+      heading(lang === "it" ? "Note di viaggio" : en?'Travel notes':'К поездке');y=706;
     }
     if(label){text(label,34,y,13,pine);y-=21}
     lines.forEach((line,j)=>text(line,34,y-j*16,11.5,muted));
@@ -341,13 +342,13 @@ export async function renderTrip(plan:Plan,travel?:TravelLeg[],mapOrigin?:string
   // Only the entitled travel-map export receives the directory recommendations.
   if(travel){
     const tips=threeDays||guide?.id==='capital-foothills'?'':localTips(ids,lang);
-    if(tips)noteBlock(tips,en?'Ideas along the way':'По пути');
+    if(tips)noteBlock(tips,lang === "it" ? "Idee lungo il percorso" : en?'Ideas along the way':'По пути');
     for(const note of guideAdvice(withTransit(ids))){
       noteBlock(note.text[lang].join(' '),note.place[lang]);
     }
   }
-  const gpsTitle=en?'Stops & GPS':'Остановки и GPS';
-  const pinsById:Record<string,{pin:{ru:string;en:string}}>=placeDetails;
+  const gpsTitle=lang === "it" ? "Tappe e coordinate GPS" : en?'Stops & GPS':'Остановки и GPS';
+  const pinsById:Record<string,{pin:{ru:string;en:string; it: string}}>=placeDetails;
   const sharePage=y>=Math.min(2,ids.length)*110+100;
   if(sharePage){
     text(gpsTitle,34,y-13,18,pine);

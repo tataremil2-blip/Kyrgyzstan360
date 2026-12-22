@@ -10,7 +10,7 @@ const places: Record<string, Copy> = {...catalog.points, ...catalog.tourOnly};
 // One destination per night, in visit order. The duration can exceed the
 // assigned stays. Leave that balance unnamed rather than inventing hotels.
 export function overnightStops(
-  ids: string[], input: BudgetInput, nights: number, lang: "ru" | "en", days?: StayDay[],
+  ids: string[], input: BudgetInput, nights: number, lang: "ru" | "en" | "it", days?: StayDay[],
 ) {
   const stops = Array<OvernightStop | null>(nights).fill(null);
   if (!input.stopNights || !nights) return stops;

@@ -21,7 +21,7 @@ export const horsesGuide: TravelGuide = {
   related: "/experiences/horse-riding-nomadic-life",
   inquiry: {
     ru: { label: "Подобрать первую конную прогулку", context: "Мы впервые садимся в седло. Помогите подобрать короткую прогулку шагом с инструктором в Чон-Кемине или Жыргалане. Хотим заранее уточнить размеры шлемов, рельеф, время в седле и цену за всю группу." },
-    en: { label: "Plan my first horse ride", context: "We’re first-time riders looking for a short, guided ride at a walk in Chong-Kemin or Jyrgalan. Please help us check helmet sizes, terrain, time in the saddle and the total cost for our group." },
+    en: { label: "Plan my first horse ride", context: "We’re first-time riders looking for a short, guided ride at a walk in Chong-Kemin or Jyrgalan. Please help us check helmet sizes, terrain, time in the saddle and the total cost for our group." }, it: { label: "Organizza il mio primo giro a cavallo", context: "Siamo piloti di prima volta alla ricerca di una breve, guidata a una passeggiata a Chong-Kemin o Jyrgalan. Per favore, aiutaci a controllare le dimensioni del casco, il terreno, il tempo in sella e il costo totale per il nostro gruppo." },
   },
   sources: [
     { label: "Kemin Guest House · Activities", href: "https://www.kemin.kg/activities" },
@@ -163,5 +163,72 @@ export const horsesGuide: TravelGuide = {
     tip: "If experienced riders are coming too, agree to meet for lunch. They can book a separate outing with another guide, leaving the first-timers free to learn at their own pace.",
     mapLabel: "Bishkek to Chong-Kemin",
     relatedLabel: "Horse riding and life on the summer pastures",
+  },
+  it: {
+    title: "Equitazione in Kirghizistan per la prima volta",
+    category: "Equitazione",
+    description: "Organizza un primo giro a Chong-Kemin o Jyrgalan. Chiedete un breve percorso a una passeggiata, controllare il casco in forma e scoprire che cosa copre il prezzo del gruppo.",
+    alt: "Un cavallo che si affaccia su una tenda bianca e una yurt vicino al lago Song-Kul",
+    lead: "Una foto dei pascoli di Song-Kul rende facile da fotografare in sella un'intera giornata. Per una prima corsa, sceglierei un prato vicino a una pensione a Chong-Kemin. Sapendo che è possibile chiedere alla vostra guida di girare per casa in qualsiasi punto rende molto più facile da accontentarsi e godere della vista.",
+    tableTitle: "D'accordo sulle basi",
+    rows: [
+      ["Tempo in sella", "Chiederei di iniziare 30–60 minuti. Controlla che tu possa finire prima."],
+      ["Percorso", "Soggiornare a una passeggiata a livello terra, saltare attraversamenti fluviali e discese ripide, e tornare alla partenza."],
+      ["Supervisione", "Un istruttore che può spiegare i suggerimenti in una lingua che si capisce e rimanere vicino."],
+      ["Attrezzatura", "Un casco da guida adeguatamente montato e stivali adatti per ogni pilota."],
+    ],
+    sections: [
+      {
+        heading: "Un viaggio di una notte da Bishkek a Chong-Kemin",
+        photo: {
+          ...kemin,
+          alt: "Verdi colline nel Parco Nazionale di Chong-Kemin con una cresta nevosa oltre",
+          caption: "A Chong-Kemin, chiedi alla tua guida di mostrarti su una mappa dove finisce il terreno delicato e inizia la salita.",
+        },
+        paragraphs: [
+          "KyrgyzMap mette Shabdan villaggio nella valle di Chong-Kemin circa 142 km in strada da Bishkek. Arriverei in tempo per la cena, incontrare la guida e mantenere la mattina seguente libero per andare in sella. Il perno segna il villaggio. Chiedi anche il punto di incontro preciso.",
+          "Scopri cosa significano i padroni di casa per principianti. Per esempio, Kemin Guest House descrive un giro che richiede due o tre ore e include un passaggio del fiume. Se volete un assaggio di equitazione, chiedete in anticipo se è possibile organizzare una sessione più breve in un prato. Dovrai concordare separatamente.",
+        ],
+      },
+      {
+        heading: "Abbina ogni cavaliere a un cavallo",
+        paragraphs: [
+          "Dite alla guida che non ha mai cavalcato, che si è seduto su un cavallo con qualcuno che lo conduce e che può fermarsi e guidare indipendentemente. Se stai portando un bambino, dare la loro età e controllare chi guiderà il loro cavallo.",
+          "Condividere l’altezza e il peso di ogni pilota con l’istruttore. Quanto può trasportare un cavallo dipende dall'animale individuale, dalla sua condizione e dalla sua forma fisica. Chiedi quante guide si uniranno a te e chi può scortare una casa principiante se il resto del gruppo vuole continuare.",
+          "Chiedi un prezzo totale per il tuo gruppo. Verificare se include il tempo della guida, il cavallo, i caschi e il trasporto fino alla pista. Scopri se è possibile riprogrammare in tempo umido e che cosa succede al vostro deposito.",
+        ],
+      },
+      {
+        heading: "Cosa indossare e controllare prima di cavalcare",
+        photo: {
+          src: "/field/horses-in-snow.webp", position: "50% 55%",
+          alt: "Un cavaliere segue un sentiero coperto di neve lungo la foresta",
+          caption: "Un giro invernale può sentirsi più freddo di una passeggiata. Prepara un paio di guanti caldi.",
+        },
+        paragraphs: [
+          "Chiedi sulle dimensioni del casco prima di viaggiare. All'arrivo, avere l'istruttore controllare la vestibilità del casco di guida e fissare il cinturino in mento. Se non c'è casco che si adatta, rinviare la corsa.",
+          "Indossare comodi pantaloni lunghi e stivali da cavallo con un tacco piccolo e una suola liscia. Il battistrada profondo sugli stivali da trekking può prendere in una staffa. Se gli stivali da trekking sono tutto quello che stai facendo per le montagne, controllare in anticipo se è possibile prendere in prestito o noleggiare stivali da equitazione.",
+          "Controlla che la tua assicurazione copre il sentiero in salita si raggiunge. Chiedete alla guida come il gruppo potrebbe chiedere aiuto se non c'è segnale mobile sul sentiero.",
+        ],
+      },
+      {
+        heading: "I primi minuti in sella",
+        paragraphs: [
+          "Chiedete all'istruttore di controllare la sella, aiutate a montare e regolare le staffe. Pratizzazione a piedi, arrestare e girare entrambi i sensi sotto la supervisione in un livello, zona chiusa. Prima di partire per il sentiero, concordare una parola o un segnale che fermerà l'intero gruppo.",
+          "Se stai lottando per fermare o sentire ansioso circa la guida lasciando andare, parlare. Potete rimanere nell'area di pratica e chiedere di essere guidato. Potrebbe essere un sacco per un primo giro.",
+        ],
+      },
+      {
+        heading: "- Già a Karakol? Guarda i viaggi in Jyrgalan",
+        map: jyrgalan, mapLabel: "Guida da Karakol a Jyrgalan",
+        paragraphs: [
+          "Jyrgalan si trova a circa 65 km di distanza da Karakol. Destinazione Jyrgalan elenca una guida e un casco tra le inclusioni sui suoi treks di cavallo. Confermare le dimensioni e il tempo di guida prima della prenotazione.",
+          "Il ritorno al Lago di Turnaluu-Kol, per esempio, richiede mezza giornata. Gli organizzatori segnano questo percorso di 12 km come moderatamente difficile. Se stai appena iniziando, chiedi una lezione vicino al villaggio. Io salverei il lago per quando tu e il tuo istruttore siete sicuri che si possono gestire le salite e le discese.",
+        ],
+      },
+    ],
+    tip: "Se i piloti esperti stanno arrivando anche, accetta di incontrarsi per il pranzo. Possono prenotare un outing separato con un'altra guida, lasciando i primi a imparare al proprio ritmo.",
+    mapLabel: "Bishkek a Chong-Kemin",
+    relatedLabel: "Equitazione e vita sui pascoli estivi",
   },
 };

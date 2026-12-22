@@ -6,7 +6,7 @@ export type PreviewData = {
   kind:string; intro:string; ids:number[]; files:Record<number,string[]>; direct:number;
   area?:string[]; more?:string; local?:boolean;
 };
-type Props = {id:string; name:string; lang:"en"|"ru"; series:PreviewData};
+type Props = {id:string; name:string; lang:"ru" | "en" | "it"; series:PreviewData};
 const cdn="https://upload.wikimedia.org/wikipedia/commons/";
 const queries:Record<string,string>={
   "33-parrots-viewpoint":"перевал 33 попугая Сон-Куль Кыргызстан",
@@ -52,20 +52,20 @@ function PlaceGallery({id,name,lang,series}:Props){
   const ids=series.ids.filter(pid=>!failed.includes(pid));
   const count=ids.length;
   const search=series.more||"https://www.google.com/search?tbm=isch&q="+encodeURIComponent(queries[id]||name);
-  const linkTitle=id.endsWith("-bar")?(ru?"Фото бара":"Bar photos"):
-    series.more?(ru?"Посмотреть место":"View place"):(ru?"Найти фото":"Find photos");
+  const linkTitle=id.endsWith("-bar")?(ru?"Фото бара":lang === "it" ? "Foto del bar" : "Bar photos"):
+    series.more?(ru?"Посмотреть место":lang === "it" ? "Esplora il luogo" : "View place"):(ru?"Найти фото":lang === "it" ? "Cerca foto" : "Find photos");
   const external=<a className="kg-more" target="_blank" rel="noopener noreferrer" href={search}>
     {linkTitle} · {name} ↗</a>;
   if(!count)return external;
   const at=index%count;
   const pid=ids[at];
   const area=series.ids.indexOf(pid)>=series.direct&&series.area?.[ru?0:1];
-  const title=area?(ru?"В регионе · ":"In the region · ")+area:name;
+  const title=area?(ru?"В регионе · ":lang === "it" ? "Nella regione · " : "In the region · ")+area:name;
   const shot=photo(series,pid);
   const position=(at+1)+" / "+count;
   const move=(d:number)=>select((at+d+count)%count);
   const arrows=count>1&&[-1,1].map(d=><button key={d} type="button" className={"kg-arrow "+(d===1?"kg-next":"kg-prev")}
-    aria-label={d===1?(ru?"Следующее фото":"Next photo"):(ru?"Предыдущее фото":"Previous photo")} onClick={()=>move(d)}>
+    aria-label={d===1?(ru?"Следующее фото":lang === "it" ? "Foto successiva" : "Next photo"):(ru?"Предыдущее фото":lang === "it" ? "Foto precedente" : "Previous photo")} onClick={()=>move(d)}>
     <svg aria-hidden="true" viewBox="0 0 24 24"><path d={d===1?"m9 5 7 7-7 7":"m15 5-7 7 7 7"}/></svg>
   </button>);
   const swipe={
@@ -87,7 +87,7 @@ function PlaceGallery({id,name,lang,series}:Props){
     }}/>;
   return <div className="kg-gallery">
     <div className="kg-cover" {...swipe}>
-      <button type="button" className="kg-open" aria-label={(ru?"Открыть галерею · ":"Open gallery · ")+title}
+      <button type="button" className="kg-open" aria-label={(ru?"Открыть галерею · ":lang === "it" ? "Apri galleria · " : "Open gallery · ")+title}
         onClick={()=>{expand(true);dialog.current?.showModal()}}>
         {!opened&&frame}
         <span className="kg-count"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m4 17 5-5 4 4 3-3 5 5"/><circle cx="15" cy="9" r="1"/></svg>{position}</span>
@@ -103,7 +103,7 @@ function PlaceGallery({id,name,lang,series}:Props){
         if(e.key==="ArrowLeft")move(-1);
       }}>
       <div className="kg-top"><strong>{name}</strong><span aria-live="polite">{position}</span>
-        <button type="button" aria-label={ru?"Закрыть галерею":"Close gallery"} onClick={()=>dialog.current?.close()}>×</button>
+        <button type="button" aria-label={ru?"Закрыть галерею":lang === "it" ? "Chiudi galleria" : "Close gallery"} onClick={()=>dialog.current?.close()}>×</button>
       </div>
       {opened&&<div className="kg-view" {...swipe}>
         {frame}
@@ -117,7 +117,7 @@ function PlaceGallery({id,name,lang,series}:Props){
         {" · "}{shot.licenseUrl?<a href={shot.licenseUrl} target="_blank" rel="noopener noreferrer">{shot.license}</a>:shot.license}
       </div>
       <div className="kg-strip">
-        {opened&&ids.map((i,n)=><button type="button" key={i} aria-label={(ru?"Фото ":"Photo ")+(n+1)} aria-current={i===pid} onClick={()=>select(n)}>
+        {opened&&ids.map((i,n)=><button type="button" key={i} aria-label={(ru?"Фото ":lang === "it" ? "Foto " : "Photo ")+(n+1)} aria-current={i===pid} onClick={()=>select(n)}>
           <img src={photo(series,i).preview} referrerPolicy="no-referrer" alt="" loading="lazy" onError={e=>e.currentTarget.hidden=true}/>
           <span>{n+1}</span>
         </button>)}

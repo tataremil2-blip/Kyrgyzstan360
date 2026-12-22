@@ -27,14 +27,14 @@ export default async function Guides({ params }: PageProps<"/[lang]/guides">) {
     <SeoJsonLd data={pageSchema(lang, "/guides")} />
     <LandingHeader lang={lang} guides />
     <div className="k360-container">
-      <nav className="advice-crumbs" aria-label={ru ? "Навигация" : "Breadcrumb"}>
+      <nav className="advice-crumbs" aria-label={lang === "it" ? "Pancromo" : ru ? "Навигация" : "Breadcrumb"}>
         <LocalizedAnchor href="/">← {ru ? "На главную" : "Home"}</LocalizedAnchor>
       </nav>
-      <h1>{ru ? "Советы Эмиля" : "Travel tips from Emil"}</h1>
-      <p className="advice-intro">{ru
+      <h1>{lang === "it" ? "I consigli di Emil" : ru ? "Советы Эмиля" : "Travel tips from Emil"}</h1>
+      <p className="advice-intro">{lang === "it" ? "Dove andare per un giorno da Bishkek, che riva di Issyk-Kul prendere e dove trascorrere la notte. Aprire un percorso sulla mappa e regolare le fermate per adattarsi al vostro viaggio." : ru
         ? "Что успеть за день из Бишкека, какой берег Иссык-Куля выбрать и где заночевать по дороге. Откройте маршрут из статьи на карте и меняйте остановки под свои планы."
         : "Where to go for a day from Bishkek, which shore of Issyk-Kul to take and where to spend the night. Open a route on the map and adjust the stops to fit your trip."}</p>
-      <nav className="advice-topics" aria-label={ru ? "Темы статей" : "Browse by topic"}>
+      <nav className="advice-topics" aria-label={lang === "it" ? "Sfoglia per argomento" : ru ? "Темы статей" : "Browse by topic"}>
         {guideTopics.map(topic => <a key={topic.id} href={"#" + topic.id}>{topic[lang]} <span aria-hidden="true">↓</span></a>)}
       </nav>
       <article className="advice-feature">
@@ -45,7 +45,7 @@ export default async function Guides({ params }: PageProps<"/[lang]/guides">) {
             <span className="advice-tag">{story.category}</span>
             <h2>{story.title}</h2>
             <p>{story.description}</p>
-            <span className="k360-primary-button">{ru ? "Читать статью" : "Read the guide"} <span aria-hidden="true">→</span></span>
+            <span className="k360-primary-button">{lang === "it" ? "Leggi la guida" : ru ? "Читать статью" : "Read the guide"} <span aria-hidden="true">→</span></span>
           </div>
         </LocalizedAnchor>
         <PhotoCredit guide={feature} />
@@ -58,9 +58,9 @@ export default async function Guides({ params }: PageProps<"/[lang]/guides">) {
         <GuideCards lang={lang} items={topic.guides} compact />
       </section>)}
       <div className="advice-links">
-        <LocalizedAnchor href="/road-trip-planner" className="k360-primary-button">{ru ? "Выбрать маршрут" : "Plan a road trip"} →</LocalizedAnchor>
-        <LocalizedAnchor href="/trip-calculator" className="k360-text-link">{ru ? "Калькулятор поездки" : "Trip cost calculator"} →</LocalizedAnchor>
-        <LocalizedAnchor href="/guide-book" className="k360-text-link">{ru ? "Гайдбук по Кыргызстану" : "Kyrgyzstan guidebook"} →</LocalizedAnchor>
+        <LocalizedAnchor href="/road-trip-planner" className="k360-primary-button">{lang === "it" ? "Organizza un viaggio su strada" : ru ? "Выбрать маршрут" : "Plan a road trip"} →</LocalizedAnchor>
+        <LocalizedAnchor href="/trip-calculator" className="k360-text-link">{lang === "it" ? "Calcolo del costo del viaggio" : ru ? "Калькулятор поездки" : "Trip cost calculator"} →</LocalizedAnchor>
+        <LocalizedAnchor href="/guide-book" className="k360-text-link">{lang === "it" ? "Guida del Kirghizistan" : ru ? "Гайдбук по Кыргызстану" : "Kyrgyzstan guidebook"} →</LocalizedAnchor>
       </div>
     </div>
   </main>;

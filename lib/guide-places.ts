@@ -25,7 +25,7 @@ export const placesGuide: TravelGuide = {
   related: "/road-trip-planner",
   inquiry: {
     ru: { label: "Собрать маршрут по любимым местам", context: "Помогите выбрать несколько мест из подборки по Кыргызстану и соединить их в маршрут с удобными ночёвками. Хочу учесть время на прогулки, сезон и высоту перевалов." },
-    en: { label: "Plan a trip around my favourite places", context: "Help me turn a few favourites from the guide to 15 places in Kyrgyzstan into a route with overnight stops. Please allow for walks, seasonal access and the elevation of the passes." },
+    en: { label: "Plan a trip around my favourite places", context: "Help me turn a few favourites from the guide to 15 places in Kyrgyzstan into a route with overnight stops. Please allow for walks, seasonal access and the elevation of the passes." }, it: { label: "Organizza un viaggio intorno ai miei luoghi preferiti", context: "Aiutami a trasformare alcuni favoriti dalla guida a 15 posti in Kirghizistan in un percorso con fermate di pernottamento. Permettete di fare passeggiate, di accedere stagionale e di salire i passaggi." },
   },
   sources: [
     { label: "Visit Silk Road · Ala-Archa", href: "https://visitsilkroad.org/destination/ala-archa/" },
@@ -183,5 +183,79 @@ export const placesGuide: TravelGuide = {
     tip: "Pick the place where you’d like to wake up. Then check the drive to get there the day before. If that leaves too little daylight for your walk, save one stop for the return journey.",
     mapLabel: "Bishkek to Karakol via Chong-Kemin",
     relatedLabel: "Plan a drive from Bishkek",
+  },
+  it: {
+    title: "15 dei migliori posti da visitare in Kirghizistan",
+    category: "Dove andare",
+    description: "Da Ala-Archa a Sary-Chelek e la Valle d'Alay, scegli i luoghi per un primo viaggio in Kirghizistan e apri cinque percorsi regionali sulla mappa.",
+    alt: "Lago di Sary-Chelek tra ripide piste boscose nel Kirghizistan occidentale",
+    lead: "A Issyk-Kul puoi svegliarti in città e camminare fino alla spiaggia. A Song-Kul si esce da un yurt su pascolo aperto. A Sary-Chelek, qui raffigurato, la foresta corre proprio giù per l'acqua. Quale lago vorresti vedere prima? Comincierei lì e scegliere due o tre posti nelle vicinanze.",
+    tableTitle: "Dove cominciare",
+    rows: [
+      ["Un giorno da Bishkek", "Camminare nella Gola di Ala-Archa e tornare in città."],
+      ["Sulla strada per Issyk-Kul", "Visita Burana e soggiorna a Chong-Kemin. Seguire la riva nord per Karakol."],
+      ["Da Kochkor", "Scegli i pascoli estivi di Song-Kul o la strada via Naryn a Tash Rabat."],
+      ["Da Osh", "Proseguire a nord per i boschi di noci di Arslanbob o a sud per la Valle di Alay."],
+    ],
+    sections: [
+      {
+        heading: "Regione di Chuy da Bishkek",
+        map: chuy, mapLabel: "Ala-Archa e la strada per Chong-Kemin",
+        photo: {
+          ...alaArcha,
+          alt: "Un fiume che si aggira intorno a una foresta di abete sotto le nuvole basse nella gola di Ala-Archa",
+          caption: "Ala-Archa si trova a sud di Bishkek. Torna in città dopo la tua passeggiata e parti a est la mattina successiva.",
+        },
+        paragraphs: [
+          "1. Ala-Archa. Seguire il fiume e guardare i due lati della gola. Le bancarelle dense di abete coprono un pendio mentre i nastri di roccia sciolta si dispiegano sull'altro. Con mezza giornata da risparmiare, scegli una breve passeggiata lungo il fiume e ripercorre i tuoi passi.",
+          "2. Burana Tower. Un minareto di mattoni si trova ancora sul sito della città vecchia di Balasagun nella valle del Chuy. Esci dalle figure in pietra scolpite nel campo. Da qui si possono incorniciare i volti, la torre e le montagne oltre in una singola fotografia.",
+          "3. Chong-Kemin. Da Burana è circa 89 km a Shabdan villaggio. Pernottamento e chiedi ai tuoi padroni di casa di indicare il percorso verso il fiume al mattino, o organizzare un giro a cavallo attraverso i prati in anticipo.",
+        ],
+      },
+      {
+        heading: "Dalla riva nord di Issyk-Kul alle montagne intorno a Karakol",
+        map: east, mapLabel: "Cholpon-Ata alle Sette Tori e Jyrgalan",
+        paragraphs: [
+          "4. Lake Issyk-Kul a Cholpon-Ata. Trascorrete la mattina tra i massi scolpiti al museo petroglifico a cielo aperto, poi fate la vostra strada verso il basso per l'acqua. In una giornata limpida si possono vedere le cime della neve che si innalzano sopra la riva opposta dalla spiaggia.",
+          "5. Vecchio Karakol. A piedi dalla moschea di Dungan alla Cattedrale della Santissima Trinità. Entrambi sono costruiti in legno. Confrontare le grondaie rovesciate della moschea con le cupole verdi della cattedrale, poi dirigersi al mercato per una ciotola di ashlan-fu, il piatto locale di spaghetti freddi.",
+          "6. I sette Bulls a Jeti-Oguz. Una cresta di scogliere rosse sorge su una valle verde a circa 32 km da Karakol. Prendere l'intera cresta da una distanza prima di cercare di contare gli acropi separati. Usate il perno per le scogliere, un po' oltre il villaggio.",
+          "7. Jyrgalan. Uscite dal villaggio a Tulpar Tash, un masso in piedi sul pascolo estivo. Chiedi a una guida locale per mostrarti il marchio detto di essere l'impronta dell'eroe cavallo di Manas. Due notti nel villaggio vi danno una giornata intera per esplorare la valle.",
+        ],
+      },
+      {
+        heading: "Due rotte da Kochkor in Naryn Region",
+        photo: {
+          src: "/field/song-kul-sunset.webp", position: "50% 53%",
+          alt: "Arance cieli su Song-Kul al tramonto",
+          caption: "Trascorrete la notte in una yurt per prendere l'ultima luce sul lago.",
+        },
+        map: naryn, mapLabel: "Kochkor a Song-Kul e via Naryn a Tash Rabat",
+        paragraphs: [
+          "8. Kochkor. Per uno spruzzo di colore visitate un laboratorio di feltro. Cerca due pannelli su un tappeto tirdak dove il modello e i colori di swap di sfondo. Organizza una dimostrazione in anticipo se volete vedere le donne artigianali tagliare il disegno.",
+          "9. Song-Kul. I cavalli si innamorano tra gli yurti e l'acqua in estate. La mappa ti porta da Kochkor sopra Kalmak-Ashuu Pass. Chiedi ai tuoi padroni di casa di confermare che la strada è aperta e invia un perno per il tuo yurt. Il segnalaghi può essere molto lontano dal vostro campo.",
+          "10. Tash Rabat. In una stretta valle di montagna, piccole cupole si affacciano dietro l'alto portale di pietra di un caravanserraglio. Avvicinatevi via Naryn, a circa 114 km di distanza. La mappa mostra entrambi i viaggi con un ritorno a Kochkor in mezzo. Permettete giorni separati per ciascuno.",
+        ],
+      },
+      {
+        heading: "Legni di noce e Sary-Chelek nella regione di Jalal-Abad",
+        map: west, mapLabel: "Guida da Arslanbob a Sary-Chelek",
+        paragraphs: [
+          "11. Arslanbob. Passare una mattina sotto il baldacchino di alberi di noce vecchi. Chiedete al villaggio per indicazioni per la piccola cascata e un sentiero che si snoda attraverso la foresta. Se volete anche vedere la grande cascata, controllare la lunghezza e la difficoltà di quella passeggiata separatamente.",
+          "12. Sary-Chelek. Dalla riva sud, le piste boscose sembrano chiudere fino a quando solo un liquame d'acqua rimane in lontananza. Controllare quali percorsi nella riserva sono aperti prima di pianificare una passeggiata. KyrgyzMap stime 227 km e oltre sei ore di guida da Arslanbob al lago. Darei il viaggio una giornata intera.",
+        ],
+      },
+      {
+        heading: "Da Osh attraverso la Valle Alay ai Pamir",
+        map: south, mapLabel: "Osh a Sary-Mogol sopra il Passo Taldyk",
+        paragraphs: [
+          "13. Sulaiman-Too. Cercate le cinque cime della montagna sacra dalle strade di Osh. Seguire un sentiero aperto ai visitatori per la vista inversa sulla città. I pellegrini vengono ancora qui per pregare, quindi chiedi prima di fotografare le persone.",
+          "14. Taldyk Pass. Sulla strada da Osh, la strada si snoda lungo la collina prima che la Valle Alay si apre in avanti. I risvolti sono più facili da vedere dall'alto. Prendere foto dal sedile del passeggero o chiedere al conducente di fermarsi dove l'auto può tirare completamente fuori dalla strada.",
+          "15. Sary-Mogol. Girare a ovest a Sary-Tash. Un altro 34 km vi porta in un villaggio con vista sul picco di Lenin nei giorni limpidi. Sary-Mogol si trova a circa 3.000 m. Come per un pernottamento a Song-Kul, permettete il tempo di acclimatizzare gradualmente prima di dormire qui.",
+        ],
+      },
+    ],
+    tip: "Scegli il posto dove ti piacerebbe svegliarti. Allora controlla l'unità per arrivare lì il giorno prima. Se questo lascia troppo poco luce per la vostra passeggiata, risparmiate una fermata per il viaggio di ritorno.",
+    mapLabel: "Bishkek a Karakol via Chong-Kemin",
+    relatedLabel: "Pianifica un'unità da Bishkek",
   },
 };

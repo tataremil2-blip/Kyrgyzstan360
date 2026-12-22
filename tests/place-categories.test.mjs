@@ -23,10 +23,10 @@ const {guestPoints} = load("lib/travel/map-intent.ts");
 const {filterPlaces, categoryOptions} = filters;
 const all = Object.keys(points), guest = Object.keys(guestPoints);
 
-test("every catalogue point belongs to one bilingual group, including cards without an explicit kind", () => {
+test("every catalogue point belongs to one multilingual group, including cards without an explicit kind", () => {
   const options = categoryOptions(all, "all", details);
   const groups = options.flatMap(option => {
-    assert.ok(option.en && option.ru && option.count > 0);
+    assert.ok(option.en && option.ru && option.it && option.count > 0);
     const members = filterPlaces(all, option.id, details);
     assert.equal(members.length, option.count);
     return members;

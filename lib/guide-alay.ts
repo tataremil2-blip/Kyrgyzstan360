@@ -21,7 +21,7 @@ export const alayGuide: TravelGuide = {
   related: "/tours/individual",
   inquiry: {
     ru: { label: "Спланировать поездку в Алай", context: "Хочу из Оша через Талдык и Сары-Таш в Сары-Могол и обратно. Помогите спланировать акклиматизацию и ночёвки, подобрать машину и уточнить условия выезда к Тулпар-Колю." },
-    en: { label: "Plan my Alay Valley trip", context: "I’d like to travel from Osh over Taldyk Pass via Sary-Tash to Sary-Mogol and back. Please help with acclimatisation, accommodation, transport and the access rules for a possible side trip to Tulpar-Kol." },
+    en: { label: "Plan my Alay Valley trip", context: "I’d like to travel from Osh over Taldyk Pass via Sary-Tash to Sary-Mogol and back. Please help with acclimatisation, accommodation, transport and the access rules for a possible side trip to Tulpar-Kol." }, it: { label: "Organizza il mio viaggio in Valle d'Alay", context: "Vorrei viaggiare da Osh sopra Taldyk Pass via Sary-Tash a Sary-Mogol e indietro. Per un possibile viaggio in Tulpar-Kol, aiutate con acclimatazione, sistemazione, trasporto e regole di accesso." },
   },
   sources: [
     { label: "Visit Alay · Pamir Highway, day 1", href: "https://visitalay.com/tour/osh-to-dushanbe-pamir-highway-trip/" },
@@ -151,5 +151,66 @@ export const alayGuide: TravelGuide = {
     tip: "Ask your hosts to send a pin for the guesthouse gate and a photo of the entrance. Save both along with your driver’s number before leaving Osh. Mobile coverage can be patchy in the mountains.",
     mapLabel: "Osh to Sary-Mogol on the map",
     relatedLabel: "How a private tour works",
+  },
+  it: {
+    title: "Da Osh alla Valle Alay sopra il Passo Taldyk",
+    description: "Pianificate la strada da Osh via Sary-Tash a Sary-Mogol, dove vedere il picco di Lenin e come prepararvi per una notte di circa 3.000 metri.",
+    category: "Kirghizistan meridionale",
+    alt: "Una strada retta che porta da Sary-Tash verso le montagne Pamir innevate",
+    lead: "Dopo i ritroso di Taldyk Pass, la strada si dirige a Sary-Tash. Una parete di cime bianche riempie il lato lontano della valle. Per una vista del picco di Lenin, mi volgevo a ovest e proseguivo a Sary-Mogol. In una giornata limpida si può vedere la cima dal villaggio. La decisione più grande su questo disco è quanto alto dormirai.",
+    tableTitle: "Un modo da Osh",
+    rows: [
+      ["A Taldyk Pass", "Circa 172 km. La strada raggiunge circa 3.600 m al passo."],
+      ["A Sary-Tash", "Altri 14 km. Ripartire per pranzo nel villaggio."],
+      ["A Sary-Mogol", "Circa 34 km a ovest dal bivio a Sary-Tash."],
+      ["Totale", "Circa 221 km KyrgyzMap. Permettete almeno quattro ore più tempo per il pranzo e fermate."],
+    ],
+    sections: [
+      {
+        heading: "Scegli la tua altitudine dormita prima",
+        paragraphs: [
+          "Sary-Mogol si trova a circa 3.000 m. Se siete appena volati in Osh da vicino livello del mare, guidando dritto fino a dormire nel villaggio è un grande salto. Il CDC consiglia di andare da bassa quota a un'altitudine di sonno di 2.750 m o superiore in un solo giorno.",
+          "Chiedete a una guida dove trascorrerete due o tre notti a circa 2.450–2,750 m prima del viaggio di Alay. Controlla l'altezza di ogni guesthouse e chiedi dove potresti scendere se ti sentivi in forma. Ricordate che la strada che torna a Osh sale di nuovo sul Taldyk Pass. Discutere qualsiasi preoccupazione con un professionista di salute di viaggio prima di prenotare.",
+        ],
+      },
+      {
+        heading: "Lungo la strada Pamir fino alla giunzione Sary-Tash",
+        photo: {
+          ...taldyk,
+          alt: "Interruttori sulle pendici del Passo Taldyk tra Osh e Sary-Tash",
+          caption: "Sulla salita fino al Passo Taldyk, si può vedere la strada che si snoda di nuovo attraverso la stessa collina più volte.",
+        },
+        paragraphs: [
+          "Riempire il serbatoio e comprare acqua e snack in Osh. Controllare le condizioni su Taldyk con un autista locale quella mattina. La neve è possibile anche in estate. Se viaggiate senza auto, prenotate un trasferimento alla vostra pensione a Sary-Mogol e fate il pick-up di ritorno allo stesso tempo.",
+          "Sulla strada di Osh via Gulcha, le curve si stringeno più velocemente mentre si avvicina il passaggio. Per le foto, fermati solo dove puoi tirare completamente fuori dalla strada. Se il cloud oscura la vista, portare a Sary-Tash quando è sicuro guidare.",
+          "Controlla la tua prossima fermata all'incrocio a Sary-Tash. La strada per Sary-Mogol corre a ovest lungo la valle. La strada a sud si dirige verso il confine di Tajik. Questo viaggio rimane interamente all'interno del Kirghizistan.",
+        ],
+      },
+      {
+        heading: "Una mattina a Sary-Mogol",
+        paragraphs: [
+          "Una volta acclimatati, avrei programmato due notti presso la stessa pensione. Non ti preoccupare all'arrivo. Al mattino, chiedete ai vostri padroni di casa dove le case si aprono fino a una vista della Trans-Alay Range e che delle cime bianche è Lenin Peak. Una seconda notte ti dà un'altra mattina se le nuvole si rotolano dentro.",
+          "Un mal di testa con nausea o vertigini dopo l'aumento dell'altezza può essere un segno di malattia di altitudine. Di' ai tuoi compagni di salire e di smettere di salire. Discendi se i sintomi peggiorano. Se siete senza fiato a riposo, confuso o instabile ai piedi, ottenere assistenza medica di emergenza e scendere immediatamente con assistenza.",
+        ],
+      },
+      {
+        heading: "Che viaggio laterale a Tulpar-Kol coinvolge",
+        paragraphs: [
+          "Il lago Tulpar-Kol dista circa 25 km a ogni distanza dal villaggio, in parte su strade sterrate. Controllare le condizioni della strada, requisiti del veicolo, elevazione del campo e tempo di ritorno prima di organizzare un viaggio. Le distanze della mappa qui escludono questo tratto.",
+          "Invia al tuo organizzatore il posto esatto che si spera di visitare vicino al lago e chiedere quali regole zona di confine si applicano alla tua nazionalità. Visita Alay elenca un permesso di zona di confine come requisito per visitare il campo base Lenin Peak. Chiedi al tuo organizzatore di avviare le pratiche diverse settimane prima della partenza.",
+        ],
+      },
+      {
+        heading: "Indietro su Las Vegas",
+        map: returnDrive, mapLabel: "Mappa il viaggio a piedi da Osh",
+        paragraphs: [
+          "Risalirai sul passaggio sulla strada di casa. Controlla le previsioni e accetta l'orario di partenza con il tuo autista la notte prima, così puoi scendere in luce. Tenere una notte in Osh prima di un volo per consentire ritardi meteo nella valle.",
+          "Il giro è di circa 442 km. Confronta due trasferimenti separati con il mantenimento di un driver per l'intero viaggio. Controlla chi paga per la sistemazione del conducente e che cosa un viaggio extra per il lago costerebbe.",
+        ],
+      },
+    ],
+    tip: "Chiedi ai tuoi padroni di casa di inviare un perno per il cancello della pensione e una foto dell'ingresso. Salvare entrambi insieme al numero del vostro driver prima di lasciare Osh. La copertura mobile può essere patchy in montagna.",
+    mapLabel: "Osh to Sary-Mogol sulla mappa",
+    relatedLabel: "Come funziona un tour privato",
   },
 };

@@ -237,7 +237,7 @@ test("the map mail fallback cannot send for other forms, branches or Production"
 });
 
 test("preview gift validates the visitor, returns a localised PDF and never sends mail or stores leads",async()=>{
-  for(const locale of ["ru","en"]) for(const marketing of [false,true]){
+  for(const locale of ["ru","en","it"]) for(const marketing of [false,true]){
     const {post,calls}=load({env:mapPreviewMail});
     const body=input({kind:"mini-guide",name:"",locale,marketing,page:"/"+locale+"/guide-book"});
     const response=await post(req(body));
@@ -263,15 +263,15 @@ test("preview gift validates the visitor, returns a localised PDF and never send
 
 test("the production mini-guide queues the right consent, locale and source without disclosing the PDF",async()=>{
   const origin="https://www.kyrgyzstan360.com";
-  for(const marketing of [false,true]){
+  for(const locale of ["ru","en","it"]) for(const marketing of [false,true]){
     const tasks=[];
     const {post,calls}=load({env:{VERCEL_ENV:"production",APP_BASE_URL:origin},tasks,challenge:{hostname:"www.kyrgyzstan360.com"}});
-    const request=req(input({kind:"mini-guide",name:"",page:"/ru/guide-book",locale:"ru",marketing}),{origin});
+    const request=req(input({kind:"mini-guide",name:"",page:"/"+locale+"/guide-book",locale,marketing}),{origin});
     const response=await post(new Request(origin+"/api/email-leads",{method:"POST",headers:request.headers,body:await request.text()}));
     assert.equal(response.status,201);
     assert.equal((await response.json()).previewPdf,undefined);
-    assert.equal(calls.guide.data.locale,"ru");
-    assert.equal(calls.guide.data.page,"/ru/guide-book");
+    assert.equal(calls.guide.data.locale,locale);
+    assert.equal(calls.guide.data.page,"/"+locale+"/guide-book");
     assert.equal(calls.guide.optIn,marketing);
     assert.equal(tasks.length,1);
   }

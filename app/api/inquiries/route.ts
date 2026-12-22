@@ -7,7 +7,8 @@ function escapeHtml(value: string) {
 }
 
 export async function POST(request: Request) {
-  const locale = request.headers.get("Accept-Language")?.split(/[,;-]/)[0] === "ru" ? "ru" : "en";
+  const language = request.headers.get("Accept-Language")?.split(/[,;-]/)[0];
+  const locale = language === "it" || language === "ru" ? language : "en";
   const translate = createTranslator(locale);
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.RESEND_FROM_EMAIL;
@@ -77,9 +78,9 @@ export async function POST(request: Request) {
   const travellerEmail = isTripPlannerRequest ? {
     from,
     to: [email],
-    subject: locale === "ru" ? "Ваш запрос на путешествие — Kyrgyzstan360" : "Your trip request — Kyrgyzstan360",
-    text: locale === "ru" ? "Спасибо за запрос. Во вложении — PDF с вашими пожеланиями к поездке. Местный гид свяжется с вами в WhatsApp." : "Thank you for your request. Your trip preferences are attached as a PDF. A local guide will contact you on WhatsApp.",
-    html: locale === "ru" ? "<p>Спасибо за запрос. Во вложении — PDF с вашими пожеланиями к поездке. Местный гид свяжется с вами в WhatsApp.</p>" : "<p>Thank you for your request. Your trip preferences are attached as a PDF. A local guide will contact you on WhatsApp.</p>",
+    subject: locale === "it" ? "La tua richiesta di viaggio — Kyrgyzstan360" : locale === "ru" ? "Ваш запрос на путешествие — Kyrgyzstan360" : "Your trip request — Kyrgyzstan360",
+    text: locale === "it" ? "Grazie per la richiesta. In allegato trovi il PDF con le tue preferenze di viaggio. Una guida locale ti contatterà su WhatsApp." : locale === "ru" ? "Спасибо за запрос. Во вложении — PDF с вашими пожеланиями к поездке. Местный гид свяжется с вами в WhatsApp." : "Thank you for your request. Your trip preferences are attached as a PDF. A local guide will contact you on WhatsApp.",
+    html: locale === "it" ? "<p>Grazie per la richiesta. In allegato trovi il PDF con le tue preferenze di viaggio. Una guida locale ti contatterà su WhatsApp.</p>" : locale === "ru" ? "<p>Спасибо за запрос. Во вложении — PDF с вашими пожеланиями к поездке. Местный гид свяжется с вами в WhatsApp.</p>" : "<p>Thank you for your request. Your trip preferences are attached as a PDF. A local guide will contact you on WhatsApp.</p>",
     attachments: [plannerPdfAttachment],
   } : null;
 

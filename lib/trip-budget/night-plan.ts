@@ -74,7 +74,7 @@ function candidates(ids:string[], legs:Leg[], ends:number[]) {
       const km = start + offset*(end-start);
       if ((selected.has(ids[i]) && km-start < 8) || (selected.has(ids[i+1]) && end-km < 8)) continue;
       options.push({km,penalty: (town.population >= 10000 ? 12 : 25) + gap*7,
-        via:{after:i,key:town.id,count:1,label:{ru:town.ru,en:town.en},km:Math.round(km)}});
+        via:{after:i,key:town.id,count:1,label:{ru:town.ru,en:town.en, it: town.it},km:Math.round(km)}});
     }
   }
   return options;

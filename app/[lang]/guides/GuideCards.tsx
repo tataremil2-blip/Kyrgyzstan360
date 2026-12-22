@@ -28,7 +28,7 @@ export default function GuideCards({ lang, items, compact = false }: {
             <span className="advice-tag">{copy.category}</span>
             <Heading>{copy.title}</Heading>
             {!compact && <p>{copy.description}</p>}
-            <span aria-hidden="true" className="advice-more">{lang === "ru" ? "Читать" : "Read"} →</span>
+            <span aria-hidden="true" className="advice-more">{lang === "it" ? "Leggi" : lang === "ru" ? "Читать" : "Read"} →</span>
           </div>
         </LocalizedAnchor>
         <PhotoCredit guide={guide} />

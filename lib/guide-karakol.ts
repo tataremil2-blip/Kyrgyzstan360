@@ -13,7 +13,7 @@ export const karakolGuide: TravelGuide = {
   published: "2026-12-20", updated: "2026-12-20",
   inquiry: {
     ru: { label: "Включить Каракол в поездку", context: "Хочу провести полный день в Караколе между поездками по Иссык-Кулю. Помогите выбрать жильё в пешей доступности от центра и спланировать дорогу туда и обратно." },
-    en: { label: "Add a day in Karakol", context: "I’d like a full day in Karakol on my trip around Issyk-Kul. Could you suggest somewhere to stay within walking distance of the centre and help plan the drive in and out of town?" },
+    en: { label: "Add a day in Karakol", context: "I’d like a full day in Karakol on my trip around Issyk-Kul. Could you suggest somewhere to stay within walking distance of the centre and help plan the drive in and out of town?" }, it: { label: "Aggiungi un giorno in Karakol", context: "Vorrei una giornata intera a Karakol durante il mio viaggio intorno Issyk-Kul. Potresti suggerire da qualche parte di rimanere a pochi passi dal centro e aiutare a pianificare la strada in e fuori città?" },
   },
   image: "/map-photos/132067323.jpg",
   credit: {
@@ -136,5 +136,59 @@ export const karakolGuide: TravelGuide = {
     tip: "Only two hours before you leave? Start at the cathedral, walk along Gagarin Street to Bugu Bazaar and stop for lunch. Give your driver the corner of Gagarin and Alybakov as your meeting point. Mal Bazaar, the Sunday livestock market, is in a different part of town.",
     mapLabel: "Bishkek to Karakol via Cholpon-Ata",
     relatedLabel: "Plan a private tour",
+  },
+  it: {
+    title: "Un giorno a Karakol a piedi",
+    description: "A piedi dalla moschea di Dungan a Bugu Bazaar a Karakol. Trova case in legno intagliate, fermati per i tagliatelle di ashlan-fu freddi e vedi foto storiche al museo della città.",
+    category: "Passeggiate in città",
+    alt: "Pani blu intagliati e colonne gialle della moschea di Dungan a Karakol",
+    lead: "Alla moschea di Dungan, guardati sotto le grondaie per vedere come si adattano i raggi blu scolpiti. Alcune strade dopo vi troverete a studiare ogni cornice di finestre in legno. Passavo la mattina a esplorare il vecchio Karakol, raggiungere Ashlan-fu Alley durante il pranzo e andare al museo per uno sguardo alla città in bianco e nero.",
+    tableTitle: "Una giornata nel centro di Karakol",
+    rows: [
+      ["Buongiorno.", "Lasciare circa due ore a piedi dalla moschea di Dungan attraverso il vecchio quartiere alla Cattedrale della Santissima Trinità."],
+      ["Pranzo", "Trova Bugu Bazaar, il piccolo mercato e Ashlan-fu Alley di fronte alla strada."],
+      ["Pomeriggio", "Dare al museo di storia un'ora e permettere un'altra mezz'ora a passeggio alla piazza principale."],
+      ["Cosa portare", "Piccoli appunti di som per il mercato e le tasse di ingresso, abbigliamento modesto e una sciarpa per i luoghi di culto."],
+    ],
+    sections: [
+      {
+        heading: "Iniziare alla moschea di Dungan",
+        paragraphs: [
+          "Cercate l'ingresso all'angolo delle strade di Bektenov e Abdrakhmanov. Artigiani costruirono questa moschea di legno per la comunità locale di Dungan all'inizio del 1900. Date un'occhiata da vicino alle articolazioni tra le travi, poi tornate a vedere come il tetto si spazza agli angoli.",
+          "La moschea è in uso attivo. Chiedete al cancello se potete visitare il cortile e scattare foto. Le donne dovrebbero coprire i loro capelli, braccia e gambe. Se le preghiere sono in corso, esplora prima le strade vicine e torna più tardi.",
+        ],
+      },
+      {
+        heading: "Seguire Zhamansariev Street per la cattedrale",
+        paragraphs: [
+          "Il vostro prossimo punto di riferimento è la Moschea Tatar all'angolo delle strade di Zhamansariev e Toktogul. Cercate il tetto verde, la cupola blu e gli archi appuntiti sopra le finestre. Per un certo periodo durante l'era sovietica, la gente è venuta qui per guardare i film.",
+          "Seguire Zhamansariev Street in direzione Gagarin Street. Mercanti una volta costruito case lungo questo tratto con un raffinato assetto di legno intorno alle finestre. Vedi se riesci a individuare lo stesso schema due volte. Godetevi la vista dal pavimento come queste sono case private.",
+          "In via Gagarin, cercate i tetti verdi della Cattedrale della Santissima Trinità. Se volete entrare, chiedete all’ingresso se la chiesa è aperta ai visitatori. Anche le donne avranno bisogno di un copricapo.",
+        ],
+        photo: {
+          ...cathedral,
+          alt: "I tetti verdi e le cupole d'oro della Cattedrale di Santa Trinità in legno su uno sfondo di montagne",
+          caption: "L'ingresso alla Cattedrale della Santissima Trinità. Riprendete Gagarin Street per la passeggiata verso il piccolo mercato.",
+        },
+      },
+      {
+        heading: "Dove provare ashlan-fu con una torta di patate calda",
+        paragraphs: [
+          "Camminare all'angolo delle strade di Gagarin e Alybakov, dove si trova Bugu Bazaar. Se si possono vedere solo frutta e bancarelle spezie, guardare attraverso la strada. Una fila di piccoli caffè tutti pubblicizzando lo stesso piatto segna la corsia che stai cercando.",
+          "Ordina una ciotola di ashlan-fu e un pirozhok caldo, una torta fritta riempita di patata. Il piatto freddo Dungan abbina noodles di grano con strisce molle di gelatina di amido in un brodo di tangenti sparsi con erbe. Chiedete ai peperoncino sul lato se non siete sicuri del calore. Usa la torta calda per raccogliere l'ultimo del brodo.",
+          "Attraversare il mercato per un giro di pane, albicocche secche e noci. Se domani avete un inizio presto in montagna, questa è una fermata in meno sulla strada.",
+        ],
+      },
+      {
+        heading: "Fotografie antiche e una serata sulla piazza",
+        paragraphs: [
+          "Torna a Zhamansariev Street per il Karakol History Museum. Controlla gli orari di apertura della giornata e chiedi dove puoi vedere le fotografie del viaggiatore svizzero Ella Maillart. Guarda attentamente ciò che la gente indossava e quello che hanno preso con loro sulla strada nelle sue immagini in bianco e nero.",
+          "Finirei la giornata sulla piazza principale all'angolo di Abdrakhmanov e Tynystanov strade. Se il museo è chiuso, soffermarsi sopra il tè sulla strada per la piazza o sfogliare i negozi dal bazaar per un piccolo shyrdak, un tappeto in feltro fantasia.",
+        ],
+      },
+    ],
+    tip: "Solo due ore prima di partire? Iniziare alla cattedrale, camminare lungo Gagarin Street a Bugu Bazaar e fermarsi a pranzo. Dare al vostro autista l'angolo di Gagarin e Alybakov come punto di incontro. Mal Bazaar, il mercato del bestiame domenicale, è in una parte diversa della città.",
+    mapLabel: "Bishkek a Karakol via Cholpon-Ata",
+    relatedLabel: "Pianifica un tour privato",
   },
 };

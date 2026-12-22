@@ -31,20 +31,20 @@ export default function PublicFooter({ lang }: { lang: Locale }) {
             <InstagramIcon />
             Emil
           </LocalizedAnchor>
-          <a href="mailto:tataremil2@gmail.com">{isRussian ? "Контакты" : "Contacts"}</a>
+          <a href="mailto:tataremil2@gmail.com">{lang === "it" ? "Contatti" : isRussian ? "Контакты" : "Contacts"}</a>
           <LocalizedAnchor href="/privacy">{isRussian ? "Конфиденциальность" : "Privacy"}</LocalizedAnchor>
-          <LocalizedAnchor href="/legal#operator">{isRussian ? "Реквизиты" : "Business details"}</LocalizedAnchor>
-          <LocalizedAnchor href="/terms">{isRussian ? "Оферта и бронирование" : "Offer and booking terms"}</LocalizedAnchor>
-          <LocalizedAnchor href="/terms#payment">{isRussian ? "Оплата" : "Payment"}</LocalizedAnchor>
-          <LocalizedAnchor href="/terms#delivery">{isRussian ? "Получение заказа" : "Order delivery"}</LocalizedAnchor>
-          <LocalizedAnchor href="/terms#refunds">{isRussian ? "Возврат" : "Refunds"}</LocalizedAnchor>
+          <LocalizedAnchor href="/legal#operator">{lang === "it" ? "Dati dell’operatore" : isRussian ? "Реквизиты" : "Business details"}</LocalizedAnchor>
+          <LocalizedAnchor href="/terms">{lang === "it" ? "Condizioni di prenotazione" : isRussian ? "Оферта и бронирование" : "Offer and booking terms"}</LocalizedAnchor>
+          <LocalizedAnchor href="/terms#payment">{lang === "it" ? "Pagamento" : isRussian ? "Оплата" : "Payment"}</LocalizedAnchor>
+          <LocalizedAnchor href="/terms#delivery">{lang === "it" ? "Consegna dell’ordine" : isRussian ? "Получение заказа" : "Order delivery"}</LocalizedAnchor>
+          <LocalizedAnchor href="/terms#refunds">{lang === "it" ? "Rimborsi" : isRussian ? "Возврат" : "Refunds"}</LocalizedAnchor>
         </div>
       </div>
       <div className="k360-container" style={{display:"flex",flexWrap:"wrap",alignItems:"center",gap:12,paddingBlock:16}}>
-        <small>{isRussian ? "Подключаем оплату через Freedom Pay" : "Freedom Pay integration in progress"}</small>
+        <small>{lang === "it" ? "Stiamo attivando i pagamenti con Freedom Pay" : isRussian ? "Подключаем оплату через Freedom Pay" : "Freedom Pay integration in progress"}</small>
         <Image src="/payment/visa.svg" alt="Visa" width={50} height={32} unoptimized />
         <Image src="/payment/mastercard.svg" alt="Mastercard" width={50} height={32} unoptimized />
-        <Image src="/payment/elcart.png" alt="Элкарт" width={36} height={32} referrerPolicy="no-referrer" unoptimized />
+        <Image src="/payment/elcart.png" alt={isRussian ? "Элкарт" : "Elcart"} width={36} height={32} referrerPolicy="no-referrer" unoptimized />
       </div>
     </footer>
   );

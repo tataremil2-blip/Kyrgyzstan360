@@ -8,7 +8,7 @@ import Guidebook from "../map/Guidebook";
 import "./itinerary.css";
 
 type Props = {
-  lang:"ru"|"en"; title:string; count:string; ids:string[]; name:(id:string)=>string;
+  lang:"ru" | "en" | "it"; title:string; count:string; ids:string[]; name:(id:string)=>string;
   guide?:ActiveCatalog["guides"][number]; tour?:TourRoute;
   days:ReturnType<typeof itineraryDays>; selected:number; select:(index:number)=>void;
   pdf:ReactNode; google:ReactNode; clear:()=>void; confirmation:ReactNode;
@@ -21,7 +21,7 @@ export default function Itinerary({lang,title,count,ids,name,guide,tour,days,sel
   const uid=useId();
   const [showLinks,toggleLinks]=useState(false);
   const openLinks=!!google&&showLinks;
-  const myRoute=fromFile?(ru?"Маршрут из файла":"Route from file"):(ru?"Мой маршрут":"My route");
+  const myRoute=fromFile?(ru?"Маршрут из файла":lang === "it" ? "Itinerario da file" : "Route from file"):(ru?"Мой маршрут":lang === "it" ? "Il mio itinerario" : "My route");
   return <section className="km-itinerary" aria-label={myRoute}>
     <div className="km-itinerary-title">
       {title&&<small>{myRoute}</small>}
@@ -32,10 +32,10 @@ export default function Itinerary({lang,title,count,ids,name,guide,tour,days,sel
       {pdf}
       <button type="button" className="km-soft" disabled={!google} aria-expanded={openLinks}
         aria-controls={uid+"-google"} onClick={()=>toggleLinks(!openLinks)}>
-        {ru?"Открыть в":"Open in"} <span>Google Maps</span>
+        {ru?"Открыть в":lang === "it" ? "Apri in" : "Open in"} <span>Google Maps</span>
       </button>
       <button type="button" className="km-clear" onClick={()=>{toggleLinks(false);clear()}}>
-        {ru?"Очистить карту":"Clear map"}
+        {ru?"Очистить карту":lang === "it" ? "Svuota mappa" : "Clear map"}
       </button>
     </div>
     <div id={uid+"-google"} hidden={!openLinks} className="km-directions">
@@ -46,19 +46,19 @@ export default function Itinerary({lang,title,count,ids,name,guide,tour,days,sel
     {planner}
     {days.length?<div className="km-itinerary-days">
       <div className="km-programme-head">
-        <h3>{ru?"Программа по дням":"Day by day"}</h3>
+        <h3>{ru?"Программа по дням":lang === "it" ? "Giorno per giorno" : "Day by day"}</h3>
         {selected>=0&&<button type="button" onClick={event=>{
           const list=event.currentTarget.closest(".km-itinerary-days");
           select(-1);
           requestAnimationFrame(()=>list?.scrollIntoView({block:"start"}));
-        }}>{ru?"Весь маршрут":"Full route"}</button>}
+        }}>{ru?"Весь маршрут":lang === "it" ? "Itinerario completo" : "Full route"}</button>}
       </div>
       {days.map((span,i)=>{
         const open=selected===i;
         const entry=guide?.days[i];
         const travel=tour?.days[i];
         const heading=travel?dayHeading(travel.title[lang]):span.stops.map(index=>name(ids[index])).join(" → ")
-          || (span.startsEnRoute||span.endsEnRoute?(ru?"В пути":"On the road"):name(ids[span.start]));
+          || (span.startsEnRoute||span.endsEnRoute?(ru?"В пути":lang === "it" ? "In viaggio" : "On the road"):name(ids[span.start]));
         const id=uid+"-day-"+i;
         return <section className="km-itinerary-day" key={i}>
           <h4>
@@ -69,7 +69,7 @@ export default function Itinerary({lang,title,count,ids,name,guide,tour,days,sel
                 // Collapsing a long previous day can move the new header off screen.
                 requestAnimationFrame(()=>button.scrollIntoView({block:"start",inline:"nearest"}));
               }}>
-              <span>{ru?"День ":"Day "}{i+1}</span>
+              <span>{ru?"День ":lang === "it" ? "Giorno " : "Day "}{i+1}</span>
               <strong>{heading}</strong>
               <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8">
                 <path d="m5 8 5 5 5-5"/>
@@ -84,11 +84,11 @@ export default function Itinerary({lang,title,count,ids,name,guide,tour,days,sel
             </>}
             {(span.startsEnRoute||span.endsEnRoute)&&<p>{ru?
               "Ночёвка в пути. На карте показан весь участок между соседними остановками.":
-              "Overnight on the road. The map shows the whole leg between the two stops."}</p>}
+              lang === "it" ? "Pernottamento lungo il percorso. La mappa mostra l’intero tratto fra le due tappe." : "Overnight on the road. The map shows the whole leg between the two stops."}</p>}
             {span.stops.length>0?<div className="km-day-stops">
-              <h5>{ru?"Остановки":"Stops"}</h5>
+              <h5>{ru?"Остановки":lang === "it" ? "Tappe" : "Stops"}</h5>
               {span.stops.map(stop)}
-            </div>:!entry&&!travel&&<p>{ru?"В этот день нет новых остановок.":"No new stops on this day."}</p>}
+            </div>:!entry&&!travel&&<p>{ru?"В этот день нет новых остановок.":lang === "it" ? "Nessuna nuova tappa in questa giornata." : "No new stops on this day."}</p>}
           </div>
         </section>;
       })}

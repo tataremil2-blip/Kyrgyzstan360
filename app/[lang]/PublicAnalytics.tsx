@@ -18,7 +18,8 @@ export default function PublicAnalytics() {
       if (!(event.target instanceof Element) || event.button !== 0) return;
       const link=event.target.closest<HTMLAnchorElement>("a[href]");
       if (!link || link.protocol!=="https:") return;
-      const lang=window.location.pathname.startsWith("/ru/") || window.location.pathname==="/ru" ? "ru" : "en";
+      const prefix = window.location.pathname.split("/")[1];
+    const lang = prefix === "it" || prefix === "ru" ? prefix : "en";
       if (link.hostname==="map.kyrgyzstan360.com") {
         trackPublicEvent(new URL(link.href).searchParams.get("feature")==="pdf" ? "map_pdf_click" : "map_open",lang);
         return;
@@ -31,8 +32,8 @@ export default function PublicAnalytics() {
       if (!anchor || anchor.hasAttribute("hreflang") || anchor.hasAttribute("download")) return;
       const target = new URL(anchor.href);
       if (target.origin !== window.location.origin || target.pathname === window.location.pathname) return;
-      const match = /^\/(en|ru)\/plan-your-trip\/?$/.exec(target.pathname);
-      if (match) trackPublicEvent("build_your_adventure_click", match[1] === "ru" ? "ru" : "en");
+      const match = /^\/(en|ru|it)\/plan-your-trip\/?$/.exec(target.pathname);
+      if (match) trackPublicEvent("build_your_adventure_click", match[1] === "it" || match[1] === "ru" ? match[1] : "en");
     }
     window.addEventListener(cookieConsentEvent, onConsent);
     window.addEventListener("storage", onStorage);

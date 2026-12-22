@@ -24,15 +24,21 @@ test("series requires confirmation, expiry and revocation prevent sending",()=>{
   assert.equal(mod.canSend({...job,step:0},{...pending,requested_at:"2020-01-01"}),false);
   assert.equal(mod.canSend({...job,step:0},{...pending,confirmation:"other"}),false);
 });
-test("both languages have one-click unsubscribe, only confirmation contains activation, no offers in standalone PDF",()=>{
- for(const locale of ["ru","en"]) for(const step of [-1,0,1,2,3,4]){
+test("all languages have one-click unsubscribe, only confirmation contains activation, no offers in standalone PDF",()=>{
+ for(const locale of ["ru","en","it"]) for(const step of [-1,0,1,2,3,4]){
    const m=mod.message({...job,step,locale},reader);
    if (step === -1 || step === 1) {
      assert.match(m.subject,/2–3/);
-     assert.match(m.text,locale === "ru" ? /пять маршрутов/ : /five itineraries/);
+     assert.match(m.text,{ru:/пять маршрутов/,it:/cinque itinerari/,en:/five itineraries/}[locale]);
      assert.doesNotMatch(m.text,/USD|KGS|сомов|Oak Park|Дубовый парк/);
    }
-   assert.ok(m.headers["List-Unsubscribe"].includes("stop=unsubscribe-id"));
+   assert.ok(m.headers["List-Unsubscribe"].includes("lang="+locale+"&stop=unsubscribe-id"));
+   if(locale==="it"){
+     assert.match(m.text,/Annulla l’iscrizione/);
+     assert.match(m.html,/Annulla l’iscrizione/);
+     if(step===0)assert.match(m.text,/lang=it&confirm=mock/);
+     if(step>=2)assert.ok(m.text.includes("kyrgyzstan360.com/it/"));
+   }
    assert.match(m.text,/stop=unsubscribe-id/);
    assert.match(m.html,/stop=unsubscribe-id/);
    assert.equal(m.text.includes("confirm=mock"),step===0);
@@ -42,6 +48,14 @@ test("both languages have one-click unsubscribe, only confirmation contains acti
    assert.equal(m.text.includes("utm_campaign=mini_guide"),step>=2);
    assert.doesNotMatch(m.text,/confirm=[^ ]*utm_|stop=[^ ]*utm_/);
  }
+});
+test("the Italian attachment uses the real PDF and unsupported languages fall back to English", async()=>{
+  const pdf=await mod.guideAttachment("it");
+  assert.equal(pdf.filename,"Kyrgyzstan360-Mini-Guide-IT.pdf");
+  const bytes=Buffer.from(pdf.content,"base64");
+  assert.equal(bytes.subarray(0,5).toString(),"%PDF-");
+  assert.ok(bytes.includes("Kirghizistan"));
+  assert.equal((await mod.guideAttachment("../bad")).filename,"Kyrgyzstan360-Mini-Guide-EN.pdf");
 });
 test("mail worker packages real PDF only for guide jobs and records accepted receipt",async()=>{
  const messages=[],records=[];
@@ -68,6 +82,21 @@ test("mail scanners cannot confirm via GET, cross-origin confirmation rejected, 
  assert.equal((await api.POST(new Request(url,{method:"POST",headers:{origin:base}}))).status,200);
  assert.equal((await api.POST(new Request(url.replace("confirm","stop"),{method:"POST"}))).status,200);
  assert.deepEqual(calls.map(c=>c.stop_mail),[false,true]);
+});
+
+test("Italian confirmation, errors and unsubscribe stay in Italian", async()=>{
+ const api=run("app/api/guide/route.ts",{require:()=>({database:()=>({rpc:()=>({data:"ok"})}),after:()=>{}})});
+ const origin="https://www.kyrgyzstan360.com";
+ const url=origin+"/api/guide?lang=it&confirm=12345678-1234-1234-1234-123456789abc";
+ const get=await (await api.GET(new Request(url))).text();
+ assert.ok(get.includes('<html lang="it">'));
+ assert.match(get,/Conferma l’iscrizione/);
+ const post=async (address,headers)=> (await api.POST(new Request(address,{method:"POST",headers}))).text();
+ assert.match(await post(url),/Il link non è valido/);
+ const confirmed=await post(url,{origin});
+ assert.match(confirmed,/Iscrizione confermata/);
+ assert.ok(confirmed.includes('href="/it/guide-book"'));
+ assert.match(await post(url.replace("confirm","stop")),/Iscrizione annullata/);
 });
 
 test("newsletter confirmation never includes the ticket and honours browser consent",async()=>{

@@ -13,7 +13,7 @@ export const essentialsGuide: TravelGuide = {
   published: "2026-12-20", updated: "2026-12-20",
   inquiry: {
     ru: { label: "Спланировать первую поездку", context: "Планирую первую поездку в Кыргызстан из Бишкека через Иссык-Куль в Каракол. Помогите выбрать ночёвки, организовать встречу по прилёте и рассчитать расходы на дорогу и проживание." },
-    en: { label: "Plan my first trip", context: "I’m planning my first trip to Kyrgyzstan, from Bishkek via Issyk-Kul to Karakol. Please suggest overnight stops, help arrange an airport pickup and estimate transport and accommodation costs." },
+    en: { label: "Plan my first trip", context: "I’m planning my first trip to Kyrgyzstan, from Bishkek via Issyk-Kul to Karakol. Please suggest overnight stops, help arrange an airport pickup and estimate transport and accommodation costs." }, it: { label: "Organizza il mio primo viaggio", context: "Sto pianificando il mio primo viaggio in Kirghizistan, da Bishkek via Issyk-Kul a Karakol. Si prega di suggerire fermate di notte, aiutare a organizzare un pick-up aeroporto e stimare i costi di trasporto e alloggio." },
   },
   image: "/map-photos/11689054.jpg",
   credit: {
@@ -152,5 +152,66 @@ export const essentialsGuide: TravelGuide = {
     tip: "Send your host one message with your group size, dates and deposit paid. Ask for the balance in som for the whole group, including dinners and pickup from the main road. Save the reply with the address.",
     mapLabel: "Bishkek to Jyrgalan via Karakol",
     relatedLabel: "Estimate your trip costs",
+  },
+  it: {
+    title: "Consigli di viaggio Kirghizistan per il tuo primo viaggio",
+    description: "Controllare le regole di entrata per il passaporto, capire quanto denaro da portare in Kyrgyz som, scegliere una SIM o eSIM e pianificare per barelle senza copertura del telefono.",
+    category: "Pianificazione di viaggio",
+    alt: "Stalls accatastati con noci e frutta secca a Osh Bazaar in Bishkek",
+    lead: "Si esce dall'aeroporto di Manas e il telefono sta ancora cercando un segnale. Dove si incontra il suo autista? Quale indirizzo daresti un taxi se dovessi fare la tua strada in città? Scriverei prima quei due dettagli, poi controllare le carte, contanti e copertura del telefono per il resto del viaggio.",
+    tableTitle: "Cosa controllare e quando",
+    rows: [
+      ["Prima di prenotare", "Validità del passaporto, regole di entrata, soggiorno consentito e requisiti di registrazione per ogni viaggiatore."],
+      ["Prima di volare", "Punto di incontro, indirizzo della prima notte, numero dell’ospite e come pagare."],
+      ["In città", "Prova la tua carta, metti da parte abbastanza som per il viaggio di ritorno e prova una chiamata dal tuo numero locale."],
+      ["Prima di dirigersi verso le colline", "Controlla la mappa previsionale e offline. Impostare un tempo per il check-in. Il numero di emergenza è 112."],
+    ],
+    sections: [
+      {
+        heading: "Come controllare le regole per il passaporto",
+        paragraphs: [
+          "Aprire il visto checker sul portale e-Visa del Ministero degli Esteri di Kyrgyz e selezionare il paese che ha rilasciato il documento che si viaggia. Controllare i requisiti di validità del passaporto e la durata del soggiorno consentito per lo scopo del vostro viaggio. Se i bambini viaggiano con voi, controlla i documenti di ogni bambino separatamente.",
+          "Stai pianificando un viaggio lato a Kazakistan e ritorno? Date al consolato sia le date di entrata che i nomi dei passaggi di confine. Se viaggiate su un e-Visa, controllate che le traversate lo accettino e che copra il numero di voci di cui avete bisogno.",
+          "Controllare la registrazione al vostro luogo di soggiorno separatamente. Le scadenze e le esenzioni variano a seconda della nazionalità. Se avete bisogno di registrarsi, chiedere al vostro ospite prima dell'arrivo che si occuperà di esso e quando. Il portale eReg ti permette di controllare lo stato e stampare la scheda di registrazione.",
+        ],
+      },
+      {
+        heading: "Quanto denaro per uscire dalla città",
+        paragraphs: [
+          "La moneta del Kirghizistan è la sigla KGS. Utilizzare il tasso di cambio della Banca nazionale per una stima iniziale. In un ufficio di scambio, chiedere quanti som riceverete dopo qualsiasi commissione. Prima di lasciare la casa, controlla con la tua banca che puoi utilizzare la tua carta per acquisti e prelievi bancomat in Kirghizistan.",
+          "Prova la tua carta con un piccolo acquisto in Bishkek. Chiedere alcuni dei vostri soldi in piccole note per il mercato e le spese quotidiane. Il vostro hotel può prendere le carte mentre il venditore di albicocche essiccato o il vostro autista può preferire contanti.",
+          "Supponiamo che due di voi stiano lasciando Karakol per due notti a Jyrgalan. Moltiplicare una tariffa notturna per persona di quattro, o una tariffa notturna per camera di due se si sta condividendo. Aggiungere i pasti che costano extra, trasportare sia i modi che una piccola riserva. Sottrarre qualsiasi deposito e chiedere quale parte del saldo avrete bisogno in contanti.",
+        ],
+      },
+      {
+        heading: "SIM locale, eSIM o roaming?",
+        paragraphs: [
+          "Se avete bisogno di solo alcuni giorni di servizio, verificare se il vostro piano di casa include roaming in Kirghizistan. Portate il vostro passaporto in un negozio di operatori mobili per una SIM locale. Se il telefono supporta eSIM, controlla come attivarlo e se il piano include un numero locale per chiamate e testi. Alcuni piani di viaggio sono solo dati.",
+          "Mentre sei in città, disattiva la connessione Wi-Fi, carica una mappa sui dati mobili e chiama il tuo host. Se si utilizza una SIM locale per un soggiorno prolungato, chiedere all'operatore se è necessario registrare IMEI del telefono, il suo identificativo del dispositivo e quando.",
+        ],
+        photo: {
+          ...airport,
+          alt: "Uno stand con segnale SIM nel terminal dell'aeroporto di Manas",
+          caption: "Aeroporto di Manas. Salva il tuo indirizzo di alloggio e accetta un punto di pick-up prima di volare in caso di connessione solo in città.",
+        },
+      },
+      {
+        heading: "Come incontrare il tuo autista senza un segnale",
+        paragraphs: [
+          "Scarica una mappa dell'intero drive, inclusa la svolta per la vostra guesthouse. Chiedi al tuo ospite una foto del cancello e il nome del villaggio in Cirillic. Salvare l'immagine al telefono e verificare che sia la mappa che la foto siano aperti in modalità volo.",
+          "Acconsentitevi su un punto di riferimento inconfondibile e un tempo per il pickup di ritorno. Provate ‘Saturday alle 9 sul lato strada della porta della pensione’. Decidi quanto tempo aspettare e cosa fare se uno di voi è in ritardo.",
+        ],
+      },
+      {
+        heading: "Prima di andare in montagna",
+        paragraphs: [
+          "Dite al vostro assicuratore il punto più alto del vostro percorso e quello che farete. Controllare se la vostra politica copre escursioni a quell'altitudine, ricerca e salvataggio, e l'evacuazione. Scrivi il tuo numero di politica e il numero di assistenza dell’assicuratore su carta.",
+          "Controllare gli avvisi dal Ministero delle situazioni di emergenza prima di stabilirsi. Lascia il tuo itinerario, numero guida e tempo di check-in previsto con qualcuno di cui ti fidi. Acconsentitevi su cosa fare se non sentono da voi. In una chiamata di emergenza 112 e dare la vostra posizione, che è successo e quante persone hanno bisogno di aiuto. La copertura mobile può essere patchy in montagna.",
+        ],
+      },
+    ],
+    tip: "Invia il tuo messaggio con il tuo gruppo, le date e il deposito pagato. Chiedete l'equilibrio in som per l'intero gruppo, tra cui cene e pick-up dalla strada principale. Salvare la risposta con l'indirizzo.",
+    mapLabel: "Bishkek a Jyrgalan via Karakol",
+    relatedLabel: "Valutare i costi del viaggio",
   },
 };

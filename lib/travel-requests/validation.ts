@@ -87,7 +87,7 @@ export function validate(input: Record<string, unknown>, step = 5) {
     dateMode: mode, preferredPeriod: mode === "approximate" ? preferredPeriod : null,
     flexible, adults, children, budget, name, email, phone,
     telegram: contact === "telegram" ? telegram : "", residence, preferences, contact,
-    locale: input.locale === "ru" ? "ru" : "en", consent: input.consent === true, utm,
+    locale: input.locale === "it" ? "it" : input.locale === "ru" ? "ru" : "en", consent: input.consent === true, utm,
   } };
 }
 

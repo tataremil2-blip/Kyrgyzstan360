@@ -1,125 +1,174 @@
 {
- "ski-weekend-bishkek": {
-  "ru": {
-   "amount": "17 000 сом (≈ $194)",
-   "unit": "за человека · обычные выходные",
-   "source": "ski-weekend-bishkek"
+  "ski-weekend-bishkek": {
+    "ru": {
+      "amount": "17 000 сом (≈ $194)",
+      "unit": "за человека · обычные выходные",
+      "source": "ski-weekend-bishkek"
+    },
+    "en": {
+      "amount": "KGS 17,000 (≈ $194)",
+      "unit": "per person · regular weekends",
+      "source": "ski-weekend-bishkek"
+    },
+    "it": {
+      "amount": "17.000 KGS (≈ 194 $)",
+      "unit": "a persona · weekend ordinari",
+      "source": "ski-weekend-bishkek"
+    }
   },
-  "en": {
-   "amount": "KGS 17,000 (≈ $194)",
-   "unit": "per person · regular weekends",
-   "source": "ski-weekend-bishkek"
+  "ski-weekend-almaty": {
+    "ru": {
+      "amount": "от 26 200 сом (≈ $300)",
+      "unit": "за человека",
+      "source": "ski-weekend-almaty"
+    },
+    "en": {
+      "amount": "from KGS 26,200 (≈ $300)",
+      "unit": "per person",
+      "source": "ski-weekend-almaty"
+    },
+    "it": {
+      "amount": "da 26.200 KGS (≈ 300 $)",
+      "unit": "a persona",
+      "source": "ski-weekend-almaty"
+    }
+  },
+  "kel-suu-winter-expedition": {
+    "ru": {
+      "amount": "от 262 300 сом (≈ $3,000)",
+      "unit": "за всю экспедицию",
+      "source": "kel-suu-winter-expedition"
+    },
+    "en": {
+      "amount": "from KGS 262,300 (≈ $3,000)",
+      "unit": "per expedition",
+      "source": "kel-suu-winter-expedition"
+    },
+    "it": {
+      "amount": "da 262.300 KGS (≈ 3.000 $)",
+      "unit": "per spedizione",
+      "source": "kel-suu-winter-expedition"
+    }
+  },
+  "enilchek-winter-expedition": {
+    "ru": {
+      "amount": "от 104 900 сом (≈ $1,200)",
+      "unit": "за всю экспедицию",
+      "source": "enilchek-winter-expedition"
+    },
+    "en": {
+      "amount": "from KGS 104,900 (≈ $1,200)",
+      "unit": "per expedition",
+      "source": "enilchek-winter-expedition"
+    },
+    "it": {
+      "amount": "da 104.900 KGS (≈ 1.200 $)",
+      "unit": "per spedizione",
+      "source": "enilchek-winter-expedition"
+    }
+  },
+  "winter-freeride": {
+    "ru": {
+      "amount": "196 300 сом (≈ $2,245 / €2,090)",
+      "unit": "за частную экспедицию",
+      "source": "winter-freeride-8-days"
+    },
+    "en": {
+      "amount": "KGS 196,300 (≈ $2,245 / €2,090)",
+      "unit": "per private expedition",
+      "source": "winter-freeride-8-days"
+    },
+    "it": {
+      "amount": "196.300 KGS (≈ 2.245 $ / 2.090 €)",
+      "unit": "per spedizione privata",
+      "source": "winter-freeride-8-days"
+    }
+  },
+  "individual": {
+    "ru": {
+      "amount": "от 157 400 сом (≈ $1,800)",
+      "unit": "индивидуальная программа · цена по запросу"
+    },
+    "en": {
+      "amount": "from KGS 157,400 (≈ $1,800)",
+      "unit": "private program · quote on request"
+    },
+    "it": {
+      "amount": "da 157.400 KGS (≈ 1.800 $)",
+      "unit": "programma privato · preventivo su richiesta"
+    }
+  },
+  "central-asia-25-days": {
+    "ru": {
+      "amount": "от 1 408 900 сом (≈ $16,111 / €15,000)",
+      "unit": "ориентир за группу до 4 человек",
+      "source": "central-asia-25-days"
+    },
+    "en": {
+      "amount": "from KGS 1,408,900 (≈ $16,111 / €15,000)",
+      "unit": "estimate for up to 4 guests",
+      "source": "central-asia-25-days"
+    },
+    "it": {
+      "amount": "da 1.408.900 KGS (≈ 16.111 $ / 15.000 €)",
+      "unit": "stima per un massimo di 4 ospiti",
+      "source": "central-asia-25-days"
+    }
+  },
+  "osh-to-bishkek": {
+    "ru": {
+      "amount": "306 100 сом (≈ $3,500)",
+      "unit": "ориентир за всю группу",
+      "source": "osh-to-bishkek"
+    },
+    "en": {
+      "amount": "KGS 306,100 (≈ $3,500)",
+      "unit": "estimate for the whole group",
+      "source": "osh-to-bishkek"
+    },
+    "it": {
+      "amount": "306.100 KGS (≈ 3.500 $)",
+      "unit": "stima per l’intero gruppo",
+      "source": "osh-to-bishkek"
+    }
+  },
+  "highland-loop": {
+    "ru": {
+      "amount": "Цена по запросу",
+      "unit": "за машину · до 4 гостей",
+      "source": "highland-loop"
+    },
+    "en": {
+      "amount": "Price on request",
+      "unit": "per vehicle · up to 4 guests",
+      "source": "highland-loop"
+    },
+    "it": {
+      "amount": "Prezzo su richiesta",
+      "unit": "per veicolo · fino a 4 ospiti",
+      "source": "highland-loop"
+    }
+  },
+  "group": {
+    "price": {
+      "amount": 1750,
+      "currency": "EUR",
+      "minGuests": 3
+    },
+    "ru": {
+      "amount": "1 750 €",
+      "unit": "за человека · группа от 3 человек",
+      "source": "group"
+    },
+    "en": {
+      "amount": "€1,750",
+      "unit": "per person · groups of 3 or more",
+      "source": "group"
+    },
+    "it": {
+      "amount": "1.750 €",
+      "unit": "a persona · gruppi da 3 persone",
+      "source": "group"
+    }
   }
- },
- "ski-weekend-almaty": {
-  "ru": {
-   "amount": "от 26 200 сом (≈ $300)",
-   "unit": "за человека",
-   "source": "ski-weekend-almaty"
-  },
-  "en": {
-   "amount": "from KGS 26,200 (≈ $300)",
-   "unit": "per person",
-   "source": "ski-weekend-almaty"
-  }
- },
- "kel-suu-winter-expedition": {
-  "ru": {
-   "amount": "от 262 300 сом (≈ $3,000)",
-   "unit": "за всю экспедицию",
-   "source": "kel-suu-winter-expedition"
-  },
-  "en": {
-   "amount": "from KGS 262,300 (≈ $3,000)",
-   "unit": "per expedition",
-   "source": "kel-suu-winter-expedition"
-  }
- },
- "enilchek-winter-expedition": {
-  "ru": {
-   "amount": "от 104 900 сом (≈ $1,200)",
-   "unit": "за всю экспедицию",
-   "source": "enilchek-winter-expedition"
-  },
-  "en": {
-   "amount": "from KGS 104,900 (≈ $1,200)",
-   "unit": "per expedition",
-   "source": "enilchek-winter-expedition"
-  }
- },
- "winter-freeride": {
-  "ru": {
-   "amount": "196 300 сом (≈ $2,245 / €2,090)",
-   "unit": "за частную экспедицию",
-   "source": "winter-freeride-8-days"
-  },
-  "en": {
-   "amount": "KGS 196,300 (≈ $2,245 / €2,090)",
-   "unit": "per private expedition",
-   "source": "winter-freeride-8-days"
-  }
- },
- "individual": {
-  "ru": {
-   "amount": "от 157 400 сом (≈ $1,800)",
-   "unit": "индивидуальная программа · цена по запросу"
-  },
-  "en": {
-   "amount": "from KGS 157,400 (≈ $1,800)",
-   "unit": "private program · quote on request"
-  }
- },
- "central-asia-25-days": {
-  "ru": {
-   "amount": "от 1 408 900 сом (≈ $16,111 / €15,000)",
-   "unit": "ориентир за группу до 4 человек",
-   "source": "central-asia-25-days"
-  },
-  "en": {
-   "amount": "from KGS 1,408,900 (≈ $16,111 / €15,000)",
-   "unit": "estimate for up to 4 guests",
-   "source": "central-asia-25-days"
-  }
- },
- "osh-to-bishkek": {
-  "ru": {
-   "amount": "306 100 сом (≈ $3,500)",
-   "unit": "ориентир за всю группу",
-   "source": "osh-to-bishkek"
-  },
-  "en": {
-   "amount": "KGS 306,100 (≈ $3,500)",
-   "unit": "estimate for the whole group",
-   "source": "osh-to-bishkek"
-  }
- },
- "highland-loop": {
-  "ru": {
-   "amount": "Цена по запросу",
-   "unit": "за машину · до 4 гостей",
-   "source": "highland-loop"
-  },
-  "en": {
-   "amount": "Price on request",
-   "unit": "per vehicle · up to 4 guests",
-   "source": "highland-loop"
-  }
- },
- "group": {
-  "price": {
-   "amount": 1750,
-   "currency": "EUR",
-   "minGuests": 3
-  },
-  "ru": {
-   "amount": "1 750 €",
-   "unit": "за человека · группа от 3 человек",
-   "source": "group"
-  },
-  "en": {
-   "amount": "€1,750",
-   "unit": "per person · groups of 3 or more",
-   "source": "group"
-  }
- }
 }

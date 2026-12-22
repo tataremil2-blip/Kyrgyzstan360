@@ -1,4 +1,5 @@
 import type { Locale } from "./i18n";
+import tourRoutes from "./trip-pdf/tour-routes.json";
 
 export const weekendSlugs = ["ski-weekend-bishkek", "ski-weekend-almaty"] as const;
 export type WeekendSlug = typeof weekendSlugs[number];
@@ -15,8 +16,33 @@ export function weekendCopy(slug: WeekendSlug, lang: Locale) {
   const bishkek = slug === "ski-weekend-bishkek";
   const city = bishkek ? (lang === "ru" ? "Бишкек" : "Bishkek") : (lang === "ru" ? "Алматы" : "Almaty");
   const from = bishkek ? "Бишкека" : "Алматы";
-  const price = bishkek ? (lang === "ru" ? "17 000 сом (≈ $194)" : "KGS 17,000 (≈ $194)") : (lang === "ru" ? "от 26 200 KGS (≈ $300)" : "from 26 200 KGS (≈ $300)");
   const image = weekendImages[slug];
+  if (lang === "it") {
+    const route = tourRoutes.find(item => item.id === slug)!;
+    return {
+      city, image, title: route.title.it,
+      subtitle: `Due giorni sugli sci o sullo snowboard tra le montagne del Kirghizistan, con la possibilità di rilassarsi alle terme. Partiamo da ${city} venerdì${bishkek ? " sera" : ""} e rientriamo domenica in tarda serata.`,
+      photoAlt: bishkek ? "Seggiovia sopra un bosco innevato in Kirghizistan" : "Snowboarder su un pendio innevato",
+      price: bishkek ? "17 000 KGS (≈ $194)" : "da 26 200 KGS (≈ $300)",
+      priceLabel: "a persona", duration: "3 giorni / 2 notti", group: "Fino a 4 persone",
+      priceNote: bishkek ? "Nei fine settimana ordinari il prezzo è di 17 000 KGS (circa 194 USD) a persona. Per Capodanno e le altre festività, chiedici un preventivo." : "Si parte da 26 200 KGS (circa 300 USD) a persona. Il prezzo dipende dalle date e dal numero di partecipanti. Contattaci per le tariffe dei giorni festivi.",
+      days: route.days.map(day => [day.title.it, day.description.it]),
+      includes: ["Viaggio di andata e ritorno e trasferimenti alle piste in fuoristrada Lexus LX 470.", "Due notti in hotel a Karakol.", "Accompagnamento di un maestro di snowboard.", "Gruppo di massimo quattro persone."],
+      excludes: ["Skipass.", "Pranzi e cene.", "Ingresso facoltativo alle terme o alla sauna."],
+      extra: "Al momento della prenotazione chiedici informazioni sul noleggio dell’attrezzatura, sulle colazioni e sulle lezioni extra.",
+      customTitle: "Tour privato nelle date che preferisci",
+      custom: bishkek ? "Partiamo da Bishkek per un minimo di tre giorni. Per gruppi fino a quattro persone il prezzo parte da 17 000 KGS (circa 194 USD) a persona. Concordiamo insieme l’itinerario, le date e il prezzo finale." : "Su richiesta organizziamo un tour privato con partenza da Almaty. Concordiamo insieme le date, la durata, l’itinerario e il prezzo.",
+      faq: [
+        ["Posso partire in altri giorni?", "Sì, puoi richiedere un tour privato nelle date che preferisci."],
+        ["Lo skipass è incluso?", "No, lo skipass si paga a parte."],
+        ["Quando rientriamo?", "Domenica in tarda serata. L’orario esatto dipende dalle condizioni della strada."],
+        ...(bishkek ? [] : [["Come funziona il passaggio della frontiera?", "Prima di partire confermiamo con te l’itinerario, i requisiti aggiornati per il passaggio della frontiera e i documenti necessari."]]),
+      ],
+      context: `Vorrei sapere in quali date è disponibile il weekend sugli sci ad Ala-Too Resort e Karakol con partenza da ${city}.`,
+      customContext: `Vorrei un preventivo per un tour privato sugli sci ad Ala-Too Resort con partenza da ${city} nelle date che ho indicato.`,
+    };
+  }
+  const price = bishkek ? (lang === "ru" ? "17 000 сом (≈ $194)" : "KGS 17,000 (≈ $194)") : (lang === "ru" ? "от 26 200 KGS (≈ $300)" : "from 26 200 KGS (≈ $300)");
   if (lang === "ru") return {
     city, image, price, title: `Ала-Тоо Резорт и Каракол — горнолыжный тур из ${from}`,
     subtitle: `Два дня катания на лыжах и сноуборде, горы и горячие источники. Выезд из ${from} в пятницу${bishkek ? " вечером" : ""}, возвращение в воскресенье ночью.`,

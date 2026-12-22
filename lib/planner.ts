@@ -1,69 +1,69 @@
 export const countries = [
-  { id: "kg", ru: "Кыргызстан", en: "Kyrgyzstan" },
-  { id: "kz", ru: "Казахстан", en: "Kazakhstan" },
-  { id: "uz", ru: "Узбекистан", en: "Uzbekistan" },
+  { id: "kg", ru: "Кыргызстан", en: "Kyrgyzstan", it: "Kirghizistan" },
+  { id: "kz", ru: "Казахстан", en: "Kazakhstan", it: "Kazakistan" },
+  { id: "uz", ru: "Узбекистан", en: "Uzbekistan", it: "Uzbekistan" },
 ] as const;
 export const airports = [
-  { id: "bishkek", country: "kg", ru: "Бишкек — аэропорт Манас", en: "Bishkek — Manas Airport" },
-  { id: "almaty", country: "kz", ru: "Алматы — аэропорт Алматы", en: "Almaty Airport" },
-  { id: "tashkent", country: "uz", ru: "Ташкент — аэропорт Ташкента", en: "Tashkent Airport" },
+  { id: "bishkek", country: "kg", ru: "Бишкек — аэропорт Манас", en: "Bishkek — Manas Airport", it: "Bishkek — Aeroporto di Manas" },
+  { id: "almaty", country: "kz", ru: "Алматы — аэропорт Алматы", en: "Almaty Airport", it: "Aeroporto di Almaty" },
+  { id: "tashkent", country: "uz", ru: "Ташкент — аэропорт Ташкента", en: "Tashkent Airport", it: "Aeroporto di Tashkent" },
 ] as const;
 export type CountryId = typeof countries[number]["id"];
 export type AirportId = typeof airports[number]["id"];
 
 // Concept estimates from the approved prototype, not verified travel times.
 export const destinations = [
-  { id: "issyk-kul", en: "Issyk-Kul", ru: "Иссык-Куль", days: 2, country: "kg" },
-  { id: "karakol", en: "Karakol", ru: "Каракол", days: 2, country: "kg" },
-  { id: "song-kul", en: "Song-Kul", ru: "Сон-Куль", days: 2, country: "kg" },
-  { id: "engilchek", en: "Engilchek Glacier", ru: "Ледник Энилчек", days: 3, country: "kg" },
-  { id: "kel-suu", en: "Kel-Suu", ru: "Кель-Суу", days: 2, country: "kg" },
-  { id: "tash-rabat", en: "Tash-Rabat", ru: "Таш-Рабат", days: 1, country: "kg" },
-  { id: "chon-kemin", en: "Chon-Kemin", ru: "Чон-Кемин", days: 1, country: "kg" },
-  { id: "osh", en: "Osh", ru: "Ош", days: 2, country: "kg" },
-  { id: "altyn-arashan", en: "Altyn-Arashan", ru: "Алтын-Арашан", days: 1, country: "kg" },
-  {"id": "bishkek", "en": "Bishkek", "ru": "Бишкек", "days": null, "country": "kg"},
-  {"id": "ala-archa", "en": "Ala-Archa", "ru": "Ала-Арча", "days": null, "country": "kg"},
-  {"id": "burana", "en": "Burana Tower", "ru": "Башня Бурана", "days": null, "country": "kg"},
-  {"id": "naryn", "en": "Naryn", "ru": "Нарын", "days": null, "country": "kg"},
-  {"id": "kochkor", "en": "Kochkor", "ru": "Кочкор", "days": null, "country": "kg"},
-  {"id": "jyrgalan", "en": "Jyrgalan", "ru": "Жыргалан", "days": null, "country": "kg"},
-  {"id": "seven-bulls", "en": "Seven Bulls", "ru": "Семь Быков", "days": null, "country": "kg"},
-  {"id": "cholpon-ata", "en": "Cholpon-Ata", "ru": "Чолпон-Ата", "days": null, "country": "kg"},
-  {"id": "sary-chelek", "en": "Sary-Chelek", "ru": "Сары-Челек", "days": null, "country": "kg"},
-  {"id": "chunkurchak-ski", "en": "Chunkurchak Ski Resort", "ru": "Горнолыжная база Чункурчак", "days": null, "country": "kg"},
-  {"id": "kashka-suu-ski", "en": "Kashka-Suu Ski Resort", "ru": "Горнолыжная база Кашка-Суу", "days": null, "country": "kg"},
-  {"id": "too-ashuu", "en": "Too-Ashuu Pass", "ru": "Перевал Төө-Ашуу", "days": null, "country": "kg"},
-  {"id": "sulaiman-too", "en": "Sulaiman-Too", "ru": "Сулайман-Тоо", "days": null, "country": "kg"},
-  {"id": "sary-mogol", "en": "Sary-Mogol", "ru": "Сары-Могол", "days": null, "country": "kg"},
-  {"id": "sary-tash", "en": "Sary-Tash", "ru": "Сары-Таш", "days": null, "country": "kg"},
-  {"id": "taldyk", "en": "Taldyk Pass", "ru": "Перевал Талдык", "days": null, "country": "kg"},
-  {"id": "arslanbob", "en": "Arslanbob", "ru": "Арстанбап", "days": null, "country": "kg"},
-  {"id": "kan-i-gut", "en": "Kan-i-Gut", "ru": "Кан-и-Гут", "days": null, "country": "kg"},
-  {"id": "manas-ordo", "en": "Manas Ordo", "ru": "Манас Ордо", "days": null, "country": "kg"},
-  {"id": "33-parrots", "en": "33 Parrots Pass", "ru": "Перевал 33 попугая", "days": null, "country": "kg"},
-  {"id": "kalmak-ashuu", "en": "Kalmak-Ashuu Pass", "ru": "Перевал Калмак-Ашуу", "days": null, "country": "kg"},
-  {"id": "mels", "en": "MELS Pass", "ru": "Перевал МЭЛС", "days": null, "country": "kg"},
-  {"id": "tosor", "en": "Tosor Pass", "ru": "Перевал Тосор", "days": null, "country": "kg"},
-  {"id": "almaty-city", "en": "Almaty", "ru": "Алматы", "days": null, "country": "kz"},
-  {"id": "charyn", "en": "Charyn Canyon", "ru": "Чарынский каньон", "days": null, "country": "kz"},
-  {"id": "kolsai", "en": "Kolsai Lakes", "ru": "Кольсайские озёра", "days": null, "country": "kz"},
-  {"id": "kaindy", "en": "Lake Kaindy", "ru": "Озеро Каинды", "days": null, "country": "kz"},
-  {"id": "big-almaty-lake", "en": "Big Almaty Lake", "ru": "Большое Алматинское озеро", "days": null, "country": "kz"},
-  {"id": "tashkent-city", "en": "Tashkent", "ru": "Ташкент", "days": null, "country": "uz"},
-  {"id": "samarkand", "en": "Samarkand", "ru": "Самарканд", "days": null, "country": "uz"},
-  {"id": "bukhara", "en": "Bukhara", "ru": "Бухара", "days": null, "country": "uz"},
-  {"id": "khiva", "en": "Khiva", "ru": "Хива", "days": null, "country": "uz"},
+  { id: "issyk-kul", en: "Issyk-Kul", it: "Issyk-Kul", ru: "Иссык-Куль", days: 2, country: "kg" },
+  { id: "karakol", en: "Karakol", it: "Karakol", ru: "Каракол", days: 2, country: "kg" },
+  { id: "song-kul", en: "Song-Kul", it: "Song-Kul", ru: "Сон-Куль", days: 2, country: "kg" },
+  { id: "engilchek", en: "Engilchek Glacier", it: "Glacier di Engilchek", ru: "Ледник Энилчек", days: 3, country: "kg" },
+  { id: "kel-suu", en: "Kel-Suu", it: "Kel-Suu", ru: "Кель-Суу", days: 2, country: "kg" },
+  { id: "tash-rabat", en: "Tash-Rabat", it: "Tash-Rabat", ru: "Таш-Рабат", days: 1, country: "kg" },
+  { id: "chon-kemin", en: "Chon-Kemin", it: "Chon-Kemin", ru: "Чон-Кемин", days: 1, country: "kg" },
+  { id: "osh", en: "Osh", it: "Osh", ru: "Ош", days: 2, country: "kg" },
+  { id: "altyn-arashan", en: "Altyn-Arashan", it: "Altyn-Arashan", ru: "Алтын-Арашан", days: 1, country: "kg" },
+  {"id": "bishkek", "en": "Bishkek", it: "Bishkek", "ru": "Бишкек", "days": null, "country": "kg"},
+  {"id": "ala-archa", "en": "Ala-Archa", it: "Ala-Archa", "ru": "Ала-Арча", "days": null, "country": "kg"},
+  {"id": "burana", "en": "Burana Tower", it: "Torre di Burana", "ru": "Башня Бурана", "days": null, "country": "kg"},
+  {"id": "naryn", "en": "Naryn", it: "Naryn", "ru": "Нарын", "days": null, "country": "kg"},
+  {"id": "kochkor", "en": "Kochkor", it: "Kochkor", "ru": "Кочкор", "days": null, "country": "kg"},
+  {"id": "jyrgalan", "en": "Jyrgalan", it: "Jyrgalan", "ru": "Жыргалан", "days": null, "country": "kg"},
+  {"id": "seven-bulls", "en": "Seven Bulls", it: "Sette Tori", "ru": "Семь Быков", "days": null, "country": "kg"},
+  {"id": "cholpon-ata", "en": "Cholpon-Ata", it: "Cholpon-Ata", "ru": "Чолпон-Ата", "days": null, "country": "kg"},
+  {"id": "sary-chelek", "en": "Sary-Chelek", it: "Sary-Chelek", "ru": "Сары-Челек", "days": null, "country": "kg"},
+  {"id": "chunkurchak-ski", "en": "Chunkurchak Ski Resort", it: "Chunkurchak Ski Resort", "ru": "Горнолыжная база Чункурчак", "days": null, "country": "kg"},
+  {"id": "kashka-suu-ski", "en": "Kashka-Suu Ski Resort", it: "Kashka-Suu Ski Resort", "ru": "Горнолыжная база Кашка-Суу", "days": null, "country": "kg"},
+  {"id": "too-ashuu", "en": "Too-Ashuu Pass", it: "Passo Too-Ashuu", "ru": "Перевал Төө-Ашуу", "days": null, "country": "kg"},
+  {"id": "sulaiman-too", "en": "Sulaiman-Too", it: "Sulaiman-Too", "ru": "Сулайман-Тоо", "days": null, "country": "kg"},
+  {"id": "sary-mogol", "en": "Sary-Mogol", it: "Sary-Mogol", "ru": "Сары-Могол", "days": null, "country": "kg"},
+  {"id": "sary-tash", "en": "Sary-Tash", it: "Sary-Tash", "ru": "Сары-Таш", "days": null, "country": "kg"},
+  {"id": "taldyk", "en": "Taldyk Pass", it: "Passo di Taldyk", "ru": "Перевал Талдык", "days": null, "country": "kg"},
+  {"id": "arslanbob", "en": "Arslanbob", it: "Arslanbob", "ru": "Арстанбап", "days": null, "country": "kg"},
+  {"id": "kan-i-gut", "en": "Kan-i-Gut", it: "Kan-i-Gut", "ru": "Кан-и-Гут", "days": null, "country": "kg"},
+  {"id": "manas-ordo", "en": "Manas Ordo", it: "Manas Ordo", "ru": "Манас Ордо", "days": null, "country": "kg"},
+  {"id": "33-parrots", "en": "33 Parrots Pass", it: "Passo dei 33 pappagalli", "ru": "Перевал 33 попугая", "days": null, "country": "kg"},
+  {"id": "kalmak-ashuu", "en": "Kalmak-Ashuu Pass", it: "Passo Kalmak-Ashuu", "ru": "Перевал Калмак-Ашуу", "days": null, "country": "kg"},
+  {"id": "mels", "en": "MELS Pass", it: "Passo MELS", "ru": "Перевал МЭЛС", "days": null, "country": "kg"},
+  {"id": "tosor", "en": "Tosor Pass", it: "Passo Tosor", "ru": "Перевал Тосор", "days": null, "country": "kg"},
+  {"id": "almaty-city", "en": "Almaty", it: "Almaty", "ru": "Алматы", "days": null, "country": "kz"},
+  {"id": "charyn", "en": "Charyn Canyon", it: "Charyn Canyon", "ru": "Чарынский каньон", "days": null, "country": "kz"},
+  {"id": "kolsai", "en": "Kolsai Lakes", it: "Laghi di Kolsai", "ru": "Кольсайские озёра", "days": null, "country": "kz"},
+  {"id": "kaindy", "en": "Lake Kaindy", it: "Lago di Kaindy", "ru": "Озеро Каинды", "days": null, "country": "kz"},
+  {"id": "big-almaty-lake", "en": "Big Almaty Lake", it: "Grande lago di Almaty", "ru": "Большое Алматинское озеро", "days": null, "country": "kz"},
+  {"id": "tashkent-city", "en": "Tashkent", it: "Tashkent", "ru": "Ташкент", "days": null, "country": "uz"},
+  {"id": "samarkand", "en": "Samarkand", it: "Samarcanda", "ru": "Самарканд", "days": null, "country": "uz"},
+  {"id": "bukhara", "en": "Bukhara", it: "Bukhara", "ru": "Бухара", "days": null, "country": "uz"},
+  {"id": "khiva", "en": "Khiva", it: "Khiva", "ru": "Хива", "days": null, "country": "uz"},
 ] as const;
 export const experiences = [
-  { id: "jeep", en: "4×4 Adventure", ru: "Приключение на 4×4" },
-  { id: "horses", en: "Horse Riding", ru: "Конные прогулки" },
-  { id: "hiking", en: "Hiking", ru: "Походы в горы" },
-  { id: "yurts", en: "Yurt Camping", ru: "Ночёвки в юртах" },
-  { id: "eagles", en: "Eagle Hunting Show", ru: "Встреча с беркутчи" },
-  { id: "springs", en: "Hot Springs", ru: "Горячие источники" },
-  { id: "winter", en: "Freeride & Skiing", ru: "Фрирайд и лыжи" },
-  { id: "culture", en: "Cultural Tours", ru: "Культура и традиции" },
+  { id: "jeep", en: "4×4 Adventure", it: "4x4 Avventura", ru: "Приключение на 4×4" },
+  { id: "horses", en: "Horse Riding", it: "Equitazione", ru: "Конные прогулки" },
+  { id: "hiking", en: "Hiking", it: "Escursionismo", ru: "Походы в горы" },
+  { id: "yurts", en: "Yurt Camping", it: "Yurt Camping", ru: "Ночёвки в юртах" },
+  { id: "eagles", en: "Eagle Hunting Show", it: "Spettacolo di caccia all'Aquila", ru: "Встреча с беркутчи" },
+  { id: "springs", en: "Hot Springs", it: "Caldissime molle", ru: "Горячие источники" },
+  { id: "winter", en: "Freeride & Skiing", it: "Freeride & Skiing", ru: "Фрирайд и лыжи" },
+  { id: "culture", en: "Cultural Tours", it: "Tour culturali", ru: "Культура и традиции" },
 ] as const;
 export type DestinationId = typeof destinations[number]["id"];
 export type ExperienceId = typeof experiences[number]["id"];
@@ -138,7 +138,7 @@ export function parseTripDraft(raw: string | null): TripDraft {
   } catch { return { ...defaultTripDraft }; }
 }
 
-type Bilingual = { en: string; ru: string };
+type Bilingual = { en: string; it: string; ru: string };
 export type ExampleDay = { title: Bilingual; description: Bilingual; stay: Bilingual };
 function catalogExample(routeId: string): ExampleDay[] {
   const source = catalog.routes.find((item) => item.id === routeId);
@@ -146,7 +146,7 @@ function catalogExample(routeId: string): ExampleDay[] {
   return source.days.map((day) => ({
     title: day.title,
     description: day.description,
-    stay: day.overnightLabel ?? catalog.places.find((place) => place.id === day.overnightPlaceId)?.name ?? { en: "To be confirmed / departure", ru: "Уточняется / отъезд" },
+    stay: day.overnightLabel ?? catalog.places.find((place) => place.id === day.overnightPlaceId)?.name ?? { en: "To be confirmed / departure", it: "Da confermare / partenza", ru: "Уточняется / отъезд" },
   }));
 }
 const route = catalogExample("private-6");
@@ -164,7 +164,7 @@ export function exampleItinerary(days: TripDraft["days"]): ExampleDay[] {
     result.push(day);
     const count = index === 0 && days === 12 ? 2 : index < 5 && extra > 0 ? 1 : 0;
     for (let i = 0; i < count && extra > 0; i++, extra--) {
-      result.push({ title: day.stay, stay: day.stay, description: { en: "An extra day in the area. Walks, rest and local experiences will be selected together with you.", ru: "Дополнительный день в этом районе. Прогулки, отдых и местные занятия подберём вместе с вами." } });
+      result.push({ title: day.stay, stay: day.stay, description: { en: "An extra day in the area. Walks, rest and local experiences will be selected together with you.", it: "Una giornata in più nella zona. Passeggiate, riposo e esperienze locali saranno selezionati insieme a voi.", ru: "Дополнительный день в этом районе. Прогулки, отдых и местные занятия подберём вместе с вами." } });
     }
   });
   return result;
@@ -179,6 +179,15 @@ export const plannerCopy = {
     emptyTitle: "A journey with room for you.", emptyText: "High lakes, mountain roads, local stories. Start with your preferences and see how a day-by-day programme could look.", emptyTag: "DESIGNED AROUND YOUR CURIOSITY", imageAlt: "A jeep journey through the mountains of Kyrgyzstan",
     resultTag: "EXAMPLE PROGRAMME", resultTitle: "Your journey starts to take shape.", exampleNotice: "This is a sample high-lake route, not an AI-generated plan or a booking. It reflects the selected length; dates, interests, budget, road access and accommodation still need a personal review.", winterNotice: "For winter travel, we will propose a different route. High-lake access is seasonal; this example is not a winter itinerary.", selected: "Your preferences", day: "Day", overnight: "Area for the night", edit: "Change my choices", estimate: "Final price on request", estimateText: "We will confirm the route, services, availability and cost before you book.", inquiry: "Let's plan the real trip", inquiryText: "Leave your contacts. Your preferences and the example route will be included in the request.", send: "Discuss my trip", close: "Close trip inquiry", note: "No payment or booking is made at this stage.",
     clearConfirm: "Clear the saved choices?", confirmClear: "Clear", cancel: "Keep my choices", months: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+  },
+  it: {
+    back: "Tutte le avventure", eyebrow: "Il tuo KYRGYZSTAN, il tuo lavoro", title: "Ogni grande viaggio", accent: "inizia con te.", intro: "Dicci cosa ami. Esplora un percorso di esempio, poi modella il vero viaggio con un locale.",
+    details: "Gli elementi essenziali", detailsHint: "Alcuni dettagli per iniziare. Puoi cambiare tutto dopo.", month: "Quando vuoi viaggiare?", flexible: "Le date sono flessibili", days: "Tempo sulla strada", dayUnit: "giorni", guests: "Viaggiatori", budget: "Bilancio a persona, USD", budgetHint: "Per il viaggio a terra, esclusi i voli internazionali. Questa è la vostra preferenza, non una citazione.",
+    preferences: "Fai come vuoi", interests: "Cosa ti porta qui?", interestHint: "Scegli uno o più.", mountains: "Montagne e escursioni", lakes: "Laghi e paesaggi", culture: "Cultura e vita locale", horses: "Equitazione", winter: "Inverno &amp; freeride", pace: "Il tuo ritmo", relaxed: "Lentamente e facile", balanced: "Un po' di tutto", active: "Più avventura", transport: "Come viaggiare", driver: "Con un autista locale", selfdrive: "Guidare un noleggio 4×4", discuss: "Aiutami a scegliere", comfort: "Dove stai", mixed: "Pensioni e alberghi", hotels: "Hotel confortevoli", camping: "Più campeggio", undecided: "Aiutami a stimare", under1500: "Sotto i 1.500 dollari.", '1500to2500': "$1,500–2,500", over2500: "Oltre 2500 dollari.",
+    preview: "Vedere un percorso di esempio", validation: "Si prega di selezionare almeno un interesse.", reset: "Libera le mie scelte", saved: "Le tue scelte rimangono in questo browser quando è disponibile lo storage locale, anche quando si passano le lingue.", resetDone: "Le tue scelte sono state reimpostate.",
+    emptyTitle: "Un viaggio con la stanza per voi.", emptyText: "Laghi alti, strade di montagna, storie locali. Inizia con le tue preferenze e vedi come potrebbe apparire un programma di giorno per giorno.", emptyTag: "PROGETTATO ALLA TUA CURIOSITÀ", imageAlt: "Un viaggio di jeep attraverso le montagne del Kirghizistan",
+    resultTag: "PROGRAMMA ESEMPI", resultTitle: "Il vostro viaggio inizia a prendere forma.", exampleNotice: "Si tratta di un percorso di alto livello di campione, non di un piano generato dall'IA o di una prenotazione. Esso riflette la lunghezza selezionata; date, interessi, budget, accesso stradale e alloggio hanno ancora bisogno di una recensione personale.", winterNotice: "Per i viaggi invernali, proponiamo un percorso diverso. L'accesso ad alto livello è stagionale; questo esempio non è un itinerario invernale.", selected: "Le tue preferenze", day: "Giorno", overnight: "Area per la notte", edit: "Cambia le mie scelte", estimate: "Prezzo finale su richiesta", estimateText: "Confermeremo il percorso, i servizi, la disponibilità e il costo prima di prenotare.", inquiry: "Organizziamo il vero viaggio", inquiryText: "Lascia i tuoi contatti. Le preferenze e la via di esempio saranno incluse nella richiesta.", send: "Discutere il mio viaggio", close: "Chiudere la richiesta di viaggio", note: "Non è effettuato alcun pagamento o prenotazione in questa fase.",
+    clearConfirm: "Cancellare le scelte salvate?", confirmClear: "Cancellazione", cancel: "Tieni le mie scelte", months: ["Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno", "Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre"],
   },
   ru: {
     back: "Все путешествия", eyebrow: "ВАШ КЫРГЫЗСТАН — ВАШ ВЫБОР", title: "Хорошая поездка", accent: "начинается с вас.", intro: "Расскажите, что вам интересно. Посмотрите пример маршрута и создайте настоящее путешествие вместе с местным гидом.",

@@ -27,7 +27,7 @@ const entries = seo.publicSeoEntries();
 test("article dates, public IDs and bilingual enquiry contexts match published guides only", () => {
   const { travelGuides, findGuide } = load("lib/travel-guides.ts");
   const { publicArticleId } = load("app/[lang]/analytics-attribution.ts");
-  for (const lang of ["en", "ru"]) {
+  for (const lang of ["en", "ru", "it"]) {
     const prompts = new Set();
     for (const guide of travelGuides) {
       const path = "/guides/" + guide.slug;
@@ -54,7 +54,7 @@ test("each short journey has its own bilingual trip idea, original gallery and r
   const headings = new Set();
   for (const journey of journeys.filter(j => !j.article)) {
     assert.ok(journeyReading[journey.slug]?.length, journey.slug);
-    for (const lang of ["ru", "en"]) {
+    for (const lang of ["ru", "en", "it"]) {
       const article = journeyIdea(journey, lang);
       assert.ok(article?.title && article.subtitle && article.ctaLabel && article.ctaParagraphs.length, journey.slug);
       assert.ok(article.sections.length >= 2);
@@ -83,16 +83,16 @@ test("each short journey has its own bilingual trip idea, original gallery and r
 test("KOLFEST presents two camping options without taking bookings or advertising a price", () => {
   const journey = load("lib/journeys.ts").getJourney("summer-festival-adventure");
   const { journeyIdea } = load("app/[lang]/journeys/[slug]/journey-ideas.ts");
-  for (const lang of ["ru", "en"]) {
+  for (const lang of ["ru", "en", "it"]) {
     const article = journeyIdea(journey, lang);
     assert.match(article.title, /KOLFEST.*Kyrgyzstan 360/);
     assert.equal(article.sections.length, 2);
-    assert.match(article.sections[0].heading, /свою палатку|own tent/);
+    assert.match(article.sections[0].heading, /свою палатку|own tent|tua tenda/);
     const equipment = article.sections[1].paragraphs.join(" ");
-    for (const gear of [/палатке|tent/, /карематы|sleeping mats/, /спальные мешки|sleeping bags/, /стол|table/, /стулья|chairs/]) {
+    for (const gear of [/палатке|tent|tenda/, /карематы|sleeping mats|materassini/, /спальные мешки|sleeping bags|sacchi a pelo/, /стол|table|tavolo/, /стулья|chairs|sedie/]) {
       assert.match(equipment, gear);
     }
-    assert.match(article.ctaParagraphs[0], /не закрепляется|won’t reserve/);
+    assert.match(article.ctaParagraphs[0], /не закрепляется|won’t reserve|non riserva un posto/);
     assert.doesNotMatch(JSON.stringify(article), /USD|KGS|\d\s*сом|[$€]/);
     const meta = seo.metadataFor(lang, "/journeys/" + journey.slug);
     assert.match(meta.title, /KOLFEST 2027/);
@@ -117,7 +117,7 @@ for (const [id, journey, data, count, start, end] of [
     assert.deepEqual(stages.flatMap(s => days.slice(s.start - 1, s.end)), days);
     assert.equal(route.days[0][0], start);
     assert.equal(route.days.at(-1).at(-1), end);
-    for (const lang of ["ru", "en"]) {
+    for (const lang of ["ru", "en", "it"]) {
       const article = story.article[lang];
       assert.equal(offer[lang].source, id);
       assert.ok(article.ctaLinks.some(link => link.href === path));
@@ -132,7 +132,7 @@ for (const [id, journey, data, count, start, end] of [
 
 test("the summer edition retains all 25 days and leaves the autumn trip dates in the journal", () => {
   const { centralAsiaSummerDays, expeditionDays } = load("lib/central-asia-days.ts");
-  for (const lang of ["ru", "en"]) {
+  for (const lang of ["ru", "en", "it"]) {
     const summer = centralAsiaSummerDays(lang);
     assert.equal(summer.length, 25);
     summer.forEach((day, index) => {
@@ -143,11 +143,11 @@ test("the summer edition retains all 25 days and leaves the autumn trip dates in
       assert.equal(day.date, "");
       assert.ok(day.overnight && day.description);
       assert.ok(original[lang].date);
-      assert.doesNotMatch(day.description, /октября|ноября|October|November/i);
+      assert.doesNotMatch(day.description, /октября|ноября|October|November|ottobre|novembre/i);
     });
-    assert.match(expeditionDays[0][lang].description, /8 (October|октября)/);
-    assert.match(summer[23].description, /reserve|запасе/);
-    assert.match(summer[24].overnight, /Airport|Аэропорт/);
+    assert.match(expeditionDays[0][lang].description, /8 (October|октября|ottobre)/);
+    assert.match(summer[23].description, /reserve|запасе|riserva/);
+    assert.match(summer[24].overnight, /Airport|Аэропорт|Aeroporto/);
   }
 });
 
@@ -162,7 +162,7 @@ test("guide index, article metadata and real map destinations agree in both lang
   assert.deepEqual(guideTopics.flatMap(topic => topic.guides), travelGuides.slice(1));
   assert.equal(new Set(guideTopics.map(t => t.id)).size, guideTopics.length);
   assert.deepEqual(new Set(travelGuides.flatMap(relatedGuides)), new Set(travelGuides));
-  for (const lang of ["en", "ru"]) {
+  for (const lang of ["en", "ru", "it"]) {
     const index = seo.pageSchema(lang, "/guides")["@graph"];
     assert.ok(index.some(x => x["@type"] === "CollectionPage"));
     const list = index.find(x => x["@type"] === "ItemList").itemListElement;
@@ -208,7 +208,7 @@ test("guide maps, real photos and further reading work across languages", () => 
     const more = relatedGuides(guide);
     assert.equal(new Set(more).size, 2);
     assert.ok(more.every(item => item !== guide && travelGuides.includes(item)));
-    for (const lang of ["ru", "en"]) {
+    for (const lang of ["ru", "en", "it"]) {
       for (const section of guide[lang].sections) {
         assert.ok(section.heading && section.paragraphs.length);
         if (section.map) assert.ok(section.mapLabel && section.map.startsWith("/map?"));
@@ -229,15 +229,16 @@ test("guide attribution never includes arbitrary slugs, routes or user input", (
   assert.equal(publicAnalyticsPath("/ru/guides/foo/bar"), undefined);
 });
 
-test('sitemap covers each published EN/RU page exactly once; excludes noncanonical and private URLs', () => {
+test('sitemap covers each published EN/RU/IT page exactly once; excludes noncanonical and private URLs', () => {
   const urls = sitemap();
-  assert.equal(urls.length, Object.keys(entries).length * 2);
+  assert.equal(urls.length, Object.keys(entries).length * 3);
   assert.equal(new Set(urls.map(x => x.url)).size, urls.length);
-  assert.ok(urls.every(x => /^https:\/\/www\.kyrgyzstan360\.com\/(en|ru)(\/|$)/.test(x.url)));
+  assert.ok(urls.every(x => /^https:\/\/www\.kyrgyzstan360\.com\/(en|ru|it)(\/|$)/.test(x.url)));
   assert.ok(urls.every(x => !/\/admin|\/account|\/api|\/route-pdf|\/plan-my-trip|\?|\/detail$/.test(x.url)));
   for (const { url, alternates } of urls) {
     const { languages } = alternates;
-    assert.ok([languages.en, languages.ru].includes(url));
+    assert.ok([languages.en, languages.ru, languages.it].includes(url));
+    assert.ok(urls.find(x => x.url === languages.it));
     assert.equal(languages['x-default'], languages.en);
     assert.ok(urls.find(x => x.url === languages.en));
     assert.ok(urls.find(x => x.url === languages.ru));

@@ -25,6 +25,12 @@ const copy = {
     storiesTitle: "Explore our travel stories", storiesText: "Discover the places we’ve explored together with our travelers.", storiesLink: "Explore stories",
     whyTitle: "Why travel with us", whyText: "Meet the local team that plans the route, selects guides and helps make the trip happen.", whyLink: "How we work",
   },
+  it: {
+    title: "Organizza il tuo viaggio", description: "Raccontaci cosa vorresti vedere e quanti giorni hai a disposizione. Emil e le guide locali ti proporranno un itinerario su misura.",
+    mapTitle: "Non sai cosa vedere in Kirghizistan?", mapText: "Esplora la mappa, scegli le tappe e crea il tuo itinerario.", mapLink: "Apri la mappa",
+    storiesTitle: "Storie di viaggio", storiesText: "Scopri i luoghi che abbiamo esplorato insieme ai nostri ospiti.", storiesLink: "Leggi le storie",
+    whyTitle: "Perché viaggiare con noi", whyText: "Conosci le persone che sul posto organizzano il viaggio, scelgono le guide e preparano l’itinerario.", whyLink: "Come lavoriamo",
+  },
   ru: {
     title: "Спланируем вашу поездку", description: "Расскажите, что вам интересно и сколько у вас дней. Эмиль и местные гиды предложат подходящий маршрут.",
     mapTitle: "Не знаете, что посмотреть в Кыргызстане?", mapText: "Изучите карту, выберите интересные места и соберите свой маршрут.", mapLink: "Открыть карту",
@@ -49,7 +55,7 @@ export default async function PlanYourTrip({ params, searchParams }: PageProps<"
   let context = guide?.inquiry[lang].context ?? (typeof query.trip === "string" ? query.trip.slice(0, 1500) : "");
   const bookRoute = !query.source && !query.trip && !query.stops && !query.guide
     ? catalog.guides.find(route => route.days.length === 3 && route.id === query.bookRoute) : undefined;
-  if (bookRoute) context = (lang === "ru" ? "Джип-тур с гидом · " : "Guided jeep tour · ") + bookRoute[lang];
+  if (bookRoute) context = (lang === "it" ? "Tour in fuoristrada con guida · " : lang === "ru" ? "Джип-тур с гидом · " : "Guided jeep tour · ") + bookRoute[lang];
   let routeHref = bookRoute ? `/${lang}/map?guide=${bookRoute.id}&view=tours` : "";
   if (typeof query.stops === "string" && !query.source && !query.trip) {
     const { guestPoints, guestStops } = await import("@/lib/travel/map-intent");
@@ -57,7 +63,7 @@ export default async function PlanYourTrip({ params, searchParams }: PageProps<"
     if (guestStops(stops)) {
       routeHref = `/${lang}/map?stops=${stops.join(",")}`;
       const title = stops.map(id => guestPoints[id][lang]).join(" → ");
-      const intro = lang === "ru" ? "Прошу рассчитать поездку по маршруту. " : "Please quote this route for me. ";
+      const intro = lang === "it" ? "Vorrei un preventivo per questo itinerario. " : lang === "ru" ? "Прошу рассчитать поездку по маршруту. " : "Please quote this route for me. ";
       // Long translated names can exceed the lead field limit. Keep the entire route in that case.
       context = intro + (intro.length + title.length <= 1500 ? title : routeHref);
     }
@@ -74,7 +80,7 @@ export default async function PlanYourTrip({ params, searchParams }: PageProps<"
     query.utm_medium === "referral";
   const mapTrip = !query.source && !routeHref ? routes.find(route =>
     ["individual", "group", "highland-loop"].includes(route.id) &&
-    (["en","ru"] as const).some(language => referral
+    (["en","ru","it"] as const).some(language => referral
       ? context.includes(route.title[language]) : context === route.title[language])) : undefined;
   const routeId = mapTrip?.id ?? query.source;
   const source = typeof routeId === "string" && Object.hasOwn(journeySources, routeId)
@@ -83,7 +89,7 @@ export default async function PlanYourTrip({ params, searchParams }: PageProps<"
   const initialDuration = bookRoute ? String(bookRoute.days.length) : source && journeySources[source] && duration === journeySources[source] ? journeySources[source] : "";
   const initialTravelers = typeof query.travelers === "string" && /^([1-9]\d?|100)$/.test(query.travelers) ? query.travelers : "";
   const initialTravelDates = typeof query.dates === "string" ? query.dates.slice(0, 180) : "";
-  const from = typeof query.from === "string" && /^\/(ru|en)(?:\/(?:rent|winter-freeride|about-emil|journeys|(?:tours|experiences|journeys)\/[a-z0-9-]+))?$/.test(query.from) ? query.from : "";
+  const from = typeof query.from === "string" && /^\/(ru|en|it)(?:\/(?:rent|winter-freeride|about-emil|journeys|(?:tours|experiences|journeys)\/[a-z0-9-]+))?$/.test(query.from) ? query.from : "";
   return <>
     <header className="k360-header trip-header">
       <LocalizedAnchor className="k360-brand" href="/"><SiteMark /></LocalizedAnchor>
@@ -101,7 +107,7 @@ export default async function PlanYourTrip({ params, searchParams }: PageProps<"
     </header>
     <TripRequestForm key={JSON.stringify(query)} page={routeHref ? `/${lang}/map` : from || (source === "winter-freeride-8-days" ? "/" + lang + "/winter-freeride" : source.startsWith("journey-") ? "/" + lang + "/journeys/" + source.slice(8) : source ? "/" + lang + "/tours/" + source : "")} locale={lang} routeHref={routeHref} context={context} initialDuration={initialDuration} initialTravelers={initialTravelers} initialTravelDates={initialTravelDates} source={source} />
     <div className="after-request"><MiniGuide /></div>
-    <section className="trip-supporting-links" aria-label={lang === "ru" ? "Полезные ссылки" : "Helpful links"}>
+    <section className="trip-supporting-links" aria-label={lang === "it" ? "Link utili" : lang === "ru" ? "Полезные ссылки" : "Helpful links"}>
       <article><h2>{text.storiesTitle}</h2><p>{text.storiesText}</p><a href={`/${lang}/journeys`}>{text.storiesLink} <span>→</span></a></article>
       <article><h2>{text.whyTitle}</h2><p>{text.whyText}</p><a href={`/${lang}/#why-travel-with-us`}>{text.whyLink} <span>→</span></a></article>
     </section>

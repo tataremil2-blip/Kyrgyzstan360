@@ -4,7 +4,7 @@ export const budgetGuide: TravelGuide = {
   published: "2026-12-20", updated: "2026-12-20",
   inquiry: {
     ru: { label: "Узнать стоимость тура на 8 дней", context: "Прошу рассчитать 8-дневную поездку на внедорожнике через Сон-Куль и Кёль-Суу с водителем для нашей группы." },
-    en: { label: "Get a quote for the 8-day trip", context: "Please quote the 8-day 4×4 trip via Song-Kul and Kel-Suu with a driver for our group." },
+    en: { label: "Get a quote for the 8-day trip", context: "Please quote the 8-day 4×4 trip via Song-Kul and Kel-Suu with a driver for our group." }, it: { label: "Richiedi un preventivo per il viaggio di 8 giorni", context: "Vi preghiamo di citare il viaggio di 8 giorni 4×4 via Song-Kul e Kel-Suu con un driver per il nostro gruppo." },
   },
   slug: "kyrgyzstan-road-trip-cost",
   image: "/field/mountain-bend.webp",
@@ -106,5 +106,53 @@ export const budgetGuide: TravelGuide = {
     tip: "Ask your yurt host whether dinner is included. If it is, adjust your food budget so you only count it once. Download the PDF estimate and check it with your travel companions.",
     relatedLabel: "A 10-day alternative with a guide",
     mapLabel: "Estimate the 10-day alternative on the map",
+  },
+  it: {
+    title: "Quanto costa un viaggio di 8 giorni in Kirghizistan?",
+    description: "Come quattro viaggiatori hanno diviso il costo di un noleggio 4×4, sette notti e un deposito rimborsabile su un viaggio di strada da Bishkek a Song-Kul e Kel-Suu.",
+    category: "Bilancio di viaggio",
+    alt: "Due 4×4 arrotondano una curva su una montagna innevata",
+    lead: "Quattro persone che condividono un noleggio 4×4 spenderebbero circa $909 ciascuno su questo anello di otto giorni. Nel nostro esempio, il gruppo ha anche bisogno di $700 per un deposito rimborsabile quando si raccoglie la macchina.",
+    tableTitle: "A KyrgyzMap stima per quattro viaggiatori",
+    rows: [
+      ["Viaggio tondo da Bishkek", "1,726 km"],
+      ["Gruppo totale compreso deposito", "$4,334.54"],
+      ["Deposito rimborsabile per un veicolo", "$700"],
+      ["Spese di gruppo dopo un rimborso completo", "$3,634.54"],
+      ["Per persona per il viaggio", "≈ $908.64"],
+      ["Per persona al giorno", "≈ $113.58"],
+    ],
+    sections: [
+      {
+        heading: "Come dividere il deposito di affitto",
+        paragraphs: [
+          "Se dividete tutto allo stesso modo, mettete da parte un extra di $175 ciascuno. Acconsenti a chi pagherà il deposito presso il banco di noleggio e come restituiranno la quota di tutti una volta che il rimborso verrà.",
+          "Sottrarre il deposito completo $700 da $4,334.54 e si ottiene $3,634.54 in spese di viaggio. Dividere da quattro viaggiatori e poi per otto giorni per una media giornaliera di $113.58 ciascuno.",
+        ],
+      },
+      {
+        heading: "Perché le fermate si pernotano la materia",
+        paragraphs: [
+          "La nostra prima mappa aveva solo 12 fermate. Venne a 1.668 km e $3,621.26 dopo il rimborso. Nel percorso completo abbiamo segnato anche Naryn, Kaji-Sai e il ritorno a Karakol dopo Altyn Arashan. Tali modifiche hanno aggiunto circa 58 km e 13.28 dollari per l'intero gruppo.",
+          "Una scelta a Kel-Suu può fare una differenza più grande. A circa $50 per il pilota, quattro cavalli costano $200. Un trasferimento locale per il gruppo costa circa 150 dollari. Controlla i prezzi al campo e vedi quale opzione hai già incluso nella calcolatrice.",
+        ],
+      },
+      {
+        heading: "Dove aggiungere una notte in più",
+        paragraphs: [
+          "Passiamo le prime quattro notti a Chon-Kemin, a Song-Kul, a Tash Rabat e a Kok-Kiya. Allora rimaniamo a Naryn, Kaji-Sai e Karakol. Se i vostri ospiti pagano per ospite, moltiplicare il tasso di notte medio per sette notti e quattro ospiti.",
+          "Vuoi una giornata intera a Kel-Suu? Sotto “Dates & stays”, prolungare il viaggio a nove giorni e aggiungere una seconda notte a Kok-Kiya. Accanto a quella notte in più alloggio, permettono di un altro giorno di noleggio auto e pasti per quattro.",
+        ],
+      },
+      {
+        heading: "Come confrontare un viaggio guidato",
+        paragraphs: [
+          "Mantenere le stesse date e dimensione del gruppo e passare a “Guided jeep tour”. La stima ora copre il tempo del conducente, i pasti e la sistemazione, nonché il chilometraggio del veicolo. Confrontare quella cifra con il vostro auto-drive totale dopo il rimborso del deposito. Emil confermerà il prezzo del tour su richiesta.",
+        ],
+      },
+    ],
+    tip: "Chiedi al tuo ospite se la cena è inclusa. Se è così, regolare il budget alimentare in modo da contarlo solo una volta. Scarica la stima PDF e controllala con i tuoi compagni di viaggio.",
+    relatedLabel: "Un'alternativa di 10 giorni con una guida",
+    mapLabel: "Stimare l'alternativa di 10 giorni sulla mappa",
   },
 };

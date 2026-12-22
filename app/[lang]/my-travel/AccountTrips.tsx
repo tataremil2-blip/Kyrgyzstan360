@@ -8,14 +8,14 @@ import {tourStopIds} from "@/lib/trip-pdf/tour-program.mjs";
 import "./account-trips.css";
 
 type Change="rename"|"remove"|"restore";
-type Copy={ru:string;en:string};
+type Copy={ru:string;en:string;it:string};
 type Guide=Copy&{id:string;days:(Copy&{ids:string[]})[];season:Copy};
 
 export default function AccountTrips({lang,owner,emil,directory,placeLabels,guideLabels,tourLabels}:{
-  lang:"ru"|"en";owner:string;emil:Guide[];directory:ReactNode;
+  lang:"ru" | "en" | "it";owner:string;emil:Guide[];directory:ReactNode;
   placeLabels:Record<string,string>;guideLabels:Record<string,string>;tourLabels:Record<string,string>
 }){
-  const t=(en:string,ru:string)=>lang==="ru"?ru:en;
+  const t=(en:string,ru:string, it: string)=>lang === "ru" ? ru : lang === "it" ? it : en;
   const [tab,select]=useState("saved");
   const [library,setLibrary]=useState<LocalTrips|null>();
   const saved=library?.saved??[];
@@ -55,22 +55,22 @@ export default function AccountTrips({lang,owner,emil,directory,placeLabels,guid
     // estimates and favourites even if another tab has just updated them.
     const data=readLocalTrips(owner);
     const problem=()=>setError({message:t("Couldn’t save changes in this browser. Check site storage and try again.",
-      "Не удалось сохранить изменения в браузере. Проверьте доступ к данным сайта и повторите попытку."),reload:true});
+      "Не удалось сохранить изменения в браузере. Проверьте доступ к данным сайта и повторите попытку.", "Impossibile salvare le modifiche nel browser. Controlla lo spazio disponibile per il sito e riprova."),reload:true});
     if(!data)return problem();
     const source=action==="restore"?data.trash:data.saved;
     const item=source.find(r=>r.key===route.key);
     if(!item||!samePlan(item,route)||item.name!==route.name||
       (action==="rename"&&(item.name??"")!==edit?.original)){
-      setError({message:t("This route has changed. Refresh the list.","Маршрут изменился. Обновите список."),reload:true});
+      setError({message:t("This route has changed. Refresh the list.","Маршрут изменился. Обновите список.", "L’itinerario è cambiato. Aggiorna l’elenco."),reload:true});
       return;
     }
     if(action==="restore"){
       if(data.saved.length>=30){
-        setError({message:t("Remove a saved route to free up space.","Удалите один из сохранённых маршрутов, чтобы освободить место.")});
+        setError({message:t("Remove a saved route to free up space.","Удалите один из сохранённых маршрутов, чтобы освободить место.", "Rimuovi un itinerario salvato per liberare spazio.")});
         return;
       }
       if(data.saved.some(r=>r.key===item.key||samePlan(r,item))){
-        setError({message:t("This route is already saved.","Этот маршрут уже сохранён.")});
+        setError({message:t("This route is already saved.","Этот маршрут уже сохранён.", "Questo itinerario è già salvato.")});
         return;
       }
       data.trash=data.trash.filter(r=>r!==item);
@@ -82,43 +82,43 @@ export default function AccountTrips({lang,owner,emil,directory,placeLabels,guid
     if(!writeLocalTrips(owner,data))return problem();
     setEdit(undefined);
     setUndo(action==="remove"?item:undefined);
-    setStatus(action==="remove"?t("Trip removed.","Поездка удалена."):action==="restore"?t("Trip restored.","Поездка восстановлена."):t("Trip name saved.","Название сохранено."));
+    setStatus(action==="remove"?t("Trip removed.","Поездка удалена.", "Viaggio rimosso."):action==="restore"?t("Trip restored.","Поездка восстановлена.", "Viaggio ripristinato."):t("Trip name saved.","Название сохранено.", "Nome del viaggio salvato."));
   }
   return <section className="mt-library">
     {library===null&&<p role="alert">{t("The browser couldn’t read your saved trips. Check site storage and reload the page.",
-      "Не удалось прочитать сохранённые поездки. Проверьте доступ к данным сайта в браузере и обновите страницу.")}</p>}
+      "Не удалось прочитать сохранённые поездки. Проверьте доступ к данным сайта в браузере и обновите страницу.", "Il browser non riesce a leggere i viaggi salvati. Controlla lo spazio disponibile per il sito e ricarica la pagina.")}</p>}
     {library&&<BudgetLibrary owner={owner} lang={lang} rows={library.estimates}/>}
 
-    <nav className="mt-tools" aria-label={t("My travel library","Мои поездки")}>
-      {Object.entries({saved:t("Saved","Сохранённые")+" · "+saved.length,stars:t("Favourites","Избранное")+" · "+stars.length,
-        emil:t("Emil’s routes","Маршруты Эмиля")+" · "+emil.length,contacts:t("Contacts","Контакты")}).map(([key,label])=>
+    <nav className="mt-tools" aria-label={t("My travel library","Мои поездки", "I miei viaggi")}>
+      {Object.entries({saved:t("Saved","Сохранённые", "Salvati")+" · "+saved.length,stars:t("Favourites","Избранное", "Preferiti")+" · "+stars.length,
+        emil:t("Emil’s routes","Маршруты Эмиля", "Gli itinerari di Emil")+" · "+emil.length,contacts:t("Contacts","Контакты", "Contatti")}).map(([key,label])=>
         <button key={key} aria-pressed={tab===key} onClick={()=>select(key)}>{label}</button>)}
     </nav>
     {tab==="contacts"?directory:tab==="emil"?<>
-      <h2>{t("Routes by Emil Zakirov","Авторские маршруты Эмиля")}</h2>
+      <h2>{t("Routes by Emil Zakirov","Авторские маршруты Эмиля", "Itinerari di Emil Zakirov")}</h2>
       <div className="mt-cards">{emil.map(g=><article key={g.id}>
-        <div className="mt-meta">{g.days.length} {t("d","дн.")} · {g.season[lang]}</div>
+        <div className="mt-meta">{g.days.length} {t("d","дн.", "g")} · {g.season[lang]}</div>
         <h3>{g[lang]}</h3>
-        <details><summary>{t("Day by day","Программа по дням")}</summary>{g.days.map((d,i)=><p key={i}>{i+1}. {d[lang]}</p>)}</details>
+        <details><summary>{t("Day by day","Программа по дням", "Giorno per giorno")}</summary>{g.days.map((d,i)=><p key={i}>{i+1}. {d[lang]}</p>)}</details>
         <div className="mt-guide-actions">
-          <a className="mt-link" href={url+"?guide="+g.id}>{t("View on map","На карте")} →</a>
+          <a className="mt-link" href={url+"?guide="+g.id}>{t("View on map","На карте", "Vedi sulla mappa")} →</a>
           <ShareLink lang={lang} ids={tourStopIds(g)} guide={g.id} days={g.days.length}/>
         </div>
       </article>)}</div>
     </>:tab==="stars"?<div className="mt-saved">
       {stars.map(id=><div key={id}><a href={url+"?place="+id}>{name(id)} →</a></div>)}
-      {library&&!stars.length&&<p>{t("Tap the star on a place to save it here.","Нажмите звезду в карточке места, чтобы добавить его в избранное.")}</p>}
+      {library&&!stars.length&&<p>{t("Tap the star on a place to save it here.","Нажмите звезду в карточке места, чтобы добавить его в избранное.", "Tocca la stella di un luogo per salvarlo qui.")}</p>}
     </div>:<div className="mt-trip-list" aria-busy={library===undefined}>
-      <h2>{t("Saved routes","Мои маршруты")}</h2>
+      <h2>{t("Saved routes","Мои маршруты", "Itinerari salvati")}</h2>
       <div className="mt-trip-feedback">
         <div role="status">{status}
-          {undo&&!edit&&trash.some(item=>item.key===undo.key)&&<button onClick={()=>change("restore",undo)}>{t("Undo","Отменить удаление")}</button>}
+          {undo&&!edit&&trash.some(item=>item.key===undo.key)&&<button onClick={()=>change("restore",undo)}>{t("Undo","Отменить удаление", "Annulla")}</button>}
         </div>
         {error&&<p role="alert">{error.message}
-          {error.reload&&<button onClick={()=>window.location.reload()}>{t("Reload","Обновить")}</button>}
+          {error.reload&&<button onClick={()=>window.location.reload()}>{t("Reload","Обновить", "Ricarica")}</button>}
         </p>}
       </div>
-      {library&&!saved.length&&<p>{t("Trips you save on the map will appear here.","Здесь появятся маршруты, которые вы сохраните на карте.")}</p>}
+      {library&&!saved.length&&<p>{t("Trips you save on the map will appear here.","Здесь появятся маршруты, которые вы сохраните на карте.", "Qui troverai i viaggi che salvi sulla mappa.")}</p>}
       {saved.map((route,index)=>{
         const key=route.key??String(index),label=title(route);
         return <article key={key} className="mt-trip-item">
@@ -130,41 +130,41 @@ export default function AccountTrips({lang,owner,emil,directory,placeLabels,guid
             e.preventDefault();
             change("rename",route,edit.name.trim());
           }}>
-            <label>{t("Trip name","Название поездки")}
+            <label>{t("Trip name","Название поездки", "Nome del viaggio")}
               <input autoFocus maxLength={60} autoComplete="off" value={edit.name}
-                placeholder={t("E.g. June by the lake","Например, июнь на озере")}
+                placeholder={t("E.g. June by the lake","Например, июнь на озере", "Es. Giugno al lago")}
                 onChange={e=>setEdit({...edit,name:e.target.value})}/>
             </label>
-            <button className="mt-primary" disabled={edit.original===edit.name.trim()}>{edit.name.trim()||!edit.original?t("Save","Сохранить"):t("Reset name","Сбросить название")}</button>
-            <button type="button" onClick={()=>{setEdit(undefined);setError(undefined)}}>{t("Cancel","Отмена")}</button>
+            <button className="mt-primary" disabled={edit.original===edit.name.trim()}>{edit.name.trim()||!edit.original?t("Save","Сохранить", "Salva"):t("Reset name","Сбросить название", "Ripristina nome")}</button>
+            <button type="button" onClick={()=>{setEdit(undefined);setError(undefined)}}>{t("Cancel","Отмена", "Annulla")}</button>
           </form>:<div className="mt-trip-actions" role="group" aria-label={label}>
             <button disabled={!!edit} onClick={()=>{
               setEdit({key,name:route.name??"",original:route.name??""});setError(undefined);setStatus("");setUndo(undefined);
-            }}>{route.name?t("Rename","Переименовать"):t("Name trip","Назвать")}</button>
+            }}>{route.name?t("Rename","Переименовать", "Rinomina"):t("Name trip","Назвать", "Dai un nome al viaggio")}</button>
             <button type="button" disabled={!!edit} onClick={()=>{
               setError(undefined);
               try{
                 downloadRouteFile(route);
-                setStatus(t("Open the .json file in My route on the map.", "Откройте файл .json на карте в разделе «Мой маршрут»."));
+                setStatus(t("Open the .json file in My route on the map.", "Откройте файл .json на карте в разделе «Мой маршрут».", "Apri il file .json in «Il mio itinerario» sulla mappa."));
               }catch{
-                setError({message:t("Couldn’t download this route.", "Не удалось скачать маршрут.")});
+                setError({message:t("Couldn’t download this route.", "Не удалось скачать маршрут.", "Impossibile scaricare questo itinerario.")});
               }
-            }}>{t("Download file","Скачать файл")}</button>
-            <button disabled={!!edit} onClick={()=>change("remove",route)}>{t("Remove","Удалить")}</button>
+            }}>{t("Download file","Скачать файл", "Scarica file")}</button>
+            <button disabled={!!edit} onClick={()=>change("remove",route)}>{t("Remove","Удалить", "Rimuovi")}</button>
             <ShareLink lang={lang} ids={route.ids} guide={route.guide} tour={route.tour}
               days={route.days} nights={route.nights} via={route.via}/>
           </div>}
         </article>;
       })}
       {!!trash.length&&<details className="mt-trip-trash">
-        <summary>{t("Recently deleted","Недавно удалённые")} · {trash.length}</summary>
-        <p>{t("You can restore up to 30 recently deleted trips.","Можно восстановить до 30 последних удалённых поездок.")}</p>
+        <summary>{t("Recently deleted","Недавно удалённые", "Eliminati di recente")} · {trash.length}</summary>
+        <p>{t("You can restore up to 30 recently deleted trips.","Можно восстановить до 30 последних удалённых поездок.", "Puoi recuperare fino a 30 viaggi eliminati di recente.")}</p>
         {trash.map((route,index)=>{
           const exists=saved.some(r=>samePlan(r,route));
           return <div key={route.key??index} className="mt-trip-item">
             <strong>{title(route)}</strong>
             <button disabled={!!edit||exists} onClick={()=>change("restore",route)}>
-              {exists?t("Already saved","Уже сохранено"):t("Restore","Восстановить")}
+              {exists?t("Already saved","Уже сохранено", "Già salvato"):t("Restore","Восстановить", "Ripristina")}
             </button>
           </div>;
         })}

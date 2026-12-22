@@ -3,7 +3,7 @@ import type { NightPlan } from "./types";
 // A town between pins belongs to a particular visit, even on a return trip.
 // Show only the place and distance, never the planner's internal matching key.
 export function stayLabels(
-  ids: string[], stays: NightPlan, lang: "en" | "ru", name: (id: string) => string,
+  ids: string[], stays: NightPlan, lang: "en" | "ru" | "it", name: (id: string) => string,
   format: "itinerary" | "table" = "itinerary",
 ) {
   const ru = lang === "ru";
@@ -22,9 +22,9 @@ export function stayLabels(
     while (via[next]?.after === i) {
       const stop = between[next];
       const { label, count, km } = via[next++];
-      const town = label ?? (ru ? "Место уточняется" : "To be confirmed");
+      const town = label ?? (lang === "it" ? "Da confermare" : ru ? "Место уточняется" : "To be confirmed");
       // Published programmes supply a name without a measured position.
-      const parts = label && format === "table" ? [town] : [ru ? "По пути" : "On the way", town];
+      const parts = label && format === "table" ? [town] : [lang === "it" ? "Sulla strada" : ru ? "По пути" : "On the way", town];
       if (km > 0) parts.push(kilometers.format(km) + (ru ? " км" : " km"));
       const text = label && !km ? label : parts.join(" · ");
       visits.push({ label: text, nights: count, key: stop.key, town: stop.label?.en });

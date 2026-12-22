@@ -137,7 +137,7 @@ test("1,500 measured km gives seven nights, counting towns and unconfirmed stays
   assert.equal(q.stays.via.reduce((n,v)=>n+v.count,0),6);
   assert.equal(q.stays.via.filter(v=>!v.label).length,5);
   assert.deepEqual(q.stays.via.find(v=>v.label),{
-    after:2,key:nightFixture.naryn.id,count:1,km:600,label:{en:"Naryn",ru:"Нарын"},
+    after:2,key:nightFixture.naryn.id,count:1,km:600,label:{en:"Naryn",ru:"Нарын",it:"Naryn"},
   });
   assert.equal(q.lodging,7*4*30);
   assert.equal(q.meals,8*4*25);
@@ -226,4 +226,19 @@ test("Missing, malformed and incomplete road legs never become zero-price journe
   assert.equal(request.amount,null);
   state.legs = [leg(0),leg(12450)];
   assert.equal((await call("budget",{route,input:{}})).roadKm,12.45);
+});
+
+test("Legacy rate sheets get built-in Italian labels, and custom Italian labels survive round trips",()=>{
+  const {parseRates}=moduleFor("trip-budget/rates")({
+    "server-only":{}, "node:crypto":{randomUUID}, "@/lib/travel/cloud":{Reject},
+    "@/lib/trip-pdf/catalog.json":{default:catalog}, "./default-rates":{defaultRates}
+  });
+  const old=structuredClone(defaultRates);
+  for(const a of old.activities)delete a.label.it;
+  const current=parseRates(old);
+  assert.deepEqual(current,defaultRates);
+  current.activities[0].label.it="Permesso di frontiera";
+  assert.deepEqual(parseRates(current),current);
+  current.activities[0].label.it=null;
+  assert.throws(()=>parseRates(current),{status:400});
 });

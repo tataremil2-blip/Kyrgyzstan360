@@ -15,8 +15,8 @@ export default function GroupDepartureCalendar({ departures, duration, amount }:
   const [selectedDate, setSelectedDate] = useState("");
 
   return <section className="k360-container gt-section" id="departures" aria-labelledby="group-departures-title">
-    <h2 id="group-departures-title">{ru ? "Даты выездов в 2027 году" : "2027 departures"}</h2>
-    <p>{ru ? "Выберите заезд. В первый день выезжаем из Бишкека рано утром, в последний возвращаемся вечером. Для сентябрьских поездок дорогу через горы согласуем по погоде."
+    <h2 id="group-departures-title">{locale === "it" ? "Partenze 2027" : ru ? "Даты выездов в 2027 году" : "2027 departures"}</h2>
+    <p>{locale === "it" ? "Scegli la data di partenza. Partiamo da Bishkek la mattina presto e rientriamo in città la sera dell’ultimo giorno. A settembre decidiamo il percorso in montagna in base al meteo." : ru ? "Выберите заезд. В первый день выезжаем из Бишкека рано утром, в последний возвращаемся вечером. Для сентябрьских поездок дорогу через горы согласуем по погоде."
       : "Choose a departure. We leave Bishkek early on the first day and return in the evening on the last. In September we’ll confirm the mountain route based on the weather."}</p>
     <div className="gt-months">
       {departures.map(({ month, dates }) => <div key={month}>
@@ -38,12 +38,12 @@ export default function GroupDepartureCalendar({ departures, duration, amount }:
       <div>
         <button type="button" className="gt-close" aria-label={translate("Close booking form")}
           onClick={() => dialog.current?.close()}>×</button>
-        <p className="k360-kicker">{ru ? `Групповой тур · ${duration} дней` : `Group tour · ${duration} days`}</p>
+        <p className="k360-kicker">{locale === "it" ? `Tour di gruppo · ${duration} giorni` : ru ? `Групповой тур · ${duration} дней` : `Group tour · ${duration} days`}</p>
         <h2 id="group-booking-title">{selectedDate}</h2>
-        <div className="gt-price"><strong>{amount}</strong><span>{ru ? "за человека" : "per person"}</span></div>
+        <div className="gt-price"><strong>{amount}</strong><span>{locale === "it" ? "per persona" : ru ? "за человека" : "per person"}</span></div>
         {selectedDate && <InquiryForm compact groupBooking tour="Group expedition" preferredDates={selectedDate}
-          duration={duration} submitLabel={ru ? "Оставить заявку" : "Request a place"} />}
-        <p className="gt-request-note">{ru ? "Подача заявки бесплатна. Место закрепим после подтверждения и предоплаты 20%." : "There is no charge to enquire. Your place is secured after confirmation and a 20% deposit."}</p>
+          duration={duration} submitLabel={locale === "it" ? "Richiedi un posto" : ru ? "Оставить заявку" : "Request a place"} />}
+        <p className="gt-request-note">{locale === "it" ? "La richiesta è gratuita. Il posto è riservato dopo la conferma e il versamento dell’acconto del 20%." : ru ? "Подача заявки бесплатна. Место закрепим после подтверждения и предоплаты 20%." : "There is no charge to enquire. Your place is secured after confirmation and a 20% deposit."}</p>
       </div>
     </dialog>
   </section>;

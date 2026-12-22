@@ -10,13 +10,13 @@ export const metadata = {robots:{index:false, follow:false}};
 
 export default async function TripRates({ params }: { params: Promise<{lang:string}> }) {
   const {lang} = await params;
-  if (lang !== "en" && lang !== "ru") notFound();
+  if (lang !== "en" && lang !== "ru" && lang !== "it") notFound();
   const key = (await cookies()).get(sessionName)?.value;
   if (!await rateAdministrator(key)) notFound();
   const rates = await loadRates().catch(() => null);
   if (!rates) return <p role="alert">{lang === "ru"
     ? "Тарифы временно недоступны. Обновите страницу позже."
-    : "Rates are temporarily unavailable. Reload this page later."}</p>;
-  const places = Object.entries(catalog.points).map(([id, { ru, en }]) => ({ id, ru, en }));
+    : lang === "it" ? "Le tariffe non sono disponibili al momento. Ricarica la pagina più tardi." : "Rates are temporarily unavailable. Reload this page later."}</p>;
+  const places = Object.entries(catalog.points).map(([id, { ru, en, it }]) => ({ id, ru, en, it }));
   return <RateEditor initial={rates} places={places} locale={lang} />;
 }

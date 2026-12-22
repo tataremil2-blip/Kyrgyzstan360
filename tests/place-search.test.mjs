@@ -6,9 +6,9 @@ import {createPlaceSearch} from "../lib/travel/place-search.mjs";
 const {points} = JSON.parse(readFileSync(new URL("../lib/trip-pdf/catalog.json", import.meta.url), "utf8"));
 const search = createPlaceSearch(points);
 
-test("every map point is discoverable by either display name regardless of UI language", () => {
-  for (const [id, {ru, en}] of Object.entries(points)) {
-    for (const name of [ru, en]) {
+test("every map point is discoverable by any display name regardless of UI language", () => {
+  for (const [id, {ru, en, it}] of Object.entries(points)) {
+    for (const name of [ru, en, it]) {
       assert.ok(search(name).includes(id), name);
       assert.ok(search(name.toUpperCase().replace(/[-–—]/g, " ")).includes(id), name);
     }

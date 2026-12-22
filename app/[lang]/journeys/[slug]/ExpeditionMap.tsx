@@ -10,7 +10,7 @@ import "../../tour-route-map.css";
 // planning snapshot, not a GPS trace or a source for the guide's daily distances.
 type Lines = Record<string, number[][]>;
 type RouteData = {
-  points: Record<string, { lng: number; lat: number; ru: string; en: string }>;
+  points: Record<string, { lng: number; lat: number; ru: string; en: string; it: string }>;
   roads: Lines; tracks?: Lines; walks?: Lines; days: string[][];
 };
 
@@ -59,18 +59,18 @@ export default function ExpeditionMap({ lang, start, end, route }: MapProps & {r
   const ru = lang === "ru";
   return <>
     <TourStreetMap lang={lang} points={points} ids={ids} fitIds={ids} roads={segments}
-      spreadPins={start === end} overviewLabels={overview} fallback={<div className="exp-loading">{ru ? "Загружаем карту…" : "Loading map…"}</div>} />
+      spreadPins={start === end} overviewLabels={overview} fallback={<div className="exp-loading">{lang === "it" ? "Caricamento della mappa..." : ru ? "Загружаем карту…" : "Loading map…"}</div>} />
     {start === end && <ol className="exp-stops">
       {ids.map(id => <li key={id}>{points[id][lang]}</li>)}
     </ol>}
     {segments.length > 0 && <div className="tour-road-legend">
-      {segments.some(s => s.road) && <span className="tour-road-key"><i />{ru ? "На машине" : "By road"}</span>}
-      {segments.some(s => s.surface === "walk") && <span className="tour-road-key"><i className="is-walk" />{ru ? "Тропа" : "Trail"}</span>}
-      {segments.some(s => s.surface === "track") && <span className="tour-road-key"><i className="is-track" />{ru ? "Грунтовая дорога" : "Dirt track"}</span>}
+      {segments.some(s => s.road) && <span className="tour-road-key"><i />{lang === "it" ? "Da strada" : ru ? "На машине" : "By road"}</span>}
+      {segments.some(s => s.surface === "walk") && <span className="tour-road-key"><i className="is-walk" />{lang === "it" ? "Sentiero" : ru ? "Тропа" : "Trail"}</span>}
+      {segments.some(s => s.surface === "track") && <span className="tour-road-key"><i className="is-track" />{lang === "it" ? "Traccia di sporco" : ru ? "Грунтовая дорога" : "Dirt track"}</span>}
       {segments.some(s => !s.surface && s.gaps.length) && <span className="tour-road-key"><i className="is-gap" />
         {start === 15 && end === 15
-          ? (ru ? "Пешком · 5 км в одну сторону" : "On foot · 5 km each way")
-          : (ru ? "Путь показан условно" : "Approximate connection")}
+          ? (lang === "it" ? "A piedi · 5 km ogni strada" : ru ? "Пешком · 5 км в одну сторону" : "On foot · 5 km each way")
+          : (lang === "it" ? "Collegamento approssimativo" : ru ? "Путь показан условно" : "Approximate connection")}
       </span>}
     </div>}
   </>;

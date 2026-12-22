@@ -23,11 +23,11 @@ export async function generateMetadata({ params }: Props) {
 }
 
 const photos = {
-  river: { src: "165383683", ru: "Русло реки в Ала-Арче", en: "Riverbed in Ala-Archa",
+  river: { src: "165383683", ru: "Русло реки в Ала-Арче", en: "Riverbed in Ala-Archa", it: "Riverbed in Ala-Archa",
     credit: { name: "SimPilotAdamT", url: "https://commons.wikimedia.org/wiki/File:Ala_Archa_Nature_Park_facing_South_2025-05-10.jpg", license: "CC BY-SA 4.0", terms: "https://creativecommons.org/licenses/by-sa/4.0/" } },
-  valley: { src: "126796303", ru: "Утренний туман в Чон-Кемине", en: "Mist over Chon-Kemin",
+  valley: { src: "126796303", ru: "Утренний туман в Чон-Кемине", en: "Mist over Chon-Kemin", it: "Disturbo su Chon-Kemin",
     credit: { name: "Ceyhun Kavakci", url: "https://commons.wikimedia.org/wiki/File:Misty_morning_in_Chon_Kemin,_Kyrgyzstan._(15172389992).jpg", license: "CC BY-SA 2.0", terms: "https://creativecommons.org/licenses/by-sa/2.0/" } },
-  lake: { src: "167714688", ru: "Красные скалы Джети-Огуза", en: "Red cliffs of Jeti-Oguz",
+  lake: { src: "167714688", ru: "Красные скалы Джети-Огуза", en: "Red cliffs of Jeti-Oguz", it: "Le scogliere rosse di Jeti-Oguz",
     credit: { name: "Mamatkazy", url: "https://commons.wikimedia.org/wiki/File:Скалы_Джети-Огуз_0424.jpg", license: "CC BY-SA 4.0", terms: "https://creativecommons.org/licenses/by-sa/4.0/" } },
 };
 
@@ -45,17 +45,17 @@ export default async function Planner({ params }: Props) {
     <SeoJsonLd data={pageSchema(lang, path)} />
     <LandingHeader lang={lang} guides />
     <div className="k360-container">
-      <nav className="advice-crumbs" aria-label={ru ? "Навигация" : "Breadcrumb"}>
-        <LocalizedAnchor href="/guides">← {ru ? "Советы Эмиля" : "Emil’s travel tips"}</LocalizedAnchor>
+      <nav className="advice-crumbs" aria-label={lang === "it" ? "Pancromo" : ru ? "Навигация" : "Breadcrumb"}>
+        <LocalizedAnchor href="/guides">← {lang === "it" ? "Consigli di viaggio di Emil" : ru ? "Советы Эмиля" : "Emil’s travel tips"}</LocalizedAnchor>
       </nav>
-      <h1>{ru ? "По Кыргызстану на машине" : "Kyrgyzstan road trip planner"}</h1>
-      <p className="advice-intro">{ru
+      <h1>{lang === "it" ? "Kirghizistan road trip planner" : ru ? "По Кыргызстану на машине" : "Kyrgyzstan road trip planner"}</h1>
+      <p className="advice-intro">{lang === "it" ? "Quanti giorni hai da Bishkek? Scegli un'unità e aprila sulla mappa. Modificare le fermate come ospite e vedere come ogni cambiamento influisce sul tempo di guida." : ru
         ? "Сколько дней у вас есть на поездку из Бишкека? Выберите маршрут и откройте его на карте. Меняйте остановки без входа и сразу смотрите, как изменится время в пути."
         : "How many days do you have from Bishkek? Pick a drive and open it on the map. Edit the stops as a guest and see how each change affects driving time."}</p>
-      <nav className="advice-topics" aria-label={ru ? "По длительности" : "Trip length"}>
+      <nav className="advice-topics" aria-label={lang === "it" ? "Lunghezza del viaggio" : ru ? "По длительности" : "Trip length"}>
         {sampleDrives.map(item => <a href={"#" + item.id} key={item.id}>{item[lang].duration} · {distance(item.route.meters)} ↓</a>)}
       </nav>
-      <p className="drive-note">{ru
+      <p className="drive-note">{lang === "it" ? "I tempi di guida sono stime. Permettete tempo extra per fermate, condizioni meteo e stradale. Su strade sterrate suggerisco di pianificare fino a 200 km al giorno." : ru
         ? "Время за рулём указано примерно. Добавьте запас на остановки, погоду и состояние дорог. На грунтовках я советую планировать до 200 км в день."
         : "Driving times are estimates. Allow extra time for stops, weather and road conditions. On dirt roads I suggest planning up to 200 km a day."}</p>
       {sampleDrives.map(({ id, route, guide, ...copy }, index) => {
@@ -73,28 +73,28 @@ export default async function Planner({ params }: Props) {
             <p>{copy[lang].note}</p>
             <ol className="drive-days">
               {route.legs.map((day, n) => <li key={n}>
-                <span>{ru ? "День " : "Day "}{n + 1}</span>
+                <span>{lang === "it" ? "Giorno " : ru ? "День " : "Day "}{n + 1}</span>
                 <strong>{day.stops.map(stop => guestPoints[stop][lang]).join(" → ")}</strong>
                 <span>{distance(day.meters)} · ≈ {driving(day.seconds)}</span>
               </li>)}
             </ol>
             <div className="advice-links">
-              <LocalizedAnchor className="k360-primary-button" href={"/map?" + route.intent}>{ru ? "Открыть на карте" : "Open on map"} →</LocalizedAnchor>
-              {id === "lake" && <LocalizedAnchor href="/trip-calculator" className="k360-text-link">{ru ? "Рассчитать поездку" : "Estimate costs"} →</LocalizedAnchor>}
+              <LocalizedAnchor className="k360-primary-button" href={"/map?" + route.intent}>{lang === "it" ? "Aprire sulla mappa" : ru ? "Открыть на карте" : "Open on map"} →</LocalizedAnchor>
+              {id === "lake" && <LocalizedAnchor href="/trip-calculator" className="k360-text-link">{lang === "it" ? "Costi di stima" : ru ? "Рассчитать поездку" : "Estimate costs"} →</LocalizedAnchor>}
             </div>
             <LocalizedAnchor className="drive-reading" href={"/guides/" + guide}>{read[lang].title} →</LocalizedAnchor>
           </div>
         </section>;
       })}
       <section className="advice-note plan-end">
-        <h2>{ru ? "Соберите свой маршрут" : "Plan a different drive"}</h2>
-        <p>{ru
+        <h2>{lang === "it" ? "Pianifica un'unità diversa" : ru ? "Соберите свой маршрут" : "Plan a different drive"}</h2>
+        <p>{lang === "it" ? "Aggiungi una prima fermata e scegli dove andare dopo. Verificare la vostra email per stimare i costi, regolare i pernottamenti e scaricare un PDF. Il primo mese di accesso completo alla mappa è gratuito." : ru
           ? "Добавьте первую точку и выберите, куда поехать дальше. Для расчёта расходов, выбора ночёвок и скачивания PDF подтвердите почту. Первый месяц полной карты бесплатный."
           : "Add a first stop and choose where to go next. Verify your email to estimate costs, adjust overnight stays and download a PDF. Your first month of full map access is free."}</p>
         <div className="advice-links">
-          <LocalizedAnchor className="k360-primary-button" href="/map?view=trip">{ru ? "Начать с карты" : "Start with the map"} →</LocalizedAnchor>
-          <LocalizedAnchor className="k360-text-link" href="/guides/kyrgyzstan-4x4-routes">{ru ? "Маршруты 4×4" : "4×4 routes"} →</LocalizedAnchor>
-          <LocalizedAnchor className="k360-text-link" href="/guide-book">{ru ? "Гайдбук на 2–21 день" : "Guidebook for 2–21 days"} →</LocalizedAnchor>
+          <LocalizedAnchor className="k360-primary-button" href="/map?view=trip">{lang === "it" ? "Iniziare con la mappa" : ru ? "Начать с карты" : "Start with the map"} →</LocalizedAnchor>
+          <LocalizedAnchor className="k360-text-link" href="/guides/kyrgyzstan-4x4-routes">{lang === "it" ? "4×4 percorsi" : ru ? "Маршруты 4×4" : "4×4 routes"} →</LocalizedAnchor>
+          <LocalizedAnchor className="k360-text-link" href="/guide-book">{lang === "it" ? "Guida per 2–21 giorni" : ru ? "Гайдбук на 2–21 день" : "Guidebook for 2–21 days"} →</LocalizedAnchor>
         </div>
       </section>
     </div>

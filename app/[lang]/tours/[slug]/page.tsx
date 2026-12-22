@@ -51,7 +51,7 @@ export default async function TourDetailPage({ params }: PageProps<"/[lang]/tour
     <header className="tour-detail-header"><Link className="brand" href="/"><SiteMark/></Link><Link className="tour-detail-back" href="/tours">{translate("← ALL TOURS")}</Link></header>
     <section className="tour-detail-hero" id="overview"><Image src={tour.photo.src} alt={tour.photo.alt[lang]} fill sizes="100vw" preload style={{ objectPosition: tour.photo.position }} /><div className="tour-detail-shade" /><div className="tour-detail-copy"><p>{translate(tour.label)}</p><h1 dangerouslySetInnerHTML={{ __html: translate(tour.title) }} /><span>{translate(tour.copy)} {translate("Price on request")}.</span>
         <Link className="tour-detail-cta" href={{ pathname: "/plan-your-trip", query: {
-          from: "/" + lang + "/tours/extreme-group", trip: lang === "ru" ? "Уточните даты и стоимость экстремального группового тура в сомах." : "Please send dates and a quote in KGS for the extreme group tour.",
+          from: "/" + lang + "/tours/extreme-group", trip: lang === "it" ? "Per favore, invia le date e un preventivo in KGS per il tour di gruppo estremo." : lang === "ru" ? "Уточните даты и стоимость экстремального группового тура в сомах." : "Please send dates and a quote in KGS for the extreme group tour.",
         } }}>{translate("PLAN THIS TOUR ")}<b>↗</b></Link>
     </div></section>
     <SectionPageNav label={translate("Tour sections")} items={[{ href: "#overview", label: "Overview" }, { href: "#details", label: "Details" }]} />

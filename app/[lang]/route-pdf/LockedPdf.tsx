@@ -14,7 +14,7 @@ function readTour() {
 }
 
 export default function LockedPdf(){
-  const ru=useParams().lang==='ru',lang=ru?'ru':'en';
+  const current = useParams().lang, ru = current === 'ru', lang = current === 'it' ? 'it' : ru ? 'ru' : 'en';
   const tour = useSyncExternalStore(subscribeHash, readTour, () => "");
-  return <main className="route-pdf"><strong>KyrgyzMap · Kyrgyzstan360</strong><h1>{ru?'Маршрут в PDF':'Trip PDF'}</h1><p>{ru?'Скачивание PDF доступно в полной версии KyrgyzMap за 1 300 KGS (14.99 USD). Пока можно отправить заявку на доступ.':'PDF export is a KyrgyzMap Full Access feature for 1 300 KGS (14.99 USD). You can currently request access.'}</p><a className="route-pdf-upgrade" href={kyrgyzMapUrl(lang,tour,true)}><span aria-hidden="true">🔒 </span>{ru?'Получить полный доступ':'Get Full Access'}</a></main>;
+  return <main className="route-pdf"><strong>KyrgyzMap · Kyrgyzstan360</strong><h1>{lang === "it" ? "Itinerario in PDF" : ru?'Маршрут в PDF':'Trip PDF'}</h1><p>{lang === "it" ? "Puoi scaricare il PDF con KyrgyzMap Premium. Dopo la prima conferma dell’email hai un mese di accesso gratuito." : ru?'Скачивание PDF доступно в полной версии KyrgyzMap за 1 300 KGS (14.99 USD). Пока можно отправить заявку на доступ.':'PDF export is a KyrgyzMap Full Access feature for 1 300 KGS (14.99 USD). You can currently request access.'}</p><a className="route-pdf-upgrade" href={kyrgyzMapUrl(lang,tour,true)}><span aria-hidden="true">🔒 </span>{lang === "it" ? "Ottieni l'accesso completo" : ru?'Получить полный доступ':'Get Full Access'}</a></main>;
 }

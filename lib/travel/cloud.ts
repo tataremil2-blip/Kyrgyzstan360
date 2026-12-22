@@ -112,7 +112,9 @@ export function openInvitation(key:unknown,invite:unknown){
   }catch{return undefined;}
 }
 
-export async function requestLink(input:unknown,ip:string,origin:string,ru:boolean,next?:unknown,flow?:unknown,invitation?:unknown){
+export async function requestLink(input:unknown,ip:string,origin:string,locale:"ru"|"en"|"it"|boolean,next?:unknown,flow?:unknown,invitation?:unknown){
+  const lang=locale===true||locale==="ru"?"ru":locale==="it"?"it":"en";
+  const ru=lang==="ru";
   if(!accountsEnabled())throw new Reject(503);
   if(!trustedOrigin(origin))throw new Reject(403);
   const email=normaliseEmail(input);
@@ -138,17 +140,17 @@ export async function requestLink(input:unknown,ip:string,origin:string,ru:boole
   // link can supply an invitation, independent of the recipient's storage.
   const flowRef=!selection&&typeof flow==="string"&&/^[a-f0-9]{32}$/.test(flow)?"&flow="+flow:"";
   const inviteRef=invitation?"&invite="+sealInvitation(invitation,key):"";
-  const link=origin+accountPath(ru?"ru":"en",selection)+"#login="+key+flowRef+inviteRef;
+  const link=origin+accountPath(lang,selection)+"#login="+key+flowRef+inviteRef;
   const htmlLink=link.replaceAll("&","&amp;");
-  const subject=ru?"Вход в Kyrgyzstan360":"Sign in to Kyrgyzstan360";
-  const action=invitation?(ru?"Открыть маршрут":"Open itinerary"):(ru?"Открыть кабинет":"Open my account");
-  const intro=invitation?(ru?"Подтвердите вход, и маршрут откроется на карте в этом браузере.":"Confirm sign-in to open the shared itinerary on the map in this browser."):(ru?"Откройте ссылку и подтвердите вход.":"Open this link and confirm sign-in.");
-  const text=intro+(ru?" Ссылка действует один раз в течение 15 минут. Если вы не запрашивали вход, проигнорируйте письмо.":" The link works once within 15 minutes. If you didn't request this, ignore the email.");
+  const subject=ru?"Вход в Kyrgyzstan360":lang === "it" ? "Accedi a Kyrgyzstan360" : "Sign in to Kyrgyzstan360";
+  const action=invitation?(ru?"Открыть маршрут":lang === "it" ? "Apri itinerario" : "Open itinerary"):(ru?"Открыть кабинет":lang === "it" ? "Apri il mio account" : "Open my account");
+  const intro=invitation?(ru?"Подтвердите вход, и маршрут откроется на карте в этом браузере.":lang === "it" ? "Conferma l’accesso per aprire l’itinerario condiviso sulla mappa in questo browser." : "Confirm sign-in to open the shared itinerary on the map in this browser."):(ru?"Откройте ссылку и подтвердите вход.":lang === "it" ? "Apri il link e conferma l’accesso." : "Open this link and confirm sign-in.");
+  const text=intro+(ru?" Ссылка действует один раз в течение 15 минут. Если вы не запрашивали вход, проигнорируйте письмо.":lang === "it" ? " Il link è valido una sola volta per 15 minuti. Se non lo hai richiesto tu, ignora questa email." : " The link works once within 15 minutes. If you didn't request this, ignore the email.");
   const {data,error}=await new Resend(apiKey).emails.send({from,to:email,subject,text:text+"\n\n"+link,
     html:'<div style="font:16px/1.6 Arial;color:#193832"><h2>'+subject+'</h2><p>'+text+'</p><a style="display:inline-block;padding:12px 18px;background:#14594e;color:white;border-radius:12px" href="'+htmlLink+'">'+action+'</a></div>'});
   if(error||!data?.id)throw new Reject(502);
 }
-export async function confirmLink(key:unknown,reminder?:"ru"|"en"){
+export async function confirmLink(key:unknown,reminder?:"ru" | "en" | "it"){
   if(!valid(key))throw new Reject(400);
   let sealed:string|undefined;
   const {uid}=await change<Login>(ticketPath(key),old=>{
@@ -159,7 +161,7 @@ export async function confirmLink(key:unknown,reminder?:"ru"|"en"){
   const {until:mapAccessUntil,monthly}=await mapGrant(uid,Date.now());
   const session=token();
   await write(sessionPath(session),{uid,expires:Date.now()+lifetime*1000,mapAccessUntil},undefined,30);
-  if(monthly && mapAccessUntil>Date.now() && sealed && (reminder==="ru"||reminder==="en")){
+  if(monthly && mapAccessUntil>Date.now() && sealed && (reminder==="ru"||reminder==="en"||reminder==="it")){
     // A queue outage must never break login. No trip or address in logs.
     try{
       const email=openAddress(sealed,key,uid);

@@ -44,7 +44,7 @@ export default function JourneyMedia({ media, lang }: { media?: JourneyMediaData
   const documentaryEmbed = media?.documentary ? youtubeEmbedUrl(media.documentary.url) : null;
   if (!reels.length && !documentaryEmbed) return null;
 
-  const labels = lang === "ru"
+  const labels = lang === "it" ? { reels: "Gli episodi di viaggio", documentary: "Viaggio documentario", load: "Caricamento video", fallback: "Aprire sul sito di origine  ⁇ " } : lang === "ru"
     ? { reels: "Эпизоды путешествия", documentary: "Фильм о путешествии", load: "Загрузить видео", fallback: "Открыть на сайте источника ↗" }
     : { reels: "Journey episodes", documentary: "Journey documentary", load: "Load video", fallback: "Open on the source site ↗" };
 

@@ -114,7 +114,7 @@ test('Daily PDF links use actual place names for each assigned night and skip mi
    {after:1,key:'1528005',km:730,label:{en:'Kazarman',ru:'Казарман'},count:1},
    {after:1,key:'1527592',km:990,label:{en:'Naryn',ru:'Нарын'},count:0},
  ]};
- for(const lang of ['en','ru']){
+ for(const lang of ['en','ru','it']){
    const plan=render.resolveTrip({lang,stops:ids});
    const pdf=await PDFDocument.load(await render.renderTrip(plan,[],undefined,{input,estimate}));
    const places=['Suusamyr','Suusamyr','Osh','Kazarman'];
@@ -465,6 +465,7 @@ test('Ala-Archa PDF combines the day and all three GPS links, retaining the retu
   assert.equal(pdf.getPageCount(),2);
   checkStopLinks(pdf,ids);
  }
+ assert.match(render.drivingSummary('it',ids,legs),/85,3 km.*2 h 15 min senza soste/);
  assert.match(render.drivingSummary('ru',ids,legs),/85,3 км.*2 ч 15 мин без остановок/);
  assert.match(render.drivingSummary('en',ids,legs),/85.3 km.*2 hr 15 min without stops/);
  assert.equal(render.drivingSummary('en',ids,[legs[0],{...legs[1],seconds:undefined}]),'85.3 km');
@@ -508,11 +509,11 @@ test('All commercial tours have verified catalogue stops and full bilingual prog
  const tours=require('../lib/trip-pdf/tour-routes.json');
  assert.deepEqual(tours.map(r=>r.days.length),[3,3,3,3,8,6,7,10]);
  for(const tour of tours){
-  for(const lang of ['ru','en']){
+  for(const lang of ['ru','en','it']){
    const plan=render.resolveTrip({lang,tour:tour.id});
    assert.equal(plan.guide.days.length,tour.days.length);
    assert.deepEqual(plan.ids,tour.days.flatMap(day=>day.ids).filter((id,i,ids)=>id!==ids[i-1]));
-   assert.ok(plan.guide.days.every(d=>d[lang].includes(lang==='ru'?'Ночёвка:':'Overnight:')));
+   assert.ok(plan.guide.days.every(d=>d[lang].includes(lang==='ru'?'Ночёвка:':lang==='it'?'Pernottamento:':'Overnight:')));
    for (const d of tour.days) assert.ok(d.title[lang]&&d.description[lang]&&d.overnight[lang]);
   }
   const route=render.resolveTrip({lang:'ru',tour:tour.id});
@@ -656,7 +657,7 @@ test('Highland loop retains all road legs, daily distances, lodging links and GP
    return draw.call(this,str,options);
  });
  const origin='https://preview.example.org';
- for(const lang of ['ru','en']){
+ for(const lang of ['ru','en','it']){
    printed.length=0;
    const plan=render.resolveTrip({lang,tour:tour.id});
    const pdf=await PDFDocument.load(await render.renderTrip(plan,legs,origin));

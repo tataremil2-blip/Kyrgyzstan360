@@ -3,7 +3,7 @@ import { isLocale } from "./lib/i18n";
 
 export function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
-  const withoutLocale = path.replace(/^\/(en|ru)(?=\/|$)/, "");
+  const withoutLocale = path.replace(/^\/(en|ru|it)(?=\/|$)/, "");
   if (path === "/api/map-roads" && request.method === "POST" && !request.headers.has("next-action")) {
     return NextResponse.next();
   }

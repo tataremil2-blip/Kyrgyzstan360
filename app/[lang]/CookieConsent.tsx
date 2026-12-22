@@ -41,19 +41,19 @@ export default function CookieConsent() {
 
   if (!isVisible) return null;
 
-  return <section className="cookie-consent" aria-label={translate("Cookie consent")}>
-    <p>{ru
+  return <section className="cookie-consent" aria-label={locale === "it" ? "Consenso ai cookie" : translate("Cookie consent")}>
+    <p>{locale === "it" ? "Con il tuo consenso usiamo Google Analytics per misurare visite e richieste. Puoi anche autorizzarci a rilevare le visite che arrivano dagli annunci." : ru
       ? "С вашего согласия мы используем Google Analytics для статистики посещений и заявок. Учёт переходов из рекламы можно разрешить отдельно."
       : "With your permission, we use Google Analytics to understand visits and requests. You can also opt in to ad attribution."}</p>
     <div>
       <Link href="/cookies">{translate("Cookie Policy")}</Link>
       <label className="cookie-attribution">
         <input type="checkbox" checked={adAttribution} onChange={(event) => setAdAttribution(event.target.checked)} />
-        {ru ? "Учёт переходов из рекламы" : "Ad attribution"}
+        {locale === "it" ? "Visite dagli annunci" : ru ? "Учёт переходов из рекламы" : "Ad attribution"}
       </label>
-      <button type="button" onClick={() => choose("rejected")}>{translate("REJECT")}</button>
+      <button type="button" onClick={() => choose("rejected")}>{locale === "it" ? "Rifiuta" : translate("REJECT")}</button>
       <button type="button" onClick={() => choose(adAttribution ? "accepted-attribution" : "accepted")}>
-        {ru ? "Разрешить аналитику" : "Allow analytics"}
+        {locale === "it" ? "Consenti l’analisi" : ru ? "Разрешить аналитику" : "Allow analytics"}
       </button>
     </div>
   </section>;
