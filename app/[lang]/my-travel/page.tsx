@@ -69,6 +69,7 @@ export default async function MyTravel({params,searchParams}:{
         <button className="mt-secondary" name="action" value="logout">{t("Sign out","Выйти")}</button>
       </form>}
     </header>
+    {account&&<EmailLogin ru={ru} next="" signedIn/>}
     <div className="mt-title">
       <p className="mt-kicker">KyrgyzMap</p>
       <h1>{t("My account","Личный кабинет")}</h1>

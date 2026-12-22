@@ -6,7 +6,10 @@ import {Resend} from "resend";
 import {accountsEnabled,accountStore,loginMailKey,normaliseEmail,operatorEmail,previewChallenge,previewRecipients,trustedOrigin} from "./production";
 import {plannerMode} from "./access.mjs";
 import {accountPath} from "./map-intent";
-import {day,grantEnd,openAddress,reminderPath,sealAddress,type MapGrant,type Reminder} from "./trial";
+import {day,grantEnd,sealPayload,openPayload,openAddress,reminderPath,sealAddress,type MapGrant,type Reminder} from "./trial";
+import {deflateRawSync,inflateRawSync} from "node:zlib";
+import {sharedSummary} from "./shared-plan.mjs";
+import {routeParamLimit} from "./route-stops.mjs";
 
 export const sessionName=plannerMode()==="preview"?"__Host-k360_preview_account":"__Host-k360_account";
 export const lifetime=30*86400;
@@ -15,7 +18,7 @@ const digest=(s:string)=>createHash("sha256").update(s).digest("hex");
 // This pseudonymous ID ties the access grant to the same local browser library.
 // It is never a login token.
 // Derive a separate key so IDs cannot be correlated with lead rate limits.
-function keyedDigest(namespace:"identity"|"limits"|"trial-mail",value:string){
+function keyedDigest(namespace:"identity"|"limits"|"trial-mail"|"invitation",value:string){
   const secret=process.env.TRIP_REQUEST_RATE_LIMIT_SECRET;
   if(!secret||!accountsEnabled())throw new Reject(503);
   const key=createHmac("sha256",secret).update("kyrgyzstan360:"+plannerMode()+":planner:"+namespace+":v1").digest();
@@ -90,11 +93,32 @@ async function mapGrant(uid:string,verifiedAt:number,legacy=false) {
   catch{throw new Reject(503)}
 }
 
-export async function requestLink(input:unknown,ip:string,origin:string,ru:boolean,next?:unknown,flow?:unknown){
+// Bind the encrypted snapshot to one login ticket. Its only copy outside
+// the browsers travels in the email fragment, never in a Blob record.
+const inviteScope="shared-trip:v1";
+function sealInvitation(hash:string,key:string){
+  const snapshot=deflateRawSync(hash);
+  return sealPayload(snapshot,keyedDigest("invitation",key),inviteScope);
+}
+
+// Called only after confirmLink has consumed the matching ticket. A clipped
+// mail link must not prevent sign-in or turn into an arbitrary redirect.
+export function openInvitation(key:unknown,invite:unknown){
+  if(!valid(key)||typeof invite!=="string"||invite.length>3500||!/^[A-Za-z0-9_-]+$/.test(invite))return;
+  try{
+    const snapshot=openPayload(invite,keyedDigest("invitation",key),inviteScope);
+    const hash=inflateRawSync(snapshot,{maxOutputLength:routeParamLimit}).toString("utf8");
+    if(sharedSummary(hash))return hash;
+  }catch{return undefined;}
+}
+
+export async function requestLink(input:unknown,ip:string,origin:string,ru:boolean,next?:unknown,flow?:unknown,invitation?:unknown){
   if(!accountsEnabled())throw new Reject(503);
   if(!trustedOrigin(origin))throw new Reject(403);
   const email=normaliseEmail(input);
   if(!email)throw new Reject(400);
+  const selection=typeof next==="string"&&/^(tour|preset|view)=/.test(next)?next:"";
+  if(invitation!==undefined && (selection||typeof invitation!=="string"||!sharedSummary(invitation)))throw new Reject(400);
   const apiKey=loginMailKey(),from=process.env.RESEND_FROM_EMAIL;
   if(!apiKey||!from)throw new Reject(503);
   const uid=uidFor(email);
@@ -110,16 +134,18 @@ export async function requestLink(input:unknown,ip:string,origin:string,ru:boole
   }
   const key=token();
   await write(ticketPath(key),{uid,until:Date.now()+900000,used:false,sealed:sealAddress(email,key,uid)},undefined,1);
-  // Custom routes live only in this browser. The fragment can reference a
-  // local pending intent, but email and Blob never receive its stops or cost.
-  const selection=typeof next==="string"&&/^(tour|preset|view)=/.test(next)?next:"";
+  // Private drafts still use only the local flow. Only an explicit share
+  // link can supply an invitation, independent of the recipient's storage.
   const flowRef=!selection&&typeof flow==="string"&&/^[a-f0-9]{32}$/.test(flow)?"&flow="+flow:"";
-  const link=origin+accountPath(ru?"ru":"en",selection)+"#login="+key+flowRef;
+  const inviteRef=invitation?"&invite="+sealInvitation(invitation,key):"";
+  const link=origin+accountPath(ru?"ru":"en",selection)+"#login="+key+flowRef+inviteRef;
   const htmlLink=link.replaceAll("&","&amp;");
   const subject=ru?"Вход в Kyrgyzstan360":"Sign in to Kyrgyzstan360";
-  const text=ru?"Откройте ссылку и подтвердите вход. Ссылка действует один раз в течение 15 минут. Если вы не запрашивали вход, проигнорируйте письмо.":"Open this link and confirm sign-in. The link works once within 15 minutes. If you didn't request this, ignore the email.";
+  const action=invitation?(ru?"Открыть маршрут":"Open itinerary"):(ru?"Открыть кабинет":"Open my account");
+  const intro=invitation?(ru?"Подтвердите вход, и маршрут откроется на карте в этом браузере.":"Confirm sign-in to open the shared itinerary on the map in this browser."):(ru?"Откройте ссылку и подтвердите вход.":"Open this link and confirm sign-in.");
+  const text=intro+(ru?" Ссылка действует один раз в течение 15 минут. Если вы не запрашивали вход, проигнорируйте письмо.":" The link works once within 15 minutes. If you didn't request this, ignore the email.");
   const {data,error}=await new Resend(apiKey).emails.send({from,to:email,subject,text:text+"\n\n"+link,
-    html:'<div style="font:16px/1.6 Arial;color:#193832"><h2>'+subject+'</h2><p>'+text+'</p><a style="display:inline-block;padding:12px 18px;background:#14594e;color:white;border-radius:12px" href="'+htmlLink+'">'+(ru?"Открыть кабинет":"Open my account")+'</a></div>'});
+    html:'<div style="font:16px/1.6 Arial;color:#193832"><h2>'+subject+'</h2><p>'+text+'</p><a style="display:inline-block;padding:12px 18px;background:#14594e;color:white;border-radius:12px" href="'+htmlLink+'">'+action+'</a></div>'});
   if(error||!data?.id)throw new Reject(502);
 }
 export async function confirmLink(key:unknown,reminder?:"ru"|"en"){

@@ -9,7 +9,8 @@ import Turnstile from "../plan-your-trip/Turnstile";
 const subscribe = () => () => {};
 const serverKey = () => null;
 
-// Only an opaque flow ID goes in an email that resumes a personal route.
+// Private drafts stay local. Explicitly shared invitations also get a sealed
+// copy in the sign-in link, so confirmation works on a different device.
 // Bind each request to one short-lived entry so different tabs cannot mix trips.
 const flowKey="k360:login-route:v1";
 const lifetime=15*60*1000;
@@ -45,17 +46,32 @@ function takeRoute(flow:string){
   }catch{return ""}
 }
 
-export default function EmailLogin({ru,next,previewLogin=false}:{ru:boolean;next:string;previewLogin?:boolean}){
+export default function EmailLogin({ru,next,previewLogin=false,signedIn=false}:{ru:boolean;next:string;previewLogin?:boolean;signedIn?:boolean}){
   const lang=ru?"ru":"en";
   const t=(en:string,russian:string)=>ru?russian:en;
   const [token,setToken]=useState("");
   const [reset,setReset]=useState(0);
   const [fragment,setFragment]=useState(()=>new URLSearchParams(typeof window==="undefined"?"":window.location.hash.slice(1)));
   const key=useSyncExternalStore<string|null>(subscribe,()=>fragment.get("login")||"",serverKey);
+  const invitation=sharedSummary(next)?next:undefined;
+  const invite=fragment.get("invite")||undefined;
   const [busy,setBusy]=useState(false);
   const [message,setMessage]=useState("");
   const [sent,setSent]=useState(false);
   const [verificationNeeded,setVerificationNeeded]=useState(false);
+  useEffect(()=>{
+    // Opening a mail link in an existing account tab may change only its hash.
+    function readLink(){
+      const incoming=new URLSearchParams(location.hash.slice(1));
+      if(!incoming.get("login"))return;
+      setSent(false);
+      setMessage("");
+      setVerificationNeeded(false);
+      setFragment(incoming);
+    }
+    window.addEventListener("hashchange",readLink);
+    return ()=>window.removeEventListener("hashchange",readLink);
+  },[]);
   useEffect(()=>{
     if(fragment.has("login"))history.replaceState(history.state,"",location.pathname+location.search);
   },[fragment]);
@@ -69,26 +85,32 @@ export default function EmailLogin({ru,next,previewLogin=false}:{ru:boolean;next
       return;
     }
     const flow=key?fragment.get("flow")||"":remember(next);
-    const payload=key?{action:"confirm",key,lang,reminder:new FormData(event.currentTarget).has("reminder")}
+    const payload=key?{action:"confirm",key,lang,invite,reminder:new FormData(event.currentTarget).has("reminder")}
       :{action:"request",email:new FormData(event.currentTarget).get("email"),
-        next:publicNext.test(next)?next:"",flow,lang,token};
+        next:publicNext.test(next)?next:"",invitation,flow,lang,token};
     setBusy(true);
     setMessage("");
     setVerificationNeeded(false);
     try{
       const res=await fetch("/api/travel",{method:"POST",headers:{"Content-Type":"application/json"},
         body:JSON.stringify(payload),referrerPolicy:"origin",signal:AbortSignal.timeout(25000)});
-      if(res.ok && !res.redirected && (await res.json()).ok===true){
+      const result=res.ok&&!res.redirected?await res.json():null;
+      if(result?.ok===true){
         if(key){
           await import("@/public/km/store.mjs").then(m=>m.clearPremium()).catch(()=>{});
-          const resume=takeRoute(flow||"")||next;
+          const local=takeRoute(flow||"");
+          const resume=typeof result.invitation==="string"&&sharedSummary(result.invitation)
+            ? result.invitation : local||next;
           // An invitation stays in the fragment, even on the return from email.
           if(sharedSummary(resume))location.replace("/"+lang+"/shared-trip"+resume);
           else location.replace(location.pathname+(resume?"?next="+encodeURIComponent(resume):""));
           return;
         }
         setSent(true);
-        setMessage(t("Check your inbox and spam folder. Open the link in this browser and confirm sign-in within 15 minutes.","Проверьте почту и папку «Спам». Откройте ссылку в этом браузере и подтвердите вход в течение 15 минут."));
+        setMessage(invitation?t(
+          "Check your inbox and spam folder. Open the link within 15 minutes and confirm sign-in on the device where you want to view the trip.",
+          "Проверьте почту и папку «Спам». В течение 15 минут откройте ссылку и подтвердите вход на том устройстве, где хотите посмотреть маршрут."
+        ):t("Check your inbox and spam folder. Open the link in this browser and confirm sign-in within 15 minutes.","Проверьте почту и папку «Спам». Откройте ссылку в этом браузере и подтвердите вход в течение 15 минут."));
       }else if(res.status===429)setMessage(t("Too many attempts. Please wait before trying again.","Слишком много попыток. Подождите перед повторной отправкой."));
       else if(key&&[400,410,409].includes(res.status)){
         setFragment(new URLSearchParams());
@@ -104,7 +126,8 @@ export default function EmailLogin({ru,next,previewLogin=false}:{ru:boolean;next
     }
   }
 
-  return <form className="mt-email" method="post" onSubmit={submit}>
+  if(signedIn&&!key)return message?<p role="alert">{message}</p>:null;
+  const form=<form className="mt-email" method="post" onSubmit={submit}>
     {!key&&!sent&&<>
       <label>{t("Email address","Электронная почта")}
         <input type="email" name="email" autoComplete="email" autoCapitalize="none" required maxLength={254} placeholder="name@example.com"/>
@@ -122,8 +145,9 @@ export default function EmailLogin({ru,next,previewLogin=false}:{ru:boolean;next
     </button>}
     <p role="status">{verificationNeeded&&!token
       ? t("Complete the verification, then try again.","Пройдите проверку и попробуйте ещё раз.") : message}</p>
-    {sent&&sharedSummary(next)&&<p>{t("If you sign in elsewhere, reopen the original trip link in that browser.",
-      "Если войдёте в другом браузере, откройте в нём исходную ссылку на маршрут ещё раз.")}</p>}
+    {signedIn&&<button type="button" disabled={busy} onClick={()=>{setMessage("");setFragment(new URLSearchParams())}}>
+      {t("Keep my current session","Остаться в текущем аккаунте")}
+    </button>}
     {sent&&<button type="button" onClick={()=>{setSent(false);setMessage("")}}>
       {t("Request another link","Запросить другую ссылку")}
     </button>}
@@ -132,4 +156,13 @@ export default function EmailLogin({ru,next,previewLogin=false}:{ru:boolean;next
       : t("No password required. We’ll send you a single-use sign-in link.","Пароль не нужен. Отправим на почту одноразовую ссылку для входа.")}</p>}
     <p><a href={"/"+lang+"/privacy"}>{t("Privacy policy","Конфиденциальность")}</a></p>
   </form>;
+  if(!signedIn)return form;
+  return <section className="mt-welcome mt-access mt-login">
+    <div>
+      <h2>{invite?t("Open the shared trip","Открыть маршрут по приглашению"):t("Sign in by email","Вход по почте")}</h2>
+      <p>{t("You’re already signed in. Confirming will switch this browser to the account that received the email. Only continue if you requested this link.",
+        "Вы уже вошли. После подтверждения в этом браузере откроется аккаунт, на почту которого пришла ссылка. Продолжайте, только если сами запросили вход.")}</p>
+    </div>
+    {form}
+  </section>;
 }

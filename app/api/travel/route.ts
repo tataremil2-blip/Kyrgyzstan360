@@ -1,7 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { accountsEnabled, previewChallenge, trustedOrigin } from "@/lib/travel/production";
 import { canExplore } from "@/lib/travel/access.mjs";
-import { sessionName, lifetime, identify, logout, confirmLink, requestLink, cancelReminder, Reject, limit } from "@/lib/travel/cloud";
+import { sessionName, lifetime, identify, logout, confirmLink, openInvitation, requestLink, cancelReminder, Reject, limit } from "@/lib/travel/cloud";
 import { stopLimit } from "@/lib/travel/map-intent";
 import { travelRoads } from "@/lib/travel/roads";
 import itineraries from "@/lib/travel/emil.json";
@@ -60,12 +60,13 @@ export async function POST(req: NextRequest) {
     if (action === "request") {
       const ip = req.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim() || "";
       if ((lang !== "ru" && lang !== "en") || !await verifyLogin(body.token, hostname, ip)) return deny(400);
-      await requestLink(body.email, ip, origin, lang === "ru", body.next, body.flow);
+      await requestLink(body.email, ip, origin, lang === "ru", body.next, body.flow, body.invitation);
       return json({ok:true});
     }
     if (action === "confirm") {
       const session = await confirmLink(body.key, body.reminder === true && (lang === "ru" || lang === "en") ? lang : undefined);
-      const result = json({ok:true});
+      const invitation = body.invite ? openInvitation(body.key, body.invite) : undefined;
+      const result = json({ok:true, invitation});
       result.cookies.set(sessionName, session, {...cookie, maxAge:lifetime});
       return result;
     }

@@ -3,6 +3,7 @@ import test from "node:test";
 import {readFileSync} from "node:fs";
 import {createRequire} from "node:module";
 import ts from "typescript";
+import {sharedPath} from "../lib/travel/shared-plan.mjs";
 
 const origin="https://www.kyrgyzstan360.com";
 const customer="guest@example.com", operator="reviewer@example.com";
@@ -382,6 +383,7 @@ function routeFixture(preview=false){
     const key=messages[0].message.text.split("#login=")[1];
     const confirmed=await post({action:"confirm",key});
     assert.equal(confirmed.status,200);
+    assert.deepEqual(await confirmed.json(),{ok:true});
     const cookie=confirmed.cookies.get(api.sessionName);
     assert.equal(cookie.httpOnly,true);
     assert.equal(cookie.path,"/");
@@ -619,6 +621,88 @@ test("login mail may refer to a local flow but never contains private stops, est
   const {api,messages}=fixture();
   await api.requestLink(customer,"ip",origin,false,"","bogus#fragment");
   assert.match(messages[0].message.text,/\/en\/my-travel#login=[a-f0-9]{64}$/);
+});
+
+const sharedPlan=new URL(sharedPath("ru",["bishkek","burana","chong-kemin","bishkek"],
+  {days:3,km:359,nights:[0,0,2,0]}),origin).hash;
+
+async function invitationMail({post,messages},invitation,flow,email=customer){
+  const result=await post({action:"request",email,lang:"ru",token:"ok",invitation,flow});
+  assert.equal(result.status,200);
+  assert.deepEqual(await result.json(),{ok:true});
+  const {message}=messages.at(-1);
+  const url=new URL(message.text.trim().split("\n").at(-1));
+  assert.equal(url.origin+url.pathname+url.search,origin+"/ru/my-travel");
+  assert.match(url.hash,/^#login=[a-f0-9]{64}(?:&flow=[a-f0-9]{32})?&invite=[A-Za-z0-9_-]+$/);
+  assert.ok(message.html.includes(url.href.replaceAll("&","&amp;")));
+  assert.ok(!JSON.stringify(message).includes(invitation));
+  assert.doesNotMatch(JSON.stringify(message),/bishkek|burana|chong-kemin/);
+  const fields=new URLSearchParams(url.hash.slice(1));
+  assert.equal(fields.get("flow"),flow??null);
+  return {action:"confirm",key:fields.get("login"),invite:fields.get("invite")};
+}
+
+test("email confirmation restores the invitation once with or without a browser flow and never stores trips",async()=>{
+  for(const [invitation,flow] of [[sharedPlan,undefined],[sharedPlan,"7".repeat(32)],["#stops=burana,bishkek",undefined]]){
+    const ctx=routeFixture();
+    const {post,blobs,api}=ctx;
+    const confirm=await invitationMail(ctx,invitation,flow);
+    function checkStorage(){
+      const stored=JSON.stringify([...blobs]);
+      assert.doesNotMatch(stored,/invite|invitation|bishkek|burana|chong-kemin|#plan=|#stops=/);
+      for(const value of [confirm.invite,invitation,flow])if(value)assert.ok(!stored.includes(value));
+    }
+    checkStorage();
+    const response=await post(confirm);
+    assert.equal(response.status,200);
+    assert.match(response.headers.get("cache-control"),/private, no-store/);
+    assert.deepEqual(await response.json(),{ok:true,invitation});
+    const {account}=await api.identify(response.cookies.get(api.sessionName).value);
+    assert.equal(api.canExplore(account),true);
+    assert.equal(account.premiumUntil,account.mapAccessUntil);
+    checkStorage();
+    const replay=await post(confirm);
+    assert.equal(replay.status,410);
+    assert.ok(!(await replay.text()).includes(invitation));
+  }
+});
+
+test("a missing, malformed or unrelated invite is ignored on valid sign-in",async()=>{
+  const ctx=routeFixture();
+  const {api,post}=ctx;
+  const first=await invitationMail(ctx,sharedPlan);
+  const other=await invitationMail(ctx,"#stops=burana,bishkek",undefined,"other@example.com");
+  for(const invite of [undefined,null,{},sharedPlan,"not a token",first.invite.slice(1),other.invite]){
+    assert.equal(api.openInvitation(first.key,invite),undefined);
+  }
+  for(const body of [{...first,invite:other.invite},{...other,invite:"invalid"}]){
+    const response=await post(body);
+    assert.equal(response.status,200);
+    assert.deepEqual(await response.json(),{ok:true});
+    assert.ok(response.cookies.has(api.sessionName));
+  }
+});
+
+test("an expired email link returns neither an invitation nor a session",async()=>{
+  const ctx=routeFixture();
+  const confirm=await invitationMail(ctx,sharedPlan);
+  ctx.clock.now+=15*60000;
+  const expired=await ctx.post(confirm);
+  assert.equal(expired.status,410);
+  assert.equal(expired.headers.get("set-cookie"),null);
+  assert.ok(!(await expired.text()).includes(sharedPlan));
+  assert.ok(![...ctx.blobs.keys()].some(path=>path.includes("/map-years/")));
+});
+
+test("invalid invitation requests return 400 before issuing a login link",async()=>{
+  const {api,post,messages,blobs}=routeFixture();
+  for(const invitation of ["#plan=bad","https://example.com/redirect","#stops=burana,","#stops=burana&next=other",{}]){
+    await assert.rejects(api.requestLink(customer,"ip",origin,false,undefined,undefined,invitation),denied(400));
+  }
+  const response=await post({action:"request",lang:"en",email:customer,token:"ok",invitation:"#plan=broken"});
+  assert.equal(response.status,400);
+  assert.equal(messages.length,0);
+  assert.ok(![...blobs.keys()].some(path=>path.includes("/links/")));
 });
 
 test("single verified Preview tester can use Premium until a fixed cutoff without a purchase or admin privileges",async()=>{

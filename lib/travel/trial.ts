@@ -27,22 +27,30 @@ export function grantEnd(grant:MapGrant) {
   return end.getTime()-offset;
 }
 
-// Before confirmation only the one-time link can unlock the temporary
-// address. The optional reminder uses a different, server-only key.
-export function sealAddress(email:string, hexKey:string, scope:string) {
+// Each use (temporary login address, reminder, shared invitation) has its
+// own key and authenticated scope. Keep the existing address format.
+export function sealPayload(payload:Buffer, hexKey:string, scope:string) {
   const iv = randomBytes(12);
   const cipher = createCipheriv("aes-256-gcm",Buffer.from(hexKey,"hex"),iv);
   cipher.setAAD(Buffer.from(scope));
-  const body = Buffer.concat([cipher.update(email,"utf8"),cipher.final()]);
+  const body = Buffer.concat([cipher.update(payload),cipher.final()]);
   return Buffer.concat([iv,cipher.getAuthTag(),body]).toString("base64url");
 }
 
-export function openAddress(sealed:string, hexKey:string, scope:string) {
+export function openPayload(sealed:string, hexKey:string, scope:string) {
   const bytes = Buffer.from(sealed,"base64url");
   const decipher = createDecipheriv("aes-256-gcm",Buffer.from(hexKey,"hex"),bytes.subarray(0,12));
   decipher.setAAD(Buffer.from(scope));
   decipher.setAuthTag(bytes.subarray(12,28));
-  return Buffer.concat([decipher.update(bytes.subarray(28)),decipher.final()]).toString("utf8");
+  return Buffer.concat([decipher.update(bytes.subarray(28)),decipher.final()]);
+}
+
+export function sealAddress(email:string, hexKey:string, scope:string) {
+  return sealPayload(Buffer.from(email),hexKey,scope);
+}
+
+export function openAddress(sealed:string, hexKey:string, scope:string) {
+  return openPayload(sealed,hexKey,scope).toString("utf8");
 }
 
 export type Reminder =

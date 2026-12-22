@@ -50,4 +50,7 @@ export default async function PrivacyPage({ params }: PageProps<"/[lang]/privacy
     <p>{locale === "ru"
       ? "Ссылка «Поделиться» содержит копию маршрута с остановками и ночёвками. Получатель с полным доступом может открыть и сохранить её. Ссылка не содержит почту, даты поездки и цены. Её можно переслать, и удаление маршрута у вас не отзывает ссылку. При выборе WhatsApp или Telegram вы передаёте ссылку этому сервису."
       : "A share link contains a copy of your itinerary with stops and overnight stays. Anyone with full access and the link can open and save it. Your email, travel dates and prices are excluded. The link can be forwarded and remains valid if you delete the route. Choosing WhatsApp or Telegram sends the link to that service."}</p>
+    <p>{locale === "ru"
+      ? "Если вы запросите вход со страницы приглашения, сервер зашифрует копию маршрута и добавит её в одноразовую ссылку в письме. После подтверждения маршрут откроется в том браузере, где вы перешли по ссылке. Ссылка действует 15 минут. Мы не сохраняем копию маршрута в базе. Не пересылайте письмо со ссылкой для входа."
+      : "When you request sign-in from a shared trip, the server encrypts a copy of the itinerary and includes it in the single-use email link. After confirmation, the trip opens in the browser where you opened the link. The link expires in 15 minutes. We do not store this copy in our database. Do not forward the sign-in email."}</p>
   </div></article><article><div><h2>{analyticsTitle}</h2><p>{analyticsBody}</p></div></article></section></LegalLayout>; }
