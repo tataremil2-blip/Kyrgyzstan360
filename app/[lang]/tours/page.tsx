@@ -29,16 +29,16 @@ function summerPrograms(lang: Locale): Program[] {
   return [
     {
       href: "/tours/individual", image: tourPhotos.songKul.src, imagePosition: tourPhotos.songKul.position, alt: tourPhotos.songKul.alt[lang],
-      title: lang === "fr" ? "Les trois lacs en 4×4 privé" : lang === "it" ? "Montagne e laghi del Kirghizistan" : ru ? "Горы и озёра Кыргызстана" : "Private jeep tour to three lakes",
+      title: lang === "fr" ? "Les trois lacs en 4×4 privé" : lang === "it" ? "Tre laghi in 4×4 con guida privata" : ru ? "Горы и озёра Кыргызстана" : "Private jeep tour to three lakes",
       duration: lang === "fr" ? "6 jours" : lang === "it" ? "6 giorni" : ru ? "6 дней" : "6 days", format: lang === "fr" ? "Circuit privé" : lang === "it" ? "Tour privato" : ru ? "Индивидуальный тур" : "Private tour",
-      description: lang === "fr" ? "Choisissez vos dates pour relier le Son-Koul, le Kel-Suu et l’Issyk-Koul depuis Bichkek. Comparez le budget pour deux avec chauffeur-guide ou en 4×4 de location." : lang === "it" ? "Dormi in yurta sul Song-Kul, raggiungi a piedi il lago Kel-Suu e visita le cascate di Barskoon. Adattiamo le tappe e il ritmo del viaggio alle tue preferenze." : ru ? "Ночь в юрте у Сон-Куля, прогулка к Кель-Суу и водопады Барскоона. Меняем остановки и темп поездки под вас." :
+      description: lang === "fr" ? "Choisissez vos dates pour relier le Son-Koul, le Kel-Suu et l’Issyk-Koul depuis Bichkek. Comparez le budget pour deux avec chauffeur-guide ou en 4×4 de location." : lang === "it" ? "Scegli le date per visitare Song-Kul, Kel-Suu e Issyk-Kul da Bishkek. Confronta il costo per due persone con autista-guida e con un 4×4 a noleggio." : ru ? "Ночь в юрте у Сон-Куля, прогулка к Кель-Суу и водопады Барскоона. Меняем остановки и темп поездки под вас." :
         "Choose your dates for a loop from Bishkek to Song-Kul, Kel-Suu and Issyk-Kul. Compare the cost for two with a guide or a rental 4×4.",
     },
     {
       href: "/tours/group", image: tourPhotos.jeep.src, imagePosition: tourPhotos.jeep.position, alt: tourPhotos.jeep.alt[lang],
-      title: lang === "fr" ? "Du Son-Koul à Tach Rabat en 4×4" : lang === "it" ? "Il Kirghizistan in fuoristrada" : ru ? "Экспедиция на внедорожниках" : "Group jeep tour via Tash Rabat",
+      title: lang === "fr" ? "Du Son-Koul à Tach Rabat en 4×4" : lang === "it" ? "In 4×4 a Tash Rabat e Kel-Suu" : ru ? "Экспедиция на внедорожниках" : "Group jeep tour via Tash Rabat",
       duration: lang === "fr" ? "7 jours" : lang === "it" ? "7 giorni" : ru ? "7 дней" : "7 days", format: lang === "fr" ? "Circuit en groupe" : lang === "it" ? "Tour di gruppo" : ru ? "Групповой тур" : "Group tour",
-      description: lang === "fr" ? "Choisissez un départ de Bichkek en 2027, même si vous voyagez en solo. Dormez au Son-Koul, visitez le caravansérail de Tach Rabat et marchez jusqu’au lac Kel-Suu." : lang === "it" ? "Da Bishkek alle yurte del Song-Kul e al caravanserraglio di Tash Rabat. Proseguiremo verso Kel-Suu, poi scenderemo dal passo Tosor fino alla sponda sud dell’Issyk-Kul." : ru ? "От Бишкека к Сон-Кулю и караван-сараю Таш-Рабат. Дальше едем к Кель-Суу и через перевал выходим на южный берег Иссык-Куля." :
+      description: lang === "fr" ? "Choisissez un départ de Bichkek en 2027, même si vous voyagez en solo. Dormez au Son-Koul, visitez le caravansérail de Tach Rabat et marchez jusqu’au lac Kel-Suu." : lang === "it" ? "Dormi in yurta sul Song-Kul e visita il caravanserraglio di Tash Rabat e il lago Kel-Suu. Puoi chiedere anche un solo posto. Partiamo con almeno tre persone." : ru ? "От Бишкека к Сон-Кулю и караван-сараю Таш-Рабат. Дальше едем к Кель-Суу и через перевал выходим на южный берег Иссык-Куля." :
         "Join a scheduled departure from Bishkek. Stay at Song-Kul, visit the Silk Road caravanserai at Tash Rabat and walk to Kel-Suu.",
     },
     {
@@ -117,7 +117,7 @@ export default async function ToursPage({ params }: PageProps<"/[lang]/tours">) 
       <section className="catalog-intro">
         <h1>{t("Туры по Кыргызстану и Центральной Азии", "Tours in Kyrgyzstan and Central Asia", "Tour in Kirghizistan e in Asia centrale", "Circuits au Kirghizistan et en Asie centrale")}</h1>
         <p>{t("Индивидуальные и групповые поездки с местными гидами. Откройте тур, чтобы увидеть маршрут по дням, условия и даты выезда.",
-          "Private and group trips with local guides. Open a tour to see the daily itinerary, what’s included and departure options.", "Viaggi privati e di gruppo con guide locali. Scegli un tour per scoprire il programma giorno per giorno, i servizi inclusi e le date di partenza.", "Voyagez entre proches ou en groupe avec un guide local. Retrouvez le programme jour par jour, les prestations incluses et les dates de départ de chaque circuit.")}</p>
+          "Private and group trips with local guides. Open a tour to see the daily itinerary, what’s included and departure options.", "Dai laghi del Kirghizistan in 4×4 alle piste da sci del Tian Shan, confronta i tour privati e di gruppo. Per ogni viaggio trovi le tappe, i servizi inclusi e il periodo di partenza.", "Voyagez entre proches ou en groupe avec un guide local. Retrouvez le programme jour par jour, les prestations incluses et les dates de départ de chaque circuit.")}</p>
         <nav aria-label={t("Выбрать тур", "Choose a tour", "Scegli un tour", "Choisir un circuit")}>
           <a href="#summer">{t("Лето", "Summer", "Estate", "Été")}</a><a href="#winter">{t("Зима", "Winter", "Inverno", "Hiver")}</a><a href="#custom">{together}</a>
         </nav>

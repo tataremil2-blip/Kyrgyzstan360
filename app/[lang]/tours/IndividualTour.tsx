@@ -61,21 +61,21 @@ export default function IndividualTour({ lang }: { lang: Locale }) {
       <a className="hl-back" href={`/${lang}/tours#summer`}>← {t("Все летние туры", "All summer tours", "Tutti i tour estivi", "Tous les circuits d’été")}</a>
       <section className="hl-intro">
         <div>
-          <p className="k360-kicker">{t("Индивидуальный джип-тур · от 1 гостя", "Bishkek round trip · 1 or more guests", "Tour privato in 4×4 · anche per una persona", "Dès 1 voyageur · Départ de Bichkek")}</p>
-          <h1>{t("Горы и озёра Кыргызстана", "Private jeep tour in Kyrgyzstan", "Montagne e laghi del Kirghizistan", "Circuit privé en 4×4 au Kirghizistan")}</h1>
+          <p className="k360-kicker">{t("Индивидуальный джип-тур · от 1 гостя", "Bishkek round trip · 1 or more guests", "Da Bishkek · Anche per una persona", "Dès 1 voyageur · Départ de Bichkek")}</p>
+          <h1>{t("Горы и озёра Кыргызстана", "Private jeep tour in Kyrgyzstan", "Tour privato in 4×4 in Kirghizistan", "Circuit privé en 4×4 au Kirghizistan")}</h1>
           <p>{t("За шесть дней мы проедем из Бишкека к трём озёрам. Встретим закат у юрт на Сон-Куле, заглянем за поворот скал на Кель-Суу и через перевал Тосор спустимся к Иссык-Кулю. Обратно поедем по северному берегу.",
-            "Choose your dates and travel with your own driver-guide. From Bishkek we’ll climb to the yurts at Song-Kul, follow the hairpin bends of 33 Parrots Pass to Naryn and walk to Kel-Suu. We’ll return along the shores of Issyk-Kul.", "Partiamo da Bishkek per un giro di sei giorni fra tre laghi. Vedremo il tramonto dalle yurte del Song-Kul, esploreremo le insenature fra le pareti di roccia del Kel-Suu e scenderemo dal passo Tosor fino all’Issyk-Kul. Al ritorno seguiremo la sponda nord fino a Bishkek.", "Choisissez vos dates pour une boucle de six jours avec votre chauffeur-guide. Après une nuit sous la yourte au Son-Koul, nous descendrons les lacets du col des 33 Perroquets. À pied, nous rejoindrons le lac Kel-Suu avant de rentrer à Bichkek par l’Issyk-Koul.")}</p>
+            "Choose your dates and travel with your own driver-guide. From Bishkek we’ll climb to the yurts at Song-Kul, follow the hairpin bends of 33 Parrots Pass to Naryn and walk to Kel-Suu. We’ll return along the shores of Issyk-Kul.", "Scegli le date per un viaggio di sei giorni tra tre laghi. Dopo una notte in yurta sul Song-Kul scenderemo lungo i tornanti del passo dei 33 Pappagalli. Raggiungeremo a piedi il lago Kel-Suu. Il passo di Tosor ci porterà poi sulla riva sud dell’Issyk-Kul.", "Choisissez vos dates pour une boucle de six jours avec votre chauffeur-guide. Après une nuit sous la yourte au Son-Koul, nous descendrons les lacets du col des 33 Perroquets. À pied, nous rejoindrons le lac Kel-Suu avant de rentrer à Bichkek par l’Issyk-Koul.")}</p>
           <ul className="hl-facts">
             <li>{t("6 дней · 5 ночей", "6 days · 5 nights", "6 giorni · 5 notti", "6 jours · 5 nuits")}</li>
             <li>≈ {number.format(bill.km)} {t("км", "km", "km", "km")}</li><li>{t("Май — август", "May – August", "Da maggio ad agosto", "De mai à août")}</li>
           </ul>
-          {(lang === "en" || lang === "fr") && <div className="gt-price">
+          {lang !== "ru" && <div className="gt-price">
             <strong>≈ {price(bill.guided)}</strong>{" "}
-            <span>{lang === "fr" ? "pour deux avec chauffeur-guide" : "guided trip · total for two"}</span>
+            <span>{t("за двоих с гидом", "guided trip · total for two", "totale per due con autista-guida", "pour deux avec chauffeur-guide")}</span>
           </div>}
           <div className="hl-links">
             <a className="k360-primary-button" href="#program">{t("Карта и программа", "Map and itinerary", "Mappa e itinerario", "Carte et itinéraire")} <span aria-hidden="true">↓</span></a>
-            <a href="#prices">{t("Сравнить цены", "Guided vs self-drive", "Confronta i costi", "Comparer les budgets")} ↓</a>
+            <a href="#prices">{t("Сравнить цены", "Guided vs self-drive", "Con guida o a noleggio?", "Comparer les budgets")} ↓</a>
           </div>
         </div>
         <div id="experience">
@@ -83,11 +83,11 @@ export default function IndividualTour({ lang }: { lang: Locale }) {
         </div>
       </section>
       <nav className="gt-nav" aria-label={t("Разделы тура", "Tour sections", "Sezioni del tour", "Rubriques du circuit")}>
-        <a href="#route">{t("По дням", "Day by day", "Giorno per giorno", "Jour par jour")}</a>
-        {(lang === "en" || lang === "fr") && <a href="#faq">FAQ</a>}
+        <a href="#route">{t("По дням", "Day by day", "Tappe", "Jour par jour")}</a>
+        {lang !== "ru" && <a href="#faq">FAQ</a>}
         <a href="#video">{t("Видео", "Clips", "Video", "Vidéos")}</a>
         <a href="#prices">{t("Стоимость", "Costs", "Costi", "Budget")}</a>
-        <a href={request} data-build-adventure>{t("Оставить заявку", "Enquire", "Invia una richiesta", "Devis")} →</a>
+        <a href={request} data-build-adventure>{t("Оставить заявку", "Enquire", "Preventivo", "Devis")} →</a>
       </nav>
     </div>
 
@@ -117,7 +117,7 @@ export default function IndividualTour({ lang }: { lang: Locale }) {
         <div>
           <h3>{t("Бронирование с гидом", "Booking a guided trip", "Prenotare il tour con guida", "Réserver un circuit avec guide")}</h3>
           <p className="route-price">{t("Индивидуальные программы начинаются от 157 400 сом. Сроки, жильё и состав группы влияют на итоговую цену.",
-            "Our private trips start at 157,400 KGS. For this six-day route, I’ll quote your group based on your dates, accommodation and number of travellers.", "Il prezzo dei tour privati parte da 157.400 KGS. Il preventivo dipende dalle date, dalla sistemazione e dal numero di partecipanti.", "Nos circuits privés commencent à 157 400 KGS. Pour cette boucle de six jours, je vous propose un devis selon vos dates, vos hébergements et le nombre de voyageurs.")}</p>
+            "Our private trips start at 157,400 KGS. For this six-day route, I’ll quote your group based on your dates, accommodation and number of travellers.", "I tour privati partono da 157.400 KGS. Per questo itinerario di sei giorni ti preparo un preventivo in base alle date, agli alloggi e al numero di partecipanti.", "Nos circuits privés commencent à 157 400 KGS. Pour cette boucle de six jours, je vous propose un devis selon vos dates, vos hébergements et le nombre de voyageurs.")}</p>
           <TourPaymentNote lang={lang} />
         </div>
         <div>
@@ -131,6 +131,6 @@ export default function IndividualTour({ lang }: { lang: Locale }) {
         <a href={"/" + lang + "/plan-your-trip?" + agency}>{t("Обсудить сотрудничество", "Discuss a partnership", "Parliamo di collaborazione", "Discuter d’un partenariat")} →</a>
       </p>
     </section>
-    {(lang === "en" || lang === "fr") && <JeepTourQuestions lang={lang} tour="individual" />}
+    {lang !== "ru" && <JeepTourQuestions lang={lang} tour="individual" />}
   </main>;
 }

@@ -9,7 +9,7 @@ export default function FieldClips({ lang, clips, title }: {
   title: string;
 }) {
   if (!clips.length) return null;
-  const silent = lang === "fr" ? "Pas de son" : lang === "it" ? "Nessun suono" : lang === "ru" ? "Без звука" : "No sound";
+  const silent = lang === "fr" ? "Pas de son" : lang === "it" ? "Senza audio" : lang === "ru" ? "Без звука" : "No sound";
 
   return (
     <section className={styles.gallery} aria-label={title}>
@@ -29,7 +29,7 @@ export default function FieldClips({ lang, clips, title }: {
             <video controls muted playsInline preload="none" poster={`/field/${clip.id}-poster.webp`}
               aria-label={`${clip[lang]} · ${silent}`}>
               <source src={`/field/${clip.id}.mp4`} type="video/mp4" />
-              <a href={`/field/${clip.id}.mp4`}>{lang === "fr" ? "Ouvrir la vidéo" : lang === "it" ? "Video aperti" : lang === "ru" ? "Открыть видео" : "Open video"}</a>
+              <a href={`/field/${clip.id}.mp4`}>{lang === "fr" ? "Ouvrir la vidéo" : lang === "it" ? "Apri il video" : lang === "ru" ? "Открыть видео" : "Open video"}</a>
             </video>
             <figcaption>{clip[lang]}</figcaption>
           </figure>

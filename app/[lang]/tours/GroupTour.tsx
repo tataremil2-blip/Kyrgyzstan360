@@ -60,10 +60,10 @@ export default async function GroupTour({ lang }: { lang: Locale }) {
       <a className="hl-back" href={`/${lang}/tours#summer`}>← {t("Все летние туры", "All summer tours", "Tutti i tour estivi", "Tous les circuits d’été")}</a>
       <section className="hl-intro">
         <div>
-          <p className="k360-kicker">{t("Групповой тур · от 3 человек", "Bishkek round trip · 3 or more guests", "Tour di gruppo · da 3 partecipanti", "En groupe · Dès 3 voyageurs · Bichkek")}</p>
-          <h1>{t("По Кыргызстану на внедорожниках", "Group jeep tour in Kyrgyzstan", "Il Kirghizistan in fuoristrada", "Circuit en 4×4 au Kirghizistan")}</h1>
+          <p className="k360-kicker">{t("Групповой тур · от 3 человек", "Bishkek round trip · 3 or more guests", "Da Bishkek · Minimo 3 partecipanti", "En groupe · Dès 3 voyageurs · Bichkek")}</p>
+          <h1>{t("По Кыргызстану на внедорожниках", "Group jeep tour in Kyrgyzstan", "Tour di gruppo in 4×4 in Kirghizistan", "Circuit en 4×4 au Kirghizistan")}</h1>
           <p>{t("Из Бишкека отправимся к юртам на Сон-Куле. Через два перевала доберёмся до караван-сарая Таш-Рабат, а оттуда поедем к скалам Кель-Суу. На Иссык-Куле познакомимся с беркутчи и встретим закат у красных скал Джеты-Огуза.",
-            "Join us in Bishkek for a week by 4×4. Sleep in a yurt at Song-Kul, cross two mountain passes to Tash Rabat and walk to Lake Kel-Suu. On the way back, meet an eagle hunter on the south shore of Issyk-Kul.", "Da Bishkek raggiungeremo le yurte del Song-Kul. Attraverseremo due passi per arrivare al caravanserraglio di Tash Rabat, poi proseguiremo verso le pareti di roccia del Kel-Suu. Sulla sponda sud dell’Issyk-Kul incontreremo un berkutchi, un cacciatore che lavora con l’aquila reale. A Jeti-Oguz vedremo il tramonto sulle rocce rosse.", "Au départ de Bichkek, dormez sous la yourte au bord du Son-Koul. Nous franchirons les cols de Moldo-Ashuu et de Mels pour rejoindre le caravansérail de Tach Rabat, puis le lac Kel-Suu. Sur la rive sud de l’Issyk-Koul, un berkoutchi nous présentera son aigle royal.")}</p>
+            "Join us in Bishkek for a week by 4×4. Sleep in a yurt at Song-Kul, cross two mountain passes to Tash Rabat and walk to Lake Kel-Suu. On the way back, meet an eagle hunter on the south shore of Issyk-Kul.", "Partiamo da Bishkek per dormire in yurta sul lago Song-Kul. Dopo i passi di Moldo-Ashuu e Mels ci fermiamo al caravanserraglio di Tash Rabat. Da lì proseguiamo verso il lago Kel-Suu. Sulla riva sud dell’Issyk-Kul un berkutchi ci presenterà la sua aquila reale.", "Au départ de Bichkek, dormez sous la yourte au bord du Son-Koul. Nous franchirons les cols de Moldo-Ashuu et de Mels pour rejoindre le caravansérail de Tach Rabat, puis le lac Kel-Suu. Sur la rive sud de l’Issyk-Koul, un berkoutchi nous présentera son aigle royal.")}</p>
           <ul className="hl-facts">
             <li>{t("7 дней · 6 ночей", "7 days · 6 nights", "7 giorni · 6 notti", "7 jours · 6 nuits")}</li>
             <li>{t("≈ 1 685 км", "≈ 1,685 km", "≈ 1.685 km", "≈ 1 685 km")}</li>
@@ -71,7 +71,7 @@ export default async function GroupTour({ lang }: { lang: Locale }) {
           </ul>
           <div className="gt-price"><strong>{offer.amount}</strong><span>{seat}</span></div>
           <div className="hl-links">
-            <a className="k360-primary-button" href="#departures">{t("Забронировать место", "See 2027 departures", "Prenota un posto", "Voir les départs de 2027")} <span aria-hidden="true">↓</span></a>
+            <a className="k360-primary-button" href="#departures">{t("Забронировать место", "See 2027 departures", "Vedi le partenze del 2027", "Voir les départs de 2027")} <span aria-hidden="true">↓</span></a>
             <a href="#program">{t("Карта и программа", "Map and itinerary", "Mappa e itinerario", "Carte et itinéraire")} ↓</a>
           </div>
         </div>
@@ -83,11 +83,11 @@ export default async function GroupTour({ lang }: { lang: Locale }) {
         <a href="#program">{t("Маршрут", "Itinerary", "Itinerario", "Itinéraire")}</a>
         <a href="#vehicles">{t("Машины", "Vehicles", "Veicoli", "Véhicules")}</a>
         <a href="#prices">{t("Стоимость", "Price", "Prezzo", "Prix")}</a>
-        <a href="#included">{t("Что входит", "What’s included", "Cosa è incluso", "Prestations")}</a>
+        <a href="#included">{t("Что входит", "What’s included", "Incluso", "Prestations")}</a>
         <a href="#departures">{t("Даты", "Dates", "Date", "Dates")}</a>
-        {(lang === "en" || lang === "fr") && <a href="#faq">FAQ</a>}
+        {lang !== "ru" && <a href="#faq">FAQ</a>}
         <a href="#video">{t("Видео", "Clips", "Video", "Vidéos")}</a>
-        <a href="#booking">{t("Оставить заявку", "Enquire", "Invia una richiesta", "Demande")} →</a>
+        <a href="#booking">{t("Оставить заявку", "Enquire", "Richiesta", "Demande")} →</a>
       </nav>
     </div>
 
@@ -126,7 +126,7 @@ export default async function GroupTour({ lang }: { lang: Locale }) {
           <p>{t("Можно ехать пассажиром или сесть за руль арендованного внедорожника. Обсудим это после заявки. Стоимость места одинакова для всех.",
             "Join as a passenger or drive a rented 4×4. We’ll talk through your preference after you enquire. The price per person is the same either way.", "Puoi viaggiare come passeggero o guidare un 4×4 a noleggio. Ne parleremo insieme dopo aver ricevuto la tua richiesta. Il prezzo a persona resta lo stesso in entrambi i casi.", "Vous pouvez voyager comme passager ou prendre le volant d’un 4×4 de location. Nous en discuterons après réception de votre demande. Le tarif par personne reste le même dans les deux cas.")}</p>
         </div>
-        <a className="k360-primary-button" href="#departures">{t("Забронировать место", "Choose a departure", "Prenota un posto", "Choisir une date")} <span aria-hidden="true">↓</span></a>
+        <a className="k360-primary-button" href="#departures">{t("Забронировать место", "Choose a departure", "Scegli la data", "Choisir une date")} <span aria-hidden="true">↓</span></a>
       </div>
       <div className="gt-pair gt-included" id="included">
         {[groupIncluded.map(item => translate(item)), groupNotIncluded].map((items, i) => <div key={items[0]}>
@@ -136,11 +136,11 @@ export default async function GroupTour({ lang }: { lang: Locale }) {
       </div>
     </section>
 
-    {(lang === "en" || lang === "fr") && <JeepTourQuestions lang={lang} tour="group" />}
+    {lang !== "ru" && <JeepTourQuestions lang={lang} tour="group" />}
     <GroupDepartureCalendar departures={groupDepartures} duration={duration} amount={offer.amount} />
     <TripCallout id="booking" eyebrow={t("Групповой тур · май — сентябрь 2027", "Group tour · May – September 2027", "Tour di gruppo · maggio – settembre 2027", "Circuit en groupe · de mai à septembre 2027")}
       heading={t("Оставить заявку", "Request a place", "Richiedi un posto", "Demander une place")}
-      inquiry={<InquiryForm groupBooking tour="Group tour" duration={duration} submitLabel={t("Оставить заявку", "Enquire now", "Invia la richiesta", "Envoyer ma demande")} />}>
+      inquiry={<InquiryForm groupBooking tour="Group tour" duration={duration} submitLabel={t("Оставить заявку", "Enquire now", "Richiedi un posto", "Envoyer ma demande")} />}>
       <p>{t("Напишите, сколько вас и когда хотите поехать. Если нужны встреча в аэропорту и отель в Бишкеке, укажите это в заявке. Эмиль проверит свободные места и до предоплаты подтвердит сумму в сомах.",
         "Tell us when you’d like to travel, how many of you are coming and whether you need airport pickup or a hotel in Bishkek. Emil will check availability and confirm the amount in Kyrgyz som before you pay.", "Indicaci le date, il numero di partecipanti e se ti servono il trasferimento dall’aeroporto o un hotel a Bishkek. Emil verificherà i posti disponibili e ti confermerà l’importo in som kirghisi prima del versamento dell’acconto.", "Indiquez votre date de départ et le nombre de voyageurs. Si vous souhaitez un transfert depuis l’aéroport ou une nuit à Bichkek, précisez-le dans votre demande. Emil vérifiera les disponibilités et vous confirmera le montant en soms kirghiz avant le versement de l’acompte.")}</p>
       <TourPaymentNote lang={lang} />

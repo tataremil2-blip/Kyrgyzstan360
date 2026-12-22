@@ -268,36 +268,37 @@ test('sitemap covers each published EN/RU/IT/FR page exactly once; excludes nonc
   }
 });
 
-test('sitemap dates reflect the English and French jeep tour edits without stamping unrelated pages', () => {
+test('sitemap dates reflect the English, French and Italian jeep tour edits without stamping unrelated pages', () => {
   const byUrl = new Map(sitemap().map(page => [page.url, page.lastModified]));
   for (const path of ['/tours/group', '/tours/individual', '/experiences/4x4-expeditions', '/tours']) {
-    for (const locale of ['en', 'fr']) {
+    for (const locale of ['en', 'fr', 'it']) {
       assert.equal(byUrl.get(seo.canonical(locale, path)), '2026-12-22');
     }
-    for (const locale of ['it', 'ru']) {
-      assert.equal(byUrl.get(seo.canonical(locale, path)), undefined);
-    }
+    assert.equal(byUrl.get(seo.canonical('ru', path)), undefined);
   }
   assert.equal(byUrl.get(seo.canonical('en', '/tours/highland-loop')), undefined);
 });
 
-test('French 4×4 pages separate the price per seat from the budget for two', () => {
-  const fare = load('lib/travel/tour-offers.json').default.group.fr.amount;
-  const group = seo.metadataFor('fr', '/tours/group');
-  const individual = seo.metadataFor('fr', '/tours/individual');
-  assert.match(group.title, /7 jours en groupe/);
-  assert.ok(group.description.includes(fare + ' par personne'));
-  assert.match(individual.title, /Circuit privé en 4×4.+6 jours/);
-  assert.match(individual.description, /budget pour deux/);
-  assert.ok(!individual.description.includes(fare));
-  for (const path of ['/tours/individual', '/tours/group']) {
-    const graph = seo.pageSchema('fr', path)['@graph'];
-    const crumbs = graph.find(node => node['@type'] === 'BreadcrumbList').itemListElement;
-    assert.deepEqual(Array.from(crumbs, c => c.item), ['', '/tours', path].map(p => seo.canonical('fr', p)));
-    assert.equal(graph.find(node => node['@type'] === 'TouristTrip').name, seo.metadataFor('fr', path).openGraph.title);
-  }
-  assert.match(seo.metadataFor('fr', '/experiences/4x4-expeditions').description, /GPX/);
-});
+for (const locale of ['fr', 'it']) {
+  test(locale + ' 4×4 pages separate the price per seat from the budget for two', () => {
+    const fare = load('lib/travel/tour-offers.json').default.group[locale].amount;
+    const group = seo.metadataFor(locale, '/tours/group');
+    const individual = seo.metadataFor(locale, '/tours/individual');
+    const it = locale === 'it';
+    assert.match(group.title, it ? /Tour di gruppo in 4×4.+7 giorni/ : /7 jours en groupe/);
+    assert.ok(group.description.includes(fare + (it ? ' a persona' : ' par personne')));
+    assert.match(individual.title, it ? /Tour privato in 4×4.+6 giorni/ : /Circuit privé en 4×4.+6 jours/);
+    assert.match(individual.description, it ? /costi per due persone/ : /budget pour deux/);
+    assert.ok(!individual.description.includes(fare));
+    for (const path of ['/tours/individual', '/tours/group']) {
+      const graph = seo.pageSchema(locale, path)['@graph'];
+      const crumbs = graph.find(node => node['@type'] === 'BreadcrumbList').itemListElement;
+      assert.deepEqual(Array.from(crumbs, c => c.item), ['', '/tours', path].map(p => seo.canonical(locale, p)));
+      assert.equal(graph.find(node => node['@type'] === 'TouristTrip').name, seo.metadataFor(locale, path).openGraph.title);
+    }
+    assert.match(seo.metadataFor(locale, '/experiences/4x4-expeditions').description, /GPX/);
+  });
+}
 
 test('English jeep tours distinguish a seat from a private itinerary and link back to the catalogue', () => {
   const trips = load('lib/trip-pdf/tour-routes.json').default;

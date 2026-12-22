@@ -10,7 +10,7 @@
       "file": "app/[lang]/tours/IndividualTour.tsx",
       "locator": "IndividualTour, guided and self-drive examples, route-price",
       "capturedAt": "2026-12-22",
-      "sha256": "27464590617485fd496032342fba1b8149dedd9d7827ff4e2bdf21911450d6c3",
+      "sha256": "41f924d7a8c382120abc7378d2db25bb7730555d0df25be0e3337a6e7f93d1e1",
       "kind": "repository-content"
     },
     {
@@ -18,7 +18,7 @@
       "file": "app/[lang]/tours/GroupTour.tsx",
       "locator": "GroupTour, groupDepartures, included services and optional extras",
       "capturedAt": "2026-12-22",
-      "sha256": "5fef08d73ee514544e19aefe5c342bef3756b01407620d8384349396d565da94",
+      "sha256": "d03ac296857e553c07ecfecf352f35786204c0db6f46344415035aec67ac313c",
       "kind": "repository-content"
     },
     {

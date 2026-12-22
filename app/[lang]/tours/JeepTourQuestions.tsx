@@ -109,17 +109,71 @@ const french = {
   ],
 } satisfies typeof english;
 
-export default function JeepTourQuestions({ tour, lang }: { tour: keyof typeof english; lang: "en" | "fr" }) {
+const permitIt = [
+  "Serve un permesso per il lago Kel-Suu?",
+  "Sì, il lago si trova in una zona di frontiera. Scrivimi almeno due settimane prima della partenza per organizzare il permesso per ciascun viaggiatore. Al posto di controllo, prima del campo di Kok-Kyya, tieni a portata di mano il passaporto in originale.",
+];
+
+const italian = {
+  group: [
+    [
+      "Viaggio da solo. Posso chiedere un posto?",
+      "Sì, scegli la data che preferisci e indica una persona nel modulo. Partiamo quando il gruppo raggiunge almeno tre partecipanti. Prima di versare l’acconto, aspetta che ti confermi la disponibilità.",
+    ],
+    [
+      "Cosa comprende la quota di " + offers.group.it.amount + " a persona?",
+      "Sono inclusi i sei pernottamenti, i trasferimenti in 4×4 con autista-guida, il carburante, le visite culturali e l’assistenza per ottenere il permesso per Kel-Suu. I pasti in città, il trasferimento dall’aeroporto e l’eventuale notte a Bishkek prima del tour si pagano a parte.",
+    ],
+    [
+      "Devo guidare il fuoristrada?",
+      "Puoi viaggiare come passeggero per tutti e sette i giorni. Se preferisci guidare un 4×4 a noleggio, scrivilo nella richiesta. Ne parleremo insieme prima di confermare il viaggio. La quota a persona resta la stessa.",
+    ],
+    permitIt,
+    [
+      "Quanto si cammina il quarto giorno per arrivare a Kel-Suu?",
+      "Dal campo di Kok-Kyya sono circa 5 km a piedi all’andata e altrettanti al ritorno. Puoi anche prenotare un cavallo o un passaggio su un camion fuoristrada. Entrambe le opzioni e il giro in barca sono a pagamento. La possibilità di uscire in barca dipende dal meteo e dal livello del lago.",
+    ],
+    [
+      "A settembre si attraversa il passo di Tosor?",
+      "Il quinto giorno scendiamo da Naryn verso la sponda sud dell’Issyk-Kul. Prima di partire verifichiamo il meteo e le condizioni della pista. Se il passo è impraticabile, concordiamo con il gruppo un percorso alternativo.",
+    ],
+  ],
+  individual: [
+    [
+      "Posso scegliere le date e cambiare le tappe?",
+      "Sì. Da maggio ad agosto puoi partire anche da solo, in coppia o con amici. Dimmi in quali giorni vuoi viaggiare e quanto ti piace camminare. Decideremo insieme dove fermarci più a lungo e dove pernottare.",
+    ],
+    [
+      "Il costo indicato è per una o per due persone?",
+      "Entrambe le stime sono per due persone e coprono sei giorni di viaggio, cinque notti, i pasti e due permessi. Con la guida il trasporto comprende il servizio dell’autista-guida e il carburante. In autonomia comprende il noleggio e il carburante. Al ritiro dell’auto occorre lasciare anche una cauzione rimborsabile.",
+    ],
+    [
+      "Dove si dorme durante le cinque notti?",
+      "La prima notte si dorme in una yurta sul lago Song-Kul. Al campo di Kok-Kyya puoi scegliere fra una yurta e una camera semplice. Passiamo poi una notte a Naryn, una a Tosor e una a Karakol. Se viaggi con me, mi occupo di tutte le prenotazioni.",
+    ],
+    permitIt,
+    [
+      "Si può raggiungere Kel-Suu senza fare tutta la strada a piedi?",
+      "Il terzo giorno lasciamo il 4×4 al campo e attraversiamo l’altopiano a piedi per circa 5 km a tratta. Se preferisci andare a cavallo o in camion fuoristrada, avvisami in anticipo. Verificherò la disponibilità e il costo per l’andata e il ritorno. Queste opzioni si pagano a parte.",
+    ],
+    [
+      "Posso attraversare il passo di Tosor con un 4×4 a noleggio?",
+      "Prima di prenotare chiedi al noleggiatore di confermarti per iscritto che la pista è consentita. Il quarto giorno ci sono tratti ripidi e rocciosi che richiedono esperienza di guida fuoristrada. Anche con la guida attraversiamo il passo solo se le condizioni lo permettono.",
+    ],
+  ],
+} satisfies typeof english;
+
+export default function JeepTourQuestions({ tour, lang }: { tour: keyof typeof english; lang: "en" | "fr" | "it" }) {
   const group = tour === "group";
-  const fr = lang === "fr";
-  const questions = fr ? french : english;
+  const t = (en: string, fr: string, it: string) => ({ en, fr, it })[lang];
+  const questions = { en: english, fr: french, it: italian }[lang];
   const heading = group
-    ? (fr ? "Rejoindre le groupe" : "Joining a group")
-    : (fr ? "Préparer votre circuit privé" : "Planning a private tour");
+    ? t("Joining a group", "Rejoindre le groupe", "Unirsi al gruppo")
+    : t("Planning a private tour", "Préparer votre circuit privé", "Organizzare il tour privato");
   return (
     <section className="k360-container gt-section jeep-faq" id="faq" aria-labelledby="jeep-faq-title">
       <div>
-        <p className="k360-kicker">{fr ? "Avant de réserver" : "Before you book"}</p>
+        <p className="k360-kicker">{t("Before you book", "Avant de réserver", "Prima di prenotare")}</p>
         <h2 id="jeep-faq-title">{heading}</h2>
       </div>
       <div className="jeep-faq-list">
@@ -131,15 +185,17 @@ export default function JeepTourQuestions({ tour, lang }: { tour: keyof typeof e
         ))}
       </div>
       <div className="jeep-faq-links">
-        <Link href="/guides/kel-suu-kok-kiya">{fr ? "Permis et randonnée jusqu’au lac Kel-Suu" : "Kel-Suu permits and the walk from camp"} →</Link>
+        <Link href="/guides/kel-suu-kok-kiya">{t("Kel-Suu permits and the walk from camp", "Permis et randonnée jusqu’au lac Kel-Suu", "Permesso ed escursione al lago Kel-Suu")} →</Link>
         {group ? <>
-          <Link href="/guides/song-kul-lake">{fr ? "Dormir sous la yourte au Son-Koul" : "A night in a yurt at Song-Kul"} →</Link>
-          <Link href="/tours/individual">{fr ? "Choisir ses dates pour un circuit privé de 6 jours" : "Prefer your own dates? See the 6-day private tour"} →</Link>
+          <Link href="/guides/song-kul-lake">{t("A night in a yurt at Song-Kul", "Dormir sous la yourte au Son-Koul", "Una notte in yurta sul lago Song-Kul")} →</Link>
+          <Link href="/tours/individual">{t("Prefer your own dates? See the 6-day private tour", "Choisir ses dates pour un circuit privé de 6 jours", "Scegli le date del tour privato di 6 giorni")} →</Link>
         </> : <>
-          <Link href="/guides/kyrgyzstan-self-drive-or-guided">{fr ? "Conduire soi-même ou partir avec un guide ?" : "Self-drive or hire a guide?"} →</Link>
-          <Link href="/tours/group">{fr ? "Rejoindre le circuit de 7 jours en groupe" : "Travelling solo? See the 7-day group tour"} →</Link>
+          <Link href="/guides/kyrgyzstan-self-drive-or-guided">{t("Self-drive or hire a guide?", "Conduire soi-même ou partir avec un guide ?", "Meglio guidare da soli o partire con una guida?")} →</Link>
+          <Link href="/tours/group">{t("Travelling solo? See the 7-day group tour", "Rejoindre le circuit de 7 jours en groupe", "Unisciti al tour di gruppo di 7 giorni")} →</Link>
         </>}
-        {fr && <Link href={"/map?tour=" + tour} prefetch={false}>Ouvrir le circuit dans KyrgyzMap · GPX avec Premium →</Link>}
+        {lang !== "en" && <Link href={"/map?tour=" + tour} prefetch={false}>
+          {lang === "it" ? "Apri l’itinerario in KyrgyzMap · GPX con Premium" : "Ouvrir le circuit dans KyrgyzMap · GPX avec Premium"} →
+        </Link>}
       </div>
     </section>
   );

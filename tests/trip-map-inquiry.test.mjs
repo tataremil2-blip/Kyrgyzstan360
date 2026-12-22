@@ -282,7 +282,7 @@ for (const lang of ["ru", "en"]) {
 
 }
 
-for (const lang of ["ru", "en", "fr"]) {
+for (const lang of ["ru", "en", "fr", "it"]) {
   test(lang + " group dates keep all starts, cover seven days and open the correct enquiry", async () => {
     const { group } = createRequire(import.meta.url)("../lib/travel/tour-offers.json");
     const locale = { useLocale: () => ({ locale: lang }), useTranslator: () => text => text };
@@ -308,7 +308,13 @@ for (const lang of ["ru", "en", "fr"]) {
     }).default;
     const html = renderToStaticMarkup(await GroupTour({ lang }));
     assert.ok(html.includes(group[lang].amount));
-    assert.equal(html.includes('id="faq"'), lang === "en" || lang === "fr");
+    assert.equal(html.includes('id="faq"'), lang !== "ru");
+    if (lang === "it") {
+      assert.match(html, /Date di partenza 2027/);
+      assert.match(html, /Serve un permesso per il lago Kel-Suu/);
+      assert.ok(html.includes(group.it.amount + " a persona"));
+      assert.doesNotMatch(html, /trip=Group\+tour|trip=Group\+expedition|Faut-il un permis/);
+    }
     if (lang === "fr") {
       assert.match(html, /Dates de départ en 2027/);
       assert.match(html, /Faut-il un permis pour le lac Kel-Suu/);
@@ -329,6 +335,7 @@ for (const lang of ["ru", "en", "fr"]) {
     const url = new URL(link.match(/href="([^"]+)"/)[1].replaceAll("&amp;", "&"), "https://example.invalid");
     assert.equal(url.pathname, "/plan-your-trip");
     if (lang === "fr") assert.match(url.searchParams.get("trip"), /Circuit en groupe/);
+    if (lang === "it") assert.equal(url.searchParams.get("trip"), "Tour di gruppo in 4×4 in Kirghizistan");
     const details = await inspect(lang, Object.fromEntries(url.searchParams));
     assert.equal(details.source, "group");
     assert.equal(details.initialDuration, "7");
