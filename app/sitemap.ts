@@ -1,6 +1,17 @@
 import type { MetadataRoute } from "next";
-import { publicUrls } from "@/lib/seo";
+import { canonical, publicUrls } from "@/lib/seo";
+
+// Use the date of a substantive page edit. A rebuild alone must never refresh these dates.
+const lastEdit = new Map([
+  [canonical("en", "/tours/individual"), "2026-12-22"],
+  [canonical("en", "/tours/group"), "2026-12-22"],
+  [canonical("en", "/experiences/4x4-expeditions"), "2026-12-22"],
+  [canonical("en", "/tours"), "2026-12-22"],
+]);
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return publicUrls();
+  return publicUrls().map(page => {
+    const lastModified = lastEdit.get(page.url);
+    return lastModified ? { ...page, lastModified } : page;
+  });
 }

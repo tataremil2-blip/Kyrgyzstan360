@@ -268,6 +268,17 @@ test('sitemap covers each published EN/RU/IT/FR page exactly once; excludes nonc
   }
 });
 
+test('sitemap dates reflect the English jeep tour updates without stamping other languages', () => {
+  const byUrl = new Map(sitemap().map(page => [page.url, page.lastModified]));
+  for (const path of ['/tours/group', '/tours/individual', '/experiences/4x4-expeditions', '/tours']) {
+    assert.equal(byUrl.get(seo.canonical('en', path)), '2026-12-22');
+    for (const locale of ['fr', 'it', 'ru']) {
+      assert.equal(byUrl.get(seo.canonical(locale, path)), undefined);
+    }
+  }
+  assert.equal(byUrl.get(seo.canonical('en', '/tours/highland-loop')), undefined);
+});
+
 test('English jeep tours distinguish a seat from a private itinerary and link back to the catalogue', () => {
   const trips = load('lib/trip-pdf/tour-routes.json').default;
   const fare = load('lib/travel/tour-offers.json').default.group.en.amount;
