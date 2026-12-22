@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { createRequire } from "node:module";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import vm from "node:vm";
 import ts from "typescript";
 
@@ -26,6 +29,17 @@ function compileComponent(name) {
   }).outputText;
 }
 const compiledForm = compileComponent("TripRequestForm");
+const receipt = {};
+const require = createRequire(import.meta.url);
+vm.runInNewContext(compileComponent("TripRequestSuccess"), {
+  exports: receipt,
+  require(name) {
+    if (name === "react" || name === "react/jsx-runtime") return require(name);
+    if (name === "next/link") return { default: "a" };
+    if (name === "../Messengers") return { default: () => null };
+    throw new Error(`Unexpected receipt import: ${name}`);
+  },
+});
 const compiledTurnstile = compileComponent("Turnstile");
 
 const origin = "https://www.kyrgyzstan360.com";
@@ -271,9 +285,10 @@ test("guide launch uses saved email, optional domain completions and explicit su
   }
 });
 
-test("English and Russian travel inquiries accept just name and email, with analytics optional", async () => {
-  for (const locale of ["en", "ru"]) {
-    const form = setupForm({ locale, consent: locale === "en" ? "accepted" : "rejected" });
+test("travel inquiries display the confirmed number without adding it to links or analytics", async () => {
+  const labels = { en: "Request number", ru: "Номер заявки", it: "Numero della richiesta" };
+  for (const [locale, label] of Object.entries(labels)) {
+    const form = setupForm({ locale, consent: locale === "ru" ? "rejected" : "accepted" });
     const required = form.elements("input").filter((node) => node.props.required).map((node) => node.props.autoComplete);
     assert.deepEqual(required, ["name", "email"]);
     fillRequired(form);
@@ -286,9 +301,15 @@ test("English and Russian travel inquiries accept just name and email, with anal
     assert.equal(form.calls[0].preferences, "");
     assert.equal(form.calls[0].durationDays, null);
     assert.equal(form.calls[0].adults, null);
-    assert.equal(form.elements("TripRequestSuccess").length, 1);
+    const confirmations = form.elements("TripRequestSuccess");
+    assert.equal(confirmations.length, 1);
+    const html = renderToStaticMarkup(createElement(receipt.default, confirmations[0].props));
+    assert.ok(html.includes(label));
+    assert.ok(html.includes(`>${reference}</strong>`));
+    assert.doesNotMatch(html, /href="[^"]*WEB-/);
+    assert.doesNotMatch(JSON.stringify(form.window.dataLayer ?? []), /WEB-/);
     const hits = form.events("trip_request_conversion");
-    assert.equal(hits.length, locale === "en" ? 1 : 0);
+    assert.equal(hits.length, locale === "ru" ? 0 : 1);
     if (hits.length) assert.equal(hits[0].language, locale);
     if (locale === "ru") assert.equal(form.events().length, 0);
   }
@@ -322,6 +343,7 @@ test("API rejections, network errors and replayed requests do not convert", asyn
     { respond: () => Response.json({ code: "rate" }, { status: 429 }), reason: "rate", stage: "api" },
     { respond: () => Response.json({ code: "challenge" }, { status: 400 }), reason: "challenge", stage: "api" },
     { respond: () => Response.json({ reference, replayed: false }, { status: 200 }), reason: "unavailable", stage: "api" },
+    { respond: () => Response.json({ reference: "WEB-invalid" }, { status: 201 }), reason: "unavailable", stage: "api" },
     { respond: () => new Response("not json", { status: 502 }), reason: "unavailable", stage: "api" },
     { respond: () => { throw new TypeError("Private transport detail"); }, reason: "network", stage: "transport" },
     { respond: () => Response.json({ reference, replayed: true }, { status: 201 }) },
@@ -336,6 +358,7 @@ test("API rejections, network errors and replayed requests do not convert", asyn
     assert.equal(form.events("trip_request_submit_attempted").length, 1);
     assert.equal(form.events("trip_request_conversion").length, 0);
     assert.equal(form.elements("TripRequestSuccess").length, reason ? 0 : 1);
+    if (!reason) assert.equal(form.elements("TripRequestSuccess")[0].props.reference, reference);
     const failure = form.events("trip_request_failed");
     assert.equal(failure.length, reason ? 1 : 0);
     if (reason) {

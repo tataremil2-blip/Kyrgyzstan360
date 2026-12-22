@@ -1,5 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
-import { deliverTripNotifications } from "@/lib/travel-requests/notifications";
+import { recoverTripQueue } from "@/lib/email-leads/crm";
+import { deliverScheduledMail, deliverTripNotifications } from "@/lib/travel-requests/notifications";
 import { database } from "@/lib/travel-requests/database";
 
 export const maxDuration = 90;
@@ -23,7 +24,7 @@ async function alertOperator(reason: "database" | "worker") {
   const from = "Kyrgyzstan360 <travel@kyrgyzstan360.com>";
   if (!env.RESEND_API_KEY || env.TRIP_REQUEST_OPERATOR_EMAIL !== to || env.RESEND_FROM_EMAIL !== from) return false;
   const issue = reason === "database" ? "Не удалось прочитать или записать данные в Supabase после двух проверок."
-    : "Не удалось обработать очередь Telegram. Проверьте состояние задач и журнал сервера.";
+    : "Не удалось обработать очередь почты и Telegram. Проверьте состояние задач и журнал сервера.";
   try {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST", cache: "no-store", redirect: "error", signal: AbortSignal.timeout(7000),
@@ -51,7 +52,16 @@ export async function GET(request: Request) {
       if (!await probe()) throw new Error("CRM unavailable");
     }
     reason = "worker";
-    const processed = await deliverTripNotifications(undefined, true);
+    // Drain independently so an outage in one channel cannot strand the other.
+    const results = await Promise.allSettled([
+      deliverTripNotifications(undefined, true), deliverScheduledMail(), recoverTripQueue(),
+    ]);
+    const [telegram, email, repair] = results;
+    if (telegram.status === "rejected" || email.status === "rejected" || repair.status === "rejected") {
+      throw new Error("Notification worker failed");
+    }
+    if (repair.value) console.info("K360 recovered notifications", repair.value);
+    const processed = telegram.value + email.value;
     console.info("K360 CRM monitor ok", processed);
     return Response.json({ ok: true, processed }, { headers });
   } catch {

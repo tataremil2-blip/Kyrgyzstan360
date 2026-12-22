@@ -1,69 +1,81 @@
-import type { Lead } from "./validation";
+import { createHash } from "node:crypto";
 import { database } from "../travel-requests/database";
-import { deliverTripNotifications } from "../travel-requests/notifications";
+import type { Lead } from "./validation";
 
-// The operator already has the full email. Never send form fields through this fallback.
-async function alertByReference(reference: string) {
-  const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
-  const chat = process.env.TELEGRAM_CHAT_ID?.trim();
-  if (!token || !chat || !/^WEB-[A-F0-9]{16}$/.test(reference)) return;
-  try {
-    const response = await fetch("https://api.telegram.org/bot" + token + "/sendMessage", {
-      method: "POST", cache: "no-store", redirect: "error", signal: AbortSignal.timeout(6500),
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ chat_id: chat, text: "Заявка " + reference + " · Проверьте почту. CRM недоступна." }),
-    });
-    const receipt = response.ok ? await response.json() : null;
-    if (receipt?.ok && Number.isInteger(receipt.result?.message_id)) {
-      console.info("K360 Telegram fallback accepted");
-      return;
-    }
-  } catch { /* Never log provider URLs or response bodies. */ }
-  console.error("K360 fallback alert failed");
+type DB = ReturnType<typeof database>;
+const delivery = "operator-v2";
+const day = 86_400_000;
+
+// A deterministic UUIDv8 lets the existing unique keys arbitrate concurrent retries.
+function stableId(key: string) {
+  const hex = createHash("sha256").update(key).digest("hex");
+  return [hex.slice(0, 8), hex.slice(8, 12), "8" + hex.slice(13, 16), "a" + hex.slice(17, 20), hex.slice(20, 32)].join("-");
 }
 
-// Resend returns the same receipt UUID on an idempotent replay. Never overwrite staff edits.
-export async function recordTrip(data: Lead, receiptId: string, fingerprint: string, reference: string, replay = false) {
-  if (data.kind !== "trip") return;
-  let queued = false;
-  try {
-    queued = await saveAndQueue(data, receiptId, fingerprint, reference);
-  } catch { console.error("K360 CRM unavailable"); }
-  if (!queued && !replay) await alertByReference(reference);
+async function queue(db: DB, ids: string[], signal: AbortSignal) {
+  if (!ids.length) return;
+  // One bulk statement for both channels. Never reset a sent, failed or leased job.
+  const jobs = ids.flatMap(request_id => ["telegram", "operator_email"].map(kind => ({
+    id: stableId("k360-job/" + request_id + "/" + kind), request_id, kind, auto_retry: true,
+  })));
+  const result = await db.from("notification_jobs").upsert(jobs, {
+    onConflict: "id", ignoreDuplicates: true,
+  }).abortSignal(signal);
+  if (result.error) throw new Error("Could not queue trip notifications");
 }
 
-async function saveAndQueue(data: Lead, receiptId: string, fingerprint: string, reference: string) {
+// Recover a process interrupted between committing the request and inserting its jobs.
+// Only new website requests have this marker. Never re-mail historical customers.
+export async function recoverTripQueue() {
   const db = database();
-  const telegram = data.phone.startsWith("@");
-  const row = {
-    request_key: receiptId, fingerprint, customer_name: data.name, customer_email: data.email,
-    locale: data.locale, consent_version: "trip-privacy-2026-12", source: "website",
-    flexible_dates: data.dateMode === "flexible", preferred_period: data.travelDates.slice(0, 80) || data.preferredPeriod || null,
-    start_date: data.startDate || null, end_date: data.endDate || null,
-    adults: data.adults, budget: data.budget,
-    details: {
-      reference, travelDates: data.travelDates, trip: data.trip, tourId: data.source, page: data.page, durationDays: data.durationDays,
-      contact: telegram ? "Telegram" : data.phone ? "Phone / WhatsApp" : "Email",
-      phone: telegram ? "" : data.phone, telegram: telegram ? data.phone : "",
-      preferences: data.preferences, utm: Object.fromEntries(data.campaign.map(pair => pair.split("="))),
-    },
-  };
-  // Do not use the legacy RPC which also schedules two extra emails.
-  const inserted = await db.from("travel_requests").insert(row).select("id,reference_number").single();
-  const saved = inserted.error?.code === "23505"
-    ? await db.from("travel_requests").select("id,reference_number").eq("request_key", receiptId).eq("fingerprint", fingerprint).single()
-    : inserted;
-  if (saved.error || !saved.data) {
-    console.error("K360 CRM write failed", saved.status, saved.error?.code || "no_row");
-    return false;
+  const signal = AbortSignal.timeout(12000);
+  const missing = await db.from("travel_requests").select("id,notification_jobs()")
+    .eq("details->>delivery", delivery).eq("notification_jobs.kind", "operator_email")
+    .is("notification_jobs", null).order("created_at").limit(25).abortSignal(signal);
+  if (missing.error) throw new Error("Could not check trip notifications");
+  await queue(db, missing.data.map(row => row.id), signal);
+  return missing.data.length;
+}
+
+export async function recordTrip(data: Lead, fingerprint: string, reference: string, signal: AbortSignal) {
+  if (data.kind !== "trip") throw new Error("Expected a trip request");
+  const db = database();
+  const now = Date.now();
+  // The rolling lookup includes yesterday's submissions and pre-release email receipts.
+  const existing = await db.from("travel_requests").select("id,reference_number,details")
+    .eq("fingerprint", fingerprint).gte("created_at", new Date(now - day).toISOString())
+    .order("created_at", { ascending: false }).limit(1).abortSignal(signal).maybeSingle();
+  if (existing.error) throw new Error("Could not check trip request");
+  let saved = existing.data;
+  let replayed = !!saved;
+  if (!saved) {
+    const requestKey = stableId("k360-web/" + Math.floor(now / day) + "/" + fingerprint);
+    const telegram = data.phone.startsWith("@");
+    const row = {
+      request_key: requestKey, fingerprint, customer_name: data.name, customer_email: data.email,
+      locale: data.locale, consent_version: "trip-privacy-2026-12", source: "website",
+      flexible_dates: data.dateMode === "flexible", preferred_period: data.travelDates.slice(0, 80) || data.preferredPeriod || null,
+      start_date: data.startDate || null, end_date: data.endDate || null,
+      adults: data.adults, budget: data.budget,
+      details: {
+        delivery, reference, travelDates: data.travelDates, trip: data.trip, tourId: data.source,
+        page: data.page, durationDays: data.durationDays,
+        contact: telegram ? "Telegram" : data.phone ? "Phone / WhatsApp" : "Email",
+        phone: telegram ? "" : data.phone, telegram: telegram ? data.phone : "",
+        preferences: data.preferences, utm: Object.fromEntries(data.campaign.map(pair => pair.split("="))),
+      },
+    };
+    const inserted = await db.from("travel_requests").insert(row)
+      .select("id,reference_number,details").abortSignal(signal).single();
+    replayed = inserted.error?.code === "23505";
+    const result = replayed
+      ? await db.from("travel_requests").select("id,reference_number,details")
+        .eq("request_key", requestKey).eq("fingerprint", fingerprint).abortSignal(signal).single()
+      : inserted;
+    if (result.error) throw new Error("Could not save trip request");
+    saved = result.data;
   }
-  console.info("K360 CRM stored");
-  const job = await db.from("notification_jobs").insert({ id: receiptId, request_id: saved.data.id, kind: "telegram", auto_retry: true });
-  if (job.error && job.error.code !== "23505") {
-    console.error("K360 CRM queue failed", job.error.code);
-    return false;
-  }
-  try { await deliverTripNotifications(saved.data.reference_number); }
-  catch { console.error("K360 notification pending"); }
-  return true;
+  if (!saved?.id || !saved.reference_number) throw new Error("Missing saved trip request");
+  if (saved.details?.delivery === delivery) await queue(db, [saved.id], signal);
+  return { number: saved.reference_number as string, replayed };
 }

@@ -29,6 +29,15 @@ body:has(.trip-header) > :is(.mobile-site-header,.language-switcher,.back-button
 .trip-choice a { font-size:.88rem; text-decoration:underline; }
 .trip-request:has(.trip-success) .trip-request-hero { display:none; }
 .trip-success p { overflow-wrap:anywhere; }
+.trip-success .trip-reference {
+  display:flex; flex-wrap:wrap; align-items:center; gap:4px var(--k360-space-2);
+  padding:var(--k360-space-2); background:var(--k360-mist); border-radius:12px;
+}
+.trip-reference span { font-size:.875rem; color:var(--k360-muted); }
+.trip-reference strong {
+  color:var(--k360-pine); font-variant-numeric:tabular-nums;
+  -webkit-user-select:all; user-select:all;
+}
 
 .trip-request:not(:has(.trip-success)) .after-request { display:none; }
 .after-request .mini-offer { max-width:680px; }

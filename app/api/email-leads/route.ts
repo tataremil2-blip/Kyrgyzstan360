@@ -1,5 +1,7 @@
 import { enqueueGuide, dispatchGuide, guideAttachment } from "@/lib/email-leads/guide";
 import { after } from "next/server";
+import { deliverTripNotifications } from "@/lib/travel-requests/notifications";
+import { operatorMessage } from "@/lib/email-leads/message";
 import { recordTrip } from "@/lib/email-leads/crm";
 import { createHmac } from "node:crypto";
 import { isIP } from "node:net";
@@ -67,7 +69,8 @@ export async function POST(request: Request) {
     const key = env.RESEND_API_KEY ?? (mapPreviewWaitlist ? env.TRAVEL_RESEND_KEY : undefined);
     // Preview exercises the form and the exact attachment without writing leads or sending mail.
     const previewGift = data.kind === "mini-guide" && env.VERCEL_ENV === "preview";
-    if (!previewGift && (!key || !/^re_[A-Za-z0-9_-]+$/.test(key))) return failure("unavailable");
+    const productionTrip = data.kind === "trip" && env.VERCEL_ENV === "production";
+    if (!productionTrip && !previewGift && (!key || !/^re_[A-Za-z0-9_-]+$/.test(key))) return failure("unavailable");
     if (typeof input.token !== "string" || !input.token || input.token.length > 2048) return failure("challenge", 400);
     const ip = request.headers.get("x-vercel-forwarded-for")?.trim();
     if (!ip || !isIP(ip)) return failure("unavailable");
@@ -102,31 +105,30 @@ export async function POST(request: Request) {
       if (job) after(() => dispatchGuide(job));
       return result({ reference, replayed: !job }, 201);
     }
+    if (productionTrip) {
+      try {
+        const saved = await recordTrip(data, fingerprint, reference, deadline);
+        console.info("K360 CRM stored", reference, saved.number, data.locale, saved.replayed ? "replay" : "new");
+        after(async () => {
+          try { await deliverTripNotifications(saved.number); }
+          catch { console.error("K360 notifications pending", reference); }
+        });
+        return result({ reference, replayed: saved.replayed }, 201);
+      } catch {
+        console.error("K360 CRM save or queue failed", reference);
+        return failure("unavailable");
+      }
+    }
     const legacyDates = data.dateMode === "exact" ? data.startDate + " – " + data.endDate :
       data.dateMode === "approximate" ? data.preferredPeriod : data.dateMode === "flexible" ? "Flexible" : "";
     const dates = data.travelDates || legacyDates || "Not specified";
-    const legacyBudget = data.budget === null ? [] : ["Legacy budget per person (USD): " + data.budget];
-    const fromMap = data.campaign.includes("utm_source=kyrgyzcraft") &&
-      data.campaign.includes("utm_campaign=ready_tours") && data.campaign.includes("utm_medium=referral");
     const email = {
       from: sender, to: [recipient], reply_to: data.email || undefined,
       subject: (env.VERCEL_ENV === "preview" ? "[PREVIEW TEST] " : "") + (data.kind === "waitlist" ? "Kyrgyzstan360 guide waitlist " : "Kyrgyzstan360 travel request ") + reference,
       // Plain text only. User input cannot create HTML, headers or additional recipients.
       text: data.kind === "waitlist" ? [
         "Guidebook 2027 — one launch notification requested", data.email, data.locale, reference,
-      ].join("\n") : [
-        "Kyrgyzstan360 — new travel enquiry", "Reference: " + reference,
-        "Name: " + data.name, "Email: " + (data.email || "Not specified"), "WhatsApp / Telegram: " + (data.phone || "Not specified"),
-        "When they would like to travel: " + dates, "Trip duration (days): " + (data.durationDays ?? "Not specified"), "Travelers: " + (data.adults ?? "Not specified"),
-        ...(data.source ? ["Trip ID: " + data.source] : []),
-        ...(data.trip ? ["Selected trip: " + data.trip] : []),
-        ...(fromMap ? ["Referral: KyrgyzMap / Ready tours"] : []),
-        ...(data.page ? [(fromMap ? "Related page: " : "Source page: ") + origin.origin + data.page] : []),
-        ...data.campaign,
-        ...legacyBudget, "Language: " + data.locale,
-        "", "Travel wishes:", data.preferences || "Not specified",
-        "", "CRM: https://www.kyrgyzstan360.com/admin · Match by the WEB reference in the request details.",
-      ].join("\n"),
+      ].join("\n") : operatorMessage(data, reference, origin.origin, dates),
     };
     const sent = await fetch("https://api.resend.com/emails", {
       method: "POST", redirect: "error", cache: "no-store",
@@ -136,12 +138,6 @@ export async function POST(request: Request) {
     if (!sent.ok) return failure("unavailable");
     const receipt = await sent.json();
     if (typeof receipt.id !== "string" || !/^[a-f0-9-]{36}$/i.test(receipt.id)) return failure("unavailable");
-    if (data.kind === "trip" && env.VERCEL_ENV === "production") {
-      after(async () => {
-        try { await recordTrip(data, receipt.id, fingerprint, reference, sent.headers.get("idempotent-replayed") === "true"); }
-        catch { console.error("K360 CRM unavailable"); }
-      });
-    }
     return result({ reference, replayed: sent.headers.get("idempotent-replayed") === "true" }, 201);
   } catch {
     // Provider errors may contain personal data or credentials; never log their bodies/messages.

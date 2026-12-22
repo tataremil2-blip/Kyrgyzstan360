@@ -16,7 +16,8 @@ function setup(failures=0,workerError=false){
  vm.runInNewContext(code,{exports,Buffer,Response,AbortSignal,console:{info(){},error(){}},process:{env},
    require(name){if(name==="node:crypto")return {timingSafeEqual};
      if(name.endsWith("/database"))return {database:()=>db};
-     return {deliverTripNotifications:(ref,scheduled)=>{assert.equal(ref,undefined);assert.equal(scheduled,true);ops.push("worker");if(workerError)throw Error();return 0;}};},
+     if(name.endsWith("/crm"))return {recoverTripQueue:async()=>{ops.push("repair");return 0;}};
+     return {deliverScheduledMail:async()=>{ops.push("mail");return 0;},deliverTripNotifications:(ref,scheduled)=>{assert.equal(ref,undefined);assert.equal(scheduled,true);ops.push("worker");if(workerError)return Promise.reject(Error());return 0;}};},
    setTimeout:cb=>cb(),fetch:async(url,opts)=>{mail.push(opts);return {ok:true};}});
  return {ops,mail,env,run:(key="mock-token")=>exports.GET(new Request("https://example.com",{headers:{authorization:"Bearer "+key}}))};
 }
@@ -28,7 +29,7 @@ test("unknown callers and preview cannot read CRM or trigger delivery",async()=>
 });
 test("a transient DB failure is rechecked before dispatch",async()=>{
  const x=setup(1);assert.equal((await x.run()).status,200);
- assert.deepEqual(x.ops,["travel_requests","travel_requests","crm_monitor","worker"]);assert.equal(x.mail.length,0);
+ assert.deepEqual(x.ops,["travel_requests","travel_requests","crm_monitor","worker","mail","repair"]);assert.equal(x.mail.length,0);
 });
 test("persistent outage triggers a stable email alert independent of Supabase",async()=>{
  const x=setup(10);assert.equal((await x.run()).status,503);

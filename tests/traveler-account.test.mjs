@@ -32,7 +32,7 @@ test("only a confirmed Auth email can claim requests, and account details are ow
 
 test("email-first form uses one protected sequential submission path", () => {
   assert.match(requestForm, /fetch\("\/api\/email-leads"/);
-  assert.ok(requestForm.includes("if (reference) return <TripRequestSuccess locale={locale} context={context}"));
+  assert.ok(requestForm.includes("if (reference) return <TripRequestSuccess locale={locale} context={context} reference={reference}"));
   assert.match(requestForm, /Email, phone or Telegram/);
   assert.match(requestForm, /Email, телефон или Telegram/);
   assert.match(requestForm, /travelDates/);

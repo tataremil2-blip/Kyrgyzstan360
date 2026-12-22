@@ -1,4 +1,6 @@
 import { database } from "./database";
+import { claimOperatorMail } from "./claim-operator-mail";
+import { operatorMessage } from "../email-leads/message";
 import { formatCountries } from "./validation";
 
 function required(value: string | undefined) {
@@ -78,15 +80,28 @@ async function verifyPreviewTelegramIdentity(token: string) {
     : "provider_identity_mismatch";
 }
 
+type Job = { id: string; request_id: string; kind: string; attempts: number; payload?: unknown };
+
+export async function deliverScheduledMail() {
+  const db = database();
+  const jobs = await claimOperatorMail(db);
+  if (jobs.some(job => job.kind !== "operator_email")) throw new Error("Unexpected mail job");
+  return deliverJobs(db, jobs);
+}
+
 export async function deliverTripNotifications(reference?: string, scheduled = false) {
   const db = database();
   const jobs = scheduled ? await db.rpc("claim_crm_telegram") : await db.rpc("claim_trip_notifications", { p_reference: reference ?? null });
   if (jobs.error) throw new Error("Could not claim notification jobs");
+  const batch: Job[] = jobs.data ?? [];
+  if (scheduled && batch.some(job => job.kind !== "telegram")) throw new Error("Unexpected job type");
+  return deliverJobs(db, batch);
+}
+
+async function deliverJobs(db: ReturnType<typeof database>, jobs: Job[]) {
   let storageFailed = false;
-  await Promise.all((jobs.data ?? []).map(async (job: {
-    id: string; request_id: string; kind: string; attempts: number; payload?: unknown;
-  }) => {
-    if (scheduled && job.kind !== "telegram") throw new Error("Unexpected job type");
+  await Promise.all(jobs.map(async job => {
+    let requestNumber = "";
     let providerId: string | null = null;
     let errorCode: string | null = null;
     try {
@@ -94,6 +109,7 @@ export async function deliverTripNotifications(reference?: string, scheduled = f
         .select("id,reference_number,customer_name,customer_email,locale,countries,start_date,end_date,flexible_dates,preferred_period,adults,children,budget,details")
         .eq("id", job.request_id).single();
       if (error || !trip) throw new Error("Request unavailable");
+      requestNumber = trip.reference_number;
       const card = new URL("/admin/requests/" + trip.id, required(process.env.APP_BASE_URL)).href;
       const details = trip.details && typeof trip.details === "object" ? trip.details as Record<string, unknown> : {};
       const dates = trip.start_date ? trip.start_date + " – " + trip.end_date : trip.preferred_period || (trip.flexible_dates ? "Flexible dates" : "Not specified");
@@ -119,6 +135,22 @@ export async function deliverTripNotifications(reference?: string, scheduled = f
       ].filter((line): line is string => Boolean(line)).join("\n");
       const telegram = job.kind === "telegram" || travelerUpdate || travelerDetails;
       const operator = job.kind === "operator_email";
+      // Only operator-v2 jobs use the new website format. Keep older notifications intact.
+      const webReference = details.delivery === "operator-v2" && typeof details.reference === "string" &&
+        /^WEB-[A-F0-9]{16}$/.test(details.reference) ? details.reference : "";
+      const webMail = operator && webReference ? {
+        subject: "Kyrgyzstan360 travel request " + webReference,
+        reply_to: trip.customer_email || undefined,
+        text: operatorMessage({
+          name: trip.customer_name, email: trip.customer_email,
+          phone: String(details.telegram || details.phone || ""),
+          preferences: String(details.preferences ?? ""), page: String(details.page ?? ""),
+          source: String(details.tourId ?? ""), trip: String(details.trip ?? ""),
+          campaign: Object.entries(details.utm ?? {}).map(([k, v]) => k + "=" + v),
+          durationDays: typeof details.durationDays === "number" ? details.durationDays : null,
+          adults: trip.adults, budget: trip.budget, locale: trip.locale,
+        }, webReference, new URL(card).origin, String(details.travelDates || dates), card),
+      } : null;
       const title = operator ? "New travel request · " + trip.reference_number : "Your Kyrgyzstan360 adventure starts here";
       const body = operator ? operatorText : [
         "Your Kyrgyzstan360 adventure starts here", "",
@@ -150,11 +182,11 @@ export async function deliverTripNotifications(reference?: string, scheduled = f
             "Idempotency-Key": "trip-notification/" + job.id,
           },
           body: JSON.stringify(telegram ? {
-            chat_id: required(process.env.TELEGRAM_CHAT_ID?.trim()), text: `Заявка ${trip.reference_number}\n${card}`, link_preview_options: { is_disabled: true },
+            chat_id: required(process.env.TELEGRAM_CHAT_ID?.trim()), text: `Заявка ${trip.reference_number}\n${webReference ? webReference + "\n" : ""}${card}`, link_preview_options: { is_disabled: true },
           } : {
             from: required(process.env.RESEND_FROM_EMAIL),
             to: [operator ? required(process.env.TRIP_REQUEST_OPERATOR_EMAIL) : trip.customer_email],
-            subject: title, text: body, html,
+            ...(webMail ?? { subject: title, text: body, html }),
           }),
         });
         if (!response.ok) {
@@ -162,6 +194,7 @@ export async function deliverTripNotifications(reference?: string, scheduled = f
         } else {
           const result = await response.json();
           if (telegram && (!result.ok || !Number.isInteger(result.result?.message_id))) errorCode = "provider_rejected";
+          else if (!telegram && (typeof result.id !== "string" || !/^[a-f0-9-]{36}$/i.test(result.id))) errorCode = "provider_rejected";
           else providerId = String(telegram ? result.result.message_id : result.id);
         }
       }
@@ -174,9 +207,10 @@ export async function deliverTripNotifications(reference?: string, scheduled = f
       available_at: new Date(Date.now() + 300_000 * 2 ** (job.attempts - 1)).toISOString(),
     }).eq("id", job.id).eq("state", "sending").eq("attempts", job.attempts);
     if (error) storageFailed = true;
-    if (!error && !errorCode && job.kind === "telegram") console.info("K360 Telegram accepted");
-    if (error || errorCode) console.error("Trip notification status", job.id, error ? "storage_error" : errorCode);
+    if (!error && !errorCode && job.kind === "telegram") console.info("K360 Telegram accepted", requestNumber);
+    if (!error && !errorCode && job.kind === "operator_email") console.info("K360 operator email accepted", requestNumber);
+    if (error || errorCode) console.error("Trip notification status", requestNumber, job.kind, error ? "storage_error" : errorCode);
   }));
   if (storageFailed) throw new Error("Failed to persist notification result");
-  return jobs.data?.length ?? 0;
+  return jobs.length;
 }

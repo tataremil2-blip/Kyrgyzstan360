@@ -53,7 +53,7 @@ export default async function Dashboard({ searchParams }: PageProps<"/admin">) {
     <h1>Travel requests</h1>
     <aside className="crm-monitor" aria-label="CRM health">
       <span className={stale ? "crm-warn" : ""}>Last database check · {checkedAt ? new Date(checkedAt).toLocaleString("en-GB", {timeZone: bishkek}) + " Bishkek" : "Awaiting first check"}{stale && checkedAt ? " · Delayed" : ""}</span>
-      <span>Telegram · {pending} pending · <b className={failed ? "crm-warn" : ""}>{failed} failed</b></span>
+      <span>Email &amp; Telegram · {pending} pending · <b className={failed ? "crm-warn" : ""}>{failed} failed</b></span>
     </aside>
     <div className="crm-overview"><h2>Sales pipeline</h2><Link href="/admin">All requests · {total}</Link>
       <Link className={overdue ? "crm-warn" : ""} href="/admin?due=overdue">Overdue · {overdue}</Link></div>

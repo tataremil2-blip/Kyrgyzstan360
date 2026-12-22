@@ -6,6 +6,7 @@ import { useEffect, useRef } from "react";
 const copy = {
   en: {
     kicker: "Request sent",
+    reference: "Request number",
     thanks: "Thank you — we’ve received your request!",
     next: "We’ll get back to you as soon as possible using the contact you provided to discuss your route, dates and price.",
     guide: "Preview the guidebook",
@@ -14,6 +15,7 @@ const copy = {
   },
   ru: {
     kicker: "Заявка отправлена",
+    reference: "Номер заявки",
     thanks: "Спасибо, заявка принята!",
     next: "Ответим в кратчайшие сроки по указанному контакту. Обсудим маршрут, удобные даты и стоимость поездки.",
     guide: "Полистать гайдбук",
@@ -22,6 +24,7 @@ const copy = {
   },
   it: {
     kicker: "Richiesta inviata",
+    reference: "Numero della richiesta",
     thanks: "Grazie, abbiamo ricevuto la tua richiesta!",
     next: "Ti ricontatteremo al più presto al recapito che ci hai indicato per parlare dell’itinerario, delle date e del prezzo.",
     guide: "Sfoglia l’anteprima della guida",
@@ -30,13 +33,17 @@ const copy = {
   },
 };
 
-export default function TripRequestSuccess({ locale, context }: { context: string; locale: Locale }) {
+export default function TripRequestSuccess({ locale, context, reference }: { context: string; locale: Locale; reference: string }) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => { heading.current?.focus(); }, []);
   const text = copy[locale];
   return <section className="trip-form-shell trip-success" id="trip-form" aria-labelledby="trip-success-heading">
     <p className="trip-success-kicker">{text.kicker}</p>
-    <h2 id="trip-success-heading" ref={heading} tabIndex={-1}>{text.thanks}</h2>
+    <h2 id="trip-success-heading" aria-describedby="trip-reference" ref={heading} tabIndex={-1}>{text.thanks}</h2>
+    <p id="trip-reference" className="trip-reference">
+      <span>{text.reference}</span>
+      <strong dir="ltr">{reference}</strong>
+    </p>
     {context && <p>{context}</p>}
     <p>{text.next}</p>
     <Messengers />

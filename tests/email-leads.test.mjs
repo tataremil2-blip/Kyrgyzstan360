@@ -8,7 +8,8 @@ const require = createRequire(import.meta.url);
 const root = new URL("../", import.meta.url);
 const source = p => readFileSync(new URL(p, root), "utf8");
 function compile(s) { return ts.transpileModule(s, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText; }
-const validation = {};
+const validation = {}, message = {};
+vm.runInNewContext(compile(source("lib/email-leads/message.ts")), { exports: message });
 vm.runInNewContext(compile(source("lib/email-leads/validation.ts")), { exports: validation });
 function load(options = {}) {
   const calls = { rate: [], fetch: [] };
@@ -19,6 +20,8 @@ function load(options = {}) {
     require(name) {
       if(name === "next/server") return {after:callback=>options.tasks.push(callback)};
       if(name === "@/lib/email-leads/guide") return {guideAttachment:async locale=>({content:"mock-"+locale}),enqueueGuide:async(data,optIn)=>{calls.guide={data,optIn};return "mock-job";},dispatchGuide:async id=>{calls.dispatched=id;}};
+      if(name === "@/lib/email-leads/message") return message;
+      if(name === "@/lib/travel-requests/notifications") return {deliverTripNotifications:async number=>{calls.notified=number;}};
       if(name === "@/lib/email-leads/crm") return {recordTrip:options.recordTrip};
       if(name.startsWith("node:")) return require(name);
       if(name === "@/lib/email-leads/validation") return validation;
@@ -34,7 +37,7 @@ function load(options = {}) {
       if(options.sendThrow)throw Error("private");
       return Response.json(options.receipt ?? {id:"00000000-0000-4000-8000-000000000001"}, {status:options.sendStatus??200,headers:options.replayed?{"idempotent-replayed":"true"}:{}});
     },
-    console: new Proxy({}, {get(){return ()=>{throw Error("Must not log personal information");};}})
+    console: new Proxy({}, {get(){return (...args)=>{ (calls.logs??=[]).push(args); };}})
   });
   return {post:exports.POST,calls};
 }
@@ -288,24 +291,63 @@ test("map referral identifies the route separately from its related site page",a
   assert.ok(!mail.text.includes("Source page:"));
 });
 
-test("production schedules only accepted travel requests for CRM",async()=>{
-  const origin="https://www.kyrgyzstan360.com";
-  const tasks=[], rows=[];
-  const {post,calls}=load({env:{VERCEL_ENV:"production", APP_BASE_URL:origin},challenge:{hostname:"www.kyrgyzstan360.com"},tasks,recordTrip:(...args)=>rows.push(args)});
-  for (const kind of ["mini-guide","waitlist","trip"]) {
-    const request=req(input({kind,trip:"Bishkek"}),{origin});
-    const response=await post(new Request(origin+"/api/email-leads",{method:"POST",headers:request.headers,body:await request.text()}));
-    assert.equal(response.status,201);
-    if(kind==="mini-guide"){
-      assert.equal(calls.guide.optIn,false);
-      assert.equal(calls.fetch.length,1);
-      await tasks.shift()();
-      assert.equal(calls.dispatched,"mock-job");
-    }
-    assert.equal(tasks.length,kind==="trip"?1:0);
+function production(recordTrip, env={}) {
+  const origin="https://www.kyrgyzstan360.com", tasks=[];
+  const {post,calls}=load({env:{VERCEL_ENV:"production",APP_BASE_URL:origin,...env},tasks,recordTrip,challenge:{hostname:"www.kyrgyzstan360.com"}});
+  const send=async (body={})=>{
+    const request=req(input({kind:"trip",name:"TEST ITALIA",locale:"it",...body}),{origin});
+    return post(new Request(origin+"/api/email-leads",{method:"POST",headers:request.headers,body:await request.text()}));
+  };
+  return {send,calls,tasks};
+}
+
+test("production confirms the saved trip and defers only notification delivery",async()=>{
+  for(const replayed of [false,true]){
+    let release;
+    const pending=new Promise(resolve=>{release=resolve;});
+    const rows=[];
+    const {send,tasks,calls}=production(async(...args)=>{rows.push(args);await pending;return {number:"K360-001",replayed};});
+    let resolved=false;
+    const response=send().then(r=>{resolved=true;return r;});
+    await new Promise(resolve=>setImmediate(resolve));
+    assert.equal(rows.length,1);
+    assert.equal(resolved,false);
+    assert.equal(tasks.length,0);
+    release();
+    const res=await response;
+    assert.equal(res.status,201);
+    assert.equal(rows[0][0].locale,"it");
+    assert.match(rows[0][1],/^[0-9a-f]{64}$/);
+    assert.match(rows[0][2],/^WEB-[A-F0-9]{16}$/);
+    assert.deepEqual(await res.json(),{reference:rows[0][2],replayed});
+    assert.equal(calls.fetch.length,1);
+    assert.equal(calls.notified,undefined);
+    assert.equal(tasks.length,1);
+    await tasks[0]();
+    assert.equal(calls.notified,"K360-001");
+    assert.doesNotMatch(JSON.stringify(calls.logs), /TEST ITALIA|guest@example|test-token/);
   }
-  await tasks[0]();
-  assert.equal(rows[0][0].trip,"Bishkek");
-  assert.equal(rows[0][1],"00000000-0000-4000-8000-000000000001");
-  assert.match(rows[0][3],/^WEB-[A-F0-9]{16}$/);
+});
+test("no success, no email and no private data logged on storage or queue outage",async()=>{
+  const {send,tasks,calls}=production(async()=>{throw Error("TEST ITALIA guest@example.com");});
+  const res=await send();
+  assert.equal(res.status,503);
+  assert.deepEqual(await res.json(),{code:"unavailable"});
+  assert.equal(tasks.length,0);
+  assert.equal(calls.fetch.length,1);
+  assert.doesNotMatch(JSON.stringify(calls.logs),/TEST ITALIA|guest@example|test-token/);
+});
+test("a missing provider key cannot lose a valid trip, other forms remain separate",async()=>{
+  const {send,calls,tasks}=production(async()=>({number:"K360-1",replayed:false}),{RESEND_API_KEY:""});
+  assert.equal((await send()).status,201);
+  assert.equal(tasks.length,1);
+  assert.equal(calls.fetch.length,1);
+  let tripCalls=0;
+  const forms=production(()=>{tripCalls++;});
+  for(const kind of ["mini-guide","waitlist"]) assert.equal((await forms.send({kind})).status,201);
+  assert.equal(tripCalls,0);
+  assert.equal(forms.calls.guide.optIn,false);
+  assert.equal(forms.tasks.length,1);
+  await forms.tasks[0]();
+  assert.equal(forms.calls.dispatched,"mock-job");
 });

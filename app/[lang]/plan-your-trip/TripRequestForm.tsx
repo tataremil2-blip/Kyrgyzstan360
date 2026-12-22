@@ -255,7 +255,7 @@ export default function TripRequestForm({
       : text.standalone}
   </div>;
   if (reference && waitlist) return <p role="status">{text.waitlistThanks}</p>;
-  if (reference) return <TripRequestSuccess locale={locale} context={context} />;
+  if (reference) return <TripRequestSuccess locale={locale} context={context} reference={reference} />;
   return <section ref={formShell} className="trip-form-shell" id={mini ? "mini-form" : "trip-form"} aria-labelledby={mini ? "mini-heading" : waitlist ? "waitlist-title" : "trip-form-heading"}>
     <form onSubmit={submit} onChange={startedOnce} autoComplete="on" noValidate aria-describedby={generalErrors.length ? idPrefix + "-errors" : undefined}>
       <fieldset disabled={sending} className="trip-fields">

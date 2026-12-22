@@ -1,3 +1,5 @@
+import * as crypto from "node:crypto";
+import {createClient} from "@supabase/supabase-js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
@@ -10,65 +12,137 @@ function load(path, deps, globals={}) {
     {exports,require:name=>deps[name],URL,AbortSignal,console,...globals});
   return exports;
 }
-test("accepted receipt creates one CRM card and one private Telegram notification across retries",async()=>{
- let row,job;
- const messages=[];
- const db={
-   from(table){
-     return {
-       insert(data){
-         if(table==="notification_jobs"){
-           assert.equal(data.kind,"telegram");
-           assert.equal(data.auto_retry,true);
-           if(job)return {error:{code:"23505"}};
-           job={...data,state:"pending",attempts:0};return {};
-         }
-         if(row)this.error={code:"23505"};
-         else row={...data,id:"card",reference_number:"K360-123"};
-         return this;
-       },
-       update(values){Object.assign(job,values);return this;},
-       select(){return this;},eq(){return this;},
-       single(){return {error:this.error,data:row};}
-     };
-   },
-   rpc(name,args){
-     assert.equal(name,"claim_trip_notifications");
-     assert.equal(args.p_reference,"K360-123");
-     return {data:job.state==="pending"?[job]:[]};
+
+const lead={kind:"trip", name:"TEST ITALIA", email:"qa@example.invalid",phone:"@example",locale:"it",
+  adults:2,durationDays:6,budget:null,travelDates:"a".repeat(180),trip:"Altopiani",source:"individual",
+  preferences:"TEST ITALIA",campaign:["utm_source=map"],page:"/it/plan-your-trip"};
+const reference="WEB-1234567890ABCDEF";
+const fingerprint="1234567890abcdef".repeat(4);
+const number="K360-123";
+const signal=AbortSignal.timeout(60000);
+// Use the real PostgREST client against a local HTTP double. No network or credentials.
+function fixture(){
+ const records=[], jobs=new Map(), state={};
+ const db=createClient("https://db.invalid","test-key",{auth:{persistSession:false,autoRefreshToken:false},global:{
+  fetch:async(input,init={})=>{
+   const url=new URL(input), q=url.searchParams;
+   assert.equal(url.host,"db.invalid");
+   const body=init.body?JSON.parse(init.body):null;
+   if(url.pathname.endsWith("/travel_requests")){
+    if(body){
+     const id="trip-"+records.length;
+     if(records.some(r=>r.request_key===body.request_key))return Response.json({code:"23505"},{status:409});
+     const row={...body,id,reference_number:number};
+     records.push(row);
+     return Response.json(row,{status:201});
+    }
+    if(q.has("notification_jobs")){
+     assert.equal(q.get("notification_jobs"),"is.null");
+     assert.equal(q.get("notification_jobs.kind"),"eq.operator_email");
+     assert.equal(q.get("details->>delivery"),"eq.operator-v2");
+     return Response.json(records.filter(r=>r.details.delivery==="operator-v2"&&
+      !Array.from(jobs.values()).some(j=>j.request_id===r.id&&j.kind==="operator_email")).map(r=>({id:r.id})));
+    }
+    const hits=records.filter(r=>"eq."+r.fingerprint===q.get("fingerprint"));
+    if(q.has("request_key"))return Response.json(hits.find(r=>"eq."+r.request_key===q.get("request_key")));
+    assert.match(q.get("created_at"),/^gte\./);
+    return Response.json(state.forceCollision?[]:hits);
    }
- };
- const deps={"../travel-requests/database":{database:()=>db}};
- deps["../travel-requests/notifications"]=load("travel-requests/notifications",{"./database":{database:()=>db},"./validation":{}},{
-   process:{env:{APP_BASE_URL:"https://www.kyrgyzstan360.com",TELEGRAM_CHAT_ID:"test",TELEGRAM_BOT_TOKEN:"test"}},
-   fetch:async(url,init)=>{messages.push(JSON.parse(init.body));return Response.json({ok:true,result:{message_id:123}});}
- });
- const {recordTrip}=load("email-leads/crm",deps);
- const input={kind:"trip",name:"Guest",email:"",phone:"@guest",travelDates:"a".repeat(180),trip:"Ski",campaign:["utm_source=map"],preferences:"private"};
- await recordTrip(input,"uuid","fingerprint","WEB-test");
- assert.equal(row.details.telegram,"@guest");
+   assert.match(url.pathname,/\/notification_jobs$/);
+   assert.equal(init.method,"POST");
+   assert.equal(q.get("on_conflict"),"id");
+   assert.match(new Headers(init.headers).get("prefer"),/resolution=ignore-duplicates/);
+   assert.ok(Array.isArray(body));
+   if(state.failQueue)return Response.json({code:"42501"},{status:403});
+   for(const job of body)if(!jobs.has(job.id))jobs.set(job.id,job);
+   return new Response(null,{status:201});
+  }
+ }});
+ const crm=load("email-leads/crm",{"node:crypto":crypto,"../travel-requests/database":{database:()=>db}});
+ return {state,records,jobs,recover:crm.recoverTripQueue,save:()=>crm.recordTrip(lead,fingerprint,reference,signal)};
+}
+test("duplicate and racing submissions cannot overwrite staff edits or requeue a sent job",async()=>{
+ const {save,jobs,records,state}=fixture();
+ assert.equal((await save()).replayed,false);
+ const row=records[0];
+ assert.equal(row.locale,"it");
+ assert.equal(row.details.reference,reference);
+ assert.equal(row.details.telegram,"@example");
  assert.equal(row.preferred_period.length,80);
  assert.equal(row.details.travelDates.length,180);
  assert.equal(row.details.utm.utm_source,"map");
- assert.equal(job.state,"sent");
+ assert.equal(row.details.preferences,lead.preferences);
+ assert.deepEqual([...jobs.values()].map(j=>j.kind).sort(),["operator_email","telegram"]);
+ for(const job of jobs.values()){
+  assert.equal(job.auto_retry,true);
+  assert.equal(job.request_id,row.id);
+  job.state="sent";
+ }
  row.customer_name="Updated";
- await recordTrip(input,"uuid","fingerprint","WEB-test");
+ assert.equal((await save()).replayed,true);
+ state.forceCollision=true;
+ assert.equal((await save()).replayed,true);
+ assert.equal(records.length,1);
  assert.equal(row.customer_name,"Updated");
- assert.equal(messages.length,1);
- assert.equal(messages[0].text,"Заявка K360-123\nhttps://www.kyrgyzstan360.com/admin/requests/card");
+ assert.equal(jobs.size,2);
+ assert.ok([...jobs.values()].every(j=>j.state==="sent"));
 });
-
-test("an unavailable CRM only alerts once by opaque receipt and never includes guest data",async()=>{
- const sent=[], confirmations=[];
- const {recordTrip}=load("email-leads/crm",{"../travel-requests/database":{database:()=>{throw Error("offline");}},"../travel-requests/notifications":{}},{
-   process:{env:{TELEGRAM_CHAT_ID:"test",TELEGRAM_BOT_TOKEN:"test"}},
-   console:{error(){},info(message){confirmations.push(message);}}, fetch:async(url,init)=>{sent.push(JSON.parse(init.body));return Response.json({ok:true,result:{message_id:456}});}
+test("the repair worker restores interrupted batches, never legacy jobs",async()=>{
+ const {save,jobs,records,recover,state}=fixture();
+ state.failQueue=true;
+ await assert.rejects(save,/queue/);
+ assert.equal(records.length,1);
+ assert.equal(jobs.size,0);
+ records.push({id:"historical",details:{}});
+ state.failQueue=false;
+ assert.equal(await recover(),1);
+ assert.equal(await recover(),0);
+ assert.equal(jobs.size,2);
+ assert.ok([...jobs.values()].every(j=>j.request_id===records[0].id));
+ assert.equal((await save()).replayed,true);
+ assert.equal(jobs.size,2);
+});
+test("a matching historical receipt within 24 hours does not send two more notifications",async()=>{
+ const {save,jobs,records}=fixture();
+ records.push({id:"older",reference_number:number,fingerprint,details:{reference}});
+ assert.equal((await save()).replayed,true);
+ assert.equal(jobs.size,0);
+});
+test("Italian notification retains the WEB number, contact and trip in mail and sends only a link and numbers to Telegram",async()=>{
+ const {save,records,jobs}=fixture();await save();
+ const messages=[],updates=[];
+ const db={
+   rpc(name,args){assert.equal(name,"claim_trip_notifications");assert.equal(args.p_reference,number);return {data:[...jobs.values()].map(j=>({...j,attempts:1}))};},
+   from(){return {select(){return this},eq(){return this},single(){return {data:records[0]}},update(values){updates.push(values);return this}};}
+ };
+ const env={APP_BASE_URL:"https://www.kyrgyzstan360.com",TELEGRAM_CHAT_ID:"test",TELEGRAM_BOT_TOKEN:"test",RESEND_FROM_EMAIL:"operator@example.invalid",TRIP_REQUEST_OPERATOR_EMAIL:"operator@example.invalid",RESEND_API_KEY:"test"};
+ let fail=false;
+ const {deliverTripNotifications,deliverScheduledMail}=load("travel-requests/notifications",{
+   "./database":{database:()=>db},"./validation":{formatCountries:()=>"KG"},
+   "./claim-operator-mail":{claimOperatorMail:async()=>[...jobs.values()].filter(j=>j.kind==="operator_email").map(j=>({...j,attempts:2}))},
+   "../email-leads/message":load("email-leads/message",{})
+ },{
+   process:{env},console:{info(){},error(){}},
+   fetch:async(url,init)=>{
+    const telegram=url.includes("telegram.org");
+    messages.push({telegram,body:JSON.parse(init.body),key:init.headers["Idempotency-Key"]});
+    return Response.json(telegram?{ok:true,result:{message_id:123}}:fail?{}:{id:"00000000-0000-4000-8000-000000000001"});
+   }
  });
- for (const replay of [false,true]) await recordTrip({kind:"trip",name:"secret"},"id","hash","WEB-1234567890ABCDEF",replay);
- assert.equal(sent.length,1);
- assert.deepEqual(confirmations,["K360 Telegram fallback accepted"]);
- assert.match(sent[0].text,/WEB-1234567890ABCDEF/);
- assert.doesNotMatch(sent[0].text,/secret/);
+ await deliverTripNotifications(number);
+ assert.equal(messages.length,2);
+ const mail=messages.find(m=>!m.telegram),tg=messages.find(m=>m.telegram);
+ assert.deepEqual(mail.body.to,[env.TRIP_REQUEST_OPERATOR_EMAIL]);
+ assert.equal(mail.body.reply_to,lead.email);
+ assert.equal(mail.body.subject,"Kyrgyzstan360 travel request "+reference);
+ for(const value of [reference,lead.name,lead.phone,lead.trip,lead.page,"utm_source=map","Language: it","/admin/requests/"])assert.ok(mail.body.text.includes(value),value);
+ assert.equal(tg.body.text,"Заявка K360-123\n"+reference+"\nhttps://www.kyrgyzstan360.com/admin/requests/trip-0");
+ assert.ok(updates.every(u=>u.state==="sent"));
+ fail=true;
+ await deliverScheduledMail();
+ assert.equal(messages[2].key,mail.key);
+ assert.equal(updates.at(-1).state,"pending");
+ assert.equal(updates.at(-1).error_code,"provider_rejected");
 });
 
 test("scheduled jobs use only the dedicated Telegram claim and stop at five attempts",async()=>{
