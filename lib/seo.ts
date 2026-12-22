@@ -129,7 +129,7 @@ export function pageSchema(locale: Locale, path: string) {
   const graph: Record<string, unknown>[] = [
     { "@type": collection ? "CollectionPage" : "WebPage", "@id": url + "#webpage", url, name: copy.title, description: copy.description, inLanguage: locale, isPartOf: { "@id": siteOrigin + "/#website" } },
     { "@type": "BreadcrumbList", itemListElement: [
-      { "@type": "ListItem", position: 1, name: locale === "en" ? "Home" : "Главная", item: canonical(locale, "") },
+      { "@type": "ListItem", position: 1, name: { en: "Home", ru: "Главная", it: "Home", fr: "Accueil" }[locale], item: canonical(locale, "") },
       ...(guide ? [{ "@type": "ListItem", position: 2, name: staticSeo["/guides"][locale].title, item: canonical(locale, "/guides") }] : []),
       { "@type": "ListItem", position: guide ? 3 : 2, name: copy.title, item: url },
     ] },

@@ -38,7 +38,7 @@ export default async function GuidePage({ params }: Props) {
     <LandingHeader lang={lang} guides />
     <div className="k360-container">
       <nav className="advice-crumbs" aria-label={lang === "fr" ? "Fil d’Ariane" : lang === "it" ? "Pancromo" : ru ? "Навигация" : "Breadcrumb"}>
-        <LocalizedAnchor href="/">{ru ? "Главная" : "Home"}</LocalizedAnchor>
+        <LocalizedAnchor href="/">{lang === "fr" ? "Accueil" : ru ? "Главная" : "Home"}</LocalizedAnchor>
         <span aria-hidden="true">/</span>
         <LocalizedAnchor href="/guides">{lang === "fr" ? "Emil, conseils de voyage" : lang === "it" ? "Consigli di viaggio di Emil" : ru ? "Советы Эмиля" : "Emil’s travel tips"}</LocalizedAnchor>
       </nav>
@@ -79,6 +79,11 @@ export default async function GuidePage({ params }: Props) {
               </div>)}</dl>
               <LocalizedAnchor className="k360-primary-button" href={guide.map}>{text.mapLabel} <span aria-hidden="true">→</span></LocalizedAnchor>
               <LocalizedAnchor className="k360-text-link" href={guide.related}>{text.relatedLabel} →</LocalizedAnchor>
+              {guide.slug === "kyrgyzstan-car-rental" && (
+                <LocalizedAnchor className="k360-text-link" href="/rent">
+                  {{ en: "Vehicles for rent", ru: "Автомобили в аренду", it: "Veicoli a noleggio", fr: "Véhicules à louer" }[lang]} →
+                </LocalizedAnchor>
+              )}
             </div>
           </aside>
           <div className="advice-body">

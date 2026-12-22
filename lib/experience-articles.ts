@@ -83,6 +83,7 @@ export function experienceArticle(slug: string, lang: Locale, previewGuidebook =
         links: [
           ["Gergert Sport", "https://gergert.kg/tourism"],
           ["Sport Expert", "https://sportexpert.kg/catalog/turizm/"],
+          [t("Аренда походного снаряжения", "Hiking gear rental", "Noleggio di attrezzatura da trekking", "Location de matériel de randonnée"), "/rent#gear"],
           [t("Тритон", "Triton", "Triton", "Triton"), "https://triton.kg/vse-dlya-turizma"],
           [t("Decathlon под заказ", "Decathlon by special order", "Decathlon per ordine speciale", "Decathlon sur commande"), "https://login.kg/decathlon-forclaz-mt100-8573829"],
           [t("Спросить об аренде", "Ask about rentals", "Chiedere di affitti", "Louer du matériel"), "#contact-emil"],
@@ -95,7 +96,10 @@ export function experienceArticle(slug: string, lang: Locale, previewGuidebook =
         ],
       },
     ],
-    more: [[t("Другие пешие маршруты", "More hikes in Kyrgyzstan", "Altre escursioni in Kirghizistan", "D’autres randonnées au Kirghizistan"), "/guides/hiking-in-kyrgyzstan"]],
+    more: [
+      [t("Другие пешие маршруты", "More hikes in Kyrgyzstan", "Altre escursioni in Kirghizistan", "D’autres randonnées au Kirghizistan"), "/guides/hiking-in-kyrgyzstan"],
+      [t("Фотосъёмка природы", "Nature photography", "Fotografia naturalistica", "Photographie de nature"), "/experiences/nature-photography"],
+    ],
     sources: [
       [t("Горы Кыргызстана", "Kyrgyzstan’s mountains", "Le montagne del Kirghizistan", "Les montagnes du Kirghizistan"), "https://mountain.gov.kg/"],
       ["Destination Karakol", "https://destinationkarakol.com/what-to-do/trekking/"],
@@ -195,7 +199,10 @@ export function experienceArticle(slug: string, lang: Locale, previewGuidebook =
           t("Я смотрю, как обслуживают машины, и проверяю шины, запаску и домкрат. В договоре ищу размер франшизы и исключения из страховки. Повреждения шин, стёкол и днища могут остаться за ваш счёт.", "I ask about maintenance and check the tyres, spare wheel and jack. Read the insurance excess and exclusions. Tyre, windscreen and underbody damage may be at your expense.", "Chiedo manutenzione e controllo pneumatici, ruota di scorta e jack. Leggere l'eccesso di assicurazione e le esclusioni. Pneumatico, parabrezza e danni sottocorpo possono essere a vostra spese.", "Je demande quand le véhicule a été entretenu et je vérifie les pneus, la roue de secours et le cric. Lisez les clauses sur la franchise et les exclusions. Les dégâts aux pneus, au pare-brise et au dessous de caisse peuvent rester à votre charge."),
           t("Попросите объяснить, что произойдёт при поломке в вашей долине. Кто приедет, во сколько обойдётся эвакуация, привезут ли другую машину и до какой точки? Сохраните номер техпомощи офлайн.", "Ask what happens if you break down in the valley you plan to visit. Who will come, what will recovery cost and how far will they bring a replacement vehicle? Save the assistance number offline.", "Chiedi cosa succede se ti rompi nella valle che hai intenzione di visitare. Chi verrà, che cosa sarà il costo di recupero e quanto lontano porterà un veicolo sostitutivo? Salvare il numero di assistenza offline.", "En cas de panne dans la vallée que vous comptez visiter, qui viendra vous aider ? Combien coûtera le dépannage et jusqu’où le loueur pourra-t-il livrer un véhicule de remplacement ? Enregistrez le numéro d’assistance hors ligne."),
         ],
-        links: [[t("Как проверить договор аренды", "Checking a rental agreement", "Verificare un contratto di noleggio", "Vérifier son contrat de location"), "/guides/kyrgyzstan-car-rental"]],
+        links: [
+          [t("Как проверить договор аренды", "Checking a rental agreement", "Verificare un contratto di noleggio", "Vérifier son contrat de location"), "/guides/kyrgyzstan-car-rental"],
+          [t("Аренда внедорожников", "4×4 rental", "Noleggio di fuoristrada", "Location de 4×4"), "/rent#vehicles"],
+        ],
       },
     ],
     more: [[t("Маршруты для 4×4", "More 4×4 routes", "Più 4×4 percorsi", "Autres itinéraires en 4×4"), "/guides/kyrgyzstan-4x4-routes"]],

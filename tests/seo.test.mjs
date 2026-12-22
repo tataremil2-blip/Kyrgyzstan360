@@ -229,7 +229,29 @@ test("guide attribution never includes arbitrary slugs, routes or user input", (
   assert.equal(publicAnalyticsPath("/ru/guides/foo/bar"), undefined);
 });
 
-test('sitemap covers each published EN/RU/IT page exactly once; excludes noncanonical and private URLs', () => {
+test("experience links lead to rental and photography pages in every language", () => {
+  const { experienceArticle } = load("lib/experience-articles.ts");
+  const { localizedHref } = load("lib/i18n.ts");
+  const homes = { en: "Home", ru: "Главная", it: "Home", fr: "Accueil" };
+  for (const lang of Object.keys(homes)) {
+    const crumbs = seo.pageSchema(lang, "/rent")["@graph"].find(x => x["@type"] === "BreadcrumbList");
+    assert.equal(crumbs.itemListElement[0].name, homes[lang]);
+    for (const [slug, target] of [
+      ["4x4-expeditions", "/rent#vehicles"],
+      ["mountains-hiking", "/rent#gear"],
+      ["mountains-hiking", "/experiences/nature-photography"],
+    ]) {
+      const story = experienceArticle(slug, lang);
+      const links = [...story.more, ...story.sections.flatMap(section => section.links ?? [])];
+      const link = links.find(([, href]) => href === target);
+      assert.ok(link?.[0], lang + " " + target);
+      assert.ok(entries[target.split("#")[0]]);
+      assert.equal(localizedHref(link[1], lang), "/" + lang + target);
+    }
+  }
+});
+
+test('sitemap covers each published EN/RU/IT/FR page exactly once; excludes noncanonical and private URLs', () => {
   const urls = sitemap();
   assert.equal(urls.length, Object.keys(entries).length * 4);
   assert.equal(new Set(urls.map(x => x.url)).size, urls.length);
