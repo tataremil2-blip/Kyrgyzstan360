@@ -2,7 +2,13 @@
 
 The homepage, tour links and planner use /en/map and /ru/map. The GitHub app renders GuestMap or LocalWorkspace. The separate Sites project kyrgyzcraft-journey (source ca47511) still serves the manual request page at https://map.kyrgyzstan360.com/premium. This branch leaves it unchanged. The annual $14.99 CTA on /{lang}/kyrgyzmap links there. Guide 2027 checkout is a separate KGS 1,300 product. No automatic billing or new email flow.
 
-## Release dependency
+## Two levels of map access
+
+The map is either Guest or Premium. A verified account with a current calendar-month trial, a previous free year, an authorised Preview grant or a paid year gets the same Premium features. This includes offline downloads, KML/GPX, favourite sync, route sharing, the calculator and trip PDFs. The separate guidebook is excluded from the trial.
+
+`identify()` projects the latest valid end as `premiumUntil` (zero after all grants expire). This field measures access, not payment. Overlaps do not stack. The original `mapAccessUntil` remains unchanged for trial reminders and repeat sign-ins. The session can expire earlier and will then require sign-in again.
+
+## Annual billing dependency
 
 The current app stores email sessions and free calendar-month or grandfathered annual grants in private Vercel Blob. Neither source contains an authoritative paid map issuer. The new code reads a proposed private record under the existing account prefix, map-premium/{uid}.json. It requires owner matching the authenticated uid, product kyrgyzmap-annual, status paid, start in Unix milliseconds and until equal to the UTC anniversary calculated by grantEnd. There is no client writer. Missing, mismatched, revoked and expired grants fail closed. Production activation requires review and integration of the actual paid issuer. No grants are provisioned by this branch.
 
@@ -12,16 +18,25 @@ The travel identity is independent of Supabase. Existing Supabase RLS stays unch
 | --- | --- | --- |
 | Guest or logged out | Guest | 401 |
 | Signed in, expired, no grant | Guest | 403 |
-| Current trial or old free year | Original full map | 403 |
-| Paid annual, valid session | Full map | 200 for valid requests |
-| Expired paid with remaining trial | Original full map | 403 |
+| Current trial or old free year | Premium | 200 for valid requests |
+| Paid annual, valid session | Premium | 200 for valid requests |
+| Expired or revoked paid year with remaining trial | Premium until original trial end | 200 for valid requests |
+| Verified tester during authorised Preview window | Premium | 200 for valid requests |
 | Stale owner after account switch | Current account | 403 |
 
 On the integrated `codex/travel-space-preview` branch only, a verified preview recipient matching the single server-only `K360_PREVIEW_PREMIUM_EMAIL` gets test access until `K360_PREVIEW_PREMIUM_UNTIL` (UTC in ISO format with milliseconds). Both settings are scoped to that Vercel Preview branch. Sign-in is still required. This does not issue a receipt, extend a trial or grant administrative rights. Remove the settings and redeploy to disable it early. Downloaded data still follows the offline expiry below.
 
+## Sharing a trip
+
+The sender creates a snapshot in the URL fragment of /{lang}/shared-trip. A guest can see summary numbers and use the regular email sign-in. The matching login flow remembers the fragment in the same browser for up to 15 minutes. On a different device, reopen the invitation after signing in. The active map resolves compact place references against its catalogue and validates each published programme against the exact sequence, including return visits. Older #stops links still work.
+
+The link can be forwarded. Its references are for compactness, not encryption. It conveys no access rights. It excludes the account, personal title, dates, party size, prices and saved-trip keys. The recipient can save a local copy, edit stops and request a fresh estimate or PDF. The sender cannot revoke a link by deleting a local trip. A changed programme or removed pin can invalidate an old snapshot.
+
+For acceptance, start with an existing draft in a second browser. Test a shared loop, a guide, a commercial tour with programme-only pins and a manually adjusted overnight. Check the guest screen, verify the email flow, then save and edit the copy. Reopen the original draft and verify all original stops and the revision. Decline conversion of a tour to check that no programme-only pins disappear without confirmation.
+
 ## Data and limits
 
-- The static service worker caches only the offline reader, JS, Leaflet assets and icons. It falls back only on failed map navigations. Account HTML, APIs and payment responses are excluded. The snapshot uses IndexedDB and expires at the earlier session or paid end. Offline revocation is checked on reconnect. Local bytes and exported XML can be copied. Device time and storage are user-controlled. Sign out before sharing a browser.
+- The static service worker caches only the offline reader, JS, Leaflet assets and icons. It falls back only on failed map navigations. Account HTML, APIs and payment responses are excluded. The snapshot uses IndexedDB and expires when the session or Premium access ends, whichever comes first. Offline revocation is checked on reconnect. Local bytes and exported XML can be copied. Device time and storage are user-controlled. Sign out before sharing a browser.
 - Natural Earth 1:10m [public-domain data](https://www.naturalearthdata.com/about/terms-of-use/) from naturalearth.s3.amazonaws.com, layers ne_10m_admin_0_countries, ne_10m_lakes, ne_10m_roads, ne_10m_rivers_lake_centerlines and ne_10m_populated_places. The overview uses the Kyrgyzstan polygon and features clipped to a 0.08° buffer, simplified at 0.002° and rounded to 0.0001°. The 57,646-byte GeoJSON has 111 features. No public raster tile prefetch. This is an overview, unsuitable for street navigation.
 - Existing saved road geometries include [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. No external routing call during packaging. The app skips absent roads. No new offline routing. Download again after route edits. The API measures the localized JSON with current routes and rejects packages above 4.2 MB. Browser storage may be evicted, especially on iOS. The reader excludes photography, private supplier directories and the separate paid PDF.
 - The package includes 110 place cards, summaries, local facts and coordinates. Commercial tour-only waypoints are available in their exact GPX itinerary. The stand-alone exported files stay with the traveler. Google My Maps requires a desktop import and an online phone view.

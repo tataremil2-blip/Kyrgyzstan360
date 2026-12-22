@@ -16,10 +16,11 @@ const { outputText } = ts.transpileModule(readFileSync(fileName, "utf8"), {
 });
 
 // Supply the browser's already-loaded state without mounting Leaflet or calling the API.
-function reopen(estimate, points = catalog.points) {
+function reopen(estimate, points = catalog.points, hash = "") {
   const storage = { estimates: [estimate], saved: [], stars: [], route: { ids: [] } };
   const modules = {
-    react: { useState: () => [{ storage }], useEffect() {} },
+    react: { useState: () => [{ storage, hash }], useEffect() {} },
+    "../shared-trip/links.mjs": load("../app/[lang]/shared-trip/links.mjs"),
     "./local-trips": {},
     "./Workspace": () => null,
   };
@@ -28,6 +29,21 @@ function reopen(estimate, points = catalog.points) {
   return out.default({ owner: "local", estimateKey: estimate.id, lang: "en",
     catalog: { ...catalog, points }, emil: [] });
 }
+
+test("an incoming itinerary selects an isolated copy and rejects mismatched programmes", () => {
+  const {sharedPath} = load("../app/[lang]/shared-trip/links.mjs");
+  const open = (ids, options) => reopen({ id:"old",route:{ids:["burana"]} }, catalog.points,
+    "#"+sharedPath("en",ids,options).split("#")[1]);
+  const stops=tourStopIds(tour);
+  const {props}=open(stops,{tour:tour.id,days:tour.days.length});
+  assert.equal(props.incoming,true);
+  assert.equal(props.initialTour,tour.id);
+  assert.deepEqual(props.initialData.route.ids,stops);
+  assert.equal(props.source,undefined);
+  assert.equal(open(stops.slice(1),{tour:tour.id}).type,"main");
+  assert.equal(open(stops,{}).type,"main");
+  assert.equal(open(["bishkek","burana"],{guide:"unknown"}).type,"main");
+});
 
 test("An old eight-day estimate reopens with its exact stops and costs, leaving the saved tour intact", () => {
   assert.equal(ids.length, 17);

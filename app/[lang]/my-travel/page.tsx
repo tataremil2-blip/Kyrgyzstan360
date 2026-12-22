@@ -4,6 +4,7 @@ import {notFound,redirect} from "next/navigation";
 import SiteMark from "../SiteMark";
 import MapUpdates from "../MapUpdates";
 import catalog from "@/lib/trip-pdf/catalog.json";
+import tours from "@/lib/trip-pdf/tour-routes.json";
 import emil from "@/lib/travel/emil.json";
 import {accountIntent,accountPath,guestPoints,selectionTitle} from "@/lib/travel/map-intent";
 import {travelSession} from "@/lib/travel/session";
@@ -71,12 +72,12 @@ export default async function MyTravel({params,searchParams}:{
     <div className="mt-title">
       <p className="mt-kicker">KyrgyzMap</p>
       <h1>{t("My account","Личный кабинет")}</h1>
-      {account?.premiumUntil ? <p>{t(
+      {active ? <p>{t(
         "Your favourite places sync across devices. Routes and estimates stay in this browser. Open the map menu and choose KyrgyzMap Premium to download your offline map or export a file.",
         "Избранное синхронизируется между устройствами. Маршруты и сметы остаются в этом браузере. Чтобы скачать карту или экспортировать файл, откройте меню карты и выберите KyrgyzMap Premium."
       )}</p> :
-      <p>{t("Routes, favourites and estimates are saved only in this browser on this device. If you clear site data, they’ll be lost. Download a PDF to take your trip plan with you.",
-        "Маршруты, избранное и сметы сохраняются только в этом браузере на этом устройстве. При очистке данных сайта они удалятся. Скачайте маршрут в PDF, чтобы взять его с собой.")}</p>}
+      <p>{t("The guest map is open to everyone. Premium adds offline maps, favourite syncing, route sharing and file exports. Routes and estimates stay in this browser.",
+        "Гостевая карта открыта всем. В Premium можно скачать карту, синхронизировать избранное, делиться маршрутами и экспортировать файлы. Маршруты и сметы остаются в этом браузере.")}</p>}
     </div>
     {account&&reminder&&<form className="mt-reminder-status" action="/api/travel" method="post">
       <input type="hidden" name="owner" value={account.id}/>
@@ -92,7 +93,7 @@ export default async function MyTravel({params,searchParams}:{
     {!account||!active?<section className={"mt-welcome mt-access"+(!account?" mt-login":"")}>
       {picture}
       <div>
-        <h2>{account?t("Your free access has ended","Бесплатный доступ закончился"):title}</h2>
+        <h2>{account?t("Your Premium access has ended","Доступ к Premium закончился"):title}</h2>
         {selected&&<p className="mt-selection">{t("Your selection","Вы выбрали")} · <strong>{selected}</strong></p>}
         <p>{t("The full map includes "+count+" places. Save your stops, estimate costs and download your route as a PDF.",
           "На полной карте "+count+" мест. Сохраняйте остановки, рассчитывайте стоимость поездки и скачивайте маршрут в PDF.")}</p>
@@ -100,12 +101,12 @@ export default async function MyTravel({params,searchParams}:{
           <p>{t("Signing in again won’t restart the trial. You can still plan trips on the guest map.",
             "Повторный вход не продлевает доступ. На гостевой карте по-прежнему можно собирать маршруты.")}</p>
           <div className="mt-actions">
-            <a className="mt-link" href="#updates">{t("Full map and guidebook","Полная карта и гайдбук")} ↓</a>
+            <a className="mt-link" href={"/"+lang+"/kyrgyzmap#premium"}>{t("Request annual Premium","Оставить заявку на год Premium")} →</a>
             <a href={map}>{t("Guest map","Гостевая карта")} →</a>
           </div>
         </div>:<>
-          <p>{t("Your first email verification starts a one-month trial. Signing in again won’t restart it. There’s no automatic charge or renewal.",
-            "Первое подтверждение почты открывает карту на один календарный месяц. Повторный вход не продлевает срок. Списаний и автопродления нет.")}</p>
+          <p>{t("Your first email verification unlocks every Premium feature free for one calendar month. Signing in again won’t restart the trial. There’s no automatic charge or renewal.",
+            "Первое подтверждение почты бесплатно открывает все функции Premium на один календарный месяц. Повторный вход не продлевает срок. Списаний и автопродления нет.")}</p>
           <div className="mt-actions"><EmailLogin ru={ru} next={next} previewLogin={previewChallenge()}/></div>
           <a className="mt-link" href={"/"+lang+"/kyrgyzmap"+(next?"?next="+encodeURIComponent(next):"")}>{t("See what’s included","Что откроется после входа")} →</a>
         </>}
@@ -115,7 +116,7 @@ export default async function MyTravel({params,searchParams}:{
       <section className="mt-welcome">
         {picture}
         <div>
-          <p className="mt-kicker">{account.previewPremium?t("Premium preview through ","Тестовый Premium по "):account.premiumUntil?"Premium · ":t("Free access until ","Бесплатный доступ до ")}{new Date(account.previewPremium?account.premiumUntil-1:account.premiumUntil||account.mapAccessUntil).toLocaleDateString(ru?"ru-RU":"en-GB",{dateStyle:"long",timeZone:"Asia/Bishkek"})}</p>
+          <p className="mt-kicker">{account.previewPremium?t("Premium preview through ","Тестовый Premium по "):t("Premium is active until ","Premium действует до ")}{new Date(account.previewPremium?account.premiumUntil-1:account.premiumUntil).toLocaleDateString(ru?"ru-RU":"en-GB",{dateStyle:"long",timeZone:"Asia/Bishkek"})}</p>
           <h2>{t("Your travel map","Ваша карта путешествий")}</h2>
           <p>{t("Explore "+count+" places, plan your route, estimate trip costs and download a PDF.",
             "Мест на карте — "+count+". Соберите маршрут, рассчитайте стоимость поездки и скачайте план в PDF.")}</p>
@@ -127,7 +128,8 @@ export default async function MyTravel({params,searchParams}:{
       </section>
       <AccountTrips key={"routes-"+account.id} lang={lang} owner={account.id} emil={emil}
         directory={<Directory lang={lang}/>}
-        placeLabels={Object.fromEntries(Object.entries(catalog.points).map(([key,place])=>[key,place[lang]]))}
+        placeLabels={Object.fromEntries(Object.entries({...catalog.points,...catalog.tourOnly}).map(([key,place])=>[key,place[lang]]))}
+        tourLabels={Object.fromEntries(tours.map(tour=>[tour.id,tour.title[lang]]))}
         guideLabels={Object.fromEntries([...emil,...catalog.guides].map(guide=>[guide.id,guide[lang]]))}/>
     </>}
     <MapUpdates ru={ru} places={count}/>

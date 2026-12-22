@@ -5,3 +5,9 @@
 .km-sync-block p,.km-sync-warning p{margin:0 0 12px;font-size:16px}
 .km .km-sync-block button:first-of-type,.km .km-sync-warning button{color:white;background:var(--k360-pine);border-radius:12px}
 .km .km-body h2{overflow-wrap:anywhere}
+.km .km-received{display:grid;gap:10px;padding:14px;background:var(--k360-mist);border:1px solid var(--k360-line);border-radius:var(--k360-radius)}
+.km .km-received h2{font-size:20px;margin:0}
+.km .km-received p,.km .km-received a{font-size:14px;line-height:1.4;margin:0}
+.km .km-received a{text-decoration:underline;text-underline-offset:3px;font-weight:700}
+.km .km-received .km-buttons{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0}
+.km .km-received button{padding:10px 6px;font-size:14px;line-height:1.2;min-height:44px}

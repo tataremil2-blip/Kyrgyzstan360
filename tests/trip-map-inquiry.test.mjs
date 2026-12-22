@@ -137,6 +137,7 @@ test("guidebook links keep only a validated ID through sign-in and resume in pre
     "../phase4-home.css": {}, "../landing.css": {}, "./kyrgyzmap.css": {},
   }).default;
   const travel = load("app/[lang]/my-travel/page.tsx", {
+    "@/lib/trip-pdf/tour-routes.json": tours,
     ...shared, "next/image": empty, "../SiteMark": empty, "./AccountTrips": empty,
     "../map/Premium": { AccountCleanup: empty }, "@/lib/travel/cloud": { reminderPending: async () => false },
     "./Directory": empty, "./EmailLogin": empty, "./MapSnapshot": empty, "./travel.css": {}, "./account-access.css": {},
@@ -169,7 +170,19 @@ test("guidebook links keep only a validated ID through sign-in and resume in pre
     const activeOffer = renderToStaticMarkup(await offer(props({})));
     assert.ok(!activeOffer.includes("map.kyrgyzstan360.com/premium"));
     assert.ok(activeOffer.includes(lang === "ru" ? "Вам доступно в Premium" : "Your Premium tools"));
+    account = { id: "trial", freeAccess: true, mapAccessUntil: premiumUntil, premiumUntil, expires: premiumUntil - 1000 };
+    const trialOffer = renderToStaticMarkup(await offer(props({})));
+    assert.ok(trialOffer.includes(lang === "ru" ? "Вам доступно в Premium" : "Your Premium tools"));
+    assert.ok(!trialOffer.includes("map.kyrgyzstan360.com/premium"));
+    assert.equal((await mapPage(props({}))).props.premiumUntil, account.expires);
+    const trialAccount = renderToStaticMarkup(await travel(props({})));
+    assert.ok(trialAccount.includes(lang === "ru" ? "Избранное синхронизируется" : "Your favourite places sync"));
     account = undefined;
+    const guestOffer = renderToStaticMarkup(await offer(props({})));
+    assert.ok(guestOffer.includes(lang === "ru" ? "все функции Premium" : "every Premium feature"));
+    assert.ok(guestOffer.includes("map.kyrgyzstan360.com/premium?lang="+lang+"&amp;feature=places"));
+    assert.ok(guestOffer.includes("$14.99"));
+    assert.doesNotMatch(guestOffer,/Coming soon to Premium|Скоро в Premium/);
     for (const guide of ["unknown", "emil-yurt&view=tours", ["emil-yurt"]]) {
       assert.equal((await mapPage(props({ guide }))).props.destination, "");
       renderToStaticMarkup(await offer(props({ next: "guide="+String(guide)+"&tool=pdf" })));

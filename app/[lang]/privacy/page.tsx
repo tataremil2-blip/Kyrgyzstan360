@@ -44,4 +44,10 @@ export default async function PrivacyPage({ params }: PageProps<"/[lang]/privacy
     <p>{locale === "ru"
       ? "Маршруты, избранное и сметы сохраняются в этом браузере. Сервер обрабатывает выбранные точки для расчёта пути, сметы и создания PDF. Мы не ведём на сервере архив ваших поездок. Если вы сами отправите маршрут с заявкой, он станет частью заявки."
       : "Routes, favourites and estimates are saved in this browser. The server processes your stops to calculate directions, estimate costs and generate PDFs. We keep no server-side trip library. If you send a route with an enquiry, it becomes part of that enquiry."}</p>
+    <p>{locale === "ru"
+      ? "Для синхронизации избранного Premium хранит коды отмеченных мест в закрытом хранилище Vercel под идентификатором аккаунта. Офлайн-карта хранится на устройстве."
+      : "Premium syncs favourites across devices by storing selected place IDs under your account ID in private Vercel storage. The offline map stays on your device."}</p>
+    <p>{locale === "ru"
+      ? "Ссылка «Поделиться» содержит копию маршрута с остановками и ночёвками. Получатель с полным доступом может открыть и сохранить её. Ссылка не содержит почту, даты поездки и цены. Её можно переслать, и удаление маршрута у вас не отзывает ссылку. При выборе WhatsApp или Telegram вы передаёте ссылку этому сервису."
+      : "A share link contains a copy of your itinerary with stops and overnight stays. Anyone with full access and the link can open and save it. Your email, travel dates and prices are excluded. The link can be forwarded and remains valid if you delete the route. Choosing WhatsApp or Telegram sends the link to that service."}</p>
   </div></article><article><div><h2>{analyticsTitle}</h2><p>{analyticsBody}</p></div></article></section></LegalLayout>; }

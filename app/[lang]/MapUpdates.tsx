@@ -7,7 +7,7 @@ export default function MapUpdates({ ru, places }: { ru: boolean; places: number
   return (
     <section id="updates" className={styles.updates} aria-labelledby="updates-heading">
       <div>
-        <p className={styles.label}>{ru ? "После пробного периода" : "After your trial"}</p>
+        <p className={styles.label}>{ru ? "Premium с первого дня" : "Premium from day one"}</p>
         <h2 id="updates-heading">
           {ru ? "Что входит в полную версию" : "What you get with full access"}
         </h2>

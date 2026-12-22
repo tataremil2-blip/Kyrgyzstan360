@@ -54,12 +54,12 @@ export default async function KyrgyzMapPage({params,searchParams}:Props) {
             <a className="k360-primary-button" href={go}>{action} <span aria-hidden="true">→</span></a>
             <a className="ky-jump" href="#example">{t("Пример поездки","Sample trip")} <span aria-hidden="true">↓</span></a>
           </div>
-          {!account&&<small>{t("Месяц бесплатно · Без автопродления","One month free · No auto-renewal")}</small>}
+          {!account&&<small>{t("Месяц Premium бесплатно · Без автопродления","One free month of Premium · No auto-renewal")}</small>}
           <a className="ky-included" href="#updates">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
               <path d="M3 8h18v4H3zM5 12v9h14v-9M12 8v13M12 8C4 8 4 3 7.5 3 10 3 12 8 12 8ZM12 8C20 8 20 3 16.5 3 14 3 12 8 12 8Z"/>
             </svg>
-            {t("Что вы получите при покупке карты","What you get when you buy the map")} <span aria-hidden="true">↓</span>
+            {t("Что входит в Premium","What’s included in Premium")} <span aria-hidden="true">↓</span>
           </a>
         </div>
         <div>
@@ -121,40 +121,41 @@ export default async function KyrgyzMapPage({params,searchParams}:Props) {
       <section id="access" className="ky-access">
         <div>
           <span className="ky-label">KyrgyzMap</span>
-          <h2>{active?t("Карта уже открыта","Your map is unlocked"):account?t("Бесплатный доступ закончился","Your free access has ended"):t("Откройте карту на месяц","Try the full map for a month")}</h2>
-          {!account&&<p>{t("Попробуйте карту бесплатно в течение одного календарного месяца с первого подтверждения почты. Повторный вход не продлевает срок. Автоматических списаний нет.",
-            "Try the map free for one calendar month from your first email verification. Signing in again won’t restart the trial. There’s no automatic charge.")}</p>}
-          {account&&active&&<p>{account.previewPremium?t("Тестовый Premium по ","Premium preview through "):account.premiumUntil?"Premium · ":t("Бесплатный доступ до ","Free access until ")}{new Date(account.previewPremium?account.premiumUntil-1:account.premiumUntil||account.mapAccessUntil).toLocaleDateString(ru?"ru-RU":"en-GB",{dateStyle:"long",timeZone:"Asia/Bishkek"})}</p>}
+          <h2>{active?t("Premium уже открыт","Premium is active"):account?t("Доступ к Premium закончился","Your Premium access has ended"):t("Месяц Premium бесплатно","Try Premium free for a month")}</h2>
+          {!account&&<p>{t("После первого подтверждения почты вам доступны все функции Premium на один календарный месяц. Повторный вход не продлевает срок. Автоматических списаний нет.",
+            "Your first email verification unlocks every Premium feature for one calendar month. Signing in again won’t restart the trial. There’s no automatic charge.")}</p>}
+          {account&&active&&<p>{account.previewPremium?t("Тестовый Premium по ","Premium preview through "):t("Premium действует до ","Premium is active until ")}{new Date(account.previewPremium?account.premiumUntil-1:account.premiumUntil).toLocaleDateString(ru?"ru-RU":"en-GB",{dateStyle:"long",timeZone:"Asia/Bishkek"})}</p>}
           {hasTrip&&!account&&<p><strong>{t("Откройте письмо в этом браузере, чтобы вернуться к выбранному маршруту.","Open the email in this browser to resume your route.")}</strong></p>}
-          <p>{t("Маршруты и сметы хранятся только в вашем браузере. На другом устройстве откроется карта, а в дорогу можно взять скачанный PDF.",
-            "Your routes and estimates stay in this browser. Sign in on another device to use the map and take your trip with you as a downloaded PDF.")}</p>
+          <p>{t("В Premium избранные места синхронизируются между устройствами. Маршруты и сметы остаются в этом браузере. Перед поездкой скачайте PDF.",
+            "Premium syncs favourite places across devices. Routes and estimates stay in this browser. Download a PDF before you travel.")}</p>
         </div>
         {account?<a className="k360-primary-button" href={go}>{action} →</a>
           :enabled?<EmailLogin ru={ru} next={next} previewLogin={previewChallenge()}/>
           :<div><p role="status">{t("Вход по почте сейчас недоступен. Пока можно собрать маршрут на гостевой карте.","Email sign-in is currently unavailable. You can still plan a guest route.")}</p>
             <a className="k360-text-link" href={route}>{t("К карте","Go to map")} →</a></div>}
       </section>
-      <section className="ky-access">
+      <section id="premium" className="ky-access">
         <div>
-          <span className="ky-label">KyrgyzMap Premium · {t("1 год","1 year")}</span>
+          <span className="ky-label">KyrgyzMap Premium</span>
           <h2>{t("В дорогу с KyrgyzMap","Take KyrgyzMap with you")}</h2>
           <p>{t("Уникальные места, авторские маршруты, советы местных и PDF поездки.",
             "Explore unique places, local tips, curated routes and trip PDFs.")}</p>
-          <strong>{account?.premiumUntil?t("Вам доступно в Premium","Your Premium tools"):t("Скоро в Premium","Coming soon to Premium")}</strong>
+          <strong>{active?t("Вам доступно в Premium","Your Premium tools"):t("Возможности Premium","Premium features")}</strong>
           <ul>
             <li>{t("Установите KyrgyzMap на телефон.","Install KyrgyzMap on your phone.")}</li>
             <li>{t("Скачайте обзорную карту Кыргызстана и открывайте сохранённые места без сети.","Download a Kyrgyzstan overview map and browse saved places offline.")}</li>
-            <li>{t("Все доступные локации одним файлом для Google Maps через My Maps.","Export all unlocked places to Google My Maps in one file.")}</li>
+            <li>{t("Экспортируйте все места в один файл KML для Google My Maps.","Export all places in one KML file for Google My Maps.")}</li>
+            <li>{t("Делитесь готовыми маршрутами с другими пользователями Premium.","Share routes with other Premium members.")}</li>
             <li>{t("GPX-треки готовых и своих маршрутов.","GPX tracks for ready-made and custom trips.")}</li>
             <li>{t("Сохраняйте избранные места и синхронизируйте их между устройствами.","Save and sync your favorite places.")}</li>
           </ul>
-          <p>{account?.premiumUntil
+          <p>{active
             ? t("Откройте меню карты и выберите KyrgyzMap Premium.","Open the map menu and select KyrgyzMap Premium.")
-            : t("Оставьте заявку. Условия подтвердим отдельно.","Request access. We’ll confirm details separately.")}</p>
+            : t("Все функции карты доступны и в пробный месяц. Чтобы оформить Premium на год, оставьте заявку. Условия подтвердим отдельно.","The free month includes all map features. Request a year of Premium and we’ll confirm the details separately.")}</p>
         </div>
-        {account?.premiumUntil?<a className="k360-primary-button" href={route}>{action} →</a>:
+        {active?<a className="k360-primary-button" href={route}>{action} →</a>:
           <a className="k360-primary-button" href={"https://map.kyrgyzstan360.com/premium?lang="+lang+"&feature=places"}>
-            {t("Получить полный доступ — $14.99","Get full access — $14.99")} →
+            {t("Заявка на год Premium — $14.99","Request a year of Premium — $14.99")} →
           </a>}
       </section>
       <a className="ky-book" href={"/"+lang+"/guide-book"}>

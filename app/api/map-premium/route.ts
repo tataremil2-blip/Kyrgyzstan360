@@ -22,7 +22,8 @@ export async function POST(req:NextRequest){
     const {account,active,unavailable}=await travelSession();
     if(unavailable)return deny(503);
     if(!account)return deny(401);
-    if(!active||!Number.isSafeInteger(account.premiumUntil)||account.premiumUntil<=Date.now())return deny(403);
+    const until=Math.min(account.expires,account.premiumUntil);
+    if(!active||!Number.isSafeInteger(until)||until<=Date.now())return deny(403);
     const {origin}=req.nextUrl;
     if(!trustedOrigin(origin)||req.headers.get("origin")!==origin||req.headers.has("next-action"))return deny(403);
     if(req.headers.get("content-type")!=="application/json")return deny(415);
@@ -33,7 +34,6 @@ export async function POST(req:NextRequest){
     const {action,lang}=input;
     if(lang!=="ru"&&lang!=="en")return deny(400);
     const locale:"ru"|"en"=lang;
-    const until=Math.min(account.expires,account.premiumUntil);
     if(action==="check")return json({until});
     const path="map-stars/"+account.id+".json";
     if(action==="sync"){

@@ -16,7 +16,7 @@ type Props = {
   initial?: EstimateSnapshot;
   initialIds?: string[];
   onInput?: (route: BudgetRoute, input: BudgetInput) => void;
-  onExport?: (snapshot: EstimateSnapshot | null | undefined) => void;
+  onExport?: (snapshot: EstimateSnapshot | null | undefined, estimate?:Estimate) => void;
   children?: (input: BudgetInput, estimate: Estimate) => ReactNode;
 };
 type Translate = (en: string, ru: string) => string;
@@ -253,7 +253,7 @@ export function BudgetPanel({ lang, route, name, programme, compareModes, initia
   // still visible in the form. An invalid form can only export the map.
   useEffect(() => {
     onExport?.(current ? { input, version: current.rates.version, amount: total ?? null } :
-      pending ? undefined : null);
+      pending ? undefined : null, current);
   }, [onExport, input, current, pending, total]);
   const distance = guided ? current?.guidedKm : current?.driveKm;
   const tripCar = input.car ?? "suv";

@@ -1,8 +1,13 @@
-import type {SavedBudget} from "@/lib/trip-budget/types";
+import type {SavedBudget,ViaNight} from "@/lib/trip-budget/types";
 import {validBudget} from "@/lib/trip-budget/engine";
 import {stopLimit} from "@/lib/travel/route-stops.mjs";
 
-export type Route={ids:string[];guide?:string;key?:string;name?:string};
+export type Route={ids:string[];guide?:string;tour?:string;key?:string;name?:string;
+  days?:number;nights?:number[];via?:ViaNight[]};
+export function samePlan(a:Route,b:Route){
+  return a.guide===b.guide && a.tour===b.tour && a.ids.join()===b.ids.join() &&
+    a.days===b.days && a.nights?.join()===b.nights?.join() && JSON.stringify(a.via)===JSON.stringify(b.via);
+}
 export type LocalEstimate=SavedBudget & {title:{ru:string;en:string};travelers:number};
 export type LocalTrips={
   route:Route;saved:Route[];trash:Route[];stars:string[];revision:number;estimates:LocalEstimate[];
@@ -20,7 +25,9 @@ const revision=(v:unknown)=>Number.isSafeInteger(v) && Number(v)>=0;
 function route(v:unknown):v is Route{
   return object(v) && Array.isArray(v.ids) && v.ids.length<=stopLimit &&
     v.ids.every((p,i,ids)=>id(p) && (!i||p!==ids[i-1])) &&
-    (v.guide===undefined||id(v.guide)) && (v.key===undefined||key(v.key)) &&
+    (v.guide===undefined||id(v.guide)) && (v.tour===undefined||id(v.tour)) &&
+    validBudget({...(v.days!==undefined&&{days:v.days}),...(v.nights!==undefined&&{stopNights:v.nights}),
+      ...(v.via!==undefined&&{viaNights:v.via})},v.ids) && (v.key===undefined||key(v.key)) &&
     (v.name===undefined||(typeof v.name==="string"&&v.name.length<=160));
 }
 function estimate(v:unknown):v is LocalEstimate{

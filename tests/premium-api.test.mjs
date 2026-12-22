@@ -15,10 +15,10 @@ const catalog=require("../lib/trip-pdf/catalog.json");
 const tours=require("../lib/trip-pdf/tour-routes.json");
 const a="a".repeat(64),b="b".repeat(64);
 function fixture(){
-  let account;
+  let account,active;
   const storage=new Map();
   const mocks={
-    "travel/session":{travelSession:async()=>({active:true,account})},
+    "travel/session":{travelSession:async()=>({active,account})},
     "travel/production":{trustedOrigin:url=>url===origin},
     "travel/cloud":{Reject:class extends Error{},limit:async()=>{},read:async key=>({value:storage.get(key)}),
       change:async(key,fn)=>{const value=fn(storage.get(key));storage.set(key,value);return value}},
@@ -29,21 +29,36 @@ function fixture(){
   };
   const exports={};
   new Function("exports","require",compiled)(exports,id=>mocks[id.slice(6)]??require("../"+id.slice(2)));
-  return {as:(id,premiumUntil=Date.now()+100000)=>{account=id?{id,premiumUntil,expires:Date.now()+90000}:null},
+  return {as:(id,premiumUntil=Date.now()+100000,props={},enabled=true)=>{account=id?{id,premiumUntil,expires:Date.now()+90000,...props}:null;active=enabled},
     call:(action,fields={})=>{
       const body=JSON.stringify({action,lang:"en",owner:account?.id,...fields});
       return exports.POST(Object.assign(new Request(origin+"/api/map-premium",{method:"POST",body,
         headers:{origin,"content-type":"application/json","content-length":String(Buffer.byteLength(body))}}),{nextUrl:{origin}}));
     }};
 }
-test("every premium action rejects guests, trial, expired and switched accounts",async()=>{
+test("every premium action rejects guests, inactive, expired and switched accounts",async()=>{
   const {as,call}=fixture();
   for(const action of ["check","sync","kml","gpx","size","pack"]){
     as(null);assert.equal((await call(action)).status,401);
     as(a,0);assert.equal((await call(action)).status,403);
     as(a,Date.now()-1);assert.equal((await call(action)).status,403);
+    as(a,undefined,{expires:Date.now()-1});assert.equal((await call(action)).status,403);
+    as(a,undefined,{},false);assert.equal((await call(action)).status,403);
     as(b);assert.equal((await call(action,{owner:a})).status,403);
   }
+});
+test("trial members can use all Premium tools only through the earlier of the session and access ends",async()=>{
+  const {as,call}=fixture();
+  const end=Date.now()+60000;
+  as(a,end,{freeAccess:true,mapAccessUntil:end});
+  const routes=[["bishkek","burana"]];
+  for(const action of ["check","sync","size","pack","kml","gpx"]){
+    const response=await call(action,{routes,scope:"all",edits:{}});
+    assert.equal(response.status,200,action);
+    if(["check","sync","pack"].includes(action))assert.equal((await response.json()).until,end);
+  }
+  as(a,end,{freeAccess:true,mapAccessUntil:end,expires:end-10000});
+  assert.equal((await (await call("check")).json()).until,end-10000);
 });
 test("favorite updates merge without cross-account reads",async()=>{
   const {as,call}=fixture();

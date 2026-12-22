@@ -2,6 +2,7 @@
 
 import {useState} from "react";
 import {readLocalTrips,writeLocalTrips,type LocalEstimate} from "./local-trips";
+import ShareLink from "../shared-trip/ShareLink";
 import "./budget-library.css";
 
 export default function BudgetLibrary({owner,lang,rows}:{owner:string;lang:"en"|"ru";rows:LocalEstimate[]}){
@@ -24,6 +25,7 @@ export default function BudgetLibrary({owner,lang,rows}:{owner:string;lang:"en"|
     {rows.map(row=>{
       const {amount,input}=row.snapshot;
       const guided=input.mode==="guided";
+      const days=input.start&&input.end?(Date.parse(input.end)-Date.parse(input.start))/86_400_000+1:input.days;
       return <div key={row.id}>
         <a href={"/"+lang+"/map?estimate="+row.id}>
           <strong>{row.title[lang]}</strong>
@@ -31,6 +33,9 @@ export default function BudgetLibrary({owner,lang,rows}:{owner:string;lang:"en"|
             {guided&&row.travelers>10?(ru?"Цена по запросу":"Price on request"):amount===null?(ru?"Уточнить стоимость":"Confirm distance"):
               amount.toLocaleString(ru?"ru":"en-US",{maximumFractionDigits:2})+" USD"} →</span>
         </a>
+        <ShareLink lang={lang} ids={row.route.ids} guide={row.route.guide} tour={row.route.tour}
+          days={days} nights={input.autoNights?undefined:input.stopNights}
+          via={input.autoNights?undefined:input.viaNights}/>
         <button type="button" aria-label={(ru?"Удалить ":"Delete ")+row.title[lang]} onClick={()=>remove(row)}>×</button>
       </div>;
     })}

@@ -214,6 +214,7 @@ test("one calendar month starts on confirmation, is shared between devices and n
   for(const session of sessions){
     const {account}=await api.identify(session);
     assert.equal(account.mapAccessUntil,end);
+    assert.equal(account.premiumUntil,end);
     assert.equal(account.expires,confirmedAt+30*86400000);
     assert.equal(api.canExplore(account),true);
   }
@@ -225,6 +226,7 @@ test("one calendar month starts on confirmation, is shared between devices and n
   const active=await login(customer);
   clock.cookie=active.session;
   assert.equal(active.user.account.mapAccessUntil,end);
+  assert.equal(active.user.account.premiumUntil,end);
   assert.equal(active.user.account.expires,end);
   assert.equal((await api.travelSession()).active,true);
   clock.now=end;
@@ -233,6 +235,7 @@ test("one calendar month starts on confirmation, is shared between devices and n
   const expired=(await login(customer)).user.account;
   assert.equal(expired.freeAccess,false);
   assert.equal(expired.mapAccessUntil,end);
+  assert.equal(expired.premiumUntil,0);
   assert.equal(api.canExplore(expired),false);
   assert.equal(api.canExplore((await login("another@example.com")).user.account),true);
 });
@@ -261,6 +264,7 @@ test("previous annual grants keep their UTC anniversary and cannot be enrolled i
   clock.now+=60000;
   const session=await api.confirmLink(await ticket(),"ru");
   assert.equal((await api.identify(session)).account.mapAccessUntil,Date.UTC(2029,1,28,12,30));
+  assert.equal((await api.identify(session)).account.premiumUntil,Date.UTC(2029,1,28,12,30));
   assert.equal((await api.identify(session)).account.id,user.uid);
   assert.ok(![...blobs.keys()].some(p=>p.includes("/trial-mail/")));
 });
@@ -621,7 +625,7 @@ test("single verified Preview tester can use Premium until a fixed cutoff withou
   const {api,login,env,clock,blobs}=fixture(true);
   env.VERCEL_GIT_COMMIT_REF="codex/travel-space-preview";
   env.K360_PREVIEW_LOGIN_EMAILS=operator+","+customer;
-  const cutoff=clock.now+86400000;
+  const cutoff=clock.now+40*86400000;
   const testEnv={K360_PREVIEW_PREMIUM_EMAIL:operator,K360_PREVIEW_PREMIUM_UNTIL:new Date(cutoff).toISOString()};
   Object.assign(env,testEnv);
   assert.equal((await api.travelSession()).account,null);
@@ -629,45 +633,54 @@ test("single verified Preview tester can use Premium until a fixed cutoff withou
   assert.equal(user.account.previewPremium,true);
   assert.equal(user.account.premiumUntil,cutoff);
   assert.equal(user.account.operator,false);
-  assert.equal((await login(customer)).user.account.premiumUntil,0);
+  const trial=user.account.mapAccessUntil;
+  assert.equal((await login(customer)).user.account.premiumUntil,trial);
   clock.cookie=session;
   assert.equal((await api.travelSession()).active,true);
   env.VERCEL_GIT_COMMIT_REF="codex/kyrgyzmap-year";
-  assert.equal((await api.identify(session)).account.premiumUntil,0);
+  assert.equal((await api.identify(session)).account.premiumUntil,trial);
   env.VERCEL_GIT_COMMIT_REF="codex/travel-space-preview";
   env.K360_PREVIEW_LOGIN_EMAILS=customer;
-  assert.equal((await api.identify(session)).account.premiumUntil,0);
+  assert.equal((await api.identify(session)).account.premiumUntil,trial);
   env.K360_PREVIEW_LOGIN_EMAILS=operator;
   env.K360_PREVIEW_PREMIUM_UNTIL="invalid";
-  assert.equal((await api.identify(session)).account.premiumUntil,0);
+  assert.equal((await api.identify(session)).account.premiumUntil,trial);
+  env.K360_PREVIEW_PREMIUM_UNTIL=new Date(clock.now+86400000).toISOString();
+  assert.equal((await api.identify(session)).account.premiumUntil,trial);
   Object.assign(env,testEnv);
-  clock.now+=60000;
-  assert.equal((await login(operator)).user.account.premiumUntil,cutoff);
+  clock.now=trial;
+  const renewed=await login(operator);
+  assert.equal(renewed.user.account.premiumUntil,cutoff);
+  assert.equal(renewed.user.account.expires,cutoff);
+  assert.equal(api.canExplore(renewed.user.account),true);
   clock.now=cutoff;
-  const expired=(await api.identify(session)).account;
+  const expired=(await api.identify(renewed.session)).account;
   assert.equal(expired.premiumUntil,0);
   assert.equal(expired.mapAccessUntil,user.account.mapAccessUntil);
-  assert.equal(api.canExplore(expired),true);
+  assert.equal(api.canExplore(expired),false);
   assert.ok(![...blobs.keys()].some(key=>key.includes("map-premium/")));
   const production=fixture();
   Object.assign(production.env,testEnv,{VERCEL_GIT_COMMIT_REF:"codex/travel-space-preview"});
-  assert.equal((await production.login(operator)).user.account.premiumUntil,0);
+  assert.equal((await production.login(operator)).user.account.premiumUntil,trial);
 });
 
-test("only a matching paid annual map record enables Premium independently of the trial",async()=>{
+test("only a matching paid annual map record extends Premium beyond the trial",async()=>{
   const {api,login,blobs,clock}=fixture();
   const {session,user}=await login(customer);
   const owner=user.uid;
-  assert.equal(user.account.premiumUntil,0);
+  assert.equal(user.account.premiumUntil,user.account.mapAccessUntil);
   const path="accounts/v1/map-premium/"+owner+".json";
   const start=clock.now,until=api.grantEnd({firstVerifiedAt:start});
   const grant={owner,product:"kyrgyzmap-annual",start,until,status:"paid"};
   for(const invalid of [{owner:"f".repeat(64)},{product:"guide-2027"},{until:until+1},{status:"cancelled"}]){
     blobs.set(path,{data:JSON.stringify({...grant,...invalid}),etag:"1"});
-    assert.equal((await api.identify(session)).account.premiumUntil,0);
+    assert.equal((await api.identify(session)).account.premiumUntil,user.account.mapAccessUntil);
   }
   blobs.set(path,{data:JSON.stringify(grant),etag:"2"});
   assert.equal((await api.identify(session)).account.premiumUntil,until);
+  blobs.set(path,{data:JSON.stringify({...grant,status:"revoked"}),etag:"3"});
+  assert.equal((await api.identify(session)).account.premiumUntil,user.account.mapAccessUntil);
+  blobs.set(path,{data:JSON.stringify(grant),etag:"4"});
   clock.now+=40*86400000;
   const paid=(await login(customer)).user.account;
   assert.equal(paid.freeAccess,false);

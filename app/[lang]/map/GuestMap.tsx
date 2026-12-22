@@ -1,6 +1,6 @@
 "use client";
 
-import {useCallback, useMemo, useState} from "react";
+import {useCallback, useEffect, useMemo, useState} from "react";
 import {nextStops,type RoadOptions} from "@/lib/travel/next-stops";
 import {stopLimit} from "@/lib/travel/route-stops.mjs";
 import {nearRoute} from "@/lib/travel/near-route.mjs";
@@ -78,6 +78,10 @@ function GuestRouteTools({lang, route, freeAccess}: Pick<Props,"lang"> & {route:
 }
 
 export default function GuestMap({lang, enabled, signedIn, showAccess, options, destination, points, tourPins, tourVia, previews,lockedPins}: Props) {
+  useEffect(()=>{
+    if(enabled && /^#(?:plan|stops)=/.test(location.hash))
+      location.replace("/"+lang+"/shared-trip"+location.hash);
+  },[lang,enabled]);
   const ru = lang === "ru";
   const t = (en: string, russian: string) => ru ? russian : en;
   const name = (id:string) => points[id][lang];

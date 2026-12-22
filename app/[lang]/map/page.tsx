@@ -17,6 +17,7 @@ import Directory from "../my-travel/Directory";
 import "../my-travel/travel.css";
 import "./map.css";
 
+export const dynamic = "force-dynamic";
 export async function generateMetadata({params}:PageProps<"/[lang]/map">){
   const {lang}=await params;
   return {title:"KyrgyzMap · Kyrgyzstan360",robots:{index:false,follow:false},

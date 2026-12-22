@@ -1,10 +1,10 @@
 "use client";
 import {useCallback,useEffect,useRef,useState} from "react";
-import {localTripId,readLocalTrips,subscribeLocal,writeLocalTrips,type Route} from "./local-trips";
+import {samePlan,localTripId,readLocalTrips,subscribeLocal,writeLocalTrips,type Route} from "./local-trips";
 export type {Route} from "./local-trips";
 
 export type Snapshot={route:Route;saved:Route[];stars:string[];owner:string;revision:number;until:number;unavailable?:boolean};
-type Change={action:"star";id:string;selected:boolean}|{action:"draft"|"save";route:Route};
+type Change={action:"star";id:string;selected:boolean}|{action:"draft"|"save"|"copy";route:Route};
 type Phase="idle"|"error"|"conflict"|"saved"|"expired"|"full";
 
 // Only session validity goes to the server. Always merge with the latest
@@ -22,7 +22,7 @@ export function useTripSync(initial:Snapshot,points:Record<string,unknown>){
     const state=readLocalTrips(owner);
     if(!state||locked.current)return;
     const known=(id:string)=>Object.hasOwn(points,id);
-    save(state.saved.filter(r=>r.ids.every(known)));
+    save(state.saved.filter(r=>r.tour || r.ids.every(known)));
     star(state.stars.filter(known));
   }),[owner,points]);
   useEffect(()=>{
@@ -59,8 +59,8 @@ export function useTripSync(initial:Snapshot,points:Record<string,unknown>){
       if(edit.selected)local.stars.push(edit.id);
     }else{
       if(!edit.route.ids.length){setPhase("idle");pending.current=undefined;return;}
-      const row=local.saved.find(r=>edit.route.key ? r.key===edit.route.key :
-        r.guide===edit.route.guide && r.ids.join()===edit.route.ids.join());
+      const row=edit.action==="copy" ? undefined :
+        local.saved.find(r=>edit.route.key ? r.key===edit.route.key : samePlan(r,edit.route));
       if(!row&&local.saved.length>=30){setPhase("full");return;}
       const route={...edit.route,key:row?.key??localTripId(),name:row?.name??edit.route.name};
       local.saved=[route,...local.saved.filter(r=>r.key!==route.key)];
@@ -69,6 +69,7 @@ export function useTripSync(initial:Snapshot,points:Record<string,unknown>){
     if(edit.action==="draft")revision.current=local.revision;
     pending.current=undefined;
     setPhase("saved");
+    return true;
   }
   function flush(){
     if(pending.current)change(pending.current);

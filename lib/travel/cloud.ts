@@ -206,16 +206,19 @@ export async function identify(key?:string){
   // gives us the original session start without retaining any email address.
   const mapAccessUntil=s.mapAccessUntil===undefined?(await mapGrant(s.uid,s.expires-lifetime*1000,true)).until:s.mapAccessUntil;
   if(!Number.isSafeInteger(mapAccessUntil)||mapAccessUntil<=0)throw new Reject(503);
-  // Only an independently verified annual grant in private storage qualifies.
-  // Neither a legacy year, an email trial nor a guide purchase is a receipt.
+  // A paid year must be verified independently. A trial is never a receipt.
   type Grant={owner:string;product:string;status:string;start:number;until:number};
   const grant=(await read<Grant>("map-premium/"+s.uid+".json").catch(()=>null))?.value;
   const paidUntil=grant?.owner===s.uid && grant.product==="kyrgyzmap-annual" && grant.status==="paid" &&
     Number.isSafeInteger(grant.start)&&grant.start>0&&grant.start<=Date.now()&&Number.isSafeInteger(grant.until)&&
     grant.until===grantEnd({firstVerifiedAt:grant.start})&&grant.until>Date.now()?grant.until:0;
-  const previewUntil=paidUntil?0:previewPremiumEnd(s.uid);
-  const premiumUntil=paidUntil||previewUntil;
-  return {uid:s.uid,account:{id:s.uid,previewPremium:previewUntil>0,mode:plannerMode(),expires:Math.min(s.expires,Math.max(mapAccessUntil,premiumUntil)),mapAccessUntil,premiumUntil,
-    freeAccess:mapAccessUntil>Date.now(),operator:isAccountOperator(s.uid),
+  // Each grant unlocks the same tools. Overlapping grants never add time to
+  // each other and the original trial end stays intact for reminders.
+  const previewUntil=previewPremiumEnd(s.uid);
+  const freeAccess=mapAccessUntil>Date.now();
+  const premiumUntil=Math.max(freeAccess?mapAccessUntil:0,paidUntil,previewUntil);
+  const previewPremium=previewUntil>Math.max(mapAccessUntil,paidUntil);
+  return {uid:s.uid,account:{id:s.uid,previewPremium,mode:plannerMode(),expires:Math.min(s.expires,premiumUntil||mapAccessUntil),mapAccessUntil,premiumUntil,
+    freeAccess,operator:isAccountOperator(s.uid),
     route:{ids:[] as string[]},revision:0,stars:[] as string[],saved:[],trash:[]}};
 }

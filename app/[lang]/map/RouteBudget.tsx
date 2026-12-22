@@ -15,7 +15,7 @@ type Props = {
   days?:StayDay[]; source?:SavedBudget; resume?:boolean; bookTitle?:string;
   drafts:BudgetCache; remember:(key:string,draft:Draft)=>void;
   busy:boolean;download:(snapshot:EstimateSnapshot)=>Promise<void>;
-  onExport?:(snapshot:EstimateSnapshot|null|undefined)=>void;
+  onExport?:(snapshot:EstimateSnapshot|null|undefined,estimate?:Estimate)=>void;
 };
 const slot = (route:BudgetRoute)=>route.tour?"tour-"+route.tour:route.guide?"guide-"+route.guide:"custom";
 

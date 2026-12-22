@@ -1,44 +1,18 @@
 "use client";
 import {useEffect,useState,type ReactNode} from "react";
 import BudgetLibrary from "./BudgetLibrary";
-import {readLocalTrips,subscribeLocal,writeLocalTrips,type Route,type LocalTrips} from "./local-trips";
-import {sharedPath} from "../shared-trip/links.mjs";
+import {readLocalTrips,samePlan,subscribeLocal,writeLocalTrips,type Route,type LocalTrips} from "./local-trips";
+import ShareLink from "../shared-trip/ShareLink";
+import {tourStopIds} from "@/lib/trip-pdf/tour-program.mjs";
 import "./account-trips.css";
 
 type Change="rename"|"remove"|"restore";
 type Copy={ru:string;en:string};
-type Guide=Copy&{id:string;days:Copy[];season:Copy};
+type Guide=Copy&{id:string;days:(Copy&{ids:string[]})[];season:Copy};
 
-function ShareLink({lang,ids}:{lang:"ru"|"en";ids:string[]}) {
-  const ru=lang==="ru";
-  const [link,setLink]=useState("");
-  const [notice,setNotice]=useState("");
-  async function copy(){
-    try {
-      await navigator.clipboard.writeText(link);
-      setNotice(ru?"Ссылка скопирована.":"Link copied.");
-    } catch {
-      setNotice(ru?"Выделите и скопируйте ссылку вручную.":"Select the link and copy it manually.");
-    }
-  }
-  return <>
-    <button aria-expanded={!!link} onClick={()=>{
-      setLink(link?"":window.location.origin+sharedPath(lang,ids));
-      setNotice("");
-    }}>{ru?"Поделиться":"Share"}</button>
-    {link&&<div className="mt-trip-share">
-      <p>{ru?"После входа по почте будут видны только остановки и их порядок. После удаления поездки ссылка останется действительной.":"Signed-in travellers can see only the stops and their order. Deleting the trip won’t revoke this link."}</p>
-      <input readOnly value={link} onFocus={e=>e.currentTarget.select()} aria-label={ru?"Ссылка для просмотра":"View-only link"}/>
-      <button className="mt-primary" onClick={copy}>{ru?"Скопировать ссылку":"Copy link"}</button>
-      <a href={link} target="_blank" rel="noopener noreferrer">{ru?"Открыть для просмотра":"Preview link"} ↗</a>
-      <p role="status">{notice}</p>
-    </div>}
-  </>;
-}
-
-export default function AccountTrips({lang,owner,emil,directory,placeLabels,guideLabels}:{
+export default function AccountTrips({lang,owner,emil,directory,placeLabels,guideLabels,tourLabels}:{
   lang:"ru"|"en";owner:string;emil:Guide[];directory:ReactNode;
-  placeLabels:Record<string,string>;guideLabels:Record<string,string>
+  placeLabels:Record<string,string>;guideLabels:Record<string,string>;tourLabels:Record<string,string>
 }){
   const t=(en:string,ru:string)=>lang==="ru"?ru:en;
   const [tab,select]=useState("saved");
@@ -52,7 +26,7 @@ export default function AccountTrips({lang,owner,emil,directory,placeLabels,guid
   const [undo,setUndo]=useState<Route>();
   const url="/"+lang+"/map";
   const name=(id:string)=>placeLabels[id] ?? id;
-  const title=(r:Route)=>r.name||(r.guide && guideLabels[r.guide])||r.ids.map(name).join(" → ");
+  const title=(r:Route)=>r.name||(r.tour&&tourLabels[r.tour])||(r.guide && guideLabels[r.guide])||r.ids.map(name).join(" → ");
   useEffect(()=>{
     const refresh=()=>{
       const data=readLocalTrips(owner);
@@ -84,7 +58,7 @@ export default function AccountTrips({lang,owner,emil,directory,placeLabels,guid
     if(!data)return problem();
     const source=action==="restore"?data.trash:data.saved;
     const item=source.find(r=>r.key===route.key);
-    if(!item||item.ids.join()!==route.ids.join()||item.guide!==route.guide||item.name!==route.name||
+    if(!item||!samePlan(item,route)||item.name!==route.name||
       (action==="rename"&&(item.name??"")!==edit?.original)){
       setError({message:t("This route has changed. Refresh the list.","Маршрут изменился. Обновите список."),reload:true});
       return;
@@ -94,7 +68,7 @@ export default function AccountTrips({lang,owner,emil,directory,placeLabels,guid
         setError({message:t("Remove a saved route to free up space.","Удалите один из сохранённых маршрутов, чтобы освободить место.")});
         return;
       }
-      if(data.saved.some(r=>r.key===item.key||(r.guide===item.guide&&r.ids.join()===item.ids.join()))){
+      if(data.saved.some(r=>r.key===item.key||samePlan(r,item))){
         setError({message:t("This route is already saved.","Этот маршрут уже сохранён.")});
         return;
       }
@@ -125,7 +99,10 @@ export default function AccountTrips({lang,owner,emil,directory,placeLabels,guid
         <div className="mt-meta">{g.days.length} {t("d","дн.")} · {g.season[lang]}</div>
         <h3>{g[lang]}</h3>
         <details><summary>{t("Day by day","Программа по дням")}</summary>{g.days.map((d,i)=><p key={i}>{i+1}. {d[lang]}</p>)}</details>
-        <a className="mt-link" href={url+"?guide="+g.id}>{t("View on map","На карте")} →</a>
+        <div className="mt-guide-actions">
+          <a className="mt-link" href={url+"?guide="+g.id}>{t("View on map","На карте")} →</a>
+          <ShareLink lang={lang} ids={tourStopIds(g)} guide={g.id} days={g.days.length}/>
+        </div>
       </article>)}</div>
     </>:tab==="stars"?<div className="mt-saved">
       {stars.map(id=><div key={id}><a href={url+"?place="+id}>{name(id)} →</a></div>)}
@@ -146,7 +123,7 @@ export default function AccountTrips({lang,owner,emil,directory,placeLabels,guid
         return <article key={key} className="mt-trip-item">
           <div className="mt-trip-title">
             <h3><a href={url+"?saved="+encodeURIComponent(key)}>{label} →</a></h3>
-            {(route.name||route.guide)&&<p>{route.ids.map(name).join(" → ")}</p>}
+            {(route.name||route.guide||route.tour)&&<p>{route.ids.map(name).join(" → ")}</p>}
           </div>
           {edit?.key===key?<form onSubmit={e=>{
             e.preventDefault();
@@ -164,7 +141,8 @@ export default function AccountTrips({lang,owner,emil,directory,placeLabels,guid
               setEdit({key,name:route.name??"",original:route.name??""});setError(undefined);setStatus("");setUndo(undefined);
             }}>{route.name?t("Rename","Переименовать"):t("Name trip","Назвать")}</button>
             <button disabled={!!edit} onClick={()=>change("remove",route)}>{t("Remove","Удалить")}</button>
-            <ShareLink lang={lang} ids={route.ids}/>
+            <ShareLink lang={lang} ids={route.ids} guide={route.guide} tour={route.tour}
+              days={route.days} nights={route.nights} via={route.via}/>
           </div>}
         </article>;
       })}
@@ -172,7 +150,7 @@ export default function AccountTrips({lang,owner,emil,directory,placeLabels,guid
         <summary>{t("Recently deleted","Недавно удалённые")} · {trash.length}</summary>
         <p>{t("You can restore up to 30 recently deleted trips.","Можно восстановить до 30 последних удалённых поездок.")}</p>
         {trash.map((route,index)=>{
-          const exists=saved.some(r=>r.guide===route.guide&&r.ids.join()===route.ids.join());
+          const exists=saved.some(r=>samePlan(r,route));
           return <div key={route.key??index} className="mt-trip-item">
             <strong>{title(route)}</strong>
             <button disabled={!!edit||exists} onClick={()=>change("restore",route)}>

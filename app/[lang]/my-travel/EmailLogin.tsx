@@ -1,6 +1,7 @@
 "use client";
 import {useEffect, useState, useSyncExternalStore, type FormEvent} from "react";
 import {routeParamLimit} from "@/lib/travel/route-stops.mjs";
+import {sharedSummary} from "../shared-trip/links.mjs";
 import Turnstile from "../plan-your-trip/Turnstile";
 
 // Email links keep the one-time credential in a fragment. Clear it before the
@@ -16,15 +17,18 @@ const publicNext=/^(tour|preset|view)=[a-z0-9-]+(?:&tool=(?:pdf|budget))?$/;
 const localNext=/^(stops|itinerary|place|guide|saved|estimate)=[a-z0-9,-]+(?:&tool=(?:pdf|budget))?$/;
 type Pending={flow:string;next:string;until:number};
 
+function isLocalNext(next:string){
+  return next.length<=routeParamLimit && (localNext.test(next)||!!sharedSummary(next));
+}
 function pendingRoutes():Pending[]{
   const now=Date.now();
   const entries=JSON.parse(localStorage.getItem(flowKey)||"[]");
   return Array.isArray(entries)?entries.filter(item=>item&&typeof item.flow==="string"&&
     /^[a-f0-9]{32}$/.test(item.flow)&&Number.isSafeInteger(item.until)&&item.until>now&&item.until<=now+lifetime&&
-    typeof item.next==="string"&&item.next.length<=routeParamLimit&&localNext.test(item.next)).slice(-5):[];
+    typeof item.next==="string"&&isLocalNext(item.next)).slice(-5):[];
 }
 function remember(next:string){
-  if(next.length>routeParamLimit||!localNext.test(next))return;
+  if(!isLocalNext(next))return;
   try{
     const flow=crypto.randomUUID().replaceAll("-","");
     localStorage.setItem(flowKey,JSON.stringify([...pendingRoutes().slice(-4),{flow,next,until:Date.now()+lifetime}]));
@@ -78,7 +82,9 @@ export default function EmailLogin({ru,next,previewLogin=false}:{ru:boolean;next
         if(key){
           await import("@/public/km/store.mjs").then(m=>m.clearPremium()).catch(()=>{});
           const resume=takeRoute(flow||"")||next;
-          location.replace(location.pathname+(resume?"?next="+encodeURIComponent(resume):""));
+          // An invitation stays in the fragment, even on the return from email.
+          if(sharedSummary(resume))location.replace("/"+lang+"/shared-trip"+resume);
+          else location.replace(location.pathname+(resume?"?next="+encodeURIComponent(resume):""));
           return;
         }
         setSent(true);
@@ -116,6 +122,8 @@ export default function EmailLogin({ru,next,previewLogin=false}:{ru:boolean;next
     </button>}
     <p role="status">{verificationNeeded&&!token
       ? t("Complete the verification, then try again.","Пройдите проверку и попробуйте ещё раз.") : message}</p>
+    {sent&&sharedSummary(next)&&<p>{t("If you sign in elsewhere, reopen the original trip link in that browser.",
+      "Если войдёте в другом браузере, откройте в нём исходную ссылку на маршрут ещё раз.")}</p>}
     {sent&&<button type="button" onClick={()=>{setSent(false);setMessage("")}}>
       {t("Request another link","Запросить другую ссылку")}
     </button>}
