@@ -55,7 +55,7 @@ type TripStopProps = {
   description: string;
   preview: PreviewData;
   open: () => void;
-  edit: (ids:string[]) => void;
+  edit?: (ids:string[]) => void;
 };
 
 export function TripStop({lang,ids,index,name,description,preview,open,edit}:TripStopProps){
@@ -64,7 +64,7 @@ export function TripStop({lang,ids,index,name,description,preview,open,edit}:Tri
   const blocked=(index>0&&!up)||(index<ids.length-1&&!down);
   function remove(){
     const remaining=ids.filter((_,i)=>i!==index);
-    edit(remaining.filter((id,i)=>id!==remaining[i-1]));
+    edit?.(remaining.filter((id,i)=>id!==remaining[i-1]));
   }
   return <details className="km-stop">
     <summary>
@@ -75,10 +75,12 @@ export function TripStop({lang,ids,index,name,description,preview,open,edit}:Tri
     <p>{description}</p>
     <div className="km-stop-actions">
       <button className="km-primary" onClick={open}>{t("Open","Открыть")}</button>
-      <button className="km-clear" onClick={remove}>{t("Remove","Убрать")}</button>
-      <button className="km-soft" disabled={!up} onClick={()=>up&&edit(up)}>{t("Move up","Выше")}</button>
-      <button className="km-soft" disabled={!down} onClick={()=>down&&edit(down)}>{t("Move down","Ниже")}</button>
+      {edit&&<>
+        <button className="km-clear" onClick={remove}>{t("Remove","Убрать")}</button>
+        <button className="km-soft" disabled={!up} onClick={()=>up&&edit(up)}>{t("Move up","Выше")}</button>
+        <button className="km-soft" disabled={!down} onClick={()=>down&&edit(down)}>{t("Move down","Ниже")}</button>
+      </>}
     </div>
-    {blocked&&<p className="km-visit-note">{t("Identical stops cannot be next to each other.","Одинаковые остановки нельзя ставить подряд.")}</p>}
+    {edit&&blocked&&<p className="km-visit-note">{t("Identical stops cannot be next to each other.","Одинаковые остановки нельзя ставить подряд.")}</p>}
   </details>;
 }

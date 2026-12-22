@@ -34,7 +34,7 @@ function RoadTip({lang,tip}:{lang:Lang;tip?:string}){
     :"On unpaved roads, we recommend driving no more than 200 km a day.")}</p>;
 }
 
-function Overnight({day,lang}:{day:TourRoute["days"][number];lang:Lang}){
+export function Overnight({day,lang}:{day:TourRoute["days"][number];lang:Lang}){
   if(!day.booking)return <span className="km-stay-end">{day.overnight[lang]}</span>;
   return <a className="km-stay-link" href={day.booking} target="_blank" rel="noopener noreferrer">
     <span>{lang==="ru"?"Ночёвка":"Stay"} · {day.overnight[lang]}</span>
@@ -74,12 +74,12 @@ function revealPrograms({currentTarget}:SyntheticEvent<HTMLDetailsElement>){
 type Guide={id:string;ru:string;en:string;days:{ids:string[]}[]};
 type GuidebookMenu={
   published:Guide[];emil:Guide[];
-  preview?:{route:Guide;programme:ReactNode;show:()=>void};
+  preview?:{route:Guide;programme?:ReactNode;show:()=>void};
 };
 type Props={lang:"ru"|"en";tour?:TourRoute;day:number;selectDay:(n:number)=>void;
-  choose:(id:string)=>void;close:()=>void;custom:()=>void;guidebook?:GuidebookMenu;pdf?:ReactNode;status:ReactNode;navigation?:ReactNode;
+  choose:(id:string)=>void;close:()=>void;custom:()=>void;guidebook?:GuidebookMenu;itinerary?:ReactNode;pdf?:ReactNode;status:ReactNode;navigation?:ReactNode;
   applyPreset:(route:(typeof presets)[number])=>void;name:(id:string)=>string};
-export default function ReadyTours({lang,tour,day,selectDay,choose,close,custom,guidebook,pdf,status,navigation,applyPreset,name}:Props){
+export default function ReadyTours({lang,tour,day,selectDay,choose,close,custom,guidebook,itinerary,pdf,status,navigation,applyPreset,name}:Props){
   const t=(en:string,ru:string)=>lang==="ru"?ru:en;
   const season=(summer:boolean)=>summer?t("Summer tours","Летние туры"):t("Winter tours","Зимние туры");
   const summer=(r:TourRoute)=>["individual","group","highland-loop"].includes(r.id);
@@ -105,13 +105,15 @@ export default function ReadyTours({lang,tour,day,selectDay,choose,close,custom,
       </button>:<h2 id="km-tour-title">{title}</h2>}
       <button className="ready-tours-close" onClick={close} aria-label={t("Close routes","Закрыть маршруты")}>×</button>
     </div>
-    <div className="ready-tours-body" key={tour?.id||guide?.id||"all"}>
+    <div className={itinerary?"ready-tours-body km-body":"ready-tours-body"} key={tour?.id||guide?.id||"all"}>
       {preview?<>
+        {itinerary??<>
         <h3 className="ready-tour-title">{preview.route[lang]}</h3>
         <p className="ready-tour-meta">{guideGroups.find(group=>group.routes.some(g=>g.id===preview.route.id))?.title} · {days(preview.route.days.length)}</p>
+        </>}
         <div className="ready-tour-actions">
           <button className="ready-tour-cta" onClick={preview.show}>{t("Show on map","Показать на карте")}</button>
-          {pdf}
+          {!itinerary&&pdf}
         </div>
         {preview.programme}
         {shortTrip && <div className="ready-tour-actions">
@@ -159,22 +161,24 @@ export default function ReadyTours({lang,tour,day,selectDay,choose,close,custom,
         </details>)}
         <button className="ready-tours-own" onClick={custom}>{t("Build my own route","Составить свой маршрут")}</button>
       </>:<>
+        {itinerary??<>
         <h3 className="ready-tour-title">{tour.title[lang].replace(/ · \d+ (дней|days)$/u,"")}</h3>
         <p className="ready-tour-meta">{season(summer(tour))} · {days(tour.days.length)}</p>
+        </>}
         {(tour.id==="group"||highland)&&offer&&<p className="ready-tour-meta">
           <strong>{offer.amount}</strong> · {offer.unit}
           {pdf&&<>. {t("The calculator estimates a separate trip along this route.", "Калькулятор считает расходы на отдельную поездку по этому маршруту.")}</>}
         </p>}
         <div className="ready-tour-actions">
           <a className="ready-tour-cta" href={"/"+lang+(tour.id==="winter-freeride"?"/winter-freeride":"/tours/"+tour.id)}>{t("Itinerary and prices","Программа и цены")}</a>
-          {pdf ?? <a className="ready-tour-cta ready-request" href={"/"+lang+"/plan-your-trip?"+book}>{t("Request a booking","Оставить заявку")}</a>}
+          {!itinerary&&(pdf ?? <a className="ready-tour-cta ready-request" href={"/"+lang+"/plan-your-trip?"+book}>{t("Request a booking","Оставить заявку")}</a>)}
         </div>
-        <div className="ready-tour-days">
+        {!itinerary&&<div className="ready-tour-days">
           {[-1,...tour.days.map((_,i)=>i)].map(i=><button key={i} aria-pressed={i===day} onClick={()=>selectDay(i)}>{i<0?t("Full route","Весь маршрут"):t("Day ","День ")+(i+1)}</button>)}
-        </div>
+        </div>}
         {status}
         <RoadTip lang={lang} tip={highland?tour.notes[0]?.[lang]:undefined}/>
-        {tour.days.map((d,i)=>day<0||day===i?<article className="ready-tour-day" key={i}>
+        {!itinerary&&tour.days.map((d,i)=>day<0||day===i?<article className="ready-tour-day" key={i}>
           <h4>{t("Day ","День ")+(i+1)} · {dayHeading(d.title[lang])}</h4><p>{d.description[lang]}</p>
           {(d.booking || highland) && <Overnight day={d} lang={lang}/>}
         </article>:null)}

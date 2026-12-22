@@ -74,8 +74,8 @@ export default async function MyTravel({params,searchParams}:{
       <p className="mt-kicker">KyrgyzMap</p>
       <h1>{t("My account","Личный кабинет")}</h1>
       {active ? <p>{t(
-        "Your favourite places sync across devices. Routes and estimates stay in this browser. Open the map menu and choose KyrgyzMap Premium to download your offline map or export a file.",
-        "Избранное синхронизируется между устройствами. Маршруты и сметы остаются в этом браузере. Чтобы скачать карту или экспортировать файл, откройте меню карты и выберите KyrgyzMap Premium."
+        "Your favourite places sync across devices. Routes and estimates stay in this browser. Use the installation and offline tools in the map menu to download the map or export a file.",
+        "Избранное синхронизируется между устройствами. Маршруты и сметы остаются в этом браузере. Чтобы скачать карту или экспортировать файл, откройте раздел установки и офлайн-карты в меню карты."
       )}</p> :
       <p>{t("The guest map is open to everyone. Premium adds offline maps, favourite syncing, route sharing and file exports. Routes and estimates stay in this browser.",
         "Гостевая карта открыта всем. В Premium можно скачать карту, синхронизировать избранное, делиться маршрутами и экспортировать файлы. Маршруты и сметы остаются в этом браузере.")}</p>}

@@ -7,11 +7,12 @@ import "./directions.css";
 
 type Leg=TourRoadSegment & {meters?:number;seconds?:number};
 const empty: Leg[] = [];
+const emptyStarts: number[] = [];
 
 type Result = { ids: string[]; segments: Leg[]; error?: boolean };
 export function useTravelRoads(ids: string[], lang: "ru"|"en", points:typeof tourPoints,
-  mode:"guest"|"account", transit:string[]=ids, tour?:{id:string;day:number;clearHighlight:()=>void}) {
-  const tourId=tour?.id, day=tour?.day;
+  mode:"guest"|"account", transit:string[]=ids, selection?:{id?:string;day:number;clearHighlight:()=>void}) {
+  const tourId=selection?.id, day=selection?.day;
   const [result, setResult] = useState<Result>();
   const previous = useRef(new Map<string, Leg[]>());
   const [attempt, retry] = useState(0);
@@ -55,10 +56,12 @@ export function useTravelRoads(ids: string[], lang: "ru"|"en", points:typeof tou
 
   const active = result?.ids === ids ? result : undefined;
   // Only draw and hand off legs belonging to this exact ordered selection.
-  const {plan,segments} = useMemo(() => {
-    if (!active || active.error) return {plan:null, segments:empty};
+  const {plan,segments,segmentStarts} = useMemo(() => {
+    if (!active || active.error) return {plan:null, segments:empty, segmentStarts:emptyStarts};
     const plan = drivingPlan(active.ids, active.segments);
-    return {plan, segments:plan.legs.map(leg => active.segments[leg.start])};
+    // Missing legs leave gaps in the original stop indices.
+    const segmentStarts = plan.legs.map(leg => leg.start);
+    return {plan, segmentStarts, segments:segmentStarts.map(start => active.segments[start])};
   }, [active]);
   // Use the same dashed segments as MapCanvas, including the return leg.
   const gap = segments.flatMap(s => s.road && s.road.length >= 2 ? s.gaps ?? [] : [])
@@ -86,8 +89,9 @@ export function useTravelRoads(ids: string[], lang: "ru"|"en", points:typeof tou
       aria-label={"Google Maps · " + range(start,end)}>
       <span>{range(start,end)}</span><span aria-hidden="true">↗</span>
     </a>);
-  const directions = ids.length > 1 && active ? <div className="km-directions">
-    {(active.error || !!plan?.missing.length || !!plan?.transfers.length) && <div className="km-road-warning" role="status">
+  const showDirections = ids.length > 1 && !!active;
+  const warning = active && (active.error || plan?.missing.length || plan?.transfers.length)
+    ? <div className="km-road-warning" role="status">
       {active.error && <strong>{t("Could not load roads.", "Не удалось загрузить дороги.")}</strong>}
       {!!plan?.missing.length && <>
         <strong>{t("No route found for these sections", "Не удалось проложить путь")}</strong>
@@ -98,20 +102,21 @@ export function useTravelRoads(ids: string[], lang: "ru"|"en", points:typeof tou
       <button type="button" className="km-soft" onClick={() => { setResult(undefined); retry(n => n + 1); }}>
         {t("Retry routing", "Рассчитать заново")}
       </button>
-    </div>}
-    {gap && <button type="button" className="km-gap-zoom" aria-pressed={zoomed}
+    </div> : null;
+  const gapControl = gap ? <button type="button" className="km-gap-zoom" aria-pressed={zoomed}
       title={zoomLabel} aria-label={gapLabel+" · "+zoomLabel} onClick={()=>{
-        tour?.clearHighlight();
+        selection?.clearHighlight();
         setFocus(zoomed?undefined:ids);
       }}>
       {gapLabel}
       <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
         <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6"/>{!zoomed&&<path d="M10 7v6"/>}
       </svg>
-    </button>}
-    {!sharedParking && !!plan?.parts.length && <details className="km-route-parts">
-      <summary>{t("Open in Google Maps", "Открыть в Google Maps")}</summary>
-      <nav aria-label={t("Driving directions", "Навигация по маршруту")}>
+    </button> : null;
+  const roadNotes = showDirections && (warning || gapControl)
+    ? <div className="km-directions">{warning}{gapControl}</div> : null;
+  const googleLinks = showDirections && !sharedParking && plan?.parts.length
+    ? <nav aria-label={t("Driving directions", "Навигация по маршруту")}>
         {(!plan.complete || plan.parts.length > 1) && <p>{plan.complete
           ? t("Open each section in order. The next starts where the last ends.", "Открывайте участки по очереди. Каждый следующий начинается там, где закончился предыдущий.")
           : t("Only the calculated sections are available.", "Доступны только рассчитанные участки.")}</p>}
@@ -124,7 +129,12 @@ export function useTravelRoads(ids: string[], lang: "ru"|"en", points:typeof tou
           <strong>{t("Directions to each stop", "Отдельно до каждой остановки")}</strong>
           {links(plan.legs)}
         </div>}
-      </nav>
+      </nav> : null;
+  const directions = showDirections ? <div className="km-directions">
+    {warning}{gapControl}
+    {googleLinks && <details className="km-route-parts">
+      <summary>{t("Open in Google Maps", "Открыть в Google Maps")}</summary>
+      {googleLinks}
     </details>}
   </div> : null;
   const minutes=plan?.minutes ?? 0;
@@ -137,7 +147,7 @@ export function useTravelRoads(ids: string[], lang: "ru"|"en", points:typeof tou
         : <span> · {t("Time unavailable","Время пока неизвестно")}</span>}
     </> : active ? t("Route unavailable", "Путь не найден") : t("Finding roads…","Ищем дорогу…")}
   </div>;
-  return {segments,status:active?status:null,directions,summary,complete:plan?.complete ?? false,minutes,distance,
+  return {segments,segmentStarts,status:active?status:null,directions,roadNotes,googleLinks,summary,complete:plan?.complete ?? false,minutes,distance,
     roadMeters:plan?.complete ? plan.meters : undefined,
     approach:zoomed?gap:undefined,resetApproach};
 }

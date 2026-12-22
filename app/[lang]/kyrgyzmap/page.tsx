@@ -150,7 +150,7 @@ export default async function KyrgyzMapPage({params,searchParams}:Props) {
             <li>{t("Сохраняйте избранные места и синхронизируйте их между устройствами.","Save and sync your favorite places.")}</li>
           </ul>
           <p>{active
-            ? t("Откройте меню карты и выберите KyrgyzMap Premium.","Open the map menu and select KyrgyzMap Premium.")
+            ? t("Откройте меню карты и нажмите «Установить KyrgyzMap на рабочий стол».","Open the map menu and select “Add KyrgyzMap to your home screen”.")
             : t("Все функции карты доступны и в пробный месяц. Чтобы оформить Premium на год, оставьте заявку. Условия подтвердим отдельно.","The free month includes all map features. Request a year of Premium and we’ll confirm the details separately.")}</p>
         </div>
         {active?<a className="k360-primary-button" href={route}>{action} →</a>:

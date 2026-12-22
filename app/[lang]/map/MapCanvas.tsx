@@ -19,10 +19,10 @@ const lockIcon='<svg aria-hidden="true" viewBox="0 0 16 16"><rect x="3" y="7" wi
 const noCity:ActiveCatalog["city"]={sights:[],bars:[]};
 type Leaflet=typeof import("leaflet");
 type MapState={map:LeafletMap;L:Leaflet};
-type Props={city?:ActiveCatalog["city"];approach?:[number,number][];guest?:boolean;routeOnly:boolean;showOverview?:boolean;suggestions:string[];choosing:boolean;collection:Collection|null;lang:"ru"|"en";ids:string[];segments:TourRoadSegment[];selected:string;onPlace:(id:string)=>void;overview:number};
+type Props={stopOffset?:number;city?:ActiveCatalog["city"];approach?:[number,number][];guest?:boolean;routeOnly:boolean;showOverview?:boolean;suggestions:string[];choosing:boolean;collection:Collection|null;lang:"ru"|"en";ids:string[];segments:TourRoadSegment[];selected:string;onPlace:(id:string)=>void;overview:number};
 const leader=(dx:number,dy:number)=>dx||dy?'<i style="width:'+Math.hypot(dx,dy)+'px;transform:rotate('+Math.atan2(-dy,-dx)+'rad)"></i>':"";
 const latLng=([lng,lat]:[number,number]):LatLngTuple=>[lat,lng];
-export default function MapCanvas({city=noCity,approach,guest=false,routeOnly,showOverview=false,points,matches,suggestions:nearby,choosing,collection,lang,ids,segments,selected,onPlace,overview,lockedPins}:Props & {
+export default function MapCanvas({stopOffset=0,city=noCity,approach,guest=false,routeOnly,showOverview=false,points,matches,suggestions:nearby,choosing,collection,lang,ids,segments,selected,onPlace,overview,lockedPins}:Props & {
   matches?:string[];points:Record<string,{lat:number;lng:number;ru:string;en:string}>;
   lockedPins?:[number,number][];
 }){
@@ -125,7 +125,7 @@ export default function MapCanvas({city=noCity,approach,guest=false,routeOnly,sh
     if(!instance)return;
     const {L,map}=instance;
     const places=collection?city[collection]:routeOnly?[]:matches??Object.keys(points);
-    const numbered=numberedStops(collection?places:ids);
+    const numbered=numberedStops(collection?places:ids,collection?0:stopOffset);
     const stops=new Set(numbered.map(s=>s.id));
     const options=new Set(suggestions);
     const cityOnly=L.layerGroup();
@@ -242,7 +242,7 @@ export default function MapCanvas({city=noCity,approach,guest=false,routeOnly,sh
     drawPins();
     map.on("zoomend resize",drawPins);
     return ()=>{map.off("zoomend resize",drawPins);ordinary.remove();cityOnly.remove()};
-  },[instance,ids,lang,selected,onPlace,collection,suggestions,choosing,point,points,matches,guest,routeOnly,overview,city,inCity,hints]);
+  },[instance,ids,stopOffset,lang,selected,onPlace,collection,suggestions,choosing,point,points,matches,guest,routeOnly,overview,city,inCity,hints]);
   // Resize only automatically fitted views. Keep manual zoom on the free map and selected place.
   const tripLayout=!selected&&(ids.length||collection||matches?.length)?layout:0;
   useEffect(()=>{

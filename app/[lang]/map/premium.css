@@ -1,7 +1,26 @@
-.km button.km-premium{background:#14594e;color:white;border-radius:13px;margin:6px 0;width:100%}
-.km-tools{margin:auto;width:min(430px,94vw);max-height:85dvh;padding:20px;border:none;border-radius:20px;background:#fffaf2;color:#193832;overflow:auto}
-.km-tools::backdrop{background:#122f2aa6}
-.km .km-tools button{display:block;background:#e5eee9;border-radius:12px;margin:5px 0;text-align:left}
-.km-tools p{font-size:14px;margin:10px 0}
-.km-tools h2{margin:8px 0 16px;font-size:20px}
+.km button.km-premium {
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  margin:5px 0;width:100%;min-height:44px;padding:6px 10px;
+  color:var(--pine);background:var(--mist);border-radius:13px;
+  font-size:clamp(12px,3.5vw,14px);line-height:1.3;text-wrap:balance;
+}
+.km button.km-premium svg {flex:none}
+.km button.km-premium:hover {background:var(--line)}
+.km-tools {
+  margin:auto;width:min(430px,94vw);max-height:88dvh;overflow:auto;overscroll-behavior:contain;
+  border:none;border-radius:20px;padding:0 18px 16px;background:var(--paper);color:var(--text);
+}
+.km-tools::backdrop {background:#122f2aa6}
+.km .km-tools button {display:block;background:var(--mist);border-radius:12px;margin:5px 0;text-align:left}
+.km .km-tools button:not(:disabled):hover {background:var(--line)}
+.km-tools p {font-size:14px;margin:10px 0}
+.km-tools-head {display:flex;position:sticky;top:0;align-items:center;gap:8px;justify-content:space-between;background:var(--paper);padding:6px 0}
+.km-tools h2 {margin:0;font-size:20px;line-height:1.2;font-weight:720;letter-spacing:-.035em}
+.km .km-tools-head button {flex:none;width:44px;font-size:23px;line-height:1;text-align:center}
+.km-tools h3 {margin:16px 0 10px;font-size:16px;font-weight:700}
+.km-install-guide {padding:12px 14px;background:var(--k360-surface);border:1px solid var(--line);border-radius:14px}
+.km-install-guide>:first-child {margin-top:0}
+.km-install-guide p:last-child {margin-bottom:0;color:var(--secondary)}
+.km .km-tools .km-install-native {width:100%;margin-top:0;background:var(--pine);color:white;text-align:center}
+.km .km-tools .km-install-native:not(:disabled):hover {background:var(--text)}
 .km button.km-offline{position:absolute;z-index:20;top:calc(var(--edge) + 56px);left:14px;background:#fffaf2;border-radius:12px;box-shadow:var(--lift)}

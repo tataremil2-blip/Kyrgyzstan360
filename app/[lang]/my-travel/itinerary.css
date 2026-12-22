@@ -1,0 +1,83 @@
+.km .km-body:has(> .km-itinerary:first-child) { padding-top: 0; }
+.km .km-itinerary { margin: 0 0 16px; padding-top: 10px; overflow-wrap: anywhere; }
+.km .km-itinerary-title { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 8px; }
+.km .km-itinerary-title small, .km .km-day-stops h5 {
+  color: var(--pine); font: inherit; font-size: 11px; font-weight: 720; letter-spacing: .06em; text-transform: uppercase;
+}
+.km .km-itinerary-title small::after { content: "·"; margin-left: 8px; }
+.km .km-body .km-itinerary-title h2 {
+  margin: 0; color: var(--text); font-size: 22px; font-weight: 750; line-height: 1.16; letter-spacing: -.045em;
+}
+.km .km-itinerary-title small + h2 { order: 1; flex-basis: 100%; }
+.km .km-itinerary-title span { font-size: 13px; color: var(--secondary); }
+.km .km-itinerary-actions {
+  display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); align-items: stretch; gap: 6px; margin: 11px 0 8px;
+}
+.km .km-body .km-itinerary-actions button {
+  display: block; min-width: 0; min-height: 46px; margin: 0; padding: 6px 5px; border-radius: 11px;
+  font-size: 12px; font-weight: 680; line-height: 1.2; letter-spacing: -.015em; text-align: center; text-wrap: balance;
+}
+.km .km-itinerary-actions span { display: block; white-space: nowrap; }
+.km .km-itinerary-actions [aria-expanded=true] { background: var(--pine); color: white; }
+.km .km-itinerary .km-directions[hidden], .km .km-day-body[hidden] { display: none; }
+.km .km-programme-head {
+  display: flex; align-items: center; justify-content: space-between; min-height: 44px; gap: 4px;
+  position: sticky; z-index: 1; top: 0; background: var(--paper);
+}
+.km .km-body .km-programme-head h3 {
+  font-size: 17px; font-weight: 730; letter-spacing: -.035em; color: var(--text); margin: 0; line-height: 1.2;
+}
+.km .km-body .km-programme-head button { color: var(--pine); font-size: 12px; padding: 0 2px; min-height: 44px; }
+.km .km-programme-head button:hover { text-decoration: underline; }
+.km .km-itinerary-day {
+  background: white; border: 1px solid var(--line); border-radius: 15px; margin-bottom: 6px;
+}
+.km .km-itinerary-day:has(h4 button[aria-expanded=true]) { border-color: #9cbcb2; }
+.km .km-itinerary-day h4 { margin: 0; font: inherit; }
+.km .km-body .km-itinerary-day h4 button {
+  display: grid; grid-template-columns: auto minmax(0,1fr) 18px; align-items: center; gap: 10px;
+  padding: 10px; min-height: 52px; width: 100%; text-align: left; scroll-margin-top: 44px;
+  color: var(--text); font-size: 14px; letter-spacing: -.015em;
+}
+.km .km-itinerary-day h4 span {
+  padding: 6px 9px; font-size: 12px; font-weight: 720; line-height: 1.25; color: var(--pine);
+  white-space: nowrap; border-radius: 9px; background: var(--mist);
+}
+.km .km-itinerary-day h4 strong { font-weight: 620; line-height: 1.35; text-wrap: balance; }
+.km .km-itinerary-day h4 [aria-expanded=false] strong {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.km .km-itinerary-day :is(summary, a, .km-stop-actions button) { scroll-margin-top: 48px; }
+.km .km-itinerary-day h4 svg { color: var(--pine); width: 18px; }
+.km .km-itinerary-day h4 [aria-expanded=true] span { background: var(--pine); color: white; }
+.km .km-itinerary-day h4 [aria-expanded=true] svg { transform: rotate(180deg); }
+.km .km-day-body { padding: 0 13px 12px; }
+.km .km-body .km-day-body p { font-size: 14px; line-height: 1.53; letter-spacing: 0; margin: 4px 0 10px; color: var(--secondary); }
+.km .km-day-stops h5 { margin: 14px 0 7px; }
+.km .km-body .km-day-stops .km-waypoint {
+  display: grid; text-align: left; width: 100%; min-height: 48px; padding: 8px 10px; margin-top: 6px;
+  background: var(--paper); border: 1px solid var(--line); color: var(--text); font-size: 15px;
+}
+.km .km-waypoint small { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: var(--secondary); }
+.km .km-body .km-day-stops .km-stop { margin: 6px 0 0; padding: 8px; border-radius: 12px; background: var(--paper); }
+.km .km-day-stops .km-stop summary { gap: 9px; font-size: 15px; }
+.km .km-day-stops .km-stop summary img { width: 45px; height: 44px; border-radius: 9px; }
+.km .km-body .km-day-stops .km-stop-actions button { font-size: 13px; padding: 8px 4px; min-width: 0; }
+.km .km-day-stops .km-stop-actions button:only-child { grid-column: span 2; }
+.km .km-body .km-ungrouped { margin-top: 14px; }
+.km .km-body .km-save-route { width: 100%; margin: 8px 0; }
+.km .km-body .km-save-info { font-size: 13px; margin-block: 14px 8px; }
+.km .km-body .km-received { margin-block: 12px; }
+.km .km-body .km-received h2 { font-size: 18px; }
+.km .km-body .km-received p { font-size: 13px; margin: 0; }
+@media (max-width: 760px) and (max-height: 735px) and (orientation: portrait) {
+  .km.km-trip-open:not(.km-guest) .km-sheet:has(.km-itinerary)[data-sheet=mid] { height: 61%; }
+  .km .km-body .km-itinerary-title h2 { font-size: 19px; }
+  .km .km-itinerary-actions { margin: 7px 0 1px; }
+}
+@media (max-width: 360px), (orientation: landscape) and (max-height: 500px) {
+  .km .km-body .km-itinerary-actions button { font-size: 11px; padding-inline: 2px; }
+  .km .km-body .km-itinerary-day h4 button { font-size: 13px; gap: 7px; padding: 8px; }
+  .km .km-body .km-programme-head h3 { font-size: 16px; }
+  .km .km-day-body { padding-inline: 9px; }
+}

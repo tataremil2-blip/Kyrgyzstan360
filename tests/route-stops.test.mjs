@@ -11,6 +11,11 @@ test("moving a stop cannot silently delete the return to Bishkek", () => {
   assert.equal(ids[2],"bishkek");
 });
 
+test("a selected day keeps the whole trip's numbers at the overnight and return", () => {
+  const markers = numberedStops(["bishkek","alaarcha","bishkek"], 2);
+  assert.deepEqual(markers.map(s => s.label), ["3·5", "4"]);
+});
+
 test("one marker for each place reports all its visit numbers", () => {
   const stops = numberedStops(["a","b","a","c","a","b"]);
   assert.deepEqual(stops.map(s=>s.numbers),[[1,3,5],[2,6],[4]]);

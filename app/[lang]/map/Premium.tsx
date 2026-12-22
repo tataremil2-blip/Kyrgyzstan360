@@ -1,5 +1,5 @@
 "use client";
-import {useEffectEvent,useEffect,useRef,useState} from "react";
+import {useEffectEvent,useEffect,useRef,useState,useSyncExternalStore} from "react";
 import {activate,current,clearPremium,pack,removePack,savePack,request,pending,acknowledge,enqueue,updatePackStars} from "@/public/km/store.mjs";
 import {readLocalTrips,writeLocalTrips} from "../my-travel/local-trips";
 import "./premium.css";
@@ -7,6 +7,33 @@ import "./premium.css";
 type Prompt=Event & {prompt:()=>Promise<void>};
 type Props={owner:string;lang:"en"|"ru";until:number;ids:string[];tour?:string;day:number;
   saved:{ids:string[]}[];stars:string[];showFavorites:()=>void};
+
+// The appinstalled event applies only to this tab. A later visit in a normal
+// browser should still offer installation if the user uninstalled the app.
+let installedInTab=false;
+function watchInstall(notify:()=>void){
+  const installed=()=>{installedInTab=true;notify()};
+  window.addEventListener("appinstalled",installed);
+  return ()=>window.removeEventListener("appinstalled",installed);
+}
+function useInstalled(){
+  return useSyncExternalStore(watchInstall,()=>installedInTab ||
+    window.matchMedia("(display-mode: standalone)").matches ||
+    !!(navigator as Navigator & {standalone?:boolean}).standalone,()=>false);
+}
+
+export function InstallMap({lang}:{lang:"ru"|"en"}){
+  const installed=useInstalled();
+  const ru=lang==="ru";
+  return <button type="button" className="km-premium" aria-haspopup="dialog"
+    onClick={()=>window.dispatchEvent(new Event("km:open"))}>
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>
+    </svg>
+    <span>{installed?(ru?"Офлайн-карта и экспорт":"Offline map and export"):
+      ru?"Установить KyrgyzMap на рабочий стол":"Add KyrgyzMap to your home screen"}</span>
+  </button>;
+}
 
 export function AccountCleanup(){
   useEffect(()=>{
@@ -27,7 +54,8 @@ export function AccountCleanup(){
 
 export default function Premium({owner,lang,until,ids,tour,day,saved,stars,showFavorites}:Props){
   const dialog=useRef<HTMLDialogElement>(null);
-  const prompt=useRef<Prompt|null>(null);
+  const installed=useInstalled();
+  const [prompt,setPrompt]=useState<Prompt|null>(null);
   const transfer=useRef<AbortController|null>(null);
   const [progress,setProgress]=useState<number|null>(null);
   const [message,say]=useState("");
@@ -44,7 +72,7 @@ export default function Premium({owner,lang,until,ids,tour,day,saved,stars,showF
     window.addEventListener("online",connectivity);
     window.addEventListener("offline",connectivity);
     queueMicrotask(connectivity);
-    const install=(e:Event)=>{e.preventDefault();prompt.current=e as Prompt};
+    const install=(e:Event)=>{e.preventDefault();setPrompt(e as Prompt)};
     window.addEventListener("beforeinstallprompt",install);
     async function sync(){
       if(busy||stopped||document.hidden)return;
@@ -114,11 +142,18 @@ export default function Premium({owner,lang,until,ids,tour,day,saved,stars,showF
   },[]);
   async function open(){
     dialog.current?.showModal();
+    dialog.current?.scrollTo(0,0);
     measure(0);say("");
     try{
       record((await pack())?.until||0);
       measure((await (await request(owner,lang,{action:"size",routes})).json()).bytes);
     }catch{say(failure)}
+  }
+  async function install(){
+    if(!prompt)return;
+    setPrompt(null); // Browsers allow only one call per deferred event.
+    try{await prompt.prompt()}
+    catch{say(t("Use your browser menu to install the map.","Установите карту через меню браузера."))}
   }
   async function download(){
     const controller=new AbortController();
@@ -162,16 +197,28 @@ export default function Premium({owner,lang,until,ids,tour,day,saved,stars,showF
     }catch{say(failure)}
   }
   if(expired)return null;
+  const heading=installed?t("Offline map and export","Офлайн-карта и экспорт"):t("Installation and offline map","Установка и офлайн-карта");
   return <>
     {offline&&<button className="km-offline" onClick={()=>location.reload()}>
       {stored?t("Offline · Open saved map","Без сети · Открыть карту"):t("Offline · No map saved","Без сети · Карта не скачана")}
     </button>}
-    <dialog ref={dialog} className="km-tools" aria-label="KyrgyzMap Premium">
-      <button style={{float:"right"}} onClick={()=>dialog.current?.close()} aria-label={t("Close","Закрыть")}>×</button>
-      <h2>KyrgyzMap Premium</h2>
-      <button onClick={()=>{if(prompt.current){void prompt.current.prompt();prompt.current=null}
-        else say(t("iOS: Share → Add to Home Screen. Android or desktop: browser menu → Install app.","iOS: Поделиться → На экран Домой. Android и компьютер: меню браузера → Установить приложение."))}}>
-        {t("Install KyrgyzMap","Установить KyrgyzMap")}</button>
+    <dialog ref={dialog} className="km-tools" aria-label={heading}>
+      <div className="km-tools-head">
+        <h2>{heading}</h2>
+        <button type="button" onClick={()=>dialog.current?.close()} aria-label={t("Close","Закрыть")}>×</button>
+      </div>
+      {!installed&&<section className="km-install-guide">
+        {prompt?<button type="button" className="km-install-native" onClick={install}>{t("Install KyrgyzMap","Установить KyrgyzMap")}</button>:<>
+          <p><strong>iPhone · Safari</strong><br/>{t("Share → Add to Home Screen → Add. Enable Open as Web App if shown.",
+            "«Поделиться» → «На экран Домой» → «Добавить». Если есть переключатель «Открыть как веб-приложение», включите его.")}</p>
+          <p><strong>Android · Chrome</strong><br/>{t("Menu ⋮ → Add to Home screen → Install.",
+            "Меню ⋮ → «Установить и создать ярлык» или «Добавить на главный экран» → «Установить».")}</p>
+          <p><strong>{t("Computer · Chrome","Компьютер · Chrome")}</strong><br/>{t("Select the install icon in the address bar if available.",
+            "Нажмите значок установки в адресной строке, если он доступен.")}</p>
+        </>}
+        <p>{t("Open the installed app and download the offline map there before your trip.",
+          "После установки откройте приложение и скачайте в нём офлайн-карту перед поездкой.")}</p>
+      </section>}
       <p role="status">{message}</p>
       <button disabled={!size||progress!==null} onClick={download}>
         {stored?t("Update map","Обновить карту"):t("Download offline map","Скачать офлайн-карту Кыргызстана")} {size?Math.ceil(size/1024)+" KB":"…"}</button>
@@ -180,6 +227,7 @@ export default function Premium({owner,lang,until,ids,tour,day,saved,stars,showF
         <button disabled={progress!==null} onClick={async()=>{await removePack();record(0);say("")}}>{t("Delete map","Удалить карту")}</button></>}
       {tour&&<p>{t("The offline map includes your saved personal routes. For the selected tour, download the GPX file below.","В офлайн-карту входят ваши сохранённые личные маршруты. Для выбранного тура скачайте GPX ниже.")}</p>}
       <p>{t("Natural Earth overview and saved trips (© OpenStreetMap contributors). Refresh after edits. New routing needs internet. iOS may reclaim storage. Reopen the map offline before leaving.","Обзорная карта Natural Earth и поездки (© OpenStreetMap contributors). Обновляйте после изменений. Новые маршруты требуют сети. iOS может очистить память. Перед поездкой откройте карту без сети.")}</p>
+      <h3>{t("Export and favourites","Экспорт и избранное")}</h3>
       <button onClick={()=>file("kml","all")}>{t("Export all places to Google Maps","Все локации в Google Maps")} · KML</button>
       <p>{t("On a computer, create a Google My Maps map and import the KML into a layer. On your phone open Google Maps → You → Maps. Internet required.","На компьютере создайте карту в Google My Maps и импортируйте KML в слой. На телефоне откройте Google Maps → Вы → Карты. Нужна сеть.")}</p>
       <button onClick={()=>file("gpx","all")}>{t("All places","Все места")} · GPX</button>
