@@ -1919,5 +1919,22 @@
   "image": true,
   "scene": "",
   "transfer": false
+ },
+ "kok-moynok-canyons": {
+  "kind": {
+   "ru": "КАНЬОНЫ",
+   "en": "Canyons"
+  },
+  "high": {
+   "ru": "Боомское ущелье",
+   "en": "Boom Gorge"
+  },
+  "pin": {
+   "ru": "Каньоны Кок-Мойнок",
+   "en": "Kok-Moynok Canyons"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
  }
 }

@@ -86,6 +86,22 @@ test("border posts and Kok-Kyya lookout are searchable only in the member catalo
   assert.deepEqual(guestSearch("Каинды"), ["kaindy"]);
 });
 
+test("Kok-Moynok Canyons are a separate nature stop for members only", () => {
+  const id = "kok-moynok-canyons";
+  const {guestStops, mapIntent, tourPins} = load("lib/travel/map-intent.ts");
+  const find = createPlaceSearch(points), publicFind = createPlaceSearch(guestPoints);
+  assert.deepEqual([points[id].lat, points[id].lng], [42.508701419430196, 75.82236772166065]);
+  assert.ok(filterPlaces(all, "mountains", details).includes(id));
+  for (const name of ["Каньоны Кок-Мойнок", "кок мойнок", "Көк-Мойнок", "Kok-Moynok Canyons", "Kok Moinok"]) {
+    assert.deepEqual(find(name), [id]);
+    assert.deepEqual(publicFind(name), []);
+  }
+  assert.ok(!guest.includes(id) && !Object.hasOwn(tourPins,id));
+  assert.equal(guestStops(["bishkek",id]), false);
+  assert.equal(mapIntent("place=" + id), "place=" + id);
+  assert.equal(mapIntent("stops=bishkek," + id), "");
+});
+
 test("guest counts and membership use only the open locations and agree with the full catalogue", () => {
   const summaries = require("../lib/travel/place-summaries.json");
   for (const id of guest) {

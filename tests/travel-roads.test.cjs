@@ -61,6 +61,18 @@ test("border posts connect to measured roads and the cliff viewpoint keeps its g
   assert.ok(!direct.road.some(([x,y])=>x===end[0]&&y===end[1]));
 });
 
+test("Kok-Moynok has its own road access from Bishkek and Kochkor in both directions",async()=>{
+  const roads=router(()=>assert.fail("expected local road data"));
+  const id="kok-moynok-canyons",entrance=[75.82239,42.50866];
+  const [inbound,south,north,outbound]=await roads(["bishkek",id,"kochkor",id,"bishkek"],false);
+  for(const leg of [inbound,south,north,outbound]){
+    assert.deepEqual(leg.to===id?leg.road.at(-1):leg.road[0],entrance);
+    assert.deepEqual(leg.gaps,[]);
+    assert.ok(!leg.road.some(([x,y])=>(x===75.814501&&y===42.598772)||(x===76.079198&&y===42.734876)));
+  }
+  assert.deepEqual([inbound.meters,south.meters,north.meters,outbound.meters],[161338.9,45971.3,45967.9,161448]);
+});
+
 test("Konorchek and Chong-Kemin have separate approaches from every other map stop",async()=>{
   const roads=router(()=>assert.fail("expected local road data"));
   const canyon="konorchek-access",valley="chong-kemin";

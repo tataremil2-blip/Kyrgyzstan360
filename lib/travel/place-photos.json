@@ -111,7 +111,8 @@
 "issyk-kul-north-camp":{"ids":[48664607,153503070,70252062,70252063,48664266,48664605,119248530,48664606,48665255,168906864],"direct":0,"area":["Северный берег Иссык-Куля","North shore of Issyk-Kul"]},
 "sary-jaz-border-post":{"ids":[55897881,55897882,55897883,55897884,55897878,59829085,55897879,55897877,59474424,59829094],"direct":0,"area":["Окрестности Энильчека","Enilchek area"]},
 "kok-kiya-river-viewpoint":{"ids":[153049671,153049669,57084288,57084320,112351706,57084346,57084307,57084374,57084354,129874525],"direct":0,"area":["Кель-Суу и долина Кок-Кыя","Kel-Suu and the Kok-Kyya Valley"]},
-"kaindy-border-post":{"ids":[194474705,166077675,166730777,194474689,194474714,5972117,134408202,134408372,194474709,11798766],"direct":0,"area":["Ат-Башинский район","At-Bashy District"]}
+"kaindy-border-post":{"ids":[194474705,166077675,166730777,194474689,194474714,5972117,134408202,134408372,194474709,11798766],"direct":0,"area":["Ат-Башинский район","At-Bashy District"]},
+"kok-moynok-canyons":{"ids":[156733306,156733305,156733307,62038381,6434774,2933147,2933555,51637034,54807516,2933331],"direct":0,"area":["Боомское ущелье","Boom Gorge"]}
 },"files":{
 "429952":["Kyrgyz Musicians in Karakol.jpg","e4","No machine-readable author provided. SiGarb assumed (based on copyright claims).","Public domain","","864"],
 "1482318":["Karakol cathedral.jpg","9f","en:User:hux","Public domain","","1600"],
