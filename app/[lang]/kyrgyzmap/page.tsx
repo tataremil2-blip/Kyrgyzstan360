@@ -11,6 +11,7 @@ import LandingHeader from "../LandingHeader";
 import SeoJsonLd from "../SeoJsonLd";
 import EmailLogin from "../my-travel/EmailLogin";
 import {CompareMaps,Costs,Example} from "./Examples";
+import {CompareDrives, MapQuestions} from "./MapPlanning";
 import "../phase4-home.css";
 import "../landing.css";
 import "./kyrgyzmap.css";
@@ -36,23 +37,33 @@ export default async function KyrgyzMapPage({params,searchParams}:Props) {
   const example="bishkek,burana,chong-kemin,kochkor,kalmak-ashuu-pass,sonkol,mels-pass,tashrabat,kel-suu,tosor-pass,altyn-arashan,bishkek";
   const action=active?t("Открыть карту","Open map", "Apri mappa", "Ouvrir la carte"):account?t("Мой кабинет","My account", "Il mio account", "Mon compte"):!enabled?t("Узнать об условиях доступа","See access details","Scopri come accedere", "Voir les conditions d’accès"):t("Войти по почте","Sign in by email", "Accedi via email", "Se connecter par e-mail");
   const go=active?route:account?"/"+lang+"/my-travel":"#access";
+  const firstVisit=!ru && !account && !intent;
   const credit=<a className="ky-credit" href="https://www.openstreetmap.org/copyright" rel="noopener noreferrer" target="_blank">© OpenStreetMap contributors · geoBoundaries</a>;
   return <main className="k360-home k360-landing ky-page">
     <SeoJsonLd data={pageSchema(lang,"/kyrgyzmap")}/>
     <LandingHeader lang={lang} guides/>
     <div className="k360-container">
       <div className="ky-topline">
-        <a className="ky-return" href={route}>← {hasTrip?t("К маршруту","Back to my route", "Torna al mio itinerario", "Retour à mon itinéraire"):t("К карте","Back to the map", "Torna alla mappa", "Retour à la carte")}</a>
+        {firstVisit
+          ? <a className="ky-return" href="#example">{t("", "See an 8-day trip", "Itinerario di 8 giorni", "Itinéraire de 8 jours")} ↓</a>
+          : <a className="ky-return" href={route}>← {hasTrip?t("К маршруту","Back to my route", "Torna al mio itinerario", "Retour à mon itinéraire"):t("К карте","Back to the map", "Torna alla mappa", "Retour à la carte")}</a>}
         <span className="ky-label">KyrgyzMap · {t("Карта Эмиля","Emil’s map", "La mappa di Emil", "La carte d’Emil")}</span>
       </div>
       <section className="ky-hero">
         <div>
           <h1>{t("Интерактивная карта Кыргызстана","Interactive travel map of Kyrgyzstan", "Mappa interattiva del Kirghizistan", "Carte interactive du Kirghizistan")}</h1>
           <p>{t("Выбирайте из "+total+" мест с советами Эмиля. Карта подскажет, где переночевать и сколько будет стоить поездка для вашей группы.",
-            "Choose from "+total+" places with tips from Emil. Get suggestions for overnight stops and see what the trip will cost your group.", "Scegli fra "+total+" luoghi con i consigli di Emil. La mappa ti suggerisce dove dormire e quanto spenderà il tuo gruppo.", "Choisissez parmi " + total + " lieux avec les conseils d’Emil. Trouvez où dormir et estimez le coût du voyage pour votre groupe.")}</p>
+            "Plan a road trip from Bishkek to Issyk-Kul or Song-Kul. Start with "+open+" places on the guest map. Premium opens all "+total+" places, overnight suggestions and a budget for your group.",
+            "Organizza un viaggio fai da te da Bishkek ai laghi Issyk-Kul o Song-Kul. Inizia con "+open+" luoghi senza registrarti. Con Premium hai accesso a tutti i "+total+" luoghi, alle soste per la notte e al calcolo dei costi.",
+            "Préparez votre road trip de Bichkek à l’Issyk-Koul ou au Son-Koul. Explorez "+open+" lieux sans compte. Avec Premium, accédez aux "+total+" lieux, aux suggestions de nuitées et au budget de votre groupe.")}</p>
           <div className="ky-actions">
-            <a className="k360-primary-button" href={go}>{action} <span aria-hidden="true">→</span></a>
-            <a className="ky-jump" href="#example">{t("Пример поездки","Sample trip", "Esempio di viaggio", "Exemple de voyage")} <span aria-hidden="true">↓</span></a>
+            {firstVisit ? <>
+              <a className="k360-primary-button" href={route}>{t("", "Explore the map", "Esplora la mappa", "Explorer la carte")} <span aria-hidden="true">→</span></a>
+              <a className="ky-jump" href={go}>{action} <span aria-hidden="true">↓</span></a>
+            </> : <>
+              <a className="k360-primary-button" href={go}>{action} <span aria-hidden="true">→</span></a>
+              <a className="ky-jump" href="#example">{t("Пример поездки","Sample trip", "Esempio di viaggio", "Exemple de voyage")} <span aria-hidden="true">↓</span></a>
+            </>}
           </div>
           {!account&&<small>{t("Месяц Premium бесплатно · Без автопродления","One free month of Premium · No auto-renewal", "Un mese gratuito di Premium · Nessun rinnovo automatico", "Un mois de Premium offert · Sans renouvellement automatique")}</small>}
           <a className="ky-included" href="#updates">
@@ -66,12 +77,20 @@ export default async function KyrgyzMapPage({params,searchParams}:Props) {
           <CompareMaps lang={lang} open={open} total={total}/>
           {credit}
           {lang==="it"&&<small>Le schermate di esempio mostrano la versione inglese.</small>}
+          {lang==="fr"&&<small>Les captures d’écran présentent la version anglaise.</small>}
         </div>
       </section>
+      {!ru && <CompareDrives lang={lang}/>}
       <section className="ky-plan" id="example" aria-labelledby="example-heading">
         <span className="ky-label">{t("Пример поездки · 4 человека","Sample trip · 4 travellers", "Esempio di viaggio · 4 persone", "Exemple de voyage · 4 personnes")}</span>
         <h2 id="example-heading">{t("Из Бишкека к Кёль-Суу и обратно","From Bishkek to Kel-Suu and back", "Da Bishkek a Kel-Suu e ritorno", "Aller-retour de Bichkek à Kel-Suu")}</h2>
         <ul>{[t("8 дней","8 days", "8 giorni", "8 jours"),t("7 ночей","7 nights", "7 notti", "7 nuits"),t("12 остановок","12 stops", "12 tappe", "12 étapes"),t("1 668 км","1,668 km", "1.668 km", "1 668 km")].map(item=><li key={item}>{item}</li>)}</ul>
+        {!ru && <p className="ky-itinerary">{t("",
+          "Follow the route past Burana Tower to Chon-Kemin, then over Kalmak-Ashuu Pass to Song-Kul. The next stretch takes you to Tash Rabat and Kel-Suu. Check border permits before choosing your dates.",
+          "Dalla torre di Burana prosegui per Chon-Kemin e raggiungi il lago Song-Kul dal passo Kalmak-Ashuu. Le tappe successive sono Tash Rabat e Kel-Suu. Verifica i permessi per la zona di confine prima di scegliere le date.",
+          "Après la tour de Bourana et la vallée de Chon-Kemin, rejoignez le Son-Koul par le col de Kalmak-Ashuu. Poursuivez vers Tach Rabat et le lac Kel-Suu. Renseignez-vous sur le permis frontalier avant de fixer vos dates.")}{" "}
+          <a href={`/${lang}/guides/kel-suu-kok-kiya`}>{t("", "Planning a visit to Kel-Suu", "Come visitare Kel-Suu", "Préparer sa visite à Kel-Suu")} →</a>
+        </p>}
         <div className="ky-pair">
           <article>
             <h3>{t("01. Выберите места","01. Pick your stops", "01. Scegli le tappe", "01. Choisissez vos étapes")}</h3>
@@ -159,6 +178,7 @@ export default async function KyrgyzMapPage({params,searchParams}:Props) {
             {t("Заявка на год Premium — $14.99","Request a year of Premium — $14.99", "Richiedi un anno di Premium · 14,99 $", "Demander un an de Premium — 14,99 $")} →
           </a>}
       </section>
+      {!ru && <MapQuestions lang={lang}/>}
       <a className="ky-book" href={"/"+lang+"/guide-book"}>
         <div><h3>{t("Гайдбук по Кыргызстану ","Kyrgyzstan guidebook ", "Guida del Kirghizistan ", "Guide du Kirghizistan ")}{guideBookProduct.updateYear}</h3>
           <p>{t("Отдельный PDF на английском языке. Посмотрите примеры страниц и условия покупки.",

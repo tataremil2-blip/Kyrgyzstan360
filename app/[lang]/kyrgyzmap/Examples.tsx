@@ -4,17 +4,18 @@ import Image from "next/image";
 import {useRef, useState} from "react";
 
 type Language = "ru" | "en" | "it" | "fr";
-const path = (lang:Language,id:string)=>"/kyrgyzmap-tour/"+(lang === "fr" ? "en" : lang==="it"?"en":lang)+"-"+id+".jpg";
+const path = (lang:Language,id:string)=>"/kyrgyzmap-tour/"+(lang==="ru"?"ru":"en")+"-"+id+".jpg";
 
 export function CompareMaps({lang,open,total}:{lang:Language;open:number;total:number}) {
   const [split,change]=useState(45);
+  const mapName = {en:"Travel map of Kyrgyzstan",fr:"Carte du Kirghizistan",it:"Mappa del Kirghizistan",ru:"Карта Кыргызстана"}[lang];
   const ru=lang==="ru";
   const before=(ru?"Без входа":lang === "fr" ? "Invité" : lang === "it" ? "Ospite" : "Guest")+" · "+open;
   const after=(ru?"После входа":lang === "fr" ? "Connecté" : lang === "it" ? "Accesso effettuato" : "Signed in")+" · "+total;
   return <figure className="ky-compare">
     <div className="ky-compare-map">
-      <Image src={path(lang,"full")} alt={after} fill sizes="(max-width:760px) 100vw, 680px" preload/>
-      <Image src={path(lang,"guest")} alt={before} fill sizes="(max-width:760px) 100vw, 680px" preload
+      <Image src={path(lang,"full")} alt={mapName+" · "+after} fill sizes="(max-width:760px) 100vw, 680px" preload/>
+      <Image src={path(lang,"guest")} alt={mapName+" · "+before} fill sizes="(max-width:760px) 100vw, 680px" preload
         style={{clipPath:"inset(0 "+(100-split)+"% 0 0)"}}/>
       <span aria-hidden="true" className="ky-divider" style={{left:split+"%"}}>
         <svg viewBox="0 0 36 36"><path d="m14 13-5 5 5 5m8-10 5 5-5 5"/></svg>

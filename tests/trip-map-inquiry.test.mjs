@@ -189,6 +189,36 @@ test("compact map cards allow a first stop or return visit, but never adjacent d
   }
 });
 
+const planning = load("app/[lang]/kyrgyzmap/MapPlanning.tsx", {
+  "@/lib/road-trip-examples": examples, "@/lib/travel/map-intent": map,
+});
+
+for (const lang of ["en", "fr", "it"]) {
+  test(lang + " map visitors can select a direct drive or opt into Burana, without paid pins", () => {
+    const html = renderToStaticMarkup(createElement(planning.CompareDrives, { lang }));
+    const choices = Array.from(html.matchAll(/href="([^"]+)"/g), item => item[1]);
+    assert.deepEqual(choices, [
+      "/" + lang + "/map?stops=bishkek,cholpon-ata",
+      "/" + lang + "/map?stops=bishkek,burana,cholpon-ata",
+    ]);
+    for (const url of choices) {
+      const stops = new URL(url, "https://example.invalid").searchParams.get("stops");
+      assert.ok(map.guestStops(stops.split(",")));
+      assert.equal(map.selection({ stops }), "stops=" + stops);
+    }
+    for (const drive of Object.values(examples.issykKulDrives)) {
+      const km = (drive.meters / 1000).toLocaleString(lang, { maximumFractionDigits: 1 });
+      const minutes = Math.round(drive.legs[0].seconds / 60);
+      assert.ok(html.includes(km + " km · ≈ " + Math.floor(minutes / 60) + " h " + minutes % 60 + " min"));
+    }
+    const faq = renderToStaticMarkup(createElement(planning.MapQuestions, { lang }));
+    assert.equal(faq.match(/<details/g).length, 5);
+    assert.ok(faq.includes(String(stopLimit)) && faq.includes("GPX") && faq.includes("KML"));
+    assert.ok(faq.includes("/" + lang + "/rent"));
+    assert.ok(!faq.includes("undefined"));
+  });
+}
+
 test("guidebook links keep only a validated ID through sign-in and resume in preview, preserving the draft", async () => {
   let account, login;
   const shared = {
@@ -210,6 +240,7 @@ test("guidebook links keep only a validated ID through sign-in and resume in pre
     ...shared, "@/lib/i18n": { isLocale: () => true }, "@/lib/seo": { pageSchema: empty },
     "../guide-book/product": { guideBookProduct: {} }, "../LandingHeader": empty, "../SeoJsonLd": empty,
     "./Examples": { CompareMaps: empty, Costs: empty, Example: empty },
+    "./MapPlanning": planning,
     "../my-travel/EmailLogin": props => { login = props.next; return null; },
     "../phase4-home.css": {}, "../landing.css": {}, "./kyrgyzmap.css": {},
   }).default;

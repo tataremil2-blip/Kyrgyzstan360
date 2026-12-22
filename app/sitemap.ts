@@ -18,6 +18,11 @@ const lastEdit = new Map([
   [canonical("en", "/rent"), "2026-12-22"],
   [canonical("fr", "/rent"), "2026-12-22"],
   [canonical("it", "/rent"), "2026-12-22"],
+  [canonical("en", "/kyrgyzmap"), "2026-12-22"],
+  [canonical("fr", "/kyrgyzmap"), "2026-12-22"],
+  [canonical("it", "/kyrgyzmap"), "2026-12-22"],
+  [canonical("fr", "/road-trip-planner"), "2026-12-22"],
+  [canonical("it", "/road-trip-planner"), "2026-12-22"],
 ]);
 
 export default function sitemap(): MetadataRoute.Sitemap {

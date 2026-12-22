@@ -113,6 +113,10 @@ export default async function GuidePage({ params }: Props) {
             </div>}
             <div className="advice-links">
               <LocalizedAnchor className="k360-primary-button" data-build-adventure href={`/plan-your-trip?guide=${guide.slug}`}>{guide.inquiry[lang].label} →</LocalizedAnchor>
+              {!ru && ["kyrgyzstan-itinerary-7-or-10-days", "kyrgyzstan-road-trip-cost", "kyrgyzstan-4x4-routes", "kyrgyzstan-car-rental"].includes(slug) &&
+                <LocalizedAnchor className="k360-text-link" href="/kyrgyzmap">
+                  {lang === "fr" ? "Carte interactive du Kirghizistan" : lang === "it" ? "Mappa interattiva del Kirghizistan" : "Interactive map of Kyrgyzstan"} →
+                </LocalizedAnchor>}
               <LocalizedAnchor className="k360-text-link" href="/tours">{lang === "fr" ? "Parcourir les visites" : lang === "it" ? "Sfoglia i tour" : ru ? "Готовые туры" : "Browse tours"} →</LocalizedAnchor>
             </div>
           </div>

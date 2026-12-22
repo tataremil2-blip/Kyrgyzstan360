@@ -229,6 +229,25 @@ test("guide attribution never includes arbitrary slugs, routes or user input", (
   assert.equal(publicAnalyticsPath("/ru/guides/foo/bar"), undefined);
 });
 
+test('Public KyrgyzMap pages are distinct from itinerary guides and the private map', () => {
+  const byUrl = new Map(sitemap().map(page => [page.url, page]));
+  for (const lang of ['en','fr','it']) {
+    const url = seo.canonical(lang, '/kyrgyzmap');
+    const meta = seo.metadataFor(lang, '/kyrgyzmap');
+    assert.equal(meta.alternates.canonical, url);
+    assert.equal(meta.alternates.languages[lang], url);
+    assert.equal(meta.alternates.languages['x-default'], seo.canonical('en', '/kyrgyzmap'));
+    assert.equal(byUrl.get(url).lastModified, '2026-12-22');
+    assert.equal(byUrl.has(seo.canonical(lang, '/map')), false);
+    assert.notEqual(meta.title, seo.metadataFor(lang, '/road-trip-planner').title);
+    assert.match(meta.title, /KyrgyzMap/);
+    assert.match(meta.description, /offline|hors ligne/);
+    assert.equal(meta.openGraph.url, url);
+    assert.equal(seo.pageSchema(lang, '/kyrgyzmap')['@graph'][0].description, meta.description);
+  }
+  assert.equal(byUrl.get(seo.canonical('ru', '/kyrgyzmap')).lastModified, undefined);
+});
+
 test('rental landing pages have distinct local search titles, alternates and edit dates', () => {
   const locations = { en: 'Bishkek', fr: 'Bichkek', it: 'Bishkek' };
   const rentalUrls = sitemap().filter(item => item.url.endsWith('/rent'));
