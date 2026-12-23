@@ -110,6 +110,16 @@ export default function ExperienceArticle({ activity, lang, article, photos }: P
             {{ru: "Как скачать трек 4×4 в GPX", en: "Save a 4×4 route as a GPX file", fr: "Exporter un itinéraire 4×4 en GPX", it: "Esportare un percorso 4×4 in GPX"}[lang]} →
           </LocalizedAnchor>
         )}
+        {(activity.slug === "water-adventures" || activity.slug === "eagle-hunting-traditions") && (
+          <LocalizedAnchor className="k360-text-link" href="/guides/issyk-kul-family-holiday">
+            {{ru: "Иссык-Куль с детьми за четыре дня", en: "Four days at Issyk-Kul with kids", fr: "Quatre jours en famille à l’Issyk-Koul", it: "Quattro giorni con i bambini all’Issyk-Kul"}[lang]} →
+          </LocalizedAnchor>
+        )}
+        {activity.slug === "horse-riding-nomadic-life" && (
+          <LocalizedAnchor className="k360-text-link" href="/guides/song-kul-yurt-packing-list">
+            {{ru: "Что взять в юрту на Сон-Куле", en: "What to pack for a yurt at Song-Kul", fr: "Que prévoir pour une nuit en yourte à Son-Koul ?", it: "Cosa portare per una notte in yurta al Song-Kul"}[lang]} →
+          </LocalizedAnchor>
+        )}
         {article.more.map(([label, href]) => <LocalizedAnchor className="k360-text-link" href={href} key={href}>{label} →</LocalizedAnchor>)}
         <LocalizedAnchor className="k360-text-link" href="/guides">{lang === "fr" ? "Tous les conseils d’Emil" : lang === "it" ? "Tutti i consigli di Emil" : ru ? "Все советы Эмиля" : "All of Emil’s tips"} →</LocalizedAnchor>
       </nav>

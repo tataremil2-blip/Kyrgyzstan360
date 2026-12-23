@@ -27,6 +27,7 @@ const guideIds = new Set([
   "kyrgyzstan-travel-tips", "hiking-in-kyrgyzstan", "karakol-things-to-do",
   "bishkek-one-day-itinerary",
   "kyrgyzstan-motorcycle-rental", "kyrgyzstan-4x4-gpx", "ala-kul-trek-karakol",
+  "kyrgyzstan-summer-2027", "issyk-kul-family-holiday", "song-kul-yurt-packing-list",
 ]);
 
 export function publicArticleId(path: string) {

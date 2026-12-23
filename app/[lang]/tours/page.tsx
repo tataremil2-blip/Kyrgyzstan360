@@ -127,6 +127,9 @@ export default async function ToursPage({ params }: PageProps<"/[lang]/tours">) 
         <div className="catalog-grid">
           {summerPrograms(lang).map(program => <ProgramCard key={program.href} program={program} lang={lang} />)}
         </div>
+        <LocalizedAnchor className="k360-text-link" href="/guides/kyrgyzstan-summer-2027">
+          {t("Как выбрать даты на лето 2027", "Choosing dates for summer 2027", "Quando partire nell’estate 2027", "Quand partir à l’été 2027 ?")} →
+        </LocalizedAnchor>
       </section>
       <section id="winter" className="k360-section catalog-season">
         <h2>{winter}</h2>
