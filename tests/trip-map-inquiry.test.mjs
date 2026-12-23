@@ -262,6 +262,7 @@ test("guidebook links keep only a validated ID through sign-in and resume in pre
     "../guide-book/product": { guideBookProduct: {} }, "../LandingHeader": empty, "../SeoJsonLd": empty,
     "./Examples": { CompareMaps: empty, Costs: empty, Example: empty },
     "./MapPlanning": planning,
+    "./PremiumRequest": empty, "@/lib/contacts/registry": {contactsEnabled:()=>false},
     "../my-travel/EmailLogin": props => { login = props.next; return null; },
     "../phase4-home.css": {}, "../landing.css": {}, "./kyrgyzmap.css": {},
   }).default;

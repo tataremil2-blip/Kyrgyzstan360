@@ -10,6 +10,8 @@ import MapUpdates from "../MapUpdates";
 import LandingHeader from "../LandingHeader";
 import SeoJsonLd from "../SeoJsonLd";
 import EmailLogin from "../my-travel/EmailLogin";
+import {contactsEnabled} from "@/lib/contacts/registry";
+import PremiumRequest from "./PremiumRequest";
 import {CompareMaps,Costs,Example} from "./Examples";
 import {CompareDrives, MapQuestions} from "./MapPlanning";
 import "../phase4-home.css";
@@ -29,6 +31,8 @@ export default async function KyrgyzMapPage({params,searchParams}:Props) {
   const ru=lang==="ru";
   const t=(ruText:string,enText:string, it: string, fr: string)=>lang === "ru" ? ruText : lang === "fr" ? fr : lang === "it" ? it : enText;
   const {enabled,active,account}=await travelSession();
+  const premiumUrl="https://map.kyrgyzstan360.com/premium?lang="+lang+"&feature=places";
+  const testRequest=process.env.VERCEL_ENV==="preview" && contactsEnabled();
   const intent=accountIntent((await searchParams).next);
   const next=/^(stops|preset|place|tour|view|guide)=/.test(intent)?intent:"view=places";
   const route="/"+lang+"/map?"+next+(next.startsWith("guide=")?"&view=tours":"");
@@ -36,7 +40,7 @@ export default async function KyrgyzMapPage({params,searchParams}:Props) {
   const open=Object.keys(guestPoints).length, total=Object.keys(catalog.points).length;
   const example="bishkek,burana,chong-kemin,kochkor,kalmak-ashuu-pass,sonkol,mels-pass,tashrabat,kel-suu,tosor-pass,altyn-arashan,bishkek";
   const action=active?t("Открыть карту","Open map", "Apri mappa", "Ouvrir la carte"):account?t("Мой кабинет","My account", "Il mio account", "Mon compte"):!enabled?t("Узнать об условиях доступа","See access details","Scopri come accedere", "Voir les conditions d’accès"):t("Войти по почте","Sign in by email", "Accedi via email", "Se connecter par e-mail");
-  const go=active?route:account?"/"+lang+"/my-travel":"#access";
+  const go=active?route:account?"/"+lang+"/my-travel":testRequest&&!enabled?"#premium":"#access";
   const firstVisit=!ru && !account && !intent;
   const credit=<a className="ky-credit" href="https://www.openstreetmap.org/copyright" rel="noopener noreferrer" target="_blank">© OpenStreetMap contributors · geoBoundaries</a>;
   return <main className="k360-home k360-landing ky-page">
@@ -66,7 +70,7 @@ export default async function KyrgyzMapPage({params,searchParams}:Props) {
             </>}
           </div>
           {!account&&<small>{t("Месяц Premium бесплатно · Без автопродления","One free month of Premium · No auto-renewal", "Un mese gratuito di Premium · Nessun rinnovo automatico", "Un mois de Premium offert · Sans renouvellement automatique")}</small>}
-          <a className="ky-included" href="#updates">
+          <a className="ky-included" href={testRequest?"#premium":"#updates"}>
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
               <path d="M3 8h18v4H3zM5 12v9h14v-9M12 8v13M12 8C4 8 4 3 7.5 3 10 3 12 8 12 8ZM12 8C20 8 20 3 16.5 3 14 3 12 8 12 8Z"/>
             </svg>
@@ -174,7 +178,8 @@ export default async function KyrgyzMapPage({params,searchParams}:Props) {
             : t("Все функции карты доступны и в пробный месяц. Чтобы оформить Premium на год, оставьте заявку. Условия подтвердим отдельно.","The free month includes all map features. Request a year of Premium and we’ll confirm the details separately.", "Il mese gratuito include tutte le funzioni della mappa. Per un anno di Premium invia una richiesta. Ti contatteremo per confermare i dettagli.", "Toutes les fonctions sont incluses pendant le mois gratuit. Demandez une année de Premium et nous vous confirmerons les modalités.")}</p>
         </div>
         {active?<a className="k360-primary-button" href={route}>{action} →</a>:
-          <a className="k360-primary-button" href={"https://map.kyrgyzstan360.com/premium?lang="+lang+"&feature=places"}>
+          testRequest?<PremiumRequest lang={lang} contactUrl={premiumUrl}/>:
+          <a className="k360-primary-button" href={premiumUrl}>
             {t("Заявка на год Premium — $14.99","Request a year of Premium — $14.99", "Richiedi un anno di Premium · 14,99 $", "Demander un an de Premium — 14,99 $")} →
           </a>}
       </section>
