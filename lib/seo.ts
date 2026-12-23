@@ -1,3 +1,4 @@
+import { expeditions, expeditionForPath } from "./expedition-highlights";
 import tourOffers from "./travel/tour-offers.json";
 import { guideDescription, guideEdition } from "@/lib/guide-edition";
 import type { Metadata } from "next";
@@ -67,15 +68,13 @@ export const staticSeo: Record<string, Entry> = {
 
 export const tourSeo: Record<string, Entry> = {
   "central-asia-25-days": entry(
-    "25-Day Central Asia Tour from Tashkent to Almaty",
-    "Explore Uzbekistan, Tajikistan, Kyrgyzstan and Kazakhstan with Emil. See the 25-day route, map, overnight stops and price for a private group of up to four.",
+    expeditions["central-asia-25-days"].title, expeditions["central-asia-25-days"].description,
     "Тур по Центральной Азии на 25 дней из Ташкента в Алматы",
     "Узбекистан, Таджикистан, Кыргызстан и Казахстан с Эмилем. Карта, программа на 25 дней, ночёвки и стоимость индивидуальной экспедиции для группы до четырёх человек.", { title: "25 giorni in Asia Centrale Tour da Tashkent a Almaty", description: "Esplora Uzbekistan, Tagikistan, Kirghizistan e Kazakistan con Emil. Per un gruppo privato di fino a quattro giorni, vedere la rotta di 25 giorni, la mappa, le fermate di notte e il prezzo." }, { title: "Tournée de 25 jours en Asie centrale de Tachkent à Almaty", description: "Explorez l’Ouzbékistan, le Tadjikistan, le Kirghizistan et le Kazakhstan avec Emil. Voir le parcours de 25 jours, carte, arrêts de nuit et prix pour un groupe privé de jusqu’à quatre." },
     "/journeys/25-days/central-asia-tiled-arch-orange.jpg", "trip",
   ),
   "osh-to-bishkek": entry(
-    "Osh to Bishkek in 12 Days by Private 4×4",
-    "Camp by Sary-Chelek and cross the mountains to Song-Kul, Kel-Suu and Enilchek. Explore the route, all 11 overnight stops and a private group estimate.",
+    expeditions["osh-to-bishkek"].title, expeditions["osh-to-bishkek"].description,
     "Джип-тур из Оша в Бишкек за 12 дней",
     "Из Оша через Сары-Челек и Сон-Куль к Кёль-Суу и горячим источникам Энылчека. Карта, программа на 12 дней, все 11 ночёвок и стоимость тура для вашей группы.", { title: "Osh a Bishkek in 12 giorni da privato 4×4", description: "Camp by Sary-Chelek e attraversare le montagne a Song-Kul, Kel-Suu e Enilchek. Esplora la rotta, tutte le 11 fermate di notte e una stima del gruppo privato." }, { title: "Osh à Bichkek en 12 jours par privé 4×4", description: "Campez par Sary-Chelek et traversez les montagnes jusqu’à Son-Koul, Kel-Suu et Enilchek. Explorez le parcours, les 11 arrêts de nuit et une estimation de groupe privé." },
     "/journeys/12-days/camp-by-lake.jpeg", "trip",
@@ -113,6 +112,7 @@ export function publicSeoEntries(): Record<string, Entry> {
     ...Object.fromEntries(activities.map(a => ["/experiences/" + a.slug, entry(a.en.title + " in Kyrgyzstan", a.en.summary, a.ru.title + " в Кыргызстане", a.ru.summary, { title: a.it.title + " in Kirghizistan", description: a.it.summary }, { title: a.fr.title + " au Kirghizistan", description: a.fr.summary }, a.image)])),
     ...Object.fromEntries(journeys.map(j => {
       const fallback = journeyFallback[j.slug];
+      const expedition = expeditionForPath("/journeys/" + j.slug)?.trip;
       const en = j.article?.en;
       const ru = j.article?.ru;
       const it = j.article?.it;
@@ -121,7 +121,8 @@ export function publicSeoEntries(): Record<string, Entry> {
       return ["/journeys/" + j.slug, {
         fr: fr ? { title: fr.title, description: fr.subtitle } : fallback.fr,
       it: it ? { title: it.title, description: it.subtitle } : fallback.it,
-        en: en ? { title: en.title, description: en.subtitle } : fallback.en,
+        en: expedition ? { title: expedition.storyTitle, description: expedition.storyDescription }
+          : en ? { title: en.title, description: en.subtitle } : fallback.en,
         ru: ru ? { title: ru.title, description: ru.subtitle } : fallback.ru,
         image: j.coverImage, kind: j.article ? "story" : undefined,
       } satisfies Entry];
@@ -154,7 +155,9 @@ export function siteSchema() {
 export function pageSchema(locale: Locale, path: string) {
   const data = publicSeoEntries()[path], copy = data[locale], url = canonical(locale, path);
   const guide = path.startsWith("/guides/") ? findGuide(path.slice("/guides/".length)) : undefined;
-  const parent = guide ? "/guides" : locale !== "ru" && (path === "/tours/group" || path === "/tours/individual") ? "/tours" : undefined;
+  const expedition = locale === "en" ? expeditionForPath(path) : undefined;
+  const parent = expedition ? (expedition.journal ? "/journeys" : "/tours")
+    : guide ? "/guides" : locale !== "ru" && (path === "/tours/group" || path === "/tours/individual") ? "/tours" : undefined;
   const collection = ["/tours", "/guides", "/journeys"].includes(path);
   const graph: Record<string, unknown>[] = [
     { "@type": collection ? "CollectionPage" : "WebPage", "@id": url + "#webpage", url, name: copy.title, description: copy.description, inLanguage: locale, isPartOf: { "@id": siteOrigin + "/#website" } },
@@ -180,9 +183,27 @@ export function pageSchema(locale: Locale, path: string) {
     })),
   });
   if(path===winterExperiencePath) graph.push({"@type":"ItemList",name:copy.title,itemListElement:winterOffers(locale).map((offer,i)=>({"@type":"ListItem",position:i+1,name:offer.title,url:canonical(locale,offer.href)}))});
-  if (data.kind === "trip") graph.push({ "@type": "TouristTrip", name: copy.title, description: copy.description, url, provider: { "@id": siteOrigin + "/#organization" }, inLanguage: locale });
+  if (expedition) {
+    graph[0].relatedLink = canonical(locale, expedition.journal ? expedition.tourPath : expedition.journalPath);
+  }
+  if (data.kind === "trip") graph.push({
+    "@type": "TouristTrip", name: copy.title, description: copy.description, url,
+    provider: { "@id": siteOrigin + "/#organization" }, inLanguage: locale,
+    ...(expedition ? {
+      "@id": url + "#trip", mainEntityOfPage: { "@id": url + "#webpage" },
+      image: new URL(data.image!, siteOrigin).href,
+      itinerary: {
+        "@type": "ItemList", itemListOrder: "https://schema.org/ItemListOrderAscending",
+        itemListElement: expedition.trip.stages.flat().map((name, i) => ({
+          "@type": "ListItem", position: i + 1, item: { "@type": "Place", name },
+        })),
+      },
+    } : {}),
+  });
   if (data.kind === "story") graph.push({
-    "@type": "Article", headline: copy.title, description: copy.description, url,
+    "@type": "Article", headline: expedition ? journeys.find(j => j.slug === expedition.trip.journey)?.article?.en.title ?? copy.title : copy.title,
+    description: copy.description, url,
+    ...(expedition ? { author: { "@id": siteOrigin + "/#emil" }, genre: "Travel journal" } : {}),
     mainEntityOfPage: { "@id": url + "#webpage" }, inLanguage: locale,
     publisher: { "@id": siteOrigin + "/#organization" },
     ...(guide ? { author: { "@id": siteOrigin + "/#emil" }, datePublished: guide.published, dateModified: guide.updated } : {}),

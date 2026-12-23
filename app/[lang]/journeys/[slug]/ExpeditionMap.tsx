@@ -45,9 +45,17 @@ function section({points, roads, walks, tracks}: RouteData, ids: string[]) {
   return { ids: [...new Set(ids)], segments };
 }
 
-export type MapProps = { lang: Locale; start: number; end: number };
-export default function ExpeditionMap({ lang, start, end, route }: MapProps & {route: RouteData}) {
-  const {points} = route;
+export type MapProps = { lang: Locale; start: number; end: number; summerAsia?: boolean };
+export default function ExpeditionMap({ lang, start, end, route, summerAsia }: MapProps & {route: RouteData}) {
+  // Hotel names belong to the family's autumn journal. Summer lodging is agreed per group.
+  const points = useMemo<RouteData["points"]>(() => {
+    if (!summerAsia || lang !== "en") return route.points;
+    return {
+      ...route.points,
+      "city-line": { ...route.points["city-line"], en: "Tashkent · hotel area" },
+      fann: { ...route.points.fann, en: "Fann Mountains · guesthouse area" },
+    };
+  }, [summerAsia, lang, route]);
   const { ids, segments } = useMemo(() => section(route, route.days.slice(start - 1, end).flat()), [route, start, end]);
   const overview = useMemo((): Record<string, string> | undefined => {
     if (start === end) return undefined;

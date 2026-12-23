@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { expeditions, type ExpeditionSlug } from "@/lib/expedition-highlights";
 import type { Locale } from "@/lib/i18n";
 import { eastClips, tourClips } from "@/lib/field-clips";
 import { centralAsiaExpeditionImages, twelveDayExpeditionImages } from "@/lib/journeys";
@@ -18,7 +19,7 @@ import "./group-tour.css";
 import "./flagship.css";
 import "./expedition-tour.css";
 
-type Slug = "osh-to-bishkek" | "central-asia-25-days";
+type Slug = ExpeditionSlug;
 
 function programme(lang: Locale, slug: Slug) {
   const t = (ru: string, en: string, it = en, fr = en) => lang === "fr" ? fr : lang === "it" ? it : lang === "ru" ? ru : en;
@@ -37,9 +38,9 @@ function programme(lang: Locale, slug: Slug) {
     clips: eastClips,
     videoTitle: t("По Кыргызстану от Барскоона до Алтын-Арашана", "In Kyrgyzstan, from Barskoon to Altyn Arashan", "In Kirghizistan, da Barskoon a Altyn Arashan", "Au Kirghizistan, de Barskoon à Altyn Arashan"),
     kicker: t("Центральная Азия · Индивидуальная экспедиция с Эмилем", "Central Asia · Private expedition with Emil", "Asia Centrale · Spedizione privata con Emil", "Asie centrale · Expédition privée avec Emil"),
-    title: t("Из Ташкента в Алматы через четыре страны", "Four countries from Tashkent to Almaty", "Quattro paesi da Tashkent a Almaty", "De Tachkent à Almaty à travers quatre pays"),
+    title: t("Из Ташкента в Алматы через четыре страны", "25-day private Central Asia tour", "Quattro paesi da Tashkent a Almaty", "De Tachkent à Almaty à travers quatre pays"),
     intro: t("Из Ташкента поедем к Семи озёрам Таджикистана. Вернёмся в Узбекистан ради Самарканда, Бухары, Хивы и кораблей на дне Арала. Через перевалы Кыргызстана выйдем к Иссык-Кулю, а в Казахстане пройдём по Чарынскому каньону.",
-      "From Tashkent we’ll head to the Seven Lakes of Tajikistan. Back in Uzbekistan, we’ll explore Samarkand, Bukhara and Khiva, then walk among ships on the Aral seabed. We’ll cross the mountains of Kyrgyzstan to Issyk-Kul and hike through Charyn Canyon in Kazakhstan.", "Da Tashkent ci dirigeremo ai sette laghi del Tagikistan. Tornando in Uzbekistan, esploreremo Samarkand, Bukhara e Khiva, poi passeggiare tra le navi sul fondo marino Aral. Attraverseremo le montagne del Kirghizistan fino a Issyk-Kul e passeremo attraverso il Charyn Canyon in Kazakhstan.", "De Tachkent, nous partirons vers les Sept Lacs du Tadjikistan. De retour en Ouzbékistan, nous visiterons Samarcande, Boukhara et Khiva, puis nous marcherons entre les épaves sur l’ancien lit de la mer d’Aral. Nous traverserons les montagnes du Kirghizistan jusqu’au lac Issyk-Koul avant de randonner dans le canyon de Charyn, au Kazakhstan."),
+      "Travel from Tashkent to Almaty with your own driver-guide. Visit the Seven Lakes in Tajikistan and the Silk Road cities of Uzbekistan, then cross Kyrgyzstan’s high pastures and finish in Kazakhstan with a walk through Charyn Canyon.", "Da Tashkent ci dirigeremo ai sette laghi del Tagikistan. Tornando in Uzbekistan, esploreremo Samarkand, Bukhara e Khiva, poi passeggiare tra le navi sul fondo marino Aral. Attraverseremo le montagne del Kirghizistan fino a Issyk-Kul e passeremo attraverso il Charyn Canyon in Kazakhstan.", "De Tachkent, nous partirons vers les Sept Lacs du Tadjikistan. De retour en Ouzbékistan, nous visiterons Samarcande, Boukhara et Khiva, puis nous marcherons entre les épaves sur l’ancien lit de la mer d’Aral. Nous traverserons les montagnes du Kirghizistan jusqu’au lac Issyk-Koul avant de randonner dans le canyon de Charyn, au Kazakhstan."),
     fact: t("4 страны", "4 countries", "4 paesi", "4 pays"),
     storyPhoto: "/journeys/25-days/central-asia-group-bridge.jpg",
     storyAlt: t("Семья путешественников на мосту над горной рекой", "Travellers on a bridge over a mountain river", "Viaggiatori su un ponte su un fiume di montagna", "Voyageurs sur un pont au-dessus d’une rivière de montagne"),
@@ -77,7 +78,7 @@ function programme(lang: Locale, slug: Slug) {
     clips: tourClips,
     videoTitle: t("Кёль-Суу, Сон-Куль и Жети-Огуз", "Kel-Suu, Song-Kul and Jeti-Oguz", "Kel-Suu, Song-Kul e Jeti-Oguz", "Kel-Suu, Son-Koul et Jeti-Oguz"),
     kicker: t("Индивидуальный джип-тур с Эмилем", "Private 4×4 tour with Emil", "Tour privato 4×4 con Emil", "Circuit privé en 4×4 avec Emil"),
-    title: t("Из Оша в Бишкек через горные озёра", "Osh to Bishkek via the mountain lakes", "Osh a Bishkek attraverso i laghi di montagna", "D’Och à Bichkek par les lacs de montagne"),
+    title: t("Из Оша в Бишкек через горные озёра", "12-day Kyrgyzstan jeep tour from Osh to Bishkek", "Osh a Bishkek attraverso i laghi di montagna", "D’Och à Bichkek par les lacs de montagne"),
     intro: t("Проснёмся в палатке у Сары-Челека, проедем через ореховые леса Кара-Алмы и встретим закат у юрт на Сон-Куле. В долине Кок-Кыя останемся на две ночи, чтобы провести целый день у Кёль-Суу.",
             "Wake up in a tent by Sary-Chelek, drive through the walnut groves of Kara-Alma and watch the sun set over the yurts at Song-Kul. Two nights in the Kok-Kiya Valley give us a full day to explore Kel-Suu.", "Svegliati in una tenda di Sary-Chelek, guida attraverso i noci di Kara-Alma e guarda il sole posto sopra gli yurts a Song-Kul. Due notti nella valle di Kok-Kiya ci danno una giornata intera per esplorare Kel-Suu.", "Au réveil, ouvrez votre tente sur le lac Sary-Chelek. Traversez les forêts de noyers de Kara-Alma et admirez le coucher du soleil sur les yourtes du lac Son-Koul. Deux nuits dans la vallée de Kok-Kiya nous laisseront une journée entière pour explorer le lac Kel-Suu."),
     fact: t("≈ 3 000 км", "≈ 3,000 km", "≈ 3.000 km", "≈ 3 000 km"),
@@ -110,6 +111,10 @@ export default function ExpeditionTour({ lang, slug }: { lang: Locale; slug: Slu
   const tour = programme(lang, slug);
   const { days, title } = tour;
   const asia = slug === "central-asia-25-days";
+  const english = lang === "en" ? expeditions[slug] : undefined;
+  const stages = english ? tour.stages.map((stage, i) => ({
+    ...stage, en: english.stages[i].join(" → "),
+  })) : tour.stages;
   function enquiry(agency = false) {
     const params = new URLSearchParams({
       from: `/${lang}/tours/${offer.source}`, source: offer.source, duration: String(days.length),
@@ -142,14 +147,30 @@ export default function ExpeditionTour({ lang, slug }: { lang: Locale; slug: Slu
       </section>
       <nav className="gt-nav" aria-label={t("Разделы тура", "Tour sections", "Sezioni di viaggio", "Rubriques du circuit")}>
         <a href="#program">{t("По дням", "Itinerary", "Itinerario", "Itinéraire")}</a>
+        {english && <a href="#planning">Trip planning</a>}
         <a href="#video">{t("Видео", "Videos", "Video", "Vidéos")}</a>
         <a href="#story">{t("История поездки", "Trip story", "Storia di viaggio", "Récit de voyage")}</a>
         <a href="#booking">{t("Стоимость", "Price", "Prezzo", "Prix")}</a>
         <a href={enquiry()}>{t("Оставить заявку", "Enquire", "Richiesta", "Nous contacter")} →</a>
       </nav>
-      <ExpeditionProgram lang={lang} summerTour journey={tour.journey} stages={tour.stages}
+      <ExpeditionProgram lang={lang} summerTour journey={tour.journey} stages={stages}
         days={days} stagePhotos={tour.stagePhotos} />
     </div>
+    {english && <section className="k360-container expedition-planning" id="planning">
+      <div>
+        <p className="k360-kicker">{asia ? "Tashkent to Almaty" : "Osh to Bishkek"}</p>
+        <h2>{asia ? "Planning a trip across four countries" : "Planning a jeep tour in Kyrgyzstan"}</h2>
+        <a href={asia ? "/en/tours/osh-to-bishkek" : "/en/tours/central-asia-25-days"}>
+          {asia ? "Prefer 12 days in Kyrgyzstan?" : "More time? Explore four countries in 25 days"} →
+        </a>
+      </div>
+      <div>
+        {english.questions.map(([question, answer]) => <details key={question}>
+          <summary>{question}</summary>
+          <p>{answer}</p>
+        </details>)}
+      </div>
+    </section>}
     <div id="video">
       <FieldClips lang={lang} clips={tour.clips} title={tour.videoTitle} />
     </div>

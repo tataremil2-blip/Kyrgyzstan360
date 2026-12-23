@@ -81,8 +81,8 @@ export const centralAsiaGuide: TravelGuide = {
       },
     ],
     tip: 'Pick two mornings when you know exactly where you want to wake up. Check where you’ll sleep the night before and how long the next drive takes. That’s a good way to spot where an extra night would help.',
-    relatedLabel: '12 days from Osh to Bishkek',
-    mapLabel: '25 days from Tashkent to Almaty',
+    relatedLabel: 'Daniel’s 12-day route map from Osh to Bishkek',
+    mapLabel: 'A family’s 25-day route map from Tashkent to Almaty',
   },
   fr: {
     title: "12 jours au Kirghizistan ou 25 jours en Asie centrale ?",

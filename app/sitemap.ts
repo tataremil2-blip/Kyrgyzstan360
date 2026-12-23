@@ -30,6 +30,10 @@ const lastEdit = new Map([
   [canonical("en", "/trip-calculator"), "2026-12-23"],
   [canonical("fr", "/trip-calculator"), "2026-12-23"],
   [canonical("it", "/trip-calculator"), "2026-12-23"],
+  [canonical("en", "/journeys/12-days-kyrgyzstan"), "2026-12-23"],
+  [canonical("en", "/journeys/25-days-central-asia"), "2026-12-23"],
+  [canonical("en", "/tours/osh-to-bishkek"), "2026-12-23"],
+  [canonical("en", "/tours/central-asia-25-days"), "2026-12-23"],
 ]);
 
 export default function sitemap(): MetadataRoute.Sitemap {
