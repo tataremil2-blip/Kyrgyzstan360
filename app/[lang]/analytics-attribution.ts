@@ -7,8 +7,8 @@ const utmKeys = ["utm_source", "utm_medium", "utm_campaign", "utm_id", "utm_cont
 type UtmKey = (typeof utmKeys)[number];
 type UtmAllowlist = Partial<Record<UtmKey, readonly string[]>>;
 const standardValues: UtmAllowlist = {
-  utm_source: ["google", "bing", "yandex", "facebook", "instagram", "youtube", "telegram", "newsletter", "ig", "fb", "whatsapp", "kyrgyzcraft", "kyrgyzmap", "tiktok", "linkedin", "tripadvisor"],
-  utm_campaign: ["ready_tours", "mini_guide", "winter_2027", "summer_2027", "guidebook", "ski_weekend"],
+  utm_source: ["google", "bing", "yandex", "facebook", "instagram", "youtube", "telegram", "newsletter", "ig", "fb", "whatsapp", "kyrgyzcraft", "kyrgyzmap", "tiktok", "linkedin", "tripadvisor", "tourist", "destinationkarakol", "kato", "indyguide"],
+  utm_campaign: ["ready_tours", "mini_guide", "winter_2027", "summer_2027", "guidebook", "ski_weekend", "profile", "business_profile"],
   utm_content: ["story", "guidebook", "tour", "bio", "reel", "post"],
   utm_medium: ["cpc", "ppc", "paid_search", "paid_social", "organic", "social", "email", "referral", "display"],
   utm_source_platform: ["google_ads", "meta", "microsoft_ads"],
@@ -28,6 +28,7 @@ const guideIds = new Set([
   "bishkek-one-day-itinerary",
   "kyrgyzstan-motorcycle-rental", "kyrgyzstan-4x4-gpx", "ala-kul-trek-karakol",
   "kyrgyzstan-summer-2027", "issyk-kul-family-holiday", "song-kul-yurt-packing-list",
+  "kyrgyzstan-14-day-itinerary", "kyrgyzstan-may-or-september", "kyrgyzstan-nomadic-life", "kyrgyzstan-travel-safety",
 ]);
 
 export function publicArticleId(path: string) {
@@ -73,7 +74,8 @@ function publicReferrer(raw: string, origin: string) {
       return "https://www.google.com/";
     }
     const sources = ["bing.com", "yandex.com", "yandex.ru", "duckduckgo.com", "instagram.com",
-      "facebook.com", "youtube.com", "linkedin.com", "t.me", "map.kyrgyzstan360.com", "tiktok.com", "tripadvisor.com"];
+      "facebook.com", "youtube.com", "linkedin.com", "t.me", "map.kyrgyzstan360.com", "tiktok.com", "tripadvisor.com",
+      "tourist.com", "destinationkarakol.com", "kato.kg", "indyguide.com"];
     const source = sources.find((host) => url.hostname === host || url.hostname.endsWith(`.${host}`));
     return source ? `https://${source}/` : "";
   } catch {

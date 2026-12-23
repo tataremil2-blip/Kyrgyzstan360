@@ -730,6 +730,22 @@ test("KyrgyzMap referrals carry only approved labels into opted-in inquiries",()
   assert.equal(visit.events("page_view").at(-1).page_location.split("?")[0], origin+"/en/experiences/detail");
 });
 
+test("Tourist.com bookings keep the profile campaign with consent and strip private referral paths", () => {
+  const visit = setup({
+    search: "?utm_source=tourist&utm_medium=referral&utm_campaign=profile&email=private",
+    referrer: "https://tourist.com/p/135330/kyrgyzstan360_adventures?ref=private",
+  });
+  visit.syncPublicAnalytics();
+  assert.deepEqual(Object.keys(visit.inquiryCampaign()), []);
+  visit.consent("accepted-attribution");
+  visit.syncPublicAnalytics();
+  assert.deepEqual({ ...visit.inquiryCampaign() }, { utm_source: "tourist", utm_medium: "referral", utm_campaign: "profile" });
+  assert.equal(visit.events("page_view").at(-1).page_referrer, "https://tourist.com/");
+  visit.consent("rejected");
+  visit.syncPublicAnalytics();
+  assert.deepEqual(Object.keys(visit.inquiryCampaign()), []);
+});
+
 test("first and latest safe sources persist within the tab and clear on revocation",()=>{
   const a=setup({search:"?utm_source=ig&utm_medium=social&utm_campaign=summer_2027&email=hidden@example.org"});
   a.consent("accepted");

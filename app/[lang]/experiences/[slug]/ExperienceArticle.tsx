@@ -120,6 +120,11 @@ export default function ExperienceArticle({ activity, lang, article, photos }: P
             {{ru: "Что взять в юрту на Сон-Куле", en: "What to pack for a yurt at Song-Kul", fr: "Que prévoir pour une nuit en yourte à Son-Koul ?", it: "Cosa portare per una notte in yurta al Song-Kul"}[lang]} →
           </LocalizedAnchor>
         )}
+        {activity.slug === "silk-road-culture" && (
+          <LocalizedAnchor className="k360-text-link" href="/guides/kyrgyzstan-nomadic-life">
+            {{ru: "В гости к мастерам и на летние пастбища", en: "Visit craft workshops and summer pastures", fr: "Des ateliers d’artisans aux pâturages d’été", it: "Dalle botteghe artigiane ai pascoli estivi"}[lang]} →
+          </LocalizedAnchor>
+        )}
         {article.more.map(([label, href]) => <LocalizedAnchor className="k360-text-link" href={href} key={href}>{label} →</LocalizedAnchor>)}
         <LocalizedAnchor className="k360-text-link" href="/guides">{lang === "fr" ? "Tous les conseils d’Emil" : lang === "it" ? "Tutti i consigli di Emil" : ru ? "Все советы Эмиля" : "All of Emil’s tips"} →</LocalizedAnchor>
       </nav>
