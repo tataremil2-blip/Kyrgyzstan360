@@ -15,6 +15,20 @@ import "../guides.css";
 
 type Props = PageProps<"/[lang]/guides/[slug]">;
 
+// Match the numbered #part-* sections of the English guides.
+const tourLinks: Record<string, Partial<Record<number, { href: string; label: string }>>> = {
+  "central-asia-itinerary": {
+    1: { href: "/tours/osh-to-bishkek", label: "12-day private tour from Osh to Bishkek" },
+    2: { href: "/tours/central-asia-25-days", label: "25-day Central Asia tour from Tashkent to Almaty" },
+  },
+  "kel-suu-kok-kiya": {
+    3: { href: "/tours/osh-to-bishkek", label: "See the 12-day tour with two nights in Kok-Kiya" },
+  },
+  "altyn-arashan-from-karakol": {
+    3: { href: "/tours/central-asia-25-days#program", label: "A night at the springs on days 19–20 of the 25-day Central Asia tour" },
+  },
+};
+
 export function generateStaticParams() {
   return travelGuides.map(({ slug }) => ({ slug }));
 }
@@ -31,6 +45,12 @@ export default async function GuidePage({ params }: Props) {
   if (!isLocale(lang) || !guide) notFound();
   const ru = lang === "ru";
   const text = guide[lang];
+  function tourLink(part: number) {
+    const tour = lang === "en" ? tourLinks[slug]?.[part] : undefined;
+    return tour && <LocalizedAnchor className="advice-map" href={tour.href}>
+      {tour.label} <span aria-hidden="true">→</span>
+    </LocalizedAnchor>;
+  }
   const formatDate = new Intl.DateTimeFormat(lang === "fr" ? "fr-FR" : lang === "it" ? "it-IT" : ru ? "ru-RU" : "en-GB", { dateStyle: "long", timeZone: "UTC" });
   const more = relatedGuides(guide);
   return <main className="k360-home k360-landing advice">
@@ -102,6 +122,7 @@ export default async function GuidePage({ params }: Props) {
                 </svg>
                 {mapLabel} <span aria-hidden="true">→</span>
               </LocalizedAnchor>}
+              {tourLink(i + 1)}
             </section>)}
             <aside className="advice-note">
               <strong>{lang === "fr" ? "Emil, pointe" : lang === "it" ? "La punta di Emil" : ru ? "Совет Эмиля" : "Emil’s tip"}</strong>

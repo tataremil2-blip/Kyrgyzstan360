@@ -40,7 +40,7 @@ export default function ExpeditionProgram({ lang, days, stages, journey, stagePh
   const dayLabel = lang === "fr" ? "Jour" : lang === "it" ? "Giorno" : ru ? "День" : "Day";
   const range = (a: number, b: number) => (lang === "fr" ? "Jours " : lang === "it" ? "Giorni " : ru ? "Дни " : "Days ") + a + "–" + b;
   const status = selected ? dayLabel + " " + selected.day : stage === null ? all : range(start, end);
-  const dayMap = <ExpeditionMap key={reset} lang={lang} start={start} end={end} />;
+  const dayMap = <ExpeditionMap summerAsia={summerAsia} key={reset} lang={lang} start={start} end={end} />;
 
   function chooseDay(day: number | null) {
     if (day === null && stage === null) setReset(n => n + 1);

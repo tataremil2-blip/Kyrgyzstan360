@@ -1,5 +1,6 @@
 import TripCallout from "@/app/[lang]/TripCallout";
 import SiteMark from "@/app/[lang]/SiteMark";
+import { expeditionForPath } from "@/lib/expedition-highlights";
 import { metadataFor } from "@/lib/seo";
 import { getTranslator } from "@/lib/server-translations";
 import Image from "next/image";
@@ -41,8 +42,10 @@ export default async function JourneyDetail({ params }: { params: Promise<{ lang
   if (!journey) notFound();
   const article = journey.article?.[lang] ?? journeyIdea(journey, lang);
   const reading = journeyReading[slug];
+  const journal = lang === "en" ? expeditionForPath("/journeys/" + slug) : undefined;
   const planUrl = "/plan-your-trip?" + new URLSearchParams({
     trip: article?.title || t(journey.title), from: "/" + lang + "/journeys/" + slug, source: "journey-" + slug,
+    ...(journal ? { duration: slug === "12-days-kyrgyzstan" ? "12" : "25" } : {}),
   }).toString();
 
   if (article) {
@@ -88,18 +91,22 @@ export default async function JourneyDetail({ params }: { params: Promise<{ lang
             <h1>{article.title}</h1>
             <p>{article.subtitle}</p>
             {article.facts && <dl className="journey-article-facts">{article.facts.map((fact) => <div key={fact.label}><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}</dl>}
-            {expedition && <a className="expedition-jump" href="#program">{lang === "fr" ? "Itinéraire et carte quotidiens" : lang === "it" ? "Itinerario giornaliero e mappa" : lang === "ru" ? "Программа по дням и карта" : "Day-by-day itinerary and map"} <span aria-hidden="true">↓</span></a>}
+            {journal ? <div className="journal-links">
+              <a className="expedition-jump" href="#program">Daily itinerary and map <span aria-hidden="true">↓</span></a>
+              <Link href={journal.tourPath}>{kg ? "12-day private jeep tour" : "25-day private summer tour"} and price <span aria-hidden="true">→</span></Link>
+            </div> : expedition && <a className="expedition-jump" href="#program">{lang === "fr" ? "Itinéraire et carte quotidiens" : lang === "it" ? "Itinerario giornaliero e mappa" : lang === "ru" ? "Программа по дням и карта" : "Day-by-day itinerary and map"} <span aria-hidden="true">↓</span></a>}
           </header>
           {journey.coverImage && <div className="journey-article-hero-media">
             <Image src={journey.coverImage} alt={article.heroAlt} fill priority sizes="(max-width: 800px) calc(100vw - 34px), 1160px" />
           </div>}
         </>}
       </div>
+      {journal && <article className="journey-article-content">{sections(introSections.slice(0, 1))}</article>}
       {expedition && <ExpeditionProgram key={slug + lang} journey={slug} lang={lang}
         stages={kg ? kyrgyzstanStages : expeditionStages}
         days={(kg ? kyrgyzstanDays : expeditionDays).map(({ day, km, ...text }) => ({ day, km, ...text[lang] }))} />}
       {festival ? inquiry : <article className="journey-article-content">
-        {sections(introSections)}
+        {sections(journal ? introSections.slice(1) : introSections)}
       </article>}
       {article.galleryAfterIntro && gallery}
       {narrativeSections.length > 0 && <article className="journey-article-content journey-article-content--narrative">{sections(narrativeSections)}</article>}
