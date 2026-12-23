@@ -15,18 +15,19 @@ function load(fileName, mocks = {}) {
       jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
   });
   const exports = {};
-  new Function("exports", "require", outputText)(exports, key => mocks[key] ?? require(key));
+  new Function("exports", "require", outputText)(exports, key => {
+    if (fileName === "lib/travel-guides.ts" && /^\.\/guide-[a-z0-9-]+$/.test(key)) {
+      return load("lib/" + key.slice(2) + ".ts");
+    }
+    return mocks[key] ?? require(key);
+  });
   return exports;
 }
 
 const tours = createRequire(import.meta.url)("../lib/trip-pdf/tour-routes.json");
 const catalog = createRequire(import.meta.url)("../lib/trip-pdf/catalog.json");
 const map = load("lib/travel/map-intent.ts");
-const guides = load("lib/travel-guides.ts", Object.fromEntries(
-  ["arashan", "budget", "central-asia", "kel-suu", "snow", "seasons", "bishkek", "issyk-kul", "son-kul", "week",
-    "rental", "comparison", "jeep", "places", "alay", "horses", "essentials", "hiking", "karakol", "bishkek-city"].map(id =>
-    ["./guide-" + id, load("lib/guide-" + id + ".ts")]),
-));
+const guides = load("lib/travel-guides.ts");
 const { validateLead } = load("lib/email-leads/validation.ts");
 const schedule = load("lib/trip-budget/schedule.ts");
 const examples = load("lib/road-trip-examples.ts", {
@@ -343,13 +344,16 @@ for (const lang of ["ru", "en"]) {
     for (const guide of guides.travelGuides) {
       const form = await inspect(lang, { guide: guide.slug });
       assert.equal(form.context, guide.inquiry[lang].context);
+      assert.equal(form.page, "/" + lang + "/guides/" + guide.slug);
       assert.equal(form.source, "");
       assert.equal((await inspect(lang, { guide: guide.slug, trip: "Custom" })).context, "Custom");
       assert.equal((await inspect(lang, { guide: guide.slug, source: "individual" })).context, "");
       assert.ok((await inspect(lang, { guide: guide.slug, stops: "bishkek,burana" })).routeHref.endsWith("?stops=bishkek,burana"));
     }
     for (const guide of ["other", "constructor", ["kel-suu-kok-kiya"]]) {
-      assert.equal((await inspect(lang, { guide })).context, "");
+      const form = await inspect(lang, { guide });
+      assert.equal(form.context, "");
+      assert.equal(form.page, "");
     }
   });
 

@@ -100,8 +100,18 @@ export default function ExperienceArticle({ activity, lang, article, photos }: P
       {activity.slug === "4x4-expeditions" && <FieldClips lang={lang} clips={jeepClips}
         title={lang === "fr" ? "Routes de montagne d’en haut" : lang === "it" ? "Strade di montagna dall'alto" : ru ? "Горные дороги с высоты" : "Mountain roads from above"} />}
       <nav className="advice-links" aria-label={lang === "fr" ? "Lire la suite" : lang === "it" ? "Leggi tutto" : ru ? "По теме" : "Read more"}>
+        {activity.slug === "mountains-hiking" && (
+          <LocalizedAnchor className="k360-text-link" href="/guides/ala-kul-trek-karakol">
+            {{ru: "Поход к Ала-Кулю из Каракола", en: "Ala-Kul trek from Karakol", fr: "Trek au lac Ala-Kul depuis Karakol", it: "Trekking al lago Ala-Kul da Karakol"}[lang]} →
+          </LocalizedAnchor>
+        )}
+        {activity.slug === "4x4-expeditions" && (
+          <LocalizedAnchor className="k360-text-link" href="/guides/kyrgyzstan-4x4-gpx">
+            {{ru: "Как скачать трек 4×4 в GPX", en: "Save a 4×4 route as a GPX file", fr: "Exporter un itinéraire 4×4 en GPX", it: "Esportare un percorso 4×4 in GPX"}[lang]} →
+          </LocalizedAnchor>
+        )}
         {article.more.map(([label, href]) => <LocalizedAnchor className="k360-text-link" href={href} key={href}>{label} →</LocalizedAnchor>)}
-        <LocalizedAnchor className="k360-text-link" href="/guides">{lang === "fr" ? "Tous les conseils Emil," : lang === "it" ? "Tutti i consigli di Emil" : ru ? "Все советы Эмиля" : "All of Emil’s tips"} →</LocalizedAnchor>
+        <LocalizedAnchor className="k360-text-link" href="/guides">{lang === "fr" ? "Tous les conseils d’Emil" : lang === "it" ? "Tutti i consigli di Emil" : ru ? "Все советы Эмиля" : "All of Emil’s tips"} →</LocalizedAnchor>
       </nav>
     </div>
   </main>;

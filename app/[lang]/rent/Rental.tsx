@@ -109,6 +109,9 @@ export default function Rental({ lang }: { lang: keyof typeof rentalCopy }) {
             <div>
               <h3>{c[key]}</h3>
               <p>{key === "moto" ? c.motoNote : c.gearNote}</p>
+              {key === "moto" && <LocalizedAnchor href="/guides/kyrgyzstan-motorcycle-rental">
+                {{fr: "Louer une moto à Bichkek", it: "Noleggiare una moto a Bishkek", en: "Renting a motorcycle in Bishkek"}[lang]} →
+              </LocalizedAnchor>}
               <LocalizedAnchor data-build-adventure href={inquiry(c[key])} aria-label={c.extraLink + " · " + c[key]}>{c.extraLink} →</LocalizedAnchor>
             </div>
           </article>)}

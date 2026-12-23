@@ -26,6 +26,7 @@ const guideIds = new Set([
   "best-places-in-kyrgyzstan", "osh-to-alay-valley", "horse-riding-in-kyrgyzstan",
   "kyrgyzstan-travel-tips", "hiking-in-kyrgyzstan", "karakol-things-to-do",
   "bishkek-one-day-itinerary",
+  "kyrgyzstan-motorcycle-rental", "kyrgyzstan-4x4-gpx", "ala-kul-trek-karakol",
 ]);
 
 export function publicArticleId(path: string) {
