@@ -325,10 +325,15 @@ export default function TripRequestForm({
             placeholder={rentalText?.contactExample ?? (locale === "fr"
               ? waitlist ? "vous@exemple.fr" : "vous@exemple.fr  /  +33…  /  @identifiant"
               : waitlist ? "you@example.com" : "you@example.com  /  +996…  /  @username")} maxLength={254} required
-            value={waitlist ? undefined : form.email} onChange={event => update("email", event.target.value)}
+            onFocus={mini ? event => {
+              const email = event.currentTarget.value;
+              if (email !== form.email) update("email", email);
+            } : undefined}
+            onInput={mini ? event => update("email", event.currentTarget.value) : undefined}
+            value={waitlist ? undefined : form.email} onChange={mini ? undefined : event => update("email", event.target.value)}
             aria-invalid={Boolean(errorFor("email") || errorFor("contact"))} aria-describedby={describedBy("email") || describedBy("contact")} />{error("email")}{error("contact")}
         </label>
-        {mini && <EmailSuggestions value={form.email} ru={ru} onSelect={address => update("email", address)} />}
+        {mini && <EmailSuggestions value={form.email} locale={locale} onSelect={address => update("email", address)} />}
         {suggestions.length > 0 && <datalist id="guide-email-domains">
           {suggestions.map(address => <option key={address} value={address} />)}
         </datalist>}

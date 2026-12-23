@@ -53,6 +53,15 @@ html:has(.mini-dialog[open]) { overflow:hidden; }
   text-align:left; font:400 16px/1.5 var(--k360-font);
 }
 .mini-dialog::backdrop { background:#0f2b27a6; }
+.mini-dialog[data-mini-keyboard] {
+  inset:calc(var(--mini-visible-top) + 6px) 0 auto;
+  margin:0 auto; max-height:calc(var(--mini-visible-height) - 12px);
+}
+.mini-dialog[data-mini-keyboard] .mini-layout {grid-template-columns:minmax(0,1fr)}
+.mini-dialog[data-mini-keyboard] :is(.mini-portrait,.mini-label,.mini-intro) {display:none}
+.mini-dialog[data-mini-keyboard] .mini-body {padding:12px 16px}
+html body .mini-dialog[data-mini-keyboard] #mini-heading {font-size:18px;margin:0;padding-right:44px}
+.mini-dialog[data-mini-keyboard] .trip-form-shell {margin-top:8px}
 .mini-layout { display:grid; grid-template-columns:36% minmax(0,1fr); position:relative; }
 .mini-dialog .mini-close {
   z-index:1; position:absolute; right:10px; top:10px;

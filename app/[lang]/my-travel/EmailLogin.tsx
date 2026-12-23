@@ -153,10 +153,12 @@ export default function EmailLogin({lang,next,previewLogin=false,signedIn=false}
       <label htmlFor="travel-login-email">{t("Email address","Электронная почта", "Indirizzo email", "Adresse e-mail")}
         <input id="travel-login-email" type="email" name="email" defaultValue={lastEmail}
           autoComplete="email" inputMode="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="send"
+          onFocus={event=>setEnteredEmail(event.currentTarget.value)}
+          onInput={event=>setEnteredEmail(event.currentTarget.value)}
           onChange={event=>setEnteredEmail(event.currentTarget.value)} required maxLength={254}
           placeholder={lang === "fr" ? "nom@example.com" : lang==="it"?"nome@example.com":"name@example.com"}/>
       </label>
-      <EmailSuggestions value={enteredEmail} ru={lang==="ru"} onSelect={setEnteredEmail} />
+      <EmailSuggestions value={enteredEmail} locale={lang} onSelect={setEnteredEmail} />
       {previewLogin&&<p>{t("Preview sign-in is limited to approved test email addresses.","В предпросмотре вход доступен только для разрешённых тестовых адресов.", "Nell’anteprima puoi accedere solo con gli indirizzi email di prova autorizzati.", "En mode aperçu, seules les adresses e-mail de test autorisées peuvent se connecter.")}</p>}
       {key!==null&&<Turnstile action="travel_login" previewLogin={previewLogin} locale={lang} reset={reset} onToken={setToken}/>}
     </>}

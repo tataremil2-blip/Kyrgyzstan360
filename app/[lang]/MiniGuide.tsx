@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { trackPublicEvent } from "./analytics";
 import { cookieConsentEvent } from "./browser-preferences";
+import { watchKeyboardViewport } from "./keyboardViewport";
 import { useLocale } from "@/app/LocaleProvider";
 import TripRequestForm from "./plan-your-trip/TripRequestForm";
 import "./plan-your-trip/trip-request.css";
@@ -78,6 +79,10 @@ export default function MiniGuide() {
   const page = usePathname();
   const text = copy[locale];
   const title = text.title;
+
+  useEffect(() => {
+    if (open && dialog.current) return watchKeyboardViewport(dialog.current, "#mini-guide-email", "mini");
+  }, [open]);
 
   const show = useCallback(() => {
     const box = dialog.current;

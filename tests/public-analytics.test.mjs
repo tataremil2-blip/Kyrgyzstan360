@@ -205,7 +205,9 @@ function setupForm({ locale = "en", waitlist = false, mini = false, consent, vis
   return {
     focused, ...analytics, chooseConsent, calls, elements, intersect, render,
     change(type, predicate, value) {
-      elements(type).find(predicate).props.onChange({ target: { value } });
+      const props = elements(type).find(predicate).props;
+      if (props.onInput) props.onInput({ currentTarget: { value } });
+      else props.onChange({ target: { value } });
       const form = elements("form")[0].props;
       form.onChange?.();
       render();
@@ -316,18 +318,40 @@ test("mini-guide takes the actual autofilled field, without subscribing or auto-
   }
 });
 
+test("email shortcuts are visible before typing, including with a Cyrillic keyboard", () => {
+  for (const locale of ["ru", "fr", "it", "en"]) {
+    const form = setupForm({locale, mini:true});
+    const options = () => suggestions.EmailSuggestions(form.elements(suggestions.EmailSuggestions)[0].props).props.children;
+    for (const value of ["", "э", ""]) {
+      form.change("input", () => true, value);
+      const [hint, buttons] = options();
+      assert.ok(hint.props.children);
+      assert.equal(buttons.length, 5);
+      assert.ok(buttons.every(b => b.props.type === "button" && b.props["aria-disabled"]));
+      assert.ok(buttons.some(b => b.props.children === "@icloud.com"));
+    }
+    form.change("input", () => true, "e");
+    assert.ok(options()[1].every(b => !b.props["aria-disabled"]));
+    form.change("input", () => true, "e@g");
+    assert.deepEqual(Array.from(options()[1], b => b.props.children), ["@gmail.com"]);
+    assert.equal(form.calls.length, 0);
+  }
+});
+
 test("domain shortcuts preserve the mailbox, respect browser autofill and never submit", () => {
   const selected = [];
-  const options = (value, ru=false) => suggestions.EmailSuggestions({ value, ru, onSelect: address => selected.push(address) });
-  assert.equal(options(""), null);
+  const options = (value, locale="en") => suggestions.EmailSuggestions({ value, locale, onSelect: address => selected.push(address) });
   assert.equal(options("name@custom.example"), null);
   assert.equal(options("name@@"), null);
-  assert.equal(options("name@ya", true).props.children[0].props.children, "@yandex.ru");
-  assert.equal(options("name@ya").props.children[0].props.children, "@yahoo.com");
+  assert.equal(options("name@ya", "ru").props.children[1][0].props.children, "@yandex.ru");
+  assert.equal(options("name@ya").props.children[1][0].props.children, "@yahoo.com");
   const field = new MockEmailField();
   field.value = "a+trip";
-  const button = options(field.value).props.children[0].props;
+  const button = options(field.value).props.children[1][0].props;
   assert.equal(button.type, "button");
+  let keptFocus = false;
+  button.onPointerDown({button:0, preventDefault: () => { keptFocus = true; }});
+  assert.equal(keptFocus, true);
   const click = () => button.onClick({currentTarget: {form: {elements: {namedItem: name => name === "email" && field}}}});
   click();
   assert.equal(field.value, "a+trip@gmail.com");

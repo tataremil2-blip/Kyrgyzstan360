@@ -65,6 +65,12 @@
 .shared-itinerary .invite-help summary {padding:12px 0;color:var(--k360-pine);font-weight:650;cursor:pointer;line-height:1.4}
 .shared-itinerary .invite-help .mt-link {padding:8px 0;min-height:44px;color:var(--k360-pine);cursor:pointer;text-align:start;background:none;border:0;font:inherit;font-weight:650}
 .shared-itinerary .invite-help p:empty {display:none}
+body[data-km-keyboard] .km.shared-trip .shared-itinerary {
+  flex:1; width:100%; min-height:0; max-height:100%; justify-content:flex-start;
+}
+body[data-km-keyboard] .shared-itinerary .shared-body.mt-login {padding-top:8px}
+body[data-km-keyboard] .shared-itinerary .mt-login > :is(h1,p) {display:none}
+body[data-km-keyboard] .shared-itinerary .mt-login form {margin-top:0}
 @media(min-width:761px) and (max-height:890px) {
   .km .shared-itinerary {--pad:20px}
   .shared-itinerary .shared-kicker {display:none}

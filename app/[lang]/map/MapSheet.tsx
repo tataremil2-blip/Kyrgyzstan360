@@ -1,6 +1,7 @@
 "use client";
 
 import {useEffect, useRef, useState, type PointerEvent, type ReactNode} from "react";
+import {watchKeyboardViewport} from "../keyboardViewport";
 import "./map-sheet.css";
 
 type Size = "min" | "mid" | "max";
@@ -12,40 +13,9 @@ type Props = {
   movable?: boolean;
 };
 
-// Mobile keyboards may change the visual viewport without changing 100dvh.
-// Ignore pinch zoom and restore the normal layout when focus leaves search.
 export function useMapViewport() {
-  useEffect(() => {
-    const viewport = window.visualViewport;
-    if (!viewport) return;
-    const root = document.body;
-    const clear = () => {
-      root.removeAttribute("data-km-keyboard");
-      root.style.removeProperty("--km-visible-height");
-      root.style.removeProperty("--km-visible-top");
-    };
-    const resize = () => {
-      if (!document.activeElement?.matches(".km input[type=search], .km .trip-budget input") ||
-          viewport.scale !== 1 || window.innerHeight - viewport.height < 90) {
-        clear();
-        return;
-      }
-      root.setAttribute("data-km-keyboard", "");
-      root.style.setProperty("--km-visible-height", viewport.height + "px");
-      root.style.setProperty("--km-visible-top", viewport.offsetTop + "px");
-    };
-    viewport.addEventListener("resize", resize);
-    viewport.addEventListener("scroll", resize);
-    document.addEventListener("focusin", resize);
-    document.addEventListener("focusout", clear);
-    return () => {
-      viewport.removeEventListener("resize", resize);
-      viewport.removeEventListener("scroll", resize);
-      document.removeEventListener("focusin", resize);
-      document.removeEventListener("focusout", clear);
-      clear();
-    };
-  }, []);
+  useEffect(() => watchKeyboardViewport(document.body,
+    ".km input[type=search], .km .trip-budget input, .shared-trip .mt-email input[type=email]", "km"), []);
 }
 
 export default function MapSheet({lang, label, className, children, movable=true}: Props) {
