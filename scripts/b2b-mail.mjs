@@ -17,6 +17,9 @@ function contacts(seed) {
     if (p.id === "IT-sharewood" && email === "adventure@sharewood.io") {
       result.set(sharewoodOld, p.id);
     }
+    if (p.id === "ZA-4x4things" && email === "admin@4x4things.co.za") {
+      result.set("admin@4x4things.com", p.id);
+    }
   }
   return result;
 }
@@ -31,7 +34,7 @@ export function gmailQueries(seed, after = Date.parse("2026-12-23T00:00:00Z") / 
     const terms = addresses.slice(start, start + 17).map(a => `from:${a} to:${a}`);
     queries.push(`${range} {from:${owner} to:${owner}} {${terms.join(" ")}}`);
   }
-  const active = new Set(seed.filter(p => p.firstRound || p.messages?.length).map(p => p.id));
+  const active = new Set(seed.filter(p => p.firstRound || p.contacted || p.messages?.length).map(p => p.id));
   const targets = addresses.filter(a => active.has(all.get(a))).map(a => `"${a}"`);
   queries.push(`${range} to:${owner} {from:mailer-daemon from:postmaster} {"Kyrgyzstan360" ${targets.join(" ")}}`);
   return queries;
@@ -60,6 +63,7 @@ function inboundKind(subject, snippet) {
   // A personal reply may retain the preceding automatic acknowledgement subject.
   const reply = /^(?:re|aw|sv|r|rép|ответ|odp):/iu.test(subject);
   return (!reply && autoSubject.test(subject)) || autoBody.test(snippet) ||
+    /^Thank you for reaching out to TDA Global Cycling! We would love to answer any questions/iu.test(snippet) ||
     /sono l['’]assistente (?:AI|virtuale) di WeRoad/iu.test(snippet) ? "auto" : "reply";
 }
 

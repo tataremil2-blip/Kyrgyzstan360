@@ -66,6 +66,20 @@ test("recognises duplicate quoted recipient and an AI assistant without marking 
   assert.deepEqual(messages.map(m => m.kind), ["auto", "auto", "reply"]);
 });
 
+test("keeps contact history across a corrected business domain and recognises the cycling team's acknowledgement", () => {
+  const business = {id: "ZA-4x4things", email: "admin@4x4things.co.za", contacted: true};
+  const old = "admin@4x4things.com";
+  const contacts = [...seed, business];
+  const results = prepareMessages(contacts, [
+    sent(1, old), mail(2, {from_: "mailer-daemon@googlemail.com", snippet: "Delivery failure for " + old}),
+    sent(3, business.email), mail(4, {snippet: "Thank you for reaching out to TDA Global Cycling! We would love to answer any questions you may have"}),
+  ]);
+  assert.equal(results.length, 4);
+  assert.deepEqual(results.map(m => m.kind), ["sent", "bounce", "sent", "auto"]);
+  assert.ok(results.slice(0, 3).every(m => m.partnerId === business.id));
+  assert.ok(gmailQueries(contacts).at(-1).includes(old));
+});
+
 test("excludes unrelated, spam, drafts, forwarded mail, mailing lists and unsafe link IDs", () => {
   const records = [
     ...["DRAFT", "SPAM", "TRASH"].map((label, i) => mail(i, { labels: [label] })),
