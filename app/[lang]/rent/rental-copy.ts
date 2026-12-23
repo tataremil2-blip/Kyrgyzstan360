@@ -21,6 +21,8 @@ export const rentalCopy = {
     deposit: "Refundable deposit, separate",
     costNote: "This example covers one vehicle. Budget separately for fuel and any extras. Ask the rental company to confirm the rate, deposit and return terms in writing.",
     costGuide: "See the four-day Karakol budget",
+    calculator: "Compare 5-day costs for 2 or 4 people",
+    planner: "Plan a 1, 2 or 5-day drive from Bishkek",
     questions: "Before you rent",
     faq: [
       ["Can I pick up the car at Manas Airport?", "Tell me your flight time and where you’d like to return the car. I’ll check whether the rental company can meet you at the airport and whether delivery costs extra."],
@@ -64,6 +66,8 @@ export const rentalCopy = {
     deposit: "Caution remboursable à prévoir en plus",
     costNote: "Ce calcul concerne un véhicule. Prévoyez le carburant et les éventuels suppléments en plus. Faites confirmer par écrit le tarif, la caution et les conditions de restitution.",
     costGuide: "Voir le budget sur quatre jours pour Karakol",
+    calculator: "Comparer le budget sur 5 jours à 2 ou à 4",
+    planner: "Itinéraires de 1, 2 ou 5 jours depuis Bichkek",
     questions: "Avant de louer",
     faq: [
       ["Puis-je récupérer le 4×4 à l’aéroport de Manas ?", "Précisez l’heure d’arrivée de votre vol et le lieu de restitution souhaité. Je demanderai au loueur si une remise des clés à l’aéroport est possible et à quel prix."],
@@ -107,6 +111,8 @@ export const rentalCopy = {
     deposit: "Cauzione rimborsabile a parte",
     costNote: "La stima riguarda un veicolo. Aggiungi il carburante e gli eventuali extra. Chiedi all’autonoleggio di confermare per iscritto la tariffa, la cauzione e le condizioni di restituzione.",
     costGuide: "Vedi i costi per quattro giorni fino a Karakol e ritorno",
+    calculator: "Confronta i costi di 5 giorni in 2 o in 4",
+    planner: "Itinerari da Bishkek di 1, 2 o 5 giorni",
     questions: "Prima di noleggiare",
     faq: [
       ["Posso ritirare l’auto all’aeroporto di Manas?", "Indicami l’orario di arrivo del volo e dove vuoi riconsegnare l’auto. Verificherò con l’autonoleggio se è possibile ritirarla in aeroporto e se è previsto un supplemento."],

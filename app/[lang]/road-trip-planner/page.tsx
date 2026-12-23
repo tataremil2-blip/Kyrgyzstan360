@@ -2,7 +2,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { LocalizedAnchor } from "@/app/LocalizedLink";
 import { isLocale } from "@/lib/i18n";
-import { metadataFor, pageSchema } from "@/lib/seo";
+import { canonical, metadataFor, pageSchema } from "@/lib/seo";
 import { sampleDrives } from "@/lib/road-trip-examples";
 import { guestPoints } from "@/lib/travel/map-intent";
 import { findGuide } from "@/lib/travel-guides";
@@ -31,10 +31,46 @@ const photos = {
     credit: { name: "Mamatkazy", url: "https://commons.wikimedia.org/wiki/File:Скалы_Джети-Огуз_0424.jpg", license: "CC BY-SA 4.0", terms: "https://creativecommons.org/licenses/by-sa/4.0/" } },
 };
 
+const itineraries = {
+  en: {
+    title: "Choose a Kyrgyzstan road trip itinerary",
+    intro: "All three drives start and finish in Bishkek. Take a day to walk beside the river in Ala-Archa, stay overnight in Chong-Kemin or spend five days exploring Issyk-Kul and the red cliffs of Jeti-Oguz.",
+    compare: "5-day costs for 2 or 4 people",
+    rental: "Rent a 4×4 in Bishkek",
+    tour: "6-day private jeep tour",
+  },
+  fr: {
+    title: "Road trip au Kirghizistan en 1, 2 ou 5 jours",
+    intro: "Trois itinéraires avec départ et retour à Bichkek. Marchez au bord de la rivière à Ala-Archa, passez une nuit à Chon-Kemin ou prenez cinq jours pour découvrir le lac Issyk-Koul et les falaises de Jeti-Oguz.",
+    compare: "Budget sur 5 jours à 2 ou à 4",
+    rental: "Louer un 4×4 à Bichkek",
+    tour: "Circuit privé de 6 jours en 4×4",
+  },
+  it: {
+    title: "Itinerari in auto in Kirghizistan da Bishkek",
+    intro: "Tre percorsi con partenza e rientro a Bishkek. Puoi passeggiare lungo il fiume ad Ala-Archa in giornata, passare una notte a Chong-Kemin o dedicare cinque giorni al lago Issyk-Kul e alle rocce di Jeti-Oguz.",
+    compare: "Costi per 5 giorni in 2 o in 4",
+    rental: "Noleggia un 4×4 a Bishkek",
+    tour: "Tour privato di 6 giorni in fuoristrada",
+  },
+};
+
 export default async function Planner({ params }: Props) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const ru = lang === "ru";
+  const itinerary = ru ? null : itineraries[lang];
+  const schema = pageSchema(lang, path);
+  if (!ru) {
+    const url = canonical(lang, path);
+    schema["@graph"].push({
+      "@type": "ItemList", "@id": url + "#itineraries", name: itineraries[lang].title,
+      mainEntityOfPage: { "@id": url + "#webpage" },
+      itemListElement: sampleDrives.map((item, i) => ({
+        "@type": "ListItem", position: i + 1, name: item[lang].name, url: url + "#" + item.id,
+      })),
+    });
+  }
   function distance(meters: number) { return Math.round(meters / 1000) + (ru ? " км" : " km"); }
   function driving(seconds: number) {
     const minutes = Math.round(seconds / 300) * 5;
@@ -42,24 +78,24 @@ export default async function Planner({ params }: Props) {
       (minutes % 60 ? " " + minutes % 60 + (ru ? " мин" : " min") : "");
   }
   return <main className="k360-home k360-landing advice planning">
-    <SeoJsonLd data={pageSchema(lang, path)} />
+    <SeoJsonLd data={schema} />
     <LandingHeader lang={lang} guides />
     <div className="k360-container">
       <nav className="advice-crumbs" aria-label={lang === "fr" ? "Fil d’Ariane" : lang === "it" ? "Percorso di navigazione" : ru ? "Навигация" : "Breadcrumb"}>
         <LocalizedAnchor href="/guides">← {lang === "fr" ? "Les conseils de voyage d’Emil" : lang === "it" ? "Consigli di viaggio di Emil" : ru ? "Советы Эмиля" : "Emil’s travel tips"}</LocalizedAnchor>
       </nav>
-      <h1>{lang === "fr" ? "Road trip au Kirghizistan au départ de Bichkek" : lang === "it" ? "Itinerari in auto da Bishkek" : ru ? "По Кыргызстану на машине" : "Kyrgyzstan road trip planner"}</h1>
-      <p className="advice-intro">{lang === "fr" ? "Un, deux ou cinq jours au départ de Bichkek ? Ouvrez un itinéraire sur la carte et modifiez les étapes sans créer de compte. Le temps de trajet s’ajuste à chaque changement." : lang === "it" ? "Hai uno, due o cinque giorni per un viaggio da Bishkek? Apri un itinerario sulla mappa e cambia le tappe senza registrarti. Vedrai subito come cambiano i tempi di guida." : ru
-        ? "Сколько дней у вас есть на поездку из Бишкека? Выберите маршрут и откройте его на карте. Меняйте остановки без входа и сразу смотрите, как изменится время в пути."
-        : "How many days do you have from Bishkek? Pick a drive and open it on the map. Edit the stops as a guest and see how each change affects driving time."}</p>
+      <h1>{itinerary?.title ?? "По Кыргызстану на машине"}</h1>
+      <p className="advice-intro">{itinerary?.intro ?? "Сколько дней у вас есть на поездку из Бишкека? Выберите маршрут и откройте его на карте. Меняйте остановки без входа и сразу смотрите, как изменится время в пути."}</p>
       <nav className="advice-topics" aria-label={lang === "fr" ? "Durée du voyage" : lang === "it" ? "Lunghezza del viaggio" : ru ? "По длительности" : "Trip length"}>
         {sampleDrives.map(item => <a href={"#" + item.id} key={item.id}>{item[lang].duration} · {distance(item.route.meters)} ↓</a>)}
       </nav>
-      <p className="drive-note">{lang === "fr" ? "Les temps de conduite sont des estimations. Prévoyez un temps supplémentaire pour les arrêts, les conditions météorologiques et routières. Sur les routes de terre, je suggère de prévoir jusqu’à 200 km par jour." : lang === "it" ? "I tempi di guida sono stime. Lascia un margine per le soste, il meteo e le condizioni della strada. Sugli sterrati consiglio di non superare i 200 km al giorno." : ru
+      <p className="drive-note">{lang === "fr" ? "Modifiez les étapes sur la carte sans créer de compte. Les temps de conduite sont indicatifs et excluent les pauses. Sur piste, je conseille de prévoir au maximum 200 km par jour." : lang === "it" ? "Modifica le tappe sulla mappa senza registrarti. I tempi di guida sono indicativi e non includono le soste. Sugli sterrati consiglio di non superare i 200 km al giorno." : ru
         ? "Время за рулём указано примерно. Добавьте запас на остановки, погоду и состояние дорог. На грунтовках я советую планировать до 200 км в день."
-        : "Driving times are estimates. Allow extra time for stops, weather and road conditions. On dirt roads I suggest planning up to 200 km a day."}</p>
+        : "Edit the stops on the map without signing in. Driving times are estimates and exclude breaks. On dirt roads I suggest planning up to 200 km a day."}</p>
       {sampleDrives.map(({ id, route, guide, ...copy }, index) => {
-        const photo = photos[id as keyof typeof photos];
+        const routeId = id as keyof typeof photos;
+        const photo = photos[routeId];
+        const details = ru ? null : copy[lang];
         const read = findGuide(guide)!;
         return <section key={id} id={id} className="drive-choice">
           <figure>
@@ -72,15 +108,18 @@ export default async function Planner({ params }: Props) {
             <h2>{copy[lang].name}</h2>
             <p>{copy[lang].note}</p>
             <ol className="drive-days">
-              {route.legs.map((day, n) => <li key={n}>
-                <span>{lang === "fr" ? "Jour " : lang === "it" ? "Giorno " : ru ? "День " : "Day "}{n + 1}</span>
-                <strong>{day.stops.map(stop => guestPoints[stop][lang]).join(" → ")}</strong>
-                <span>{distance(day.meters)} · ≈ {driving(day.seconds)}</span>
-              </li>)}
+              {route.legs.map((day, n) => {
+                const stops = <strong>{day.stops.map(stop => guestPoints[stop][lang]).join(" → ")}</strong>;
+                return <li key={n}>
+                  <span>{lang === "fr" ? "Jour " : lang === "it" ? "Giorno " : ru ? "День " : "Day "}{n + 1}</span>
+                  {details ? <div>{stops}<div>{details.days[n]}</div></div> : stops}
+                  <span>{distance(day.meters)} · ≈ {driving(day.seconds)}</span>
+                </li>;
+              })}
             </ol>
             <div className="advice-links">
               <LocalizedAnchor className="k360-primary-button" href={"/map?" + route.intent}>{lang === "fr" ? "Ouvrir sur la carte" : lang === "it" ? "Apri sulla mappa" : ru ? "Открыть на карте" : "Open on map"} →</LocalizedAnchor>
-              {id === "lake" && <LocalizedAnchor href="/trip-calculator" className="k360-text-link">{lang === "fr" ? "Coûts estimatifs" : lang === "it" ? "Stima i costi" : ru ? "Рассчитать поездку" : "Estimate costs"} →</LocalizedAnchor>}
+              {id === "lake" && <LocalizedAnchor href="/trip-calculator" className="k360-text-link">{itinerary?.compare ?? "Рассчитать поездку"} →</LocalizedAnchor>}
             </div>
             <LocalizedAnchor className="drive-reading" href={"/guides/" + guide}>{read[lang].title} →</LocalizedAnchor>
           </div>
@@ -93,6 +132,10 @@ export default async function Planner({ params }: Props) {
           : "Add a first stop and choose where to go next. Verify your email to estimate costs, adjust overnight stays and download a PDF. Your first month of full map access is free."}</p>
         <div className="advice-links">
           <LocalizedAnchor className="k360-primary-button" href="/map?view=trip">{lang === "fr" ? "Commencez par la carte" : lang === "it" ? "Inizia dalla mappa" : ru ? "Начать с карты" : "Start with the map"} →</LocalizedAnchor>
+          {itinerary && <>
+            <LocalizedAnchor className="k360-text-link" href="/rent">{itinerary.rental} →</LocalizedAnchor>
+            <LocalizedAnchor className="k360-text-link" href="/tours/individual">{itinerary.tour} →</LocalizedAnchor>
+          </>}
           {!ru && <LocalizedAnchor className="k360-text-link" href="/kyrgyzmap">{lang === "fr" ? "Consulter votre itinéraire hors ligne avec KyrgyzMap" : lang === "it" ? "Itinerari offline con KyrgyzMap" : "Offline routes with KyrgyzMap"} →</LocalizedAnchor>}
           <LocalizedAnchor className="k360-text-link" href="/guides/kyrgyzstan-4x4-routes">{lang === "fr" ? "Itinéraires en 4×4" : lang === "it" ? "Percorsi in 4×4" : ru ? "Маршруты 4×4" : "4×4 routes"} →</LocalizedAnchor>
           <LocalizedAnchor className="k360-text-link" href="/guide-book">{lang === "fr" ? "Guide pour 2-21 jours" : lang === "it" ? "Guida per 2–21 giorni" : ru ? "Гайдбук на 2–21 день" : "Guidebook for 2–21 days"} →</LocalizedAnchor>

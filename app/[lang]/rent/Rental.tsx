@@ -76,7 +76,10 @@ export default function Rental({ lang }: { lang: keyof typeof rentalCopy }) {
             <div><dt>{c.deposit}</dt><dd>{defaultRates.deposit} USD</dd></div>
           </dl>
           <p>{c.costNote}</p>
-          <LocalizedAnchor href="/guides/kyrgyzstan-car-rental">{c.costGuide} →</LocalizedAnchor>
+          <div className="rental-related">
+            <LocalizedAnchor href="/guides/kyrgyzstan-car-rental">{c.costGuide} →</LocalizedAnchor>
+            <LocalizedAnchor href="/trip-calculator">{c.calculator} →</LocalizedAnchor>
+          </div>
         </section>
         <section id="faq">
           <h2>{c.questions}</h2>
@@ -86,6 +89,7 @@ export default function Rental({ lang }: { lang: keyof typeof rentalCopy }) {
           </details>)}
           <div className="rental-related">
             <LocalizedAnchor href="/guides/kyrgyzstan-4x4-routes">{c.routeGuide} →</LocalizedAnchor>
+            <LocalizedAnchor href="/road-trip-planner">{c.planner} →</LocalizedAnchor>
             <LocalizedAnchor href="/tours/individual">{c.privateTrip} →</LocalizedAnchor>
             <LocalizedAnchor href="/tours/group">{c.groupTrip} →</LocalizedAnchor>
           </div>

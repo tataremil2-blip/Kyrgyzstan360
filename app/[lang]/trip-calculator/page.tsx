@@ -12,6 +12,7 @@ import "../landing.css";
 import "../guides/guides.css";
 import "../guides/guide-cards.css";
 import "../road-trip-planner/planning.css";
+import "./calculator.css";
 
 type Props = PageProps<"/[lang]/trip-calculator">;
 const path = "/trip-calculator";
@@ -21,11 +22,43 @@ export async function generateMetadata({ params }: Props) {
   return metadataFor(lang, path);
 }
 
+function CostSnapshot({ lang, samples }: {
+  lang: "en" | "fr" | "it";
+  samples: Record<2 | 4, ReturnType<typeof exampleBudget>>;
+}) {
+  const text = (en: string, fr: string, it: string) => ({ en, fr, it })[lang];
+  const money = new Intl.NumberFormat(lang, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format;
+  const saving = money(samples[2].self / 2 - samples[4].self / 4);
+  return <>
+    <table className="lake-costs">
+      <caption>{text("Cost per person for 5 days · USD", "Budget par personne pour 5 jours · USD", "Costo a persona per 5 giorni · USD")}</caption>
+      <thead><tr>
+        <th scope="col">{text("Group", "Groupe", "Gruppo")}</th>
+        <th scope="col">{text("Self-drive", "En autonomie", "In autonomia")}</th>
+        <th scope="col">{text("Guided", "Avec guide", "Con guida")}</th>
+      </tr></thead>
+      <tbody>{([2, 4] as const).map(n => <tr key={n}>
+        <th scope="row">{n} {text("people", "personnes", "persone")}</th>
+        {(["self", "guided"] as const).map(mode => <td key={mode}>
+          <strong>{money(samples[n][mode] / n)}</strong>
+          <span>{text("Total", "Total", "Totale")} {money(samples[n][mode])}</span>
+        </td>)}
+      </tr>)}</tbody>
+    </table>
+    <p className="lake-savings">{text(
+      `With four people sharing the rental instead of two, each of you saves $${saving} on the trip. The cost of rooms and meals per person stays the same.`,
+      `À quatre plutôt qu’à deux, chacun économise ${saving} $ en partageant la location et le carburant. Le budget par personne pour les repas et les nuits reste le même.`,
+      `Dividendo noleggio e carburante in quattro anziché in due, risparmi ${saving} $ a testa. La spesa per pasti e pernottamenti a persona resta uguale.`
+    )}</p>
+  </>;
+}
+
 export default async function Calculator({ params }: Props) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const ru = lang === "ru";
   const intent = lakeDrive.intent + "&tool=budget";
+  const samples = { 2: exampleBudget(2), 4: exampleBudget(4) };
   return <main className="k360-home k360-landing advice planning">
     <SeoJsonLd data={pageSchema(lang, path)} />
     <LandingHeader lang={lang} guides />
@@ -36,14 +69,15 @@ export default async function Calculator({ params }: Props) {
       <div className="cost-intro">
         <div>
           <span className="advice-tag">KyrgyzMap · {ru ? "Пример на 5 дней" : lang === "fr" ? "Exemple sur 5 jours" : lang === "it" ? "Esempio di 5 giorni" : "5-day example"}</span>
-          <h1>{ru ? "Калькулятор поездки по Кыргызстану" : lang === "fr" ? "Calculateur de budget pour le Kirghizistan" : lang === "it" ? "Calcolatore dei costi di viaggio in Kirghizistan" : "Kyrgyzstan travel cost calculator"}</h1>
+          <h1>{ru ? "Калькулятор поездки по Кыргызстану" : lang === "fr" ? "Quel budget prévoir pour un voyage au Kirghizistan ?" : lang === "it" ? "Quanto costa un viaggio in Kirghizistan?" : "Kyrgyzstan travel cost calculator"}</h1>
           <p className="advice-intro">{ru
             ? "Из Бишкека через Чолпон-Ату и Каракол к скалам «Семь Быков» и обратно. Сравните аренду внедорожника и джип-тур с гидом на одном маршруте."
-            : lang === "fr" ? "Depuis Bichkek, rejoignez les Sept Taureaux en passant par Cholpon-Ata et Karakol, puis revenez à Bichkek. Comparez la location d’un 4×4 et un circuit avec guide sur le même trajet." : lang === "it" ? "Parti da Bishkek, passa per Cholpon-Ata e Karakol, raggiungi le rocce dei Sette Tori e torna al punto di partenza. Confronta il noleggio di un 4×4 con un tour guidato sulle stesse strade." : "Drive from Bishkek via Cholpon-Ata and Karakol to the Seven Bulls and back. Compare renting a 4×4 with a guided jeep tour on the same roads."}</p>
+            : lang === "fr" ? "Cinq jours au lac Issyk-Koul au départ de Bichkek. Comparez la location d’un 4×4 et un circuit avec chauffeur-guide sur le même trajet aller-retour." : lang === "it" ? "Cinque giorni sul lago Issyk-Kul con partenza e rientro a Bishkek. Confronta la spesa per un 4×4 a noleggio con quella per un tour con autista e guida." : "Planning five days at Lake Issyk-Kul? Compare a 4×4 rental with a private driver-guide on the same round trip from Bishkek."}</p>
           <p className="cost-trip">{Math.round(lakeDrive.meters / 1000)} {ru ? "км · 4 ночи · 1 машина" : lang === "fr" ? "km · 4 nuits · 1 véhicule" : lang === "it" ? "km · 4 notti · 1 veicolo" : "km · 4 nights · 1 vehicle"}</p>
+          {!ru && <CostSnapshot lang={lang} samples={samples} />}
           <LocalizedAnchor className="k360-text-link" href={"/map?" + lakeDrive.intent}>{ru ? "Посмотреть остановки на карте" : lang === "fr" ? "Voir les étapes sur la carte" : lang === "it" ? "Vedi le tappe sulla mappa" : "View the stops on the map"} →</LocalizedAnchor>
         </div>
-        <Comparison lang={lang} samples={{ 2: exampleBudget(2), 4: exampleBudget(4) }} />
+        <Comparison lang={lang} samples={samples} />
       </div>
       <section className="cost-info">
         <div>
@@ -60,7 +94,11 @@ export default async function Calculator({ params }: Props) {
           <h2>{ru ? "Смета на ваши даты" : lang === "fr" ? "Estimez votre propre voyage" : lang === "it" ? "Calcola il costo del tuo viaggio" : "Estimate your own trip"}</h2>
           <p>{ru
             ? "Перенесите остановки в личный калькулятор. Укажите число гостей и даты, распределите четыре ночи и проверьте цены на жильё. Смету можно скачать вместе с маршрутом в PDF."
-            : lang === "fr" ? "Ouvrez ces étapes dans votre calculateur personnel. Indiquez la taille du groupe et les dates, répartissez les quatre nuitées et vérifiez les tarifs des chambres. Téléchargez le budget et l’itinéraire dans un seul PDF." : lang === "it" ? "Apri le tappe nel tuo calcolatore personale. Imposta il numero di persone e le date, assegna le quattro notti e controlla i prezzi delle camere. Scarica la stima e l’itinerario in un solo PDF." : "Open these stops in your personal calculator. Set your group size and dates, assign the four nights and check room rates. Download the estimate and itinerary in one PDF."}</p>
+            : lang === "fr" ? "Prévoyez la première et la dernière nuit à Cholpon-Ata. Avec deux nuits à Karakol, vous pouvez partir voir les falaises des Sept Taureaux à Jeti-Oguz sans changer d’hôtel." : lang === "it" ? "Dormi a Cholpon-Ata la prima e l’ultima notte. Con due notti a Karakol puoi visitare le rocce dei Sette Tori a Jeti-Oguz senza cambiare albergo." : "Spend the first and last nights in Cholpon-Ata. Two nights in Karakol give you a full day to visit the Seven Bulls rock formations in Jeti-Oguz without changing hotels."}</p>
+          {!ru && <p>{lang === "fr"
+            ? "Dans KyrgyzMap, indiquez vos dates et le nombre de voyageurs. Vérifiez les tarifs des chambres à chaque étape, puis téléchargez le budget et l’itinéraire en PDF."
+            : lang === "it" ? "Inserisci in KyrgyzMap le date e il numero di persone. Controlla i prezzi delle camere per ogni tappa e scarica il PDF con itinerario e preventivo di spesa."
+            : "Set your dates and group size in KyrgyzMap. Check room rates at each overnight stop, then download the itinerary and budget together as a PDF."}</p>}
           <div className="advice-links"><a className="k360-primary-button" href={accountPath(lang, intent)}>{ru ? "Настроить смету" : lang === "fr" ? "Personnaliser le budget" : lang === "it" ? "Personalizza la stima" : "Customise the estimate"} →</a></div>
           <p className="cost-fine">{ru
             ? "После первого подтверждения почты полная карта доступна бесплатно месяц. Без автопродления."
@@ -68,6 +106,10 @@ export default async function Calculator({ params }: Props) {
         </div>
       </section>
       <div className="advice-links">
+        {!ru && <>
+          <LocalizedAnchor className="k360-text-link" href="/rent">{lang === "fr" ? "Louer un 4×4 à Bichkek" : lang === "it" ? "Noleggia un 4×4 a Bishkek" : "Rent a 4×4 in Bishkek"} →</LocalizedAnchor>
+          <LocalizedAnchor className="k360-text-link" href="/tours/individual">{lang === "fr" ? "Circuit privé en 4×4 avec guide" : lang === "it" ? "Tour privato in 4×4 con guida" : "Private guided jeep tour"} →</LocalizedAnchor>
+        </>}
         <LocalizedAnchor className="k360-text-link" href="/guides/kyrgyzstan-car-rental">{ru ? "Условия аренды" : lang === "fr" ? "Conditions de location à vérifier" : lang === "it" ? "Condizioni di noleggio da verificare" : "Rental terms to check"} →</LocalizedAnchor>
         <LocalizedAnchor className="k360-text-link" href="/kyrgyzmap">{ru ? "Что умеет KyrgyzMap" : lang === "fr" ? "Découvrir KyrgyzMap" : lang === "it" ? "Esplora KyrgyzMap" : "Explore KyrgyzMap"} →</LocalizedAnchor>
         <LocalizedAnchor className="k360-text-link" href="/guide-book">{ru ? "Гайдбук по Кыргызстану" : lang === "fr" ? "Guide du Kirghizistan" : lang === "it" ? "Guida del Kirghizistan" : "Kyrgyzstan guidebook"} →</LocalizedAnchor>

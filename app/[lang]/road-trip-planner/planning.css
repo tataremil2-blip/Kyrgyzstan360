@@ -77,3 +77,7 @@ html body .planning .cost-select h2 { font-size: 21px; margin: 0; }
   .cost-card td { white-space: nowrap; }
   .planning .k360-text-link { white-space: normal; }
 }
+@media (max-width: 319px) {
+  .planning.k360-landing .k360-header { gap: 4px; flex-wrap: wrap; justify-content: center; }
+  .planning .k360-header .site-symbol { display: none; }
+}

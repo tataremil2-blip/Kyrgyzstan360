@@ -240,7 +240,7 @@ export default async function GuideBookPage({ params }: PageProps<"/[lang]/guide
               "Когда откроем продажи полной карты, при её покупке вы получите гайдбук в подарок.", "Quando la mappa completa sarà in vendita, chi la acquisterà riceverà la guida in omaggio.", "Dès la mise en vente de la carte complète, le guide vous sera offert pour tout achat de la carte.")}</p>
             <a className="k360-text-link" href={"/" + lang + "/kyrgyzmap"}>{t("Explore KyrgyzMap", "Возможности KyrgyzMap", "Scopri KyrgyzMap", "Explorer KyrgyzMap")} <span aria-hidden="true">→</span></a>
             <div className={styles.tools}>
-              <a className="k360-text-link" href={"/" + lang + "/road-trip-planner"}>{t("Try a 5-day itinerary", "Маршрут на пять дней", "Prova un itinerario di 5 giorni", "Essayer un itinéraire de 5 jours")} →</a>
+              <a className="k360-text-link" href={"/" + lang + "/road-trip-planner" + (lang === "ru" ? "" : "#lake")}>{t("Try a 5-day itinerary", "Маршрут на пять дней", "Prova un itinerario di 5 giorni", "Essayer un itinéraire de 5 jours")} →</a>
               <a className="k360-text-link" href={"/" + lang + "/trip-calculator"}>{t("Estimate the cost", "Пример расчёта поездки", "Calcola le spese", "Estimer le budget")} →</a>
             </div>
           </div>
