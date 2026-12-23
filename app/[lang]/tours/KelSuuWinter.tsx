@@ -38,7 +38,7 @@ export default function KelSuuWinter({ lang }: { lang: Locale }) {
     </div>
     <TourRouteMap route={getTourRoute(kelSuuWinterSlug)!} lang={lang} />
     <article className="winter-content">
-      <section><h2>{lang === "fr" ? "L’aventure en 4×4 en plein hiver" : lang === "it" ? "In fuoristrada sulle montagne di Naryn" : ru ? "Зимнее путешествие по бездорожью" : "A winter off-road adventure"}</h2><p>{t.intro}</p><p><strong>{t.route}</strong></p></section>
+      <section><h2>{lang === "fr" ? "L’aventure en 4×4 en plein hiver" : lang === "it" ? "In fuoristrada sulle montagne di Naryn" : ru ? "Зимнее путешествие по бездорожью" : "Why we base the trip in Naryn"}</h2><p>{t.intro}</p><p><strong>{t.route}</strong></p></section>
       <section><h2>{lang === "fr" ? "Programme de l’expédition" : lang === "it" ? "Programma della spedizione" : ru ? "Программа экспедиции" : "Expedition itinerary"}</h2><ol className="winter-itinerary">{t.itinerary.map(([title, text]) => <li key={title}><h3>{title}</h3><p>{text}</p></li>)}</ol></section>
       <section><h2>{lang === "fr" ? "Difficulté et sécurité" : lang === "it" ? "Difficoltà e sicurezza" : ru ? "Уровень сложности и безопасность" : "Difficulty and safety"}</h2><p className="winter-suitability">{t.safety}</p></section>
     </article>
@@ -57,7 +57,22 @@ export default function KelSuuWinter({ lang }: { lang: Locale }) {
       </div>
     </section>
     {kelSuuWinterVideos.length > 0 && <section className="winter-shell kel-suu-gallery"><h2>{lang === "fr" ? "Vidéos de l’expédition" : lang === "it" ? "Video della spedizione" : ru ? "Видео экспедиции" : "Expedition videos"}</h2><div className="kel-suu-card-grid">{kelSuuWinterVideos.map(video => <figure key={video.id}><iframe src={`https://www.youtube-nocookie.com/embed/${video.id}`} title={video.title[lang]} loading="lazy" allowFullScreen /></figure>)}</div></section>}
-    <article className="winter-content"><section><h2>{lang === "fr" ? "Foire aux questions" : lang === "it" ? "Domande frequenti" : ru ? "Частые вопросы" : "Frequently asked questions"}</h2><div className="ski-weekend-faq">{t.faq.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div></section><section><h2>{lang === "fr" ? "Autres aventures hivernales" : lang === "it" ? "Altre avventure invernali" : ru ? "Другие зимние путешествия" : "Other winter adventures"}</h2><ul className="ski-weekend-links"><li><Link href="/tours/enilchek-winter-expedition">{lang === "fr" ? "Expédition hivernale dans la ville fantôme d’Enilchek" : lang === "it" ? "Spedizione invernale a Enilchek" : ru ? "Зимняя экспедиция в Энильчек" : "Enilchek ghost town winter expedition"}</Link></li><li><Link href="/winter-freeride">{lang === "fr" ? "Freeride à Jyrgalan et Karakol" : lang === "it" ? "Freeride a Jyrgalan e Karakol" : ru ? "Фрирайд в Джыргалане и Караколе" : "Jyrgalan & Karakol freeride"}</Link></li><li><Link href="/tours/ski-weekend-bishkek">{lang === "fr" ? "Week-end de ski au départ de Bichkek" : lang === "it" ? "Fine settimana sugli sci da Bishkek" : ru ? "Горнолыжные выходные из Бишкека" : "Ski weekend from Bishkek"}</Link></li></ul></section></article>
+    <article className="winter-content">
+      <section>
+        <h2>{lang === "fr" ? "Foire aux questions" : lang === "it" ? "Domande frequenti" : ru ? "Частые вопросы" : "Questions about Kel-Suu in winter"}</h2>
+        <div className="ski-weekend-faq">{t.faq.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div>
+      </section>
+      <section>
+        <h2>{lang === "fr" ? "Autres aventures hivernales" : lang === "it" ? "Altre avventure invernali" : ru ? "Другие зимние путешествия" : "Compare winter tours in Kyrgyzstan"}</h2>
+        {lang === "en" && <p>For three days of canyons, mining history and hot springs, take the Enilchek route via Karakol. Both tours start in Bishkek and require a border permit.</p>}
+        <ul className="ski-weekend-links">
+          <li><Link href="/tours/enilchek-winter-expedition">{lang === "fr" ? "Expédition hivernale dans la ville fantôme d’Enilchek" : lang === "it" ? "Spedizione invernale a Enilchek" : ru ? "Зимняя экспедиция в Энильчек" : "Enilchek and the hot springs via Karakol"}</Link></li>
+          <li><Link href="/winter-freeride">{lang === "fr" ? "Freeride à Jyrgalan et Karakol" : lang === "it" ? "Freeride a Jyrgalan e Karakol" : ru ? "Фрирайд в Джыргалане и Караколе" : "Jyrgalan & Karakol freeride"}</Link></li>
+          <li><Link href="/tours/ski-weekend-bishkek">{lang === "fr" ? "Week-end de ski au départ de Bichkek" : lang === "it" ? "Fine settimana sugli sci da Bishkek" : ru ? "Горнолыжные выходные из Бишкека" : "Ski weekend from Bishkek"}</Link></li>
+          {lang === "en" && <li><Link href="/experiences/skiing-freeride">Compare all winter expeditions and ski trips</Link></li>}
+        </ul>
+      </section>
+    </article>
     <ReadingLinks lang={lang} items={["lake"]} />
     <TripCallout heading={`${t.price} · ${t.priceLabel}`} links={[{label: cta, href: plan}]}>
       <p>{t.leadTime}<TourPaymentNote lang={lang}/></p>

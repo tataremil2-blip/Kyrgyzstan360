@@ -40,7 +40,12 @@ export default function SkiWeekend({ lang, slug }: { lang: Locale; slug: Weekend
     <article className="winter-content">
       <section><h2>{t.customTitle}</h2><p>{t.custom}</p><Link className="k360-primary-button" href={plan(true)}>{lang === "fr" ? "Demander un séjour privé" : lang === "it" ? "Richiedi un viaggio privato" : ru ? "Запросить индивидуальный тур" : "Request a private trip"}</Link></section>
       <section><h2>{lang === "fr" ? "Foire aux questions" : lang === "it" ? "Domande frequenti" : ru ? "Частые вопросы" : "Frequently asked questions"}</h2><div className="ski-weekend-faq">{t.faq.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div></section>
-      <section><h2>{lang === "fr" ? "Autres circuits d’hiver" : lang === "it" ? "Altri tour invernali" : ru ? "Другие зимние туры" : "Other winter tours"}</h2><ul className="ski-weekend-links"><li><Link href={"/tours/" + other}>{weekendCopy(other, lang).title}</Link></li><li><Link href="/winter-freeride">{lang === "fr" ? "Freeride à Jyrgalan et Karakol · 8 jours" : lang === "it" ? "Freeride a Jyrgalan e Karakol — 8 giorni" : ru ? "Фрирайд в Джыргалане и Караколе — 8 дней" : "Jyrgalan & Karakol freeride — 8 days"}</Link></li></ul></section>
+      <section><h2>{lang === "fr" ? "Autres circuits d’hiver" : lang === "it" ? "Altri tour invernali" : ru ? "Другие зимние туры" : "Other winter tours"}</h2><ul className="ski-weekend-links"><li><Link href={"/tours/" + other}>{weekendCopy(other, lang).title}</Link></li><li><Link href="/winter-freeride">{lang === "fr" ? "Freeride à Jyrgalan et Karakol · 8 jours" : lang === "it" ? "Freeride a Jyrgalan e Karakol — 8 giorni" : ru ? "Фрирайд в Джыргалане и Караколе — 8 дней" : "Jyrgalan & Karakol freeride — 8 days"}</Link></li>
+        {lang === "en" && <>
+          <li><Link href="/guides/karakol-jyrgalan-skiing">Karakol and Jyrgalan ski areas compared</Link></li>
+          <li><Link href="/experiences/skiing-freeride">All winter trips in Kyrgyzstan</Link></li>
+        </>}
+      </ul></section>
     </article>
     <TripCallout heading={lang === "fr" ? "Envie d’un week-end au ski ?" : lang === "it" ? "Ti va un weekend sulla neve?" : ru ? "Поехали в горы?" : "Ready for a ski weekend?"} links={[{label: cta, href: plan()}]}>
       <p>{t.priceNote}<TourPaymentNote lang={lang}/></p>

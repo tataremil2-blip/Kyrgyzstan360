@@ -94,7 +94,9 @@ export function weekendCopy(slug: WeekendSlug, lang: Locale) {
   };
   return {
     city, image, price, title: `Ala-Too Resort & Karakol Ski Weekend from ${city}`,
-    subtitle: `Two days of skiing or snowboarding, mountain scenery and optional hot springs. Leave ${city} on Friday${bishkek ? " evening" : ""} and return late on Sunday.`,
+    subtitle: bishkek
+      ? "Leave Bishkek on Friday evening and spend two nights in Karakol. Ski Ala-Too on Saturday and Karakol Ski Resort on Sunday before the drive home."
+      : "Travel from Almaty to Karakol on Friday. Spend Saturday at Ala-Too and ski in Karakol on Sunday, with time set aside for the border crossing on the way home.",
     photoAlt: bishkek ? "Chairlift above a snow-covered forest in Kyrgyzstan" : "Snowboarders on a snowy mountain slope",
     priceLabel: "per person", duration: "3 days / 2 nights", group: "Up to 4 guests",
     priceNote: bishkek ? "Regular weekends: KGS 17,000 (≈ $194) per person. Please ask for a quote for public holidays and New Year dates." : "From 26 200 KGS (≈ $300) per person. The final price depends on dates and group size; please ask for holiday rates.",
@@ -109,9 +111,13 @@ export function weekendCopy(slug: WeekendSlug, lang: Locale) {
     customTitle: "Private ski trips on request",
     custom: bishkek ? "Depart from Bishkek on your chosen dates for 3 days or more, from KGS 17,000 (≈ $194) per person for a group of up to 4 guests. We will confirm the route, dates and final price with you." : "Private departures from Almaty are available on request. We will agree the dates, duration, route and price with you.",
     faq: [
+      ["Where do we stay?", "Both nights are in Karakol. You can leave your luggage at the hotel on Saturday while we drive to Ala-Too Resort near Jyrgalan."],
+      ["Is this a cat skiing trip?", "This weekend is for skiing and snowboarding on resort runs. For guided snowcat days, look at our eight-day freeride itinerary."],
       ["Can I travel on other dates?", "Yes, private departures are available on request."],
       ["Are lift passes included?", "No, lift passes are paid separately."],
-      ["When do we get back?", "Late on Sunday night, depending on road conditions."],
+      ["When do we get back?", bishkek
+        ? "We expect to reach Bishkek late on Sunday. Allow extra time for winter road conditions if you have a connection."
+        : "Plan for a late Sunday arrival in Almaty. We set the departure time from the slopes around the border crossing hours, so the time available for skiing on Sunday can vary."],
       ...(bishkek ? [] : [["How does the border crossing work?", "Before departure, we confirm the route, current crossing requirements and necessary travel documents."]]),
     ],
     context: `I would like the Ala-Too Resort and Karakol ski weekend from ${city}.`,

@@ -588,6 +588,46 @@ test('structured data describes real pages without fabricated ratings, pricing o
   }
 });
 
+test('English winter trips, comparison guide and journals have distinct search intent and current URLs', () => {
+  const { winterExperiencePath: hub, winterOffers } = load('lib/winter-offers.ts');
+  const stories = ['/journeys/freeride-in-jyrgalan', '/journeys/winter-adventures-kyrgyzstan'];
+  const tours = Array.from(winterOffers('en'), offer => offer.href);
+  const paths = [hub, ...tours, ...stories, '/guides/karakol-jyrgalan-skiing'];
+  const dates = new Map(sitemap().map(page => [page.url, page.lastModified]));
+  assert.equal(new Set(paths.map(path => entries[path].en.title)).size, 9);
+  for (const path of paths) {
+    const url = seo.canonical('en', path);
+    const meta = seo.metadataFor('en', path);
+    assert.equal(meta.alternates.canonical, url);
+    assert.equal(dates.get(url), '2026-12-23');
+    for (const lang of ['en', 'ru', 'it', 'fr']) {
+      assert.equal(meta.alternates.languages[lang], seo.canonical(lang, path));
+    }
+    const graph = seo.pageSchema('en', path)['@graph'];
+    if (tours.includes(path)) {
+      const trip = graph.find(node => node['@type'] === 'TouristTrip');
+      assert.equal(trip.mainEntityOfPage['@id'], url + '#webpage');
+      const places = trip.itinerary.itemListElement;
+      const origin = path.endsWith('almaty') ? 'Almaty' : 'Bishkek';
+      assert.equal(places[0].item.name, origin);
+      assert.equal(places.at(-1).item.name, origin);
+      assert.equal(graph[1].itemListElement[1].item, seo.canonical('en', hub));
+    } else if (path !== hub) {
+      assert.equal(meta.openGraph.type, 'article');
+      assert.ok(graph.find(node => node['@type'] === 'Article').author['@id'].endsWith('#emil'));
+    }
+  }
+  assert.match(entries[hub].en.description, /snowmobile tours in Karkyra/i);
+  assert.match(entries['/winter-freeride'].en.description, /Karakol Gorge and Jyrgalan/);
+  const catalog = readFileSync('app/[lang]/experiences/[slug]/WinterExperiences.tsx', 'utf8');
+  assert.match(catalog, /id="karkyra"/);
+  assert.match(catalog, /href="#karkyra"/);
+  assert.match(catalog, /trip: ".*snowmobile ride in Karkyra/);
+  assert.ok(existsSync('public/winter/expedition/snowmobile-crossing.jpg'));
+  const enilchek = readFileSync('app/[lang]/tours/EnilchekWinter.tsx', 'utf8');
+  assert.match(enilchek, /zakirov_emil_trvl\/reel\/DVOHJUniCGo/);
+});
+
 test('winter weekend products have localized prices, published metadata and linked travel cards', () => {
   const winter = load('lib/winter-weekends.ts');
   const ideas = load('lib/travel-ideas.ts').travelIdeas;

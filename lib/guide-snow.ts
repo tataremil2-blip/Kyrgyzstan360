@@ -54,11 +54,12 @@ export const snowGuide: TravelGuide = {
     tableTitle: "Which area fits your group?",
     rows: [
       ["Karakol", "Lifts and groomed runs. Split up by ability and meet again at the bottom."],
-      ["Jyrgalan", "A guided day in the backcountry. Terrain depends on snow conditions and the whole group’s experience."],
-      ["Ala-Too", "A change of scenery for another resort day, with a return to Karakol that evening."],
+      ["Jyrgalan Valley", "Guided cat skiing in the backcountry. Terrain depends on snow conditions and the whole group’s experience."],
+      ["Ala-Too Resort", "Lift-served runs near Jyrgalan. You can ski here on a weekend trip without booking a snowcat."],
     ],
     sections: [
       { heading: "Count the days you’ll actually ski", paragraphs: [
+        "For a Friday-to-Sunday trip from Bishkek or Almaty, I’d spend both nights in Karakol. Ski at Ala-Too on Saturday and stay close to town at Karakol Ski Resort on Sunday. If you’re returning to Almaty, plan the last run around the border crossing. Lift passes are extra on both weekends.",
         "Our eight-day expedition includes four days of skiing or riding. We meet in Bishkek on day one. The drive along Issyk-Kul the next day takes us past the Ak-Sai canyons and the red cliffs of Jeti-Oguz. We reach Karakol in the evening.",
         "I keep our first morning on snow for the pistes in Karakol. A few runs tell me who likes long turns, who needs frequent breaks and how quickly the group gets back together. There’s time to adjust bindings or swap a pair of boots before we head farther afield.",
       ] },
