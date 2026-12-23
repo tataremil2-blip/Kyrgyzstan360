@@ -116,7 +116,8 @@
 "kazarman":{"ids":[71760374,71803665,71760383,71760138,71760141,71760375,71760137,71760136,71760376,198005524],"direct":9,"area":["Петроглифы Саймалуу-Таша","Saimaluu-Tash petroglyphs"]},
 "toktogul-camp":{"ids":[138891326,71761138,74266841,71761137,10778576,74266833,71761241,78895464,97497218,72768203],"direct":0,"area":["Токтогульское водохранилище","Toktogul Reservoir"]},
 "toktogul-viewpoint":{"ids":[74266854,27517929,74266839,32416882,122253964,74266837,74266840,74266838,72768204,27517906],"direct":0,"area":["Токтогульское водохранилище","Toktogul Reservoir"]},
-"chon-ak-suu-gorge":{"ids":[148563808,148563812,148563835,148563796,148563795,148563799,148563814,148563809,148563811,148563794],"direct":0,"area":["Григорьевское ущелье","Grigoriev Gorge"]}
+"chon-ak-suu-gorge":{"ids":[148563808,148563812,148563835,148563796,148563795,148563799,148563814,148563809,148563811,148563794],"direct":0,"area":["Григорьевское ущелье","Grigoriev Gorge"]},
+"eagle-hunting":{"ids":[57879558,57916761,59106642,59106646,134731174,74272064,74267097,57879801,74267103,134731319],"direct":0,"area":["Боконбаево и южный берег Иссык-Куля","Bokonbaevo and the south shore of Issyk-Kul"],"originals":["/field/eagle-on-the-glove.webp","/journeys/25-days/central-asia-eagle-hunter.jpg"]}
 },"files":{
 "429952":["Kyrgyz Musicians in Karakol.jpg","e4","No machine-readable author provided. SiGarb assumed (based on copyright claims).","Public domain","","864"],
 "1482318":["Karakol cathedral.jpg","9f","en:User:hux","Public domain","","1600"],

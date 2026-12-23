@@ -54,3 +54,13 @@ test("Sary-Mogol and Lenin Peak open on location-specific views",()=>{
   assert.match(files[places["lenin-peak-panorama"].ids[0]][0],/Peak Lenin/i);
   assert.ok(places["sary-mogol"].ids.some(i=>/Lenin peak from Sary-mogol/i.test(files[i][0])));
 });
+
+test("Kyrgyzstan360 photographs open the eagle show gallery ahead of credited regional views",()=>{
+  const gallery=places["eagle-hunting"];
+  assert.ok(gallery.originals.length>=2);
+  assert.equal(gallery.direct,0);
+  for(const path of gallery.originals){
+    assert.match(path,/^\/(field|journeys)\/.*eagle.*\.(jpg|webp)$/);
+    assert.ok(readFileSync(new URL("../public"+path,import.meta.url)).length>0);
+  }
+});

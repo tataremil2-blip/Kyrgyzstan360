@@ -19,7 +19,7 @@ export const defaultRates: Rates = {
     service("arashan-horse", "Horseback ride to Altyn Arashan", "Верхом в Алтын-Арашан", "A cavallo fino ad Altyn Arashan", "À cheval jusqu’à Altyn Arashan", ["altyn-arashan"], 100, "person"),
     service("uaz-day", "UAZ transfer · same day", "УАЗ · на один день", "Trasferimento in UAZ · rientro in giornata", "Transfert en UAZ · aller-retour le jour même", ["altyn-arashan"], 100, "group", true),
     service("uaz-night", "UAZ transfer · next day return", "УАЗ · на два дня", "Trasferimento in UAZ · rientro il giorno dopo", "Transfert en UAZ · retour le lendemain", ["altyn-arashan"], 200, "group", true),
-    service("eagle", "Eagle hunting demonstration", "Шоу беркутчи", "Dimostrazione di caccia con l’aquila", "Démonstration de chasse à l’aigle", ["bokonbaevo"], 100),
+    service("eagle", "Eagle hunting demonstration", "Шоу беркутчи", "Dimostrazione di caccia con l’aquila", "Démonstration de chasse à l’aigle", ["bokonbaevo", "eagle-hunting"], 100),
     // The existing map pin for the Ak-Suu area is the hot springs.
     service("yurt", "Yurt building", "Установка юрты", "Montaggio di una yurta", "Montage d’une yourte", ["issyk-kul-hot-springs", "karakol"], 100),
     service("felt", "Shyrdak making", "Изготовление шырдаков", "Realizzazione di un tappeto shyrdak", "Fabrication d’un chyrdak", ["kochkor", "karakol"], 50),

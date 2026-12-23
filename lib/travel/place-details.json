@@ -783,10 +783,10 @@
  },
  "bokonbaevo": {
   "kind": {
-   "ru": "ГОРОД",
-   "en": "City",
-   "it": "Città",
-   "fr": "Ville"
+   "ru": "РАЙОННЫЙ ЦЕНТР",
+   "en": "Town",
+   "it": "Centro abitato",
+   "fr": "Village"
   },
   "high": {
    "ru": "Южный берег · Районный центр",
@@ -795,7 +795,7 @@
    "fr": "Côte-Sud · Centre de district"
   },
   "pin": {
-   "ru": "Центральная точка Бөкөнбаева",
+   "ru": "Центр Боконбаево",
    "en": "Bokonbaevo town centre",
    "it": "Centro di Bokonbaevo",
    "fr": "Centre de Bokonbaevo"
@@ -2708,6 +2708,29 @@
    "en": "Lower Grigoriev Gorge",
    "it": "Tratto inferiore della gola di Grigoriev",
    "fr": "Partie basse des gorges de Grigoriev"
+  },
+  "image": true,
+  "scene": "",
+  "transfer": false
+ },
+ "eagle-hunting": {
+  "kind": {
+   "ru": "ПОКАЗ БЕРКУТЧИ",
+   "en": "Eagle hunting demonstration",
+   "it": "Dimostrazione di caccia con l’aquila",
+   "fr": "Démonstration de chasse à l’aigle"
+  },
+  "high": {
+   "ru": "Боконбаево · Южный берег Иссык-Куля",
+   "en": "Bokonbaevo · South shore of Issyk-Kul",
+   "it": "Bokonbaevo · Sponda sud dell’Issyk-Kul",
+   "fr": "Bokonbaevo · Rive sud de l’Issyk-Koul"
+  },
+  "pin": {
+   "ru": "Место встречи с беркутчи",
+   "en": "Eagle hunter meeting point",
+   "it": "Punto di incontro con il falconiere",
+   "fr": "Lieu de rencontre avec le fauconnier"
   },
   "image": true,
   "scene": "",

@@ -54,8 +54,8 @@ function pathsFrom(from:string,domestic:boolean) {
     queue.delete(id);
     visited.add(id);
     result.set(id,path);
-    // The Rukh Ordo car park is a dead end. Only drive there for an explicit stop.
-    if (id === "ruh-ordo" && from !== id) continue;
+    // Do not take a detour to a car park or the eagle show unless selected.
+    if ((id === "ruh-ordo" || id === "eagle-hunting") && from !== id) continue;
     for (const [next,step] of network.get(id)!) {
       if (visited.has(next) || (domestic && acrossBorder.has(next))) continue;
       const meters = path.meters + step.meters;

@@ -492,3 +492,22 @@ test("An unknown connection is never filled by a nearby pin or a hidden point",(
   assert.deepEqual(nearest(["bishkek","kaindy","almaty"],subset),[]);
   assert.deepEqual(nearest(["almaty"],{kaindy,bishkek}),[]);
 });
+
+test("Eagle hunting has its own approach from either side of Bokonbaevo and never forces a detour",async()=>{
+  const town="bokonbaevo",show="eagle-hunting",west="ak-sai-canyons";
+  const drive=router(()=>assert.fail("local roads only"));
+  const entrance=[76.960481,42.116399],pin=tours.pointCoordinates(show);
+  for(const id of [west,"kyzyl-tuu",town,"kochkor","naryn","koshoy-korgon"]){
+    const [inbound,outbound]=await drive([id,show,id],false);
+    assert.deepEqual(inbound.road.at(-1),entrance);
+    assert.deepEqual(outbound.road[0],entrance);
+    assert.deepEqual(inbound.gaps.at(-1),[entrance,pin]);
+    assert.deepEqual(outbound.gaps[0],[pin,entrance]);
+    if(id!==town)assert.ok(!inbound.road.some(([x])=>x>76.99));
+  }
+  const [direct]=await drive([west,town],false);
+  assert.equal(direct.meters,14427.6);
+  assert.deepEqual(direct.road,stored[west+"/"+town]);
+  const [short]=await drive([town,show],false);
+  assert.equal(short.meters,3177.6);
+});

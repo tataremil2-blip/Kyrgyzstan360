@@ -183,3 +183,13 @@ test("Reprice saved choices, including added or deleted services, without exposi
   assert.equal(estimate(input, 1000, city, rates).activities, 220);
   assert.equal(estimate({...input,lodging:false,food:false}, 1000, city, rates).meals, 0);
 });
+
+test("the optional eagle show is quoted only once with or without a village stop",()=>{
+  for(const ids of [["bishkek","eagle-hunting"],["bokonbaevo","eagle-hunting","bokonbaevo"]]){
+    const base=estimate({},10000,ids);
+    const enabled=estimate({activities:{eagle:{enabled:true}}},10000,ids);
+    assert.equal(base.activities,0);
+    assert.equal(enabled.items.filter(item=>item.id==="eagle").length,1);
+    assert.equal(enabled.activities,100);
+  }
+});

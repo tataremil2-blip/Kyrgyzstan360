@@ -68,7 +68,7 @@ export function TripStop({lang,ids,index,name,description,preview,open,edit}:Tri
   }
   return <details className="km-stop">
     <summary>
-      {preview.direct>0&&<img src={"/map-photos/"+preview.ids[0]+".jpg"} alt="" width={56} height={48}
+      {(preview.originals?.length||preview.direct>0)&&<img src={preview.originals?.[0]??("/map-photos/"+preview.ids[0]+".jpg")} alt="" width={56} height={48}
         loading="lazy" onError={event=>event.currentTarget.hidden=true}/>}
       <span><small>{t("Stop","Остановка", "Tappa", "Étape")} {index+1}</small>{name}</span>
     </summary>

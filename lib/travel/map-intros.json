@@ -204,10 +204,10 @@
     "fr": "Une plage de sable s’étend le long de la rive sud d’Issyk-Koul, près de Kaji-Sai. Marchez au bord de l’eau et regardez les collines russées derrière la plage, particulièrement vif dans la lumière du soir."
   },
   "bokonbaevo": {
-    "ru": "В окрестностях Бөкөнбаева на южном берегу Иссык-Куля живут беркутчи, охотники с ловчими птицами. На встрече с мастером можно узнать, как он обучает беркута и приучает его возвращаться на руку.",
-    "en": "The villages around Bokonbaevo on Issyk-Kul’s south shore are home to eagle hunters known as berkutchi. Meet a hunter to learn how a golden eagle is trained to return to a gloved arm.",
-    "it": "Nei villaggi intorno a Bokonbaevo, sulla sponda sud dell’Issyk-Kul, vivono i berkutchi, cacciatori che lavorano con le aquile. Incontra un falconiere e scopri come insegna all’aquila reale a tornare sul guanto.",
-    "fr": "Les villages autour de Bokonbaevo sur la rive sud d’Issyk-Koul, abritent des chasseurs d’aigles connus sous le nom de berkutchi. Rencontrez un chasseur pour apprendre comment un aigle doré est entraîné à retourner à un bras ganté."
+    "ru": "Здесь отмечен центр Боконбаево на южном берегу Иссык-Куля. Если едете на встречу с беркутчи, выберите на карте отдельную точку «Охота с орлами» к западу от села.",
+    "en": "This pin marks the centre of Bokonbaevo on the south shore of Issyk-Kul. To meet an eagle hunter, choose the separate “Eagle hunting” pin west of the village.",
+    "it": "Questo punto indica il centro di Bokonbaevo, sulla sponda sud dell’Issyk-Kul. Per incontrare un falconiere scegli la tappa «Caccia con l’aquila» a ovest del villaggio.",
+    "fr": "Ce repère indique le centre de Bokonbaevo, sur la rive sud de l’Issyk-Koul. Pour rencontrer un fauconnier, choisissez le point « Chasse à l’aigle » à l’ouest du village."
   },
   "kyzyl-tuu": {
     "ru": "В Кызыл-Туу на южном берегу Иссык-Куля целые семьи мастерят юрты. Загляни в мастерскую, чтобы увидеть, как из гибких ивовых прутьев собирают складные стены юрты.",
@@ -706,5 +706,11 @@
     "en": "From Grigorievka the road climbs along the Chon-Ak-Suu River. I recommend a stop here in the lower gorge. The pin is about 270 m from the through road in a straight line.",
     "it": "Da Grigorievka la strada risale il fiume Chon-Ak-Suu. Ti consiglio una sosta qui, nella parte bassa della gola. Il segnaposto dista circa 270 m in linea d’aria dalla strada principale.",
     "fr": "De Grigorievka, la route monte le long de la rivière Chon-Ak-Suu. Je recommande un arrêt ici dans la gorge inférieure. Le repère est à environ 270 m de la route en ligne droite."
+  },
+  "eagle-hunting": {
+    "ru": "Договоритесь с беркутчи о времени показа заранее. Понаблюдайте, как беркут возвращается на перчатку, и спросите у мастера, как он учит птицу узнавать свой голос.",
+    "en": "Arrange a time with the eagle hunter before you visit. Watch the golden eagle return to the glove and ask how the bird learns to recognise the hunter’s voice.",
+    "it": "Concorda l’orario della dimostrazione con il falconiere. Osserva l’aquila reale tornare sul guanto e chiedigli come le insegna a riconoscere la sua voce.",
+    "fr": "Convenez à l’avance d’un horaire avec le fauconnier. Observez le retour de l’aigle royal sur le gant et demandez au fauconnier comment il lui apprend à reconnaître sa voix."
   }
 }

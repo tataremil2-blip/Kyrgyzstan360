@@ -187,3 +187,19 @@ test("all open markers can be found by name in either language without categorie
   }
   assert.deepEqual(search("no-name-bar"), []);
 });
+
+test("Bokonbaevo and the eagle demonstration can be found and selected separately in both maps",()=>{
+  const {guestStops,mapIntent}=load("lib/travel/map-intent.ts");
+  const town="bokonbaevo",show="eagle-hunting";
+  for(const [catalogue,kinds] of [[points,details],[guestPoints,undefined]]){
+    const search=createPlaceSearch(catalogue);
+    for(const name of ["Боконбаево","Бөкөнбаев","Bokonbayevo","Bokonbaevo"])assert.deepEqual(search(name),[town]);
+    for(const name of ["Охота с орлами","Охота с беркутом","Беркутчи","Eagle hunting","Chasse à l’aigle","Caccia con l’aquila"])assert.deepEqual(search(name),[show]);
+    assert.deepEqual(filterPlaces([town,show],"towns",kinds),[town]);
+    assert.deepEqual(filterPlaces([town,show],"culture",kinds),[show]);
+    assert.deepEqual([catalogue[show].lat,catalogue[show].lng],[42.11606036709163,76.9595615918987]);
+    assert.deepEqual([catalogue[town].lat,catalogue[town].lng],[42.1137908,76.9979291]);
+    for(const id of [town,show])assert.equal(mapIntent("place="+id),"place="+id);
+    assert.ok(guestStops([town,show]));
+  }
+});
