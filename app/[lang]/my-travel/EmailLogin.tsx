@@ -58,12 +58,25 @@ export default function EmailLogin({lang,next,previewLogin=false,signedIn=false}
   const [message,setMessage]=useState("");
   const [sent,setSent]=useState(false);
   const [verificationNeeded,setVerificationNeeded]=useState(false);
+  // Keep the requested address only in this form. The server intentionally
+  // responds the same way when it suppresses a repeated request.
+  const [lastEmail,setLastEmail]=useState("");
+  const [retryAt,setRetryAt]=useState(0);
+  const [sameEmail,setSameEmail]=useState(false);
+  const waiting=!key&&sameEmail&&retryAt!==0;
+  useEffect(()=>{
+    if(!retryAt)return;
+    const timer=window.setTimeout(()=>setRetryAt(0),Math.max(0,retryAt-Date.now()));
+    return ()=>window.clearTimeout(timer);
+  },[retryAt]);
   useEffect(()=>{
     // Opening a mail link in an existing account tab may change only its hash.
     function readLink(){
       const incoming=new URLSearchParams(location.hash.slice(1));
       if(!incoming.get("login"))return;
       setSent(false);
+      setRetryAt(0);
+      setLastEmail("");
       setMessage("");
       setVerificationNeeded(false);
       setFragment(incoming);
@@ -77,7 +90,9 @@ export default function EmailLogin({lang,next,previewLogin=false,signedIn=false}
 
   async function submit(event:FormEvent<HTMLFormElement>){
     event.preventDefault();
-    if(busy||key===null)return;
+    if(busy||key===null||sent)return;
+    const email=key?"":String(new FormData(event.currentTarget).get("email")??"").trim();
+    if(!key&&retryAt>Date.now()&&email.toLowerCase()===lastEmail.toLowerCase())return;
     if(!key&&!token){
       setMessage("");
       setVerificationNeeded(true);
@@ -85,7 +100,7 @@ export default function EmailLogin({lang,next,previewLogin=false,signedIn=false}
     }
     const flow=key?fragment.get("flow")||"":remember(next);
     const payload=key?{action:"confirm",key,lang,invite,reminder:new FormData(event.currentTarget).has("reminder")}
-      :{action:"request",email:new FormData(event.currentTarget).get("email"),
+      :{action:"request",email,
         next:publicNext.test(next)?next:"",invitation,flow,lang,token};
     setBusy(true);
     setMessage("");
@@ -105,11 +120,16 @@ export default function EmailLogin({lang,next,previewLogin=false,signedIn=false}
           else location.replace(location.pathname+(resume?"?next="+encodeURIComponent(resume):""));
           return;
         }
+        setLastEmail(email);
+        setSameEmail(true);
+        setRetryAt(Date.now()+60_000);
         setSent(true);
-        setMessage(invitation?t(
-          "Check your inbox and spam folder. Open the link within 15 minutes and confirm sign-in on the device where you want to view the trip.",
-          "Проверьте почту и папку «Спам». В течение 15 минут откройте ссылку и подтвердите вход на том устройстве, где хотите посмотреть маршрут.", "Controlla la posta in arrivo e lo spam. Apri il link entro 15 minuti e conferma l’accesso sul dispositivo su cui vuoi vedere il viaggio.", "Vérifiez votre boîte de réception et vos courriers indésirables. Dans les 15 minutes, ouvrez le lien et confirmez la connexion sur l’appareil où vous souhaitez consulter le voyage."
-        ):t("Check your inbox and spam folder. Open the link in this browser and confirm sign-in within 15 minutes.","Проверьте почту и папку «Спам». Откройте ссылку в этом браузере и подтвердите вход в течение 15 минут.", "Controlla la posta in arrivo e lo spam. Apri il link in questo browser e conferma l’accesso entro 15 minuti.", "Vérifiez votre boîte de réception et vos courriers indésirables. Ouvrez le lien dans ce navigateur et confirmez la connexion sous 15 minutes."));
+        setMessage(t(
+          "Look for “Sign in to Kyrgyzstan360” in your inbox, Promotions or Spam.",
+          "Найдите письмо «Вход в Kyrgyzstan360» во «Входящих», «Промоакциях» или «Спаме».",
+          "Cerca «Accedi a Kyrgyzstan360» in Posta in arrivo, Promozioni o Spam.",
+          "Cherchez « Connexion à Kyrgyzstan360 » dans votre boîte de réception, les promotions ou les spams."
+        ));
       }else if(res.status===429)setMessage(t("Too many attempts. Please wait before trying again.","Слишком много попыток. Подождите перед повторной отправкой.", "Troppi tentativi. Attendi prima di riprovare.", "Trop de tentatives. Patientez avant de réessayer."));
       else if(key&&[400,410,409].includes(res.status)){
         setFragment(new URLSearchParams());
@@ -129,7 +149,8 @@ export default function EmailLogin({lang,next,previewLogin=false,signedIn=false}
   const form=<form className="mt-email" method="post" onSubmit={submit}>
     {!key&&!sent&&<>
       <label>{t("Email address","Электронная почта", "Indirizzo email", "Adresse e-mail")}
-        <input type="email" name="email" autoComplete="email" autoCapitalize="none" required maxLength={254} placeholder={lang === "fr" ? "nom@example.com" : lang==="it"?"nome@example.com":"name@example.com"}/>
+        <input type="email" name="email" defaultValue={lastEmail}
+          onChange={event=>setSameEmail(event.currentTarget.value.trim().toLowerCase()===lastEmail.toLowerCase())} autoComplete="email" autoCapitalize="none" required maxLength={254} placeholder={lang === "fr" ? "nom@example.com" : lang==="it"?"nome@example.com":"name@example.com"}/>
       </label>
       {previewLogin&&<p>{t("Preview sign-in is limited to approved test email addresses.","В предпросмотре вход доступен только для разрешённых тестовых адресов.", "Nell’anteprima puoi accedere solo con gli indirizzi email di prova autorizzati.", "En mode aperçu, seules les adresses e-mail de test autorisées peuvent se connecter.")}</p>}
       {key!==null&&<Turnstile action="travel_login" previewLogin={previewLogin} locale={lang} reset={reset} onToken={setToken}/>}
@@ -139,16 +160,34 @@ export default function EmailLogin({lang,next,previewLogin=false,signedIn=false}
       <span>{t("Email me once when my trial month ends with an offer for full map access and a complimentary guidebook. I can cancel in my account.",
         "Хочу получить одно письмо в конце пробного месяца с предложением купить полную карту и получить гайдбук в подарок. Отменить напоминание можно в кабинете.", "Alla fine del mese di prova desidero ricevere una sola email con l’offerta per acquistare la mappa completa e ricevere la guida in omaggio. Posso annullare il promemoria dal mio account.", "À la fin de mon mois d’essai, je souhaite recevoir un seul e-mail proposant l’accès à la carte complète avec le guide offert. Je peux me désinscrire depuis mon compte.")}</span>
     </label>}
-    {!sent&&<button type="submit" className="mt-primary" disabled={busy||key===null}>
+    {!sent&&<button type="submit" className="mt-primary" disabled={busy||key===null||waiting}>
       {busy?t("Please wait…","Подождите…", "Attendi…", "Veuillez patienter…"):key?t("Confirm sign-in","Подтвердить вход", "Conferma accesso", "Confirmer la connexion"):t("Email me a sign-in link","Получить ссылку для входа", "Inviami il link di accesso", "Recevoir un lien de connexion")}
     </button>}
-    <p role="status">{verificationNeeded&&!token
+    <p role="status" style={{overflowWrap:"anywhere"}}>{sent&&<><bdi>{lastEmail}</bdi><br/></>}{verificationNeeded&&!token
       ? t("Complete the verification, then try again.","Пройдите проверку и попробуйте ещё раз.", "Completa la verifica e riprova.", "Terminez la vérification, puis réessayez.") : message}</p>
     {signedIn&&<button type="button" disabled={busy} onClick={()=>{setMessage("");setFragment(new URLSearchParams())}}>
       {t("Keep my current session","Остаться в текущем аккаунте", "Mantieni la sessione attuale", "Garder ma session actuelle")}
     </button>}
+    {sent&&<p>{t(
+      "Open the link and confirm sign-in within 15 minutes.",
+      "Откройте ссылку и подтвердите вход в течение 15 минут.",
+      "Apri il link e conferma l’accesso entro 15 minuti.",
+      "Ouvrez le lien et confirmez la connexion sous 15 minutes."
+    )} {invitation?t(
+      "If you only see your account, reopen the original trip link in that browser.",
+      "Если открылся только кабинет, откройте исходную ссылку на маршрут в том же браузере.",
+      "Se vedi solo il tuo account, riapri il link originale del viaggio nello stesso browser.",
+      "Si seul votre compte s’affiche, rouvrez le lien initial de l’itinéraire dans ce navigateur."
+    ):t("Use this browser.","Используйте этот браузер.","Usa questo browser.","Utilisez ce navigateur.")}</p>}
+    {waiting&&<p>{t(
+      "Use the latest email or wait one minute before requesting another.",
+      "Откройте последнее письмо или подождите минуту перед повторным запросом.",
+      "Apri l’ultima email o attendi un minuto prima di richiederne un’altra.",
+      "Ouvrez le dernier e-mail ou attendez une minute avant de renouveler la demande."
+    )}</p>}
     {sent&&<button type="button" onClick={()=>{setSent(false);setMessage("")}}>
-      {t("Request another link","Запросить другую ссылку", "Richiedi un altro link", "Demander un autre lien")}
+      {waiting?t("Edit email address","Исправить адрес","Correggi indirizzo","Corriger l’adresse")
+        :t("Change email or request another link","Изменить адрес или запросить ссылку ещё раз","Cambia email o richiedi un altro link","Modifier l’adresse ou demander un autre lien")}
     </button>}
     {!message&&<p>{key
       ? t("Confirm sign-in on this device. The link works once and expires after 15 minutes.","Подтвердите вход на этом устройстве. Ссылка действует один раз в течение 15 минут.", "Conferma l’accesso su questo dispositivo. Il link è valido una sola volta e scade dopo 15 minuti.", "Confirmez la connexion sur cet appareil. Le lien est valable une seule fois pendant 15 minutes.")

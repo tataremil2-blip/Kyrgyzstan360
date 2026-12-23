@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { messengerLinks, messengerPath, messengerPlan } from "../lib/travel/messenger-link.mjs";
+import { messengerLinks, messengerPath, messengerPlan, shareTargets } from "../lib/travel/messenger-link.mjs";
 import { sharedPath, sharedSummary } from "../lib/travel/shared-plan.mjs";
 
 const origin = "https://www.kyrgyzstan360.com";
@@ -34,4 +34,24 @@ test("a missing, repeated, clipped or malformed parameter cannot open a differen
     assert.equal(messengerPlan(p),"");
   }
   assert.equal(messengerPath("en","#login=private"),"");
+});
+
+test("protected previews keep test links out of the clipboard and messenger targets", () => {
+  for (const lang of ["ru","en","it","fr"]) {
+    const original = sharedPath(lang,stops,input);
+    const preview = "https://project-git-example.vercel.app";
+    const live = shareTargets(origin,lang,original);
+    const test = shareTargets(preview,lang,original);
+    assert.equal(test.url,origin+original);
+    assert.equal(test.testUrl.replace(preview,origin),live.url);
+    assert.equal(live.testUrl,"");
+    assert.equal(messengerPlan(new URL(live.url).searchParams.get("p")),new URL(test.url).hash);
+    for (const {url} of [test,live]) {
+      const send = messengerLinks(url,message);
+      assert.ok(!JSON.stringify(send).includes("vercel.app"));
+      assert.equal(new URL(send.telegram).searchParams.get("url"),url);
+      assert.equal(new URL(send.whatsapp).searchParams.get("text"),message+"\n"+url);
+    }
+    assert.deepEqual(shareTargets(preview,lang,""),{url:"",testUrl:""});
+  }
 });

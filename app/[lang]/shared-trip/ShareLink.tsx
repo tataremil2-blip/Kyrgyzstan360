@@ -4,7 +4,7 @@ import {useId,useRef,useState} from "react";
 import {createPortal} from "react-dom";
 import type {ViaNight} from "@/lib/trip-budget/types";
 import {sharedPath} from "./links.mjs";
-import {messengerLinks, messengerPath} from "@/lib/travel/messenger-link.mjs";
+import {messengerLinks, shareTargets} from "@/lib/travel/messenger-link.mjs";
 import "./share-link.css";
 
 type Props={
@@ -16,15 +16,15 @@ export default function ShareLink({lang,ids,guide,tour,days,km,nights,via}:Props
   const ru=lang==="ru";
   const heading=useId();
   const field=useRef<HTMLInputElement>(null);
-  const [link,setLink]=useState<string>();
+  const [targets,setTargets]=useState<ReturnType<typeof shareTargets>>();
+  const link=targets?.url;
   const [notice,tell]=useState("");
 
   function open(){
     // Freeze the itinerary on click. Nothing goes to a messenger until a link is chosen.
     const original=sharedPath(lang,ids,{guide,tour,days,km,nights,via});
-    const path=original && (messengerPath(lang,original.slice(original.indexOf("#"))) || original);
     tell("");
-    setLink(path?window.location.origin+path:"");
+    setTargets(shareTargets(window.location.origin,lang,original));
   }
   async function copy(){
     if(!link)return;
@@ -54,7 +54,7 @@ export default function ShareLink({lang,ids,guide,tour,days,km,nights,via}:Props
     </button>
     {link!==undefined&&createPortal(
       <dialog ref={node=>{if(node&&!node.open)node.showModal()}} className="k360-share-dialog"
-        aria-labelledby={heading} onClose={()=>setLink(undefined)}>
+        aria-labelledby={heading} onClose={()=>setTargets(undefined)}>
         <div className="k360-share-head">
           <h2 id={heading}>{ru?"Поделиться маршрутом":lang === "fr" ? "Partager l’itinéraire" : lang === "it" ? "Condividi itinerario" : "Share itinerary"}</h2>
           <button type="button" onClick={e=>e.currentTarget.closest("dialog")?.close()} aria-label={ru?"Закрыть":lang === "fr" ? "Fermer" : lang === "it" ? "Chiudi" : "Close"}>×</button>
@@ -62,6 +62,10 @@ export default function ShareLink({lang,ids,guide,tour,days,km,nights,via}:Props
         {link?<><p>{ru
           ?"Любой, у кого есть ссылка и полный доступ к карте, может открыть и сохранить копию маршрута. Пробный месяц тоже подходит."
           :lang === "fr" ? "Toute personne disposant du lien et de l’accès complet à la carte peut ouvrir et enregistrer une copie, y compris pendant son mois gratuit." : lang === "it" ? "Chi ha il link e l’accesso alla mappa completa può aprire e salvare una copia, anche durante il mese gratuito." : "Anyone with the link and full map access can open and save a copy, including during their free month."}</p>
+          {targets?.testUrl && <p>{ru?"Для отправки выбрана ссылка основного сайта. Короткая тестовая ссылка доступна только в предпросмотре."
+            :lang==="fr"?"Le lien à partager utilise le site public. Le lien court de test est réservé à la prévisualisation."
+            :lang==="it"?"Per la condivisione usiamo il sito pubblico. Il link breve di prova è riservato all’anteprima."
+            :"Sharing uses the public site. The short test link is for preview users only."}</p>}
           <input ref={field} readOnly value={link} onFocus={e=>e.currentTarget.select()}
             aria-label={ru?"Ссылка на маршрут":lang === "fr" ? "Lien de l’itinéraire" : lang === "it" ? "Link dell’itinerario" : "Itinerary link"}/>
           <button type="button" className="k360-share-copy" onClick={copy}>{ru?"Скопировать ссылку":lang === "fr" ? "Copier le lien" : lang === "it" ? "Copia link" : "Copy link"}</button>
@@ -76,6 +80,8 @@ export default function ShareLink({lang,ids,guide,tour,days,km,nights,via}:Props
           <p>{ru?"Смета и личные данные останутся у вас. Изменение или удаление поездки не отменит ссылку."
             :lang === "fr" ? "Votre budget et vos données personnelles restent privés. Le lien restera actif même si vous modifiez ou supprimez le voyage." : lang === "it" ? "La stima e i tuoi dati personali restano privati. Modificare o eliminare il viaggio non disattiva il link." : "Your estimate and personal details stay private. Editing or deleting the trip won’t revoke the link."}</p>
           <a className="k360-share-preview" href={link} target="_blank" rel="noopener noreferrer">{ru?"Открыть ссылку":lang === "fr" ? "Aperçu du lien" : lang === "it" ? "Anteprima del link" : "Preview link"} ↗</a>
+          {targets?.testUrl && <a className="k360-share-preview" href={targets.testUrl} target="_blank" rel="noopener noreferrer">
+            {ru?"Проверить короткую ссылку":lang==="fr"?"Tester le lien court":lang==="it"?"Prova il link breve":"Test short link"} ↗</a>}
         </>:<p role="alert">{ru?"Не удалось создать ссылку. Проверьте остановки и ночёвки.":lang === "fr" ? "Création du lien impossible. Vérifiez les étapes et les nuitées." : lang === "it" ? "Impossibile creare il link. Verifica le tappe e i pernottamenti." : "Couldn’t create the link. Check the stops and overnight stays."}</p>}
       </dialog>,document.body)}
   </>;

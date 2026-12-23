@@ -24,15 +24,15 @@ function browser(invitation){
     calls.push(JSON.parse(body));
     return {ok:true,json:async()=>({ok:true,invitation})};
   };
-  function open(next,hash,lang="ru",signedIn=false){
-    let firstState=true;
+  function open(next,hash,lang="ru",signedIn=false,state=[]){
+    let index=0;
     const location={hash,pathname:"/"+lang+"/my-travel",replace:href=>redirects.push(href)};
     const mocks={
       react:{
         useState:value=>{
-          const initial=firstState?"verification":typeof value==="function"?value():value;
-          firstState=false;
-          return [initial,()=>{}];
+          const slot=index++;
+          if(!(slot in state))state[slot]=slot===0?"verification":typeof value==="function"?value():value;
+          return [state[slot],next=>{state[slot]=typeof next==="function"?next(state[slot]):next}];
         },
         useEffect:()=>{},useSyncExternalStore:(_,read)=>read(),
       },
@@ -41,12 +41,13 @@ function browser(invitation){
       "../plan-your-trip/Turnstile":()=>null,
     };
     const exports={};
-    new Function("exports","require","window","location","localStorage","fetch",outputText)(
+    new Function("exports","require","window","location","localStorage","fetch","FormData",outputText)(
       exports,key=>mocks[key]??require(key),{location},location,localStorage,fetch,
+      class { constructor(data){return data??new FormData()} },
     );
     return exports.default({lang,next,signedIn});
   }
-  const submit=form=>form.props.onSubmit({preventDefault:()=>{}});
+  const submit=(form,currentTarget)=>form.props.onSubmit({preventDefault:()=>{},currentTarget});
   const request=next=>submit(open(next,""));
   const confirm=(flow,lang,invite)=>submit(open("","#login=key"+(flow?"&flow="+flow:"")+(invite?"&invite="+invite:""),lang));
   return {calls,redirects,open,request,confirm,submit};
@@ -120,5 +121,36 @@ test("older responses and invalid destinations fall back only to the matching br
     await confirm(first.flow,"ru");
     await confirm(first.flow,"ru");
     assert.deepEqual(redirects,["/en/shared-trip"+legacy,"/ru/shared-trip"+modern,"/ru/my-travel"]);
+  }
+});
+
+test("the sign-in receipt helps find the email and permits immediate address corrections",async()=>{
+  for(const [lang,subject,folder,fallback] of [
+    ["ru","Вход в Kyrgyzstan360","Промоакциях","исходную ссылку"],
+    ["en","Sign in to Kyrgyzstan360","Promotions","original trip link"],
+    ["it","Accedi a Kyrgyzstan360","Promozioni","link originale"],
+    ["fr","Connexion à Kyrgyzstan360","promotions","lien initial"],
+  ]){
+    const {open,submit,calls}=browser();
+    const state=[];
+    const render=()=>open(modern,"",lang,false,state);
+    const data=new FormData();
+    data.set("email","typo@example.com");
+    await submit(render(),data);
+    const receipt=render();
+    const html=renderToStaticMarkup(receipt);
+    for(const word of [subject,folder,fallback,"15","typo@example.com"])assert.ok(html.includes(word),word);
+    receipt.props.children.find(child=>child?.type==="button"&&child.props.type==="button").props.onClick();
+    // A fresh Turnstile widget is mounted when the user edits the address.
+    state[0]="verification";
+    const edit=render();
+    assert.match(renderToStaticMarkup(edit),/value="typo@example.com"/);
+    await submit(edit,data);
+    assert.equal(calls.length,1);
+    data.set("email","correct@example.com");
+    await submit(edit,data);
+    assert.equal(calls[1].email,"correct@example.com");
+    assert.equal(calls[1].invitation,modern);
+    assert.doesNotMatch(renderToStaticMarkup(open(modern,"",lang)),/typo@example|correct@example/);
   }
 });

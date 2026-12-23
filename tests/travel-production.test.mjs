@@ -18,7 +18,7 @@ const compiled=Object.fromEntries(["access.mjs","production","map-intent","trial
   return [name,new Function("exports","require","process","Date",result.outputText)];
 }));
 
-function fixture(preview=false){
+function fixture(preview=false,legacyWriter=false){
   const env={VERCEL_ENV:"production",APP_BASE_URL:origin+"/",K360_ACCOUNT_STORE_ID:"unit-only",
     K360_OPEN_PLANNER:"1",TRIP_REQUEST_RATE_LIMIT_SECRET:"A".repeat(48),
     NEXT_PUBLIC_TURNSTILE_SITE_KEY:"unit-public",TURNSTILE_SECRET_KEY:"unit-private",
@@ -75,6 +75,7 @@ function fixture(preview=false){
     }}
   };
   function resolve(id){
+    if(legacyWriter&&id==="./compact-plan.mjs")return {...real(id),compactPlan:()=>""};
     if(Object.hasOwn(mocks,id))return mocks[id];
     if(id.startsWith("@/"))return real("../../"+id.slice(2));
     if(id.startsWith("node:")||id.startsWith("../")||id.startsWith("./"))return real(id);
@@ -791,4 +792,28 @@ for(const [lang,subject,cta] of [
   const logout=await post({action:"logout",lang});
   assert.equal(logout.status,303);
   assert.equal(logout.headers.get("location"),origin+"/"+lang+"/my-travel");
+});
+
+test("shared sign-in email is compact and still accepts invitations issued by the previous writer", async()=>{
+  const invitation=new URL(sharedPath("ru",["bishkek","burana","karakol","chong-kemin","bishkek"],
+    {days:4,km:1000,nights:[0,0,2,1,0],via:[[1,"1527121",0]]}),origin).hash;
+  const reader=fixture();
+  const lengths=[];
+  for(const ctx of [fixture(false,true),reader]){
+    await ctx.api.requestLink(customer,"127.0.0.1",origin,"ru","",undefined,invitation);
+    const {message}=ctx.messages[0];
+    const link=new URL(message.text.trim().split("\n").at(-1));
+    const fields=new URLSearchParams(link.hash.slice(1));
+    assert.equal(reader.api.openInvitation(fields.get("login"),fields.get("invite")),invitation);
+    lengths.push(link.href.length);
+    assert.equal(link.search,"");
+    assert.equal(message.html.match(/href=/g).length,1);
+    for(const body of [message.text,message.html]){
+      assert.match(body,/Подтвердить вход/);
+      assert.match(body,/исходную ссылку на маршрут/);
+      assert.match(body,/Не пересылайте/);
+      assert.doesNotMatch(body,/#plan=|1527121|bishkek/);
+    }
+  }
+  assert.ok(lengths[1]<lengths[0]);
 });

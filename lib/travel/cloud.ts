@@ -9,6 +9,7 @@ import {accountPath} from "./map-intent";
 import {day,grantEnd,sealPayload,openPayload,openAddress,reminderPath,sealAddress,type MapGrant,type Reminder} from "./trial";
 import {deflateRawSync,inflateRawSync} from "node:zlib";
 import {sharedSummary} from "./shared-plan.mjs";
+import {compactPlan,expandPlan} from "./compact-plan.mjs";
 import {routeParamLimit} from "./route-stops.mjs";
 
 export const sessionName=plannerMode()==="preview"?"__Host-k360_preview_account":"__Host-k360_account";
@@ -97,7 +98,9 @@ async function mapGrant(uid:string,verifiedAt:number,legacy=false) {
 // the browsers travels in the email fragment, never in a Blob record.
 const inviteScope="shared-trip:v1";
 function sealInvitation(hash:string,key:string){
-  const snapshot=deflateRawSync(hash);
+  // Keep the same sealed envelope and support emails issued before this change.
+  const compact=compactPlan(hash);
+  const snapshot=deflateRawSync(compact ? "r1:"+compact : hash);
   return sealPayload(snapshot,keyedDigest("invitation",key),inviteScope);
 }
 
@@ -107,7 +110,8 @@ export function openInvitation(key:unknown,invite:unknown){
   if(!valid(key)||typeof invite!=="string"||invite.length>3500||!/^[A-Za-z0-9_-]+$/.test(invite))return;
   try{
     const snapshot=openPayload(invite,keyedDigest("invitation",key),inviteScope);
-    const hash=inflateRawSync(snapshot,{maxOutputLength:routeParamLimit}).toString("utf8");
+    const payload=inflateRawSync(snapshot,{maxOutputLength:routeParamLimit}).toString("utf8");
+    const hash=payload.startsWith("r1:")?expandPlan(payload.slice(3)):payload;
     if(sharedSummary(hash))return hash;
   }catch{return undefined;}
 }
@@ -144,10 +148,34 @@ export async function requestLink(input:unknown,ip:string,origin:string,locale:"
   const htmlLink=link.replaceAll("&","&amp;");
   const subject=ru?"Вход в Kyrgyzstan360":lang === "fr" ? "Connexion à Kyrgyzstan360" : lang === "it" ? "Accedi a Kyrgyzstan360" : "Sign in to Kyrgyzstan360";
   const action=invitation?(ru?"Открыть маршрут":lang === "fr" ? "Ouvrir l’itinéraire" : lang === "it" ? "Apri itinerario" : "Open itinerary"):(ru?"Открыть кабинет":lang === "fr" ? "Ouvrir mon compte" : lang === "it" ? "Apri il mio account" : "Open my account");
-  const intro=invitation?(ru?"Подтвердите вход, и маршрут откроется на карте в этом браузере.":lang === "fr" ? "Confirmez la connexion pour ouvrir l’itinéraire partagé sur la carte dans ce navigateur." : lang === "it" ? "Conferma l’accesso per aprire l’itinerario condiviso sulla mappa in questo browser." : "Confirm sign-in to open the shared itinerary on the map in this browser."):(ru?"Откройте ссылку и подтвердите вход.":lang === "fr" ? "Ouvrez ce lien et confirmez votre connexion." : lang === "it" ? "Apri il link e conferma l’accesso." : "Open this link and confirm sign-in.");
-  const text=intro+(ru?" Ссылка действует один раз в течение 15 минут. Если вы не запрашивали вход, проигнорируйте письмо.":lang === "fr" ? " Le lien est à usage unique et reste valable 15 minutes. Si vous n’avez rien demandé, ignorez cet e-mail." : lang === "it" ? " Il link è valido una sola volta per 15 minuti. Se non lo hai richiesto tu, ignora questa email." : " The link works once within 15 minutes. If you didn't request this, ignore the email.");
-  const {data,error}=await new Resend(apiKey).emails.send({from,to:email,subject,text:text+"\n\n"+link,
-    html:'<div style="font:16px/1.6 Arial;color:#193832"><h2>'+subject+'</h2><p>'+text+'</p><a style="display:inline-block;padding:12px 18px;background:#14594e;color:white;border-radius:12px" href="'+htmlLink+'">'+action+'</a></div>'});
+  const intro=invitation?{
+    ru:"Вы запросили вход в KyrgyzMap, чтобы посмотреть маршрут. Откройте ссылку и нажмите «Подтвердить вход».",
+    en:"You requested a sign-in link to view a trip in KyrgyzMap. Open the link and select “Confirm sign-in”.",
+    it:"Hai richiesto di accedere a KyrgyzMap per vedere un itinerario. Apri il link e seleziona «Conferma accesso».",
+    fr:"Vous avez demandé à consulter un itinéraire dans KyrgyzMap. Ouvrez le lien et sélectionnez « Confirmer la connexion ».",
+  }[lang]:{
+    ru:"Вы запросили вход в личный кабинет Kyrgyzstan360. Откройте ссылку и нажмите «Подтвердить вход».",
+    en:"You requested access to your Kyrgyzstan360 account. Open the link and select “Confirm sign-in”.",
+    it:"Hai richiesto di accedere al tuo account Kyrgyzstan360. Apri il link e seleziona «Conferma accesso».",
+    fr:"Vous avez demandé à accéder à votre compte Kyrgyzstan360. Ouvrez le lien et sélectionnez « Confirmer la connexion ».",
+  }[lang];
+  const help=invitation?{
+    ru:"Если после входа открылся только кабинет, откройте исходную ссылку на маршрут из переписки в этом же браузере.",
+    en:"If you only see your account after signing in, open the original trip link from the chat in the same browser.",
+    it:"Se dopo l’accesso vedi solo il tuo account, apri il link originale dell’itinerario dalla chat nello stesso browser.",
+    fr:"Si seul votre compte s’affiche après la connexion, ouvrez le lien initial de la conversation dans ce même navigateur.",
+  }[lang]:"";
+  const note={
+    ru:"Ссылка действует один раз в течение 15 минут. Не пересылайте её. Если вы не запрашивали вход, просто удалите письмо.",
+    en:"This link works once for 15 minutes. Do not forward it. If you didn’t request it, you can delete this email.",
+    it:"Il link è monouso e vale 15 minuti. Non inoltrarlo. Se non hai richiesto l’accesso, elimina questa email.",
+    fr:"Le lien est valable une seule fois pendant 15 minutes. Ne le transférez pas. Si vous n’êtes pas à l’origine de cette demande, supprimez ce message.",
+  }[lang];
+  const text=[intro,help,note,action,link].filter(Boolean).join("\n\n");
+  const html='<div style="font:16px/1.5 Arial,sans-serif;color:#193832"><p>'+intro+'</p>'+
+    '<p><a style="color:#14594e;font-weight:bold" href="'+htmlLink+'">'+action+'</a></p>'+
+    (help?'<p>'+help+'</p>':'')+'<p>'+note+'</p></div>';
+  const {data,error}=await new Resend(apiKey).emails.send({from,to:email,subject,text,html});
   if(error||!data?.id)throw new Reject(502);
 }
 export async function confirmLink(key:unknown,reminder?:"ru" | "en" | "it" | "fr"){
