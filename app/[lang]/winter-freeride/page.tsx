@@ -27,71 +27,71 @@ const photoAlbum: JourneyArticleImage[] = [
   ...freerideFieldPhotos,
   {
     src: "/winter/expedition/snowboard-group.jpg",
-    alt: { en: "Snowboarders preparing for a descent in the Kyrgyz mountains", fr: "Snowboarders se préparant à une descente dans les montagnes kirghizes", it: "Snowboarders che si preparano per una discesa sulle montagne di Kyrgyz", ru: "Сноубордисты готовятся к спуску в горах Кыргызстана" },
+    alt: { en: "Snowboarders preparing for a descent in the Kyrgyz mountains", fr: "Des snowboardeurs se préparent à descendre dans les montagnes du Kirghizistan", it: "Snowboarder pronti per la discesa tra le montagne del Kirghizistan", ru: "Сноубордисты готовятся к спуску в горах Кыргызстана" },
   },
   {
     src: "/winter/expedition/snowboarders-slope.jpg",
-    alt: { en: "Riders gathering on a snowy slope", fr: "Les cavaliers se rassemblent sur une pente enneigée", it: "Riders che si riuniscono su una pendenza nevosa", ru: "Участники экспедиции на заснеженном склоне" },
+    alt: { en: "Riders gathering on a snowy slope", fr: "Le groupe se rassemble sur un versant enneigé", it: "Il gruppo si ritrova su un pendio innevato", ru: "Участники экспедиции на заснеженном склоне" },
   },
   {
     src: "/winter/expedition/powder-rider.jpg",
-    alt: { en: "Snowboarder riding fresh powder", fr: "Snowboarder en poudre fraîche", it: "Snowboarder in polvere fresca", ru: "Сноубордист спускается по свежему снегу" },
+    alt: { en: "Snowboarder riding fresh powder", fr: "Un snowboardeur en pleine descente dans la poudreuse", it: "Uno snowboarder scende sulla neve fresca", ru: "Сноубордист спускается по свежему снегу" },
   },
   {
     src: "/winter/expedition/group-ski-tour.jpg",
-    alt: { en: "Skiers crossing a wide winter basin", fr: "Skieurs traversant un vaste bassin hivernal", it: "Sciatori che attraversano un ampio bacino invernale", ru: "Лыжники пересекают заснеженную горную долину" },
+    alt: { en: "Skiers crossing a wide winter basin", fr: "Des skieurs traversent une large combe enneigée", it: "Sciatori attraversano un’ampia conca innevata", ru: "Лыжники пересекают заснеженную горную долину" },
   },
   {
     src: "/winter/expedition/ski-descent.jpg",
-    alt: { en: "Skier carving through a bright mountain slope", fr: "Skieur à travers une pente de montagne lumineuse", it: "Intaglio sciistico attraverso un luminoso pendio di montagna", ru: "Лыжник спускается по солнечному горному склону" },
+    alt: { en: "Skier carving through a bright mountain slope", fr: "Un skieur enchaîne les virages sur une pente ensoleillée", it: "Uno sciatore disegna curve su un pendio al sole", ru: "Лыжник спускается по солнечному горному склону" },
   },
   {
     src: "/winter/expedition/winter-panorama.jpg",
-    alt: { en: "Snowy mountain panorama with a snowboard in the foreground", fr: "Panorama montagneux enneigé avec un snowboard au premier plan", it: "Panorama di montagna innevato con uno snowboard in primo piano", ru: "Зимняя панорама гор со сноубордом на переднем плане" },
+    alt: { en: "Snowy mountain panorama with a snowboard in the foreground", fr: "Sommets enneigés et planche de snowboard au premier plan", it: "Cime innevate e una tavola da snowboard in primo piano", ru: "Зимняя панорама гор со сноубордом на переднем плане" },
   },
   {
     src: "/field/snowmobile.webp",
-    alt: { en: "Two snowmobiles approach through low cloud in Jyrgalan", fr: "Deux motoneiges approchent à travers un nuage bas à Jyrgalan", it: "Due motoslitte si avvicinano attraverso la bassa nuvola in Jyrgalan", ru: "Два снегохода выезжают из тумана в Жыргалане" },
+    alt: { en: "Two snowmobiles approach through low cloud in Jyrgalan", fr: "Deux motoneiges émergent du brouillard à Jyrgalan", it: "Due motoslitte emergono dalla nebbia a Jyrgalan", ru: "Два снегохода выезжают из тумана в Жыргалане" },
   },
   {
     src: "/winter/expedition/snowboards-by-lake.jpg",
-    alt: { en: "Snowboards resting beside a frozen mountain lake", fr: "Snowboards se reposant à côté d’un lac de montagne gelé", it: "Snowboards che si riposano accanto a un lago di montagna congelato", ru: "Сноуборды на фоне замёрзшего горного озера" },
+    alt: { en: "Snowboards resting beside a frozen mountain lake", fr: "Planches de snowboard posées au bord d’un lac de montagne gelé", it: "Tavole da snowboard sulla riva di un lago alpino ghiacciato", ru: "Сноуборды на фоне замёрзшего горного озера" },
   },
   {
     src: "/winter/expedition/winter-lake-walk.jpg",
-    alt: { en: "A winter walk beside Issyk-Kul with the mountains beyond", fr: "Une promenade hivernale à côté d’Issyk-Koul avec les montagnes au-delà", it: "Una passeggiata invernale accanto a Issyk-Kul con le montagne oltre", ru: "Зимняя прогулка у Иссык-Куля на фоне гор" },
+    alt: { en: "A winter walk beside Issyk-Kul with the mountains beyond", fr: "Promenade hivernale au bord du lac Issyk-Koul, face aux montagnes", it: "Passeggiata invernale sulle rive del lago Issyk-Kul con le montagne sullo sfondo", ru: "Зимняя прогулка у Иссык-Куля на фоне гор" },
   },
   {
     src: "/winter/expedition/chairlift-snow.jpg",
-    alt: { en: "Chairlift rising through a snowy mountain forest", fr: "Chariot de chaise montant dans une forêt de montagne enneigée", it: "Seggiovia che sale attraverso una foresta di montagna innevata", ru: "Подъёмник проходит через заснеженный горный лес" },
+    alt: { en: "Chairlift rising through a snowy mountain forest", fr: "Un télésiège traverse la forêt enneigée", it: "La seggiovia sale tra gli alberi innevati", ru: "Подъёмник проходит через заснеженный горный лес" },
   },
   {
     src: "/winter/expedition/chairlift-riders.jpg",
-    alt: { en: "Riders on a chairlift above the winter forest", fr: "Des cavaliers sur un télésiège au-dessus de la forêt d’hiver", it: "Riders su una seggiovia sopra la foresta invernale", ru: "Участники экспедиции на подъёмнике над зимним лесом" },
+    alt: { en: "Riders on a chairlift above the winter forest", fr: "Le groupe en télésiège au-dessus de la forêt enneigée", it: "Il gruppo in seggiovia sopra il bosco innevato", ru: "Участники экспедиции на подъёмнике над зимним лесом" },
   },
   {
     src: "/winter/expedition/snowy-forest.jpg",
-    alt: { en: "Snow-covered fir trees in the mountains", fr: "Des sapins enneigés dans les montagnes", it: "Abeti coperti di neve in montagna", ru: "Заснеженные ели в горах" },
+    alt: { en: "Snow-covered fir trees in the mountains", fr: "Sapins enneigés en montagne", it: "Abeti carichi di neve in montagna", ru: "Заснеженные ели в горах" },
   },
   {
     src: "/winter/expedition/horseback-trail.jpg",
-    alt: { en: "Horseback riders following a snowy forest trail", fr: "Des cavaliers à cheval suivant un sentier forestier enneigé", it: "I cavalieri di cavallo seguendo un sentiero bosco innevato", ru: "Всадники идут по заснеженной лесной тропе" },
+    alt: { en: "Horseback riders following a snowy forest trail", fr: "Balade à cheval sur un sentier forestier enneigé", it: "Passeggiata a cavallo su un sentiero innevato nel bosco", ru: "Всадники идут по заснеженной лесной тропе" },
   },
   {
     src: "/winter/expedition/horseback-ridge.jpg",
-    alt: { en: "A horseback ride through a snowy valley", fr: "Une balade à cheval dans une vallée enneigée", it: "Un giro a cavallo attraverso una valle innevata", ru: "Конная прогулка по заснеженной долине" },
+    alt: { en: "A horseback ride through a snowy valley", fr: "Balade à cheval dans une vallée enneigée", it: "Escursione a cavallo in una valle innevata", ru: "Конная прогулка по заснеженной долине" },
   },
   {
     src: "/winter/expedition/horseback-forest.jpg",
-    alt: { en: "Horseback riders in a winter forest", fr: "Cavaliers dans une forêt d’hiver", it: "I cavalieri di cavallo in una foresta invernale", ru: "Всадники в зимнем лесу" },
+    alt: { en: "Horseback riders in a winter forest", fr: "Des cavaliers en forêt en hiver", it: "Cavalieri nel bosco d’inverno", ru: "Всадники в зимнем лесу" },
   },
   {
     src: "/winter/expedition/snowmobile-crossing.jpg",
-    alt: { en: "A snowmobile crossing an open winter basin", fr: "Une motoneige traversant un bassin d’hiver ouvert", it: "Una motoslitta che attraversa un bacino d'inverno aperto", ru: "Снегоход пересекает открытую зимнюю долину" },
+    alt: { en: "A snowmobile crossing an open winter basin", fr: "Une motoneige traverse une vaste combe enneigée", it: "Una motoslitta attraversa un’ampia conca innevata", ru: "Снегоход пересекает открытую зимнюю долину" },
   },
   {
     src: "/winter/expedition/powder-descent.jpg",
-    alt: { en: "A rider descending a powder-covered slope", fr: "Un cavalier descendant une pente recouverte de poudre", it: "Un cavaliere che scende su una pendenza ricoperta di polvere", ru: "Участник спускается по заснеженному склону" },
+    alt: { en: "A rider descending a powder-covered slope", fr: "Descente dans la poudreuse", it: "Discesa sulla neve fresca", ru: "Участник спускается по заснеженному склону" },
   },
 ];
 const videos = [
@@ -131,24 +131,66 @@ const itinerary = {
     ], ""],
   ],
   fr: [
-    ["Jour 1 — Bienvenue au Kirghizistan", ["Rendez-vous à l’aéroport international Manas pour y rencontrer votre guide local et transfert à Bichkek.", "Vérifiez dans votre hôtel, détendez-vous après votre vol, et découvrez votre guide.", "Si vous arrivez tard dans la nuit, nous vous proposons un hébergement pour vous reposer avant le début de l’aventure.", "Nous discuterons de l’itinéraire, vérifierons l’équipement et nous préparerons les prochains jours de conduite."], "Nuitée : Bichkek."],
-    ["Jour 2 — Bichkek, Ak-Sai Canyons, Jeti-Oguz et Karakol", ["Le matin, nous commençons notre voyage vers le lac Issyk-Koul.", "Le long de la rive sud, nous explorerons les fascinants canyons Ak-Sai et profiterons des paysages hivernaux spectaculaires du Kirghizistan.", "Nous visiterons également la célèbre gorge Jeti-Oguz, connue pour ses impressionnantes formations de roches rouges.", "Le soir, nous atteindrons Karakol et nous verrons dans notre logement."], "Nuitée : Karakol."],
-    ["Jour 3 — Station de ski Karakol", ["Notre première journée complète de ski et de snowboard.", "Nous commencerons sur les pistes de ski soignées de Karakol Resort, nous nous échaufferons et évaluerons le niveau de conduite de chacun.", "Nous explorerons les pistes appropriées et, si les conditions et les compétences le permettent, vous présenterons un terrain accessible hors piste.", "Cette journée nous aide à nous préparer aux aventures freerides qui nous attendent."], "Nuitée : Karakol."],
-    ["Jour 4 — Freeride dans la gorge de Karakol", ["Aujourd’hui, nous nous dirigeons vers les montagnes pour notre première journée dédiée au freeride.", "Entouré par les sommets spectaculaires du Tian Shan, Karakol Gorge offre des possibilités de randonnées en arrière-pays passionnantes.", "Notre itinéraire dépendra de la capacité du groupe, des conditions de neige, du temps et de l’évaluation de la sécurité des avalanches.", "Après une journée passionnante dans les montagnes, nous reviendrons pour un repos bien mérité."], "Nuitée : Karakol."],
-    ["Jour 5 — Freeride à Jyrgalan", ["Aujourd’hui, nous découvrirons la vallée de Jyrgalan, l’une des destinations de montagne hivernales bien connues du Kirghizistan.", "Attendez-vous à des paysages spectaculaires et à une autre journée d’exploration freeride.", "Les emplacements et les itinéraires seront choisis en fonction des conditions météorologiques, de la stabilité de la neige et des conditions de sécurité."], "Nuitée : Karakol ou Jyrgalan, selon la logistique."],
-    ["Jour 6 — Ala-Too Resort & Hot Springs", ["Après deux jours de freeride, nous reviendrons au ski de station et au snowboard.", "Nous passerons la journée à explorer les pistes damées de la station Ala-Too et à profiter des paysages montagneux environnants.", "Après avoir roulé, nous nous détendrons dans les sources thermales."], "Nuitée : Karakol."],
-    ["Jour 7 — Équitation, spectacle de chasse à l’aigle et retour à Bichkek", ["Aujourd’hui, nous allons échanger skis et snowboards contre chevaux!", "Profitez d’une promenade à cheval guidée à travers le paysage hivernal de la gorge de Karakol.", "C’est une façon merveilleuse de découvrir les montagnes d’un point de vue différent et de découvrir une partie importante de la culture kirghize.", "Plus tard, découvrez un spectacle traditionnel de chasse à l’aigle et apprenez les anciennes compétences des chasseurs d’aigle kirghizes, connus sous le nom de berkutchi.", "Le spectacle de chasse Eagle est déjà inclus dans votre prix de visite sans frais supplémentaires.", "Après le programme, nous retournerons à Bichkek."], "Nuitée : Bichkek."],
-    ["Jour 8 — Bichkek et départ", ["Si votre horaire de vol le permet, nous profiterons d’une courte visite touristique de Bichkek.", "Ensuite, nous vous transférerons à l’aéroport international de Manas.", "Le calendrier du dernier jour dépend de votre heure de vol."], ""],
+    ["Jour 1 — Arrivée à Bichkek", [
+      "Votre guide vous accueille à l’aéroport international de Manas et vous accompagne à votre hôtel à Bichkek. Même si vous atterrissez en pleine nuit, nous prévoyons une chambre pour que vous puissiez vous reposer.",
+      "Ensemble, nous passons en revue le programme de la semaine et vérifions votre matériel pour les journées en station et les sorties hors-piste.",
+    ], "Nuit à Bichkek."],
+    ["Jour 2 — La rive sud du lac Issyk-Koul", [
+      "Nous quittons Bichkek pour rejoindre Karakol par la rive sud du lac Issyk-Koul. En chemin, nous explorons les canyons d’Ak-Sai, puis nous nous arrêtons au pied des falaises rouges des gorges de Jeti-Oguz. Nous arrivons à Karakol dans la soirée.",
+    ], "Nuit à Karakol."],
+    ["Jour 3 — Premières descentes à la station de Karakol", [
+      "À environ 7 km de la ville, nous prenons le télésiège pour rejoindre les pistes damées qui serpentent entre les épicéas. Après quelques descentes, votre guide voit comment chacun s’adapte aux changements de pente et de neige.",
+      "Si les conditions et le niveau du groupe le permettent, nous pouvons faire un court passage hors-piste. Les montées en chenillette sont prévues les deux jours suivants.",
+    ], "Nuit à Karakol."],
+    ["Jour 4 — Freeride dans les gorges de Karakol", [
+      "Nous rejoignons les gorges de Karakol pour notre première journée de cat-ski. Avant de choisir des pentes adaptées à tout le groupe, votre guide évalue la météo, la visibilité et le risque d’avalanche.",
+      "Le point de départ et le nombre de descentes dépendent de l’enneigement. En fin de journée, nous rentrons à Karakol.",
+    ], "Nuit à Karakol."],
+    ["Jour 5 — Cat-ski dans la vallée de Jyrgalan", [
+      "Nous partons vers l’est, en direction de la vallée de Jyrgalan. Après les consignes du guide et la vérification du matériel, nous prévoyons de monter en chenillette, puis de descendre à ski ou en snowboard avec le guide.",
+      "Selon la visibilité et la stabilité du manteau neigeux, nous choisissons de grandes pentes dégagées ou un itinéraire en forêt. Certains jours, la dernière descente nous ramène jusqu’au village.",
+    ], "Nuit à Karakol ou à Jyrgalan selon l’organisation du séjour."],
+    ["Jour 6 — Pistes d’Ala-Too Resort et sources chaudes", [
+      "Près de Jyrgalan, nous retrouvons les remontées mécaniques d’Ala-Too Resort. Nous choisissons nos descentes parmi les pistes damées ouvertes ce matin-là. Après la dernière, nous profitons d’un bain dans les sources chaudes avant de rentrer à Karakol.",
+    ], "Nuit à Karakol."],
+    ["Jour 7 — Balade à cheval et chasse à l’aigle", [
+      "Nous retournons dans les gorges enneigées de Karakol pour une balade à cheval avec un guide.",
+      "Nous rencontrons ensuite les berkoutchis, les chasseurs à l’aigle kirghiz. Ils nous présentent leur savoir-faire lors d’une démonstration comprise dans le prix du séjour. Nous reprenons la route de Bichkek pour notre dernière nuit.",
+    ], "Nuit à Bichkek."],
+    ["Jour 8 — Bichkek et départ", [
+      "Si l’horaire de votre vol le permet, nous faisons un petit tour de Bichkek avant de vous conduire à l’aéroport international de Manas.",
+    ], ""],
   ],
   it: [
-    ["Giorno 1 — Benvenuti in Kirghizistan", ["Incontra la tua guida locale all'Aeroporto Internazionale di Manas e trasferisciti a Bishkek.", "Controllate il vostro hotel, rilassatevi dopo il vostro volo e conoscete la vostra guida.", "Se arrivate tardi la notte, organizzeremo un alloggio in modo da poter riposare prima che l'avventura inizi.", "Discuteremo dell'itinerario, controlliamo le attrezzature e ci prepareremo per i prossimi giorni di guida."], "Pernottamento: Bishkek."],
-    ["Giorno 2 — Bishkek, Ak-Sai Canyons, Jeti-Oguz e Karakol", ["La mattina, iniziamo il nostro viaggio verso il lago Issyk-Kul.", "Lungo la riva meridionale, esploreremo le affascinanti Canyon Ak-Sai e godremo dei paesaggi invernali del Kirghizistan.", "Visiteremo anche la famosa Gola di Jeti-Oguz, nota per le sue impressionanti formazioni di roccia rossa.", "Di sera, raggiungeremo Karakol e controlliamo il nostro alloggio."], "Pernottamento: Karakol."],
-    ["Giorno 3 — Karakol Ski Resort", ["La nostra prima giornata di sci e snowboard.", "Partiremo sulle piste curate del Karakol Ski Resort, riscaldarci e valutare il livello di guida di tutti.", "Esploreremo piste adatte e, se le condizioni e le competenze permettono, vi introdurrà a terreno di fuoripista accessibile.", "Questo giorno ci aiuta a prepararci per le avventure freeride avanti."], "Pernottamento: Karakol."],
-    ["Giorno 4 — Liberarsi della gola di Karakol", ["Oggi, ci dirigiamo in montagna per la nostra prima giornata dedicata al freeride.", "Circondato dalle spettacolari vette del Tian Shan, Karakol Gorge offre opportunità per l'equitazione di backcountry emozionante.", "Il nostro percorso dipenderà dalla capacità del gruppo, dalle condizioni di neve, dal tempo e dalla valutazione della sicurezza delle valanghe.", "Dopo una giornata emozionante in montagna, torneremo per un po' di riposo ben tenuto."], "Pernottamento: Karakol."],
-    ["Giorno 5 — Liberazione in Jyrgalan", ["Oggi scopriremo la valle di Jyrgalan, una delle famose destinazioni invernali del Kirghizistan.", "Aspettatevi paesaggi spettacolari e un altro giorno di esplorazione freeride.", "Le posizioni e le rotte di equitazione saranno selezionate in base alle condizioni meteo, alla stabilità della neve e alla sicurezza."], "Pernottamento: Karakol o Jyrgalan, a seconda della logistica."],
-    ["Giorno 6 — Ala-Too Resort & Hot Springs", ["Dopo due giorni di freeriding, torneremo allo sci di resort e allo snowboard.", "Passeremo la giornata esplorando le piste curate del Ala-Too Resort e godendo del paesaggio montano circostante.", "Dopo aver cavalcato, ci rilasseremo in sorgenti calde."], "Pernottamento: Karakol."],
-    ["Giorno 7 — Equitazione di cavallo, Caccia di Aquila Mostra & Torna a Bishkek", ["Oggi, scambiamo sci e snowboard per cavalli!", "Godetevi una passeggiata guidata a cavallo attraverso il paesaggio invernale di Karakol Gorge.", "E' un modo meraviglioso per vivere le montagne da una prospettiva diversa e scoprire una parte importante della cultura di Kyrgyz.", "Successivamente, sperimentare un tradizionale Eagle Hunting Show e conoscere le antiche abilità dei cacciatori di aquile Kyrgyz, conosciuto come berkutchi.", "Il Eagle Hunting Show è già incluso nel prezzo del tour senza alcun costo aggiuntivo.", "Dopo il programma, torneremo a Bishkek."], "Pernottamento: Bishkek."],
-    ["Giorno 8 — Bishkek & partenza", ["Se il vostro programma di volo permette, ci godremo un breve tour turistico di Bishkek.", "Dopo, ti trasferiremo all'aeroporto internazionale di Manas.", "L'orario finale dipende dall'orario del volo."], ""],
+    ["Giorno 1 — Arrivo a Bishkek", [
+      "La guida ti accoglie all’aeroporto internazionale di Manas e ti accompagna in hotel a Bishkek. Anche se atterri nel cuore della notte, ti prepariamo una camera per riposare.",
+      "Rivediamo insieme il programma della settimana e controlliamo l’attrezzatura che hai portato per le giornate in pista e in fuoripista.",
+    ], "Notte a Bishkek."],
+    ["Giorno 2 — La sponda sud del lago Issyk-Kul", [
+      "Da Bishkek raggiungiamo Karakol lungo la sponda meridionale del lago Issyk-Kul. Ci fermiamo a esplorare i canyon di Ak-Sai e ad ammirare le pareti di roccia rossa della gola di Jeti-Oguz. Arriviamo a Karakol in serata.",
+    ], "Notte a Karakol."],
+    ["Giorno 3 — Prime discese al Karakol Ski Resort", [
+      "A circa 7 km dalla città prendiamo la seggiovia e iniziamo sulle piste battute tra gli abeti. Bastano alcune discese insieme perché la guida possa valutare come ciascuno affronta i cambi di pendenza e i diversi tipi di neve.",
+      "Se il gruppo è pronto e le condizioni lo permettono, possiamo provare un breve tratto in fuoripista. Le risalite con il gatto delle nevi sono in programma nei due giorni successivi.",
+    ], "Notte a Karakol."],
+    ["Giorno 4 — Freeride nella gola di Karakol", [
+      "Per la prima giornata di catski ci spostiamo nella gola di Karakol. La guida valuta il meteo, la visibilità e il pericolo di valanghe prima di scegliere i pendii adatti a tutto il gruppo.",
+      "Il punto di partenza e il numero di discese dipendono dalle condizioni della neve. A fine giornata rientriamo a Karakol.",
+    ], "Notte a Karakol."],
+    ["Giorno 5 — Catski nella valle di Jyrgalan", [
+      "Puntiamo a est verso la valle di Jyrgalan. Dopo le indicazioni della guida e il controllo dell’attrezzatura, il programma prevede la salita con il gatto delle nevi e la discesa con la guida, sugli sci o sullo snowboard.",
+      "In base alla visibilità e alla stabilità del manto nevoso scegliamo tra ampi pendii aperti e passaggi nel bosco. A volte l’ultima discesa ci porta fino al villaggio.",
+    ], "Notte a Karakol o a Jyrgalan, a seconda dell’organizzazione."],
+    ["Giorno 6 — Le piste di Ala-Too Resort e le sorgenti termali", [
+      "Torniamo a usare gli impianti di risalita ad Ala-Too Resort, vicino a Jyrgalan. Scegliamo tra le piste battute aperte quella mattina e, dopo l’ultima discesa, ci concediamo un bagno alle sorgenti termali prima di rientrare a Karakol.",
+    ], "Notte a Karakol."],
+    ["Giorno 7 — Passeggiata a cavallo e caccia con l’aquila", [
+      "Torniamo nella gola di Karakol per una passeggiata guidata a cavallo tra le montagne innevate.",
+      "Incontriamo poi i berkutchi, i falconieri kirghisi che praticano la caccia con l’aquila. La dimostrazione è inclusa nel prezzo del viaggio. Rientriamo a Bishkek per l’ultima notte.",
+    ], "Notte a Bishkek."],
+    ["Giorno 8 — Bishkek e partenza", [
+      "Se l’orario del volo lo permette, facciamo un breve giro di Bishkek prima di accompagnarti all’aeroporto internazionale di Manas.",
+    ], ""],
   ],
   ru: [
     ["День 1. Добро пожаловать в Кыргызстан", ["Встреча в международном аэропорту Манас и трансфер в Бишкек.", "Заселение в отель, отдых после перелёта и знакомство с гидом. Если вы прилетаете ночью, организуем размещение и отдых перед началом путешествия.", "Обсуждаем программу предстоящей экспедиции, проверяем снаряжение и готовимся к катанию."], "Ночёвка: Бишкек."],
@@ -173,24 +215,24 @@ const itineraryOverview = {
     ["Day 8", "Bishkek", "Airport transfer around your flight time", "—"],
   ],
   fr: [
-    ["Jour 1", "Bichkek", "Arrivée, réunion de guide et vérification de l’équipement", "Bichkek"],
-    ["Jour 2", "Bichkek → Karakol", "Canyons Ak-Sai et gorge de Jeti-Oguz", "M. Karakol"],
-    ["Jour 3", "Station de ski Karakol", "Resort équitation, échauffement et évaluation de groupe", "M. Karakol"],
-    ["Jour 4", "Gorge de Karakol", "Accès ski Cat et une journée dédiée freeride", "M. Karakol"],
-    ["Jour 5", "Vallée de Jyrgalan", "Ski de chat et exploration freeride dans les montagnes", "Karakol ou Jyrgalan"],
-    ["Jour 6", "Ala-Too Resort", "Resort à cheval et sources thermales", "M. Karakol"],
-    ["Jour 7", "Karakol Gorges → Bichkek", "Équitation et spectacle de chasse à l’aigle", "Bichkek"],
-    ["Jour 8", "Bichkek", "Transfert aéroport autour de votre temps de vol", "—"],
+    ["Jour 1", "Bichkek", "Accueil par le guide et vérification du matériel", "Bichkek"],
+    ["Jour 2", "Bichkek → Karakol", "Canyons d’Ak-Sai et gorges de Jeti-Oguz", "Karakol"],
+    ["Jour 3", "Station de Karakol", "Échauffement sur les pistes et évaluation du niveau du groupe", "Karakol"],
+    ["Jour 4", "Gorges de Karakol", "Montée en chenillette et descentes hors-piste", "Karakol"],
+    ["Jour 5", "Vallée de Jyrgalan", "Cat-ski et freeride avec un guide", "Karakol ou Jyrgalan"],
+    ["Jour 6", "Ala-Too Resort", "Ski en station et sources chaudes", "Karakol"],
+    ["Jour 7", "Gorges de Karakol → Bichkek", "Balade à cheval et démonstration de chasse à l’aigle", "Bichkek"],
+    ["Jour 8", "Bichkek", "Transfert à l’aéroport selon l’horaire du vol", "—"],
   ],
   it: [
-    ["Giorno 1", "Bishkek", "Arrivo, guida meeting e controllo attrezzature", "Bishkek"],
-    ["Giorno 2", "Bishkek → Karakol", "Canyon Ak-Sai e Gola di Jeti-Oguz", "Karakol"],
-    ["Giorno 3", "Karakol Ski Resort", "Valutazione del gruppo, del riscaldamento e dell'equitazione del resort", "Karakol"],
-    ["Giorno 4", "Karakol Gorge", "Accesso al Cat e giornata dedicata freeride", "Karakol"],
-    ["Giorno 5", "Valle di Jyrgalan", "Sci di gatto e esplorazione freeride in montagna", "Karakol o Jyrgalan"],
-    ["Giorno 6", "Ala-Too Resort", "Resort equestre e sorgenti termali", "Karakol"],
-    ["Giorno 7", "Karakol Gorge → Bishkek", "Equitazione e Eagle Hunting Show", "Bishkek"],
-    ["Giorno 8", "Bishkek", "Trasferimento aeroporto per il volo", "—"],
+    ["Giorno 1", "Bishkek", "Incontro con la guida e controllo dell’attrezzatura", "Bishkek"],
+    ["Giorno 2", "Bishkek → Karakol", "Canyon di Ak-Sai e gola di Jeti-Oguz", "Karakol"],
+    ["Giorno 3", "Karakol Ski Resort", "Riscaldamento in pista e valutazione del livello del gruppo", "Karakol"],
+    ["Giorno 4", "Gola di Karakol", "Risalita con il gatto delle nevi e discese in fuoripista", "Karakol"],
+    ["Giorno 5", "Valle di Jyrgalan", "Catski e freeride con la guida", "Karakol o Jyrgalan"],
+    ["Giorno 6", "Ala-Too Resort", "Sci in pista e sorgenti termali", "Karakol"],
+    ["Giorno 7", "Gola di Karakol → Bishkek", "Passeggiata a cavallo e dimostrazione di caccia con l’aquila", "Bishkek"],
+    ["Giorno 8", "Bishkek", "Trasferimento in aeroporto in base all’orario del volo", "—"],
   ],
   ru: [
     ["День 1", "Бишкек", "Прилёт, встреча с гидом и проверка снаряжения", "Бишкек"],
@@ -263,76 +305,97 @@ const copy = {
     excludes: ["Lunches and dinners.", "Personal expenses.", "Personal purchases."],
   },
   fr: {
-  title: "Freeride à Jyrgalan et Karakol en ski et snowboard",
-  subtitle: "8 jours et 7 nuits au départ de Bichkek. Au programme, les stations de Karakol et d’Ala-Too près de Jyrgalan, puis deux journées de freeride avec montée en chenillette selon les conditions. Groupe privé de 3 personnes maximum.",
-  plan: "Préparer mon voyage",
-  home: "Accueil",
-  facts: [
-    [
-      "Durée",
-      "8 jours / 7 nuits"
+    title: "Freeride au Kirghizistan, de Karakol à Jyrgalan",
+    subtitle: "Huit jours au Kirghizistan avec votre guide privé de ski et de snowboard. Vous commencez sur les pistes de Karakol. Deux journées de cat-ski sont ensuite prévues en montagne, avant les dernières descentes à Ala-Too Resort.",
+    plan: "Préparer mon voyage",
+    home: "Accueil",
+    facts: [
+      ["Durée", "8 jours / 7 nuits"],
+      ["Groupe privé", "1 à 3 personnes"],
+      ["Itinéraire", "Bichkek — Karakol — Bichkek"],
+      ["Ski et snowboard", "2 jours en station · 2 jours de cat-ski prévus"],
     ],
-    [
-      "Groupe",
-      "1 à 3 personnes"
+    introTitle: "Le cat-ski à Jyrgalan et près de Karakol",
+    intro: "En cat-ski, vous montez dans la cabine d’une chenillette aménagée pour les passagers, puis vous redescendez hors-piste à ski ou en snowboard avec votre guide. Nous prévoyons une journée dans les gorges de Karakol et une autre dans la vallée de Jyrgalan. Si la météo, la stabilité du manteau neigeux ou le risque d’avalanche l’exigent, votre guide peut changer d’itinéraire ou proposer une autre activité.",
+    dayByDay: "Vos huit jours au Kirghizistan",
+    video: "Le séjour en vidéo",
+    included: "Le prix comprend",
+    excluded: "À votre charge",
+    prices: "Tarif du séjour privé",
+    priceNote: "Ce tarif indicatif couvre les huit jours pour l’ensemble de votre groupe. Le devis final dépend de vos dates, du nombre de participants et des prestations choisies.",
+    availabilityTitle: "Choisissez votre date de départ",
+    availabilityIntro: "Sélectionnez les dates de votre séjour de huit jours pour nous demander s’il reste de la place.",
+    availabilityNote: "Départs prévus du 15 décembre 2026 au 15 mars 2027.",
+    viewDates: "Voir les dates de départ",
+    chooseDate: "Choisir ces dates",
+    customize: "Envie de passer plus de temps sur les pistes ?",
+    customizeText: "Dites-moi comment vous aimeriez répartir vos journées entre les pistes damées et le hors-piste. J’adapte le programme au niveau de votre groupe et à votre budget.",
+    customizeStrong: "Envoyez-moi vos dates, le nombre de participants et votre budget pour recevoir un itinéraire et un devis sur mesure.",
+    customButton: "Personnaliser mon séjour",
+    final: "On prépare votre séjour au ski ?",
+    book: "Réserver ce séjour",
+    gallery: "Photos du séjour en hiver",
+    price: "pour le groupe privé",
+    unsuitable: "Une expérience du hors-piste est indispensable. Avant le départ, nous discuterons de votre niveau à ski ou en snowboard.",
+    includes: [
+      "Accueil à l’aéroport et transferts aller-retour.",
+      "Transport privé pendant tout le séjour.",
+      "7 nuits avec petit déjeuner.",
+      "Accompagnement par un guide de ski et de snowboard.",
+      "Deux journées sur les pistes en station.",
+      "Deux journées de freeride encadrées.",
+      "Balade à cheval avec un guide.",
+      "Démonstration de chasse traditionnelle à l’aigle.",
+      "Visites en cours de route.",
     ],
-    [
-      "Itinéraire",
-      "Bichkek — Karakol — Bichkek"
+    excludes: ["Déjeuners et dîners.", "Dépenses personnelles.", "Achats personnels."],
+  },
+  it: {
+    title: "Freeride in Kirghizistan, da Karakol a Jyrgalan",
+    subtitle: "Otto giorni in Kirghizistan con una guida privata di sci e snowboard. Iniziamo sulle piste di Karakol, poi abbiamo in programma due giornate di catski in montagna. Per le ultime discese ci spostiamo sulle piste di Ala-Too Resort.",
+    plan: "Organizza il viaggio",
+    home: "Home",
+    facts: [
+      ["Durata", "8 giorni / 7 notti"],
+      ["Gruppo privato", "Da 1 a 3 persone"],
+      ["Itinerario", "Bishkek — Karakol — Bishkek"],
+      ["Sci e snowboard", "2 giorni in pista · 2 giorni di catski in programma"],
     ],
-    [
-      "Ski et snowboard",
-      "2 jours en station · 2 jours de freeride en chenillette prévus"
-    ]
-  ],
-  introTitle: "Une expédition privée en hiver",
-  intro: "Vous alternerez les pistes des stations, le hors-piste et les rencontres avec les habitants. Votre guide adaptera les sorties en freeride au niveau du groupe, à la météo, à la stabilité du manteau neigeux et aux conditions de sécurité.",
-  itinerary: "Huit jours en montagne",
-  routeAtAGlance: "Le parcours en bref",
-  routeIntro: "Retrouvez les étapes, les activités et les hébergements de chaque journée.",
-  dayByDay: "Le programme détaillé",
-  overnight: "Nuit à",
-  itineraryNote: "L’ordre des étapes et les activités peuvent changer selon la météo, l’enneigement et les conditions de sécurité.",
-  programStart: "Départ",
-  programStartValue: "Aéroport international de Manas",
-  programFinish: "Arrivée",
-  programFinishValue: "Aéroport international de Manas",
-  video: "L’expédition en vidéo",
-  included: "Ce qui est inclus",
-  excluded: "Non inclus",
-  prices: "Tarif de l’expédition",
-  priceNote: "Tarif indicatif pour ce séjour privé de 8 jours. Le devis final dépend de vos dates, de la taille de votre groupe et des prestations choisies.",
-  availabilityTitle: "Choisissez votre départ",
-  availabilityIntro: "Sélectionnez une date de départ pour votre séjour de 8 jours.",
-  availabilityNote: "Départs prévus du 15 décembre 2026 au 15 mars 2027.",
-  viewDates: "Voir les dates de départ",
-  chooseDate: "Choisir ces dates",
-  customize: "Un séjour à votre rythme",
-  customizeText: "Nous pouvons adapter ce programme de 8 jours à votre budget, à vos dates et à votre niveau en ski ou en snowboard. Vous choisissez aussi le temps que vous souhaitez passer sur piste et en freeride.",
-  customizeStrong: "Indiquez vos dates, votre budget et le nombre de participants pour recevoir une proposition personnalisée.",
-  customButton: "Personnaliser mon séjour",
-  final: "Prêt à partir en montagne ?",
-  book: "Réserver ce circuit",
-  gallery: "Photos de l’expédition",
-  price: "par groupe privé",
-  unsuitable: "Ce séjour demande une première expérience en freeride. Nous évaluerons votre niveau avant le départ.",
-  includes: [
-    "Accueil et transfert aller-retour à l’aéroport.",
-    "Transport privé pendant tout le séjour.",
-    "7 nuits avec petit déjeuner.",
-    "Accompagnement par un guide de ski et de snowboard.",
-    "Deux jours sur les pistes en station.",
-    "Deux journées de freeride encadrées.",
-    "Promenade à cheval avec un guide.",
-    "Démonstration de chasse à l’aigle.",
-    "Visites en cours de route."
-  ],
-  excludes: [
-    "Déjeuners et dîners.",
-    "Dépenses personnelles.",
-    "Achats personnels."
-  ]
-}, it: { title: "Jyrgalan & Karakol Freeride — Sci invernale & Snowboard Expedition", subtitle: "8 giorni / 7 notti da Bishkek: Karakol Ski Resort, Ala-Too Resort vicino a Jyrgalan e due giorni di freeride cat-ski programmati. Gruppi privati fino a 3 persone.", plan: "Organizza il viaggio", home: "Home", facts: [["Durata", "8 giorni / 7 notti"], ["Gruppo", "1–3 ospiti"], ["Percorso", "Bishkek — Karakol — Bishkek"], ["Equitazione", "2 giorni di ricorso · 2 giorni di cat-ski programmati"]], introTitle: "Una spedizione invernale privata", intro: "Un viaggio invernale guidato attraverso il Kirghizistan, bilanciando lo sci e lo snowboard, l'esplorazione freeride e il tempo con la cultura locale. I piani e le rotte Freeride sono sempre selezionati in base alle capacità del gruppo, alle condizioni meteo, alla stabilità della neve e alla sicurezza.", itinerary: "Otto giorni in montagna", routeAtAGlance: "Il tuo percorso a colpo d'occhio", routeIntro: "Un piano facile da usare, dove ogni giorno ti porta, cosa succede lì e dove passi la notte.", dayByDay: "Il programma completo", overnight: "Pernottamento", itineraryNote: "Le attività di ordine e montagna possono cambiare con condizioni meteo, neve e valutazioni di sicurezza.", programStart: "Inizia", programStartValue: "Aeroporto Internazionale di Manas", programFinish: "Finitura", programFinishValue: "Aeroporto Internazionale di Manas", video: "Guarda il video della spedizione", included: "Cosa è incluso", excluded: "Non incluso", prices: "Prezzo di spedizione", priceNote: "Prezzo indicativo per questa spedizione privata di 8 giorni. Il preventivo finale dipende da date, dimensioni del gruppo e dettagli selezionati.", availabilityTitle: "Scegli la data di inizio", availabilityIntro: "Scegli una delle partenze per la spedizione di 8 giorni.", availabilityNote: "Le partenze programmate sono effettuate dal 15 dicembre 2026 al 15 marzo 2027.", viewDates: "Visualizza le partenze programmate", chooseDate: "Scegli queste date", customize: "La tua avventura, la tua strada", customizeText: "Questo itinerario di 8 giorni è solo un esempio di un'avventura invernale in Kirghizistan. Possiamo personalizzare pienamente l'esperienza per soddisfare il vostro budget, livello di guida, preferenze di viaggio, date preferite e il saldo di piste freeriding e curate.", customizeStrong: "Dicci il tuo budget, la dimensione del gruppo e le date preferite, e creeremo un itinerario personalizzato e una quotazione.", customButton: "Personalizza il mio viaggio invernale", final: "Pronti per la tua avventura invernale?", book: "Prenota questo tour", gallery: "Foto della spedizione invernale", price: "per spedizione privata", unsuitable: "Equitazione di idoneità e le competenze necessarie sono valutate prima del viaggio; questa spedizione non è progettata per principianti freeride completi.", includes: ["Trasferimento aeroporto e partenza.", "Trasporto privato durante il viaggio.", "7 notti di alloggio con colazione.", "Servizi di guida sci e snowboard.", "Due giorni di gite in resort.", "Due giorni di freeride organizzati.", "Equitazione guidata.", "Tradizionale spettacolo di caccia all'Aquila.", "Il turista si ferma lungo il percorso."], excludes: ["Pranzo e cene.", "Spese personali.", "Acquisti personali."] },
+    introTitle: "Il catski a Jyrgalan e nei dintorni di Karakol",
+    intro: "Con il catski sali in quota nella cabina passeggeri di un gatto delle nevi e scendi in fuoripista con la guida, sugli sci o sullo snowboard. Abbiamo in programma una giornata nella gola di Karakol e una nella valle di Jyrgalan. Se il meteo, la stabilità del manto nevoso o il pericolo di valanghe lo richiedono, la guida può cambiare itinerario o proporre un’altra attività.",
+    dayByDay: "I tuoi otto giorni in Kirghizistan",
+    video: "Il viaggio in video",
+    included: "Cosa comprende il prezzo",
+    excluded: "Cosa resta a tuo carico",
+    prices: "Prezzo del viaggio privato",
+    priceNote: "Il prezzo indicativo copre gli otto giorni di viaggio per tutto il gruppo. Il preventivo finale dipende dalle date, dal numero di partecipanti e dai servizi scelti.",
+    availabilityTitle: "Scegli la data di partenza",
+    availabilityIntro: "Seleziona le date del viaggio di otto giorni per chiedere la disponibilità.",
+    availabilityNote: "Partenze previste dal 15 dicembre 2026 al 15 marzo 2027.",
+    viewDates: "Vedi le date di partenza",
+    chooseDate: "Scegli queste date",
+    customize: "Preferisci passare più tempo in pista?",
+    customizeText: "Dimmi quanto tempo vorresti dedicare alle piste battute e quanto al fuoripista. Posso adattare il programma all’esperienza del tuo gruppo e al tuo budget.",
+    customizeStrong: "Mandami le date, il numero di partecipanti e il budget per ricevere un itinerario e un preventivo su misura.",
+    customButton: "Personalizza il viaggio",
+    final: "Organizziamo il tuo viaggio sulla neve?",
+    book: "Prenota il viaggio",
+    gallery: "Foto del viaggio invernale",
+    price: "per l’intero gruppo privato",
+    unsuitable: "Per partecipare serve esperienza in fuoripista. Prima della partenza parleremo del tuo livello sugli sci o sullo snowboard.",
+    includes: [
+      "Accoglienza e trasferimenti da e per l’aeroporto.",
+      "Trasporto privato per tutto il viaggio.",
+      "7 pernottamenti con colazione.",
+      "Accompagnamento di una guida di sci e snowboard.",
+      "Due giornate sulle piste.",
+      "Due giornate di freeride con la guida.",
+      "Passeggiata a cavallo con guida.",
+      "Dimostrazione di caccia tradizionale con l’aquila.",
+      "Soste per le visite lungo il percorso.",
+    ],
+    excludes: ["Pranzi e cene.", "Spese personali.", "Acquisti personali."],
+  },
   ru: { title: "Фрирайд в Джыргалане и Караколе — зимняя экспедиция", subtitle: "8 дней / 7 ночей из Бишкека: горнолыжная база Каракол, Ала-Тоо Резорт в районе Жыргалана и два плановых дня кэтски-фрирайда. Индивидуальные группы до 3 человек.", plan: "Спланировать поездку", home: "Главная", facts: [["Продолжительность", "8 дней / 7 ночей"], ["Группа", "1–3 человека"], ["Маршрут", "Бишкек — Каракол — Бишкек"], ["Катание", "2 дня на курортах · 2 плановых дня кэтски-фрирайда"]], introTitle: "Индивидуальная зимняя экспедиция", intro: "Путешествие с гидом по Кыргызстану, где катание на лыжах и сноубордах на курортах и фрирайд сочетаются с культурными открытиями. План фрирайда и маршруты всегда выбираются с учётом уровня группы, погоды, устойчивости снега и условий безопасности.", itinerary: "Восемь дней в горах", routeAtAGlance: "Маршрут по дням", routeIntro: "Короткий и понятный план: куда мы едем, что происходит в этот день и где ночуем.", dayByDay: "Подробная программа", overnight: "Ночёвка", itineraryNote: "Порядок программы и горные активности могут меняться в зависимости от погоды, состояния снега и оценки безопасности.", programStart: "Старт", programStartValue: "Международный аэропорт Манас", programFinish: "Финиш", programFinishValue: "Международный аэропорт Манас", video: "Видео из экспедиции", included: "Что включено", excluded: "Не включено", prices: "Стоимость экспедиции", priceNote: "Ориентировочная стоимость этой 8-дневной частной экспедиции. Итоговая цена зависит от дат, состава группы и выбранных деталей.", availabilityTitle: "Выберите дату начала", availabilityIntro: "Выберите одну из запланированных дат начала 8-дневной экспедиции.", availabilityNote: "Запланированные старты: с 15 декабря 2026 года по 15 марта 2027 года.", viewDates: "Показать даты стартов", chooseDate: "Выбрать эти даты", customize: "Ваше путешествие — ваши правила", customizeText: "Эта 8-дневная программа — один из вариантов зимнего путешествия по Кыргызстану. Мы можем полностью адаптировать маршрут под ваш бюджет, уровень катания, пожелания, даты и соотношение фрирайда с подготовленными трассами.", customizeStrong: "Расскажите нам свой бюджет, количество участников и желаемые даты — мы составим индивидуальную программу и рассчитаем её стоимость.", customButton: "Создать свой зимний тур", final: "Готовы к зимнему приключению?", book: "Забронировать этот тур", gallery: "Фотографии зимней экспедиции", price: "за частную экспедицию", unsuitable: "Перед поездкой оцениваются необходимый уровень и навыки катания; эта экспедиция не предназначена для начинающих фрирайдеров.", includes: ["Встреча и трансфер в аэропорт.", "Транспортное сопровождение по маршруту.", "7 ночей проживания с завтраками.", "Услуги горнолыжного гида для лыжников и сноубордистов.", "Два дня катания на горнолыжных курортах.", "Два дня организованного фрирайда.", "Конная прогулка.", "Eagle Hunting Show.", "Посещение достопримечательностей по программе."], excludes: ["Обеды и ужины.", "Личные расходы.", "Личные покупки."] },
 } as const;
 
@@ -344,35 +407,47 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/winter-fre
 
 export default async function WinterFreeride({ params }: PageProps<"/[lang]/winter-freeride">) {
   const { lang } = await params; if (!isLocale(lang)) notFound(); const t = copy[lang];
-  const plan = (travelers?: number, custom = false, dates = "") => ({ pathname: "/plan-your-trip", query: { source: "winter-freeride-8-days", duration: "8", ...(travelers ? { travelers: String(travelers) } : {}), ...(dates ? { dates } : {}), trip: custom ? (lang === "fr" ? "Je voudrais un voyage d’hiver personnalisé: budget, dates, taille du groupe, et mélange préféré de freeride et de villégiature." : lang === "it" ? "Vorrei un viaggio invernale personalizzato: budget, date, dimensione del gruppo, e mix preferito di freeride e gita di resort." : lang === "ru" ? "Хочу индивидуальный зимний тур: бюджет, даты, количество участников и соотношение фрирайда и курортного катания." : "I would like a custom winter trip: budget, dates, group size, and preferred mix of freeride and resort riding.") : (lang === "fr" ? "Je voudrais réserver la 8-day Winter Ski & Snowboard Expédition." : lang === "it" ? "Vorrei prenotare la 8 giorni di Winter Ski & Snowboard Expedition." : lang === "ru" ? "Хочу забронировать 8-дневную зимнюю горнолыжную экспедицию по Кыргызстану." : "I would like to book the 8-day Winter Ski & Snowboard Expedition.") } });
+  const plan = (travelers?: number, custom = false, dates = "") => ({ pathname: "/plan-your-trip", query: { source: "winter-freeride-8-days", duration: "8", ...(travelers ? { travelers: String(travelers) } : {}), ...(dates ? { dates } : {}), trip: custom ? (lang === "fr" ? "Je souhaite organiser un séjour sur mesure à Karakol et à Jyrgalan selon nos dates, notre budget, la taille de notre groupe et le temps souhaité sur piste et hors-piste." : lang === "it" ? "Vorrei organizzare un viaggio su misura a Karakol e Jyrgalan in base alle date, al budget, al numero di partecipanti e al tempo da dedicare alla pista e al fuoripista." : lang === "ru" ? "Хочу индивидуальный зимний тур: бюджет, даты, количество участников и соотношение фрирайда и курортного катания." : "I would like a custom winter trip: budget, dates, group size, and preferred mix of freeride and resort riding.") : (lang === "fr" ? "Je souhaite réserver le séjour freeride de 8 jours à Karakol et à Jyrgalan, au Kirghizistan." : lang === "it" ? "Vorrei prenotare il viaggio freeride di 8 giorni a Karakol e Jyrgalan, in Kirghizistan." : lang === "ru" ? "Хочу забронировать 8-дневную зимнюю горнолыжную экспедицию по Кыргызстану." : "I would like to book the 8-day Winter Ski & Snowboard Expedition.") } });
   return <main className="winter-page journey-detail--article">
-    <header className="k360-header winter-site-header"><Link className="k360-brand" href="/"><SiteMark/></Link><nav className="k360-desktop-nav" aria-label="Primary navigation"><HomeNavLinks /><Messengers compact /><LanguageSwitcher inline /><Link className="k360-header-cta" href="/plan-your-trip">{t.plan}</Link></nav><div className="k360-mobile-actions"><LanguageSwitcher inline /><MobileNav className="k360-mobile-menu"><nav aria-label="Mobile navigation"><HomeNavLinks /><Link className="k360-mobile-menu-cta" href="/plan-your-trip">{t.plan}</Link><Messengers /></nav></MobileNav></div></header>
-    <div className="winter-shell"><nav className="winter-breadcrumbs" aria-label="Breadcrumbs"><BackButton inline /><span>/</span><Link href="/">{t.home}</Link><span>/</span><span>{t.title}</span></nav><header className="winter-heading"><h1>{t.title}</h1><p>{t.subtitle}</p><dl>{t.facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></header><figure className="winter-hero"><Image src="/winter/expedition/group-ski-tour.jpg" alt={lang === "fr" ? "Un groupe de coureurs sur une montagne enneigée" : lang === "it" ? "Un gruppo di cavalieri su una montagna innevata" : lang === "ru" ? "Группа райдеров на заснеженном склоне" : "A group of riders on a snowy mountainside"} fill priority sizes="(max-width: 800px) calc(100vw - 34px), 1160px" /></figure></div>
+    <header className="k360-header winter-site-header"><Link className="k360-brand" href="/"><SiteMark/></Link><nav className="k360-desktop-nav" aria-label={lang === "fr" ? "Navigation principale" : lang === "it" ? "Navigazione principale" : "Primary navigation"}><HomeNavLinks /><Messengers compact /><LanguageSwitcher inline /><Link className="k360-header-cta" href="/plan-your-trip">{t.plan}</Link></nav><div className="k360-mobile-actions"><LanguageSwitcher inline /><MobileNav className="k360-mobile-menu"><nav aria-label={lang === "fr" ? "Menu mobile" : lang === "it" ? "Menu per dispositivi mobili" : "Mobile navigation"}><HomeNavLinks /><Link className="k360-mobile-menu-cta" href="/plan-your-trip">{t.plan}</Link><Messengers /></nav></MobileNav></div></header>
+    <div className="winter-shell"><nav className="winter-breadcrumbs" aria-label={lang === "fr" ? "Fil d’Ariane" : lang === "it" ? "Percorso di navigazione" : "Breadcrumbs"}><BackButton inline /><span>/</span><Link href="/">{t.home}</Link><span>/</span><span>{t.title}</span></nav><header className="winter-heading"><h1>{t.title}</h1><p>{t.subtitle}</p><dl>{t.facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></header><figure className="winter-hero"><Image src="/winter/expedition/group-ski-tour.jpg" alt={lang === "fr" ? "Un groupe de skieurs traverse une combe enneigée au Kirghizistan" : lang === "it" ? "Un gruppo di sciatori attraversa una conca innevata in Kirghizistan" : lang === "ru" ? "Группа райдеров на заснеженном склоне" : "A group of riders on a snowy mountainside"} fill priority sizes="(max-width: 800px) calc(100vw - 34px), 1160px" /></figure></div>
     <TourRouteMap route={getTourRoute("winter-freeride")!} lang={lang} />
     <article className="winter-content">
       <section><h2>{t.introTitle}</h2><p>{t.intro}</p><p className="winter-suitability">{t.unsuitable}</p></section>
       <section>
         <h2>{t.dayByDay}</h2>
-        <ol className="winter-itinerary">{itinerary[lang].map(([heading, paragraphs, overnight], index) => { const overview = itineraryOverview[lang][index]; return <li key={heading}><details open={index === 0}><summary><span className="winter-detail-day">{overview[0]}</span><span className="winter-detail-summary"><strong>{heading.replace(/^Day \d+ — |^День \d+\. /, "")}</strong><small>{overview[1]} · {overnight || (lang === "fr" ? "jour de départ" : lang === "it" ? "giorno di partenza" : lang === "ru" ? "день вылета" : "departure day")}</small></span><i aria-hidden="true" /></summary><div className="winter-itinerary-detail">{paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</div></details></li>; })}</ol>
+        <ol className="winter-itinerary">{itinerary[lang].map(([heading, paragraphs, overnight], index) => { const overview = itineraryOverview[lang][index]; return <li key={heading}><details open={index === 0}><summary><span className="winter-detail-day">{overview[0]}</span><span className="winter-detail-summary"><strong>{heading.replace(/^(?:Day|Jour|Giorno) \d+ — |^День \d+\. /, "")}</strong><small>{overview[1]} · {overnight || (lang === "fr" ? "jour de départ" : lang === "it" ? "giorno di partenza" : lang === "ru" ? "день вылета" : "departure day")}</small></span><i aria-hidden="true" /></summary><div className="winter-itinerary-detail">{paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</div></details></li>; })}</ol>
       </section>
-      <section className="winter-availability" aria-labelledby="winter-availability-title"><div className="winter-availability-heading"><div><span className="winter-section-kicker">{lang === "fr" ? "DATES DE DÉBUT · Hiver 2026/27" : lang === "it" ? "DIRITTI DI START · INTERNO 2026/27" : lang === "ru" ? "СТАРТЫ · ЗИМА 2026/27" : "START DATES · WINTER 2026/27"}</span><h2 id="winter-availability-title">{t.availabilityTitle}</h2><p>{t.availabilityIntro}</p></div><span className="winter-availability-note">{t.availabilityNote}</span></div><details className="winter-availability-details"><summary><span>{t.viewDates}</span><i aria-hidden="true" /></summary><div className="winter-calendar" role="list">{expeditionDates.map((date) => <Link key={date.start} className="winter-calendar-card" role="listitem" href={plan(undefined, false, `${date.start} — ${date.end}`)}><strong>{date[lang]}</strong><small>{lang === "fr" ? "8 jours" : lang === "it" ? "8 giorni" : lang === "ru" ? "8 дней" : "8 days"}</small><span className="winter-calendar-cta">{t.chooseDate}</span></Link>)}</div></details></section>
-      {lang === "en" && (
+      <section className="winter-availability" aria-labelledby="winter-availability-title"><div className="winter-availability-heading"><div><span className="winter-section-kicker">{lang === "fr" ? "DÉPARTS · HIVER 2026/27" : lang === "it" ? "PARTENZE · INVERNO 2026/27" : lang === "ru" ? "СТАРТЫ · ЗИМА 2026/27" : "START DATES · WINTER 2026/27"}</span><h2 id="winter-availability-title">{t.availabilityTitle}</h2><p>{t.availabilityIntro}</p></div><span className="winter-availability-note">{t.availabilityNote}</span></div><details className="winter-availability-details"><summary><span>{t.viewDates}</span><i aria-hidden="true" /></summary><div className="winter-calendar" role="list">{expeditionDates.map((date) => <Link key={date.start} className="winter-calendar-card" role="listitem" href={plan(undefined, false, `${date.start} — ${date.end}`)}><strong>{date[lang]}</strong><small>{lang === "fr" ? "8 jours" : lang === "it" ? "8 giorni" : lang === "ru" ? "8 дней" : "8 days"}</small><span className="winter-calendar-cta">{t.chooseDate}</span></Link>)}</div></details></section>
+      {lang !== "ru" && (
         <section className="winter-riding-notes" aria-labelledby="riding-notes">
-          <h2 id="riding-notes">Before you pack</h2>
-          <p><strong>Tell me about your last off-piste day.</strong> Where did you ride, what was the snow like and how did you find it? That helps me plan for everyone in your group. You can see how a day in the valley unfolds in <Link href="/journeys/freeride-in-jyrgalan">my Jyrgalan trip report</Link>.</p>
-          <p><strong>Check your kit.</strong> Let me know what you’re bringing and what you need to rent. For the freeride days, check that everyone has an avalanche transceiver, shovel and probe and knows how to use them. Confirm with your insurer that your cover includes off-piste riding and mountain rescue.</p>
-          <p><strong>Check the lifts.</strong> Before heading to Ala-Too, I check <a href="https://alatooresort.kg/en/lifts/" target="_blank" rel="noopener noreferrer">which lifts and runs are open</a>. Watch <a href="https://www.instagram.com/zakirov_emil_trvl/reel/Dg1iHeyoGCi/" target="_blank" rel="noopener noreferrer">my morning preparations</a> and <a href="https://www.instagram.com/zakirov_emil_trvl/reel/DgxAvfMIQZ5/" target="_blank" rel="noopener noreferrer">my runs at Ala-Too</a> on Instagram.</p>
-          <p>For a day exploring the mountains without skis, ask about a separate <Link href="/experiences/skiing-freeride#karkyra">snowmobile tour in Karkyra</Link>.</p>
+          <h2 id="riding-notes">{lang === "fr" ? "Avant de faire vos bagages" : lang === "it" ? "Prima di preparare i bagagli" : "Before you pack"}</h2>
+          {lang === "fr" ? <>
+            <p><strong>Racontez-moi votre dernière sortie hors-piste.</strong> Où avez-vous skié, comment était la neige et quelles difficultés avez-vous rencontrées ? Vos réponses m’aident à choisir des itinéraires pour tout le groupe. Pour vous faire une idée de la journée, lisez <Link href="/journeys/freeride-in-jyrgalan">le récit de ma sortie à Jyrgalan</Link>.</p>
+            <p><strong>Faites le point sur le matériel.</strong> Dites-moi ce que vous apportez et ce que vous souhaitez louer. Pour le freeride, chacun doit avoir un détecteur de victimes d’avalanche (DVA), une pelle et une sonde, et savoir s’en servir. Vérifiez auprès de votre assureur que votre contrat couvre le hors-piste et les secours en montagne.</p>
+            <p><strong>Vérifiez l’ouverture des pistes.</strong> Avant de partir pour Ala-Too, je vérifie <a href="https://alatooresort.kg/en/lifts/" target="_blank" rel="noopener noreferrer">quelles pistes et remontées sont ouvertes</a>. Sur Instagram, je vous montre <a href="https://www.instagram.com/zakirov_emil_trvl/reel/Dg1iHeyoGCi/" target="_blank" rel="noopener noreferrer">mes préparatifs du matin</a> et <a href="https://www.instagram.com/zakirov_emil_trvl/reel/DgxAvfMIQZ5/" target="_blank" rel="noopener noreferrer">mes descentes à Ala-Too</a>.</p>
+            <p>Envie de passer une journée en montagne sans les skis ? Je peux aussi vous proposer une <Link href="/experiences/skiing-freeride#karkyra">sortie en motoneige à Karkyra</Link>, à réserver séparément.</p>
+          </> : lang === "it" ? <>
+            <p><strong>Raccontami la tua ultima uscita in fuoripista.</strong> Dove hai sciato, che neve hai trovato e quali difficoltà hai incontrato? Mi aiuta a scegliere le discese adatte a tutto il gruppo. Per farti un’idea di come si svolge la giornata, leggi <Link href="/journeys/freeride-in-jyrgalan">il racconto della mia uscita a Jyrgalan</Link>.</p>
+            <p><strong>Controlla l’attrezzatura.</strong> Dimmi cosa porti e cosa ti serve a noleggio. Per il freeride, verifica che tutti abbiano un apparecchio di ricerca in valanga (ARTVA), una pala e una sonda e sappiano usarli. Chiedi alla tua assicurazione se la polizza copre il fuoripista e il soccorso in montagna.</p>
+            <p><strong>Verifica l’apertura degli impianti.</strong> Prima di partire per Ala-Too controllo <a href="https://alatooresort.kg/en/lifts/" target="_blank" rel="noopener noreferrer">quali piste e impianti sono aperti</a>. Su Instagram puoi vedere <a href="https://www.instagram.com/zakirov_emil_trvl/reel/Dg1iHeyoGCi/" target="_blank" rel="noopener noreferrer">come mi preparo al mattino</a> e <a href="https://www.instagram.com/zakirov_emil_trvl/reel/DgxAvfMIQZ5/" target="_blank" rel="noopener noreferrer">le mie discese ad Ala-Too</a>.</p>
+            <p>Se vuoi trascorrere una giornata in montagna senza sci, chiedimi dell’<Link href="/experiences/skiing-freeride#karkyra">escursione in motoslitta a Karkyra</Link>. Si prenota a parte.</p>
+          </> : <>
+            <p><strong>Tell me about your last off-piste day.</strong> Where did you ride, what was the snow like and how did you find it? That helps me plan for everyone in your group. You can see how a day in the valley unfolds in <Link href="/journeys/freeride-in-jyrgalan">my Jyrgalan trip report</Link>.</p>
+            <p><strong>Check your kit.</strong> Let me know what you’re bringing and what you need to rent. For the freeride days, check that everyone has an avalanche transceiver, shovel and probe and knows how to use them. Confirm with your insurer that your cover includes off-piste riding and mountain rescue.</p>
+            <p><strong>Check the lifts.</strong> Before heading to Ala-Too, I check <a href="https://alatooresort.kg/en/lifts/" target="_blank" rel="noopener noreferrer">which lifts and runs are open</a>. Watch <a href="https://www.instagram.com/zakirov_emil_trvl/reel/Dg1iHeyoGCi/" target="_blank" rel="noopener noreferrer">my morning preparations</a> and <a href="https://www.instagram.com/zakirov_emil_trvl/reel/DgxAvfMIQZ5/" target="_blank" rel="noopener noreferrer">my runs at Ala-Too</a> on Instagram.</p>
+            <p>For a day exploring the mountains without skis, ask about a separate <Link href="/experiences/skiing-freeride#karkyra">snowmobile tour in Karkyra</Link>.</p>
+          </>}
         </section>
       )}
     </article>
-    <FieldClips lang={lang} clips={winterClips} title={lang === "fr" ? "L’hiver dans les montagnes" : lang === "it" ? "Inverno in montagna" : lang === "ru" ? "Зима в горах" : "Winter in the mountains"} />
-    <WinterMedia heading={t.video} videos={lang === "fr" ? videos.map((video, i) => ({ ...video, title: i === 0 ? "Freeride au Kirghizistan" : "Ski et snowboard au Kirghizistan" })) : videos} reelUrl="https://www.instagram.com/reel/DVX-Z75CIWX/?utm_source=ig_embed&utm_campaign=loading" reelLabel={lang === "fr" ? "Regardez la bobine sur Instagram" : lang === "it" ? "Guarda il mulinello su Instagram" : lang === "ru" ? "Смотреть Reel в Instagram" : "Watch the Reel on Instagram"} />
+    <FieldClips lang={lang} clips={winterClips} title={lang === "fr" ? "L’hiver en montagne" : lang === "it" ? "Inverno in montagna" : lang === "ru" ? "Зима в горах" : "Winter in the mountains"} />
+    <WinterMedia heading={t.video} videos={lang === "fr" ? videos.map((video, i) => ({ ...video, title: i === 0 ? "Freeride au Kirghizistan" : "Ski et snowboard au Kirghizistan" })) : lang === "it" ? videos.map((video, i) => ({ ...video, title: i === 0 ? "Freeride in Kirghizistan" : "Sci e snowboard in Kirghizistan" })) : videos} reelUrl="https://www.instagram.com/reel/DVX-Z75CIWX/?utm_source=ig_embed&utm_campaign=loading" reelLabel={lang === "fr" ? "Voir la vidéo sur Instagram" : lang === "it" ? "Guarda il video su Instagram" : lang === "ru" ? "Смотреть Reel в Instagram" : "Watch the Reel on Instagram"} />
     <JourneyPhotoAlbum heading={t.gallery} images={photoAlbum} locale={lang} />
     <section className="winter-inclusions"><div className="winter-shell winter-inclusion-grid"><div><h2>{t.included}</h2><ul>{t.includes.map((item) => <li key={item}>{item}</li>)}</ul></div><div><h2>{t.excluded}</h2><ul>{t.excludes.map((item) => <li key={item}>{item}</li>)}</ul></div></div></section>
-    <section className="winter-pricing"><div className="winter-shell"><h2>{t.prices}</h2><div className="winter-price-grid"><article><p>{lang === "fr" ? "8 jours · expédition privée" : lang === "it" ? "8 giorni · spedizione privata" : lang === "ru" ? "8 дней · частная экспедиция" : "8 days · private expedition"}</p><strong>196 300 KGS (≈ $2,245 / €2,090)</strong><span>{t.price}</span><Link className="k360-primary-button" href={plan()}>{t.book}</Link></article></div><p className="winter-price-note">{t.priceNote}<TourPaymentNote lang={lang}/></p></div></section>
+    <section className="winter-pricing"><div className="winter-shell"><h2>{t.prices}</h2><div className="winter-price-grid"><article><p>{lang === "fr" ? "8 jours · séjour privé" : lang === "it" ? "8 giorni · viaggio privato" : lang === "ru" ? "8 дней · частная экспедиция" : "8 days · private expedition"}</p><strong>196 300 KGS (≈ $2,245 / €2,090)</strong><span>{t.price}</span><Link className="k360-primary-button" href={plan()}>{t.book}</Link></article></div><p className="winter-price-note">{t.priceNote}<TourPaymentNote lang={lang}/></p></div></section>
     <section className="winter-custom"><div className="winter-shell"><h2>{t.customize}</h2><p>{t.customizeText}</p><p><strong>{t.customizeStrong}</strong></p><Link className="k360-secondary-button" href={plan(undefined, true)}>{t.customButton}</Link></div></section>
-    <section className="winter-custom"><div className="winter-shell"><h2>{lang === "fr" ? "Week-end ski" : lang === "it" ? "Settimana di sci" : lang === "ru" ? "Горнолыжные выходные" : "Ski weekends"}</h2><p><Link className="k360-secondary-button" href="/tours/ski-weekend-bishkek">{lang === "fr" ? "Visite de Bichkek" : lang === "it" ? "Tour da Bishkek" : lang === "ru" ? "Тур из Бишкека" : "Tour from Bishkek"}</Link></p><p><Link className="k360-secondary-button" href="/tours/ski-weekend-almaty">{lang === "fr" ? "Visite d’Almaty" : lang === "it" ? "Tour da Almaty" : lang === "ru" ? "Тур из Алматы" : "Tour from Almaty"}</Link></p></div></section>
+    <section className="winter-custom"><div className="winter-shell"><h2>{lang === "fr" ? "Week-ends au ski" : lang === "it" ? "Weekend sulla neve" : lang === "ru" ? "Горнолыжные выходные" : "Ski weekends"}</h2><p><Link className="k360-secondary-button" href="/tours/ski-weekend-bishkek">{lang === "fr" ? "Au départ de Bichkek" : lang === "it" ? "Partenza da Bishkek" : lang === "ru" ? "Тур из Бишкека" : "Tour from Bishkek"}</Link></p><p><Link className="k360-secondary-button" href="/tours/ski-weekend-almaty">{lang === "fr" ? "Au départ d’Almaty" : lang === "it" ? "Partenza da Almaty" : lang === "ru" ? "Тур из Алматы" : "Tour from Almaty"}</Link></p></div></section>
     <ReadingLinks lang={lang} items={["snow"]} />
     <TripCallout heading={t.final} links={[
       { label: t.book, href: plan() },

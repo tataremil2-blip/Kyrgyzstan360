@@ -628,6 +628,49 @@ test('English winter trips, comparison guide and journals have distinct search i
   assert.match(enilchek, /zakirov_emil_trvl\/reel\/DVOHJUniCGo/);
 });
 
+test('French and Italian winter search pages link to local tips, dates and routes in the same language', () => {
+  const { winterExperiencePath: hub, winterOffers } = load('lib/winter-offers.ts');
+  const { journeyIdea } = load('app/[lang]/journeys/[slug]/journey-ideas.ts');
+  const { journeys } = load('lib/journeys.ts');
+  const dates = new Map(sitemap().map(page => [page.url, page.lastModified]));
+  const catalog = readFileSync('app/[lang]/experiences/[slug]/WinterExperiences.tsx', 'utf8');
+  for (const lang of ['fr', 'it']) {
+    const tours = Array.from(winterOffers(lang), offer => offer.href);
+    const journal = ['freeride-in-jyrgalan', 'winter-adventures-kyrgyzstan'];
+    const paths = [hub, ...tours, ...journal.map(s => '/journeys/' + s), '/guides/karakol-jyrgalan-skiing'];
+    const origin = lang === 'fr' ? 'Bichkek' : 'Bishkek';
+    const vehicle = lang === 'fr' ? /motoneige/i : /motoslitta/i;
+    assert.equal(new Set(paths.map(path => entries[path][lang].title)).size, 9);
+    assert.match(entries[hub][lang].description, vehicle);
+    assert.match(catalog, lang === 'fr' ? /trip: ".*motoneige à Karkyra/ : /trip: ".*motoslitta a Karkyra/);
+    for (const path of paths) {
+      const url = seo.canonical(lang, path);
+      const meta = seo.metadataFor(lang, path);
+      assert.equal(meta.alternates.canonical, url);
+      assert.equal(meta.alternates.languages['x-default'], seo.canonical('en', path));
+      assert.equal(dates.get(url), '2026-12-23');
+      assert.notEqual(meta.description, entries[path].en.description);
+      const graph = seo.pageSchema(lang, path)['@graph'];
+      if (tours.includes(path)) {
+        const trip = graph.find(n => n['@type'] === 'TouristTrip');
+        assert.equal(trip.inLanguage, lang);
+        assert.equal(trip.itinerary.itemListElement[0].item.name, path.endsWith('almaty') ? 'Almaty' : origin);
+        assert.equal(graph[1].itemListElement[1].item, seo.canonical(lang, hub));
+      } else if (path !== hub) {
+        assert.equal(meta.openGraph.type, 'article');
+        assert.equal(graph.find(n => n['@type'] === 'Article').inLanguage, lang);
+      }
+    }
+    for (const slug of journal) {
+      const copy = journeyIdea(journeys.find(j => j.slug === slug), lang);
+      const body = copy.sections.flatMap(s => s.paragraphs).join(' ');
+      assert.match(body, slug === journal[0] ? /Jyrgalan/ : vehicle);
+      assert.match(body, slug === journal[0] ? /dameuse|gatto delle nevi/ : /Karkyra/);
+      for (const photo of copy.photoAlbum.images) assert.notEqual(photo.alt[lang], photo.alt.en);
+    }
+  }
+});
+
 test('winter weekend products have localized prices, published metadata and linked travel cards', () => {
   const winter = load('lib/winter-weekends.ts');
   const ideas = load('lib/travel-ideas.ts').travelIdeas;

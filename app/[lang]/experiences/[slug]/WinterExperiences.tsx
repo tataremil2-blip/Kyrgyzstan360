@@ -12,32 +12,86 @@ function WinterCard({offer,lang}:{offer:WinterOffer;lang:Locale}){
   return <article className="winter-offer-card">
     <Link href={offer.href} className="winter-offer-photo" aria-label={offer.title}><Image src={offer.image} alt={offer.alt} style={{ objectPosition: offer.imagePosition }} fill sizes="(max-width: 660px) calc(100vw - 34px), (max-width: 980px) 50vw, 375px" /></Link>
     {(offer.imageNote||offer.imageCredit)&&<div className="winter-offer-credit">{offer.imageNote}{offer.imageCredit&&<> · <a href={offer.imageCredit.source} target="_blank" rel="noreferrer">{offer.imageCredit.author}</a> · <a href={offer.imageCredit.licenseUrl} target="_blank" rel="noreferrer">{offer.imageCredit.license}</a></>}</div>}
-    <div className="winter-offer-copy"><span className="winter-offer-duration">{offer.duration}</span><h3><Link href={offer.href}>{offer.title}</Link></h3><p>{offer.description}</p><div className="winter-offer-price"><strong>{offer.price}</strong><span>{offer.priceLabel}</span></div>{offer.note&&<p className="winter-offer-note">{offer.note}</p>}<Link className="winter-offer-button" href={offer.href}>{lang === "fr" ? "Explorez la visite" : lang === "it" ? "Esplora il tour" : ru?"Изучить тур":"Explore tour"}</Link><Link className="winter-offer-route" href={offer.href+"#tour-map"}>{lang === "fr" ? "Itinéraire sur la carte" : lang === "it" ? "Percorso sulla mappa" : ru?"Маршрут на карте":"Route on the map"}</Link></div>
+    <div className="winter-offer-copy"><span className="winter-offer-duration">{offer.duration}</span><h3><Link href={offer.href}>{offer.title}</Link></h3><p>{offer.description}</p><div className="winter-offer-price"><strong>{offer.price}</strong><span>{offer.priceLabel}</span></div>{offer.note&&<p className="winter-offer-note">{offer.note}</p>}<Link className="winter-offer-button" href={offer.href}>{lang === "fr" ? "Voir le circuit" : lang === "it" ? "Scopri il tour" : ru?"Изучить тур":"Explore tour"}</Link><Link className="winter-offer-route" href={offer.href+"#tour-map"}>{lang === "fr" ? "Itinéraire sur la carte" : lang === "it" ? "Itinerario sulla mappa" : ru?"Маршрут на карте":"Route on the map"}</Link></div>
   </article>;
 }
-function KarkyraSnowmobiles() {
+
+const karkyra = {
+  en: {
+    alt: "A snowmobile crossing an open, snow-covered valley",
+    caption: "From Emil’s winter trips",
+    type: "Private trip idea · 2 nights · Price on request",
+    title: "Snowmobile tours in Karkyra Valley",
+    intro: "For a winter trip without skis, I’d stay in a heated yurt in Chaarkuduk Gorge. The camp offers snowmobile rides in winter. Give yourself a full day in the valley between the two long drives.",
+    day: "Day",
+    days: [
+      "Follow the north shore of Issyk-Kul from Bishkek to Karkyra. Allow about eight hours, depending on the roads.",
+      "Take a snowmobile ride if conditions allow, or head out for a winter walk from camp.",
+      "Return to Bishkek after breakfast."
+    ],
+    booking: "Send me your dates, group size and how many people want to ride. I’ll check availability, ride length and the separate costs of the ride, transfers and yurt stay.",
+    trip: "I’d like to plan a snowmobile ride in Karkyra Valley. Please check dates and prices for the ride, yurt stay and transfers.",
+    cta: "Ask Emil about Karkyra",
+    more: "More ideas for non-skiers"
+  },
+  fr: {
+    alt: "Une motoneige traverse une vallée enneigée",
+    caption: "Les voyages d’Emil en hiver",
+    type: "Séjour privé · 2 nuits · Tarif sur demande",
+    title: "Balade en motoneige dans la vallée de Karkyra",
+    intro: "Pour profiter de la neige sans skier, je vous conseille de passer deux nuits sous une yourte chauffée dans les gorges de Chaarkuduk. Le camp propose des sorties en motoneige. Entre les deux trajets, vous aurez une journée entière sur place.",
+    day: "Jour",
+    days: [
+      "Au départ de Bichkek, longez la rive nord de l’Issyk-Koul jusqu’à Karkyra. Comptez environ huit heures selon l’état de la route.",
+      "Partez en motoneige si les conditions le permettent ou explorez les environs du camp à pied.",
+      "Retour à Bichkek après le petit déjeuner."
+    ],
+    booking: "Indiquez-moi vos dates, la taille du groupe et le nombre de personnes intéressées par la motoneige. Je vous préciserai les disponibilités, la durée de la balade et les tarifs de la sortie, des transferts et des nuits en yourte.",
+    trip: "J’aimerais faire une balade en motoneige à Karkyra. Pouvez-vous me préciser les disponibilités et les tarifs de la sortie, des nuits en yourte et des transferts ?",
+    cta: "Parler de Karkyra avec Emil",
+    more: "Autres idées sans skis"
+  },
+  it: {
+    alt: "Una motoslitta attraversa una valle innevata",
+    caption: "Dai viaggi invernali di Emil",
+    type: "Viaggio privato · 2 notti · Prezzo su richiesta",
+    title: "Escursioni in motoslitta nella valle di Karkyra",
+    intro: "Per goderti la neve anche senza sci, ti consiglio due notti in una yurta riscaldata nella gola di Chaarkuduk. In inverno il campo organizza uscite in motoslitta. Tra il viaggio di andata e quello di ritorno avrai un’intera giornata da trascorrere in valle.",
+    day: "Giorno",
+    days: [
+      "Da Bishkek raggiungi Karkyra lungo la sponda nord dell’Issyk-Kul. Calcola circa otto ore, a seconda delle condizioni della strada.",
+      "Se la neve e il meteo lo permettono, parti in motoslitta. In alternativa, fai una passeggiata nei dintorni del campo.",
+      "Dopo colazione si rientra a Bishkek."
+    ],
+    booking: "Scrivimi le date, quante persone siete e in quanti volete provare la motoslitta. Verificherò la disponibilità, la durata dell’uscita e i costi di escursione, trasferimenti e pernottamenti in yurta.",
+    trip: "Vorrei fare un’escursione in motoslitta a Karkyra. Mi puoi indicare disponibilità e prezzi per l’uscita, i pernottamenti in yurta e i trasferimenti?",
+    cta: "Chiedi a Emil di Karkyra",
+    more: "Altre idee per chi non scia"
+  }
+} as const;
+
+function KarkyraSnowmobiles({ lang }: { lang: keyof typeof karkyra }) {
+  const t = karkyra[lang];
   return (
     <section id="karkyra" className="winter-karkyra" aria-labelledby="karkyra-title">
       <figure>
-        <Image src="/winter/expedition/snowmobile-crossing.jpg" alt="A snowmobile crossing an open, snow-covered valley" fill sizes="(max-width: 760px) 100vw, (max-width: 1160px) 40vw, 460px" />
-        <figcaption>From Emil’s winter trips</figcaption>
+        <Image src="/winter/expedition/snowmobile-crossing.jpg" alt={t.alt} fill sizes="(max-width: 760px) 100vw, (max-width: 1160px) 40vw, 460px" />
+        <figcaption>{t.caption}</figcaption>
       </figure>
       <div className="winter-karkyra-copy">
-        <span className="winter-offer-duration">Private trip idea · 2 nights · Price on request</span>
-        <h2 id="karkyra-title">Snowmobile tours in Karkyra Valley</h2>
-        <p>For a winter trip without skis, I’d stay in a heated yurt in Chaarkuduk Gorge. The camp offers snowmobile rides in winter. Give yourself a full day in the valley between the two long drives.</p>
+        <span className="winter-offer-duration">{t.type}</span>
+        <h2 id="karkyra-title">{t.title}</h2>
+        <p>{t.intro}</p>
         <ol>
-          <li><strong>Day 1</strong> Follow the north shore of Issyk-Kul from Bishkek to Karkyra. Allow about eight hours, depending on the roads.</li>
-          <li><strong>Day 2</strong> Take a snowmobile ride if conditions allow, or head out for a winter walk from camp.</li>
-          <li><strong>Day 3</strong> Return to Bishkek after breakfast.</li>
+          {t.days.map((day, i) => <li key={day}><strong>{t.day} {i + 1}</strong> {day}</li>)}
         </ol>
-        <p>Send me your dates, group size and how many people want to ride. I’ll check availability, ride length and the separate costs of the ride, transfers and yurt stay.</p>
+        <p>{t.booking}</p>
         <div className="winter-karkyra-actions">
           <Link className="winter-offer-button" href={{
             pathname: "/plan-your-trip",
-            query: { from: "/en/experiences/skiing-freeride", trip: "I’d like to plan a snowmobile ride in Karkyra Valley. Please check dates and prices for the ride, yurt stay and transfers." },
-          }}>Ask Emil about Karkyra</Link>
-          <Link className="winter-offer-route" href="/journeys/winter-adventures-kyrgyzstan">More ideas for non-skiers →</Link>
+            query: { from: "/" + lang + "/experiences/skiing-freeride", trip: t.trip },
+          }}>{t.cta}</Link>
+          <Link className="winter-offer-route" href="/journeys/winter-adventures-kyrgyzstan">{t.more} →</Link>
         </div>
       </div>
     </section>
@@ -47,23 +101,38 @@ function KarkyraSnowmobiles() {
 export default function WinterExperiences({lang}:{lang:Locale}){
   const ru=lang==="ru",offers=winterOffers(lang);
   return <main className="winter-experiences experience-page">
-    <header className="winter-experience-header"><div><Link href="/#styles" className="winter-experience-back">← {lang === "fr" ? "Toutes les expériences" : lang === "it" ? "Tutte le esperienze" : ru?"Все впечатления":"All experiences"}</Link><h1>{lang === "fr" ? "Visites d’hiver au Kirghizistan" : lang === "it" ? "Escursioni invernali in Kirghizistan" : ru?"Зимние путешествия по Кыргызстану":"Winter tours in Kyrgyzstan"}</h1><p>{lang === "fr" ? "Les week-ends de ski, les expéditions freeride et hors route dans les montagnes enneigées. Choisissez votre prochain voyage." : lang === "it" ? "weekend sci, freeride e spedizioni fuoristrada nelle montagne nevose. Scegli il tuo prossimo viaggio." : ru?"Горнолыжные выходные, фрирайд и внедорожные экспедиции в заснеженные горы. Выберите путешествие с готовой программой.":"Spend a weekend on the pistes in Karakol, try cat skiing in Jyrgalan or ride a snowmobile in Karkyra. For a winter road trip, compare the routes to Enilchek and Kel-Suu."}</p><nav className="winter-experience-nav"><a href="#ski">{lang === "fr" ? "Ski & freeride" : lang === "it" ? "Sci &amp; freeride" : ru?"Лыжи и фрирайд":"Ski & freeride"}</a>{lang === "en" && <a href="#karkyra">Snowmobiling</a>}<a href="#expeditions">{lang === "fr" ? "Expéditions hivernales" : lang === "it" ? "spedizioni invernali" : ru?"Зимние экспедиции":"Winter expeditions"}</a></nav></div><figure><Image src="/winter/expedition/chairlift-snow.jpg" alt={lang === "fr" ? "Remontoir dans les montagnes enneigées du Kirghizistan" : lang === "it" ? "Ski lift sulle montagne innevate del Kirghizistan" : ru?"Горнолыжный подъёмник в снежных горах Кыргызстана":"Ski lift in the snowy mountains of Kyrgyzstan"} fill priority sizes="(max-width: 760px) 100vw, 50vw"/></figure></header>
+    <header className="winter-experience-header">
+      <div><Link href="/#styles" className="winter-experience-back">← {lang === "fr" ? "Toutes les expériences" : lang === "it" ? "Tutte le esperienze" : ru?"Все впечатления":"All experiences"}</Link>
+        <h1>{lang === "fr" ? "Voyages d’hiver au Kirghizistan" : lang === "it" ? "Viaggi invernali in Kirghizistan" : ru?"Зимние путешествия по Кыргызстану":"Winter tours in Kyrgyzstan"}</h1>
+        <p>{lang === "fr" ? "Skiez sur les pistes de Karakol, découvrez le hors-piste à Jyrgalan ou partez en motoneige à Karkyra. Pour un voyage en 4×4, comparez les itinéraires vers Enilchek et le lac Kel-Suu." : lang === "it" ? "Puoi sciare sulle piste di Karakol, provare il catski a Jyrgalan o esplorare Karkyra in motoslitta. Se preferisci un viaggio in fuoristrada, confronta gli itinerari per Enilchek e il lago Kel-Suu." : ru?"Горнолыжные выходные, фрирайд и внедорожные экспедиции в заснеженные горы. Выберите путешествие с готовой программой.":"Spend a weekend on the pistes in Karakol, try cat skiing in Jyrgalan or ride a snowmobile in Karkyra. For a winter road trip, compare the routes to Enilchek and Kel-Suu."}</p>
+        <nav className="winter-experience-nav"><a href="#ski">{lang === "fr" ? "Ski et freeride" : lang === "it" ? "Sci e freeride" : ru?"Лыжи и фрирайд":"Ski & freeride"}</a>{!ru && <a href="#karkyra">{lang === "fr" ? "Motoneige" : lang === "it" ? "Motoslitta" : "Snowmobiling"}</a>}<a href="#expeditions">{lang === "fr" ? "Expéditions hivernales" : lang === "it" ? "Spedizioni invernali" : ru?"Зимние экспедиции":"Winter expeditions"}</a></nav>
+      </div>
+      <figure><Image src="/winter/expedition/chairlift-snow.jpg" alt={lang === "fr" ? "Télésiège dans les montagnes enneigées du Kirghizistan" : lang === "it" ? "Seggiovia sulle montagne innevate del Kirghizistan" : ru?"Горнолыжный подъёмник в снежных горах Кыргызстана":"Ski lift in the snowy mountains of Kyrgyzstan"} fill priority sizes="(max-width: 760px) 100vw, 50vw"/></figure>
+    </header>
     <div className="winter-experience-catalog">
-      <section id="ski"><h2>{lang === "fr" ? "Ski et freeride" : lang === "it" ? "Escursioni e gite sci" : ru?"Горнолыжные туры и фрирайд":"Karakol ski holidays and cat skiing in Jyrgalan"}</h2>
+      <section id="ski"><h2>{lang === "fr" ? "Ski à Karakol et cat ski à Jyrgalan" : lang === "it" ? "Sci a Karakol e catski a Jyrgalan" : ru?"Горнолыжные туры и фрирайд":"Karakol ski holidays and cat skiing in Jyrgalan"}</h2>
+        {lang === "fr" && <p className="winter-ski-choice">
+          Pour deux jours sur les pistes, choisissez un week-end au départ de Bichkek ou d’Almaty. Vous avez l’habitude du hors-piste à ski ou en snowboard ? Le circuit de huit jours prévoit deux journées avec montée en dameuse, près de Karakol puis à Jyrgalan. Le guide choisit les pentes selon la neige et la météo.{" "}
+          <Link href="/guides/karakol-jyrgalan-skiing">Comparez les domaines skiables</Link> ou <Link href="/journeys/freeride-in-jyrgalan">découvrez une journée de cat ski</Link>.
+        </p>}
+        {lang === "it" && <p className="winter-ski-choice">
+          Per due giorni in pista scegli il weekend da Bishkek o da Almaty. Se hai esperienza di fuoripista con gli sci o lo snowboard, il viaggio di otto giorni prevede due giornate con risalita in gatto delle nevi, prima vicino a Karakol e poi a Jyrgalan. La guida sceglie i pendii in base alla neve e al meteo.{" "}
+          <Link href="/guides/karakol-jyrgalan-skiing">Confronta le località sciistiche</Link> o <Link href="/journeys/freeride-in-jyrgalan">scopri come si svolge una giornata di catski</Link>.
+        </p>}
         {lang === "en" && <p className="winter-ski-choice">
           For two days on groomed runs, choose a weekend from Bishkek or Almaty. The eight-day trip adds two planned snowcat days for experienced off-piste skiers and snowboarders, one near Karakol and one in Jyrgalan. Terrain depends on snow and weather.{" "}
           <Link href="/guides/karakol-jyrgalan-skiing">Compare the ski areas</Link> or <Link href="/journeys/freeride-in-jyrgalan">see how a cat skiing day works</Link>.
         </p>}
         <div className="winter-offer-grid">{offers.filter(o=>o.category==="ski").map(o=><WinterCard key={o.href} offer={o} lang={lang}/>)}</div></section>
-      {lang === "en" && <KarkyraSnowmobiles />}
-      <section id="expeditions"><h2>{lang === "fr" ? "Expéditions d’hiver 4×4" : lang === "it" ? "Inverno 4×4 spedizioni" : ru?"Зимние джип-экспедиции":"Winter 4×4 expeditions"}</h2><div className="winter-offer-grid">{offers.filter(o=>o.category==="expedition").map(o=><WinterCard key={o.href} offer={o} lang={lang}/>)}</div><p className="winter-expedition-note">{lang === "fr" ? "Kel-Suu et Enilchek ont besoin de permis frontaliers. Réservez au moins deux semaines à l’avance; les déplacements dépendent des conditions météorologiques et routières." : lang === "it" ? "Kel-Suu e Enilchek richiedono permessi di confine. Prenota almeno due settimane prima; il viaggio dipende dalle condizioni meteo e stradale." : ru?"Для Кель-Суу и Энильчека требуется пограничный пропуск. Бронируйте минимум за две недели; маршрут зависит от погоды и дорожных условий.":"Kel-Suu and Enilchek require border permits. Book at least two weeks ahead; travel depends on weather and road conditions."}</p></section>
+      {lang !== "ru" && <KarkyraSnowmobiles lang={lang} />}
+      <section id="expeditions"><h2>{lang === "fr" ? "Expéditions hivernales en 4×4" : lang === "it" ? "Spedizioni invernali in 4×4" : ru?"Зимние джип-экспедиции":"Winter 4×4 expeditions"}</h2><div className="winter-offer-grid">{offers.filter(o=>o.category==="expedition").map(o=><WinterCard key={o.href} offer={o} lang={lang}/>)}</div><p className="winter-expedition-note">{lang === "fr" ? "Pour rejoindre Kel-Suu ou Enilchek, il faut un permis d’accès à la zone frontalière. Réservez au moins deux semaines à l’avance. Le parcours dépend de la météo et de l’état des routes." : lang === "it" ? "Per raggiungere Kel-Suu o Enilchek serve un permesso per la zona di confine. Prenota con almeno due settimane di anticipo. Il percorso dipende dal meteo e dalle condizioni delle strade." : ru?"Для Кель-Суу и Энильчека требуется пограничный пропуск. Бронируйте минимум за две недели; маршрут зависит от погоды и дорожных условий.":"Kel-Suu and Enilchek require border permits. Book at least two weeks ahead; travel depends on weather and road conditions."}</p></section>
     </div>
     <FieldClips lang={lang} clips={winterClips} title={lang === "fr" ? "L’hiver à Karakol et Jyrgalan" : lang === "it" ? "Inverno a Karakol e Jyrgalan" : ru ? "Каракол и Жыргалан зимой" : "Winter in Karakol and Jyrgalan"} />
     <TripCallout
-      heading={lang === "fr" ? "Voyager à des dates différentes ?" : lang === "it" ? "Viaggiare in date diverse?" : ru?"Хотите выехать в другие даты?":"Travelling on different dates?"}
-      links={[{ label: lang === "fr" ? "Prévoyez mon voyage d’hiver" : lang === "it" ? "Organizza il mio viaggio invernale" : ru?"Спланировать свой тур":"Plan my winter trip", href: "/plan-your-trip" }]}
+      heading={lang === "fr" ? "Vous préférez d’autres dates ?" : lang === "it" ? "Preferisci altre date?" : ru?"Хотите выехать в другие даты?":"Travelling on different dates?"}
+      links={[{ label: lang === "fr" ? "Préparer mon voyage d’hiver" : lang === "it" ? "Pianifica il mio viaggio invernale" : ru?"Спланировать свой тур":"Plan my winter trip", href: "/plan-your-trip" }]}
     >
-      <p>{lang === "fr" ? "Des départs d’hiver privés de Bichkek et Almaty sont disponibles sur demande. Nous sommes d’accord sur l’itinéraire, les dates et la taille du groupe." : lang === "it" ? "Su richiesta sono disponibili partenze invernali private da Bishkek e Almaty. Accetteremo il percorso, le date e le dimensioni del gruppo." : ru?"Организуем индивидуальные зимние туры из Бишкека и Алматы по запросу. Согласуем маршрут, даты и состав группы.":"Private winter departures from Bishkek and Almaty are available on request. We’ll agree the route, dates and group size."}</p>
+      <p>{lang === "fr" ? "Des départs d’hiver privés de Bichkek et Almaty sont disponibles sur demande. Nous définissons ensemble l’itinéraire selon vos dates et la taille de votre groupe." : lang === "it" ? "Su richiesta organizziamo viaggi privati da Bishkek e da Almaty. Scegliamo insieme il percorso in base alle date e al numero di partecipanti." : ru?"Организуем индивидуальные зимние туры из Бишкека и Алматы по запросу. Согласуем маршрут, даты и состав группы.":"Private winter departures from Bishkek and Almaty are available on request. We’ll agree the route, dates and group size."}</p>
     </TripCallout>
   </main>;
 }

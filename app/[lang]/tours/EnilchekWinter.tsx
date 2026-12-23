@@ -20,23 +20,27 @@ import "./kel-suu-winter.css";
 export default function EnilchekWinter({ lang }: { lang: Locale }) {
   const ru = lang === "ru";
   const t = enilchekWinterCopy(lang);
-  const cta = lang === "fr" ? "Organiser cette expédition" : lang === "it" ? "Invia una richiesta" : ru ? "Запросить экспедицию" : "Request expedition";
+  const cta = lang === "fr" ? "Demander un devis" : lang === "it" ? "Chiedi un preventivo" : ru ? "Запросить экспедицию" : "Request expedition";
   const plan = { pathname: "/plan-your-trip", query: { from: "/" + lang + "/tours/" + enilchekWinterSlug, source: enilchekWinterSlug, duration: "3", trip: t.context } };
   return <main className="winter-page ski-weekend kel-suu-winter">
     <header className="k360-header winter-site-header"><Link className="k360-brand" href="/"><SiteMark/></Link><nav className="k360-desktop-nav" aria-label={lang === "fr" ? "Navigation principale" : lang === "it" ? "Navigazione principale" : ru ? "Навигация" : "Primary navigation"}><HomeNavLinks /><Messengers compact /><LanguageSwitcher inline /><Link className="k360-header-cta" href={plan}>{cta}</Link></nav><div className="k360-mobile-actions"><LanguageSwitcher inline /><MobileNav className="k360-mobile-menu"><nav aria-label={lang === "fr" ? "Navigation mobile" : lang === "it" ? "Menu mobile" : ru ? "Мобильная навигация" : "Mobile navigation"}><HomeNavLinks /><Link className="k360-mobile-menu-cta" href={plan}>{cta}</Link><Messengers /></nav></MobileNav></div></header>
     <div className="winter-shell">
-      <nav className="winter-breadcrumbs" aria-label={lang === "fr" ? "Fil d’Ariane" : lang === "it" ? "Percorso di navigazione" : ru ? "Путь" : "Breadcrumbs"}><BackButton inline /><span>/</span><Link href="/">{ru ? "Главная" : "Home"}</Link><span>/</span><Link href="/tours">{lang === "fr" ? "Circuits" : lang === "it" ? "Tour" : ru ? "Туры" : "Tours"}</Link><span>/</span><span>{ru ? "Энильчек" : "Enilchek"}</span></nav>
+      <nav className="winter-breadcrumbs" aria-label={lang === "fr" ? "Fil d’Ariane" : lang === "it" ? "Percorso di navigazione" : ru ? "Путь" : "Breadcrumbs"}><BackButton inline /><span>/</span><Link href="/">{lang === "fr" ? "Accueil" : ru ? "Главная" : "Home"}</Link><span>/</span><Link href="/tours">{lang === "fr" ? "Circuits" : lang === "it" ? "Tour" : ru ? "Туры" : "Tours"}</Link><span>/</span><span>{ru ? "Энильчек" : "Enilchek"}</span></nav>
       <header className="winter-heading ski-weekend-heading"><h1>{t.title}</h1><p>{t.subtitle}</p>
         <dl><div><dt>{lang === "fr" ? "Durée" : lang === "it" ? "Durata" : ru ? "Продолжительность" : "Duration"}</dt><dd>{t.duration}</dd></div><div><dt>{lang === "fr" ? "Difficulté" : lang === "it" ? "Difficoltà" : ru ? "Уровень сложности" : "Difficulty"}</dt><dd>{t.difficulty}</dd></div><div><dt>{lang === "fr" ? "Prix" : lang === "it" ? "Prezzo" : ru ? "Стоимость" : "Price"}</dt><dd>{t.price} · {t.priceLabel}</dd></div></dl>
-        <div className="ski-weekend-actions"><Link className="k360-primary-button" href={plan}>{cta}</Link><a className="k360-secondary-button" href="#tour-map">{lang === "fr" ? "Itinéraire" : lang === "it" ? "Itinerario" : ru ? "Маршрут тура" : "Tour route"}</a></div><p className="ski-weekend-note">{t.priceNote}</p><p className="ski-weekend-note">{t.leadTime} · {lang === "fr" ? "permis d’accès à la zone frontalière obligatoire" : lang === "it" ? "permesso di frontiera obbligatorio" : ru ? "требуется погранпропуск" : "border permit required"}</p></header>
-      {lang === "en" && (
+        <div className="ski-weekend-actions"><Link className="k360-primary-button" href={plan}>{cta}</Link><a className="k360-secondary-button" href="#tour-map">{lang === "fr" ? "Voir le parcours" : lang === "it" ? "Vedi il percorso" : ru ? "Маршрут тура" : "Tour route"}</a></div><p className="ski-weekend-note">{t.priceNote}</p><p className="ski-weekend-note">{t.leadTime} · {lang === "fr" ? "permis d’accès à la zone frontalière obligatoire" : lang === "it" ? "permesso di frontiera obbligatorio" : ru ? "требуется погранпропуск" : "border permit required"}</p></header>
+      {!ru && (
         <aside className="enilchek-field-note" aria-labelledby="enilchek-video-title">
           <div>
-            <h2 id="enilchek-video-title">Emil’s winter trip to Enilchek</h2>
-            <p>I filmed our winter trip to Enilchek so you can see what the valley looks like under snow. My advice is to pack a swimsuit even in winter. When conditions allow, we stop at the hot springs for a soak with snow-covered mountains all around us.</p>
+            <h2 id="enilchek-video-title">{lang === "fr" ? "Enilchek sous la neige, filmé par Emil" : lang === "it" ? "Il viaggio di Emil a Enilchek in inverno" : "Emil’s winter trip to Enilchek"}</h2>
+            <p>{lang === "fr"
+              ? "J’ai filmé notre voyage à Enilchek en hiver pour vous montrer la vallée sous la neige. Mon conseil ? Glissez un maillot de bain dans votre sac, même en plein hiver. Quand les conditions le permettent, on s’arrête aux sources chaudes pour se baigner au milieu des sommets enneigés."
+              : lang === "it"
+                ? "Ho filmato il nostro viaggio invernale a Enilchek per farti vedere la valle sotto la neve. Ti consiglio di mettere nello zaino anche il costume da bagno. Quando le condizioni lo permettono, ci fermiamo alle sorgenti termali per un bagno caldo tra le montagne innevate."
+                : "I filmed our winter trip to Enilchek so you can see what the valley looks like under snow. My advice is to pack a swimsuit even in winter. When conditions allow, we stop at the hot springs for a soak with snow-covered mountains all around us."}</p>
           </div>
           <a className="k360-secondary-button" href="https://www.instagram.com/zakirov_emil_trvl/reel/DVOHJUniCGo/" target="_blank" rel="noopener noreferrer">
-            Watch on Instagram <span aria-hidden="true">↗</span>
+            {lang === "fr" ? "Voir sur Instagram" : lang === "it" ? "Guarda su Instagram" : "Watch on Instagram"} <span aria-hidden="true">↗</span>
           </a>
         </aside>
       )}
@@ -44,24 +48,30 @@ export default function EnilchekWinter({ lang }: { lang: Locale }) {
     </div>
     <TourRouteMap route={getTourRoute(enilchekWinterSlug)!} lang={lang} />
     <article className="winter-content">
-      <section><h2>{lang === "fr" ? "Un voyage d’hiver à Enilchek" : lang === "it" ? "Un viaggio invernale a Enilchek" : ru ? "Зимнее путешествие к Энильчеку" : "Beyond Karakol and Chong-Ashuu Pass"}</h2><p>{t.intro}</p><p><strong>{t.route}</strong></p></section>
+      <section><h2>{lang === "fr" ? "De Karakol à la vallée de Sary-Jaz par le col de Chong-Ashuu" : lang === "it" ? "Oltre Karakol e il passo di Chong-Ashuu" : ru ? "Зимнее путешествие к Энильчеку" : "Beyond Karakol and Chong-Ashuu Pass"}</h2><p>{t.intro}</p><p><strong>{t.route}</strong></p></section>
       <section><h2>{lang === "fr" ? "Programme de l’expédition" : lang === "it" ? "Programma della spedizione" : ru ? "Программа экспедиции" : "Expedition itinerary"}</h2><ol className="winter-itinerary">{t.itinerary.map(([title, text]) => <li key={title}><h3>{title}</h3><p>{text}</p></li>)}</ol></section>
       <section><h2>{lang === "fr" ? "Difficulté et sécurité" : lang === "it" ? "Difficoltà e sicurezza" : ru ? "Уровень сложности и безопасность" : "Difficulty and safety"}</h2><p className="winter-suitability">{t.safety}</p></section>
     </article>
-    <section className="winter-inclusions"><div className="winter-shell winter-inclusion-grid"><div><h2>{lang === "fr" ? "Ce qui est inclus" : lang === "it" ? "Cosa è incluso nel prezzo" : ru ? "В стоимость входит" : "What's included"}</h2><ul>{t.includes.map(item => <li key={item}>{item}</li>)}</ul></div><div><h2>{lang === "fr" ? "Permis d’accès à la zone frontalière et réservation" : lang === "it" ? "Prenotazione e permesso di frontiera" : ru ? "Пограничный пропуск и бронирование" : "Border permit and booking"}</h2><p>{t.permit}</p><p>{t.clarify}</p></div></div></section>
+    <section className="winter-inclusions"><div className="winter-shell winter-inclusion-grid"><div><h2>{lang === "fr" ? "Ce qui est inclus" : lang === "it" ? "Cosa comprende il prezzo" : ru ? "В стоимость входит" : "What's included"}</h2><ul>{t.includes.map(item => <li key={item}>{item}</li>)}</ul></div><div><h2>{lang === "fr" ? "Réservation et permis frontalier" : lang === "it" ? "Prenotazione e permesso di frontiera" : ru ? "Пограничный пропуск и бронирование" : "Border permit and booking"}</h2><p>{t.permit}</p><p>{t.clarify}</p></div></div></section>
     <article className="winter-content">
       <section>
-        <h2>{lang === "fr" ? "Foire aux questions" : lang === "it" ? "Domande frequenti" : ru ? "Частые вопросы" : "Planning a winter visit to Enilchek"}</h2>
+        <h2>{lang === "fr" ? "Préparer sa visite à Enilchek en hiver" : lang === "it" ? "Come organizzare la visita a Enilchek in inverno" : ru ? "Частые вопросы" : "Planning a winter visit to Enilchek"}</h2>
         <div className="ski-weekend-faq">{t.faq.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div>
       </section>
       <section>
-        <h2>{lang === "fr" ? "Autres aventures hivernales" : lang === "it" ? "Altre avventure invernali" : ru ? "Другие зимние путешествия" : "Compare winter tours in Kyrgyzstan"}</h2>
-        {lang === "en" && <p>For a three-day trip focused on a high mountain lake, consider Kel-Suu. It starts in Bishkek too, but uses two vehicles and a mechanic for the remote drive beyond Naryn.</p>}
+        <h2>{lang === "fr" ? "Comparer les circuits d’hiver au Kirghizistan" : lang === "it" ? "Confronta i tour invernali in Kirghizistan" : ru ? "Другие зимние путешествия" : "Compare winter tours in Kyrgyzstan"}</h2>
+        {!ru && (
+          <p>{lang === "fr"
+            ? "Si vous préférez consacrer ces trois jours à un lac de haute montagne, pensez à Kel-Suu. Le départ se fait aussi de Bichkek. Au-delà de Naryn, nous empruntons les pistes avec deux 4×4 et un mécanicien."
+            : lang === "it"
+              ? "Se preferisci dedicare tre giorni a un lago d’alta quota, valuta la spedizione a Kel-Suu. Anche in questo caso si parte da Bishkek. Oltre Naryn si prosegue sulle piste con due fuoristrada e un meccanico."
+              : "For a three-day trip focused on a high mountain lake, consider Kel-Suu. It starts in Bishkek too, but uses two vehicles and a mechanic for the remote drive beyond Naryn."}</p>
+        )}
         <ul className="ski-weekend-links">
-          <li><Link href="/tours/kel-suu-winter-expedition">{lang === "fr" ? "Expédition hivernale au lac gelé de Kel-Suu" : lang === "it" ? "Spedizione invernale al lago ghiacciato Kel-Suu" : ru ? "Зимняя экспедиция на Кель-Суу" : "Kel-Suu Lake winter expedition via Naryn"}</Link></li>
+          <li><Link href="/tours/kel-suu-winter-expedition">{lang === "fr" ? "Le lac Kel-Suu en hiver en passant par Naryn" : lang === "it" ? "Spedizione invernale al lago Kel-Suu via Naryn" : ru ? "Зимняя экспедиция на Кель-Суу" : "Kel-Suu Lake winter expedition via Naryn"}</Link></li>
           <li><Link href="/winter-freeride">{lang === "fr" ? "Freeride à Jyrgalan et Karakol" : lang === "it" ? "Freeride a Jyrgalan e Karakol" : ru ? "Фрирайд в Джыргалане и Караколе" : "Jyrgalan & Karakol freeride"}</Link></li>
-          <li><Link href="/tours/ski-weekend-bishkek">{lang === "fr" ? "Week-end de ski au départ de Bichkek" : lang === "it" ? "Fine settimana sugli sci da Bishkek" : ru ? "Горнолыжные выходные из Бишкека" : "Ski weekend from Bishkek"}</Link></li>
-          {lang === "en" && <li><Link href="/experiences/skiing-freeride">Compare all winter expeditions and ski trips</Link></li>}
+          <li><Link href="/tours/ski-weekend-bishkek">{lang === "fr" ? "Week-end de ski au départ de Bichkek" : lang === "it" ? "Weekend sulla neve con partenza da Bishkek" : ru ? "Горнолыжные выходные из Бишкека" : "Ski weekend from Bishkek"}</Link></li>
+          {!ru && <li><Link href="/experiences/skiing-freeride">{lang === "fr" ? "Comparer les expéditions d’hiver et les séjours au ski" : lang === "it" ? "Confronta le spedizioni invernali e i viaggi sugli sci" : "Compare all winter expeditions and ski trips"}</Link></li>}
         </ul>
       </section>
     </article>

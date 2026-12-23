@@ -89,30 +89,30 @@ export type Journey = {
 export const freerideFieldPhotos: JourneyArticleImage[] = [
   {
     src: "/field/ski-forest.webp",
-    alt: { en: "A skier in an orange jacket beside the spruce trees at Karakol", fr: "Un skieur en veste orange à côté des épinettes à Karakol", it: "Uno sciatore in una giacca arancione accanto agli alberi di abete a Karakol", ru: "Лыжник в оранжевой куртке у елей на склоне в Караколе" },
+    alt: { en: "A skier in an orange jacket beside the spruce trees at Karakol", fr: "Un skieur en veste orange près des épicéas de Karakol", it: "Uno sciatore in giacca arancione accanto agli abeti di Karakol", ru: "Лыжник в оранжевой куртке у елей на склоне в Караколе" },
   },
   {
     src: "/field/jyrgalan-valley.webp",
-    alt: { en: "A small group crossing the snow below the forest in Jyrgalan Valley", fr: "Un petit groupe traversant la neige sous la forêt de la vallée de Jyrgalan", it: "Un piccolo gruppo che attraversa la neve sotto la foresta nella valle di Jyrgalan", ru: "Группа идёт по снегу у кромки леса в долине Жыргалан" },
+    alt: { en: "A small group crossing the snow below the forest in Jyrgalan Valley", fr: "Un petit groupe avance dans la neige à la lisière de la forêt dans la vallée de Jyrgalan", it: "Un gruppo nella neve ai margini del bosco nella valle di Jyrgalan", ru: "Группа идёт по снегу у кромки леса в долине Жыргалан" },
   },
   {
     src: "/field/jyrgalan-approach.webp",
-    alt: { en: "Riders carrying snowboards up a narrow track through deep snow in Jyrgalan", fr: "Des cavaliers transportant des snowboards sur une piste étroite à travers la neige profonde à Jyrgalan", it: "I piloti che trasportano snowboard su una stretta pista attraverso la neve profonda in Jyrgalan", ru: "Райдеры со сноубордами поднимаются по узкой тропе в глубоком снегу в Жыргалане" },
+    alt: { en: "Riders carrying snowboards up a narrow track through deep snow in Jyrgalan", fr: "Des snowboardeurs portent leur planche sur un sentier étroit dans la neige profonde à Jyrgalan", it: "Snowboarder con la tavola in spalla risalgono un sentiero nella neve alta a Jyrgalan", ru: "Райдеры со сноубордами поднимаются по узкой тропе в глубоком снегу в Жыргалане" },
   },
 ];
 
 export const winterHorsebackPhotos: JourneyArticleImage[] = [
   {
     src: "/field/mountain-riders.webp",
-    alt: { en: "A rider on a black and white horse between tall spruce trees near Karakol", fr: "Un cavalier sur un cheval noir et blanc entre de grands épinettes près de Karakol", it: "Un cavaliere su un cavallo bianco e nero tra alberi di abete alto vicino a Karakol", ru: "Всадник на чёрно-белой лошади среди высоких елей под Караколом" },
+    alt: { en: "A rider on a black and white horse between tall spruce trees near Karakol", fr: "Un cavalier sur un cheval pie entre les grands épicéas près de Karakol", it: "Un cavaliere su un cavallo pezzato tra gli abeti vicino a Karakol", ru: "Всадник на чёрно-белой лошади среди высоких елей под Караколом" },
   },
   {
     src: "/field/snowy-trail.webp",
-    alt: { en: "A rider follows the bends of a partly frozen river in a snowy valley", fr: "Un cavalier suit les virages d’une rivière partiellement gelée dans une vallée enneigée", it: "Un cavaliere segue le curve di un fiume parzialmente ghiacciato in una valle nevosa", ru: "Всадник едет по заснеженной долине вдоль извилистой реки с полыньями" },
+    alt: { en: "A rider follows the bends of a partly frozen river in a snowy valley", fr: "Un cavalier suit les méandres d’une rivière en partie gelée dans une vallée enneigée", it: "Un cavaliere segue le anse di un fiume in parte ghiacciato in una valle innevata", ru: "Всадник едет по заснеженной долине вдоль извилистой реки с полыньями" },
   },
   {
     src: "/field/horses-in-snow.webp",
-    alt: { en: "A horse and rider cast a long shadow on the snowy trail to the forest", fr: "Un cheval et un cavalier ont jeté une longue ombre sur le sentier enneigé jusqu’à la forêt", it: "Un cavallo e un cavaliere gettano una lunga ombra sul sentiero innevato verso la foresta", ru: "Длинная тень всадника на заснеженной тропе к лесу" },
+    alt: { en: "A horse and rider cast a long shadow on the snowy trail to the forest", fr: "L’ombre d’un cheval et de son cavalier s’étire sur le sentier enneigé qui mène à la forêt", it: "La lunga ombra di un cavallo e del suo cavaliere sul sentiero innevato verso il bosco", ru: "Длинная тень всадника на заснеженной тропе к лесу" },
   },
 ];
 

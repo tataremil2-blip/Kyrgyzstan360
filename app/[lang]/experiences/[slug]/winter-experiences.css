@@ -31,7 +31,7 @@
 .winter-karkyra-copy h2 {margin: 6px 0 12px; text-wrap: balance}
 .winter-karkyra-copy p, .winter-karkyra-copy ol {font-size: 16px; line-height: 1.55; color: var(--k360-muted); margin: 0}
 .winter-karkyra-copy ol {list-style: none; padding: 0; margin-block: 16px}
-.winter-karkyra-copy li {display: grid; grid-template-columns: 3.5em 1fr; gap: 8px; padding: 8px 0; border-top: 1px solid var(--k360-line)}
+.winter-karkyra-copy li {display: grid; grid-template-columns: max-content 1fr; gap: 8px; padding: 8px 0; border-top: 1px solid var(--k360-line)}
 .winter-karkyra-copy li:last-child {border-bottom: 1px solid var(--k360-line)}
 .winter-karkyra-copy strong {color: var(--k360-forest)}
 .winter-karkyra-actions {display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 20px}
