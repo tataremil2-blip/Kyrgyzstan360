@@ -8,6 +8,8 @@ const endpoint = "/admin/partners/data";
 const countries: Record<string, string> = {
   UK: "Великобритания", DE: "Германия", ES: "Испания", IT: "Италия",
   NL: "Нидерланды", PL: "Польша", FR: "Франция", CH: "Швейцария",
+  US: "США", CA: "Канада", ZA: "ЮАР", AU: "Австралия", NZ: "Новая Зеландия",
+  IE: "Ирландия", SG: "Сингапур", IN: "Индия",
 };
 const kinds = { sent: "Отправлено", reply: "Ответ партнёра", auto: "Автоответ", bounce: "Ошибка доставки" };
 const clock = new Intl.DateTimeFormat("ru-RU", {
