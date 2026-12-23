@@ -9,7 +9,8 @@ export function proxy(request: NextRequest) {
   }
   if(path==="/api/map-premium" && request.method==="POST" && !request.headers.has("next-action")) return NextResponse.next();
   if (path === "/api/map-interest" && request.method === "POST" && !request.headers.has("next-action") &&
-      process.env.VERCEL === "1" && process.env.VERCEL_ENV === "preview") return NextResponse.next();
+      process.env.VERCEL === "1" && (process.env.VERCEL_ENV === "preview" ||
+        (process.env.VERCEL_ENV === "production" && request.nextUrl.origin === "https://www.kyrgyzstan360.com"))) return NextResponse.next();
   // These handlers independently
   // check the production origin, signed-in user and action-specific permissions.
   if ((path === "/api/travel" || path === "/api/trip-rates" || path === "/api/contact-preference") &&

@@ -72,7 +72,7 @@ type Failure = "unavailable" | "expired";
 
 export default function Turnstile({ locale, reset, onToken, action = "trip_request", previewLogin = false }: {
   previewLogin?: boolean;
-  action?: "trip_request" | "trip_pdf" | "book_checkout" | "travel_login"; locale: Locale; reset: number; onToken: (token: string) => void;
+  action?: "trip_request" | "trip_pdf" | "book_checkout" | "travel_login" | "map_interest"; locale: Locale; reset: number; onToken: (token: string) => void;
 }) {
   const siteKey = (action === "travel_login" && previewLogin) ||
     (action === "trip_request" && process.env.NEXT_PUBLIC_K360_CRM_REHEARSAL === "1")

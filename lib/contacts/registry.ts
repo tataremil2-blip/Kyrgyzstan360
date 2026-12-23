@@ -28,7 +28,7 @@ export function contactsEnabled() {
       env.NEXT_PUBLIC_SUPABASE_URL !== "https://" + ref + ".supabase.co" || !env.SUPABASE_SECRET_KEY?.trim()) return false;
   const production = ref === "hrbibxosracivpvgzkyo";
   return production ? env.VERCEL_ENV === "production" && env.APP_BASE_URL === "https://www.kyrgyzstan360.com" :
-    env.VERCEL_ENV === "preview" || env.NODE_ENV !== "production";
+    env.VERCEL_ENV === "preview" || (!env.VERCEL_ENV && env.NODE_ENV !== "production");
 }
 
 export function contactAttribution(request: Request, page?: string, campaign?: unknown, referrer?: unknown): SourceFacts {
