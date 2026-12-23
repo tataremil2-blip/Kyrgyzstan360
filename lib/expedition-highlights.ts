@@ -110,7 +110,7 @@ export const expeditionEditions = {
       ],
     },
     "central-asia-25-days": {
-      title: "Asia centrale in 25 giorni – tour privato di 4 Paesi"
+      title: "Asia centrale in 25 giorni – tour privato di 4 Paesi",
       description: "Da Tashkent ad Almaty attraverso Uzbekistan, Tagikistan, Kirghizistan e Kazakistan. Programma giorno per giorno e costo per un gruppo fino a quattro persone.",
       storyTitle: "25 giorni in Asia centrale, da Tashkent ad Almaty",
       storyDescription: "Ho accompagnato una famiglia dai Sette Laghi a Samarcanda e sulle montagne del Kirghizistan. Il diario di 25 giorni in quattro Paesi, con foto e mappa.",
