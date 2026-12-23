@@ -321,6 +321,30 @@ test("guide maps, real photos and further reading work across languages", () => 
   }
 });
 
+test("motorcycle, GPX and Ala-Kul guides have localized search and inquiry paths", () => {
+  const { findGuide } = load("lib/travel-guides.ts");
+  const { publicAnalyticsPath } = load("app/[lang]/analytics-attribution.ts");
+  const pages = sitemap();
+  const contexts = new Set();
+  for (const slug of ["kyrgyzstan-motorcycle-rental", "kyrgyzstan-4x4-gpx", "ala-kul-trek-karakol"]) {
+    const guide = findGuide(slug);
+    assert.ok(guide?.sources?.length && guide.sources.every(s => new URL(s.href).protocol === "https:"));
+    const path = "/guides/" + slug;
+    for (const lang of ["en", "fr", "it", "ru"]) {
+      const url = seo.canonical(lang, path);
+      const meta = seo.metadataFor(lang, path);
+      assert.equal(meta.alternates.canonical, url);
+      assert.equal(meta.alternates.languages[lang], url);
+      assert.equal(meta.alternates.languages["x-default"], seo.canonical("en", path));
+      assert.deepEqual(Array.from(pages.filter(p => p.url === url), p => p.lastModified), [guide.updated]);
+      assert.equal(publicAnalyticsPath("/" + lang + path), "/" + lang + path);
+      const { label, context } = guide.inquiry[lang];
+      assert.ok(label.trim() && context.trim() && !contexts.has(context), url);
+      contexts.add(context);
+    }
+  }
+});
+
 test("guide attribution never includes arbitrary slugs, routes or user input", () => {
   const { publicAnalyticsPath } = load("app/[lang]/analytics-attribution.ts");
   assert.equal(publicAnalyticsPath("/ru/guides"), "/ru/guides");

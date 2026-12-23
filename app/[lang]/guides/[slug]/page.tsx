@@ -90,9 +90,9 @@ export default async function GuidePage({ params }: Props) {
               {ru ? "Эмиль Закиров" : "Emil Zakirov"} <span aria-hidden="true">↗</span>
             </LocalizedAnchor>
             <div className="advice-dates">
-              {guide.published === guide.updated ? (lang === "fr" ? "Publié et mis à jour " : lang === "it" ? "Pubblicato e aggiornato " : ru ? "Опубликовано и обновлено " : "Published and updated ") : (lang === "fr" ? "Publié " : lang === "it" ? "Pubblicato " : ru ? "Опубликовано " : "Published ")}
+              {guide.published === guide.updated ? (lang === "fr" ? "Publié et mis à jour le " : lang === "it" ? "Pubblicato e aggiornato il " : ru ? "Опубликовано и обновлено " : "Published and updated ") : (lang === "fr" ? "Publié le " : lang === "it" ? "Pubblicato il " : ru ? "Опубликовано " : "Published ")}
               <time dateTime={guide.published}>{formatDate.format(new Date(guide.published))}</time>
-              {guide.updated !== guide.published && <> · {lang === "fr" ? "Mise à jour " : lang === "it" ? "Aggiornato " : ru ? "Обновлено " : "Updated "}
+              {guide.updated !== guide.published && <> · {lang === "fr" ? "Mis à jour le " : lang === "it" ? "Aggiornato il " : ru ? "Обновлено " : "Updated "}
                 <time dateTime={guide.updated}>{formatDate.format(new Date(guide.updated))}</time></>}
             </div>
           </div>
@@ -104,7 +104,7 @@ export default async function GuidePage({ params }: Props) {
         </header>
         {text.sections.length >= 4 && <details className="advice-contents">
           <summary>{lang === "fr" ? "Dans ce guide" : lang === "it" ? "In questa guida" : ru ? "В этой статье" : "In this guide"} <span aria-hidden="true">+</span></summary>
-          <nav aria-label={lang === "fr" ? "Sections directrices" : lang === "it" ? "Profilazioni" : ru ? "Разделы статьи" : "Guide sections"}>
+          <nav aria-label={lang === "fr" ? "Sommaire" : lang === "it" ? "Indice della guida" : ru ? "Разделы статьи" : "Guide sections"}>
             {text.sections.map(({ heading }, i) => <a key={heading} href={"#part-" + (i + 1)}>{heading}</a>)}
           </nav>
         </details>}
@@ -181,7 +181,7 @@ export default async function GuidePage({ params }: Props) {
       {slug === "karakol-jyrgalan-skiing" && <FieldClips lang={lang} clips={winterClips}
         title={lang === "fr" ? "Du télésiège à la neige fraîche" : lang === "it" ? "Dalla seggiovia alla neve fresca" : ru ? "От подъёмника до целины" : "From the chairlift to fresh snow"} />}
       {slug === "kyrgyzstan-itinerary-7-or-10-days" && <FieldClips lang={lang} clips={eastClips}
-        title={lang === "fr" ? "Arrête autour d’Issyk-Koul" : lang === "it" ? "Si ferma intorno a Issyk-Kul" : ru ? "Остановки у Иссык-Куля" : "Stops around Issyk-Kul"} />}
+        title={lang === "fr" ? "Étapes autour d’Issyk-Koul" : lang === "it" ? "Tappe intorno al lago Issyk-Kul" : ru ? "Остановки у Иссык-Куля" : "Stops around Issyk-Kul"} />}
       <section className="k360-section advice-next">
         <div className="home-heading">
           <h2>{lang === "fr" ? "Continuez à lire" : lang === "it" ? "Continua a leggere" : ru ? "Читайте дальше" : "Keep reading"}</h2>

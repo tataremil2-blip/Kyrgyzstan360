@@ -27,11 +27,11 @@ export default async function Guides({ params }: PageProps<"/[lang]/guides">) {
     <SeoJsonLd data={pageSchema(lang, "/guides")} />
     <LandingHeader lang={lang} guides />
     <div className="k360-container">
-      <nav className="advice-crumbs" aria-label={lang === "fr" ? "Fil d’Ariane" : lang === "it" ? "Pancromo" : ru ? "Навигация" : "Breadcrumb"}>
-        <LocalizedAnchor href="/">← {ru ? "На главную" : "Home"}</LocalizedAnchor>
+      <nav className="advice-crumbs" aria-label={lang === "fr" ? "Fil d’Ariane" : lang === "it" ? "Percorso di navigazione" : ru ? "Навигация" : "Breadcrumb"}>
+        <LocalizedAnchor href="/">← {lang === "fr" ? "Accueil" : ru ? "На главную" : "Home"}</LocalizedAnchor>
       </nav>
       <h1>{lang === "fr" ? "Les conseils d’Emil" : lang === "it" ? "I consigli di Emil" : ru ? "Советы Эмиля" : "Travel tips from Emil"}</h1>
-      <p className="advice-intro">{lang === "fr" ? "Où aller pour un jour de Bichkek, quelle rive d’Issyk-Koul prendre et où passer la nuit. Ouvrez un itinéraire sur la carte et ajustez les arrêts pour adapter votre voyage." : lang === "it" ? "Dove andare per un giorno da Bishkek, che riva di Issyk-Kul prendere e dove trascorrere la notte. Aprire un percorso sulla mappa e regolare le fermate per adattarsi al vostro viaggio." : ru
+      <p className="advice-intro">{lang === "fr" ? "Où passer la journée depuis Bichkek, quelle rive de l’Issyk-Koul choisir et où dormir en chemin ? Ouvrez la carte pour adapter les étapes à votre voyage." : lang === "it" ? "Dove andare in giornata da Bishkek, quale sponda dell’Issyk-Kul scegliere e dove dormire lungo la strada? Apri la mappa e adatta le tappe al tuo viaggio." : ru
         ? "Что успеть за день из Бишкека, какой берег Иссык-Куля выбрать и где заночевать по дороге. Откройте маршрут из статьи на карте и меняйте остановки под свои планы."
         : "Where to go for a day from Bishkek, which shore of Issyk-Kul to take and where to spend the night. Open a route on the map and adjust the stops to fit your trip."}</p>
       <nav className="advice-topics" aria-label={lang === "fr" ? "Parcourir par sujet" : lang === "it" ? "Sfoglia per argomento" : ru ? "Темы статей" : "Browse by topic"}>
@@ -53,7 +53,7 @@ export default async function Guides({ params }: PageProps<"/[lang]/guides">) {
       {guideTopics.map(topic => <section className="advice-topic" key={topic.id} id={topic.id}>
         <div className="home-heading">
           <h2>{topic[lang]}</h2>
-          <a className="k360-text-link" href="#top">{ru ? "Наверх" : "Top"} ↑</a>
+          <a className="k360-text-link" href="#top">{lang === "fr" ? "Haut de page" : lang === "it" ? "Torna su" : ru ? "Наверх" : "Top"} ↑</a>
         </div>
         <GuideCards lang={lang} items={topic.guides} compact />
       </section>)}

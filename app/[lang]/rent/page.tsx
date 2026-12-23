@@ -26,7 +26,11 @@ export default async function RentPage({ params }: PageProps<"/[lang]/rent">) {
     <section className="rent-hero" id="overview"><img src="/journeys/25-days/central-asia-river-road-4x4.jpg" alt={translate("A 4×4 on a narrow road beside a river")} /><div /><div className="rent-hero-copy"><p>{translate("KYRGYZSTAN RENT SERVICE")}</p><h1>{translate("Go your")}<br /><em>{translate("own way.")}</em></h1><span>{translate("Rent the vehicle or equipment that takes you further — then make the route your own.")}</span><LocalizedAnchor href="#request">{translate("ASK ABOUT AVAILABILITY ↗")}</LocalizedAnchor></div></section>
     <SectionPageNav label={translate("Rent service sections")} items={[{ href: "#overview", label: "Overview" }, { href: "#vehicles", label: "Vehicles" }, { href: "#motorcycles", label: "Motorcycles" }, { href: "#gear", label: "Hiking gear" }, { href: "#request", label: "Request" }]} />
     <section className="rent-intro"><p>{translate("WHAT WE RENT")}</p><h2>{translate("Everything for")}<br /><em>{translate("the road ahead.")}</em></h2><span>{translate("Whether you are planning a self-drive expedition, a motorcycle escape or a trek into the high country, we can help you start properly equipped.")}</span></section>
-    <section className="rent-categories">{translate(categories.map((category) => <article id={category.title === "4×4 vehicles" ? "vehicles" : category.title === "Motorcycles" ? "motorcycles" : "gear"} key={category.title}><img src={category.image} alt={translate(category.alt)} loading="lazy" /><div><b>{translate(category.number)}</b><h3>{translate(category.title)}</h3><p>{translate(category.copy)}</p></div></article>))}</section>
+    <section className="rent-categories">{translate(categories.map((category) => <article id={category.title === "4×4 vehicles" ? "vehicles" : category.title === "Motorcycles" ? "motorcycles" : "gear"} key={category.title}><img src={category.image} alt={translate(category.alt)} loading="lazy" /><div><b>{translate(category.number)}</b><h3>{translate(category.title)}</h3><p>{translate(category.copy)}</p>
+      {category.title === "Motorcycles" && <LocalizedAnchor href="/guides/kyrgyzstan-motorcycle-rental">
+        Как арендовать мотоцикл в Бишкеке →
+      </LocalizedAnchor>}
+    </div></article>))}</section>
     <TripCallout
       id="request"
       eyebrow={translate("RENTAL REQUEST")}

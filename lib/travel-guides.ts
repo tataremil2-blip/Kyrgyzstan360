@@ -19,6 +19,9 @@ import { essentialsGuide } from "./guide-essentials";
 import { hikingGuide } from "./guide-hiking";
 import { karakolGuide } from "./guide-karakol";
 import { cityGuide } from "./guide-bishkek-city";
+import { motorcycleGuide } from "./guide-motorcycle";
+import { gpxGuide } from "./guide-gpx";
+import { alaKulGuide } from "./guide-ala-kul";
 
 type PhotoCredit = { name: string; url: string; license: string; terms: string };
 type GuideSection = {
@@ -60,11 +63,11 @@ export const guideTopics = [
   { id: "start", ru: "Первая поездка", en: "Your first trip", fr: "Votre premier voyage", it: "Il tuo primo viaggio",
     guides: [seasonGuide, essentialsGuide, placesGuide, centralAsiaGuide] },
   { id: "drive", ru: "За рулём и с гидом", en: "Driving and costs", fr: "Conduite et coûts", it: "Guida e costi",
-    guides: [rentalGuide, comparisonGuide, jeepGuide, budgetGuide] },
+    guides: [rentalGuide, motorcycleGuide, comparisonGuide, jeepGuide, gpxGuide, budgetGuide] },
   { id: "cities", ru: "Города и выезды на день", en: "Cities and day trips", fr: "Villes et excursions d’une journée", it: "Città e gite di un giorno",
     guides: [cityGuide, bishkekGuide, karakolGuide, alayGuide] },
   { id: "mountains", ru: "Горы и озёра", en: "Mountains and lakes", fr: "Montagnes et lacs", it: "Montagne e laghi",
-    guides: [sonKulGuide, issykKulGuide, kelSuuGuide, arashanGuide, horsesGuide, hikingGuide, snowGuide] },
+    guides: [sonKulGuide, issykKulGuide, kelSuuGuide, arashanGuide, horsesGuide, hikingGuide, alaKulGuide, snowGuide] },
 ];
 export const travelGuides = [weekGuide, ...guideTopics.flatMap(topic => topic.guides)];
 export const findGuide = (slug: string) => travelGuides.find(guide => guide.slug === slug);
@@ -79,17 +82,20 @@ const furtherReading = new Map<TravelGuide, TravelGuide[]>([
   [snowGuide, [seasonGuide, bishkekGuide]],
   [budgetGuide, [rentalGuide, comparisonGuide]],
   [kelSuuGuide, [jeepGuide, budgetGuide]],
-  [arashanGuide, [karakolGuide, hikingGuide]],
+  [arashanGuide, [karakolGuide, alaKulGuide]],
   [centralAsiaGuide, [weekGuide, alayGuide]],
   [cityGuide, [bishkekGuide, essentialsGuide]],
   [essentialsGuide, [placesGuide, seasonGuide]],
   [placesGuide, [alayGuide, weekGuide]],
   [comparisonGuide, [rentalGuide, budgetGuide]],
-  [rentalGuide, [comparisonGuide, jeepGuide]],
-  [jeepGuide, [kelSuuGuide, alayGuide]],
+  [rentalGuide, [comparisonGuide, motorcycleGuide]],
+  [motorcycleGuide, [rentalGuide, gpxGuide]],
+  [jeepGuide, [kelSuuGuide, gpxGuide]],
+  [gpxGuide, [jeepGuide, issykKulGuide]],
   [alayGuide, [centralAsiaGuide, placesGuide]],
   [karakolGuide, [issykKulGuide, arashanGuide]],
   [horsesGuide, [sonKulGuide, hikingGuide]],
-  [hikingGuide, [arashanGuide, horsesGuide]],
+  [hikingGuide, [alaKulGuide, horsesGuide]],
+  [alaKulGuide, [arashanGuide, hikingGuide]],
 ]);
 export const relatedGuides = (guide: TravelGuide) => furtherReading.get(guide) ?? [];

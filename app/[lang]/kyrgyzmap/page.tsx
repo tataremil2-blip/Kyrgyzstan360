@@ -171,7 +171,11 @@ export default async function KyrgyzMapPage({params,searchParams}:Props) {
             <li>{t("Скачайте обзорную карту Кыргызстана и открывайте сохранённые места без сети.","Download a Kyrgyzstan overview map and browse saved places offline.", "Scarica la mappa generale del Kirghizistan e consulta i luoghi salvati anche offline.", "Téléchargez la carte générale du Kirghizistan et consultez vos lieux enregistrés hors ligne.")}</li>
             <li>{t("Экспортируйте все места в один файл KML для Google My Maps.","Export all places in one KML file for Google My Maps.", "Esporta tutti i luoghi in un file KML per Google My Maps.", "Exportez tous les lieux dans un seul fichier KML pour Google My Maps.")}</li>
             <li>{t("Делитесь готовыми маршрутами с другими пользователями Premium.","Share routes with other Premium members.", "Condividi gli itinerari con altri utenti Premium.", "Partagez vos itinéraires avec d’autres membres Premium.")}</li>
-            <li>{t("GPX-треки готовых и своих маршрутов.","GPX tracks for ready-made and custom trips.", "Tracce GPX per itinerari già pronti e personalizzati.", "Traces GPX pour nos circuits et vos propres itinéraires.")}</li>
+            <li>{t("GPX-треки готовых и своих маршрутов.","GPX tracks for ready-made and custom trips.", "Tracce GPX per itinerari già pronti e personalizzati.", "Traces GPX pour nos circuits et vos propres itinéraires.")}{" "}
+              <a href={`/${lang}/guides/kyrgyzstan-4x4-gpx`}>
+                {t("Как скачать и проверить GPX", "How to export and check a GPX file", "Come esportare e verificare un file GPX", "Comment exporter et vérifier une trace GPX")} →
+              </a>
+            </li>
             <li>{t("Сохраняйте избранные места и синхронизируйте их между устройствами.","Save and sync your favorite places.", "Salva e sincronizza i tuoi luoghi preferiti.", "Enregistrez et synchronisez vos favoris.")}</li>
           </ul>
           <p>{active
