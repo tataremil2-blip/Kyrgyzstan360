@@ -120,12 +120,12 @@ export default async function JourneyDetail({ params }: { params: Promise<{ lang
       {festival && <FestivalDetour lang={lang} />}
       {reading && <nav className="journey-article-content journey-reading" aria-label={lang === "fr" ? "Lecture connexe" : lang === "it" ? "Letture correlate" : lang === "ru" ? "Материалы по теме" : "Related reading"}>
         {reading.map(link => <Link className="k360-text-link" key={link.href} href={link.href}>{link[lang]} <span aria-hidden="true">→</span></Link>)}
-        {lang === "en" && slug === "winter-adventures-kyrgyzstan" && <>
-          <Link className="k360-text-link" href="/experiences/skiing-freeride#karkyra">Snowmobile trips in Karkyra →</Link>
-          <Link className="k360-text-link" href="/tours/kel-suu-winter-expedition">Three days to Kel-Suu in winter →</Link>
+        {lang !== "ru" && slug === "winter-adventures-kyrgyzstan" && <>
+          <Link className="k360-text-link" href="/experiences/skiing-freeride#karkyra">{lang === "fr" ? "Motoneige à Karkyra" : lang === "it" ? "Motoslitta a Karkyra" : "Snowmobile trips in Karkyra"} →</Link>
+          <Link className="k360-text-link" href="/tours/kel-suu-winter-expedition">{lang === "fr" ? "Trois jours à Kel-Suu en hiver" : lang === "it" ? "Tre giorni a Kel-Suu in inverno" : "Three days to Kel-Suu in winter"} →</Link>
         </>}
-        {lang === "en" && slug === "freeride-in-jyrgalan" &&
-          <Link className="k360-text-link" href="/experiences/skiing-freeride#ski">Compare ski weekends and freeride trips →</Link>}
+        {lang !== "ru" && slug === "freeride-in-jyrgalan" &&
+          <Link className="k360-text-link" href="/experiences/skiing-freeride#ski">{lang === "fr" ? "Comparer les séjours de ski et de freeride" : lang === "it" ? "Confronta i weekend di sci e i viaggi freeride" : "Compare ski weekends and freeride trips"} →</Link>}
       </nav>}
       {!festival && inquiry}
       <MiniGuide />

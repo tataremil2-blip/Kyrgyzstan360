@@ -19,51 +19,73 @@ export function weekendCopy(slug: WeekendSlug, lang: Locale) {
   const image = weekendImages[slug];
   if (lang === "fr") {
     const route = tourRoutes.find(item => item.id === slug)!;
+    const depart = bishkek ? "de Bichkek" : "d’Almaty";
     return {
-    city, image, title: route.title.fr,
-    subtitle: `Deux jours de ski ou de snowboard, avec une halte aux sources chaudes en option. Départ de ${city} le vendredi${bishkek ? " soir" : ""}, retour tard le dimanche soir.`,
-    photoAlt: bishkek ? "Télésiège au-dessus d’une forêt enneigée au Kirghizistan" : "Snowboardeur sur une pente enneigée", price: bishkek ? "17 000 KGS (≈ 194 $)" : "à partir de 26 200 KGS (≈ 300 $)",
-    priceLabel: "par personne", duration: "3 jours / 2 nuits", group: "Jusqu’à 4 personnes",
-    priceNote: bishkek ? "17 000 KGS (environ 194 $) par personne en dehors des fêtes. Pour le Nouvel An et les jours fériés, demandez un devis." : "À partir de 26 200 KGS (environ 300 $) par personne. Tarif à confirmer selon vos dates.",
-    days: route.days.map(day => [day.title.fr, day.description.fr]),
-    includes: ["Transport aller-retour et transferts dans un Lexus LX 470 4×4.", "Deux nuits d’hébergement à Karakol.", "Accompagnement de l’instructeur de planche à neige.", "Voyage en petit groupe."],
-    excludes: ["Passage de l’ascenseur.", "Déjeuners et dîners.", "Sources chaudes et sauna en option."],
-    extra: "Veuillez confirmer la location d’équipement, les petits déjeuners et les leçons supplémentaires lors de la réservation.",
-    customTitle: "Voyages privés de ski sur demande",
-    custom: bishkek ? "Départ de Bichkek pour vos dates choisies pour 3 jours ou plus, de KGS 17 000 (soit 194$) par personne pour un groupe de 4 personnes. Nous vous confirmerons l’itinéraire, les dates et le prix final." : "Des départs privés d’Almaty sont disponibles sur demande. Nous vous indiquerons les dates, la durée, l’itinéraire et le prix.",
-    faq: [
-      ["Puis-je voyager à d’autres dates ?", "Oui, des départs privés sont disponibles sur demande."],
-      ["Les passes de télécabine sont-elles incluses ?", "Non, les cartes d’accès sont payées séparément."],
-      ["Quand est-ce qu’on revient ?", "Tard le dimanche soir, selon les conditions routières."],
-      ...(bishkek ? [] : [["Comment fonctionne le passage des frontières ?", "Avant le départ, nous confirmons l’itinéraire, les exigences actuelles du passage de la frontière et les documents de voyage nécessaires."]]),
-    ],
-    context: `Je voudrais le week-end de ski Ala-Too Resort et Karakol ${city}.`,
-    customContext: `Je voudrais un voyage privé de ski Ala-Too Resort ${city}. Merci de me proposer un tarif pour ces dates.`,
+      city, image, title: route.title.fr,
+      subtitle: bishkek
+        ? "Départ de Bichkek le vendredi soir pour deux nuits à Karakol. Le samedi, on skie à Ala-Too, près de Jyrgalan. Le dimanche, on profite des pistes de Karakol avant de reprendre la route."
+        : "Le vendredi, nous quittons Almaty pour deux nuits à Karakol. Après une journée à Ala-Too le samedi, on skie à Karakol le dimanche. L’heure de la dernière descente dépend des horaires du poste-frontière.",
+      photoAlt: bishkek ? "Télésiège au-dessus d’une forêt enneigée au Kirghizistan" : "Snowboardeurs sur une pente enneigée",
+      price: bishkek ? "17 000 KGS (≈ 194 $)" : "à partir de 26 200 KGS (≈ 300 $)",
+      priceLabel: "par personne", duration: "3 jours / 2 nuits", group: "Jusqu’à 4 personnes",
+      priceNote: bishkek
+        ? "Le week-end coûte 17 000 KGS (environ 194 $) par personne hors jours fériés et Nouvel An. Pour ces dates, demandez-nous un devis."
+        : "À partir de 26 200 KGS (environ 300 $) par personne. Le tarif dépend des dates et du nombre de participants. Pour les fêtes, demandez-nous un devis.",
+      days: route.days.map(day => [day.title.fr, day.description.fr]),
+      includes: ["Trajet aller-retour et transferts vers les deux stations en 4×4 Lexus LX 470.", "Deux nuits à l’hôtel à Karakol.", "Accompagnement par un moniteur de snowboard.", "Groupe de quatre personnes maximum."],
+      excludes: ["Forfaits de ski.", "Déjeuners et dîners.", "Entrée aux sources chaudes ou au sauna, si vous le souhaitez."],
+      extra: "Au moment de réserver, demandez-nous ce qui est prévu pour les petits déjeuners, la location du matériel et les cours supplémentaires.",
+      customTitle: "Un séjour privé aux dates de votre choix",
+      custom: bishkek
+        ? "Au départ de Bichkek, prévoyez au moins trois jours. Pour un groupe de quatre personnes maximum, le tarif commence à 17 000 KGS (environ 194 $) par personne. Nous fixons ensemble les dates et l’itinéraire avant de vous confirmer le prix."
+        : "Pour un départ privé d’Almaty, indiquez-nous vos dates et le nombre de jours dont vous disposez. Nous vous proposerons un itinéraire et un devis.",
+      faq: [
+        ["Où passe-t-on les deux nuits ?", "À Karakol, dans le même hôtel. Le samedi, vous pouvez y laisser vos bagages pendant la journée à Ala-Too, près de Jyrgalan."],
+        ["Y a-t-il du cat-ski au programme ?", "Ce week-end se déroule sur les pistes des deux stations, à ski ou en snowboard. Pour du hors-piste avec un guide et des montées en chenillette, consultez notre séjour freeride de huit jours."],
+        ["Peut-on partir en semaine ?", "Oui, nous pouvons organiser un séjour privé à d’autres dates sur demande."],
+        ["Les forfaits de ski sont-ils compris ?", "Les forfaits des deux stations se règlent séparément."],
+        ["À quelle heure rentre-t-on le dimanche ?", bishkek
+          ? "Le retour à Bichkek est prévu en fin de soirée. Si vous avez une correspondance, prévoyez une marge pour les aléas de la route en hiver."
+          : "Nous prévoyons d’arriver à Almaty en fin de soirée. Le temps passé sur les pistes le dimanche dépend des horaires du poste-frontière et du temps d’attente à prévoir."],
+        ...(bishkek ? [] : [["Quels documents faut-il pour franchir la frontière ?", "Avant le départ, nous vérifions avec vous l’itinéraire, les formalités en vigueur et les documents de voyage nécessaires."]]),
+      ],
+      context: `Quelles sont les disponibilités pour le week-end de ski à Ala-Too Resort et à Karakol au départ ${depart} ?`,
+      customContext: `Je souhaite un devis pour un séjour privé au ski à Ala-Too Resort au départ ${depart}, aux dates indiquées.`,
     };
   }
   if (lang === "it") {
     const route = tourRoutes.find(item => item.id === slug)!;
     return {
       city, image, title: route.title.it,
-      subtitle: `Due giorni sugli sci o sullo snowboard tra le montagne del Kirghizistan, con la possibilità di rilassarsi alle terme. Partiamo da ${city} venerdì${bishkek ? " sera" : ""} e rientriamo domenica in tarda serata.`,
+      subtitle: bishkek
+        ? "Partiamo da Bishkek venerdì sera e dormiamo due notti a Karakol. Sabato sciamo ad Ala-Too, vicino a Jyrgalan. Domenica ci aspettano le piste di Karakol prima del rientro."
+        : "Venerdì partiamo da Almaty per Karakol, dove trascorriamo due notti. Sabato sciamo ad Ala-Too e domenica a Karakol. Decidiamo a che ora fare l’ultima discesa in base agli orari del valico di frontiera.",
       photoAlt: bishkek ? "Seggiovia sopra un bosco innevato in Kirghizistan" : "Snowboarder su un pendio innevato",
       price: bishkek ? "17 000 KGS (≈ $194)" : "da 26 200 KGS (≈ $300)",
       priceLabel: "a persona", duration: "3 giorni / 2 notti", group: "Fino a 4 persone",
-      priceNote: bishkek ? "Nei fine settimana ordinari il prezzo è di 17 000 KGS (circa 194 USD) a persona. Per Capodanno e le altre festività, chiedici un preventivo." : "Si parte da 26 200 KGS (circa 300 USD) a persona. Il prezzo dipende dalle date e dal numero di partecipanti. Contattaci per le tariffe dei giorni festivi.",
+      priceNote: bishkek
+        ? "Il weekend costa 17 000 KGS (circa 194 USD) a persona. Per Capodanno e le altre festività chiedici un preventivo."
+        : "Da 26 200 KGS (circa 300 USD) a persona. Il prezzo dipende dalle date e dal numero di partecipanti. Per le festività chiedici un preventivo.",
       days: route.days.map(day => [day.title.it, day.description.it]),
       includes: ["Viaggio di andata e ritorno e trasferimenti alle piste in fuoristrada Lexus LX 470.", "Due notti in hotel a Karakol.", "Accompagnamento di un maestro di snowboard.", "Gruppo di massimo quattro persone."],
       excludes: ["Skipass.", "Pranzi e cene.", "Ingresso facoltativo alle terme o alla sauna."],
       extra: "Al momento della prenotazione chiedici informazioni sul noleggio dell’attrezzatura, sulle colazioni e sulle lezioni extra.",
-      customTitle: "Tour privato nelle date che preferisci",
-      custom: bishkek ? "Partiamo da Bishkek per un minimo di tre giorni. Per gruppi fino a quattro persone il prezzo parte da 17 000 KGS (circa 194 USD) a persona. Concordiamo insieme l’itinerario, le date e il prezzo finale." : "Su richiesta organizziamo un tour privato con partenza da Almaty. Concordiamo insieme le date, la durata, l’itinerario e il prezzo.",
+      customTitle: "Un viaggio privato nelle date che preferisci",
+      custom: bishkek
+        ? "Partiamo da Bishkek per un minimo di tre giorni. Per gruppi fino a quattro persone il prezzo parte da 17 000 KGS (circa 194 USD) a persona. Concordiamo insieme l’itinerario, le date e il prezzo finale."
+        : "Per un viaggio privato da Almaty, indicaci le date e quanti giorni hai a disposizione. Ti proporremo un itinerario e un preventivo.",
       faq: [
-        ["Posso partire in altri giorni?", "Sì, puoi richiedere un tour privato nelle date che preferisci."],
-        ["Lo skipass è incluso?", "No, lo skipass si paga a parte."],
-        ["Quando rientriamo?", "Domenica in tarda serata. L’orario esatto dipende dalle condizioni della strada."],
-        ...(bishkek ? [] : [["Come funziona il passaggio della frontiera?", "Prima di partire confermiamo con te l’itinerario, i requisiti aggiornati per il passaggio della frontiera e i documenti necessari."]]),
+        ["Dove dormiamo?", "Trascorriamo entrambe le notti nello stesso hotel a Karakol. Sabato puoi lasciare i bagagli in hotel mentre andiamo ad Ala-Too, vicino a Jyrgalan."],
+        ["Il weekend prevede il catski?", "In questi due giorni si scia o si fa snowboard sulle piste dei due comprensori. Per il fuoripista con guida e risalita in gatto delle nevi, dai un’occhiata al nostro viaggio freeride di otto giorni."],
+        ["Posso partire in altri giorni?", "Sì, puoi richiedere un viaggio privato nelle date che preferisci."],
+        ["Lo skipass è incluso?", "Gli skipass di entrambe le stazioni si pagano a parte."],
+        ["A che ora si rientra domenica?", bishkek
+          ? "L’arrivo a Bishkek è previsto in tarda serata. Se devi prendere un altro mezzo, tieni un po’ di margine per eventuali rallentamenti sulle strade in inverno."
+          : "Prevediamo di arrivare ad Almaty in tarda serata. Il tempo a disposizione per sciare domenica dipende dagli orari del valico e dalle possibili code alla frontiera."],
+        ...(bishkek ? [] : [["Come funziona il passaggio della frontiera?", "Prima di partire verifichiamo insieme l’itinerario, le condizioni di ingresso in vigore e i documenti necessari."]]),
       ],
       context: `Vorrei sapere in quali date è disponibile il weekend sugli sci ad Ala-Too Resort e Karakol con partenza da ${city}.`,
-      customContext: `Vorrei un preventivo per un tour privato sugli sci ad Ala-Too Resort con partenza da ${city} nelle date che ho indicato.`,
+      customContext: `Vorrei un preventivo per un viaggio privato sugli sci ad Ala-Too Resort con partenza da ${city} nelle date indicate.`,
     };
   }
   const price = bishkek ? (lang === "ru" ? "17 000 сом (≈ $194)" : "KGS 17,000 (≈ $194)") : (lang === "ru" ? "от 26 200 KGS (≈ $300)" : "from 26 200 KGS (≈ $300)");

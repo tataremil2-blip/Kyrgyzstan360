@@ -75,10 +75,10 @@ export default async function GuidePage({ params }: Props) {
     <SeoJsonLd data={pageSchema(lang, "/guides/" + slug)} />
     <LandingHeader lang={lang} guides />
     <div className="k360-container">
-      <nav className="advice-crumbs" aria-label={lang === "fr" ? "Fil d’Ariane" : lang === "it" ? "Pancromo" : ru ? "Навигация" : "Breadcrumb"}>
+      <nav className="advice-crumbs" aria-label={lang === "fr" ? "Fil d’Ariane" : lang === "it" ? "Percorso di navigazione" : ru ? "Навигация" : "Breadcrumb"}>
         <LocalizedAnchor href="/">{lang === "fr" ? "Accueil" : ru ? "Главная" : "Home"}</LocalizedAnchor>
         <span aria-hidden="true">/</span>
-        <LocalizedAnchor href="/guides">{lang === "fr" ? "Emil, conseils de voyage" : lang === "it" ? "Consigli di viaggio di Emil" : ru ? "Советы Эмиля" : "Emil’s travel tips"}</LocalizedAnchor>
+        <LocalizedAnchor href="/guides">{lang === "fr" ? "Les conseils d’Emil" : lang === "it" ? "Consigli di viaggio di Emil" : ru ? "Советы Эмиля" : "Emil’s travel tips"}</LocalizedAnchor>
       </nav>
       <article>
         <header className="advice-split">
@@ -141,18 +141,18 @@ export default async function GuidePage({ params }: Props) {
                 {mapLabel} <span aria-hidden="true">→</span>
               </LocalizedAnchor>}
               {tourLink(i + 1)}
-              {lang === "en" && slug === "karakol-jyrgalan-skiing" && i === 0 && (
+              {!ru && slug === "karakol-jyrgalan-skiing" && i === 0 && (
                 <div className="advice-links">
-                  <LocalizedAnchor className="k360-text-link" href="/tours/ski-weekend-bishkek">Ski weekend from Bishkek →</LocalizedAnchor>
-                  <LocalizedAnchor className="k360-text-link" href="/tours/ski-weekend-almaty">Ski weekend from Almaty →</LocalizedAnchor>
+                  <LocalizedAnchor className="k360-text-link" href="/tours/ski-weekend-bishkek">{lang === "fr" ? "Week-end au ski au départ de Bichkek" : lang === "it" ? "Weekend sugli sci da Bishkek" : "Ski weekend from Bishkek"} →</LocalizedAnchor>
+                  <LocalizedAnchor className="k360-text-link" href="/tours/ski-weekend-almaty">{lang === "fr" ? "Week-end au ski au départ d’Almaty" : lang === "it" ? "Weekend sugli sci da Almaty" : "Ski weekend from Almaty"} →</LocalizedAnchor>
                 </div>
               )}
-              {lang === "en" && slug === "karakol-jyrgalan-skiing" && i === 1 && (
-                <LocalizedAnchor className="k360-text-link" href="/journeys/freeride-in-jyrgalan">A cat skiing day in Jyrgalan →</LocalizedAnchor>
+              {!ru && slug === "karakol-jyrgalan-skiing" && i === 1 && (
+                <LocalizedAnchor className="k360-text-link" href="/journeys/freeride-in-jyrgalan">{lang === "fr" ? "Une journée de cat-ski à Jyrgalan" : lang === "it" ? "Una giornata di catski a Jyrgalan" : "A cat skiing day in Jyrgalan"} →</LocalizedAnchor>
               )}
             </section>)}
             <aside className="advice-note">
-              <strong>{lang === "fr" ? "Emil, pointe" : lang === "it" ? "La punta di Emil" : ru ? "Совет Эмиля" : "Emil’s tip"}</strong>
+              <strong>{lang === "fr" ? "Le conseil d’Emil" : lang === "it" ? "Il consiglio di Emil" : ru ? "Совет Эмиля" : "Emil’s tip"}</strong>
               <p>{text.tip}</p>
             </aside>
             {guide.sources && <div className="advice-sources">
@@ -173,7 +173,7 @@ export default async function GuidePage({ params }: Props) {
                 <LocalizedAnchor className="k360-text-link" href="/guide-book#mini-guide">
                   {lang === "fr" ? "Mini-guide gratuit pour 2 ou 3 jours depuis Bichkek" : lang === "it" ? "Miniguida gratuita per 2 o 3 giorni da Bishkek" : "Free mini-guide for 2 or 3 days from Bishkek"} →
                 </LocalizedAnchor>}
-              <LocalizedAnchor className="k360-text-link" href="/tours">{lang === "fr" ? "Parcourir les visites" : lang === "it" ? "Sfoglia i tour" : ru ? "Готовые туры" : "Browse tours"} →</LocalizedAnchor>
+              <LocalizedAnchor className="k360-text-link" href="/tours">{lang === "fr" ? "Voir tous les circuits" : lang === "it" ? "Tutti i tour" : ru ? "Готовые туры" : "Browse tours"} →</LocalizedAnchor>
             </div>
           </div>
         </div>

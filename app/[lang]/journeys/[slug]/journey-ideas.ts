@@ -267,40 +267,48 @@ const ideas: Record<string, Record<Locale, Idea>> = {
       ctaLabel: "Discuss a Jyrgalan trip",
     },
     fr: {
-      title: "Freeride à Jyrgalan au départ de Karakol",
-      subtitle: "Avant de se rendre à Jyrgalan, I,d passer une journée ensemble sur les pistes de Karakol. Quelques courses donnent au groupe la possibilité de trouver un rythme qui fonctionne pour tout le monde.",
-      photos: ["Skieurs traversant une vallée de montagne enneigée", "Un snowboarder qui tourne en poudre fraîche", ...freerideFieldPhotos.map(photo => photo.alt.en)],
+      title: "Le cat ski à Jyrgalan et à Karakol",
+      subtitle: "Avant de partir à Jyrgalan, je vous propose de faire quelques descentes ensemble sur les pistes de Karakol. C’est le meilleur moyen de trouver un rythme qui convienne à tout le groupe.",
+      photos: ["Des skieurs traversent une vallée enneigée", "Un snowboardeur en plein virage dans la poudreuse", ...freerideFieldPhotos.map(photo => photo.alt.fr)],
       sections: [
-        { heading: "Quatre jours sur neige", paragraphs: [
-          "Notre itinéraire hivernal de huit jours commence à faire de la randonnée à la station de ski Karakol. Deux jours de catas de neige prévus, l’un dans la gorge de Karakol et l’autre dans la vallée de Jyrgalan.",
-          "Après Jyrgalan nous sommes de retour sur les pistes de toilettage à Ala-Too, avec le temps pour les sources chaudes après. Si vous avez seulement un week-end sur la neige, I,d choisir les deux stations et économiser freeride pour un voyage séparé.",
+        { heading: "Comment se passe une journée de cat ski ?", paragraphs: [
+          "En station à Karakol, vous prenez le télésiège pour rejoindre les pistes balisées. En cat ski, une dameuse transporte le groupe et son guide jusqu’au départ d’une descente en neige naturelle, à ski ou en snowboard.",
+          "Avant le départ, le guide vérifie le matériel avec chacun et explique comment progresser en groupe et où se retrouver. Il choisit les pentes au fil de la journée. Je préfère donc laisser ouvert le nombre de descentes.",
         ] },
-        { heading: "Que dire à votre guide", paragraphs: [
-          "Pensez à votre dernier jour de congé. Comment était la neige ? Combien de temps avez-vous fait le tour et où avez-vous besoin d’une pause ? Il aide à entendre chaque personne de réponse.",
-          "On peut organiser une soirée à Karakol ou à Jyrgalan. Le guide évalue l’expérience de la neige, du temps et du groupe avant de décider s’il faut se retirer et quel terrain prendre en considération.",
+        { heading: "Quatre jours de glisse sur huit jours de voyage", paragraphs: [
+          "Nous commençons en station à Karakol. Pour le quatrième jour du voyage, nous prévoyons une sortie en dameuse dans les gorges de Karakol. Je vérifie avec l’équipe locale la disponibilité de la machine et le secteur accessible.",
+          "Le cinquième jour, direction l’est et la vallée de Jyrgalan pour une deuxième journée de cat ski si la neige et la visibilité le permettent. Le lendemain, place aux pistes d’Ala-Too puis aux sources chaudes. Si vous n’avez qu’un week-end, je vous conseille de privilégier les deux stations.",
+        ] },
+        { heading: "Ce que votre guide a besoin de savoir", paragraphs: [
+          "Racontez-moi votre dernière sortie hors-piste. Comment était la neige ? Combien de temps avez-vous skié et quand avez-vous eu besoin de souffler ? J’aime avoir la réponse de chaque membre du groupe.",
+          "Nous pouvons dormir à Karakol ou à Jyrgalan. Le guide décide du départ en fonction du manteau neigeux, de la météo et de l’expérience de chacun. Avant de réserver, demandez quel équipement est fourni, ce qu’il faut louer et quelle solution est prévue si la dameuse ne sort pas.",
         ] },
       ],
-      ctaHeading: "Tu veux une journée à Jyrgalan ?",
-      prompt: "Dites-moi qui skie, qui snowboard et combien d’expérience hors piste chaque personne a. Nous allons discuter de l’itinéraire qui convient.",
-      ctaLabel: "Discutez d’un voyage en Jyrgalan",
+      ctaHeading: "Envie de skier à Jyrgalan ?",
+      prompt: "Indiquez-moi vos dates, qui fait du ski ou du snowboard et l’expérience de chacun en hors-piste. Nous verrons quels jours prévoir pour le cat ski.",
+      ctaLabel: "Préparer ma sortie avec Emil",
     },
     it: {
-      title: "Freeriding in Jyrgalan da Karakol",
-      subtitle: "Prima di andare a Jyrgalan, trascorrerei una giornata insieme sulle piste a Karakol. Alcune piste danno al gruppo la possibilità di trovare un ritmo che funziona per tutti.",
-      photos: ["Sciatori che attraversano una valle di montagna innevata", "Uno snowboarder in curva sulla neve fresca", ...freerideFieldPhotos.map(photo => photo.alt.it)],
+      title: "Catski a Jyrgalan e Karakol",
+      subtitle: "Prima di partire per Jyrgalan, ti consiglio una giornata sulle piste di Karakol. Bastano poche discese insieme per trovare un ritmo che vada bene a tutti.",
+      photos: ["Sciatori attraversano una valle innevata", "Uno snowboarder in curva sulla neve fresca", ...freerideFieldPhotos.map(photo => photo.alt.it)],
       sections: [
-        { heading: "Quattro giorni sulla neve", paragraphs: [
-          "Il nostro itinerario invernale di otto giorni inizia la guida al Karakol Ski Resort. Prossimo arriva due giorni di pupazzo di neve programmati, uno in Karakol Gorge e uno nella valle di Jyrgalan.",
-          "Dopo Jyrgalan siamo tornati sulle piste curate a Ala-Too, con il tempo per le sorgenti calde dopo. Se hai solo un fine settimana sulla neve, sceglierei i due resort e risparmiare freeriding per un viaggio separato.",
+        { heading: "Come funziona il catski?", paragraphs: [
+          "A Karakol prendi la seggiovia per raggiungere le piste battute. Con il catski sali in gatto delle nevi insieme alla guida e al resto del gruppo, poi scendi con gli sci o lo snowboard su neve non battuta.",
+          "Prima di partire la guida controlla l’attrezzatura, spiega come muoversi in gruppo e indica i punti di ritrovo. Sceglie il pendio di volta in volta in base alle condizioni. Per questo preferisco lasciare aperto il numero di discese.",
         ] },
-        { heading: "Cosa dire alla tua guida", paragraphs: [
-          "Pensa al tuo ultimo giorno di riposo. Com'era la neve? Da quanto sei andato in macchina e dove ti serviva una pausa? Aiuta a sentire la risposta di ogni persona.",
-          "Possiamo organizzare una notte a Karakol o Jyrgalan. La guida valuta l'esperienza neve, meteo e gruppo prima di decidere se dirigersi e quale terreno da considerare.",
+        { heading: "Quattro giornate sulla neve in otto giorni di viaggio", paragraphs: [
+          "Cominciamo sulle piste di Karakol. Per il quarto giorno del viaggio è prevista un’uscita di catski nella gola di Karakol. Prima verifico con il gruppo locale la disponibilità del gatto delle nevi e la zona in cui si può sciare.",
+          "Il quinto giorno ci spostiamo a est nella valle di Jyrgalan per una seconda uscita, se la neve e la visibilità lo consentono. Il giorno dopo torniamo in pista ad Ala-Too e chiudiamo la giornata alle terme. Se hai solo un weekend, ti consiglio i due comprensori.",
+        ] },
+        { heading: "Cosa raccontare alla guida", paragraphs: [
+          "Ripensa all’ultima giornata di fuoripista. Com’era la neve? Quanto hai sciato e quando hai avuto bisogno di una pausa? Mi aiuta saperlo per ogni persona del gruppo.",
+          "Possiamo dormire a Karakol o a Jyrgalan. La guida valuta neve, meteo ed esperienza di tutti prima di decidere se partire. Prima di prenotare, chiedi quale attrezzatura viene fornita, cosa devi noleggiare e come cambia il programma se il gatto delle nevi non può uscire.",
         ] },
       ],
-      ctaHeading: "Ti piacerebbe un giorno a Jyrgalan?",
-      prompt: "Dimmi chi sci, chi snowboard e quanta esperienza di fuoripista ha ogni persona. Discuteremo quale itinerario si adatta.",
-      ctaLabel: "Discutere un viaggio Jyrgalan",
+      ctaHeading: "Ti piacerebbe provare il catski a Jyrgalan?",
+      prompt: "Scrivimi le date, chi scia, chi usa lo snowboard e quanta esperienza avete in fuoripista. Verificheremo insieme le giornate disponibili.",
+      ctaLabel: "Organizza l’uscita con Emil",
     },
   },
   "winter-adventures-kyrgyzstan": {
@@ -349,40 +357,56 @@ const ideas: Record<string, Record<Locale, Idea>> = {
       ctaLabel: "Plan a winter route",
     },
     fr: {
-      title: "L’hiver au Kirghizistan pour les non-skieurs",
-      subtitle: "Que pouvez-vous faire pendant que vos amis sont sur les pistes de Karakol ? Passez une matinée à cheval et cherchez des rochers rouges qui se lèvent au-dessus de la neige sur la route en ville.",
-      photos: ["Panorama montagneux enneigé avec un snowboard au premier plan", "Les coureurs suivent un sentier forestier enneigé", ...winterHorsebackPhotos.map(photo => photo.alt.en)],
+      title: "Le Kirghizistan en hiver sans skier",
+      subtitle: "Vous partez avec des amis qui skient ? Je commencerais par les canyons de l’Issyk-Koul, puis une matinée à cheval près de Karakol. Si tout le monde veut essayer la motoneige, gardez deux nuits pour Karkyra.",
+      photos: ["Montagnes enneigées avec un snowboard au premier plan", "Des cavaliers sur un sentier forestier enneigé", ...winterHorsebackPhotos.map(photo => photo.alt.fr)],
       sections: [
-        { heading: "Le long de la rive sud d’Issyk-Koul", paragraphs: [
-          "En voiture de Bichkek à Karakol, faites un détour dans les canyons Ak-Sai. Si la photographie est une priorité, je choisirais une promenade et sauverais un peu de lumière pour les falaises rouges à Jeti-Oguz.",
-          "Séjournez à Karakol et décidez qui veut monter à la station de ski le lendemain matin et qui veut explorer la ville. Accepter une heure et un lieu de ramassage pour chaque groupe avec le conducteur.",
+        { heading: "Sur la rive sud de l’Issyk-Koul", paragraphs: [
+          "Sur la route de Bichkek à Karakol, faites un détour par les canyons d’Ak-Sai. Si vous aimez la photo, limitez-vous à une balade pour arriver devant les falaises rouges de Jeti-Oguz avant la tombée du jour.",
+          "Le soir à Karakol, convenez avec le chauffeur des horaires de chacun pour le lendemain. Les uns peuvent monter en station pendant que les autres découvrent la ville.",
         ] },
-        { heading: "Un jour que tout le monde peut partager", paragraphs: [
-          "Notre programme d’hiver comprend une promenade guidée à cheval dans la gorge de Karakol. Mentionnez quiconque n’a jamais monté avant afin que les guides locaux puissent suggérer une longueur appropriée pour la promenade.",
-          "Si vous préférez passer un long week-end sur la route, envisagez un voyage de trois jours de Bichkek via Karakol à Enilchek. Nous vérifierons les permis et les conditions sur le laissez-passer à l’avance.",
+        { heading: "Une matinée à cheval dans les gorges de Karakol", paragraphs: [
+          "Nous pouvons organiser une balade avec un guide. Si vous montez pour la première fois, dites-le-moi et précisez combien de temps vous aimeriez passer en selle. Vous pourrez retrouver les skieurs en ville pour dîner.",
+          "Pour profiter de la balade ensemble, je la réserverais plutôt le lendemain de votre dernière journée de ski.",
+        ] },
+        { heading: "Motoneige et nuits en yourte à Karkyra", paragraphs: [
+          "Pour passer une journée ensemble loin des pistes, je vous conseille la vallée de Karkyra. Passez deux nuits dans une yourte chauffée dans les gorges de Chaarkuduk. Entre les deux trajets, prenez le temps de faire une sortie en motoneige ou de vous promener autour du camp.",
+          "Avant de fixer les dates, dites-moi qui souhaite conduire et qui préfère être passager. Je demanderai au camp quelles formules sont possibles, combien de temps dure la balade, si elle est comprise dans le devis et ce qui est prévu en cas de mauvais temps.",
+        ] },
+        { heading: "Enilchek ou le lac Kel-Suu en 4×4 ?", paragraphs: [
+          "Choisissez Enilchek pour découvrir l’ancien village minier et, si les conditions le permettent, vous baigner dans les sources chaudes. Vous dormirez deux nuits à Karakol. Pour traverser les hauts plateaux depuis Naryn, prenez la direction de Kel-Suu. En hiver, le lac change complètement d’aspect.",
+          "Les deux circuits durent trois jours au départ de Bichkek. Prévoyez au moins deux semaines pour organiser le voyage et obtenir le permis d’accès à la zone frontalière. Je vérifierai l’état des routes avant le départ.",
         ] },
       ],
-      ctaHeading: "Comment passeriez-vous une journée d’hiver ?",
-      prompt: "Dites-moi combien de personnes viennent et qui veulent skier, marcher ou prendre des photos. Nous pouvons planifier des arrêts partagés et séparer les sorties.",
-      ctaLabel: "Planifiez une route hivernale",
+      ctaHeading: "Qu’aimeriez-vous faire ensemble cet hiver ?",
+      prompt: "Envoyez-moi vos dates et vos envies, d’une matinée à cheval près de Karakol à une sortie en motoneige à Karkyra.",
+      ctaLabel: "Préparer mon séjour avec Emil",
     },
     it: {
-      title: "Inverno in Kirghizistan per non-skiers",
-      subtitle: "Cosa puoi fare mentre i tuoi amici sono sulle piste di Karakol? Passare una mattina a cavallo e cercare rocce rosse che si alzano sopra la neve sulla guida in città.",
-      photos: ["Panorama di montagna innevato con uno snowboard in primo piano", "Sciatori su un sentiero innevato nel bosco", ...winterHorsebackPhotos.map(photo => photo.alt.it)],
+      title: "Il Kirghizistan in inverno per chi non scia",
+      subtitle: "Viaggi con amici che sciano? Comincerei con una passeggiata nei canyon dell’Issyk-Kul e una mattina a cavallo vicino a Karakol. Se vi va di provare la motoslitta insieme, tenete da parte due notti per Karkyra.",
+      photos: ["Panorama innevato con uno snowboard in primo piano", "Cavalieri su un sentiero innevato nel bosco", ...winterHorsebackPhotos.map(photo => photo.alt.it)],
       sections: [
-        { heading: "Lungo la riva sud di Issyk-Kul", paragraphs: [
-          "Sulla strada da Bishkek a Karakol, prendere una deviazione nei canyon Ak-Sai. Se la fotografia è una priorità, sceglierei una passeggiata lì e salvare un po 'di luce per le scogliere rosse a Jeti-Oguz.",
-          "Soggiorna a Karakol e decidi chi vuole andare al comprensorio sciistico la mattina successiva e chi vuole esplorare la città. Acconsentitevi di un tempo di pick-up e di un posto per ogni gruppo con il conducente.",
+        { heading: "Lungo la sponda sud dell’Issyk-Kul", paragraphs: [
+          "Sulla strada da Bishkek a Karakol fai una deviazione per i canyon di Ak-Sai. Se ami fotografare, scegli una sola passeggiata nei canyon per arrivare alle rocce rosse di Jeti-Oguz quando c’è ancora luce.",
+          "La sera a Karakol concordate con l’autista gli orari e i punti di ritrovo per il giorno dopo. Così chi vuole può salire sulle piste mentre gli altri visitano la città.",
         ] },
-        { heading: "Un giorno tutti possono condividere", paragraphs: [
-          "Il nostro programma invernale comprende una guida di cavallo attraverso la gola di Karakol. Menzione chiunque non sia mai guidato prima così le guide locali possono suggerire una lunghezza adatta per il giro.",
-          "Se preferite trascorrere un lungo weekend sulla strada, considerate un viaggio di tre giorni da Bishkek via Karakol a Enilchek. Controlleremo permessi e condizioni sul pass in anticipo.",
+        { heading: "Una mattina a cavallo nella gola di Karakol", paragraphs: [
+          "Possiamo organizzare una passeggiata con una guida. Se è la tua prima volta a cavallo, dimmi quanto tempo vorresti stare in sella. La sera puoi ritrovare gli amici che hanno sciato per cenare in città.",
+          "Se volete andare a cavallo tutti insieme, vi consiglio la mattina successiva all’ultima giornata sugli sci.",
+        ] },
+        { heading: "Motoslitta e notti in yurta a Karkyra", paragraphs: [
+          "Per una giornata insieme lontano dalle piste, ti consiglio la valle di Karkyra. Dormi due notti in una yurta riscaldata nella gola di Chaarkuduk. Tra l’arrivo e la partenza avrai un giorno intero per un giro in motoslitta o una passeggiata nei dintorni del campo.",
+          "Prima di scegliere le date, dimmi chi vorrebbe guidare e chi preferirebbe fare il passeggero. Verificherò con il campo le opzioni, la durata del giro, se è incluso nel preventivo e cosa succede in caso di maltempo.",
+        ] },
+        { heading: "Meglio Enilchek o il lago Kel-Suu in fuoristrada?", paragraphs: [
+          "Scegli Enilchek se vuoi visitare il vecchio villaggio minerario e, se le condizioni lo permettono, fare un bagno alle sorgenti termali. Passerai due notti a Karakol. Se preferisci attraversare gli altopiani da Naryn, punta al lago Kel-Suu. In inverno il paesaggio è molto diverso dalle foto estive.",
+          "Entrambi i viaggi durano tre giorni con partenza da Bishkek. Calcola almeno due settimane per organizzare il viaggio e ottenere il permesso per la zona di confine. Controllerò le condizioni delle strade prima di partire.",
         ] },
       ],
-      ctaHeading: "Come passerai una giornata invernale?",
-      prompt: "Dimmi quante persone stanno arrivando e chi vuole sciare, camminare o scattare foto. Possiamo pianificare fermate condivise e uscite separate.",
-      ctaLabel: "Pianifica un percorso invernale",
+      ctaHeading: "Come vorreste trascorrere una giornata insieme?",
+      prompt: "Scrivimi le date e cosa vi piacerebbe fare, dalla passeggiata a cavallo vicino a Karakol all’escursione in motoslitta a Karkyra.",
+      ctaLabel: "Pianifica il viaggio con Emil",
     },
   },
   "fwtq-kyrgyzstan": {
@@ -465,7 +489,7 @@ export function journeyIdea(journey: Journey, lang: Locale): Article | undefined
   const copy = ideas[journey.slug];
   if (!copy) return;
   const { photos, prompt, ...article } = copy[lang];
-  const galleryHeading = lang === "fr" ? "De l’archive de photos Emil," : lang === "it" ? "Dall’archivio fotografico di Emil" : lang === "ru" ? "Из фотоархива Эмиля" : "From Emil’s photo archive";
+  const galleryHeading = lang === "fr" ? "Les photos d’Emil" : lang === "it" ? "Dall’archivio fotografico di Emil" : lang === "ru" ? "Из фотоархива Эмиля" : "From Emil’s photo archive";
   return {
     ...article,
     cardTitle: article.title,
@@ -475,16 +499,16 @@ export function journeyIdea(journey: Journey, lang: Locale): Article | undefined
     ctaParagraphs: [prompt],
     photoAlbum: {
       heading: galleryHeading,
-      images: journey.galleryImages.map((src, i) => ({ src, alt: { ru: copy.ru.photos[i], en: copy.en.photos[i], fr: copy.en.photos[i], it: copy.en.photos[i] } })),
+      images: journey.galleryImages.map((src, i) => ({ src, alt: { ru: copy.ru.photos[i], en: copy.en.photos[i], fr: copy.fr.photos[i] ?? copy.en.photos[i], it: copy.it.photos[i] ?? copy.en.photos[i] } })),
     },
   };
 }
 
 type Reading = { href: string } & Record<Locale, string>;
 const lakes = { href: "/guides/kel-suu-kok-kiya", en: "Getting to Kel-Suu from Kok-Kiya", fr: "Aller à Kel-Suu de Kok-Kiya", it: "Come arrivare a Kel-Suu da Kok-Kiya", ru: "Как добраться до Кёль-Суу из Кок-Кии" };
-const skiing = { href: "/guides/karakol-jyrgalan-skiing", en: "Where to ride in Karakol and Jyrgalan", fr: "Où monter à Karakol et Jyrgalan", it: "Dove andare a Karakol e Jyrgalan", ru: "Где кататься в Караколе и Жыргалане" };
+const skiing = { href: "/guides/karakol-jyrgalan-skiing", en: "Where to ride in Karakol and Jyrgalan", fr: "Où skier à Karakol et à Jyrgalan", it: "Dove sciare a Karakol e Jyrgalan", ru: "Где кататься в Караколе и Жыргалане" };
 const routes = { href: "/guides/central-asia-itinerary", en: "Compare the 12-day and 25-day routes", fr: "Comparez les itinéraires de 12 jours et de 25 jours", it: "Confrontare le rotte di 12 giorni e 25 giorni", ru: "Сравнить маршруты на 12 и 25 дней" };
-const winter = { href: "/winter-freeride", en: "Eight-day winter itinerary and prices", fr: "Itinéraire et prix de huit jours", it: "Itinerario invernale di otto giorni e prezzi", ru: "Зимняя экспедиция на восемь дней и цены" };
+const winter = { href: "/winter-freeride", en: "Eight-day winter itinerary and prices", fr: "Circuit de huit jours en hiver et tarifs", it: "Viaggio di otto giorni sulla neve e prezzi", ru: "Зимняя экспедиция на восемь дней и цены" };
 
 export const journeyReading: Record<string, Reading[]> = {
   "12-days-kyrgyzstan": [lakes, routes, { href: "/guides/song-kul-lake", ru: "Как доехать до Сон-Куля", en: "Getting to Song-Kul", fr: "Aller à Son-Koul", it: "Come arrivare a Song-Kul" }],
@@ -501,6 +525,6 @@ export const journeyReading: Record<string, Reading[]> = {
     { href: "/journeys/colors-and-traditions", en: "Yurt stays and traditional games", fr: "Séjours en yurt et jeux traditionnels", it: "Yurt soggiorni e giochi tradizionali", ru: "Ночёвки в юртах и национальные игры" },
   ],
   "freeride-in-jyrgalan": [skiing, winter],
-  "winter-adventures-kyrgyzstan": [winter, { href: "/tours/enilchek-winter-expedition", en: "A winter drive to Enilchek", fr: "Une balade en hiver à Enilchek", it: "Un viaggio invernale a Enilchek", ru: "Зимняя поездка в Энильчек" }],
+  "winter-adventures-kyrgyzstan": [winter, { href: "/tours/enilchek-winter-expedition", en: "A winter drive to Enilchek", fr: "Enilchek en 4×4 en hiver", it: "A Enilchek in fuoristrada in inverno", ru: "Зимняя поездка в Энильчек" }],
   "fwtq-kyrgyzstan": [skiing, { href: "/tours/ski-weekend-bishkek", en: "Ski weekend from Bishkek", fr: "Week-end de ski au départ de Bichkek", it: "Weekend sci da Bishkek", ru: "Горнолыжные выходные из Бишкека" }],
 };
