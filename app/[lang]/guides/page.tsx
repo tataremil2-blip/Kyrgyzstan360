@@ -55,7 +55,7 @@ export default async function Guides({ params }: PageProps<"/[lang]/guides">) {
           <h2>{topic[lang]}</h2>
           <a className="k360-text-link" href="#top">{lang === "fr" ? "Haut de page" : lang === "it" ? "Torna su" : ru ? "Наверх" : "Top"} ↑</a>
         </div>
-        <GuideCards lang={lang} items={topic.guides} compact />
+        <GuideCards lang={lang} items={topic.guides} compact stacked={topic.id === "summer-2027"} />
       </section>)}
       <div className="advice-links">
         <LocalizedAnchor href="/road-trip-planner" className="k360-primary-button">{lang === "fr" ? "Planifiez un voyage en voiture" : lang === "it" ? "Organizza un viaggio su strada" : ru ? "Выбрать маршрут" : "Plan a road trip"} →</LocalizedAnchor>

@@ -112,9 +112,20 @@ export default async function GuidePage({ params }: Props) {
           <aside>
             <div className="advice-facts">
               <h2>{text.tableTitle}</h2>
-              <dl>{text.rows.map(([label, value]) => <div key={label}>
-                <dt>{label}</dt><dd>{value}</dd>
-              </div>)}</dl>
+              {guide.packingList ? (
+                <ul className="advice-packing">
+                  {text.rows.map(([label, value]) => <li key={label}>
+                    <label>
+                      <input type="checkbox" />
+                      <span><strong>{label}</strong>{value}</span>
+                    </label>
+                  </li>)}
+                </ul>
+              ) : (
+                <dl>{text.rows.map(([label, value]) => <div key={label}>
+                  <dt>{label}</dt><dd>{value}</dd>
+                </div>)}</dl>
+              )}
               <LocalizedAnchor className="k360-primary-button" href={guide.map}>{text.mapLabel} <span aria-hidden="true">→</span></LocalizedAnchor>
               <LocalizedAnchor className="k360-text-link" href={guide.related}>{text.relatedLabel} →</LocalizedAnchor>
               {guide.slug === "kyrgyzstan-car-rental" && (

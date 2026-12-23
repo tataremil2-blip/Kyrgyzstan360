@@ -22,6 +22,9 @@ import { cityGuide } from "./guide-bishkek-city";
 import { motorcycleGuide } from "./guide-motorcycle";
 import { gpxGuide } from "./guide-gpx";
 import { alaKulGuide } from "./guide-ala-kul";
+import { summerGuide } from "./guide-summer-2027";
+import { summerFamilyGuide } from "./guide-summer-family";
+import { summerYurtGuide } from "./guide-summer-yurt";
 
 type PhotoCredit = { name: string; url: string; license: string; terms: string };
 type GuideSection = {
@@ -48,6 +51,7 @@ type GuideText = {
 
 export type TravelGuide = Record<Locale, GuideText> & {
   slug: string;
+  packingList?: boolean;
   published: string;
   updated: string;
   inquiry: Record<Locale, { label: string; context: string }>;
@@ -60,6 +64,8 @@ export type TravelGuide = Record<Locale, GuideText> & {
 };
 
 export const guideTopics = [
+  { id: "summer-2027", ru: "Лето 2027", en: "Summer 2027", fr: "Été 2027", it: "Estate 2027",
+    guides: [summerGuide, summerFamilyGuide, summerYurtGuide] },
   { id: "start", ru: "Первая поездка", en: "Your first trip", fr: "Votre premier voyage", it: "Il tuo primo viaggio",
     guides: [seasonGuide, essentialsGuide, placesGuide, centralAsiaGuide] },
   { id: "drive", ru: "За рулём и с гидом", en: "Driving and costs", fr: "Conduite et coûts", it: "Guida e costi",
@@ -75,10 +81,13 @@ export const findGuide = (slug: string) => travelGuides.find(guide => guide.slug
 // From each article offer a practical next step, independent of publication order.
 const furtherReading = new Map<TravelGuide, TravelGuide[]>([
   [weekGuide, [issykKulGuide, comparisonGuide]],
-  [seasonGuide, [essentialsGuide, snowGuide]],
-  [sonKulGuide, [horsesGuide, seasonGuide]],
+  [summerGuide, [summerFamilyGuide, summerYurtGuide]],
+  [summerFamilyGuide, [issykKulGuide, summerGuide]],
+  [summerYurtGuide, [sonKulGuide, summerGuide]],
+  [seasonGuide, [summerGuide, snowGuide]],
+  [sonKulGuide, [summerYurtGuide, horsesGuide]],
   [bishkekGuide, [cityGuide, hikingGuide]],
-  [issykKulGuide, [karakolGuide, weekGuide]],
+  [issykKulGuide, [summerFamilyGuide, weekGuide]],
   [snowGuide, [seasonGuide, bishkekGuide]],
   [budgetGuide, [rentalGuide, comparisonGuide]],
   [kelSuuGuide, [jeepGuide, budgetGuide]],

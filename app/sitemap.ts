@@ -5,6 +5,7 @@ import { canonical, publicUrls } from "@/lib/seo";
 const lastEdit = new Map([
   ...(["en", "ru", "fr", "it"] as const).flatMap(lang => [
     "/guides", "/guides/kyrgyzstan-motorcycle-rental", "/guides/kyrgyzstan-4x4-gpx", "/guides/ala-kul-trek-karakol",
+    "/guides/kyrgyzstan-summer-2027", "/guides/issyk-kul-family-holiday", "/guides/song-kul-yurt-packing-list",
   ].map(path => [canonical(lang, path), "2026-12-23"] as const)),
   ...(["en", "fr", "it"] as const).flatMap(lang => [
     "/experiences/skiing-freeride", "/winter-freeride",

@@ -321,12 +321,15 @@ test("guide maps, real photos and further reading work across languages", () => 
   }
 });
 
-test("motorcycle, GPX and Ala-Kul guides have localized search and inquiry paths", () => {
+test("new planning guides have localized search and inquiry paths", () => {
   const { findGuide } = load("lib/travel-guides.ts");
   const { publicAnalyticsPath } = load("app/[lang]/analytics-attribution.ts");
   const pages = sitemap();
   const contexts = new Set();
-  for (const slug of ["kyrgyzstan-motorcycle-rental", "kyrgyzstan-4x4-gpx", "ala-kul-trek-karakol"]) {
+  for (const slug of [
+    "kyrgyzstan-motorcycle-rental", "kyrgyzstan-4x4-gpx", "ala-kul-trek-karakol",
+    "kyrgyzstan-summer-2027", "issyk-kul-family-holiday", "song-kul-yurt-packing-list",
+  ]) {
     const guide = findGuide(slug);
     assert.ok(guide?.sources?.length && guide.sources.every(s => new URL(s.href).protocol === "https:"));
     const path = "/guides/" + slug;
@@ -342,6 +345,33 @@ test("motorcycle, GPX and Ala-Kul guides have localized search and inquiry paths
       assert.ok(label.trim() && context.trim() && !contexts.has(context), url);
       contexts.add(context);
     }
+  }
+});
+
+test("the summer 2027 collection connects each reader to the matching itinerary", () => {
+  const { guideTopics } = load("lib/travel-guides.ts");
+  const { guides } = guideTopics.find(t => t.id === "summer-2027");
+  const [months, family, packing] = guides;
+  assert.equal(months.related, "/tours/group#departures");
+  assert.equal(months.map, "/map?tour=group");
+  const calendar = readFileSync("app/[lang]/tours/GroupTour.tsx", "utf8");
+  const dateNumbers = value => Array.from(value.matchAll(/\d+/g), m => Number(m[0]));
+  const departures = ["June", "July", "August"].map(month => {
+    const dates = calendar.match(new RegExp('month: "' + month + '", dates: \\[(.*?)\\]'));
+    assert.ok(dates, month);
+    return dateNumbers(dates[1]);
+  });
+  assert.equal(family.map, "/map?stops=bishkek,bokonbaevo,bishkek");
+  assert.equal(packing.packingList, true);
+  assert.equal(packing.map.split(",").at(-1), "sonkol");
+  for (const lang of ["ru", "en", "fr", "it"]) {
+    for (const guide of guides) {
+      assert.match(guide[lang].description + guide[lang].title, /2027/);
+      assert.match(guide.inquiry[lang].context, /2027/);
+    }
+    departures.forEach((days, i) => assert.deepEqual(dateNumbers(months[lang].rows[i][1]), days, lang));
+    assert.ok(packing[lang].rows.length >= 4);
+    assert.equal(new Set(packing[lang].rows.map(([name]) => name)).size, packing[lang].rows.length);
   }
 });
 
