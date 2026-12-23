@@ -28,7 +28,15 @@ export async function authClient() {
   });
 }
 
+export function staffPreviewUnavailable() {
+  return process.env.VERCEL_ENV === "preview" && process.env.VERCEL_GIT_COMMIT_REF === "feature/crm-contact-registry" &&
+    (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+      !process.env.SUPABASE_SECRET_KEY?.trim() || process.env.NEXT_PUBLIC_SUPABASE_URL === "https://hrbibxosracivpvgzkyo.supabase.co");
+}
+
 export async function requireStaff() {
+  // A branch with no isolated identity provider must not fall through to live staff auth.
+  if (staffPreviewUnavailable()) redirect("/admin/login");
   const supabase = await authClient();
   const { data, error } = await supabase.auth.getUser();
   if (error || !data.user) redirect("/admin/login");

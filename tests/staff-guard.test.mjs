@@ -9,7 +9,7 @@ const javascript = ts.transpileModule(source, {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
 }).outputText;
 
-function loadAuth({ staffData, staffError = null, authUser = { id: "staff-user" }, authError = null }) {
+function loadAuth({ staffData, staffError = null, authUser = { id: "staff-user" }, authError = null, env = {} }) {
   const exports = {};
   const lookups = [];
   const cookieJar = { getAll: () => [], set: () => {} };
@@ -33,10 +33,20 @@ function loadAuth({ staffData, staffError = null, authUser = { id: "staff-user" 
       if (name === "@/lib/travel-requests/database") return { database: () => databaseClient };
       throw new Error(`Unexpected import: ${name}`);
     },
-    process: { env: { NEXT_PUBLIC_SUPABASE_URL: "https://preview.invalid", NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "qa-placeholder" } },
+    process: { env: { NEXT_PUBLIC_SUPABASE_URL: "https://preview.invalid", NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "qa-placeholder", ...env } },
   });
   return { auth: exports, lookups };
 }
+
+test("CRM preview without isolated staff configuration redirects before any staff query", async () => {
+  const preview = { VERCEL_ENV:"preview", VERCEL_GIT_COMMIT_REF:"feature/crm-contact-registry" };
+  for(const env of [preview, {...preview,SUPABASE_SECRET_KEY:"fixture",NEXT_PUBLIC_SUPABASE_URL:"https://hrbibxosracivpvgzkyo.supabase.co"}]){
+    const {auth,lookups} = loadAuth({env});
+    await assert.rejects(auth.requireStaff(), /REDIRECT:\/admin\/login/);
+    assert.equal(lookups.length,0);
+  }
+  assert.equal(loadAuth({env:{...preview,SUPABASE_SECRET_KEY:"fixture"}}).auth.staffPreviewUnavailable(),false);
+});
 
 test("server staff guard allows an active membership and performs an explicit active check", async () => {
   const { auth, lookups } = loadAuth({ staffData: { user_id: "staff-user", display_name: "Test staff" } });
