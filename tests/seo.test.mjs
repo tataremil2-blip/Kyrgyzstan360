@@ -153,8 +153,10 @@ test("English expedition journals and private tours have distinct search intent 
       for (const locale of ["ru", "fr", "it"]) {
         const other = seo.canonical(locale, path);
         assert.equal(metadata.alternates.languages[locale], other);
-        assert.equal(dates.get(other), undefined);
-        assert.equal(seo.pageSchema(locale, path)["@graph"][0].relatedLink, undefined);
+        if (locale === "ru") {
+          assert.equal(dates.get(other), undefined);
+          assert.equal(seo.pageSchema(locale, path)["@graph"][0].relatedLink, undefined);
+        }
       }
       const graph = seo.pageSchema("en", path)["@graph"];
       assert.equal(graph[0].relatedLink, seo.canonical("en", path === journal ? tour : journal));
@@ -177,6 +179,55 @@ test("English expedition journals and private tours have distinct search intent 
     }
   }
 });
+
+for (const lang of ["fr", "it"]) {
+  test(lang + " long itineraries connect each story to its private tour and localize the places in order", () => {
+    const { expeditions, expeditionEditions } = load("lib/expedition-highlights.ts");
+    const dates = new Map(sitemap().map(page => [page.url, page.lastModified]));
+    const metaTitles = new Set();
+    const descriptions = new Set();
+    for (const [id, base] of Object.entries(expeditions)) {
+      const tour = "/tours/" + id;
+      const journal = "/journeys/" + base.journey;
+      const edition = expeditionEditions[lang][id];
+      const kg = id === "osh-to-bishkek";
+      assert.equal(edition.stages.length, base.stages.length);
+      assert.equal(edition.questions.length, kg ? 3 : 4);
+      for (const path of [tour, journal]) {
+        const url = seo.canonical(lang, path);
+        const meta = seo.metadataFor(lang, path);
+        assert.match(meta.title, new RegExp((kg ? "12" : "25") + (lang === "fr" ? " jours" : " giorni")));
+        assert.notEqual(meta.description, seo.metadataFor("en", path).description);
+        metaTitles.add(meta.title);
+        descriptions.add(meta.description);
+        assert.equal(meta.alternates.canonical, url);
+        assert.equal(meta.alternates.languages[lang], url);
+        assert.equal(meta.alternates.languages["x-default"], seo.canonical("en", path));
+        assert.equal(dates.get(url), "2026-12-23");
+        const graph = seo.pageSchema(lang, path)["@graph"];
+        assert.equal(graph[0].relatedLink, seo.canonical(lang, path === journal ? tour : journal));
+        const crumbs = graph.find(item => item["@type"] === "BreadcrumbList").itemListElement;
+        assert.equal(crumbs[1].item, seo.canonical(lang, path === journal ? "/journeys" : "/tours"));
+        if (path === journal) {
+          const article = graph.find(item => item["@type"] === "Article");
+          assert.equal(article.headline, load("lib/journeys.ts").getJourney(base.journey).article[lang].title);
+          assert.equal(article.author["@id"], seo.siteOrigin + "/#emil");
+          assert.equal(article.genre, lang === "fr" ? "Carnet de voyage" : "Diario di viaggio");
+        } else {
+          const trip = graph.find(item => item["@type"] === "TouristTrip");
+          assert.equal(trip.inLanguage, lang);
+          const places = trip.itinerary.itemListElement;
+          assert.equal(places.length, base.stages.flat().length);
+          assert.ok(places.every((item, i) => item.position === i + 1 && item.item.name === edition.stages.flat()[i]));
+          assert.equal(places[0].item.name, kg ? "Osh" : lang === "fr" ? "Tachkent" : "Tashkent");
+          assert.equal(places.at(-1).item.name, kg ? lang === "fr" ? "Bichkek" : "Bishkek" : "Almaty");
+        }
+      }
+    }
+    assert.equal(metaTitles.size, 4);
+    assert.equal(descriptions.size, 4);
+  });
+}
 
 test("the summer edition retains all 25 days and leaves the autumn trip dates in the journal", () => {
   const { centralAsiaSummerDays, expeditionDays } = load("lib/central-asia-days.ts");

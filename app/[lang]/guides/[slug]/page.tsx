@@ -15,17 +15,34 @@ import "../guides.css";
 
 type Props = PageProps<"/[lang]/guides/[slug]">;
 
-// Match the numbered #part-* sections of the English guides.
-const tourLinks: Record<string, Partial<Record<number, { href: string; label: string }>>> = {
+// Match the numbered #part-* sections shared by the three translations.
+type TourLink = { href: string; label: Record<"en" | "fr" | "it", string> };
+const tourLinks: Record<string, Partial<Record<number, TourLink>>> = {
   "central-asia-itinerary": {
-    1: { href: "/tours/osh-to-bishkek", label: "12-day private tour from Osh to Bishkek" },
-    2: { href: "/tours/central-asia-25-days", label: "25-day Central Asia tour from Tashkent to Almaty" },
+    1: { href: "/tours/osh-to-bishkek", label: {
+      en: "12-day private tour from Osh to Bishkek",
+      fr: "Circuit privé de 12 jours d’Osh à Bichkek",
+      it: "Tour privato di 12 giorni da Osh a Bishkek",
+    } },
+    2: { href: "/tours/central-asia-25-days", label: {
+      en: "25-day Central Asia tour from Tashkent to Almaty",
+      fr: "Circuit de 25 jours en Asie centrale, de Tachkent à Almaty",
+      it: "Tour di 25 giorni in Asia centrale da Tashkent ad Almaty",
+    } },
   },
   "kel-suu-kok-kiya": {
-    3: { href: "/tours/osh-to-bishkek", label: "See the 12-day tour with two nights in Kok-Kiya" },
+    3: { href: "/tours/osh-to-bishkek", label: {
+      en: "See the 12-day tour with two nights in Kok-Kiya",
+      fr: "Voir le circuit de 12 jours avec deux nuits à Kok-Kiya",
+      it: "Scopri il tour di 12 giorni con due notti a Kok-Kiya",
+    } },
   },
   "altyn-arashan-from-karakol": {
-    3: { href: "/tours/central-asia-25-days#program", label: "A night at the springs on days 19–20 of the 25-day Central Asia tour" },
+    3: { href: "/tours/central-asia-25-days#program", label: {
+      en: "A night at the springs on days 19–20 of the 25-day Central Asia tour",
+      fr: "Les jours 19 et 20 à Altyn Arashan dans le circuit de 25 jours",
+      it: "Il tour di 25 giorni con una notte alle sorgenti di Altyn Arashan",
+    } },
   },
 };
 
@@ -45,10 +62,11 @@ export default async function GuidePage({ params }: Props) {
   if (!isLocale(lang) || !guide) notFound();
   const ru = lang === "ru";
   const text = guide[lang];
+  const tourLocale = lang === "ru" ? null : lang;
   function tourLink(part: number) {
-    const tour = lang === "en" ? tourLinks[slug]?.[part] : undefined;
-    return tour && <LocalizedAnchor className="advice-map" href={tour.href}>
-      {tour.label} <span aria-hidden="true">→</span>
+    const tour = tourLinks[slug]?.[part];
+    return tour && tourLocale && <LocalizedAnchor className="advice-map" href={tour.href}>
+      {tour.label[tourLocale]} <span aria-hidden="true">→</span>
     </LocalizedAnchor>;
   }
   const formatDate = new Intl.DateTimeFormat(lang === "fr" ? "fr-FR" : lang === "it" ? "it-IT" : ru ? "ru-RU" : "en-GB", { dateStyle: "long", timeZone: "UTC" });

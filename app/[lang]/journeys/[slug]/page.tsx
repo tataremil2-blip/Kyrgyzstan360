@@ -42,7 +42,7 @@ export default async function JourneyDetail({ params }: { params: Promise<{ lang
   if (!journey) notFound();
   const article = journey.article?.[lang] ?? journeyIdea(journey, lang);
   const reading = journeyReading[slug];
-  const journal = lang === "en" ? expeditionForPath("/journeys/" + slug) : undefined;
+  const journal = lang === "ru" ? undefined : expeditionForPath("/journeys/" + slug, lang);
   const planUrl = "/plan-your-trip?" + new URLSearchParams({
     trip: article?.title || t(journey.title), from: "/" + lang + "/journeys/" + slug, source: "journey-" + slug,
     ...(journal ? { duration: slug === "12-days-kyrgyzstan" ? "12" : "25" } : {}),
@@ -52,7 +52,7 @@ export default async function JourneyDetail({ params }: { params: Promise<{ lang
     const festival = slug === "summer-festival-adventure";
     const kg = slug === "12-days-kyrgyzstan";
     const expedition = slug === "25-days-central-asia" || kg;
-    const labels = lang === "fr" ? { home: "Sommaire", journeys: "Histoires de voyage", gallery: article.galleryHeading, plan: "Préparer mon voyage" } : lang === "it" ? { home: "Home", journeys: "Storia del viaggio", gallery: article.galleryHeading, plan: "Organizza il viaggio" } : lang === "ru"
+    const labels = lang === "fr" ? { home: "Accueil", journeys: "Histoires de voyage", gallery: article.galleryHeading, plan: "Préparer mon voyage" } : lang === "it" ? { home: "Home", journeys: "Diari di viaggio", gallery: article.galleryHeading, plan: "Organizza il viaggio" } : lang === "ru"
       ? { home: "Главная", journeys: "Истории путешествий", gallery: article.galleryHeading, plan: "Спланировать поездку" }
       : { home: "Home", journeys: "Travel stories", gallery: article.galleryHeading, plan: "Plan your trip" };
     const introSections = article.galleryAfterIntro ? article.sections.slice(0, 1) : article.sections;
@@ -82,7 +82,7 @@ export default async function JourneyDetail({ params }: { params: Promise<{ lang
         <div className="k360-mobile-actions"><LanguageSwitcher inline /><MobileNav className="k360-mobile-menu"><nav aria-label="Mobile navigation"><HomeNavLinks /><Link className="k360-mobile-menu-cta" href={planUrl}>{labels.plan}</Link></nav></MobileNav></div>
       </header>
       <div className="journey-article-shell">
-        <nav className="journey-article-breadcrumbs" aria-label={lang === "fr" ? "Fil d’Ariane" : lang === "it" ? "Pancroci" : lang === "ru" ? "Навигация" : "Breadcrumbs"}>
+        <nav className="journey-article-breadcrumbs" aria-label={lang === "fr" ? "Fil d’Ariane" : lang === "it" ? "Percorso di navigazione" : lang === "ru" ? "Навигация" : "Breadcrumbs"}>
           <Link href="/">{labels.home}</Link><span aria-hidden="true">/</span><Link href="/journeys">{labels.journeys}</Link><span aria-hidden="true">/</span><span>{article.cardTitle}</span>
         </nav>
         {festival ? <FestivalCamp lang={lang} article={article} cover={journey.coverImage} /> : <>
@@ -92,9 +92,12 @@ export default async function JourneyDetail({ params }: { params: Promise<{ lang
             <p>{article.subtitle}</p>
             {article.facts && <dl className="journey-article-facts">{article.facts.map((fact) => <div key={fact.label}><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}</dl>}
             {journal ? <div className="journal-links">
-              <a className="expedition-jump" href="#program">Daily itinerary and map <span aria-hidden="true">↓</span></a>
-              <Link href={journal.tourPath}>{kg ? "12-day private jeep tour" : "25-day private summer tour"} and price <span aria-hidden="true">→</span></Link>
-            </div> : expedition && <a className="expedition-jump" href="#program">{lang === "fr" ? "Itinéraire et carte quotidiens" : lang === "it" ? "Itinerario giornaliero e mappa" : lang === "ru" ? "Программа по дням и карта" : "Day-by-day itinerary and map"} <span aria-hidden="true">↓</span></a>}
+              <a className="expedition-jump" href="#program">{lang === "it" ? "Itinerario e mappa giorno per giorno" : lang === "fr" ? "Étapes et carte du voyage" : "Daily itinerary and map"} <span aria-hidden="true">↓</span></a>
+              <Link href={journal.tourPath}>{lang === "it"
+                ? (kg ? "Tour privato di 12 giorni e prezzi" : "Tour privato di 25 giorni e prezzi")
+                : lang === "fr" ? (kg ? "Circuit privé de 12 jours et tarif" : "Circuit privé de 25 jours et tarif")
+                : (kg ? "12-day private jeep tour and price" : "25-day private summer tour and price")} <span aria-hidden="true">→</span></Link>
+            </div> : expedition && <a className="expedition-jump" href="#program">Программа по дням и карта <span aria-hidden="true">↓</span></a>}
           </header>
           {journey.coverImage && <div className="journey-article-hero-media">
             <Image src={journey.coverImage} alt={article.heroAlt} fill priority sizes="(max-width: 800px) calc(100vw - 34px), 1160px" />
