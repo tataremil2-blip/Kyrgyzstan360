@@ -39,6 +39,7 @@ function browser(invitation){
       "@/lib/travel/route-stops.mjs":require("../../../lib/travel/route-stops.mjs"),
       "@/public/km/store.mjs":{clearPremium:()=>{}},
       "../plan-your-trip/Turnstile":()=>null,
+      "../EmailSuggestions":{EmailSuggestions:()=>null},
     };
     const exports={};
     new Function("exports","require","window","location","localStorage","fetch","FormData",outputText)(
@@ -55,6 +56,26 @@ function browser(invitation){
 
 const modern=sharedPath("ru",["bishkek","burana","bishkek"]).split("shared-trip")[1];
 const legacy="#stops=burana,bishkek";
+
+test("email sign-in accepts a phone-filled address without typing or losing the invitation",async()=>{
+  for(const lang of ["en","ru","fr","it"]){
+    const {open,calls,submit}=browser();
+    const form=open(modern,"",lang);
+    const html=renderToStaticMarkup(form);
+    assert.match(html,/<form [^>]*autocomplete="on"/i);
+    assert.match(html,/for="travel-login-email"/);
+    const input=html.match(/<input [^>]*id="travel-login-email"[^>]*>/)?.[0]??"";
+    for(const attribute of ["type","name","autocomplete","inputmode"])
+      assert.match(input,new RegExp(attribute+'="email"',"i"));
+    const data=new FormData();
+    data.set("email","autofill+map@example.invalid");
+    assert.equal(calls.length,0);
+    await submit(form,data);
+    assert.equal(calls.length,1);
+    assert.equal(calls[0].email,data.get("email"));
+    assert.equal(calls[0].invitation,modern);
+  }
+});
 
 test("only validated invitation fragments go into the separate request field",async()=>{
   const {calls,request}=browser();

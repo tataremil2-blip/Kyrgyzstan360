@@ -2,6 +2,7 @@
 import {useEffect, useState, useSyncExternalStore, type FormEvent} from "react";
 import {routeParamLimit} from "@/lib/travel/route-stops.mjs";
 import {sharedSummary} from "../shared-trip/links.mjs";
+import {EmailSuggestions} from "../EmailSuggestions";
 import Turnstile from "../plan-your-trip/Turnstile";
 
 // Email links keep the one-time credential in a fragment. Clear it before the
@@ -62,8 +63,8 @@ export default function EmailLogin({lang,next,previewLogin=false,signedIn=false}
   // responds the same way when it suppresses a repeated request.
   const [lastEmail,setLastEmail]=useState("");
   const [retryAt,setRetryAt]=useState(0);
-  const [sameEmail,setSameEmail]=useState(false);
-  const waiting=!key&&sameEmail&&retryAt!==0;
+  const [enteredEmail,setEnteredEmail]=useState("");
+  const waiting=!key&&retryAt!==0&&enteredEmail.trim().toLowerCase()===lastEmail.toLowerCase();
   useEffect(()=>{
     if(!retryAt)return;
     const timer=window.setTimeout(()=>setRetryAt(0),Math.max(0,retryAt-Date.now()));
@@ -77,6 +78,7 @@ export default function EmailLogin({lang,next,previewLogin=false,signedIn=false}
       setSent(false);
       setRetryAt(0);
       setLastEmail("");
+      setEnteredEmail("");
       setMessage("");
       setVerificationNeeded(false);
       setFragment(incoming);
@@ -121,7 +123,7 @@ export default function EmailLogin({lang,next,previewLogin=false,signedIn=false}
           return;
         }
         setLastEmail(email);
-        setSameEmail(true);
+        setEnteredEmail(email);
         setRetryAt(Date.now()+60_000);
         setSent(true);
         setMessage(t(
@@ -146,12 +148,15 @@ export default function EmailLogin({lang,next,previewLogin=false,signedIn=false}
   }
 
   if(signedIn&&!key)return message?<p role="alert">{message}</p>:null;
-  const form=<form className="mt-email" method="post" onSubmit={submit}>
+  const form=<form className="mt-email" method="post" autoComplete="on" onSubmit={submit}>
     {!key&&!sent&&<>
-      <label>{t("Email address","Электронная почта", "Indirizzo email", "Adresse e-mail")}
-        <input type="email" name="email" defaultValue={lastEmail}
-          onChange={event=>setSameEmail(event.currentTarget.value.trim().toLowerCase()===lastEmail.toLowerCase())} autoComplete="email" autoCapitalize="none" required maxLength={254} placeholder={lang === "fr" ? "nom@example.com" : lang==="it"?"nome@example.com":"name@example.com"}/>
+      <label htmlFor="travel-login-email">{t("Email address","Электронная почта", "Indirizzo email", "Adresse e-mail")}
+        <input id="travel-login-email" type="email" name="email" defaultValue={lastEmail}
+          autoComplete="email" inputMode="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="send"
+          onChange={event=>setEnteredEmail(event.currentTarget.value)} required maxLength={254}
+          placeholder={lang === "fr" ? "nom@example.com" : lang==="it"?"nome@example.com":"name@example.com"}/>
       </label>
+      <EmailSuggestions value={enteredEmail} ru={lang==="ru"} onSelect={setEnteredEmail} />
       {previewLogin&&<p>{t("Preview sign-in is limited to approved test email addresses.","В предпросмотре вход доступен только для разрешённых тестовых адресов.", "Nell’anteprima puoi accedere solo con gli indirizzi email di prova autorizzati.", "En mode aperçu, seules les adresses e-mail de test autorisées peuvent se connecter.")}</p>}
       {key!==null&&<Turnstile action="travel_login" previewLogin={previewLogin} locale={lang} reset={reset} onToken={setToken}/>}
     </>}

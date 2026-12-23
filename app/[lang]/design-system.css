@@ -37,3 +37,19 @@ body:has(main:is(.legal-page,.tour-detail)) > .back-button { position: absolute;
 @media (min-width: 701px) {
   body:has(main:is(.legal-page,.tour-detail)) > .back-button { display: none; }
 }
+
+.mt .mt-email input[type=email], .mini-dialog .trip-field input[type=email] { font-size: 16px; }
+.k360-email-domains {
+  display: flex; gap: 6px; min-width: 0; overflow-x: auto; padding: 3px;
+  overscroll-behavior-x: contain; scrollbar-width: thin;
+}
+.mt-email .k360-email-domains { margin: -6px 0 8px; }
+.mini-dialog .k360-email-domains { margin-top: -6px; }
+body .k360-email-domains button[type=button] {
+  flex: none; width: auto; min-height: 38px; padding: 6px 10px; margin: 0;
+  border-radius: 12px; border: 1px solid var(--k360-line); background: var(--k360-mist);
+  color: var(--k360-pine); font: 600 13px/1.25 var(--k360-font); cursor: pointer;
+}
+body .k360-email-domains button[type=button]:is(:hover,:active) {
+  background: var(--k360-pine); color: var(--k360-surface);
+}

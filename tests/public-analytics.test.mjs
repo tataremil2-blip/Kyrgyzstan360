@@ -31,6 +31,14 @@ function compileComponent(name) {
 const compiledForm = compileComponent("TripRequestForm");
 const receipt = {};
 const require = createRequire(import.meta.url);
+const suggestions = {};
+class MockEmailField {
+  focus() { this.focused = true; }
+}
+vm.runInNewContext(compileComponent("../EmailSuggestions"), {
+  exports: suggestions, HTMLInputElement: MockEmailField,
+  require: name => name === "@/lib/email-leads/validation" ? validation : require(name),
+});
 vm.runInNewContext(compileComponent("TripRequestSuccess"), {
   exports: receipt,
   require(name) {
@@ -91,7 +99,7 @@ function setup({ search = "", measurementId = "G-TESTANALYTICS", session = stora
   };
 }
 
-function setupForm({ locale = "en", waitlist = false, consent, visible = true, abortSignal = AbortSignal,
+function setupForm({ locale = "en", waitlist = false, mini = false, consent, visible = true, abortSignal = AbortSignal,
   session, referrer, search = "?trip=Private%20query%20note&utm_source=google",
   respond = () => Response.json({ reference, replayed: false }, { status: 201 }),
 } = {}) {
@@ -144,6 +152,7 @@ function setupForm({ locale = "en", waitlist = false, consent, visible = true, a
     react: React,
     "react/jsx-runtime": { jsx: element, jsxs: element },
     "@/lib/email-leads/validation": validation,
+    "../EmailSuggestions": suggestions,
     "./Turnstile": { default: "Turnstile" },
     "./TripRequestSuccess": { default: "TripRequestSuccess" },
     "../analytics": analytics,
@@ -174,7 +183,7 @@ function setupForm({ locale = "en", waitlist = false, consent, visible = true, a
   function render() {
     cursor = 0;
     effects = [];
-    tree = exports.default({ locale, waitlist });
+    tree = exports.default({ locale, waitlist, mini });
     effects.forEach((effect) => effect());
   }
   function elements(type) {
@@ -283,6 +292,50 @@ test("guide launch uses saved email, optional domain completions and explicit su
     assert.equal(form.calls[0].marketing, undefined);
     assert.doesNotMatch(JSON.stringify(form.window.dataLayer), /saved@example|test\+label/);
   }
+});
+
+test("mini-guide takes the actual autofilled field, without subscribing or auto-submitting", async () => {
+  for (const locale of ["en", "ru", "it", "fr"]) {
+    const form = setupForm({ locale, mini: true, consent: "accepted" });
+    const field = () => form.elements("input")[0].props;
+    assert.equal(form.elements("form")[0].props.autoComplete, "on");
+    assert.equal(field().id, "mini-guide-email");
+    for (const prop of ["type", "name", "autoComplete", "inputMode"]) assert.equal(field()[prop], "email");
+    assert.equal(field().value, undefined);
+    assert.equal(form.elements("input")[1].props.checked, false);
+    form.change("input", () => true, "old@");
+    form.token();
+    field().ref.current.value = "saved+mini@example.invalid";
+    assert.equal(form.calls.length, 0);
+    await form.submit();
+    assert.equal(form.calls.length, 1);
+    assert.equal(form.calls[0].kind, "mini-guide");
+    assert.equal(form.calls[0].email, "saved+mini@example.invalid");
+    assert.equal(form.calls[0].marketing, false);
+    assert.doesNotMatch(JSON.stringify(form.window.dataLayer), /saved\+mini/);
+  }
+});
+
+test("domain shortcuts preserve the mailbox, respect browser autofill and never submit", () => {
+  const selected = [];
+  const options = (value, ru=false) => suggestions.EmailSuggestions({ value, ru, onSelect: address => selected.push(address) });
+  assert.equal(options(""), null);
+  assert.equal(options("name@custom.example"), null);
+  assert.equal(options("name@@"), null);
+  assert.equal(options("name@ya", true).props.children[0].props.children, "@yandex.ru");
+  assert.equal(options("name@ya").props.children[0].props.children, "@yahoo.com");
+  const field = new MockEmailField();
+  field.value = "a+trip";
+  const button = options(field.value).props.children[0].props;
+  assert.equal(button.type, "button");
+  const click = () => button.onClick({currentTarget: {form: {elements: {namedItem: name => name === "email" && field}}}});
+  click();
+  assert.equal(field.value, "a+trip@gmail.com");
+  assert.equal(field.focused, true);
+  field.value = "saved@custom.example";
+  click();
+  assert.equal(field.value, "saved@custom.example");
+  assert.deepEqual(selected, ["a+trip@gmail.com"]);
 });
 
 test("travel inquiries display the confirmed number without adding it to links or analytics", async () => {

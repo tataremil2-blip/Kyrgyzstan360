@@ -3,6 +3,7 @@
 import type { Locale } from "@/lib/i18n";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { validEmail, validMessenger } from "@/lib/email-leads/validation";
+import { emailCompletions, EmailSuggestions } from "../EmailSuggestions";
 import { inquiryCampaign } from "../analytics";
 import Turnstile from "./Turnstile";
 import TripRequestSuccess from "./TripRequestSuccess";
@@ -11,18 +12,6 @@ import { cookieConsentEvent, cookieConsentKey } from "../browser-preferences";
 
 const initial = { name: "", email: "", phone: "", travelDates: "", durationDays: "", travelers: "", preferences: "" };
 type FieldError = "name" | "email" | "contact" | "duration" | "travelers" | "preferences";
-
-function emailCompletions(value: string, ru: boolean) {
-  const [local, prefix, extra] = value.trim().split("@");
-  if (!local || prefix === undefined || extra !== undefined) return [];
-  const domains = ru
-    ? ["gmail.com", "mail.ru", "yandex.ru", "icloud.com", "outlook.com"]
-    : ["gmail.com", "icloud.com", "outlook.com", "hotmail.com", "yahoo.com"];
-  return domains
-    .filter(domain => domain.startsWith(prefix.toLowerCase()) && domain.length > prefix.length)
-    .map(domain => local + "@" + domain)
-    .filter(validEmail);
-}
 
 const copy = {
   en: {
@@ -293,7 +282,8 @@ export default function TripRequestForm({
   const visibleErrors = token ? errors.filter(code => code !== "challenge") : errors;
   const generalErrors = visibleErrors.filter((code) => !["name", "email", "contact", "duration", "travelers", "preferences"].includes(code));
   const describedBy = (code: FieldError) => errorFor(code) ? `${idPrefix}-${code}-error` : undefined;
-  const suggestions = launch ? emailCompletions(form.email, ru) : [];
+  const suggestions = launch && form.email.includes("@") ? emailCompletions(form.email, ru) : [];
+  const emailId = mini ? "mini-guide-email" : launch ? "guide-waitlist-email" : undefined;
 
   if (reference && mini) return <div className="mini-result" role="status">
     {previewPdf ? <>
@@ -326,17 +316,19 @@ export default function TripRequestForm({
         {!waitlist && <label className="trip-field">{text.name}
           <input name="name" autoComplete="name" maxLength={120} required value={form.name} onChange={event => update("name", event.target.value)} aria-invalid={Boolean(errorFor("name"))} aria-describedby={describedBy("name")} />{error("name")}
         </label>}
-        <label className="trip-field">{waitlist ? text.email : text.contact}
+        <label className="trip-field" htmlFor={emailId}>{waitlist ? text.email : text.contact}
           <input type={waitlist ? "email" : "text"} name="email" autoComplete="email" autoCapitalize="none"
-            id={launch ? "guide-waitlist-email" : undefined} ref={launch ? waitlistEmail : undefined}
-            inputMode={launch ? "email" : undefined} spellCheck={launch ? false : undefined}
+            id={emailId} ref={waitlist ? waitlistEmail : undefined}
+            inputMode={waitlist ? "email" : undefined} spellCheck={waitlist ? false : undefined}
+            autoCorrect={waitlist ? "off" : undefined} enterKeyHint={waitlist ? "send" : undefined}
             list={suggestions.length ? "guide-email-domains" : undefined}
             placeholder={rentalText?.contactExample ?? (locale === "fr"
               ? waitlist ? "vous@exemple.fr" : "vous@exemple.fr  /  +33…  /  @identifiant"
               : waitlist ? "you@example.com" : "you@example.com  /  +996…  /  @username")} maxLength={254} required
-            value={launch ? undefined : form.email} onChange={event => update("email", event.target.value)}
+            value={waitlist ? undefined : form.email} onChange={event => update("email", event.target.value)}
             aria-invalid={Boolean(errorFor("email") || errorFor("contact"))} aria-describedby={describedBy("email") || describedBy("contact")} />{error("email")}{error("contact")}
         </label>
+        {mini && <EmailSuggestions value={form.email} ru={ru} onSelect={address => update("email", address)} />}
         {suggestions.length > 0 && <datalist id="guide-email-domains">
           {suggestions.map(address => <option key={address} value={address} />)}
         </datalist>}
