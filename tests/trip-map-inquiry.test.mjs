@@ -77,6 +77,27 @@ test("all planner drives use connected public road legs and link to published gu
   }
 });
 
+test('each localised driving day has matching advice and overnight stops on the five-day trip', () => {
+  assert.deepEqual(Array.from(examples.sampleDrives, item => item.route.legs.length), [1, 2, 5]);
+  const lake = examples.sampleDrives.find(item => item.id === 'lake');
+  assert.equal(lake.route, examples.lakeDrive);
+  assert.deepEqual(Array.from(lake.route.legs, day => day.stops.at(-1)),
+    ['cholpon-ata', 'karakol', 'karakol', 'cholpon-ata', 'bishkek']);
+  for (const lang of ['en', 'fr', 'it']) {
+    for (const item of examples.sampleDrives) {
+      const copy = item[lang];
+      assert.equal(copy.days.length, item.route.legs.length);
+      assert.equal(parseInt(copy.duration, 10), copy.days.length);
+      assert.ok(copy.days.every(note => note.trim()));
+    }
+    assert.match(lake[lang].days[0], /Cholpon-Ata/);
+    assert.match(lake[lang].days[1], /Karakol/);
+    assert.match(lake[lang].days[3], /Cholpon-Ata/);
+    const next = lake.route.intent + '&tool=budget';
+    assert.equal(map.accountPath(lang, next), '/' + lang + '/my-travel?next=' + encodeURIComponent(next));
+  }
+});
+
 test("calculator examples agree with article totals, count people and keep the deposit separate", () => {
   for (const [party, self, guided] of [[2, 1386.63, 2036.63], [4, 1876.63, 2526.63]]) {
     const quote = examples.exampleBudget(party);

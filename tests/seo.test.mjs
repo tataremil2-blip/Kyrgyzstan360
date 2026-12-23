@@ -229,6 +229,32 @@ test("guide attribution never includes arbitrary slugs, routes or user input", (
   assert.equal(publicAnalyticsPath("/ru/guides/foo/bar"), undefined);
 });
 
+test('trip planning pages target routes and costs separately in English, French and Italian', () => {
+  const dates = new Map(sitemap().map(page => [page.url, page.lastModified]));
+  for (const lang of ['en', 'fr', 'it']) {
+    const rent = load('app/[lang]/rent/rental-copy.ts').rentalCopy[lang];
+    assert.match(rent.planner, /1.*2.*5/);
+    assert.match(rent.calculator, /2.*4/);
+    for (const path of ['/trip-calculator', '/road-trip-planner']) {
+      const url = seo.canonical(lang, path);
+      const meta = seo.metadataFor(lang, path);
+      assert.equal(dates.get(url), '2026-12-23');
+      assert.equal(dates.get(seo.canonical('ru', path)), undefined);
+      assert.equal(meta.alternates.canonical, url);
+      assert.equal(meta.alternates.languages['x-default'], seo.canonical('en', path));
+      assert.equal(meta.openGraph.url, url);
+      assert.equal(meta.twitter.description, meta.description);
+      assert.match(meta.description, lang === 'fr' ? /Issyk-Koul/ : /Issyk-Kul/);
+      assert.equal(seo.pageSchema(lang, path)['@graph'][0].description, meta.description);
+      if (path === '/road-trip-planner') assert.match(meta.title, /1.*2.*5/);
+      else assert.match(meta.title + meta.description, /2.*4/);
+      for (const other of ['/rent', '/kyrgyzmap', '/trip-calculator', '/road-trip-planner']) {
+        if (other !== path) assert.notEqual(meta.title, seo.metadataFor(lang, other).title);
+      }
+    }
+  }
+});
+
 test('guidebook search previews use the local PDF, its cover and its canonical URL', () => {
   const dates = new Map(sitemap().map(page => [page.url, page.lastModified]));
   for (const lang of ['en', 'fr', 'it']) {

@@ -21,7 +21,7 @@ export default function Comparison({ lang, samples }: { lang: Locale; samples: R
   ];
   return <section className="cost-card" aria-labelledby="party">
     <div className="cost-select">
-      <h2 id="party">{ru ? "Сколько вас?" : lang === "fr" ? "Taille du groupe" : lang === "it" ? "Persone nel gruppo" : "Group size"}</h2>
+      <h2 id="party">{ru ? "Сколько вас?" : lang === "fr" ? "Détail du budget" : lang === "it" ? "Dettaglio dei costi" : "Cost breakdown"}</h2>
       <div role="group" aria-labelledby="party">
         {([2, 4] as const).map(n => <button key={n} type="button" aria-pressed={people === n} onClick={() => setPeople(n)}>
           {ru ? (n === 2 ? "Двое" : "Четверо") : lang === "fr" ? n + " personnes" : lang === "it" ? n + " persone" : n + " people"}</button>)}
@@ -40,7 +40,7 @@ export default function Comparison({ lang, samples }: { lang: Locale; samples: R
     </table>
     <p aria-live="polite" aria-atomic="true" className="cost-delta">{ru
       ? "С гидом дороже на " + money((bill.guided - bill.self) / people) + " USD с человека."
-      : lang === "fr" ? "Le guide coûte " + money((bill.guided - bill.self) / people) + " $ de plus par personne." : lang === "it" ? "La guida costa " + money((bill.guided - bill.self) / people) + " $ in più a persona." : "A guide adds $" + money((bill.guided - bill.self) / people) + " per person."}</p>
+      : lang === "fr" ? "Le circuit avec chauffeur-guide revient à " + money((bill.guided - bill.self) / people) + " $ de plus par personne." : lang === "it" ? "Il tour guidato costa " + money((bill.guided - bill.self) / people) + " $ in più a persona." : "The guided trip costs $" + money((bill.guided - bill.self) / people) + " more per person."}</p>
     <p className="cost-fine">{ru
       ? "При аренде понадобится " + money(bill.budget) + " USD с учётом залога " + bill.deposit + " USD. В расходах выше считаем, что залог вернули целиком."
       : lang === "fr" ? "Prévoyez " + money(bill.budget) + " $ pour le voyage en autonomie, dont une caution de " + bill.deposit + " $. Les totaux ci-dessus supposent une restitution intégrale de la caution." : lang === "it" ? "Per il viaggio in autonomia prevedi " + money(bill.budget) + " $, inclusa una cauzione di " + bill.deposit + " $. I totali sopra indicati presuppongono il rimborso dell’intera cauzione." : "Allow $" + money(bill.budget) + " for the self-drive trip including a $" + bill.deposit + " deposit. The totals above assume a full refund."}</p>

@@ -1,0 +1,33 @@
+.lake-costs {
+  width: 100%;
+  color: var(--k360-forest);
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+}
+.lake-costs caption {
+  text-align: left;
+  color: var(--k360-muted);
+  padding-block: 4px 8px;
+}
+.lake-costs :is(th, td) { padding: 7px 4px; text-align: right; }
+.lake-costs th:first-child { text-align: left; padding-left: 10px; }
+.lake-costs :is(th, td):last-child { padding-right: 10px; }
+.lake-costs thead { background: var(--k360-mist); }
+.lake-costs tbody tr { border-bottom: 1px solid var(--k360-line); }
+.lake-costs strong { color: var(--k360-pine); font-size: 17px; }
+.lake-costs span { display: block; color: var(--k360-muted); font-size: 13px; }
+.planning .lake-savings {
+  margin: 12px 0;
+  color: var(--k360-muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+@media (max-width: 420px) {
+  .lake-costs { font-size: 13px; }
+  .lake-costs span { font-size: 12px; }
+  .lake-costs strong { font-size: 15px; }
+  .lake-costs th:first-child { padding-left: 4px; }
+  .lake-costs :is(th, td):last-child { padding-right: 4px; }
+}
