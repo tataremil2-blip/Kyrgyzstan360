@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { database } from "@/lib/travel-requests/database";
+import { partnersPreview } from "@/lib/b2b/preview";
 
 function configuration() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -35,6 +36,8 @@ export function staffPreviewUnavailable() {
 }
 
 export async function requireStaff() {
+  // In the isolated preview the only available workspace is the owner-only B2B section.
+  if (partnersPreview() && !process.env.SUPABASE_SECRET_KEY?.trim()) redirect("/admin/partners");
   // A branch with no isolated identity provider must not fall through to live staff auth.
   if (staffPreviewUnavailable()) redirect("/admin/login");
   const supabase = await authClient();

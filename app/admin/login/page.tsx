@@ -1,8 +1,11 @@
 import { googleLogin, login } from "../actions";
 import Link from "next/link";
 import { staffPreviewUnavailable } from "@/lib/admin/auth";
+import { partnersPreview } from "@/lib/b2b/access";
+import { redirect } from "next/navigation";
 
 export default async function Login({ searchParams }: PageProps<"/admin/login">) {
+  if (partnersPreview() && !process.env.SUPABASE_SECRET_KEY?.trim()) redirect("/admin/partners");
   const { error, authError } = await searchParams;
   if (staffPreviewUnavailable()) return <section className="crm-login">
     <h1>Contacts preview</h1>
