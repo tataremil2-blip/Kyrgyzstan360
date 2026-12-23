@@ -60,10 +60,10 @@ export default function ShareLink({lang,ids,guide,tour,days,km,nights,via}:Props
           <button type="button" onClick={e=>e.currentTarget.closest("dialog")?.close()} aria-label={ru?"Закрыть":lang === "fr" ? "Fermer" : lang === "it" ? "Chiudi" : "Close"}>×</button>
         </div>
         {link?<><p>{ru
-          ?"По ссылке гости увидят обзор маршрута. После входа с полным доступом можно посмотреть ночёвки и сохранить копию поездки. Пробный месяц тоже подходит."
-          :lang === "fr" ? "Toute personne ayant le lien peut voir un aperçu. Une fois connecté avec un accès complet, même pendant le mois gratuit, on peut consulter les nuitées et enregistrer une copie."
-          :lang === "it" ? "Chiunque abbia il link può vedere l’anteprima. Chi accede con la mappa completa può vedere i pernottamenti e salvare una copia, anche durante il mese gratuito."
-          : "Anyone with the link can preview the route. Once signed in with full map access, they can see overnight stops and save a copy, including during their free month."}</p>
+          ?"По ссылке гости увидят линию маршрута по дорогам без меток остановок. После входа с полным доступом можно посмотреть ночёвки и сохранить копию поездки. Пробный месяц тоже подходит."
+          :lang === "fr" ? "Le lien montre le tracé routier sans les repères des étapes. Une fois connecté avec un accès complet, même pendant le mois gratuit, on peut consulter les nuitées et enregistrer une copie."
+          :lang === "it" ? "Chi ha il link vede il percorso stradale senza i segnaposto delle tappe. Chi accede con la mappa completa può vedere i pernottamenti e salvare una copia, anche durante il mese gratuito."
+          : "Anyone with the link can see the driving route without stop markers. Once signed in with full map access, they can see overnight stops and save a copy, including during their free month."}</p>
           {targets?.testUrl && <p>{ru?"Для отправки выбрана ссылка основного сайта. Короткая тестовая ссылка доступна только в предпросмотре."
             :lang==="fr"?"Le lien à partager utilise le site public. Le lien court de test est réservé à la prévisualisation."
             :lang==="it"?"Per la condivisione usiamo il sito pubblico. Il link breve di prova è riservato all’anteprima."

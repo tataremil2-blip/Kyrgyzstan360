@@ -34,80 +34,89 @@ function load(name, imports) {
   return loaded;
 }
 
-const catalog = {points:tourPoints,tourOnly};
-const intent = {guestPoints,guides};
-const locks = load("locked-pins",{"./map-intent":intent,"../trip-pdf/catalog.json":catalog});
+// Car access points are deliberately different from attraction coordinates.
+// Only the road should be in the response, even for a public attraction.
+const access = {
+  bishkek:[74.571,42.871],burana:[75.254,42.748],lookout:[75.43,42.651],
+  ledge:[75.42,42.656],spring:[76.917,41.875],checkpoint:[75.674,42.502],
+};
 const bend = [74.919,42.813];
+const requests = [];
 async function travelRoads(ids,requestMissing) {
   assert.equal(requestMissing,false,"The guest view cannot send a trip to the external router");
-  for (const id of ids) assert.ok(Object.hasOwn(guestPoints,id),"Private stop passed to road routing");
-  return ids.slice(1).map((to,i)=>({
-    from:ids[i],to,gaps:[],road:[xy(guestPoints[ids[i]]),bend,xy(guestPoints[to])],
-  }));
+  requests.push([...ids]);
+  return ids.slice(1).map((to,i)=>{
+    const from = ids[i];
+    if (from==="burana" && to==="ledge") return {from,to,gaps:[]};
+    return {
+      from,to,meters:8740,seconds:550,drivingVia:[[75.649,42.531]],
+      gaps:[[xy(routePoints[from]),access[from]],[access[to],xy(routePoints[to])]],
+      road:[access[from],bend,access[to]],
+    };
+  });
 }
 const {sharedOverview} = load("shared-overview", {
-  "./map-intent":intent,"./locked-pins":locks,"./shared-plan.mjs":{sharedRoute},"./roads":{travelRoads},
+  "./map-intent":{guides},"./shared-plan.mjs":{sharedRoute},"./roads":{travelRoads},
   "../trip-pdf/tour-routes":{routePoints,tourPoints,tourRoutes,tourStopIds},
 });
 
-test("legacy and compact public loops have identical pins, return visits and road bends",async()=>{
+test("legacy and compact public loops show one continuous road with the return trip",async()=>{
   const ids = ["bishkek","burana","bishkek"];
   const view = await sharedOverview(hash(ids));
   assert.deepEqual(view,await sharedOverview("#stops="+ids.join(",")));
-  assert.deepEqual(view.ids,ids);
-  assert.deepEqual(view.points,guestPoints);
-  assert.deepEqual(view.segments.map(s=>[s.from,s.to,s.road[1]]),[
-    ["bishkek","burana",bend],["burana","bishkek",bend],
-  ]);
+  assert.deepEqual(view,{
+    roads:[[access.bishkek,bend,access.burana,bend,access.bishkek]],incomplete:false,
+  });
 });
 
-test("guest projection drops overnight choices and masks both approaches to each private stop",async()=>{
+test("one ordered road request includes private stops and discloses no stops or overnight data",async()=>{
   const ids = ["bishkek","burana","lookout","spring","lookout","bishkek"];
+  const start = requests.length;
   const view = await sharedOverview(hash(ids,{days:4,nights:[0,0,1,0,0,0],via:[[1,"1527121",2]]}));
+  assert.deepEqual(requests.slice(start),[ids]);
   assert.deepEqual(view,await sharedOverview(hash(ids)));
-  assert.deepEqual(Object.keys(view).sort(),["ids","points","segments"]);
-  const [,,a,b] = view.ids;
-  assert.notEqual(a,b);
-  assert.deepEqual(view.ids,["bishkek","burana",a,b,a,"bishkek"]);
-  assert.doesNotMatch(JSON.stringify(view),/lookout|spring|1527121|nights|booking|overnight|42\.652817|76\.918467/i);
-  for(const [key,src] of [[a,tourPoints.lookout],[b,tourPoints.spring]]){
-    assert.deepEqual(view.points[key],{...point("",...locks.lockedCell(src)),locked:true});
-  }
-  assert.equal(view.segments.length,ids.length-1);
-  assert.deepEqual(view.segments[0].road[1],bend);
-  for (const [i,segment] of view.segments.entries()) {
-    if (!i) continue;
-    const from = view.ids[i], to = view.ids[i+1];
-    assert.equal(segment.approximate,true);
-    assert.deepEqual([segment.from,segment.to],[from,to]);
-    assert.deepEqual(segment.road,[xy(view.points[from]),xy(view.points[to])]);
-    assert.deepEqual(segment.gaps,[]);
-  }
+  assert.deepEqual(view,{
+    roads:[[access.bishkek,bend,access.burana,bend,access.lookout,bend,access.spring,bend,access.lookout,bend,access.bishkek]],
+    incomplete:false,
+  });
 });
 
-test("an entirely locked route still has an anonymous outline",async()=>{
-  const view = await sharedOverview("#stops=lookout,spring");
-  assert.equal(view.ids.length,2);
-  assert.ok(view.ids.every(id=>view.points[id].locked));
-  assert.equal(view.segments[0].approximate,true);
-  assert.doesNotMatch(JSON.stringify(view),/lookout|spring/i);
-  assert.deepEqual(view,await sharedOverview("#stops=ledge,spring"),"Nearby private stops share one cell");
+test("even a private-only route uses its actual road without POIs or walking approaches",async()=>{
+  assert.deepEqual(await sharedOverview("#stops=lookout,spring"),{
+    roads:[[access.lookout,bend,access.spring]],incomplete:false,
+  });
+});
+
+test("an unmeasured leg splits the line instead of drawing a shortcut between attractions",async()=>{
+  assert.deepEqual(await sharedOverview("#stops=bishkek,burana,ledge,spring"),{
+    roads:[[access.bishkek,bend,access.burana],[access.ledge,bend,access.spring]],incomplete:true,
+  });
+  assert.deepEqual(await sharedOverview("#stops=burana,ledge"),{roads:[],incomplete:true});
+});
+
+test("a single stop never exposes a marker or a point disguised as a road",async()=>{
+  const view = await sharedOverview(hash(["lookout"]));
+  assert.deepEqual(view.roads,[]);
+  assert.deepEqual(Object.keys(view).sort(),["incomplete","roads"]);
 });
 
 test("programme-only stops stay anonymous and require the complete matching tour",async()=>{
   const ids = tourStopIds(tourRoutes[0]);
   const tour = await sharedOverview(hash(ids,{tour:"loop"}));
-  assert.ok(tour.points[tour.ids[1]].locked);
-  assert.doesNotMatch(JSON.stringify(tour),/checkpoint|loop/i);
+  assert.deepEqual(tour,{
+    roads:[[access.bishkek,bend,access.checkpoint,bend,access.bishkek]],incomplete:false,
+  });
   assert.equal(await sharedOverview(hash(ids)),null);
   const guideIds = tourStopIds(guides[0]);
   assert.deepEqual(await sharedOverview(hash(guideIds,{guide:"weekend"})),await sharedOverview(hash(guideIds)));
 });
 
 test("malformed, unknown and mismatched invitations fail as a whole",async()=>{
+  const start = requests.length;
   for(const value of ["","#plan=bad","#stops=constructor","#stops=bishkek,invalid",
     hash(["bishkek","invalid"]),hash(["burana","bishkek"],{guide:"weekend"}),
     hash(["bishkek","burana"],{tour:"loop"}),hash(["bishkek"],{tour:"missing"})]){
     assert.equal(await sharedOverview(value),null,value);
   }
+  assert.equal(requests.length,start,"Invalid plans must be rejected before road lookup");
 });

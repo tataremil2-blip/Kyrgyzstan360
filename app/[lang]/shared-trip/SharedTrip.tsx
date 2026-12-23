@@ -4,6 +4,7 @@ import {useEffect,useState,useSyncExternalStore} from "react";
 import {messengerPlan} from "@/lib/travel/messenger-link.mjs";
 import type {SharedOverview} from "@/lib/travel/shared-overview";
 import InvitationMap from "./InvitationMap";
+import MapBenefits from "./MapBenefits";
 import EmailLogin from "../my-travel/EmailLogin";
 import {sharedSummary} from "./links.mjs";
 
@@ -49,7 +50,7 @@ function InvitationView({lang,mode,code,overview,previewLogin,hash}:Props & {has
     if(!legacy)return;
     const controller=new AbortController();
     const timer=window.setTimeout(()=>{controller.abort();showError(true)},15000);
-    fetch("/api/shared-overview",{method:"POST",body:hash,cache:"no-store",referrerPolicy:"no-referrer",
+    fetch("/api/shared-overview",{method:"POST",body:hash,cache:"no-store",referrerPolicy:"origin",
       headers:{"Content-Type":"text/plain;charset=UTF-8"},signal:controller.signal})
       .then(res=>res.ok&&!res.redirected?res.json():Promise.reject())
       .then(data=>{if(!controller.signal.aborted)setView(data)})
@@ -88,14 +89,7 @@ function InvitationView({lang,mode,code,overview,previewLogin,hash}:Props & {has
     </section>
   </main>;
 
-  const features=[
-    t("Day-by-day itinerary","Программа по дням","Programma giorno per giorno","Programme jour par jour"),
-    t("Overnight stops and Booking.com links","Ночёвки и ссылки на Booking.com","Pernottamenti e link a Booking.com","Nuitées et liens Booking.com"),
-    t("All stops and their exact locations","Все остановки и точные координаты","Tutte le tappe e le coordinate esatte","Toutes les étapes et leurs coordonnées"),
-    t("Trip cost calculator","Калькулятор поездки","Calcolatore delle spese","Calcul du budget du voyage"),
-    t("Itinerary and cost estimate in PDF","Маршрут и смета в PDF","Itinerario e preventivo in PDF","Itinéraire et budget en PDF")
-  ];
-  const offer=t("First month free. No card required.","Первый месяц бесплатно. Без банковской карты.","Primo mese gratuito, senza carta di credito.","Premier mois gratuit, sans carte bancaire.");
+  const offer=t("First month free · No card required","Первый месяц бесплатно · Без банковской карты","Primo mese gratuito · Senza carta di credito","Premier mois offert · Sans carte bancaire");
   return <main className="km shared-trip">
     <div className="km-stage shared-stage">
       {header}
@@ -104,9 +98,14 @@ function InvitationView({lang,mode,code,overview,previewLogin,hash}:Props & {has
     <section className="mt shared-itinerary" aria-label={t("Shared trip","Маршрут по ссылке","Itinerario condiviso","Itinéraire partagé")}>
       {login ? <div className="mt-login shared-body" key="login">
         <button className="shared-back" onClick={()=>showLogin(false)}>← {t("Back to the route","К обзору маршрута","Torna all’itinerario","Retour à l’itinéraire")}</button>
-        <h1>{t("Open the full itinerary","Открыть полный маршрут","Apri l’itinerario completo","Accéder à l’itinéraire complet")}</h1>
-        <p>{t("Enter your email and confirm sign-in from the email. This trip will open automatically.","Укажите почту и подтвердите вход по ссылке из письма. Этот маршрут откроется автоматически.","Inserisci la tua email e conferma l’accesso dal messaggio. Questo itinerario si aprirà automaticamente.","Saisissez votre e-mail et confirmez votre connexion depuis le message reçu. Cet itinéraire s’ouvrira automatiquement.")}</p>
-      <EmailLogin key={hash} lang={lang} next={hash} previewLogin={previewLogin}/>
+        <h1>{t("Your journey starts here","Ваше путешествие начинается здесь","Il tuo viaggio inizia qui","Votre voyage commence ici")}</h1>
+        <p>{t(
+          "Confirm your email to open this trip. Your first month with the full map is free. No card or automatic charges.",
+          "Подтвердите почту, и этот маршрут откроется автоматически. Первый месяц с полной картой бесплатно. Без банковской карты и автосписаний.",
+          "Conferma il tuo indirizzo email per aprire questo itinerario. Il primo mese con la mappa completa è gratuito. Nessuna carta richiesta e nessun addebito automatico.",
+          "Confirmez votre adresse e-mail pour ouvrir cet itinéraire. Le premier mois d’accès à la carte complète est offert, sans carte bancaire ni prélèvement automatique."
+        )}</p>
+        <EmailLogin key={hash} lang={lang} next={hash} previewLogin={previewLogin}/>
       <details className="invite-help">
         <summary>{t("Opening from WhatsApp or Telegram?", "Открыли из WhatsApp или Telegram?", "Hai aperto il link da WhatsApp o Telegram?", "Lien ouvert dans WhatsApp ou Telegram ?")}</summary>
         <p>{t(
@@ -127,16 +126,17 @@ function InvitationView({lang,mode,code,overview,previewLogin,hash}:Props & {has
           <div><dt>{t("Stops","Остановок", "Tappe", "Étapes")}</dt><dd>{summary.count}</dd></div>
           {summary.km!=null&&<div><dt>{t("Distance","Расстояние", "Distanza", "Distance")}</dt><dd>{summary.km.toLocaleString(lang)} {t("km","км", "km", "km")}</dd></div>}
         </dl>
-        <button className="shared-toggle" aria-expanded={expanded} aria-controls="shared-features" onClick={()=>expand(!expanded)}>
-          {t("What’s in the full itinerary","Что входит в полный маршрут","Cosa include l’itinerario completo","Contenu de l’itinéraire complet")}
-          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
+        <p className="shared-intro">{t(
+          "See what to visit, where to stay and how much your trip could cost.",
+          "Узнайте, что посмотреть по пути, где переночевать и сколько будет стоить поездка.",
+          "Scopri cosa vedere lungo il percorso, dove dormire e quanto potrebbe costare il viaggio.",
+          "Découvrez les visites à faire en chemin, les lieux où dormir et le budget à prévoir."
+        )}</p>
+        <button className="shared-toggle" type="button" aria-expanded={expanded} aria-controls="shared-features" onClick={()=>expand(!expanded)}>
+          {t("What’s included in the full map","Что даёт полная карта","Cosa include la mappa completa","Les avantages de la carte complète")}
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
         </button>
-        <ul id="shared-features">{features.map(label=><li key={label}>
-          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-            <rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 15v2"/>
-          </svg>
-          {label}
-        </li>)}</ul>
+        <MapBenefits lang={lang}/>
       </div>}
       {!login&&<div className="shared-actions">
         {mode==="unavailable" ? <>
@@ -148,9 +148,12 @@ function InvitationView({lang,mode,code,overview,previewLogin,hash}:Props & {has
           <a className="mt-link" href={"/"+lang+"/kyrgyzmap"}>{t("Explore KyrgyzMap Premium","О KyrgyzMap Premium", "Scopri KyrgyzMap Premium", "Découvrir KyrgyzMap Premium")} →</a>
         </> : <>
           <button className="mt-primary" onClick={()=>showLogin(true)}>
-            {t("Open the full itinerary for free","Открыть полный маршрут бесплатно","Apri gratis l’itinerario completo","Voir l’itinéraire complet gratuitement")} <span aria-hidden="true">→</span>
+            {t("Unlock KyrgyzMap for free","Открыть KyrgyzMap бесплатно","Apri KyrgyzMap gratis","Accéder à KyrgyzMap gratuitement")} <span aria-hidden="true">→</span>
           </button>
           <p>{offer}</p>
+          <a className="shared-explore" href={"/"+lang+"/kyrgyzmap"} target="_blank" rel="noopener noreferrer">
+            {t("Explore the full map features","Посмотреть возможности карты","Scopri le funzioni della mappa","Découvrir les fonctions de la carte")} <span aria-hidden="true">↗</span>
+          </a>
         </>}
       </div>}
     </section>

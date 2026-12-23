@@ -161,7 +161,7 @@ export default function EmailLogin({lang,next,previewLogin=false,signedIn=false}
         "Хочу получить одно письмо в конце пробного месяца с предложением купить полную карту и получить гайдбук в подарок. Отменить напоминание можно в кабинете.", "Alla fine del mese di prova desidero ricevere una sola email con l’offerta per acquistare la mappa completa e ricevere la guida in omaggio. Posso annullare il promemoria dal mio account.", "À la fin de mon mois d’essai, je souhaite recevoir un seul e-mail proposant l’accès à la carte complète avec le guide offert. Je peux me désinscrire depuis mon compte.")}</span>
     </label>}
     {!sent&&<button type="submit" className="mt-primary" disabled={busy||key===null||waiting}>
-      {busy?t("Please wait…","Подождите…", "Attendi…", "Veuillez patienter…"):key?t("Confirm sign-in","Подтвердить вход", "Conferma accesso", "Confirmer la connexion"):t("Email me a sign-in link","Получить ссылку для входа", "Inviami il link di accesso", "Recevoir un lien de connexion")}
+      {busy?t("Please wait…","Подождите…", "Attendi…", "Veuillez patienter…"):key?t("Confirm sign-in","Подтвердить вход", "Conferma accesso", "Confirmer la connexion"):invitation?t("Get free access","Получить доступ бесплатно","Ottieni l’accesso gratuito","Obtenir l’accès gratuit"):t("Email me a sign-in link","Получить ссылку для входа", "Inviami il link di accesso", "Recevoir un lien de connexion")}
     </button>}
     <p role="status" style={{overflowWrap:"anywhere"}}>{sent&&<><bdi>{lastEmail}</bdi><br/></>}{verificationNeeded&&!token
       ? t("Complete the verification, then try again.","Пройдите проверку и попробуйте ещё раз.", "Completa la verifica e riprova.", "Terminez la vérification, puis réessayez.") : message}</p>

@@ -1,21 +1,33 @@
 import "server-only";
-import {guestPoints, guides} from "./map-intent";
-import {lockedCell} from "./locked-pins";
+import {guides} from "./map-intent";
 import {sharedRoute} from "./shared-plan.mjs";
 import {travelRoads} from "./roads";
-import {routePoints, tourPoints, tourRoutes, tourStopIds, type RoadPoint, type TourRoadSegment} from "../trip-pdf/tour-routes";
+import {routePoints, tourPoints, tourRoutes, tourStopIds, type RoadPoint} from "../trip-pdf/tour-routes";
 
-type PreviewPoint = (typeof routePoints)[string] & {locked?:boolean};
-export type SharedOverview = {
-  ids:string[];
-  points:Record<string, PreviewPoint>;
-  segments:(TourRoadSegment & {approximate?:boolean})[];
-};
+export type SharedOverview = {roads:RoadPoint[][]; incomplete:boolean};
 
 const places = Object.keys(routePoints);
 
-// Project on the server. Neither an unpublished name, a visit's sleeping
-// arrangements nor the road to a private entrance belongs in the response.
+// Keep every road bend on normal trips. For very long journeys progressively
+// thin dense stretches while preserving both ends and breaks in the network.
+function limitSize(paths:RoadPoint[][]) {
+  const budget=60000;
+  for(let step=.0002;paths.reduce((total,line)=>total+line.length,0)>budget;step*=2) {
+    paths=paths.map(line=>{
+      let last=line[0];
+      return line.filter(([x,y],index)=>{
+        if(index===0||index===line.length-1)return true;
+        if(Math.abs(x-last[0])<step && Math.abs(y-last[1])<step)return false;
+        last=line[index];
+        return true;
+      });
+    });
+  }
+  return paths;
+}
+
+// The shared view contains vehicle tracks only. Do not send catalogue entries,
+// leg boundaries, walking connectors from car parks, or overnight assignments.
 export async function sharedOverview(hash:string):Promise<SharedOverview|null> {
   const trip = sharedRoute(hash, places, guides, tourRoutes);
   if (!trip || (!trip.tour && trip.ids.some(id => !Object.hasOwn(tourPoints, id)))) return null;
@@ -24,33 +36,28 @@ export async function sharedOverview(hash:string):Promise<SharedOverview|null> {
     if (!programme || tourStopIds(programme).join() !== trip.ids.join()) return null;
   }
 
-  const points:SharedOverview["points"] = {};
-  const ids = trip.ids.map(id => {
-    const p = routePoints[id];
-    if (Object.hasOwn(guestPoints,id)) {
-      const {lat,lng,ru,en,it,fr} = p;
-      points[id] = {lat,lng,ru,en,it,fr};
-      return id;
+  const paths:RoadPoint[][]=[];
+  let line:RoadPoint[]=[];
+  let previous:RoadPoint|undefined;
+  let incomplete=false;
+  for(const {road} of await travelRoads(trip.ids,false)){
+    if(!road?.length){
+      previous=undefined;
+      incomplete=true;
+      continue;
     }
-    // Collocate nearby private stops in the same coarse cell as guest pins.
-    const [lat,lng] = lockedCell(p);
-    const alias = "cell:"+lat+","+lng;
-    points[alias] = {lat,lng,ru:"",en:"",it:"",fr:"",locked:true};
-    return alias;
-  });
-  const at = (key:string):RoadPoint => [points[key].lng,points[key].lat];
-  const segments = await Promise.all(ids.slice(1).map(async (to,i) => {
-    const from = ids[i];
-    if (!points[from].locked && !points[to].locked) {
-      // Only already measured public legs. A preview never calls a router.
-      const [segment] = await travelRoads([from,to],false);
-      if (segment?.road && segment.road.length>1) {
-        const {road,gaps} = segment;
-        const stride = Math.ceil(road.length/250);
-        return {from,to,gaps,road:road.filter((_,n)=>n%stride===0 || n===road.length-1)};
-      }
+    // A drive may arrive and leave from different access roads. Do not draw
+    // a straight line across the intervening terrain.
+    if(!previous || Math.hypot((road[0][0]-previous[0])*.75,road[0][1]-previous[1])*111200>3){
+      line=[];
+      paths.push(line);
     }
-    return {from,to,gaps:[],approximate:true,road:[at(from),at(to)]};
-  }));
-  return {ids,points,segments};
+    for(const [lng,lat] of road){
+      const x=Math.round(lng*10000)/10000, y=Math.round(lat*10000)/10000;
+      const last=line.at(-1);
+      if(!last||last[0]!==x||last[1]!==y)line.push([x,y]);
+    }
+    previous=road.at(-1);
+  }
+  return {roads:limitSize(paths.filter(path=>path.length>1)),incomplete};
 }
