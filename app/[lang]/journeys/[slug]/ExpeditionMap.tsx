@@ -49,13 +49,19 @@ export type MapProps = { lang: Locale; start: number; end: number; summerAsia?: 
 export default function ExpeditionMap({ lang, start, end, route, summerAsia }: MapProps & {route: RouteData}) {
   // Hotel names belong to the family's autumn journal. Summer lodging is agreed per group.
   const points = useMemo<RouteData["points"]>(() => {
-    if (!summerAsia || lang !== "en") return route.points;
+    if (!summerAsia) return route.points;
     return {
       ...route.points,
-      "city-line": { ...route.points["city-line"], en: "Tashkent · hotel area" },
-      fann: { ...route.points.fann, en: "Fann Mountains · guesthouse area" },
+      "city-line": {
+        ...route.points["city-line"], en: "Tashkent · hotel area",
+        fr: "Tachkent · quartier de l’hôtel", it: "Tashkent · zona dell’hotel",
+      },
+      fann: {
+        ...route.points.fann, en: "Fann Mountains · guesthouse area",
+        fr: "Monts Fan · secteur de la maison d’hôtes", it: "Monti Fann · zona della pensione",
+      },
     };
-  }, [summerAsia, lang, route]);
+  }, [summerAsia, route]);
   const { ids, segments } = useMemo(() => section(route, route.days.slice(start - 1, end).flat()), [route, start, end]);
   const overview = useMemo((): Record<string, string> | undefined => {
     if (start === end) return undefined;
@@ -72,12 +78,12 @@ export default function ExpeditionMap({ lang, start, end, route, summerAsia }: M
       {ids.map(id => <li key={id}>{points[id][lang]}</li>)}
     </ol>}
     {segments.length > 0 && <div className="tour-road-legend">
-      {segments.some(s => s.road) && <span className="tour-road-key"><i />{lang === "fr" ? "Par la route" : lang === "it" ? "Da strada" : ru ? "На машине" : "By road"}</span>}
+      {segments.some(s => s.road) && <span className="tour-road-key"><i />{lang === "fr" ? "Par la route" : lang === "it" ? "Su strada" : ru ? "На машине" : "By road"}</span>}
       {segments.some(s => s.surface === "walk") && <span className="tour-road-key"><i className="is-walk" />{lang === "fr" ? "Sentier" : lang === "it" ? "Sentiero" : ru ? "Тропа" : "Trail"}</span>}
-      {segments.some(s => s.surface === "track") && <span className="tour-road-key"><i className="is-track" />{lang === "fr" ? "Voies de circulation" : lang === "it" ? "Traccia di sporco" : ru ? "Грунтовая дорога" : "Dirt track"}</span>}
+      {segments.some(s => s.surface === "track") && <span className="tour-road-key"><i className="is-track" />{lang === "fr" ? "Piste en terre" : lang === "it" ? "Strada sterrata" : ru ? "Грунтовая дорога" : "Dirt track"}</span>}
       {segments.some(s => !s.surface && s.gaps.length) && <span className="tour-road-key"><i className="is-gap" />
         {start === 15 && end === 15
-          ? (lang === "fr" ? "À pied · 5 km par chemin" : lang === "it" ? "A piedi · 5 km ogni strada" : ru ? "Пешком · 5 км в одну сторону" : "On foot · 5 km each way")
+          ? (lang === "fr" ? "À pied · 5 km à l’aller et 5 km au retour" : lang === "it" ? "A piedi · 5 km all’andata e 5 km al ritorno" : ru ? "Пешком · 5 км в одну сторону" : "On foot · 5 km each way")
           : (lang === "fr" ? "Raccordement approximatif" : lang === "it" ? "Collegamento approssimativo" : ru ? "Путь показан условно" : "Approximate connection")}
       </span>}
     </div>}
