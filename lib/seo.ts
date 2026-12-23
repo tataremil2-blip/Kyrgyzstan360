@@ -1,5 +1,5 @@
 import tourOffers from "./travel/tour-offers.json";
-import { guideDescription } from "@/lib/guide-edition";
+import { guideDescription, guideEdition } from "@/lib/guide-edition";
 import type { Metadata } from "next";
 import { locales, type Locale } from "./i18n";
 import { activities } from "./activities";
@@ -35,7 +35,7 @@ export const staticSeo: Record<string, Entry> = {
   "/guides": entry("Kyrgyzstan Travel Tips from a Local Guide", "Plan your trip with Emil’s guides to ski areas, mountain lakes, hiking transfers, road trip costs and itineraries across Central Asia.", "Советы гида по путешествиям в Кыргызстане", "Эмиль Закиров объясняет, как спланировать поездку по Кыргызстану, рассчитать расходы, добраться до горных озёр и выбрать место для катания.", { title: "Kirghizistan Consigli di viaggio da una guida locale", description: "Organizza il tuo viaggio con le guide di Emil per le aree sciistiche, i laghi di montagna, i trasferimenti escursionistici, i costi di viaggio e gli itinerari in tutta l’Asia Centrale." }, { title: "Voyage au Kirghizistan, les conseils d’un guide local", description: "Planifiez votre voyage avec Emil, des guides de domaines skiables, des lacs de montagne, des transferts de randonnée, des coûts de voyage et des itinéraires à travers l’Asie centrale." }, "/journeys/12-days/hero-mountain-road.jpeg"),
   "": entry("Kyrgyzstan Tours & Private Adventures", "Explore Kyrgyzstan and Central Asia with local guides: private road trips, mountain experiences and tailor-made itineraries.", "Туры по Кыргызстану и Центральной Азии", "Авторские путешествия с местными гидами: индивидуальные маршруты, горные приключения и джип-туры.", { title: "Kirghizistan Tours & avventure private", description: "Esplora il Kirghizistan e l'Asia Centrale con le guide locali: viaggi su strada privati, esperienze di montagna e itinerari su misura." }, { title: "Circuits et voyages sur mesure au Kirghizistan", description: "Explorez le Kirghizistan et l’Asie centrale avec des guides locaux : road trips privés, expériences de montagne et itinéraires sur mesure." }, "/hero-kyrgyzstan.jpg"),
   "/about-emil": entry("Emil Zakirov — Local Adventure Guide", "Meet Emil Zakirov, founder of Kyrgyzstan360, and discover his journey into mountain travel and guiding across Central Asia.", "Эмиль Закиров — гид по Кыргызстану", "Познакомьтесь с основателем Kyrgyzstan360, его историей и подходом к путешествиям по горам и дорогам Центральной Азии.", { title: "Emil Zakirov — Guida all'avventura locale", description: "Incontra Emil Zakirov, fondatore di Kyrgyzstan360, e scopri il suo viaggio in montagna e guida in tutta l'Asia centrale." }, { title: "Emil Zakirov, guide au Kirghizistan", description: "Voici Emil Zakirov, fondateur de Kyrgyzstan360, et découvrez son voyage en montagne et guidez à travers l’Asie centrale." }, "/founder-kyrgyzstan.jpg"),
-  "/guide-book": entry("Kyrgyzstan Travel Guide 2027", guideDescription.en, "Путеводитель по Кыргызстану 2027", guideDescription.ru, { title: "Guida del Kirghizistan 2027", description: guideDescription.it }, { title: "Guide de voyage du Kirghizistan 2027", description: guideDescription.fr }, "/guide-2027.webp"),
+  "/guide-book": entry("Kyrgyzstan Travel Guide 2027 (PDF)", guideDescription.en, "Путеводитель по Кыргызстану 2027", guideDescription.ru, { title: "Guida di viaggio in Kirghizistan 2027 (PDF)", description: guideDescription.it }, { title: "Guide de voyage au Kirghizistan 2027 (PDF)", description: guideDescription.fr }, "/guide-2027.webp"),
   "/journeys": entry("Travel Stories from Kyrgyzstan & Central Asia", "Discover real journeys, expedition stories and ideas for exploring Kyrgyzstan and Central Asia.", "Истории путешествий по Кыргызстану и Центральной Азии", "Реальные экспедиции, истории с дороги и идеи для будущих путешествий по Кыргызстану и Центральной Азии.", { title: "Storie di viaggio dal Kirghizistan & Asia Centrale", description: "Scoprite i veri viaggi, le storie di spedizioni e le idee per esplorare il Kirghizistan e l'Asia Centrale." }, { title: "Récits de voyage au Kirghizistan et en Asie centrale", description: "Découvrez de véritables voyages, des histoires d’expédition et des idées pour explorer le Kirghizistan et l’Asie centrale." }),
   "/tours": entry("Summer and Winter Tours in Kyrgyzstan & Central Asia", "Compare private and group trips, from a ski weekend in Kyrgyzstan to a 25-day summer expedition across four countries. See prices, dates and itineraries.", "Летние и зимние туры по Кыргызстану и Центральной Азии", "Сравните летние и зимние туры, от выходных в горах Кыргызстана до экспедиции на 25 дней по четырём странам. Программы, даты и цены.", { title: "Tour in Kirghizistan e Asia centrale – Privati e di gruppo", description: "Confronta itinerari, prezzi e date dei tour in Kirghizistan. Dai viaggi in 4×4 di 6 o 7 giorni ai weekend sulla neve e ai circuiti in Asia centrale." }, { title: "Circuits au Kirghizistan et en Asie centrale", description: "Comparez nos circuits en 4×4 au départ de Bichkek, nos séjours au ski et nos voyages en Asie centrale. Retrouvez les dates, les prix et les étapes de chaque circuit." }, "/journeys/25-days/central-asia-river-crossing.jpg"),
   "/trips": entry("Kyrgyzstan Trip Ideas & Itineraries", "Explore mountains, lakes and winter adventure formats; choose a starting point for your own Kyrgyzstan itinerary.", "Идеи путешествий и маршруты по Кыргызстану", "Горы, озёра и зимние приключения: выберите основу для индивидуального маршрута по Кыргызстану.", { title: "Idee di viaggio Kirghizistan & Itinerari", description: "Esplora montagne, laghi e formati di avventura invernale; scegli un punto di partenza per il tuo itinerario Kirghizistan." }, { title: "Idées de voyage et itinéraires du Kirghizistan", description: "Explorez les montagnes, les lacs et les formats d’aventure hivernale; choisissez un point de départ pour votre propre itinéraire au Kirghizistan." }),
@@ -126,7 +126,7 @@ export function metadataFor(locale: Locale, path: string): Metadata {
   const data = publicSeoEntries()[path];
   if (!data) throw new Error("Unknown SEO path: " + path);
   const copy = data[locale], url = canonical(locale, path);
-  const image = new URL(data.image ?? "/hero-kyrgyzstan.jpg", siteOrigin).href;
+  const image = new URL(path === "/guide-book" ? guideEdition(locale).cover : data.image ?? "/hero-kyrgyzstan.jpg", siteOrigin).href;
   return { metadataBase: new URL(siteOrigin), title: copy.title + " | Kyrgyzstan360", description: copy.description,
     alternates: { canonical: url, languages: languageAlternates(path) },
     openGraph: { type: data.kind === "story" ? "article" : "website", siteName: "Kyrgyzstan360", url, title: copy.title, description: copy.description, locale: socialLocales[locale], alternateLocale: locales.filter(l => l !== locale).map(l => socialLocales[l]), images: [{ url: image }] },
@@ -154,6 +154,15 @@ export function pageSchema(locale: Locale, path: string) {
       { "@type": "ListItem", position: parent ? 3 : 2, name: copy.title, item: url },
     ] },
   ];
+  if (path === "/guide-book" && locale !== "ru") {
+    const edition = guideEdition(locale);
+    graph.push({
+      "@type": "Book", "@id": url + "#book", name: copy.title, description: copy.description, url,
+      mainEntityOfPage: { "@id": url + "#webpage" }, author: { "@id": siteOrigin + "/#emil" },
+      inLanguage: locale, bookFormat: "https://schema.org/EBook", encodingFormat: "application/pdf",
+      numberOfPages: edition.pages, image: new URL(edition.cover, siteOrigin).href,
+    });
+  }
   if (path === "/guides") graph.push({
     "@type": "ItemList", name: copy.title,
     itemListElement: travelGuides.map((item, i) => ({

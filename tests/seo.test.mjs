@@ -229,6 +229,53 @@ test("guide attribution never includes arbitrary slugs, routes or user input", (
   assert.equal(publicAnalyticsPath("/ru/guides/foo/bar"), undefined);
 });
 
+test('guidebook search previews use the local PDF, its cover and its canonical URL', () => {
+  const dates = new Map(sitemap().map(page => [page.url, page.lastModified]));
+  for (const lang of ['en', 'fr', 'it']) {
+    const path = '/guide-book';
+    const url = seo.canonical(lang, path);
+    const meta = seo.metadataFor(lang, path);
+    const cover = lang === 'en' ? '/guide-2027.webp' : '/guidebook-sample/' + lang + '/cover.png';
+    assert.match(meta.title, /2027 \(PDF\)/);
+    assert.match(meta.description, /21/);
+    assert.equal(meta.alternates.canonical, url);
+    assert.equal(meta.alternates.languages[lang], url);
+    assert.equal(meta.alternates.languages['x-default'], seo.canonical('en', path));
+    assert.equal(meta.openGraph.images[0].url, seo.siteOrigin + cover);
+    assert.equal(meta.twitter.images[0], seo.siteOrigin + cover);
+    assert.ok(existsSync('public' + cover));
+    assert.equal(dates.get(url), '2026-12-23');
+    const graph = seo.pageSchema(lang, path)['@graph'];
+    const book = graph.find(item => item['@type'] === 'Book');
+    assert.equal(book.inLanguage, lang);
+    assert.equal(book.mainEntityOfPage['@id'], url + '#webpage');
+    assert.equal(book.encodingFormat, 'application/pdf');
+    assert.equal(book.image, meta.openGraph.images[0].url);
+    assert.equal(book.numberOfPages, lang === 'en' && process.env.VERCEL_ENV === 'production' ? 72 : 94);
+    assert.equal(book.description, meta.description);
+    assert.equal(book.offers, undefined);
+  }
+  assert.equal(dates.get(seo.canonical('ru', '/guide-book')), undefined);
+});
+
+test('the English production PDF keeps its own page count and routes until the expanded edition ships', () => {
+  const source = ts.transpileModule(readFileSync('lib/guide-edition.ts', 'utf8'), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+  }).outputText;
+  for (const stage of ['preview', 'production']) {
+    const editions = {};
+    vm.runInNewContext(source, { exports: editions, process: { env: { VERCEL_ENV: stage } } });
+    for (const lang of ['en', 'fr', 'it']) {
+      const edition = editions.guideEdition(lang);
+      const original = stage === 'production' && lang === 'en';
+      assert.equal(edition.expanded, !original);
+      assert.equal(edition.pages, original ? 72 : 94);
+      assert.equal(edition.routes, original ? 9 : 12);
+      assert.ok(editions.guideDescription[lang].includes(String(edition.routes)));
+    }
+  }
+});
+
 test('Public KyrgyzMap pages are distinct from itinerary guides and the private map', () => {
   const byUrl = new Map(sitemap().map(page => [page.url, page]));
   for (const lang of ['en','fr','it']) {

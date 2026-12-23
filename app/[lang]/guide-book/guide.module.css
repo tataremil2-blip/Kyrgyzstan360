@@ -137,6 +137,16 @@ html body .page h2 {
 .group li + li { border-top:1px solid var(--k360-line); }
 .group strong { color:var(--k360-pine); font-weight:700; }
 .group li a { color:var(--k360-pine); font-weight:650; text-decoration:underline; text-underline-offset:3px; }
+.shortTrips {
+  margin-top:16px;
+  padding:14px 18px;
+  border:1px solid var(--k360-line);
+  border-radius:var(--k360-radius);
+  background:var(--k360-surface);
+}
+.shortTrips summary { cursor:pointer; color:var(--k360-pine); font-weight:700; line-height:1.4; }
+.shortTrips p { max-width:76ch; }
+.shortTrips :global(.k360-text-link) { margin-top:12px; white-space:normal; }
 .choices {
   display:grid;
   grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));

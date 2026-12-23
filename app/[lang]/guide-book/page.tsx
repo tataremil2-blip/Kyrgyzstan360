@@ -1,4 +1,4 @@
-import { fieldEdition as preview, guidePages as standardPages, guideRoutes as standardRoutes } from "@/lib/guide-edition";
+import { guideEdition } from "@/lib/guide-edition";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { isLocale, type Locale } from "@/lib/i18n";
@@ -36,9 +36,15 @@ function Itineraries({ lang }: { lang: Locale }) {
     <section id="inside" className={styles.section} aria-labelledby="edition">
       <p className="k360-kicker">{lang === "fr" ? "Les itinéraires du guide" : lang === "it" ? "Itinerari della guida" : ru ? "Маршруты из книги" : "Itineraries in the book"}</p>
       <h2 id="edition">{lang === "fr" ? "Combien de jours avez-vous ?" : lang === "it" ? "Quanti giorni hai?" : ru ? "Сколько дней у вас есть?" : "How long is your trip?"}</h2>
-      <p className={styles.intro}>{lang === "fr" ? "Le guide propose neuf itinéraires au départ de Bichkek, avec quatre variantes pour un séjour de trois jours. Vous y trouverez aussi trois circuits en 4×4 de 6, 7 ou 10 jours, des alpages de Naryn aux rives de l’Issyk-Koul." : lang === "it" ? "Nove itinerari da Bishkek, con quattro varianti per chi ha tre giorni. Scegli fra la valle di Chuy, i pascoli di Naryn e il giro del lago Issyk-Kul." : ru
+      <p className={styles.intro}>{lang === "fr"
+        ? "De 2 à 21 jours, choisissez parmi neuf durées de séjour. Avec les quatre variantes sur trois jours, cela fait douze itinéraires. Le guide présente aussi trois circuits en 4×4 de 6, 7 et 10 jours."
+        : lang === "it"
+        ? "Puoi scegliere fra nove durate, da 2 a 21 giorni. Per un viaggio di tre giorni hai quattro alternative, per un totale di dodici itinerari da Bishkek."
+        : ru
         ? "Начните с Бишкека и Чуйской долины или поезжайте дальше, к пастбищам Нарына и обоим берегам Иссык-Куля."
-        : "Start in Bishkek and the Chuy Valley, or go further into the Naryn highlands and around both shores of Issyk-Kul."}</p>
+        : guideEdition(lang).expanded
+        ? "Choose from nine trip lengths, from 2 to 21 days. With four ways to spend three days, that gives you twelve itineraries from Bishkek."
+        : "Choose one of nine itineraries from 2 to 21 days. Start in Bishkek and the Chuy Valley, or travel on to the Naryn highlands and both shores of Issyk-Kul."}</p>
       <div className={styles.routes}>
         {landscapes.map(({ photo, position }, index) => (
           <div key={photo} className={styles.group}>
@@ -55,6 +61,22 @@ function Itineraries({ lang }: { lang: Locale }) {
           </div>
         ))}
       </div>
+      {!ru && (
+        <details className={styles.shortTrips}>
+          <summary>{lang === "fr" ? "Trois jours au départ de Bichkek, quel parcours choisir ?" : lang === "it" ? "Tre giorni da Bishkek, quale itinerario scegliere?" : "Which three-day trip from Bishkek should I choose?"}</summary>
+          <p className={styles.intro}>{lang === "fr"
+            ? "Pour marcher au bord de la rivière, je vous conseille de dormir dans un chalet à Ala-Archa. Pour une nuit à la montagne avec tout le confort, choisissez Supara à Chunkurchak."
+            : lang === "it"
+            ? "Se vuoi camminare lungo il fiume, ti consiglio una notte in una baita ad Ala-Archa. Se preferisci le comodità di un albergo in montagna, scegli il Supara a Chunkurchak."
+            : "For a riverside walk, I’d spend the night in an A-frame cabin in Ala-Archa. If you prefer a mountain hotel, stay at Supara in Chunkurchak."}</p>
+          <p className={styles.intro}>{lang === "fr"
+            ? "Pour associer histoire et randonnée, passez par la tour de Bourana, dormez à Chon-Kemin et revenez par les canyons de Konorchek. Pour faire le tour de l’Issyk-Koul, réservez les trois jours au lac, avec une nuit à Kadji-Saï et une à Karakol."
+            : lang === "it"
+            ? "Per abbinare storia e trekking, visita la torre di Burana, dormi a Chon-Kemin e rientra passando per i canyon di Konorchek. Per il giro dell’Issyk-Kul dedica tutti e tre i giorni al lago, con una notte a Kadji-Sai e una a Karakol."
+            : "For history and hiking, visit Burana Tower, sleep in Chon-Kemin and walk through Konorchek Canyon on the way back. For the Issyk-Kul loop, set aside all three days for the lake, with nights in Kadji-Sai and Karakol."}</p>
+          <a className="k360-text-link" href="#mini-guide">{lang === "fr" ? "Recevoir les quatre itinéraires gratuits" : lang === "it" ? "Ricevi gratis i quattro itinerari" : "Get all four itineraries for free"} ↑</a>
+        </details>
+      )}
     </section>
   );
 }
@@ -75,7 +97,7 @@ function Cover({ lang }: { lang: Locale }) {
       </svg>
       <Image className={styles.leaf} src={lang === "fr" ? "/guidebook-sample/fr/regions.png" : lang === "it" ? "/guidebook-sample/it/regions.png" : "/guidebook-sample/regions.png"} alt="" width={778} height={1100}
         sizes="(max-width: 720px) 34vw, 220px" />
-      <Image className={styles.cover} src={lang === "fr" ? "/guidebook-sample/fr/cover.png" : lang === "it" ? "/guidebook-sample/it/cover.png" : "/guide-2027.webp"} alt={lang === "fr" ? `Couverture du guide du Kirghizistan ${product.updateYear}` : lang === "it" ? `Copertina della guida del Kirghizistan ${product.updateYear}` : product.name}
+      <Image className={styles.cover} src={guideEdition(lang).cover} alt={lang === "fr" ? `Couverture du guide du Kirghizistan ${product.updateYear}` : lang === "it" ? `Copertina della guida del Kirghizistan ${product.updateYear}` : product.name}
         style={lang === "fr" ? { aspectRatio: "1", objectFit: "contain", boxShadow: "none" } : lang === "it" ? { aspectRatio: "1", objectFit: "contain", boxShadow: "none" } : undefined}
         width={1254} height={1254} sizes="(max-width: 720px) 52vw, 320px" preload />
     </a>
@@ -85,16 +107,21 @@ function Cover({ lang }: { lang: Locale }) {
 export default async function GuideBookPage({ params }: PageProps<"/[lang]/guide-book">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
-  const fieldEdition = preview || lang === "it" || lang === "fr";
-  const guidePages = fieldEdition ? 94 : standardPages, guideRoutes = fieldEdition ? 12 : standardRoutes;
+  const { expanded: fieldEdition, pages: guidePages, routes: guideRoutes } = guideEdition(lang);
   const ru = lang === "ru";
   const t = (en: string, russian: string, it = en, fr = en) => lang === "fr" ? fr : lang === "it" ? it : ru ? russian : en;
   const live = lang !== "it" && lang !== "fr" && await available();
   const price = <strong className={styles.price}>{guideKgs(ru)} <span>{guideUsd}</span></strong>;
   const faq = [
+    ...(!ru ? [[
+      t("How does the free mini-guide compare with the full PDF?", "", "Che differenza c’è tra la miniguida gratuita e la guida completa?", "Quelle est la différence entre le mini-guide gratuit et le guide complet ?"),
+      t(`The free mini-guide includes five trips from Bishkek for two or three days, with daily plans, maps and overnight stops. The full English guide covers 70 places and ${guideRoutes} itineraries up to 21 days, with advice on mountain roads, fuel and transport.`,
+        "", "Nella miniguida gratuita trovi cinque proposte di due o tre giorni da Bishkek, con mappe, tappe e pernottamenti. La guida completa in italiano copre 70 luoghi e 12 itinerari fino a 21 giorni, con i contatti di autonoleggi e operatori locali.",
+        "Le mini-guide gratuit propose cinq escapades de deux ou trois jours au départ de Bichkek, avec cartes et étapes pour la nuit. Le guide complet en français présente 70 lieux et 12 itinéraires jusqu’à 21 jours, avec les coordonnées de loueurs et d’agences locales."),
+    ]] : []),
     [t("Can I read the guide offline?", "Можно читать без интернета?", "Posso leggere la guida offline?", "Puis-je lire le guide hors ligne ?"),
-      t(`Yes. Save the English PDF on your phone before you leave. You can read all ${guidePages} pages offline. You’ll need a connection to open links and use KyrgyzMap.`,
-        `Да. Сохраните английский PDF на телефон до выезда. Все ${guidePages} страницы можно читать без связи. Для перехода по ссылкам и работы с KyrgyzMap нужен интернет.`, `Sì. Salva il PDF in italiano sul telefono prima di partire. Puoi leggere tutte le ${guidePages} pagine offline. Per aprire i link e usare KyrgyzMap serve una connessione.`, `Oui. Enregistrez le PDF en français sur votre téléphone avant de partir. Vous pourrez lire les ${guidePages} pages hors ligne. Le sommaire fonctionne hors ligne. Une connexion est nécessaire pour ouvrir les liens externes et modifier un itinéraire dans KyrgyzMap.`)],
+      t(`Yes. Save the English PDF on your phone before you leave. You can read all ${guidePages} pages offline. KyrgyzMap also has an offline overview of saved places. External links and new routes need an internet connection.`,
+        `Да. Сохраните английский PDF на телефон до выезда. Все ${guidePages} страницы можно читать без связи. Для перехода по ссылкам и работы с KyrgyzMap нужен интернет.`, `Sì. Salva il PDF in italiano sul telefono prima di partire. Puoi leggere tutte le ${guidePages} pagine offline. Anche la mappa panoramica di KyrgyzMap con i luoghi salvati è disponibile offline. Serve una connessione per aprire i link esterni e calcolare nuovi percorsi.`, `Oui. Enregistrez le PDF en français sur votre téléphone avant de partir. Vous pourrez lire les ${guidePages} pages hors ligne. La carte d’ensemble de KyrgyzMap et les lieux enregistrés restent consultables hors ligne. Les liens externes et le calcul de nouveaux itinéraires nécessitent une connexion.`)],
     [t("What should I check before a mountain drive?", "Что проверить перед поездкой в горы?", "Cosa devo verificare prima di guidare in montagna?", "Que vérifier avant de prendre la route en montagne ?"),
       t("The book covers road conditions, seasons, transport, permits and fuel stops. Check current pass conditions and permit requirements for your dates before you set off.",
         "В книге есть разделы о дорогах, сезонах, транспорте, пропусках и заправках. Перед выездом уточните состояние перевалов и условия оформления пропусков на ваши даты.", "Nella guida trovi consigli su strade, stagioni, trasporti, permessi e rifornimenti. Prima di partire verifica quali passi sono aperti e quali permessi servono per le tue date.", "Le guide décrit les routes et les saisons, les transports, les permis et les stations-service. Avant le départ, vérifiez si les cols sont ouverts et quels permis sont nécessaires à vos dates.")],
@@ -119,10 +146,12 @@ export default async function GuideBookPage({ params }: PageProps<"/[lang]/guide
         <section className={styles.hero} id="overview">
           <div className={styles.title}>
             <p className="k360-kicker">{t("By Emil Zakirov · English PDF", "Эмиль Закиров · PDF на английском", "Di Emil Zakirov · PDF in italiano", "Par Emil Zakirov · PDF en français")}</p>
-            <h1>{t("Kyrgyzstan travel guide", "Гайдбук по Кыргызстану", "Guida del Kirghizistan", "Guide de voyage du Kirghizistan")} {product.updateYear}</h1>
+            <h1>{t("Kyrgyzstan travel guide", "Гайдбук по Кыргызстану", "Guida di viaggio in Kirghizistan", "Guide de voyage au Kirghizistan")} {product.updateYear}</h1>
             <p className={styles.lead}>{fieldEdition ? t(
-              "Plan 2 to 21 days in Kyrgyzstan. Choose a hike, find a ride to the trailhead and pick places to stay along the way.",
-              "Соберите поездку по Кыргызстану на срок от 2 до 21 дня. Выберите места для ночёвки, найдите тропу и договоритесь с водителем для заброски.", "Organizza un viaggio da 2 a 21 giorni in Kirghizistan. Scegli i sentieri, trova un autista che ti porti all’inizio del percorso e decidi dove dormire lungo il tragitto.", "Préparez un séjour de 2 à 21 jours au Kirghizistan. Choisissez une randonnée, trouvez un chauffeur pour rejoindre le départ du sentier et repérez où dormir à chaque étape."
+              "Choose a self-drive itinerary for 2 to 21 days. I’ll show you where to stop overnight, which roads to check with your rental company and how to reach the trailheads.",
+              "Соберите поездку по Кыргызстану на срок от 2 до 21 дня. Выберите места для ночёвки, найдите тропу и договоритесь с водителем для заброски.",
+              "Per il tuo viaggio fai da te, scegli un itinerario da 2 a 21 giorni. Ti indico dove dormire, come raggiungere i sentieri e quando conviene unirsi a un gruppo da Bishkek.",
+              "Pour voyager en autonomie, choisissez un itinéraire de 2 à 21 jours. Je vous indique où dormir, comment rejoindre les départs de randonnée et quelles routes vérifier avec votre loueur de 4×4."
             ) : t(
               "From the markets of Bishkek to the yurts of Song-Kul, choose a route for 2 to 21 days. Find out when to go, where to sleep and how much time to leave for the road.",
               "От рынков Бишкека до юрт на Сон-Куле. Выберите маршрут на срок от 2 до 21 дня и узнайте, когда ехать, где ночевать и сколько времени оставить на дорогу.", "Dai mercati di Bishkek alle yurte del Song-Köl, scegli un itinerario da 2 a 21 giorni. Scopri quando partire, dove dormire e quanto tempo riservare agli spostamenti.", "Des marchés de Bichkek aux yourtes du Son-Koul, choisissez un itinéraire de 2 à 21 jours. Découvrez quand partir, où dormir et combien de temps prévoir sur la route."
@@ -132,7 +161,7 @@ export default async function GuideBookPage({ params }: PageProps<"/[lang]/guide
           <div className={styles.offer}>
             <ul className={styles.facts}>
               <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></svg>{t("70 places", "70 мест", "70 luoghi", "70 lieux")}</li>
-              <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="3"/><circle cx="19" cy="18" r="3"/><path d="M8 6h10a3 3 0 0 1 0 6H6a3 3 0 0 0 0 6h10"/></svg>{t(`${guideRoutes} routes`, `${guideRoutes} маршрутов`, `${guideRoutes} proposte`, "9 itinéraires + 3 circuits en 4×4")}</li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="3"/><circle cx="19" cy="18" r="3"/><path d="M8 6h10a3 3 0 0 1 0 6H6a3 3 0 0 0 0 6h10"/></svg>{t(`${guideRoutes} routes`, `${guideRoutes} маршрутов`, `${guideRoutes} itinerari`, `${guideRoutes} itinéraires`)}</li>
               <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-3-2-6-2-10-2v15c4 0 7 0 10 2 3-2 6-2 10-2V4c-4 0-7 0-10 2v15"/></svg>{t(`${guidePages} pages`, `${guidePages} страницы`, `${guidePages} pagine`, `${guidePages} pages`)}</li>
             </ul>
             <div className={styles.priceLine}>{live && price}
@@ -153,6 +182,7 @@ export default async function GuideBookPage({ params }: PageProps<"/[lang]/guide
         <div className={styles.tools}>
           <a className="k360-text-link" href={"/" + lang + "/guides/best-places-in-kyrgyzstan"}>{t("Explore 15 places before you choose", "15 мест, которые стоит увидеть", "15 luoghi da non perdere", "Découvrir 15 lieux à visiter")} →</a>
           <a className="k360-text-link" href={"/" + lang + "/guides/kyrgyzstan-itinerary-7-or-10-days"}>{t("Compare 7 and 10 days", "Сравнить 7 и 10 дней в пути", "Confronta gli itinerari di 7 e 10 giorni", "Comparer les circuits de 7 et 10 jours")} →</a>
+          {!ru && <a className="k360-text-link" href={"/" + lang + "/guides/best-time-to-visit-kyrgyzstan"}>{lang === "fr" ? "Quand partir au Kirghizistan ?" : lang === "it" ? "Quando andare in Kirghizistan" : "When to visit Kyrgyzstan"} →</a>}
         </div>
         {fieldEdition && (
           <section className={styles.section} aria-labelledby="contacts-title">
@@ -175,8 +205,12 @@ export default async function GuideBookPage({ params }: PageProps<"/[lang]/guide
         <section className={styles.section} id="sample" aria-labelledby="sample-title">
           <p className="k360-kicker">{t("Six sample pages", "Шесть страниц из PDF", "Sei pagine in anteprima", "Six pages en français")}</p>
           <h2 id="sample-title">{t("Inside the guidebook", "Загляните в гайдбук", "Sfoglia la guida", "Feuilleter le guide")}</h2>
-          <p className={styles.intro}>{t("Open a page to read it in English. Flip through the samples to see how a day on the road comes together.",
-            "Нажмите на страницу, чтобы прочитать её в оригинале. Здесь можно посмотреть, как устроена книга и с чего начать выбор маршрута.", "Apri una pagina per ingrandirla. Sfoglia gli esempi in italiano e scopri come organizzare una giornata di viaggio.", "Touchez une page pour l’agrandir. Parcourez les extraits pour choisir la saison, les transports et les étapes de votre séjour.")}</p>
+          <p className={styles.intro}>{t(
+            "Start with the seasons and altitude on page 7, then compare transport options on page 8. The last sample shows how the daily itinerary works.",
+            "Нажмите на страницу, чтобы прочитать её в оригинале. Здесь можно посмотреть, как устроена книга и с чего начать выбор маршрута.",
+            "A pagina 7 trovi le stagioni e le quote, a pagina 8 i mezzi di trasporto. Vai a pagina 55 per confrontare i quattro itinerari di tre giorni.",
+            "Consultez la page 7 pour choisir la saison selon l’altitude et la page 8 pour comparer les transports. À la page 55, retrouvez les quatre itinéraires de trois jours."
+          )}</p>
           <SamplePages lang={lang} fieldEdition={fieldEdition} />
         </section>
         <section id="purchase" className={styles.purchase}>
@@ -185,7 +219,7 @@ export default async function GuideBookPage({ params }: PageProps<"/[lang]/guide
             <h2>{live ? t("Get the guidebook", "Купить гайдбук", "Acquista la guida", "Obtenez le guide") : t("Get a note when sales open", "Узнайте о начале продаж", "Vuoi sapere quando uscirà la guida?", "Envie de savoir quand le guide sera disponible ?")}</h2>
             {live && <div className={styles.priceLine}>{price}<GuideEstimate /></div>}
             <p className={styles.intro}>{t(
-              "The book is sold separately from the map. After payment you’ll have seven days to download your personal copy from the email link.",
+              live ? "The book is sold separately from the map. After payment you’ll have seven days to download your personal copy from the email link." : "Leave your email for a one-time notice when the English PDF goes on sale. You can read six sample pages now.",
               "Книга продаётся отдельно от карты. После оплаты у вас будет семь дней, чтобы скачать свой экземпляр по ссылке из письма.", "Lascia il tuo indirizzo email. Ti avviseremo quando potrai acquistare la guida in italiano, venduta separatamente dalla mappa. Dopo il pagamento avrai sette giorni per scaricare il PDF dal link che ti invieremo.", "Laissez votre adresse e-mail pour recevoir un avis dès la sortie du guide en français. Il sera vendu séparément de la carte. Après le paiement, vous aurez sept jours pour télécharger le PDF depuis le lien reçu par e-mail."
             )}</p>
             <a className={styles.terms} href={"/" + lang + "/terms#guide"}>{t("Payment and refunds", "Оплата и возврат", "Pagamento e rimborsi", "Paiement et remboursement")}</a>

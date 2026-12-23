@@ -21,6 +21,9 @@ const lastEdit = new Map([
   [canonical("en", "/kyrgyzmap"), "2026-12-22"],
   [canonical("fr", "/kyrgyzmap"), "2026-12-22"],
   [canonical("it", "/kyrgyzmap"), "2026-12-22"],
+  [canonical("en", "/guide-book"), "2026-12-23"],
+  [canonical("fr", "/guide-book"), "2026-12-23"],
+  [canonical("it", "/guide-book"), "2026-12-23"],
   [canonical("fr", "/road-trip-planner"), "2026-12-22"],
   [canonical("it", "/road-trip-planner"), "2026-12-22"],
 ]);

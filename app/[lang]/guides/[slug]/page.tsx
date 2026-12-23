@@ -117,6 +117,14 @@ export default async function GuidePage({ params }: Props) {
                 <LocalizedAnchor className="k360-text-link" href="/kyrgyzmap">
                   {lang === "fr" ? "Carte interactive du Kirghizistan" : lang === "it" ? "Mappa interattiva del Kirghizistan" : "Interactive map of Kyrgyzstan"} →
                 </LocalizedAnchor>}
+              {!ru && ["best-places-in-kyrgyzstan", "kyrgyzstan-travel-tips", "best-time-to-visit-kyrgyzstan", "hiking-in-kyrgyzstan", "horse-riding-in-kyrgyzstan"].includes(slug) &&
+                <LocalizedAnchor className="k360-text-link" href="/guide-book#sample">
+                  {lang === "fr" ? "Feuilleter le guide du Kirghizistan en PDF" : lang === "it" ? "Sfoglia la guida del Kirghizistan in PDF" : "Preview the Kyrgyzstan PDF guidebook"} →
+                </LocalizedAnchor>}
+              {!ru && ["day-trips-from-bishkek", "bishkek-one-day-itinerary"].includes(slug) &&
+                <LocalizedAnchor className="k360-text-link" href="/guide-book#mini-guide">
+                  {lang === "fr" ? "Mini-guide gratuit pour 2 ou 3 jours depuis Bichkek" : lang === "it" ? "Miniguida gratuita per 2 o 3 giorni da Bishkek" : "Free mini-guide for 2 or 3 days from Bishkek"} →
+                </LocalizedAnchor>}
               <LocalizedAnchor className="k360-text-link" href="/tours">{lang === "fr" ? "Parcourir les visites" : lang === "it" ? "Sfoglia i tour" : ru ? "Готовые туры" : "Browse tours"} →</LocalizedAnchor>
             </div>
           </div>
