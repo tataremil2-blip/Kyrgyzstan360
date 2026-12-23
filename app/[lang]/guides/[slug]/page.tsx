@@ -141,6 +141,15 @@ export default async function GuidePage({ params }: Props) {
                 {mapLabel} <span aria-hidden="true">→</span>
               </LocalizedAnchor>}
               {tourLink(i + 1)}
+              {lang === "en" && slug === "karakol-jyrgalan-skiing" && i === 0 && (
+                <div className="advice-links">
+                  <LocalizedAnchor className="k360-text-link" href="/tours/ski-weekend-bishkek">Ski weekend from Bishkek →</LocalizedAnchor>
+                  <LocalizedAnchor className="k360-text-link" href="/tours/ski-weekend-almaty">Ski weekend from Almaty →</LocalizedAnchor>
+                </div>
+              )}
+              {lang === "en" && slug === "karakol-jyrgalan-skiing" && i === 1 && (
+                <LocalizedAnchor className="k360-text-link" href="/journeys/freeride-in-jyrgalan">A cat skiing day in Jyrgalan →</LocalizedAnchor>
+              )}
             </section>)}
             <aside className="advice-note">
               <strong>{lang === "fr" ? "Emil, pointe" : lang === "it" ? "La punta di Emil" : ru ? "Совет Эмиля" : "Emil’s tip"}</strong>

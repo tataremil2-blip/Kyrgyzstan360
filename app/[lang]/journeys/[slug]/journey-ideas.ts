@@ -244,21 +244,26 @@ const ideas: Record<string, Record<Locale, Idea>> = {
       ctaLabel: "Обсудить фрирайд в Жыргалане",
     },
     en: {
-      title: "Freeriding in Jyrgalan from Karakol",
+      title: "Cat skiing in Jyrgalan and Karakol",
       subtitle: "Before heading to Jyrgalan, I’d spend a day together on the pistes at Karakol. A few runs give the group a chance to find a pace that works for everyone.",
       photos: ["Skiers crossing a snowy mountain valley", "A snowboarder turning in fresh powder", ...freerideFieldPhotos.map(photo => photo.alt.en)],
       sections: [
+        { heading: "What happens on a cat skiing day?", paragraphs: [
+          "The first lift at Karakol Ski Resort takes you to marked runs. On a cat skiing day, you ride uphill in a tracked vehicle with your group and guide. You ski or snowboard down together through ungroomed snow.",
+          "Before we set off, the guide checks everyone’s equipment and goes over how the group will travel and where to regroup. The guide chooses each descent for the conditions and the group. I’d leave the number of runs open.",
+        ] },
         { heading: "Four days on snow", paragraphs: [
-          "Our eight-day winter itinerary starts the riding at Karakol Ski Resort. Next come two planned snowcat days, one in Karakol Gorge and one in the Jyrgalan Valley.",
-          "After Jyrgalan we’re back on the groomed runs at Ala-Too, with time for the hot springs afterwards. If you only have a weekend on snow, I’d pick the two resorts and save freeriding for a separate trip.",
+          "Our first day on snow is at Karakol Ski Resort. On day four we plan to head into Karakol Gorge for cat skiing. That’s a separate outing from the resort, so I confirm snowcat availability and the riding area with the local team first.",
+          "On day five we head east to Jyrgalan for another planned snowcat day. Day six brings us back to the pistes at Ala-Too, with time for the hot springs afterwards. If you only have a weekend, I’d pick the two resorts.",
         ] },
         { heading: "What to tell your guide", paragraphs: [
           "Think of your last day off piste. What was the snow like? How long did you ride and where did you need a break? It helps to hear each person’s answer.",
           "We can plan a night in Karakol or Jyrgalan. The guide assesses the snow, weather and group experience before deciding whether to head out and which terrain to consider.",
+          "Ask what the guide provides, what gear you need to bring or rent, and how the day changes if the snowcat can’t run. If some of you have only skied on groomed runs, tell me before booking so we can plan separate days.",
         ] },
       ],
       ctaHeading: "Would you like a day in Jyrgalan?",
-      prompt: "Tell me who skis, who snowboards and how much off-piste experience each person has. We’ll discuss which itinerary fits.",
+      prompt: "Tell me your dates, who skis, who snowboards and how much time each person has spent off piste. We’ll check which snowcat days are possible.",
       ctaLabel: "Discuss a Jyrgalan trip",
     },
     fr: {
@@ -319,7 +324,7 @@ const ideas: Record<string, Record<Locale, Idea>> = {
     },
     en: {
       title: "Winter in Kyrgyzstan for non-skiers",
-      subtitle: "What can you do while your friends are on the slopes in Karakol? Spend a morning on horseback and look for red rocks rising above the snow on the drive into town.",
+      subtitle: "You can share a winter trip with friends who ski. I’d start with a walk in the canyons, spend a morning on horseback near Karakol and set aside two nights in Karkyra if everyone wants to try snowmobiling.",
       photos: ["Snowy mountain panorama with a snowboard in the foreground", "Riders following a snow-covered forest trail", ...winterHorsebackPhotos.map(photo => photo.alt.en)],
       sections: [
         { heading: "Along the south shore of Issyk-Kul", paragraphs: [
@@ -327,12 +332,20 @@ const ideas: Record<string, Record<Locale, Idea>> = {
           "Stay in Karakol and decide who wants to go up to the ski resort the next morning and who wants to explore town. Agree on a pickup time and place for each group with the driver.",
         ] },
         { heading: "A day everyone can share", paragraphs: [
-          "Our winter programme includes a guided horse ride through Karakol Gorge. Mention anyone who’s never ridden before so the local guides can suggest a suitable length for the ride.",
-          "If you’d rather spend a long weekend on the road, consider a three-day trip from Bishkek via Karakol to Enilchek. We’ll check permits and conditions on the pass in advance.",
+          "In Karakol Gorge, we can arrange a guided horse ride. Tell me if you’ve never ridden before and how long you’d feel comfortable in the saddle. You could meet the skiers back in town for dinner.",
+          "For a day together, save the ride for the morning after everyone has finished skiing. That way you can set off together without trying to match a lift closing time.",
+        ] },
+        { heading: "Snowmobiling and a yurt stay in Karkyra", paragraphs: [
+          "When friends want a day together away from the ski lifts, I suggest Karkyra Valley. Stay in a heated yurt in Chaarkuduk Gorge and keep the day between arrival and departure free. That leaves time to ride, walk or just enjoy the snow around camp.",
+          "Before we settle on dates, tell me who wants to drive and who would prefer to ride as a passenger. I’ll check what the camp can offer, how long you’ll spend on the snowmobile and what happens if the weather changes. I’ll also confirm whether the quote includes the ride.",
+        ] },
+        { heading: "Which winter road trip would you pick?", paragraphs: [
+          "Pick Enilchek for the old mining settlement and a chance to soak in hot springs, with both nights in Karakol. Pick Kel-Suu for the drive across the high plateau from Naryn. In winter the lake can look very different from the blue water in summer photos.",
+          "Both trips take three days from Bishkek and require a border permit. Allow at least two weeks for arrangements. I’ll confirm road conditions before we go.",
         ] },
       ],
       ctaHeading: "How would you spend a winter day?",
-      prompt: "Tell me how many people are coming and who wants to ski, walk or take photos. We can plan shared stops and separate outings.",
+      prompt: "Tell me your dates and which activities you’d like to share, from horse riding in Karakol to a snowmobile trip in Karkyra.",
       ctaLabel: "Plan a winter route",
     },
     fr: {

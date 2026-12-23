@@ -9,4 +9,9 @@
 .kel-suu-card-grid figure>div,.kel-suu-card-grid iframe{position:relative;width:100%;aspect-ratio:3/2;border:0;overflow:hidden;border-radius:var(--k360-radius);background:var(--k360-mist)}
 .kel-suu-card-grid img{object-fit:cover}
 .kel-suu-card-grid figcaption{font-weight:650;margin:8px 0}
+.enilchek-field-note{display:flex;flex-wrap:wrap;align-items:center;gap:16px 32px;padding:clamp(16px,3vw,26px);border-radius:var(--k360-radius);background:var(--k360-mist)}
+.enilchek-field-note>div{flex:1 1 480px}
+.enilchek-field-note h2{margin:0;font-size:clamp(20px,2.4vw,26px);font-weight:750;letter-spacing:-.035em;line-height:1.2}
+.enilchek-field-note p{margin:8px 0 0;line-height:1.55}
+.enilchek-field-note a{gap:8px}
 @media(max-width:680px){.kel-suu-card-grid{grid-template-columns:1fr}}

@@ -57,4 +57,20 @@ body:has(.winter-page)>.language-switcher,body:has(.winter-page)>.mobile-site-he
 .winter-itinerary details[open] summary i:after{transform:rotate(0)}
 .winter-itinerary-detail{padding:0 17px 16px 103px}
 .winter-itinerary-detail p{margin:7px 0;font-size:15px;line-height:1.55}
+.winter-riding-notes p {
+  margin: var(--k360-space-3) 0 0;
+}
+.winter-riding-notes a {
+  color: var(--k360-pine);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.winter-riding-notes a:hover {
+  color: var(--k360-orange-hover);
+}
+.winter-riding-notes p:last-child {
+  padding-top: var(--k360-space-3);
+  border-top: 1px solid var(--k360-line);
+}
 @media(max-width:850px){.winter-route{padding:16px 13px}.winter-route-heading{display:block}.winter-route-heading p{font-size:14px}.winter-program-term{grid-template-columns:repeat(2,minmax(0,1fr));min-width:0;margin-top:16px;padding:13px 0 0;border-top:1px solid var(--k360-line);border-left:0}.winter-route-labels{display:none}.winter-route li{grid-template-columns:61px minmax(0,1fr);gap:9px;padding:13px 4px}.winter-route-night{grid-column:2;font-size:12px}.winter-route-night b{display:inline;margin-right:5px}.winter-route-main strong{font-size:14px}.winter-route-main span{font-size:13px}.winter-itinerary summary{grid-template-columns:58px minmax(0,1fr) 20px;gap:9px;padding:14px 13px}.winter-detail-summary strong{font-size:15px}.winter-detail-summary small{font-size:12px}.winter-itinerary-detail{padding:0 13px 14px 80px}}

@@ -3,6 +3,12 @@ import { canonical, publicUrls } from "@/lib/seo";
 
 // Use the date of a substantive page edit. A rebuild alone must never refresh these dates.
 const lastEdit = new Map([
+  ...[
+    "/experiences/skiing-freeride", "/winter-freeride",
+    "/tours/enilchek-winter-expedition", "/tours/kel-suu-winter-expedition",
+    "/journeys/freeride-in-jyrgalan", "/journeys/winter-adventures-kyrgyzstan",
+    "/guides/karakol-jyrgalan-skiing", "/tours/ski-weekend-bishkek", "/tours/ski-weekend-almaty",
+  ].map(path => [canonical("en", path), "2026-12-23"] as const),
   [canonical("en", "/tours/individual"), "2026-12-22"],
   [canonical("en", "/tours/group"), "2026-12-22"],
   [canonical("en", "/experiences/4x4-expeditions"), "2026-12-22"],
