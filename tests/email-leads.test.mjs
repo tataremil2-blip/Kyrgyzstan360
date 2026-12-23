@@ -23,7 +23,11 @@ function load(options = {}) {
       if(name === "@/lib/email-leads/message") return message;
       if(name === "@/lib/travel-requests/notifications") return {deliverTripNotifications:async number=>{calls.notified=number;}};
       if(name === "@/lib/email-leads/crm") return {recordTrip:options.recordTrip};
-      if(name === "@/lib/contacts/registry") return {contactsEnabled:()=>true,contactAttribution:()=>({page:"/en/guide-book"})};
+      if(name === "@/lib/contacts/registry") return {contactsEnabled:()=>options.enabled!==false,contactAttribution:()=>({page:"/en/guide-book"})};
+      if(name === "@/lib/travel-requests/database") return {database:()=>({from:table=>({
+        update(change){calls.closed={table,change};return this;},eq(k,v){calls.closed[k]=v;return this;},
+        select(){return this;},abortSignal(){return this;},single:async()=>({data:options.closeError?null:{id:"mock-job"}})
+      })})};
       if(name === "@/lib/travel/contact-outbox") return {deferContact:async event=>{calls.contact=event;}};
       if(name.startsWith("node:")) return require(name);
       if(name === "@/lib/email-leads/validation") return validation;
@@ -44,6 +48,49 @@ function load(options = {}) {
   return {post:exports.POST,calls};
 }
 const input = extra => ({name:"TEST Traveler",email:"guest@example.com",token:"test-token",...extra});
+
+const branch = {
+  VERCEL_GIT_COMMIT_REF:"feature/crm-contact-registry",VERCEL_BRANCH_URL:"test.vercel.app",
+  K360_CONTACTS_PROJECT_REF:"epyifhlwdhzlpfpnavkg",RESEND_API_KEY:undefined,APP_BASE_URL:"https://other.vercel.app"
+};
+const widget = {hostname:"example.com",action:undefined};
+const rehearsalInput = extra=>input({email:"qa+guest@example.invalid",locale:"ru",...extra});
+test("CRM Preview captures the PDF request and trip without marketing or delivery jobs",async()=>{
+  const tasks=[],trips=[];
+  const {calls,post}=load({tasks,env:branch,challenge:widget,recordTrip:async(...args)=>{
+    trips.push(args);return {number:"test",replayed:false};
+  }});
+  const gift=await post(req(rehearsalInput({kind:"mini-guide",marketing:false})));
+  assert.equal(gift.status,201);
+  assert.equal((await gift.json()).previewPdf,"mock-ru");
+  assert.equal(calls.guide.optIn,false);
+  assert.equal(calls.closed.table,"guide_mail");
+  assert.equal(calls.closed.change.due,null);
+  assert.equal(calls.closed.id,"mock-job");
+  assert.equal(calls.closed.step,-1);
+  const trip=await post(req(rehearsalInput({kind:"trip"})));
+  assert.equal(trip.status,201);
+  assert.equal((await trip.json()).crmPreview,true);
+  assert.equal(trips[0][0].email,calls.guide.data.email);
+  assert.equal(trips[0][5],"test-only");
+  assert.equal(tasks.length,0);
+  assert.ok(calls.fetch.every(x=>x.url.endsWith("/siteverify")));
+  const unconfirmed=load({env:branch,challenge:widget,closeError:true});
+  assert.equal((await unconfirmed.post(req(rehearsalInput({kind:"mini-guide"})))).status,503);
+});
+test("CRM Preview refuses other addresses, opt-ins, challenge failures and wrong deployments",async()=>{
+  for(const [extra,options] of [
+    [{kind:"waitlist"},{}],[{email:"guest@example.com"},{}],[{marketing:true},{}],
+    [{phone:"@travel_test"},{}],[{},{challenge:{success:false}}],[{},{enabled:false}],
+    [{},{env:{...branch,VERCEL_BRANCH_URL:"another.vercel.app"}}],
+    [{},{env:{...branch,K360_CONTACTS_PROJECT_REF:"hrbibxosracivpvgzkyo"}}],
+  ]){
+    const {calls,post}=load({env:branch,challenge:widget,...options});
+    assert.ok([400,403].includes((await post(req(rehearsalInput(extra)))).status));
+    assert.equal(calls.guide,undefined);
+    assert.ok(calls.fetch.every(x=>x.url.endsWith("/siteverify")));
+  }
+});
 const req = (body, overrides={}) => new Request("https://test.vercel.app/api/email-leads", {method:"POST",headers:{"content-type":"application/json",origin:"https://test.vercel.app","x-vercel-forwarded-for":"192.0.2.1",...overrides},body:typeof body==="string"?body:JSON.stringify(body)});
 
 test("email-only accepts minimal data and sends only one operator email with Reply-To",async()=>{

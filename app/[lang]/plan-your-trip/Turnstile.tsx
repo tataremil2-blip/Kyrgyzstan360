@@ -74,7 +74,8 @@ export default function Turnstile({ locale, reset, onToken, action = "trip_reque
   previewLogin?: boolean;
   action?: "trip_request" | "trip_pdf" | "book_checkout" | "travel_login"; locale: Locale; reset: number; onToken: (token: string) => void;
 }) {
-  const siteKey = action === "travel_login" && previewLogin
+  const siteKey = (action === "travel_login" && previewLogin) ||
+    (action === "trip_request" && process.env.NEXT_PUBLIC_K360_CRM_REHEARSAL === "1")
     ? "1x00000000000000000000AA" : process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
   const host = useRef<HTMLDivElement>(null);
   const reportedFailure = useRef<Failure | null>(null);

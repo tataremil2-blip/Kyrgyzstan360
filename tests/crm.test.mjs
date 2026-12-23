@@ -58,9 +58,19 @@ function fixture(){
    return new Response(null,{status:201});
   }
  }});
- const crm=load("email-leads/crm",{"node:crypto":crypto,"../travel-requests/database":{database:()=>db}});
- return {state,records,jobs,recover:crm.recoverTripQueue,save:()=>crm.recordTrip(lead,fingerprint,reference,signal)};
+ const crm=load("email-leads/crm",{"node:crypto":crypto,"../travel-requests/database":{database:()=>db}},
+   {process:{env:{VERCEL_ENV:"preview"}}});
+ return {state,records,jobs,recover:crm.recoverTripQueue,save:()=>crm.recordTrip(lead,fingerprint,reference,signal),
+   rehearse:()=>crm.recordTrip({...lead,phone:""},fingerprint,reference,signal,undefined,"test-only")};
 }
+test("the CRM rehearsal does not enqueue operator messages on insert or replay",async()=>{
+ const {rehearse,jobs,records}=fixture();
+ assert.equal((await rehearse()).replayed,false);
+ assert.equal((await rehearse()).replayed,true);
+ assert.equal(records.length,1);
+ assert.equal(records[0].details.delivery,"preview-no-mail");
+ assert.equal(jobs.size,0);
+});
 test("duplicate and racing submissions cannot overwrite staff edits or requeue a sent job",async()=>{
  const {save,jobs,records,state}=fixture();
  assert.equal((await save()).replayed,false);

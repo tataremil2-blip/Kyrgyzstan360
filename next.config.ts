@@ -8,6 +8,11 @@ const tripPdfAssets = [
   './public/winter/expedition/winter-lake-walk.jpg',
 ];
 const nextConfig: NextConfig = {
+  env: {
+    NEXT_PUBLIC_K360_CRM_REHEARSAL: process.env.VERCEL_ENV === "preview" &&
+      process.env.VERCEL_GIT_COMMIT_REF === "feature/crm-contact-registry" &&
+      process.env.K360_CONTACTS_ENABLED === "1" ? "1" : "0",
+  },
   outputFileTracingIncludes: {
     '/api/travel': tripPdfAssets,
     '/api/email-leads': ['./lib/email-leads/*.pdf'],

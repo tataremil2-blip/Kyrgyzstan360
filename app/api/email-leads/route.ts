@@ -47,22 +47,34 @@ export async function POST(request: Request) {
     const env = process.env;
     if (env.VERCEL !== "1" || env.NODE_ENV !== "production" ||
         !["preview", "production"].includes(env.VERCEL_ENV ?? "")) return failure("unavailable");
-    const origin = new URL(env.APP_BASE_URL ?? "");
+    // Only this deployment can exercise the real source tables with synthetic addresses.
+    // Never accept a client-supplied mode, recipient, or database target.
+    const rehearsal = env.VERCEL_ENV === "preview" && env.VERCEL_GIT_COMMIT_REF === "feature/crm-contact-registry";
+    const origin = new URL(rehearsal ? request.url : env.APP_BASE_URL ?? "");
+    if (rehearsal) {
+      const {contactsEnabled} = await import("@/lib/contacts/registry");
+      if (!contactsEnabled() || env.K360_CONTACTS_PROJECT_REF !== "epyifhlwdhzlpfpnavkg" ||
+        ![env.VERCEL_URL,env.VERCEL_BRANCH_URL].includes(origin.hostname) ||
+        request.headers.has("next-action") || origin.search) return failure("invalid",403);
+      origin.pathname = "/";
+    }
     if (origin.protocol !== "https:" || origin.username || origin.password || origin.port || origin.search || origin.hash ||
         origin.pathname !== "/" || (env.VERCEL_ENV === "production" && origin.origin !== "https://www.kyrgyzstan360.com") ||
         (env.VERCEL_ENV === "preview" && !origin.hostname.endsWith(".vercel.app"))) return failure("unavailable");
     if (new URL(request.url).origin !== origin.origin || request.headers.get("origin") !== origin.origin) return failure("invalid", 403);
     if (request.headers.get("content-type")?.split(";")[0].trim() !== "application/json") return failure("invalid", 415);
     const hashKey = env.TRIP_REQUEST_RATE_LIMIT_SECRET;
-    const turnstileKey = env.TURNSTILE_SECRET_KEY;
+    const turnstileKey = rehearsal ? "1x0000000000000000000000000000000AA" : env.TURNSTILE_SECRET_KEY;
     if (!hashKey || hashKey.length < 32 ||
         !turnstileKey || /\s/.test(turnstileKey) ||
-        env.RESEND_FROM_EMAIL !== sender || env.TRIP_REQUEST_OPERATOR_EMAIL !== recipient) return failure("unavailable");
+        (!rehearsal && (env.RESEND_FROM_EMAIL !== sender || env.TRIP_REQUEST_OPERATOR_EMAIL !== recipient))) return failure("unavailable");
 
     const input = await readBody(request, AbortSignal.any([deadline, AbortSignal.timeout(4000)]));
     if (!input) return failure("invalid", 400);
     const { data, errors } = validateLead(input);
     if (errors.length) return result({ code: "validation", errors }, 400);
+    if (rehearsal && (data.kind === "waitlist" || !data.email.toLowerCase().endsWith("@example.invalid") ||
+        data.phone || input.marketing === true)) return result({code:"validation", errors:["email"]},400);
     // Only the guidebook waitlist on this preview branch can share the account mail sender.
     const mapPreviewWaitlist = env.VERCEL_ENV === "preview" &&
       env.VERCEL_GIT_COMMIT_REF === "codex/travel-space-preview" && data.kind === "waitlist";
@@ -70,7 +82,7 @@ export async function POST(request: Request) {
     // Preview exercises the form and the exact attachment without writing leads or sending mail.
     const previewGift = data.kind === "mini-guide" && env.VERCEL_ENV === "preview";
     const productionTrip = data.kind === "trip" && env.VERCEL_ENV === "production";
-    if (!productionTrip && !previewGift && (!key || !/^re_[A-Za-z0-9_-]+$/.test(key))) return failure("unavailable");
+    if (!rehearsal && !productionTrip && !previewGift && (!key || !/^re_[A-Za-z0-9_-]+$/.test(key))) return failure("unavailable");
     if (typeof input.token !== "string" || !input.token || input.token.length > 2048) return failure("challenge", 400);
     const ip = request.headers.get("x-vercel-forwarded-for")?.trim();
     if (!ip || !isIP(ip)) return failure("unavailable");
@@ -90,12 +102,31 @@ export async function POST(request: Request) {
     });
     if (!check.ok) return failure("unavailable");
     const challenge = await check.json();
-    if (challenge.success !== true || challenge.hostname !== origin.hostname || challenge.action !== "trip_request") return failure("challenge", 400);
+    const validWidget = rehearsal ? challenge.hostname === "example.com" && !challenge.action :
+      challenge.hostname === origin.hostname && challenge.action === "trip_request";
+    if (challenge.success !== true || !validWidget) return failure("challenge", 400);
 
     // Stable content-based key also deduplicates a refresh/retry with a new client UUID.
     // Resend guarantees idempotency for 24 hours; changing payload creates a new request.
     const fingerprint = digest("email-lead-v1:" + env.VERCEL_ENV + ":" + JSON.stringify(data));
     const reference = "WEB-" + fingerprint.slice(0, 16).toUpperCase();
+    if (rehearsal) {
+      if (data.kind === "trip") {
+        const saved = await recordTrip(data, fingerprint, reference, deadline, undefined, "test-only");
+        return result({reference, replayed:saved.replayed, crmPreview:true}, 201);
+      }
+      const pdf = await guideAttachment(data.locale);
+      const job = await enqueueGuide(data, false);
+      if (job) {
+        // The production-only worker cannot run here. Keep the original request
+        // for deduplication and the CRM trigger, with no scheduled delivery.
+        const {database} = await import("@/lib/travel-requests/database");
+        const closed = await database().from("guide_mail").update({due:null})
+          .eq("id",job).eq("step",-1).select("id").abortSignal(deadline).single();
+        if (closed.error || !closed.data) return failure("unavailable");
+      }
+      return result({reference, replayed:!job, crmPreview:true, previewPdf:pdf.content},201);
+    }
     if (previewGift) {
       const pdf = await guideAttachment(data.locale);
       return result({ reference, replayed: true, previewPdf: pdf.content }, 201);
