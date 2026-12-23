@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { expeditions, type ExpeditionSlug } from "@/lib/expedition-highlights";
+import { expeditionEditions, type ExpeditionSlug } from "@/lib/expedition-highlights";
 import type { Locale } from "@/lib/i18n";
 import { eastClips, tourClips } from "@/lib/field-clips";
 import { centralAsiaExpeditionImages, twelveDayExpeditionImages } from "@/lib/journeys";
@@ -38,29 +38,29 @@ function programme(lang: Locale, slug: Slug) {
     clips: eastClips,
     videoTitle: t("По Кыргызстану от Барскоона до Алтын-Арашана", "In Kyrgyzstan, from Barskoon to Altyn Arashan", "In Kirghizistan, da Barskoon a Altyn Arashan", "Au Kirghizistan, de Barskoon à Altyn Arashan"),
     kicker: t("Центральная Азия · Индивидуальная экспедиция с Эмилем", "Central Asia · Private expedition with Emil", "Asia Centrale · Spedizione privata con Emil", "Asie centrale · Expédition privée avec Emil"),
-    title: t("Из Ташкента в Алматы через четыре страны", "25-day private Central Asia tour", "Quattro paesi da Tashkent a Almaty", "De Tachkent à Almaty à travers quatre pays"),
+    title: t("Из Ташкента в Алматы через четыре страны", "25-day private Central Asia tour", "Tour privato di 25 giorni in Asia centrale", "Circuit privé de 25 jours en Asie centrale"),
     intro: t("Из Ташкента поедем к Семи озёрам Таджикистана. Вернёмся в Узбекистан ради Самарканда, Бухары, Хивы и кораблей на дне Арала. Через перевалы Кыргызстана выйдем к Иссык-Кулю, а в Казахстане пройдём по Чарынскому каньону.",
-      "Travel from Tashkent to Almaty with your own driver-guide. Visit the Seven Lakes in Tajikistan and the Silk Road cities of Uzbekistan, then cross Kyrgyzstan’s high pastures and finish in Kazakhstan with a walk through Charyn Canyon.", "Da Tashkent ci dirigeremo ai sette laghi del Tagikistan. Tornando in Uzbekistan, esploreremo Samarkand, Bukhara e Khiva, poi passeggiare tra le navi sul fondo marino Aral. Attraverseremo le montagne del Kirghizistan fino a Issyk-Kul e passeremo attraverso il Charyn Canyon in Kazakhstan.", "De Tachkent, nous partirons vers les Sept Lacs du Tadjikistan. De retour en Ouzbékistan, nous visiterons Samarcande, Boukhara et Khiva, puis nous marcherons entre les épaves sur l’ancien lit de la mer d’Aral. Nous traverserons les montagnes du Kirghizistan jusqu’au lac Issyk-Koul avant de randonner dans le canyon de Charyn, au Kazakhstan."),
+      "Travel from Tashkent to Almaty with your own driver-guide. Visit the Seven Lakes in Tajikistan and the Silk Road cities of Uzbekistan, then cross Kyrgyzstan’s high pastures and finish in Kazakhstan with a walk through Charyn Canyon.", "Vi accompagno da Tashkent ad Almaty. In Tagikistan saliamo ai Sette Laghi, poi torniamo in Uzbekistan per visitare Samarcanda, Bukhara e Khiva. Dopo i pascoli d’alta quota del Kirghizistan, ci aspetta una passeggiata nel canyon di Charyn, in Kazakistan.", "Je vous accompagne de Tachkent à Almaty. Notre première escapade nous mène aux Sept Lacs du Tadjikistan. De retour en Ouzbékistan, nous visiterons Samarcande, Boukhara et Khiva, puis nous marcherons entre les épaves sur l’ancien lit de la mer d’Aral. Nous traverserons les montagnes du Kirghizistan jusqu’au lac Issyk-Koul avant de randonner dans le canyon de Charyn, au Kazakhstan."),
     fact: t("4 страны", "4 countries", "4 paesi", "4 pays"),
     storyPhoto: "/journeys/25-days/central-asia-group-bridge.jpg",
     storyAlt: t("Семья путешественников на мосту над горной рекой", "Travellers on a bridge over a mountain river", "Viaggiatori su un ponte su un fiume di montagna", "Voyageurs sur un pont au-dessus d’une rivière de montagne"),
     storyTitle: t("Четыре страны глазами гида", "One family’s journey across four countries", "Un viaggio di famiglia in quattro paesi", "Quatre pays en famille"),
     story: t("На этом маршруте я сопровождал семью из четырёх человек как гид и водитель. Мы гуляли по Самарканду, прошли между кораблями на песке в Муйнаке и поднялись к горным озёрам. В рассказе я собрал фотографии и заметки из каждой страны.",
-      "I guided a family of four from Tashkent to Almaty. We explored Samarkand, walked between ships stranded in the sand at Muynak and headed up to the mountain lakes. I’ve put together photos and notes from each country.", "Ho guidato una famiglia di quattro da Tashkent ad Almaty. Abbiamo esplorato Samarkand, camminato tra le navi bloccate nella sabbia a Muynak e diretto verso i laghi di montagna. Ho messo insieme foto e note da ogni paese.", "J’ai accompagné une famille de quatre personnes de Tachkent à Almaty. Nous avons exploré Samarcande, marché entre les épaves échouées dans le sable à Mouynak et rejoint les lacs de montagne. J’ai rassemblé ici les photos et les notes de chaque pays."),
+      "I guided a family of four from Tashkent to Almaty. We explored Samarkand, walked between ships stranded in the sand at Muynak and headed up to the mountain lakes. I’ve put together photos and notes from each country.", "Ho accompagnato una famiglia di quattro persone da Tashkent ad Almaty. Abbiamo girato a piedi per Samarcanda, camminato tra i relitti di Muynak e raggiunto i laghi di montagna. Nel diario ho raccolto foto e appunti di ogni tappa.", "J’ai accompagné une famille de quatre personnes de Tachkent à Almaty. Nous avons exploré Samarcande, marché entre les épaves échouées dans le sable à Mouynak et rejoint les lacs de montagne. J’ai rassemblé ici les photos et les notes de chaque pays."),
     storyLink: t("Читать историю экспедиции", "Read the expedition story", "Leggi la storia della spedizione", "Lire le récit de l’expédition"),
     priceIntro: t("Ориентир за 25 дней для группы до 4 человек", "Estimated total for 25 days for up to 4 guests", "Totale stimato per 25 giorni fino a 4 persone", "Budget estimé pour 25 jours · jusqu’à 4 personnes"),
     booking: t("Напишите, когда вы хотите прилететь в Ташкент, сколько вас будет и где хочется задержаться. Я подберу транспорт и жильё, пришлю расчёт в сомах и отдельно укажу, какие расходы вы оплачиваете на месте.",
-      "Tell me when you’d like to arrive in Tashkent, how many of you are coming and where you’d like more time. I’ll suggest transport and accommodation and send you a quote in Kyrgyz som, including a list of expenses to pay locally.", "Dimmi quando ti piacerebbe arrivare a Tashkent, quanti di voi vengono e dove vorresti più tempo. Suggerirò il trasporto e l'alloggio e vi invierò un preventivo a Kyrgyz som, tra cui un elenco di spese da pagare in loco.", "Précisez votre date d’arrivée à Tachkent, le nombre de voyageurs et les étapes où vous aimeriez prendre davantage de temps. Je vous proposerai des options de transport et d’hébergement, puis vous enverrai un devis en soms kirghiz avec le détail des frais à régler sur place."),
+      "Tell me when you’d like to arrive in Tashkent, how many of you are coming and where you’d like more time. I’ll suggest transport and accommodation and send you a quote in Kyrgyz som, including a list of expenses to pay locally.", "Scrivetemi quando pensate di arrivare a Tashkent, in quanti siete e dove vorreste fermarvi più a lungo. Vi proporrò i mezzi di trasporto e gli alloggi e vi invierò un preventivo in som kirghisi con le spese da pagare sul posto.", "Précisez votre date d’arrivée à Tachkent, le nombre de voyageurs et les étapes où vous aimeriez prendre davantage de temps. Je vous proposerai des options de transport et d’hébergement, puis vous enverrai un devis en soms kirghiz avec le détail des frais à régler sur place."),
     extras: <>
       <li><b>{t("Прилёт и вылет.", "Flights.", "Voli.", "Vols.")}</b>{" "}
         {t("Встречаемся в аэропорту Ташкента. Обратный билет берите из Алматы. Перед вылетом оставим день в запасе на случай задержек в пути.",
-          "We meet at Tashkent Airport. Plan to fly home from Almaty. We keep a spare day before your flight in case of delays.", "Ci incontriamo all'aeroporto di Tashkent. Pianifica di volare a casa da Almaty. Teniamo un giorno di riserva prima del volo in caso di ritardi.", "Nous nous retrouverons à l’aéroport de Tachkent. Prévoyez votre vol retour au départ d’Almaty. Nous gardons une journée de marge avant le vol en cas de retard.")}</li>
+          "We meet at Tashkent Airport. Plan to fly home from Almaty. We keep a spare day before your flight in case of delays.", "Ci vediamo all’aeroporto di Tashkent. Per il ritorno prenotate un volo da Almaty. Teniamo un giorno di margine per eventuali ritardi.", "Nous nous retrouverons à l’aéroport de Tachkent. Prévoyez votre vol retour au départ d’Almaty. Nous gardons une journée de marge avant le vol en cas de retard.")}</li>
       <li><b>{t("Ночёвки.", "Accommodation.", "Alloggio.", "Hébergement.")}</b>{" "}
         {t("В городах подберём отели, а в Фанских горах остановимся в гостевом доме. Две ночи в Нукусе позволят съездить в Муйнак налегке.",
-          "We’ll choose city hotels and stay at a guesthouse in the Fann Mountains. With two nights in Nukus, you can leave your bags there for the day trip to Muynak.", "Sceglieremo hotel e alloggieremo in una pensione nelle montagne Fann. Con due notti a Nukus, puoi lasciare le tue borse lì per il viaggio di un giorno a Muynak.", "Nous choisirons ensemble les hôtels en ville et séjournerons en maison d’hôtes dans les monts Fan. Les deux nuits à Noukous vous permettront d’y laisser vos bagages le temps de l’excursion à Mouynak.")}</li>
-      <li><b>{t("Темп.", "Pace.", "Pace.", "Rythme.")}</b>{" "}
+          "We’ll choose city hotels and stay at a guesthouse in the Fann Mountains. With two nights in Nukus, you can leave your bags there for the day trip to Muynak.", "In città scegliamo insieme gli hotel, sui monti Fann dormiamo in una casa per gli ospiti. Con due notti a Nukus possiamo lasciare i bagagli in albergo durante l’escursione a Muynak.", "Nous choisirons ensemble les hôtels en ville et séjournerons en maison d’hôtes dans les monts Fan. Les deux nuits à Noukous vous permettront d’y laisser vos bagages le temps de l’excursion à Mouynak.")}</li>
+      <li><b>{t("Темп.", "Pace.", "Ritmo di viaggio.", "Rythme.")}</b>{" "}
         {t("Из Нукуса до Навои около 700 км за день. Если хочется сократить переезды или провести больше времени в Самарканде, обсудим, как изменить программу.",
-          "The drive from Nukus to Navoi covers about 700 km in a day. We can adapt the itinerary if you’d prefer shorter drives or more time in Samarkand.", "La guida da Nukus a Navoi copre circa 700 km in un giorno. Possiamo adattare l'itinerario se preferite i drive più brevi o più tempo a Samarkand.", "Entre Noukous et Navoï, nous parcourrons environ 700 km en une journée. Nous pouvons adapter le programme si vous préférez des étapes plus courtes ou souhaitez passer plus de temps à Samarcande.")}</li>
+          "The drive from Nukus to Navoi covers about 700 km in a day. We can adapt the itinerary if you’d prefer shorter drives or more time in Samarkand.", "Da Nukus a Navoi percorriamo circa 700 km in un giorno. Possiamo modificare l’itinerario se preferite tappe più brevi o volete fermarvi più a lungo a Samarcanda.", "Entre Noukous et Navoï, nous parcourrons environ 700 km en une journée. Nous pouvons adapter le programme si vous préférez des étapes plus courtes ou souhaitez passer plus de temps à Samarcande.")}</li>
     </>,
   };
 
@@ -78,29 +78,29 @@ function programme(lang: Locale, slug: Slug) {
     clips: tourClips,
     videoTitle: t("Кёль-Суу, Сон-Куль и Жети-Огуз", "Kel-Suu, Song-Kul and Jeti-Oguz", "Kel-Suu, Song-Kul e Jeti-Oguz", "Kel-Suu, Son-Koul et Jeti-Oguz"),
     kicker: t("Индивидуальный джип-тур с Эмилем", "Private 4×4 tour with Emil", "Tour privato 4×4 con Emil", "Circuit privé en 4×4 avec Emil"),
-    title: t("Из Оша в Бишкек через горные озёра", "12-day Kyrgyzstan jeep tour from Osh to Bishkek", "Osh a Bishkek attraverso i laghi di montagna", "D’Och à Bichkek par les lacs de montagne"),
+    title: t("Из Оша в Бишкек через горные озёра", "12-day Kyrgyzstan jeep tour from Osh to Bishkek", "Tour in 4×4 in Kirghizistan, 12 giorni da Osh a Bishkek", "Circuit de 12 jours en 4×4 au Kirghizistan, d’Osh à Bichkek"),
     intro: t("Проснёмся в палатке у Сары-Челека, проедем через ореховые леса Кара-Алмы и встретим закат у юрт на Сон-Куле. В долине Кок-Кыя останемся на две ночи, чтобы провести целый день у Кёль-Суу.",
-            "Wake up in a tent by Sary-Chelek, drive through the walnut groves of Kara-Alma and watch the sun set over the yurts at Song-Kul. Two nights in the Kok-Kiya Valley give us a full day to explore Kel-Suu.", "Svegliati in una tenda di Sary-Chelek, guida attraverso i noci di Kara-Alma e guarda il sole posto sopra gli yurts a Song-Kul. Due notti nella valle di Kok-Kiya ci danno una giornata intera per esplorare Kel-Suu.", "Au réveil, ouvrez votre tente sur le lac Sary-Chelek. Traversez les forêts de noyers de Kara-Alma et admirez le coucher du soleil sur les yourtes du lac Son-Koul. Deux nuits dans la vallée de Kok-Kiya nous laisseront une journée entière pour explorer le lac Kel-Suu."),
+            "Wake up in a tent by Sary-Chelek, drive through the walnut groves of Kara-Alma and watch the sun set over the yurts at Song-Kul. Two nights in the Kok-Kiya Valley give us a full day to explore Kel-Suu.", "Apriamo la tenda sul lago Sary-Chelek, attraversiamo i boschi di noci di Kara-Alma e guardiamo il sole calare dietro le yurte di Song-Kul. Dormiamo due notti nella valle di Kok-Kiya per dedicare una giornata intera a Kel-Suu.", "Au réveil, ouvrez votre tente sur le lac Sary-Chelek. Traversez les forêts de noyers de Kara-Alma et admirez le coucher du soleil sur les yourtes du lac Son-Koul. Deux nuits dans la vallée de Kok-Kiya nous laisseront une journée entière pour explorer le lac Kel-Suu."),
     fact: t("≈ 3 000 км", "≈ 3,000 km", "≈ 3.000 km", "≈ 3 000 km"),
     storyPhoto: "/journeys/12-days/route-planning.jpeg",
-    storyAlt: t("Эмиль и Даниэль сверяют маршрут по карте", "Emil and Daniel checking their route on a map", "Emil e Daniel controllano la loro rotta su una mappa", "Emil et Daniel vérifient leur itinéraire sur une carte"),
-    storyTitle: t("Как началось это путешествие", "How this trip came about", "Come è arrivato questo viaggio", "Comment est né ce voyage"),
+    storyAlt: t("Эмиль и Даниэль сверяют маршрут по карте", "Emil and Daniel checking their route on a map", "Emil e Daniel consultano la mappa del percorso", "Emil et Daniel vérifient leur itinéraire sur une carte"),
+    storyTitle: t("Как началось это путешествие", "How this trip came about", "Com’è nato il viaggio con Daniel", "Comment est né ce voyage"),
     story: t("Даниэль из Швейцарии мечтал переночевать у горного озера. Я предложил Сары-Челек. Едва мы поставили палатку, пошёл дождь. А утром я расстегнул молнию и увидел, как в озере отражаются горы.",
-          "Daniel came from Switzerland with a wish to camp beside a mountain lake. I suggested Sary-Chelek. Rain began just as we pitched our tent. The next morning I unzipped the door to see the mountains reflected in the lake.", "Daniele è venuto dalla Svizzera con il desiderio di accamparsi accanto a un lago di montagna. Ho suggerito Sary-Chelek. Pioggia è iniziata proprio mentre abbiamo lanciato la nostra tenda. La mattina dopo ho staccato la porta per vedere le montagne riflesse nel lago.", "Daniel est venu de Suisse avec une envie bien précise, camper au bord d’un lac de montagne. Je lui ai proposé Sary-Chelek. La pluie s’est mise à tomber au moment où nous montions la tente. Le lendemain matin, en ouvrant la tente, j’ai vu les montagnes se refléter dans le lac."),
+          "Daniel came from Switzerland with a wish to camp beside a mountain lake. I suggested Sary-Chelek. Rain began just as we pitched our tent. The next morning I unzipped the door to see the mountains reflected in the lake.", "Daniel è arrivato dalla Svizzera con un desiderio preciso, dormire sulla riva di un lago di montagna. Gli ho proposto Sary-Chelek. Ha iniziato a piovere proprio mentre montavamo la tenda. La mattina dopo, aprendo la cerniera, ho visto le montagne riflesse nel lago.", "Daniel est venu de Suisse avec une envie bien précise, camper au bord d’un lac de montagne. Je lui ai proposé Sary-Chelek. La pluie s’est mise à tomber au moment où nous montions la tente. Le lendemain matin, en ouvrant la tente, j’ai vu les montagnes se refléter dans le lac."),
     storyLink: t("Читать историю Даниэля", "Read Daniel’s story", "Leggi la storia di Daniel", "Lire le récit de Daniel"),
     priceIntro: t("Ориентир за всю поездку для вашей группы", "Estimated total for your private group", "Totale stimato per il vostro gruppo privato", "Budget total estimé pour votre groupe"),
     booking: t("Даты выбираете вы. Укажите, когда хотите выехать из Оша и сколько вас будет. Я уточню условия проезда и пришлю расчёт в сомах с перечнем услуг и отдельных расходов.",
-          "Choose your dates and tell me how many people will be travelling from Osh. I’ll check road conditions and send a quote in Kyrgyz som listing what’s included and which costs are extra.", "Scegli le tue date e dimmi quante persone viaggiano da Osh. Controllo le condizioni della strada e invierò un preventivo in Kyrgyz som che elenca ciò che è incluso e quali costi sono extra.", "Choisissez vos dates et précisez le nombre de voyageurs au départ d’Och. Je vérifierai l’état des routes et vous enverrai un devis en soms kirghiz détaillant les prestations incluses et les suppléments."),
+          "Choose your dates and tell me how many people will be travelling from Osh. I’ll check road conditions and send a quote in Kyrgyz som listing what’s included and which costs are extra.", "Scegliete voi le date. Scrivetemi quando volete partire da Osh e in quanti siete. Verificherò le condizioni delle strade e vi invierò un preventivo in som kirghisi con le voci incluse e le spese extra.", "Choisissez vos dates et précisez le nombre de voyageurs au départ d’Osh. Je vérifierai l’état des routes et vous enverrai un devis en soms kirghiz détaillant les prestations incluses et les suppléments."),
     extras: <>
       <li><b>{t("Ночёвки.", "Where to sleep.", "Dove dormire.", "Hébergement.")}</b>{" "}
         {t("Палатка у Сары-Челека, гостевой дом в Кара-Алме, юрты на Сон-Куле, у Таш-Рабата и в Кок-Кые. Подберём жильё в Караколе и Энылчеке.",
-          "Camp at Sary-Chelek, stay in a guesthouse in Kara-Alma and sleep in yurts at Song-Kul, Tash Rabat and Kok-Kiya. We’ll choose accommodation in Karakol and Enilchek.", "Camp a Sary-Chelek, soggiorna in una pensione a Kara-Alma e dormi in yurts a Song-Kul, Tash Rabat e Kok-Kiya. Sceglieremo un alloggio a Karakol e Enilchek.", "Nous camperons au bord du lac Sary-Chelek, dormirons en maison d’hôtes à Kara-Alma et sous la yourte à Son-Koul, Tach Rabat et Kok-Kiya. Nous choisirons ensemble les hébergements à Karakol et à Enilchek.")}</li>
-      <li><b>{t("Темп поездки.", "Pace.", "Pace.", "Rythme.")}</b>{" "}
+          "Camp at Sary-Chelek, stay in a guesthouse in Kara-Alma and sleep in yurts at Song-Kul, Tash Rabat and Kok-Kiya. We’ll choose accommodation in Karakol and Enilchek.", "Dormiamo in tenda a Sary-Chelek, in una pensione a Kara-Alma e in yurta a Song-Kul, Tash Rabat e Kok-Kiya. A Karakol ed Enilchek scegliamo insieme dove pernottare.", "Nous camperons au bord du lac Sary-Chelek, dormirons en maison d’hôtes à Kara-Alma et sous la yourte à Son-Koul, Tach Rabat et Kok-Kiya. Nous choisirons ensemble les hébergements à Karakol et à Enilchek.")}</li>
+      <li><b>{t("Темп поездки.", "Pace.", "Ritmo di viaggio.", "Rythme.")}</b>{" "}
         {t("Самый длинный переезд ведёт от Кёль-Суу в Каракол через каньоны Ак-Сай. Заранее решим, где сделать остановки и сколько времени оставить на прогулку.",
-          "The longest drive takes us from Kel-Suu to Karakol via the Ak-Sai canyons. We’ll plan where to stop and how long to spend walking there.", "Il viaggio più lungo ci porta da Kel-Suu a Karakol attraverso i canyon Ak-Sai. Organizzeremo dove fermarci e quanto tempo spendere per camminare lì.", "La plus longue étape relie Kel-Suu à Karakol en passant par les canyons d’Ak-Sai. Nous choisirons ensemble où nous arrêter et combien de temps consacrer à la marche.")}</li>
+          "The longest drive takes us from Kel-Suu to Karakol via the Ak-Sai canyons. We’ll plan where to stop and how long to spend walking there.", "La tappa più lunga va da Kel-Suu a Karakol passando per i canyon di Ak-Sai. Decidiamo insieme dove fermarci e quanto tempo dedicare alle passeggiate.", "La plus longue étape relie Kel-Suu à Karakol en passant par les canyons d’Ak-Sai. Nous choisirons ensemble où nous arrêter et combien de temps consacrer à la marche.")}</li>
       <li><b>{t("Прогулки.", "Activities.", "Attività.", "Activités.")}</b>{" "}
         {t("К Кёль-Суу можно пройти пешком или поехать верхом. Возможность выйти на лодке зависит от погоды и уровня воды.",
-          "Walk or ride a horse to Kel-Suu. A boat trip depends on the weather and lake level.", "Cammina o vai a cavallo per Kel-Suu. Una gita in barca dipende dal livello del tempo e del lago.", "Vous pouvez rejoindre le lac Kel-Suu à pied ou à cheval. La promenade en bateau dépend de la météo et du niveau du lac.")}</li>
+          "Walk or ride a horse to Kel-Suu. A boat trip depends on the weather and lake level.", "A Kel-Suu si arriva a piedi o a cavallo. La gita in barca dipende dal meteo e dal livello dell’acqua.", "Vous pouvez rejoindre le lac Kel-Suu à pied ou à cheval. La promenade en bateau dépend de la météo et du niveau du lac.")}</li>
     </>,
   };
 }
@@ -111,14 +111,14 @@ export default function ExpeditionTour({ lang, slug }: { lang: Locale; slug: Slu
   const tour = programme(lang, slug);
   const { days, title } = tour;
   const asia = slug === "central-asia-25-days";
-  const english = lang === "en" ? expeditions[slug] : undefined;
-  const stages = english ? tour.stages.map((stage, i) => ({
-    ...stage, en: english.stages[i].join(" → "),
+  const edition = lang === "ru" ? undefined : expeditionEditions[lang][slug];
+  const stages = edition ? tour.stages.map((stage, i) => ({
+    ...stage, [lang]: edition.stages[i].join(" → "),
   })) : tour.stages;
   function enquiry(agency = false) {
     const params = new URLSearchParams({
       from: `/${lang}/tours/${offer.source}`, source: offer.source, duration: String(days.length),
-      trip: (agency ? t("Сотрудничество B2B · ", "B2B partnership · ", "B2B partnership · ", "Partenariat B2B · ") : "") + title,
+      trip: (agency ? t("Сотрудничество B2B · ", "B2B partnership · ", "Collaborazione B2B · ", "Partenariat B2B · ") : "") + title,
     });
     return `/${lang}/plan-your-trip?${params}`;
   }
@@ -147,25 +147,31 @@ export default function ExpeditionTour({ lang, slug }: { lang: Locale; slug: Slu
       </section>
       <nav className="gt-nav" aria-label={t("Разделы тура", "Tour sections", "Sezioni di viaggio", "Rubriques du circuit")}>
         <a href="#program">{t("По дням", "Itinerary", "Itinerario", "Itinéraire")}</a>
-        {english && <a href="#planning">Trip planning</a>}
+        {edition && <a href="#planning">{t("Подготовка", "Trip planning", "In pratica", "Conseils pratiques")}</a>}
         <a href="#video">{t("Видео", "Videos", "Video", "Vidéos")}</a>
-        <a href="#story">{t("История поездки", "Trip story", "Storia di viaggio", "Récit de voyage")}</a>
+        <a href="#story">{t("История поездки", "Trip story", "Diario di viaggio", "Récit de voyage")}</a>
         <a href="#booking">{t("Стоимость", "Price", "Prezzo", "Prix")}</a>
         <a href={enquiry()}>{t("Оставить заявку", "Enquire", "Richiesta", "Nous contacter")} →</a>
       </nav>
       <ExpeditionProgram lang={lang} summerTour journey={tour.journey} stages={stages}
         days={days} stagePhotos={tour.stagePhotos} />
     </div>
-    {english && <section className="k360-container expedition-planning" id="planning">
+    {edition && <section className="k360-container expedition-planning" id="planning">
       <div>
-        <p className="k360-kicker">{asia ? "Tashkent to Almaty" : "Osh to Bishkek"}</p>
-        <h2>{asia ? "Planning a trip across four countries" : "Planning a jeep tour in Kyrgyzstan"}</h2>
-        <a href={asia ? "/en/tours/osh-to-bishkek" : "/en/tours/central-asia-25-days"}>
-          {asia ? "Prefer 12 days in Kyrgyzstan?" : "More time? Explore four countries in 25 days"} →
+        <p className="k360-kicker">{asia
+          ? t("Ташкент — Алматы", "Tashkent to Almaty", "Da Tashkent ad Almaty", "De Tachkent à Almaty")
+          : t("Ош — Бишкек", "Osh to Bishkek", "Da Osh a Bishkek", "D’Osh à Bichkek")}</p>
+        <h2>{asia
+          ? t("Подготовка к поездке", "Planning a trip across four countries", "Come organizzare il viaggio nei quattro Paesi", "Préparer son voyage dans les quatre pays")
+          : t("Подготовка к джип-туру", "Planning a jeep tour in Kyrgyzstan", "Il viaggio in fuoristrada in Kirghizistan", "Préparer son circuit en 4×4 au Kirghizistan")}</h2>
+        <a href={`/${lang}/tours/${asia ? "osh-to-bishkek" : "central-asia-25-days"}`}>
+          {asia
+            ? t("12 дней по Кыргызстану", "Prefer 12 days in Kyrgyzstan?", "12 giorni in Kirghizistan", "12 jours au Kirghizistan")
+            : t("25 дней по четырём странам", "More time? Explore four countries in 25 days", "Quattro Paesi in 25 giorni", "Quatre pays en 25 jours")} →
         </a>
       </div>
       <div>
-        {english.questions.map(([question, answer]) => <details key={question}>
+        {edition.questions.map(([question, answer]) => <details key={question}>
           <summary>{question}</summary>
           <p>{answer}</p>
         </details>)}
@@ -200,8 +206,8 @@ export default function ExpeditionTour({ lang, slug }: { lang: Locale; slug: Slu
         <ul>{tour.extras}</ul>
       </div>
     </section>
-    <p className="k360-container gt-agency">{t("Работаем с турагентствами и туроператорами.", "We partner with travel agencies and tour operators.", "Partner con agenzie di viaggio e tour operator.", "Nous travaillons avec les agences de voyages et les voyagistes.")}{" "}
-      <a href={enquiry(true)}>{t("Обсудить сотрудничество B2B", "Discuss a B2B partnership", "Discutere una partnership B2B", "Discuter d’un partenariat B2B")} →</a>
+    <p className="k360-container gt-agency">{t("Работаем с турагентствами и туроператорами.", "We partner with travel agencies and tour operators.", "Collaboriamo con agenzie di viaggio e tour operator.", "Nous travaillons avec les agences de voyages et les voyagistes.")}{" "}
+      <a href={enquiry(true)}>{t("Обсудить сотрудничество B2B", "Discuss a B2B partnership", "Parliamo di collaborazione B2B", "Discuter d’un partenariat B2B")} →</a>
     </p>
     <ReadingLinks lang={lang} items={asia ? ["length", "springs", "lake", "seasons"] : ["songKul", "lake", "seasons", "length"]} />
     {asia && <p className="k360-container expedition-credit">

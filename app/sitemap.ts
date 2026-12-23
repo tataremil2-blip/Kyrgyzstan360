@@ -34,6 +34,11 @@ const lastEdit = new Map([
   [canonical("en", "/journeys/25-days-central-asia"), "2026-12-23"],
   [canonical("en", "/tours/osh-to-bishkek"), "2026-12-23"],
   [canonical("en", "/tours/central-asia-25-days"), "2026-12-23"],
+  ...(["fr", "it"] as const).flatMap(lang => [
+    "/journeys/12-days-kyrgyzstan", "/journeys/25-days-central-asia",
+    "/tours/osh-to-bishkek", "/tours/central-asia-25-days",
+    "/guides/central-asia-itinerary", "/guides/kel-suu-kok-kiya", "/guides/altyn-arashan-from-karakol",
+  ].map(path => [canonical(lang, path), "2026-12-23"] as const)),
 ]);
 
 export default function sitemap(): MetadataRoute.Sitemap {

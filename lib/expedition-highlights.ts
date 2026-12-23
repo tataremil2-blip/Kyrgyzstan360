@@ -1,4 +1,4 @@
-// The same ordered places label the English summer tour stages and the itinerary in JSON-LD.
+// The same ordered places label the summer tour stages and the itinerary in JSON-LD.
 export const expeditions = {
   "osh-to-bishkek": {
     journey: "12-days-kyrgyzstan",
@@ -42,13 +42,102 @@ export const expeditions = {
 
 export type ExpeditionSlug = keyof typeof expeditions;
 
-export function expeditionForPath(path: string) {
+type LocalText = {
+  title: string;
+  description: string;
+  storyTitle: string;
+  storyDescription: string;
+  stages: readonly (readonly string[])[];
+  questions: readonly (readonly [string, string])[];
+};
+
+export const expeditionEditions = {
+  en: expeditions,
+  fr: {
+    "osh-to-bishkek": {
+      title: "Circuit privé de 12 jours au Kirghizistan en 4×4",
+      description: "D’Osh à Bichkek avec Emil, dormez sous la tente à Sary-Chelek et passez une journée à Kel-Suu. Carte, 11 nuits et budget pour votre groupe.",
+      storyTitle: "12 jours au Kirghizistan, d’Osh à Bichkek",
+      storyDescription: "Daniel rêvait de camper au bord d’un lac. Je raconte notre périple de Sary-Chelek à Kel-Suu, avec les photos et la carte de nos 12 étapes.",
+      stages: [
+        ["Osh", "Sary-Chelek", "Kara-Alma"],
+        ["Son-Koul", "Tach Rabat", "Kok-Kiya"],
+        ["Kel-Suu", "Karakol", "Jeti-Oguz"],
+        ["Enilchek", "Issyk-Koul", "Bichkek"],
+      ],
+      questions: [
+        ["Quelle est la plus longue journée de route ?", "Le huitième jour, nous parcourons environ 540 km de la vallée de Kok-Kiya à Karakol, en passant par Naryn. Nous dormons deux nuits à Karakol. Le lendemain, nous partons pour une courte excursion dans les gorges de Jeti-Oguz."],
+        ["Peut-on rejoindre le lac Kel-Suu à cheval ?", "Oui, je peux organiser la balade au départ du camp de yourtes de Kok-Kiya. Nous y laissons le 4×4 et continuons à pied ou à cheval. Avec deux nuits au camp, nous avons toute la septième journée pour le lac. La sortie en bateau dépend du temps et du niveau de l’eau."],
+        ["Combien de nuits passe-t-on sous la tente ?", "Une seule, la deuxième, au bord du lac Sary-Chelek. Nous prévoyons aussi des nuits sous la yourte à Son-Koul, près de Tach Rabat et dans la vallée de Kok-Kiya. Si vous hésitez à camper, parlons-en au moment du devis."],
+      ],
+    },
+    "central-asia-25-days": {
+      title: "Asie centrale en 25 jours – circuit privé dans 4 pays",
+      description: "De Tachkent à Almaty par l’Ouzbékistan, le Tadjikistan, le Kirghizistan et le Kazakhstan. Itinéraire jour par jour et tarif pour une à quatre personnes.",
+      storyTitle: "25 jours en Asie centrale, de Tachkent à Almaty",
+      storyDescription: "Des Sept Lacs à Samarcande, puis jusqu’à Almaty, j’ai accompagné une famille à travers quatre pays. Retrouvez notre carnet de route, nos photos et la carte.",
+      stages: [
+        ["Tachkent", "Sept Lacs", "Samarcande"],
+        ["Boukhara", "Khiva", "Mouynak", "Tachkent"],
+        ["Osh", "Son-Koul", "Kel-Suu"],
+        ["Issyk-Koul", "Karakol", "Altyn-Arashan"],
+        ["Saty", "Canyon de Charyn", "Almaty"],
+      ],
+      questions: [
+        ["Dans quel ordre visite-t-on les quatre pays ?", "Nous partons de Tachkent, en Ouzbékistan, et passons au Tadjikistan pour les monts Fan. De retour en Ouzbékistan, nous visitons Samarcande, Boukhara et Khiva. Nous rejoignons ensuite Osh, au Kirghizistan, et passons les quatre derniers jours au Kazakhstan."],
+        ["Peut-on raccourcir les longues étapes ?", "Le neuvième jour, il y a environ 700 km entre Noukous et Navoï. Le lendemain, il reste près de 570 km jusqu’à Tachkent. Avant de réserver vos vols, nous pouvons voir ensemble s’il vaut mieux ajouter une journée ou modifier le trajet."],
+        ["Combien de temps faut-il prévoir pour Kel-Suu ?", "Nous consacrons le quinzième jour au lac, entre deux nuits à Naryn. Depuis le camp de yourtes, comptez environ 5 km de marche à l’aller et autant au retour. La sortie dépend de la météo et de l’état de la piste."],
+        ["Pourquoi garder une journée libre à Almaty ?", "Le jour 24 nous laisse une marge en cas de retard sur les routes de montagne. Si tout se passe comme prévu, nous en profitons pour visiter Almaty avant le transfert à l’aéroport le lendemain."],
+      ],
+    },
+  },
+  it: {
+    "osh-to-bishkek": {
+      title: "Kirghizistan in 4×4 – tour privato di 12 giorni",
+      description: "Da Osh a Bishkek con Emil, tra i laghi Sary-Chelek, Song-Kul e Kel-Suu. Consulta la mappa, le tappe, gli 11 pernottamenti e il costo per il gruppo.",
+      storyTitle: "12 giorni in Kirghizistan, da Osh a Bishkek",
+      storyDescription: "Daniel voleva dormire in riva a un lago. Nel diario del nostro viaggio trovi la notte in tenda a Sary-Chelek, le due notti a Kok-Kiya e la mappa delle tappe.",
+      stages: [
+        ["Osh", "Sary-Chelek", "Kara-Alma"],
+        ["Song-Kul", "Tash Rabat", "Kok-Kiya"],
+        ["Kel-Suu", "Karakol", "Jeti-Oguz"],
+        ["Enilchek", "Issyk-Kul", "Bishkek"],
+      ],
+      questions: [
+        ["Qual è la tappa più lunga in fuoristrada?", "L’ottavo giorno percorriamo circa 540 km dalla valle di Kok-Kiya a Karakol, passando per Naryn. A Karakol ci fermiamo due notti, così il giorno dopo abbiamo solo un breve tragitto per raggiungere la gola di Jeti-Oguz."],
+        ["Si può raggiungere il lago Kel-Suu a cavallo?", "Sì, posso organizzare la cavalcata dal campo di yurte di Kok-Kiya. Qui lasciamo il fuoristrada e proseguiamo a piedi o a cavallo. Le due notti al campo ci permettono di dedicare tutto il settimo giorno al lago. La gita in barca dipende dal meteo e dal livello dell’acqua."],
+        ["Quante notti si dorme in tenda?", "Una sola, la seconda, sulle rive del lago Sary-Chelek. Sono previsti anche pernottamenti in yurta a Song-Kul, vicino a Tash Rabat e nella valle di Kok-Kiya. Se avete dubbi sul campeggio, possiamo parlarne quando mi chiedete il preventivo."],
+      ],
+    },
+    "central-asia-25-days": {
+      title: "Asia centrale in 25 giorni – tour privato di 4 Paesi",
+      description: "Da Tashkent ad Almaty attraverso Uzbekistan, Tagikistan, Kirghizistan e Kazakistan. Programma giorno per giorno e costo per un gruppo fino a quattro persone.",
+      storyTitle: "25 giorni in Asia centrale, da Tashkent ad Almaty",
+      storyDescription: "Ho accompagnato una famiglia dai Sette Laghi a Samarcanda e sulle montagne del Kirghizistan. Il diario di 25 giorni in quattro Paesi, con foto e mappa.",
+      stages: [
+        ["Tashkent", "Sette Laghi", "Samarcanda"],
+        ["Bukhara", "Khiva", "Muynak", "Tashkent"],
+        ["Osh", "Song-Kul", "Kel-Suu"],
+        ["Issyk-Kul", "Karakol", "Altyn-Arashan"],
+        ["Saty", "Canyon di Charyn", "Almaty"],
+      ],
+      questions: [
+        ["In quale ordine si visitano i quattro Paesi?", "Partiamo da Tashkent, in Uzbekistan, e passiamo in Tagikistan per i monti Fann. Rientriamo in Uzbekistan per visitare Samarcanda, Bukhara e Khiva. Da Tashkent proseguiamo per Osh, in Kirghizistan, e trascorriamo gli ultimi quattro giorni in Kazakistan."],
+        ["Si possono accorciare i trasferimenti più lunghi?", "Il nono giorno percorriamo circa 700 km da Nukus a Navoi. Il giorno dopo ci aspettano altri 570 km circa fino a Tashkent. Prima di prenotare i voli possiamo valutare insieme se aggiungere una giornata o cambiare percorso."],
+        ["Quanto si cammina per arrivare a Kel-Suu?", "Il quindicesimo giorno partiamo da Naryn e rientriamo in città la sera. Dal campo di yurte al lago si cammina per circa 5 km all’andata e altrettanti al ritorno. L’escursione dipende dal meteo e dalle condizioni della pista."],
+        ["Perché c’è un giorno libero ad Almaty?", "Il ventiquattresimo giorno ci lascia un margine in caso di ritardi sulle strade di montagna. Se arriviamo come previsto, possiamo visitare Almaty prima del trasferimento in aeroporto del giorno successivo."],
+      ],
+    },
+  },
+} as const satisfies Record<"en" | "fr" | "it", Record<ExpeditionSlug, LocalText>>;
+
+export function expeditionForPath(path: string, locale: keyof typeof expeditionEditions = "en") {
   for (const key of Object.keys(expeditions) as ExpeditionSlug[]) {
-    const trip = expeditions[key];
+    const trip = { ...expeditionEditions[locale][key], journey: expeditions[key].journey };
     const tourPath = "/tours/" + key;
     const journalPath = "/journeys/" + trip.journey;
     if (path === journalPath || path === tourPath) {
-      return { trip, tourPath, journalPath, journal: path === journalPath };
+      return { trip, key, tourPath, journalPath, journal: path === journalPath };
     }
   }
 }

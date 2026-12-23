@@ -1,4 +1,4 @@
-import { expeditions, expeditionForPath } from "./expedition-highlights";
+import { expeditions, expeditionForPath, expeditionEditions } from "./expedition-highlights";
 import tourOffers from "./travel/tour-offers.json";
 import { guideDescription, guideEdition } from "@/lib/guide-edition";
 import type { Metadata } from "next";
@@ -66,17 +66,24 @@ export const staticSeo: Record<string, Entry> = {
   "/cookies": entry("Cookie Policy", "Learn about cookies and privacy choices on the Kyrgyzstan360 website.", "Политика файлов cookie", "Информация об использовании файлов cookie и настройках конфиденциальности сайта Kyrgyzstan360.", { title: "Informativa sui cookie", description: "Scopri i cookie e le scelte sulla privacy Kyrgyzstan360 sito web." }, { title: "Politique relative aux cookies", description: "Découvrez les cookies et les choix de confidentialité sur le Kyrgyzstan360 site Web." }),
 };
 
+function tourCopy(lang: "fr" | "it", key: keyof typeof expeditions) {
+  const { title, description } = expeditionEditions[lang][key];
+  return { title, description };
+}
+
 export const tourSeo: Record<string, Entry> = {
   "central-asia-25-days": entry(
     expeditions["central-asia-25-days"].title, expeditions["central-asia-25-days"].description,
     "Тур по Центральной Азии на 25 дней из Ташкента в Алматы",
-    "Узбекистан, Таджикистан, Кыргызстан и Казахстан с Эмилем. Карта, программа на 25 дней, ночёвки и стоимость индивидуальной экспедиции для группы до четырёх человек.", { title: "25 giorni in Asia Centrale Tour da Tashkent a Almaty", description: "Esplora Uzbekistan, Tagikistan, Kirghizistan e Kazakistan con Emil. Per un gruppo privato di fino a quattro giorni, vedere la rotta di 25 giorni, la mappa, le fermate di notte e il prezzo." }, { title: "Tournée de 25 jours en Asie centrale de Tachkent à Almaty", description: "Explorez l’Ouzbékistan, le Tadjikistan, le Kirghizistan et le Kazakhstan avec Emil. Voir le parcours de 25 jours, carte, arrêts de nuit et prix pour un groupe privé de jusqu’à quatre." },
+    "Узбекистан, Таджикистан, Кыргызстан и Казахстан с Эмилем. Карта, программа на 25 дней, ночёвки и стоимость индивидуальной экспедиции для группы до четырёх человек.",
+    tourCopy("it", "central-asia-25-days"), tourCopy("fr", "central-asia-25-days"),
     "/journeys/25-days/central-asia-tiled-arch-orange.jpg", "trip",
   ),
   "osh-to-bishkek": entry(
     expeditions["osh-to-bishkek"].title, expeditions["osh-to-bishkek"].description,
     "Джип-тур из Оша в Бишкек за 12 дней",
-    "Из Оша через Сары-Челек и Сон-Куль к Кёль-Суу и горячим источникам Энылчека. Карта, программа на 12 дней, все 11 ночёвок и стоимость тура для вашей группы.", { title: "Osh a Bishkek in 12 giorni da privato 4×4", description: "Camp by Sary-Chelek e attraversare le montagne a Song-Kul, Kel-Suu e Enilchek. Esplora la rotta, tutte le 11 fermate di notte e una stima del gruppo privato." }, { title: "Osh à Bichkek en 12 jours par privé 4×4", description: "Campez par Sary-Chelek et traversez les montagnes jusqu’à Son-Koul, Kel-Suu et Enilchek. Explorez le parcours, les 11 arrêts de nuit et une estimation de groupe privé." },
+    "Из Оша через Сары-Челек и Сон-Куль к Кёль-Суу и горячим источникам Энылчека. Карта, программа на 12 дней, все 11 ночёвок и стоимость тура для вашей группы.",
+    tourCopy("it", "osh-to-bishkek"), tourCopy("fr", "osh-to-bishkek"),
     "/journeys/12-days/camp-by-lake.jpeg", "trip",
   ),
   "highland-loop": entry("10-Day Private 4×4 Tour of Kyrgyzstan", "Ride through Chon-Kemin, visit Tash Rabat, take a boat on Kel-Suu and explore Enilchek and Karkyra. See all ten days and nine overnight stops on the map.", "Большое путешествие по Кыргызстану на джипе за 10 дней", "Из Бишкека через Сон-Куль и Таш-Рабат к Кель-Суу, Энильчеку и Каркыре. Катер входит в стоимость. Программа на 10 дней, карта и девять ночёвок.", { title: "Tour privato di 10 giorni 4×4 del Kirghizistan", description: "Attraversate Chon-Kemin, visitate Tash Rabat, prendete una barca su Kel-Suu e esplorate Enilchek e Karkyra. Vedi tutti i dieci giorni e nove fermate pernottate sulla mappa." }, { title: "10 jours de visite privée 4×4 du Kirghizistan", description: "Parcourez Chon-Kemin, visitez Tash Rabat, prenez un bateau sur Kel-Suu et explorez Enilchek et Karkyra. Voir les dix jours et neuf arrêts de nuit sur la carte." }, "/journeys/12-days/son-kul-lake.jpeg", "trip"),
@@ -112,18 +119,18 @@ export function publicSeoEntries(): Record<string, Entry> {
     ...Object.fromEntries(activities.map(a => ["/experiences/" + a.slug, entry(a.en.title + " in Kyrgyzstan", a.en.summary, a.ru.title + " в Кыргызстане", a.ru.summary, { title: a.it.title + " in Kirghizistan", description: a.it.summary }, { title: a.fr.title + " au Kirghizistan", description: a.fr.summary }, a.image)])),
     ...Object.fromEntries(journeys.map(j => {
       const fallback = journeyFallback[j.slug];
-      const expedition = expeditionForPath("/journeys/" + j.slug)?.trip;
-      const en = j.article?.en;
-      const ru = j.article?.ru;
-      const it = j.article?.it;
-    const fr = j.article?.fr;
-      if (!en && !ru && !fallback) throw new Error("Missing localized journey SEO: " + j.slug);
+      const expedition = expeditionForPath("/journeys/" + j.slug);
+      if (!j.article && !fallback) throw new Error("Missing localized journey SEO: " + j.slug);
+      function storyCopy(lang: Locale) {
+        if (expedition && lang !== "ru") {
+          const item = expeditionEditions[lang][expedition.key];
+          return { title: item.storyTitle, description: item.storyDescription };
+        }
+        const article = j.article?.[lang];
+        return article ? { title: article.title, description: article.subtitle } : fallback[lang];
+      }
       return ["/journeys/" + j.slug, {
-        fr: fr ? { title: fr.title, description: fr.subtitle } : fallback.fr,
-      it: it ? { title: it.title, description: it.subtitle } : fallback.it,
-        en: expedition ? { title: expedition.storyTitle, description: expedition.storyDescription }
-          : en ? { title: en.title, description: en.subtitle } : fallback.en,
-        ru: ru ? { title: ru.title, description: ru.subtitle } : fallback.ru,
+        fr: storyCopy("fr"), it: storyCopy("it"), en: storyCopy("en"), ru: storyCopy("ru"),
         image: j.coverImage, kind: j.article ? "story" : undefined,
       } satisfies Entry];
     })),
@@ -155,7 +162,7 @@ export function siteSchema() {
 export function pageSchema(locale: Locale, path: string) {
   const data = publicSeoEntries()[path], copy = data[locale], url = canonical(locale, path);
   const guide = path.startsWith("/guides/") ? findGuide(path.slice("/guides/".length)) : undefined;
-  const expedition = locale === "en" ? expeditionForPath(path) : undefined;
+  const expedition = locale === "ru" ? undefined : expeditionForPath(path, locale);
   const parent = expedition ? (expedition.journal ? "/journeys" : "/tours")
     : guide ? "/guides" : locale !== "ru" && (path === "/tours/group" || path === "/tours/individual") ? "/tours" : undefined;
   const collection = ["/tours", "/guides", "/journeys"].includes(path);
@@ -201,9 +208,9 @@ export function pageSchema(locale: Locale, path: string) {
     } : {}),
   });
   if (data.kind === "story") graph.push({
-    "@type": "Article", headline: expedition ? journeys.find(j => j.slug === expedition.trip.journey)?.article?.en.title ?? copy.title : copy.title,
+    "@type": "Article", headline: expedition ? journeys.find(j => j.slug === expedition.trip.journey)?.article?.[locale].title ?? copy.title : copy.title,
     description: copy.description, url,
-    ...(expedition ? { author: { "@id": siteOrigin + "/#emil" }, genre: "Travel journal" } : {}),
+    ...(expedition ? { author: { "@id": siteOrigin + "/#emil" }, genre: locale === "fr" ? "Carnet de voyage" : locale === "it" ? "Diario di viaggio" : "Travel journal" } : {}),
     mainEntityOfPage: { "@id": url + "#webpage" }, inLanguage: locale,
     publisher: { "@id": siteOrigin + "/#organization" },
     ...(guide ? { author: { "@id": siteOrigin + "/#emil" }, datePublished: guide.published, dateModified: guide.updated } : {}),
