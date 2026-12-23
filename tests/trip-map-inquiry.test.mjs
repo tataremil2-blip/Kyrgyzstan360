@@ -266,6 +266,7 @@ test("guidebook links keep only a validated ID through sign-in and resume in pre
     "../phase4-home.css": {}, "../landing.css": {}, "./kyrgyzmap.css": {},
   }).default;
   const travel = load("app/[lang]/my-travel/page.tsx", {
+    "@/lib/contacts/registry": {contactsEnabled:()=>false}, "./Newsletter":empty,
     "@/lib/trip-pdf/tour-routes.json": tours,
     ...shared, "next/image": empty, "../SiteMark": empty, "./AccountTrips": empty,
     "../map/Premium": { AccountCleanup: empty }, "@/lib/travel/cloud": { reminderPending: async () => false },

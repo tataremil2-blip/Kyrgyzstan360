@@ -1,5 +1,5 @@
 import "server-only";
-import {get,put,list,BlobPreconditionFailedError} from "@vercel/blob";
+import {del,get,put,list,BlobPreconditionFailedError} from "@vercel/blob";
 import {getVercelOidcToken} from "@vercel/oidc";
 import {createHash,createHmac,randomBytes} from "node:crypto";
 import {Resend} from "resend";
@@ -11,6 +11,7 @@ import {deflateRawSync,inflateRawSync} from "node:zlib";
 import {sharedSummary} from "./shared-plan.mjs";
 import {compactPlan,expandPlan} from "./compact-plan.mjs";
 import {routeParamLimit} from "./route-stops.mjs";
+import type {ContactEvent} from "../contacts/registry";
 
 export const sessionName=plannerMode()==="preview"?"__Host-k360_preview_account":"__Host-k360_account";
 export const lifetime=30*86400;
@@ -19,7 +20,7 @@ const digest=(s:string)=>createHash("sha256").update(s).digest("hex");
 // This pseudonymous ID ties the access grant to the same local browser library.
 // It is never a login token.
 // Derive a separate key so IDs cannot be correlated with lead rate limits.
-function keyedDigest(namespace:"identity"|"limits"|"trial-mail"|"invitation",value:string){
+function keyedDigest(namespace:"identity"|"limits"|"trial-mail"|"invitation"|"crm-outbox",value:string){
   const secret=process.env.TRIP_REQUEST_RATE_LIMIT_SECRET;
   if(!secret||!accountsEnabled())throw new Reject(503);
   const key=createHmac("sha256",secret).update("kyrgyzstan360:"+plannerMode()+":planner:"+namespace+":v1").digest();
@@ -47,7 +48,7 @@ async function storage(){
 const root=()=>plannerMode()==="preview"?"preview-accounts/v1/":"accounts/v1/";
 function storagePath(path:string){
   if(path!=="trip-rates/active.json" &&
-      !/^(?:links|sessions|map-years|map-stars|map-premium)\/[a-f0-9]{64}\.json$/.test(path) &&
+      !/^(?:links|sessions|map-years|map-stars|map-premium|crm-outbox)\/[a-f0-9]{64}\.json$/.test(path) &&
       !/^trial-mail\/\d{4}-\d{2}-\d{2}\/\d{13}-[a-f0-9]{64}\.json$/.test(path) &&
       !/^limits\/[a-f0-9]{64}\/\d+\.json$/.test(path))throw new Reject(400);
   return root()+path;
@@ -60,6 +61,7 @@ export async function read<T>(path:string):Promise<Entry<T>|null>{
 }
 async function write(path:string,value:unknown,etag?:string,days?:number){
   await put(storagePath(path),JSON.stringify(value),{...await storage(),addRandomSuffix:false,
+    ...(path.startsWith("crm-outbox/") && {abortSignal:AbortSignal.timeout(2500)}),
     contentType:"application/json",allowOverwrite:!!etag,ifMatch:etag,ttlDays:days});
 }
 export async function change<T>(path:string,fn:(old?:T)=>T,days?:number){
@@ -77,7 +79,47 @@ export async function limit(id:string,window:number,max:number){
     return n+1;
   },1);
 }
-type Login={uid:string,until:number,used:boolean,sealed?:string};
+// Only count old grants. The store has no address book, and neither reminder
+// envelopes nor pending sign-in links are a source for historical imports.
+async function* storedIds(folder:"map-years"|"crm-outbox"){
+  const prefix=root()+folder+"/";
+  let cursor:string|undefined;
+  do{
+    const page=await list({...await storage(),prefix,cursor,limit:250});
+    for(const {pathname} of page.blobs){
+      const id=pathname.slice(prefix.length,-5);
+      if(valid(id)&&pathname===prefix+id+".json")yield id;
+    }
+    cursor=page.hasMore?page.cursor:undefined;
+  }while(cursor);
+}
+export async function historicalMapCount(){
+  let count=0;
+  for await(const id of storedIds("map-years"))if(id)count++;
+  return count;
+}
+
+// Each pending CRM write has an unrelated, random object name. Bind its
+// sealed contents to that exact path and environment. No login keys,
+// reminders, itineraries or request bodies belong in this queue.
+const contactPath=(id:string)=>"crm-outbox/"+id+".json";
+export function pendingContactIds(){return storedIds("crm-outbox")}
+export async function storePendingContact(event:ContactEvent){
+  const id=token(),path=contactPath(id);
+  const sealed=sealPayload(Buffer.from(JSON.stringify(event)),keyedDigest("crm-outbox",id),storagePath(path));
+  await write(path,{sealed});
+  return id;
+}
+export async function readPendingContact(id:string):Promise<ContactEvent|null>{
+  const path=contactPath(id);
+  const entry=await read<{sealed:string}>(path);
+  if(!entry)return null;
+  return JSON.parse(openPayload(entry.value.sealed,keyedDigest("crm-outbox",id),storagePath(path)).toString("utf8"));
+}
+export async function removePendingContact(id:string){
+  await del(storagePath(contactPath(id)),await storage());
+}
+type Login={uid:string,until:number,used:boolean,sealed?:string,locale?:"ru"|"en"|"it"|"fr"};
 type Session={uid:string,expires:number,mapAccessUntil?:number};
 const sessionPath=(key:string)=>"sessions/"+digest(key)+".json";
 const ticketPath=(key:string)=>"links/"+digest(key)+".json";
@@ -90,7 +132,7 @@ async function mapGrant(uid:string,verifiedAt:number,legacy=false) {
   // Conditional creation + conflict retry keeps concurrent links from renewing access.
   const first:MapGrant=legacy?{firstVerifiedAt:verifiedAt}:{firstVerifiedAt:verifiedAt,term:"month"};
   const grant=existing?existing.value:await change<MapGrant>(path,old=>old===undefined?first:old);
-  try{return {until:grantEnd(grant),monthly:grant.term==="month"}}
+  try{return {until:grantEnd(grant),monthly:grant.term==="month",firstVerifiedAt:grant.firstVerifiedAt,created:grant===first}}
   catch{throw new Reject(503)}
 }
 
@@ -129,7 +171,9 @@ export async function requestLink(input:unknown,ip:string,origin:string,locale:"
   if(!apiKey||!from)throw new Reject(503);
   const uid=uidFor(email);
   await limit("ip:"+ip,600000,10);
-  if((previewChallenge()||(plannerMode()==="preview"&&process.env.VERCEL_GIT_COMMIT_REF==="feature/kyrgyzmap-premium-offline"))&&!previewRecipients().includes(email))throw new Reject(403);
+  const testerOnly=plannerMode()==="preview" && ["feature/kyrgyzmap-premium-offline","feature/crm-contact-registry"]
+    .includes(process.env.VERCEL_GIT_COMMIT_REF??"");
+  if((previewChallenge()||testerOnly)&&!previewRecipients().includes(email))throw new Reject(403);
   // Do not reveal whether another browser has recently asked for a link.
   try{
     await limit("email:"+uid,60000,1);
@@ -139,7 +183,7 @@ export async function requestLink(input:unknown,ip:string,origin:string,locale:"
     throw error;
   }
   const key=token();
-  await write(ticketPath(key),{uid,until:Date.now()+900000,used:false,sealed:sealAddress(email,key,uid)},undefined,1);
+  await write(ticketPath(key),{uid,locale:lang,until:Date.now()+900000,used:false,sealed:sealAddress(email,key,uid)},undefined,1);
   // Private drafts still use only the local flow. Only an explicit share
   // link can supply an invitation, independent of the recipient's storage.
   const flowRef=!selection&&typeof flow==="string"&&/^[a-f0-9]{32}$/.test(flow)?"&flow="+flow:"";
@@ -177,18 +221,32 @@ export async function requestLink(input:unknown,ip:string,origin:string,locale:"
     (help?'<p>'+help+'</p>':'')+'<p>'+note+'</p></div>';
   const {data,error}=await new Resend(apiKey).emails.send({from,to:email,subject,text,html});
   if(error||!data?.id)throw new Reject(502);
+  return {email,locale:lang,kind:"signup_requested",source:"kyrgyzmap",
+    event_key:"map:request:"+token(),occurred_at:new Date(Date.now()).toISOString()} satisfies ContactEvent;
 }
-export async function confirmLink(key:unknown,reminder?:"ru" | "en" | "it" | "fr"){
+export async function confirmLink(key:unknown,reminder?:"ru" | "en" | "it" | "fr",onLogin?:(event:ContactEvent)=>void){
   if(!valid(key))throw new Reject(400);
   let sealed:string|undefined;
+  let locale:Login["locale"];
   const {uid}=await change<Login>(ticketPath(key),old=>{
     if(!old||old.used||!valid(old.uid)||!Number.isSafeInteger(old.until)||old.until<=Date.now())throw new Reject(410);
     sealed=old.sealed;
+    locale=old.locale;
     return {uid:old.uid,until:old.until,used:true};
   },1);
-  const {until:mapAccessUntil,monthly}=await mapGrant(uid,Date.now());
+  const {until:mapAccessUntil,monthly,firstVerifiedAt,created}=await mapGrant(uid,Date.now());
   const session=token();
   await write(sessionPath(session),{uid,expires:Date.now()+lifetime*1000,mapAccessUntil},undefined,30);
+  if(onLogin&&sealed){
+    try{
+      const email=openAddress(sealed,key,uid);
+      if(uidFor(email)!==uid)throw new Reject(400);
+      onLogin({email,locale,kind:created?"signup_verified":"login",source:"kyrgyzmap",user_id:uid,
+        event_key:"map:login:"+token(),occurred_at:new Date(Date.now()).toISOString(),
+        verified_at:new Date(firstVerifiedAt).toISOString(),premium_until:new Date(mapAccessUntil).toISOString(),
+        premium_status:mapAccessUntil>Date.now()?"trial":"expired"});
+    }catch{console.warn("Map sign-in contact unavailable")}
+  }
   if(monthly && mapAccessUntil>Date.now() && sealed && (reminder==="ru"||reminder==="en"||reminder==="it"||reminder==="fr")){
     // A queue outage must never break login. No trip or address in logs.
     try{
@@ -254,6 +312,16 @@ function previewPremiumEnd(uid:string) {
   return until>Date.now() && new Date(until).toISOString()===end ? until : 0;
 }
 
+// A paid year must be verified independently. A free trial or a tester
+// override is never a receipt. Preserve elapsed terms for CRM history.
+export async function paidMapEnd(uid:string){
+  type Grant={owner:string;product:string;status:string;start:number;until:number};
+  const grant=(await read<Grant>("map-premium/"+uid+".json"))?.value;
+  return grant?.owner===uid && grant.product==="kyrgyzmap-annual" && grant.status==="paid" &&
+    Number.isSafeInteger(grant.start)&&grant.start>0&&grant.start<=Date.now()&&Number.isSafeInteger(grant.until)&&
+    grant.until===grantEnd({firstVerifiedAt:grant.start})?grant.until:0;
+}
+
 export async function identify(key?:string){
   if(!valid(key)||!accountsEnabled())return null;
   const s=(await read<Session>(sessionPath(key)))?.value;
@@ -262,12 +330,8 @@ export async function identify(key?:string){
   // gives us the original session start without retaining any email address.
   const mapAccessUntil=s.mapAccessUntil===undefined?(await mapGrant(s.uid,s.expires-lifetime*1000,true)).until:s.mapAccessUntil;
   if(!Number.isSafeInteger(mapAccessUntil)||mapAccessUntil<=0)throw new Reject(503);
-  // A paid year must be verified independently. A trial is never a receipt.
-  type Grant={owner:string;product:string;status:string;start:number;until:number};
-  const grant=(await read<Grant>("map-premium/"+s.uid+".json").catch(()=>null))?.value;
-  const paidUntil=grant?.owner===s.uid && grant.product==="kyrgyzmap-annual" && grant.status==="paid" &&
-    Number.isSafeInteger(grant.start)&&grant.start>0&&grant.start<=Date.now()&&Number.isSafeInteger(grant.until)&&
-    grant.until===grantEnd({firstVerifiedAt:grant.start})&&grant.until>Date.now()?grant.until:0;
+  const paidEnd=await paidMapEnd(s.uid).catch(()=>0);
+  const paidUntil=paidEnd>Date.now()?paidEnd:0;
   // Each grant unlocks the same tools. Overlapping grants never add time to
   // each other and the original trial end stays intact for reminders.
   const previewUntil=previewPremiumEnd(s.uid);

@@ -45,7 +45,7 @@ export function previewChallenge() {
   if (plannerMode() !== "preview") return false;
   // The protected map Preview on vercel.app isn't a production widget hostname.
   // Scope the documented Cloudflare test pair to account sign-in on this branch.
-  if (process.env.VERCEL_GIT_COMMIT_REF === "codex/travel-space-preview") return true;
+  if (["codex/travel-space-preview", "feature/crm-contact-registry"].includes(process.env.VERCEL_GIT_COMMIT_REF ?? "")) return true;
   return /^1x0{20}(AA|BB)$/.test(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "") &&
     /^1x0{31}AA$/.test(process.env.TURNSTILE_SECRET_KEY ?? "");
 }

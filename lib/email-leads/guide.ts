@@ -8,10 +8,10 @@ const sender = "Kyrgyzstan360 <travel@kyrgyzstan360.com>";
 type Job = { id:string; subscriber:string; step:number; locale:string; attempts:number };
 type Reader = { email:string; status:string; stop_key:string; confirmation:string|null; requested_at:string|null };
 
-export async function enqueueGuide(data: Lead, optIn: boolean) {
+export async function enqueueGuide(data: Lead, optIn: boolean, attribution?: Record<string,string|boolean>) {
   const {data:id,error} = await database().rpc("request_guide", {
     addr:data.email.toLowerCase(), lang:data.locale, page_path:data.page,
-    tags:Object.fromEntries(data.campaign.map(pair=>pair.split("="))), opt_in:optIn
+    tags:{...Object.fromEntries(data.campaign.map(pair=>pair.split("="))), ...attribution}, opt_in:optIn
   });
   if (error) throw Error("Guide queue unavailable");
   return id as string|null;

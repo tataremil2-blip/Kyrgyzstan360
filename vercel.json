@@ -1,6 +1,7 @@
 {
   "crons": [
     { "path": "/api/internal/map-reminders", "schedule": "17 * * * *" },
+    { "path": "/api/internal/contact-maintenance", "schedule": "15 18 * * *" },
     { "path": "/api/internal/guide-mail", "schedule": "*/5 * * * *" },
     { "path": "/api/internal/trip-request-notifications", "schedule": "*/5 * * * *" }
   ]

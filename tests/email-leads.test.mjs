@@ -23,6 +23,8 @@ function load(options = {}) {
       if(name === "@/lib/email-leads/message") return message;
       if(name === "@/lib/travel-requests/notifications") return {deliverTripNotifications:async number=>{calls.notified=number;}};
       if(name === "@/lib/email-leads/crm") return {recordTrip:options.recordTrip};
+      if(name === "@/lib/contacts/registry") return {contactsEnabled:()=>true,contactAttribution:()=>({page:"/en/guide-book"})};
+      if(name === "@/lib/travel/contact-outbox") return {deferContact:async event=>{calls.contact=event;}};
       if(name.startsWith("node:")) return require(name);
       if(name === "@/lib/email-leads/validation") return validation;
       if(name === "@vercel/firewall") return {checkRateLimit:async(id,args)=>{calls.rate.push({id,args});if(options.rateThrow)throw Error("private");return options.rate ?? {rateLimited:false};}};
@@ -187,6 +189,23 @@ const mapPreviewMail = {
   TRAVEL_RESEND_KEY: "re_mock_preview",
 };
 const waitlistRequest = () => req(input({ kind:"waitlist", name:"", locale:"en" }));
+test("guide launch records a single purpose after acceptance, never after a failed challenge or send",async()=>{
+  const env={K360_CONTACTS_ENABLED:"1"};
+  for(const options of [{challenge:{success:false}},{sendStatus:502},{receipt:{id:"bad"}}]){
+    const {post,calls}=load({env,...options});
+    assert.ok((await post(waitlistRequest())).status>=400);
+    assert.equal(calls.contact,undefined);
+  }
+  const {post,calls}=load({env});
+  assert.equal((await post(waitlistRequest())).status,201);
+  assert.equal(calls.contact.kind,"guide_waitlist");
+  assert.equal(calls.contact.analytics,false);
+  assert.equal(calls.contact.consent_version,undefined);
+  const key=calls.contact.event_key;
+  assert.match(key,/^guide-waitlist:[a-f0-9]{64}$/);
+  await post(waitlistRequest());
+  assert.equal(calls.contact.event_key,key);
+});
 
 test("guide waitlist can use the map Preview sender and still checks the real challenge and rate limits", async () => {
   const {post, calls} = load({env:mapPreviewMail});

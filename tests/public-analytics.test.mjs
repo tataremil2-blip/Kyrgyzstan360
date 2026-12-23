@@ -153,6 +153,7 @@ function setupForm({ locale = "en", waitlist = false, mini = false, consent, vis
     "react/jsx-runtime": { jsx: element, jsxs: element },
     "@/lib/email-leads/validation": validation,
     "../EmailSuggestions": suggestions,
+    "../ContactNotice": { default: "ContactNotice" },
     "./Turnstile": { default: "Turnstile" },
     "./TripRequestSuccess": { default: "TripRequestSuccess" },
     "../analytics": analytics,

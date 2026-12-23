@@ -100,14 +100,25 @@ export async function POST(request: Request) {
       const pdf = await guideAttachment(data.locale);
       return result({ reference, replayed: true, previewPdf: pdf.content }, 201);
     }
+    let attribution;
+    if (env.K360_CONTACTS_ENABLED === "1" && data.email) {
+      try {
+        const {contactsEnabled, contactAttribution} = await import("@/lib/contacts/registry");
+        if (contactsEnabled()) {
+          const analytics = input.analytics === true;
+          attribution = { ...contactAttribution(request, data.page, analytics ? input.utm : undefined,
+            analytics ? input.referrer : undefined), analytics };
+        }
+      } catch { /* Optional attribution cannot block delivery. */ }
+    }
     if (data.kind === "mini-guide") {
-      const job = await enqueueGuide(data, input.marketing === true);
+      const job = await enqueueGuide(data, input.marketing === true, attribution);
       if (job) after(() => dispatchGuide(job));
       return result({ reference, replayed: !job }, 201);
     }
     if (productionTrip) {
       try {
-        const saved = await recordTrip(data, fingerprint, reference, deadline);
+        const saved = await recordTrip(data, fingerprint, reference, deadline, attribution);
         console.info("K360 CRM stored", reference, saved.number, data.locale, saved.replayed ? "replay" : "new");
         after(async () => {
           try { await deliverTripNotifications(saved.number); }
@@ -138,6 +149,13 @@ export async function POST(request: Request) {
     if (!sent.ok) return failure("unavailable");
     const receipt = await sent.json();
     if (typeof receipt.id !== "string" || !/^[a-f0-9-]{36}$/i.test(receipt.id)) return failure("unavailable");
+    if (attribution && data.kind === "waitlist") {
+      try {
+        const {deferContact} = await import("@/lib/travel/contact-outbox");
+        await deferContact({event_key:"guide-waitlist:"+digest(receipt.id), kind:"guide_waitlist",
+          email:data.email, source:"guide_waitlist", locale:data.locale, occurred_at:new Date().toISOString(), ...attribution});
+      } catch { console.warn("Waitlist contact pending review"); }
+    }
     return result({ reference, replayed: sent.headers.get("idempotent-replayed") === "true" }, 201);
   } catch {
     // Provider errors may contain personal data or credentials; never log their bodies/messages.

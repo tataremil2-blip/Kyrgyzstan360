@@ -37,7 +37,8 @@ export async function recoverTripQueue() {
   return missing.data.length;
 }
 
-export async function recordTrip(data: Lead, fingerprint: string, reference: string, signal: AbortSignal) {
+export async function recordTrip(data: Lead, fingerprint: string, reference: string, signal: AbortSignal,
+  attribution?: Record<string,string|boolean>) {
   if (data.kind !== "trip") throw new Error("Expected a trip request");
   const db = database();
   const now = Date.now();
@@ -58,6 +59,7 @@ export async function recordTrip(data: Lead, fingerprint: string, reference: str
       start_date: data.startDate || null, end_date: data.endDate || null,
       adults: data.adults, budget: data.budget,
       details: {
+        ...(attribution && {contact_attribution:attribution}),
         delivery, reference, travelDates: data.travelDates, trip: data.trip, tourId: data.source,
         page: data.page, durationDays: data.durationDays,
         contact: telegram ? "Telegram" : data.phone ? "Phone / WhatsApp" : "Email",

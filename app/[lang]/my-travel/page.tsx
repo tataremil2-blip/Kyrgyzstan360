@@ -13,6 +13,8 @@ import {previewChallenge} from "@/lib/travel/production";
 import AccountTrips from "./AccountTrips";
 import Directory from "./Directory";
 import EmailLogin from "./EmailLogin";
+import {contactsEnabled} from "@/lib/contacts/registry";
+import Newsletter from "./Newsletter";
 import MapSnapshot from "./MapSnapshot";
 import "./travel.css";
 import "./account-access.css";
@@ -134,6 +136,7 @@ export default async function MyTravel({params,searchParams}:{
         tourLabels={Object.fromEntries(tours.map(tour=>[tour.id,tour.title[lang]]))}
         guideLabels={Object.fromEntries([...emil,...catalog.guides].map(guide=>[guide.id,guide[lang]]))}/>
     </>}
+    {account&&contactsEnabled()&&<Newsletter lang={lang}/>}
     <MapUpdates lang={lang} places={count}/>
   </main>;
 }

@@ -33,6 +33,12 @@ export async function POST(request:Request){
     }
     const id="k360-"+createHash("sha256").update([body.key,email,m.mode,m.merchantId].join(":")).digest("hex").slice(0,32);
     const campaign=Object.fromEntries(validateLead({kind:"waitlist",email,utm:body.utm}).data.campaign.map(p=>p.split("=")));
+    if (process.env.K360_CONTACTS_ENABLED==="1" && body.analytics===true) {
+      try {
+        const {contactsEnabled,contactAttribution}=await import("@/lib/contacts/registry");
+        if(contactsEnabled()) Object.assign(campaign,contactAttribution(request,"/"+lang+"/guide-book",body.utm,body.referrer),{analytics:true});
+      } catch { /* A measurement failure must not interrupt checkout. */ }
+    }
     const inserted=await db.from("book_orders").insert({id,email,lang,campaign,mode:m.mode,merchant:m.merchantId,terms_version:version,
       asset:m.mode==="live"?digest:null,product:guideOffer.id,currency:guideOffer.currency,minor:guideOffer.minor});
     if(inserted.error)return fail(inserted.error.code==="23505"?409:503);

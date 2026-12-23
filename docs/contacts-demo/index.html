@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Kyrgyzstan360 CRM | Demo with synthetic contacts</title>
+<style>
+.crm { margin:0; background:#f3f5f0; color:#1b2c23; font:16px/1.5 system-ui,sans-serif; }
+.crm main { width:min(1280px,calc(100% - 32px)); margin:24px auto 50px; }
+.crm a { color:#23523d; text-underline-offset:3px; }
+.crm h1 { margin:24px 0; line-height:1.12; }
+.crm h2 { line-height:1.2; }
+.crm-header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; border-bottom:1px solid #cdd8cd; padding-bottom:14px; }
+.crm-header form,.crm-pages { display:flex; align-items:center; gap:12px; }
+.crm-login { max-width:420px; margin:10vh auto; background:white; padding:24px; border-radius:14px; }
+.crm-login form,.crm-panel form { display:grid; gap:12px; }
+.crm button { background:#234737; color:#fff; border:0; border-radius:8px; padding:9px 14px; font:inherit; cursor:pointer; justify-self:start; }
+.crm label { display:grid; gap:4px; font-weight:600; }
+.crm :is(input,select,textarea) { border:1px solid #a4b6a8; border-radius:8px; padding:8px; box-sizing:border-box; width:100%; font:inherit; }
+.crm-metrics,.crm-columns { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr)); }
+.crm-columns { grid-template-columns:repeat(auto-fit,minmax(min(100%,370px),1fr)); }
+.crm-metrics div,.crm-panel { background:white; border-radius:12px; padding:15px; min-width:0; }
+.crm-metrics strong { display:block; font-size:1.8rem; }
+.crm-filters { display:flex; align-items:end; flex-wrap:wrap; gap:12px; margin:24px 0 16px; }
+.crm-table { overflow:auto; background:white; border-radius:10px; }
+.crm table { border-collapse:collapse; width:100%; white-space:nowrap; text-align:left; }
+.crm th,.crm td { padding:10px 12px; border-bottom:1px solid #dce5dc; }
+.crm-status,.crm option { text-transform:capitalize; }
+.crm-pages { margin-top:16px; }
+.crm-panel dl div { display:grid; grid-template-columns:minmax(110px, .65fr) 1fr; gap:10px; margin:8px 0; }
+.crm-panel :is(dd,li p) { margin:0; white-space:pre-wrap; overflow-wrap:anywhere; }
+.crm-panel dt { font-weight:700; }
+.crm-panel li + li { margin-top:9px; }
+.crm :focus-visible { outline:3px solid #a85c14; outline-offset:3px; }
+
+.crm-login .crm-google { margin: 18px 0; }
+.crm-login .crm-google button { justify-self:stretch; padding:13px; }
+
+.crm-monitor,.crm-overview,.crm-outcomes { display:flex; align-items:center; gap:10px 22px; flex-wrap:wrap; }
+.crm-monitor { color:#345541; font-size:.9rem; justify-content:space-between; border-block:1px solid #cdd8cd; padding:10px 0; }
+.crm-overview h2 { margin:20px auto 16px 0; }
+.crm-pipeline { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:10px; }
+.crm-pipeline a,.crm-outcomes a { text-decoration:none; text-transform:capitalize; border:1px solid #dce5dc; border-radius:12px; }
+.crm-pipeline a { padding:12px; display:flex; flex-direction:column; justify-content:space-between; background:white; font-size:.92rem; }
+.crm-pipeline strong { font-size:1.6rem; }
+.crm-outcomes { gap:8px; margin:12px 0; }
+.crm-outcomes a { padding:5px 10px; font-size:.9rem; }
+.crm-outcomes strong { margin-left:10px; }
+.crm :is(.crm-pipeline,.crm-outcomes) a:hover { border-color:#a85c14; }
+.crm :is(.crm-pipeline,.crm-outcomes) a[aria-current] { background:#234737; color:white; }
+.crm .crm-warn { color:#9c420e; font-weight:700; }
+.crm td.crm-tour { min-width:230px; max-width:360px; white-space:normal; overflow-wrap:anywhere; }
+.crm-filters label,.crm-panel label { min-width:0; }
+@media(max-width:940px){.crm-pipeline{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:540px){.crm-pipeline{grid-template-columns:repeat(2,minmax(0,1fr))}.crm-filters label{width:100%}.crm-overview h2{width:100%;margin-bottom:0}}
+
+.crm .book-preview {--k360-forest:#193832;--k360-orange:#b65c20;--k360-orange-hover:#984916;--k360-surface:white;--k360-line:#d8e5de;--k360-radius:20px;--k360-font:system-ui,sans-serif;}
+.crm .book-preview .trip-form-shell {margin-inline:0;box-sizing:border-box;}
+.crm .book-preview .trip-submit {background:var(--k360-orange);cursor:pointer;}
+.crm .book-preview .trip-submit:disabled {cursor:not-allowed;}
+.crm .book-preview .trip-privacy {display:block;}
+.crm input[type=checkbox] {width:auto;accent-color:#14594e;}
+
+.ct {
+  --ct-ink: #193832;
+  --ct-green: #14584d;
+  --ct-muted: #496660;
+  --ct-line: #dbe5dc;
+  color: var(--ct-ink);
+  font-size: 15px;
+}
+.ct *, .ct *::before, .ct *::after { box-sizing:border-box }
+.ct :is(h1,h2,h3,p,dl,ol) { margin:0 }
+.ct :is(button,input,select) { min-width:0 }
+.ct button { background:var(--ct-green); padding:10px 15px; font-size:14px; font-weight:650; line-height:1.35 }
+.ct button:hover { background:#103e37 }
+.ct button:disabled { opacity:.6; cursor:not-allowed }
+.ct [role=alert] { padding:12px; margin:12px 0; color:#88390e; background:#fff0de; border-radius:10px }
+.ct-heading, .ct-controls, .ct-results, .ct-actions { display:flex; align-items:center; flex-wrap:wrap; gap:10px 14px }
+.ct-heading { justify-content:space-between; margin:24px 0 6px }
+.ct-heading h1 { font-size:clamp(30px,4vw,43px); letter-spacing:-.045em }
+.ct-heading small, .ct-card small { font-size:11px; text-transform:uppercase; font-weight:750; letter-spacing:.1em; color:var(--ct-muted) }
+.ct .ct-note { margin:8px 0 14px; font-size:13px; color:var(--ct-muted) }
+.ct-switch { display:flex; padding:4px; background:#e2eae5; border-radius:11px }
+.ct-switch button { padding:9px 12px; background:transparent; color:var(--ct-muted) }
+.ct-switch button[aria-pressed=true], .ct-switch button:hover { background:white; color:var(--ct-green); box-shadow:0 1px 3px #183e340f }
+.ct .ct-link { padding:0; background:transparent; color:var(--ct-green); overflow-wrap:anywhere; text-align:left }
+.ct .ct-link:hover { background:transparent; text-decoration:underline; text-underline-offset:3px }
+.ct-metrics { display:grid; grid-template-columns:1.25fr repeat(4,1fr); gap:10px }
+.ct-metrics div { background:white; border:1px solid var(--ct-line); padding:14px 18px; border-radius:14px; font-weight:600; color:var(--ct-muted); font-size:14px }
+.ct-metrics strong { display:block; font-size:30px; line-height:1.2; margin-top:4px; color:var(--ct-ink); font-variant-numeric:tabular-nums }
+.ct-metrics div:first-child { background:var(--ct-green); color:#e0faf0 }
+.ct-metrics div:first-child strong { color:white }
+.ct-breakdown { display:grid; grid-template-columns:repeat(4,1fr); gap:10px 34px; padding:6px 0 18px }
+.ct-breakdown div { display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #d5e1d9; gap:6px; padding-bottom:5px; font-size:14px }
+.ct-breakdown strong { font-variant-numeric:tabular-nums; font-size:16px }
+.ct-filters fieldset { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:12px; padding:16px; border:1px solid var(--ct-line); border-radius:14px; background:white; margin:0; min-inline-size:0 }
+.ct .ct-filters label { min-width:0; font-size:13px; color:var(--ct-muted) }
+.ct .ct-filters :is(input,select) { height:40px; max-width:100%; background:white; border:1px solid #baccc4; color:var(--ct-ink); font-weight:450; font-size:14px }
+.ct-query, .ct-filters .ct-controls { grid-column:span 2 }
+.ct-filters .ct-controls { align-self:end }
+.ct-filters .ct-controls button:first-child { flex-grow:1 }
+.ct-filters .ct-link { padding:10px }
+.ct-results { margin:22px 0 12px; color:var(--ct-muted); font-size:13px }
+.ct-results h2 { font-size:21px; color:var(--ct-ink) }
+.ct-results strong { color:#8c4019 }
+.ct .crm-table { border:1px solid var(--ct-line) }
+.ct th { font-size:13px; background:#e5ede7; color:#35534a }
+.ct td { font-size:14px; font-variant-numeric:tabular-nums }
+.ct td:first-child { white-space:normal; min-width:185px; max-width:300px; overflow-wrap:anywhere }
+.ct td .ct-link { font-size:15px }
+.ct tbody tr:hover { background:#f5f8f6 }
+.ct-address { font-size:13px; color:var(--ct-muted); margin:2px 0 }
+.ct-state { display:inline-block; background:#f1f3f1; padding:3px 9px; border-radius:12px; font-size:12px; font-weight:600; color:var(--ct-muted) }
+.ct-opt_in, .ct-active { color:#12523c; background:#ddf1e4 }
+.ct-pending, .ct-trial { color:#844011; background:#fff0db }
+.ct-unsubscribed, .ct-expired { color:#913a2a; background:#fae8e5 }
+.ct-card { width:min(600px,95vw); max-height:90dvh; padding:0; color:var(--ct-ink); border:0; border-radius:16px; box-shadow:0 14px 60px #152a2350; overflow:auto; overflow-wrap:anywhere }
+.ct-card::backdrop { background:#102b2666 }
+.ct-card header { position:sticky; inset-block-start:0; background:#eef4ef; display:flex; justify-content:space-between; align-items:center; gap:12px; padding:18px 22px }
+.ct-card header h2 { font-size:23px; letter-spacing:-.03em }
+.ct-card-content { padding:8px 22px 22px }
+.ct-card dl div { display:grid; grid-template-columns:minmax(112px,33%) 1fr; padding:8px 0; border-bottom:1px solid var(--ct-line); gap:12px }
+.ct-card dt { color:var(--ct-muted); font-weight:600 }
+.ct-card dd { margin:0 }
+.ct-card h3 { margin:20px 0 10px }
+.ct-card ol { padding:0 0 0 20px }
+.ct-card li { margin-bottom:13px }
+.ct-card li p, .ct-actions p { font-size:14px; color:var(--ct-muted) }
+.ct-actions { padding-top:16px; border-top:1px solid var(--ct-line); margin-top:20px }
+.ct-actions .ct-danger { color:#95331c; background:#fdece6 }
+.ct-actions .ct-danger:hover { color:white; background:#95331c }
+@media(max-width:980px) {
+  .ct-filters fieldset { grid-template-columns:repeat(3,minmax(0,1fr)) }
+  .ct-breakdown { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+@media(max-width:720px) {
+  .ct-metrics, .ct-filters fieldset { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .ct-metrics div:first-child { grid-column:span 2 }
+  .ct-metrics div { padding:12px 14px }
+  .ct-breakdown { align-items:stretch; gap:8px 16px }
+  .ct-breakdown div { font-size:13px }
+  .ct .ct-filters :is(input,select) { font-size:16px }
+  .ct .crm-table { border:0; background:transparent }
+  .ct table, .ct tbody { display:block }
+  .ct thead { position:absolute; clip-path:inset(100%); width:1px; height:1px; overflow:hidden }
+  .ct tbody tr { display:grid; grid-template-columns:1fr auto; background:white; border-radius:12px; padding:12px; border:1px solid var(--ct-line); margin-bottom:10px; align-items:center; gap:6px 10px }
+  .ct .crm-table td { border:0; padding:0; white-space:normal; min-width:0; max-width:none; overflow-wrap:anywhere }
+  .ct td:nth-child(even) { text-align:right }
+  .ct td:last-child { grid-column:span 2; font-size:13px; color:var(--ct-muted) }
+  .ct td:last-child::before { content:"Created · " }
+  .ct td:nth-child(5)::before { content:"Premium "; font-size:13px }
+  .ct td:nth-child(6)::before { content:"Newsletter "; font-size:13px }
+}
+@media(max-width:470px) {
+  .ct-filters fieldset { gap:12px 8px; padding:12px }
+  .ct td:nth-child(5), .ct td:nth-child(6) { grid-column:span 2; text-align:left }
+  .ct td:nth-child(5)::before, .ct td:nth-child(6)::before { display:inline-block; width:80px }
+  .ct-switch { width:100% }
+  .ct-switch button { flex:1 }
+  .ct-card dl div { display:block }
+}
+
+.demo{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 15px;background:#fff0db;color:#72320e;border-radius:10px;margin-bottom:16px}
+.ct-card{position:relative;margin:38px auto;max-height:none;box-shadow:0 8px 32px #19383215;width:min(100%,600px)}
+</style></head>
+<body class="crm"><main><header class="demo"><strong>DEMO &middot; Synthetic contacts only</strong><small>Offline snapshot &middot; Controls are inactive</small><a href="#contact">See example contact</a></header>
+<div inert><header class="crm-header"><a>Kyrgyzstan360 CRM</a><a>Contacts</a><a>Guidebook orders</a><a>Conversions</a><a>Subscribers</a><form><span>Demo owner</span><button>Sign out</button></form></header>
+<section class="ct" aria-busy="false"><header class="ct-heading"><div><small>KyrgyzMap users &amp; leads</small><h1>Contacts</h1></div><div class="ct-controls"><div class="ct-switch"><button aria-pressed="true">All contacts</button><button aria-pressed="false">Newsletter opt-ins</button></div><button>Export CSV ↓</button></div></header><p class="ct-note">A registration or a guide download does not give permission to send newsletters. CSV exports are logged.</p><div class="ct-metrics"><div><span>Matching contacts</span><strong>6</strong></div><div><span>New today</span><strong>2</strong></div><div><span>Yesterday</span><strong>2</strong></div><div><span>Last 7 days</span><strong>5</strong></div><div><span>Last 30 days</span><strong>6</strong></div></div><p class="ct-note">Days start at midnight in Bishkek (UTC+6). New contact counts use their own dates. The other totals follow the selected creation dates.</p><div class="ct-breakdown"><div><span>Confirmed registrations</span><strong>2</strong></div><div><span>Mini-guide requests</span><strong>1</strong></div><div><span>Trip enquiries</span><strong>1</strong></div><div><span>Guidebook purchases</span><strong>1</strong></div><div><span>Paid Premium</span><strong>1</strong></div><div><span>Trials</span><strong>1</strong></div><div><span>Expired Premium</span><strong>1</strong></div><div><span>Newsletter opt-ins</span><strong>2</strong></div></div><form class="ct-filters" autoComplete="off" method="post"><fieldset><label class="ct-query">Search<input type="search" maxLength="254" placeholder="Name or email" name="q"/></label><label>Language<select name="locale"><option value="">All languages</option><option value="en">EN</option><option value="fr">FR</option><option value="it">IT</option><option value="ru">RU</option></select></label><label>Source<select name="source"><option value="">All sources</option><option value="kyrgyzmap">KyrgyzMap</option><option value="premium">Premium</option><option value="mini_guide">Mini-guide</option><option value="travel_request">Trip enquiry</option><option value="guide_order">Guidebook order</option><option value="newsletter">Newsletter</option></select></label><label>Created from<input type="date" name="from"/></label><label>Created through<input type="date" name="to"/></label><label>Email<select name="verified"><option value="">Any status</option><option value="yes">Verified</option><option value="no">Unverified</option></select></label><label>Premium<select name="premium"><option value="">All plans</option><option value="active">Active</option><option value="trial">Trial</option><option value="none">None</option><option value="expired">Expired</option></select></label><label>Newsletter<select name="marketing"><option value="">Any permission</option><option value="opt_in">Opted in</option><option value="pending">Pending</option><option value="unknown">No consent</option><option value="unsubscribed">Unsubscribed</option></select></label><label>Test accounts<select name="test"><option value="no" selected="">Exclude tests</option><option value="yes">Tests only</option><option value="all">Include tests</option></select></label><div class="ct-controls"><button type="submit">Apply</button><button type="button" class="ct-link">Reset</button></div></fieldset></form><div class="ct-results"><h2>6 contacts</h2><span>0 test accounts in this period</span></div><div class="crm-table"><table><thead><tr><th>Contact</th><th>Language</th><th>Latest source</th><th>Email</th><th>Premium</th><th>Newsletter</th><th>Created</th></tr>
+</thead><tbody><tr><td><button class="ct-link">Marco Rossi</button><div class="ct-address">demo+it0@example.invalid</div></td><td>IT</td><td>KyrgyzMap</td><td>Verified</td><td><span class="ct-state ct-trial">Trial</span></td><td><span class="ct-state ct-unknown">No consent</span></td><td>23 Dec 2026, 09:30</td></tr>
+<tr><td><button class="ct-link">Pierre Dubois</button><div class="ct-address">demo+fr1@example.invalid</div></td><td>FR</td><td>Premium</td><td>Verified</td><td><span class="ct-state ct-active">Active</span></td><td><span class="ct-state ct-opt_in">Opted in</span></td><td>23 Dec 2026, 08:30</td></tr>
+<tr><td><button class="ct-link">Thomas Reed</button><div class="ct-address">demo+en2@example.invalid</div></td><td>EN</td><td>Mini-guide</td><td>Unverified</td><td><span class="ct-state ct-none">None</span></td><td><span class="ct-state ct-unknown">No consent</span></td><td>22 Dec 2026, 10:30</td></tr>
+<tr><td><button class="ct-link">Алексей Иванов</button><div class="ct-address">demo+ru3@example.invalid</div></td><td>RU</td><td>Trip enquiry</td><td>Unverified</td><td><span class="ct-state ct-none">None</span></td><td><span class="ct-state ct-pending">Pending</span></td><td>22 Dec 2026, 08:30</td></tr>
+<tr><td><button class="ct-link">Giulia Costa</button><div class="ct-address">demo+it4@example.invalid</div></td><td>IT</td><td>Guidebook order</td><td>Verified</td><td><span class="ct-state ct-expired">Expired</span></td><td><span class="ct-state ct-unsubscribed">Unsubscribed</span></td><td>20 Dec 2026, 07:30</td></tr>
+<tr><td><button class="ct-link">Lou Martin</button><div class="ct-address">demo+fr5@example.invalid</div></td><td>FR</td><td>Newsletter</td><td>Verified</td><td><span class="ct-state ct-none">None</span></td><td><span class="ct-state ct-opt_in">Opted in</span></td><td>15 Dec 2026, 11:30</td></tr>
+</tbody></table></div></section></div>
+<section class="ct" id="contact" inert><dialog open class="ct-card" aria-labelledby="contact-title"><header><div><small>Contact details</small><h2 id="contact-title">Pierre Dubois</h2></div><button type="button">Close</button></header><div class="ct-card-content"><dl><div><dt>Email</dt><dd>demo+fr1@example.invalid</dd></div>
+<div><dt>Email verified</dt><dd>23 Dec 2026, 08:30</dd></div>
+<div><dt>Language</dt><dd>FR</dd></div>
+<div><dt>Contact ID</dt><dd>00000000-0000-4000-8000-000000000001</dd></div>
+<div><dt>User ID</dt><dd>sample-1</dd></div>
+<div><dt>Registration source</dt><dd>KyrgyzMap</dd></div>
+<div><dt>Registered</dt><dd>23 Dec 2026, 08:30</dd></div>
+<div><dt>Created</dt><dd>23 Dec 2026, 08:30</dd></div>
+<div><dt>Last seen</dt><dd>23 Dec 2026, 08:30</dd></div>
+<div><dt>Last event</dt><dd>23 Dec 2026, 08:30</dd></div>
+<div><dt>First source</dt><dd>Premium</dd></div>
+<div><dt>First attribution</dt><dd>/fr/map</dd></div>
+<div><dt>Last source</dt><dd>Premium</dd></div>
+<div><dt>Premium</dt><dd>Active · 23 Jan 2027, 09:30</dd></div>
+<div><dt>Newsletter</dt><dd>Opted in</dd></div>
+<div><dt>Consent</dt><dd>travel-news-v1 · newsletter · 23 Dec 2026, 08:30</dd></div>
+<div><dt>Mini-guide series</dt><dd>No consent</dd></div>
+</dl><h3>Contact history</h3><ol><li><strong>Newsletter opt-in</strong> · 23 Dec 2026, 08:30<p>Newsletter · FR · travel-news-v1</p></li><li><strong>Premium updated</strong> · 23 Dec 2026, 08:30<p>Premium · FR</p></li><li><strong>Registration confirmed</strong> · 23 Dec 2026, 08:30<p>KyrgyzMap · FR</p></li></ol><div class="ct-actions"><p>Inactive contacts without a purchase or marketing permission are removed after 12 months.</p><button>Unsubscribe</button><button class="ct-danger">Delete contact</button></div></div></dialog></section></main></body></html>

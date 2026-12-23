@@ -4,7 +4,8 @@ import type { Locale } from "@/lib/i18n";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { validEmail, validMessenger } from "@/lib/email-leads/validation";
 import { emailCompletions, EmailSuggestions } from "../EmailSuggestions";
-import { inquiryCampaign } from "../analytics";
+import { contactMeasurement, inquiryCampaign } from "../analytics";
+import ContactNotice from "../ContactNotice";
 import Turnstile from "./Turnstile";
 import TripRequestSuccess from "./TripRequestSuccess";
 import { trackAcceptedTripRequest, trackPublicEvent } from "../analytics";
@@ -251,7 +252,7 @@ export default function TripRequestForm({
       const request = {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...lead, key: submission.current.key, token }),
+        body: JSON.stringify({ ...lead, ...contactMeasurement(), key: submission.current.key, token }),
         signal: AbortSignal.timeout(25_000),
       };
       stage = "transport";
@@ -339,7 +340,7 @@ export default function TripRequestForm({
           <input type="checkbox" checked={marketing} onChange={event => setMarketing(event.target.checked)} />
           <span>{text.consent}</span>
         </label>}
-        <div className="trip-verification"><p className="trip-privacy">{text.privacy} <a href={`/${locale}/privacy`} target="_blank" rel="noopener">{text.policy}</a>.</p><Turnstile locale={locale} reset={reset} onToken={setToken} /></div>
+        <div className="trip-verification"><p className="trip-privacy"><ContactNotice lang={locale}/> {text.privacy} <a href={`/${locale}/privacy`} target="_blank" rel="noopener">{text.policy}</a>.</p><Turnstile locale={locale} reset={reset} onToken={setToken} /></div>
         {generalErrors.length > 0 && <ul id={idPrefix + "-errors"} className="trip-errors" role="alert">{generalErrors.map((code) => <li key={code}>{text.errors[code as keyof typeof text.errors] ?? text.errors.unavailable}</li>)}</ul>}
         <button className="trip-submit" type="submit" disabled={sending}>{sending ? text.sending : mini ? text.miniSubmit : waitlist ? text.waitlistSubmit : text.send}</button>
       </fieldset>

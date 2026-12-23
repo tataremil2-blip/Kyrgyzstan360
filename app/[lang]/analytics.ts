@@ -288,6 +288,13 @@ function channel(visit:Attribution) {
   return tags;
 }
 
+// A local choice only. Never initialise a tracker or send identifiers on account pages.
+export function contactMeasurement() {
+  const choice = consentChoice();
+  if (choice !== "accepted" && choice !== "accepted-attribution") return {};
+  return {analytics:true, referrer:activeVisit?.referrer || undefined};
+}
+
 export function inquiryCampaign() {
   const choice=consentChoice();
   if (!activeVisit || (choice!=="accepted" && choice!=="accepted-attribution")) return {};
