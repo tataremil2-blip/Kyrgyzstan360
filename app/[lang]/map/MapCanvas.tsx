@@ -19,11 +19,11 @@ const lockIcon='<svg aria-hidden="true" viewBox="0 0 16 16"><rect x="3" y="7" wi
 const noCity:ActiveCatalog["city"]={sights:[],bars:[]};
 type Leaflet=typeof import("leaflet");
 type MapState={map:LeafletMap;L:Leaflet};
-type Props={stopOffset?:number;city?:ActiveCatalog["city"];approach?:[number,number][];guest?:boolean;routeOnly:boolean;showOverview?:boolean;suggestions:string[];choosing:boolean;collection:Collection|null;lang:"ru" | "en" | "it" | "fr";ids:string[];segments:TourRoadSegment[];selected:string;preserveView?:boolean;onPlace:(id:string,compact?:boolean)=>void;overview:number};
+type Props={stopOffset?:number;city?:ActiveCatalog["city"];approach?:[number,number][];guest?:boolean;routeOnly:boolean;showOverview?:boolean;suggestions:string[];choosing:boolean;collection:Collection|null;lang:"ru" | "en" | "it" | "fr";ids:string[];segments:(TourRoadSegment & {approximate?:boolean})[];selected:string;preserveView?:boolean;onPlace:(id:string,compact?:boolean)=>void;overview:number};
 const leader=(dx:number,dy:number)=>dx||dy?'<i style="width:'+Math.hypot(dx,dy)+'px;transform:rotate('+Math.atan2(-dy,-dx)+'rad)"></i>':"";
 const latLng=([lng,lat]:[number,number]):LatLngTuple=>[lat,lng];
 export default function MapCanvas({stopOffset=0,city=noCity,approach,guest=false,routeOnly,showOverview=false,points,matches,suggestions:nearby,choosing,collection,lang,ids,segments,selected,preserveView=false,onPlace,overview,lockedPins}:Props & {
-  matches?:string[];points:Record<string,{lat:number;lng:number;ru:string;en:string;it:string; fr:string}>;
+  matches?:string[];points:Record<string,{lat:number;lng:number;ru:string;en:string;it:string; fr:string;locked?:boolean}>;
   lockedPins?:[number,number][];
 }){
   useMapViewport();
@@ -31,7 +31,7 @@ export default function MapCanvas({stopOffset=0,city=noCity,approach,guest=false
   const inCity=useCallback((id:string)=>city.sights.includes(id)||city.bars.includes(id),[city]);
   // Suggestions in the editing panel should not pull a ready-made trip out of frame.
   const suggestions=routeOnly?noSuggestions:nearby;
-  const point=useCallback((id:string):LatLngTuple=>[points[id].lat,points[id].lng],[points]);
+  const point=useCallback((id:string):[number,number]=>[points[id].lat,points[id].lng],[points]);
   const manualView=useRef<{ids:string[];overview:number;center:LatLngTuple;zoom:number}|null>(null);
   const node=useRef<HTMLDivElement>(null);
   const [instance,ready]=useState<MapState>();
@@ -104,11 +104,12 @@ export default function MapCanvas({stopOffset=0,city=noCity,approach,guest=false
     const approaches=new Map<string,LatLngTuple[]>();
     // Search filters affect the pins, never the route. useTravelRoads only
     // returns validated legs for the current ordered list of stops.
-    for(const {road,gaps} of segments){
+    for(const {road,gaps,approximate} of segments){
       if(!road||road.length<2)continue;
       const track=road.map(latLng);
       L.polyline(track,{color:"#fff",weight:8,opacity:.94,interactive:false}).addTo(layer);
-      L.polyline(track,{color:"#117567",weight:4.5,interactive:false,className:"tour-road-line"}).addTo(layer);
+      L.polyline(track,{color:"#117567",weight:4.5,interactive:false,className:"tour-road-line",
+        ...(approximate?{dashArray:"5 8"}:{})}).addTo(layer);
       for(const gap of gaps??[]){
         // The next leg may use this same access point in reverse. Two
         // overlapping dash patterns can otherwise look like a solid road.
@@ -125,7 +126,11 @@ export default function MapCanvas({stopOffset=0,city=noCity,approach,guest=false
     if(!instance)return;
     const {L,map}=instance;
     const places=collection?city[collection]:routeOnly?[]:matches??Object.keys(points);
-    const numbered=numberedStops(collection?places:ids,collection?0:stopOffset);
+    const visits=numberedStops(collection?places:ids,collection?0:stopOffset);
+    // Keep the visit numbers, but place public pins first. Coarse locks may
+    // cluster on small screens and must never push a real stop off the map.
+    const numbered=visits.filter(({id})=>!points[id].locked);
+    const locked=visits.filter(({id})=>points[id].locked);
     const stops=new Set(numbered.map(s=>s.id));
     const options=new Set(suggestions);
     const cityOnly=L.layerGroup();
@@ -193,6 +198,20 @@ export default function MapCanvas({stopOffset=0,city=noCity,approach,guest=false
         return {x:p.x+b.dx,y:p.y+b.dy,width:b.width+8,height:38};
       });
       const singles:string[]=[];
+      if(locked.length){
+        const cells=locked.map(({id})=>point(id));
+        const counts=new Map(cells.map((cell,i)=>[cell,locked[i].numbers.length]));
+        const pins=layoutLockedPins(cells,p=>map.project(p),reserved,Math.min(zoom,9));
+        for(const {cell,dx,dy,count} of pins){
+          const total=(counts.get(cell)??1)+count-1;
+          const token=L.marker(cell,{
+            interactive:false,keyboard:false,autoPanOnFocus:false,
+            icon:L.divIcon({className:"km-locked-pin shared-lock",iconSize:[26,26],
+              iconAnchor:[13-dx,13-dy],html:leader(dx,dy)+lockIcon+(total>1?"<b>"+total+"</b>":"")})
+          }).addTo(ordinary);
+          token.getElement()?.setAttribute("aria-hidden","true");
+        }
+      }
       const occupied=reserved.slice();
       for(const group of groups){
         const area=L.latLngBounds(group.map(point));
@@ -306,8 +325,9 @@ export default function MapCanvas({stopOffset=0,city=noCity,approach,guest=false
     }
     const trip=L.latLngBounds(ids.map(point));
     for(const segment of segments)if(segment.road)for(const [x,y] of segment.road)trip.extend([y,x]);
-    const right=width<520?80:46;
-    const top=height<=270?Math.min(78,height*.43):canvas.closest(".km-trip-open")?85:136;
+    const invitation=!!canvas.closest(".shared-stage");
+    const right=invitation?68:width<520?80:46;
+    const top=invitation?Math.min(82,height*.27):height<=270?Math.min(78,height*.43):canvas.closest(".km-trip-open")?85:136;
     const options=L.latLngBounds([...suggestions.map(point),trip.getNorthEast(),trip.getSouthWest()]);
     const padding=L.point(36+right,top+bottom);
     // A distant suggestion must not shrink a short drive into a pair of
@@ -317,10 +337,11 @@ export default function MapCanvas({stopOffset=0,city=noCity,approach,guest=false
     // northern stop under the toolbar. Allow just the fitted frame as well.
     map.setMaxBounds(L.latLngBounds([]));
     const frameBounds=approach?L.latLngBounds(approach.map(latLng)):showOptions?options:trip;
-    map.fitBounds(frameBounds,{paddingTopLeft:[36,top],paddingBottomRight:[right,bottom],animate:false,maxZoom:approach?18:12});
+    map.fitBounds(frameBounds,{paddingTopLeft:[36,top],paddingBottomRight:[right,invitation?Math.min(84,height*.3):bottom],animate:false,
+      maxZoom:invitation&&ids.every(id=>points[id].locked)?9:approach?18:12});
     map.setMaxBounds(L.latLngBounds(bounds).pad(.065).extend(map.getBounds()));
     autoZoom.current=map.getZoom();
-  },[instance,ids,segments,selected,preserveView,overview,showOverview,tripLayout,collection,suggestions,choosing,point,matches,approach,city,inCity]);
+  },[instance,ids,segments,selected,preserveView,overview,showOverview,tripLayout,collection,suggestions,choosing,point,points,matches,approach,city,inCity]);
   return <>
     <div className="km-canvas" ref={node} aria-label={ru?"Карта Кыргызстана и юго-востока Казахстана":lang === "fr" ? "Kirghizistan et sud-est du Kazakhstan" : lang === "it" ? "Kirghizistan e Kazakistan sudorientale" : "Kyrgyzstan and south-eastern Kazakhstan"}/>
     {(!instance||error)&&<div className="km-hint" role="status">{error?(ru?"Не удалось загрузить часть карты. Обновите страницу.":lang === "fr" ? "Certaines données de la carte n’ont pas pu être chargées. Actualisez la page." : lang === "it" ? "Impossibile caricare alcuni dati della mappa. Ricarica la pagina." : "Some map data could not load. Reload the page."):(ru?"Загружаем карту…":lang === "fr" ? "Chargement de la carte…" : lang === "it" ? "Caricamento della mappa…" : "Loading map…")}</div>}

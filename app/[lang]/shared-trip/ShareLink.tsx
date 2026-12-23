@@ -60,8 +60,10 @@ export default function ShareLink({lang,ids,guide,tour,days,km,nights,via}:Props
           <button type="button" onClick={e=>e.currentTarget.closest("dialog")?.close()} aria-label={ru?"Закрыть":lang === "fr" ? "Fermer" : lang === "it" ? "Chiudi" : "Close"}>×</button>
         </div>
         {link?<><p>{ru
-          ?"Любой, у кого есть ссылка и полный доступ к карте, может открыть и сохранить копию маршрута. Пробный месяц тоже подходит."
-          :lang === "fr" ? "Toute personne disposant du lien et de l’accès complet à la carte peut ouvrir et enregistrer une copie, y compris pendant son mois gratuit." : lang === "it" ? "Chi ha il link e l’accesso alla mappa completa può aprire e salvare una copia, anche durante il mese gratuito." : "Anyone with the link and full map access can open and save a copy, including during their free month."}</p>
+          ?"По ссылке гости увидят обзор маршрута. После входа с полным доступом можно посмотреть ночёвки и сохранить копию поездки. Пробный месяц тоже подходит."
+          :lang === "fr" ? "Toute personne ayant le lien peut voir un aperçu. Une fois connecté avec un accès complet, même pendant le mois gratuit, on peut consulter les nuitées et enregistrer une copie."
+          :lang === "it" ? "Chiunque abbia il link può vedere l’anteprima. Chi accede con la mappa completa può vedere i pernottamenti e salvare una copia, anche durante il mese gratuito."
+          : "Anyone with the link can preview the route. Once signed in with full map access, they can see overnight stops and save a copy, including during their free month."}</p>
           {targets?.testUrl && <p>{ru?"Для отправки выбрана ссылка основного сайта. Короткая тестовая ссылка доступна только в предпросмотре."
             :lang==="fr"?"Le lien à partager utilise le site public. Le lien court de test est réservé à la prévisualisation."
             :lang==="it"?"Per la condivisione usiamo il sito pubblico. Il link breve di prova è riservato all’anteprima."

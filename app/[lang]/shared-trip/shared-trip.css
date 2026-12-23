@@ -1,51 +1,114 @@
-.shared-trip header a {display:inline-flex;align-items:center;min-height:44px}
-.shared-itinerary .invite-help { margin-top:var(--k360-space-3); border-top:1px solid var(--k360-line); font-size:14px }
-.shared-itinerary .invite-help summary { padding:12px 0; color:var(--k360-pine); font-weight:650; cursor:pointer; line-height:1.4 }
-.shared-itinerary .invite-help .mt-link { padding:8px 0; min-height:44px; color:var(--k360-pine); cursor:pointer; text-align:start; background:none; border:0; font:inherit; font-weight:650 }
-.shared-itinerary .invite-help p:empty { display:none }
-.shared-trip header > div {display:flex}
-.mt.shared-trip header > div a {min-width:clamp(36px,11vw,44px);justify-content:center;font-size:14px;letter-spacing:normal;color:var(--k360-pine)}
-.shared-itinerary {
-  display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:stretch;
-  margin-block:var(--k360-space-5);border-radius:var(--k360-radius);overflow:hidden;
-  background:var(--k360-surface);border:1px solid var(--k360-line);box-shadow:var(--k360-lift)
+.shared-bar a {display:inline-flex;align-items:center;justify-content:center;min-height:40px}
+.shared-bar > div {display:flex}
+.shared-bar > div a {min-width:36px;font-size:13px;letter-spacing:normal;font-weight:700}
+.shared-stage .shared-bar, .km .shared-fit, .shared-stage :is(.shared-place,.shared-legend) {
+  display:flex; align-items:center; position:absolute; z-index:2;
+  background:#fffffff5; box-shadow:var(--k360-lift); border-radius:16px;
 }
-.shared-cover {
-  position:relative;isolation:isolate;display:flex;align-items:end;min-height:380px;
-  background:var(--k360-forest);color:var(--k360-surface)
+.shared-stage .shared-bar {top:var(--edge);left:14px;padding:0 6px 0 12px}
+.shared-stage .shared-bar>a {font-size:18px;font-weight:770;letter-spacing:-.045em;color:var(--k360-forest)}
+.shared-stage .shared-bar .site-number {color:#31776b}
+.shared-stage .shared-bar svg {width:28px;margin-right:6px}
+.shared-stage .shared-bar div {margin-left:12px;position:relative}
+.shared-stage .shared-bar div:before {content:"";position:absolute;left:0;top:12px;bottom:12px;border-left:1px solid var(--k360-line)}
+.shared-stage .shared-bar a:hover {color:var(--k360-orange)}
+.km .shared-stage .leaflet-top.leaflet-right {top:calc(var(--edge) - 10px);right:4px}
+.km .shared-stage .leaflet-control-zoom a {width:40px;height:40px;line-height:40px}
+.km .shared-fit {right:14px;top:calc(var(--edge) + 92px);justify-content:center;width:40px;min-height:40px;padding:0;border-radius:14px}
+.km .shared-fit:hover {background:var(--k360-paper)}
+.km .shared-stage .shared-lock svg {opacity:1;box-sizing:border-box;width:24px;height:24px;border:2px solid white;padding:3px;background:#855335;margin:0}
+.km .shared-lock i {position:absolute;top:50%;left:50%;height:2px;background:#956846;z-index:-1;transform-origin:left}
+.km .shared-stage .shared-lock b {top:-4px;right:-3px}
+.shared-stage :is(.shared-place,.shared-legend) {
+  bottom:30px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 28px);
 }
-.mt .shared-cover img {z-index:-2;border-radius:0}
-.shared-cover::before {
-  content:"";position:absolute;inset:0;z-index:-1;
-  background:linear-gradient(180deg,#102e2826,#102e28b8 45%,#102e28f2)
+.shared-stage .shared-legend {padding:8px 12px;font-size:12px;line-height:1.3;font-weight:560;pointer-events:none;gap:8px}
+.shared-stage .shared-legend:before {content:"";width:24px;flex:none;border-top:3px dashed #117567}
+.shared-place a {font-weight:700;font-size:15px;padding:11px 14px}
+.km .shared-place button {font-size:23px;line-height:1;min-width:44px}
+
+.km .shared-itinerary {
+  --pad:clamp(20px,2.3vw,34px);
+  width:clamp(365px,32vw,460px);margin:0;position:relative;z-index:3;
+  background:var(--k360-paper);box-shadow:-3px 0 22px #18392d12;
+  display:flex;flex-direction:column;justify-content:safe center;overflow:auto;overscroll-behavior:contain;
 }
-.shared-cover>div,.shared-itinerary .mt-login {padding:clamp(22px,3vw,44px);min-width:0}
-.shared-cover span {font-size:16px;font-weight:750}
-.shared-cover h1 {
-  color:inherit;font-size:clamp(32px,3.5vw,46px);font-weight:750;text-wrap:balance;
-  margin-top:var(--k360-space-2);overflow-wrap:anywhere
+.shared-itinerary .shared-body {padding:var(--pad) var(--pad) 0}
+.shared-itinerary .shared-kicker {display:flex;gap:7px;align-items:center;color:var(--k360-pine);font-size:15px;font-weight:720;margin-bottom:15px}
+.shared-itinerary .shared-kicker svg {color:var(--k360-orange)}
+.shared-itinerary h1 {font-size:clamp(26px,2.3vw,34px);text-wrap:balance;line-height:1.13;font-weight:750}
+.km .shared-itinerary .shared-toggle {display:none}
+.shared-itinerary dl {
+  margin:22px 0 14px;display:flex;border-radius:15px;padding:14px 0;
+  background:var(--k360-mist);color:var(--k360-pine);
 }
-.shared-cover dl {
-  margin:var(--k360-space-4) 0 0;padding-top:var(--k360-space-3);border-top:1px solid #ffffff59;
-  display:flex;gap:var(--k360-space-2) var(--k360-space-5);flex-wrap:wrap
+.shared-itinerary dl>div {display:flex;flex-direction:column;align-items:center;flex:1 0 auto;padding:0 10px}
+.shared-itinerary dl>div+div {border-left:1px solid #14594e2b}
+.shared-itinerary dt {font-size:12px;color:var(--k360-muted);font-weight:520}
+.shared-itinerary dd {order:-1;margin:0;font-size:20px;font-weight:750;letter-spacing:-.035em}
+.shared-itinerary ul {list-style:none;padding:0;margin:0}
+.shared-itinerary li {display:flex;gap:10px;align-items:center;font-size:14px;line-height:1.35;padding:10px 0;letter-spacing:-.012em;font-weight:520}
+.shared-itinerary li+li {border-top:1px solid var(--k360-line)}
+.shared-itinerary li svg {color:var(--k360-muted);flex:none}
+.shared-itinerary .shared-actions {padding:16px var(--pad) max(var(--pad),env(safe-area-inset-bottom));text-align:center}
+.km .shared-itinerary button.mt-primary {display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:48px;padding:10px 12px;font-size:15px;line-height:1.3;color:white;background:var(--k360-orange)}
+.km .shared-itinerary button.mt-primary:hover {background:var(--k360-orange-hover)}
+.shared-itinerary .shared-actions p {font-size:13px;line-height:1.35;margin:10px 0 0;text-wrap:balance}
+.shared-itinerary .shared-actions .mt-link {display:inline-block;padding:10px}
+.shared-itinerary .shared-body.mt-login {padding-bottom:max(18px,env(safe-area-inset-bottom))}
+.shared-itinerary .mt-login {overflow-wrap:anywhere}
+.shared-itinerary .mt-login button.shared-back {width:auto;text-align:left;padding:0;border:0;background:none;color:var(--k360-pine);margin-bottom:8px}
+.shared-itinerary .mt-login form {margin-top:var(--k360-space-3);max-width:none}
+.shared-itinerary .mt-login label {font-weight:650}
+.shared-itinerary .mt-login form p {font-size:14px}
+.shared-itinerary .mt-login form p:last-child {margin-bottom:0}
+.shared-itinerary .invite-help {margin-top:var(--k360-space-3);border-top:1px solid var(--k360-line);font-size:14px}
+.shared-itinerary .invite-help summary {padding:12px 0;color:var(--k360-pine);font-weight:650;cursor:pointer;line-height:1.4}
+.shared-itinerary .invite-help .mt-link {padding:8px 0;min-height:44px;color:var(--k360-pine);cursor:pointer;text-align:start;background:none;border:0;font:inherit;font-weight:650}
+.shared-itinerary .invite-help p:empty {display:none}
+@media(max-width:760px) {
+  .km.shared-trip {flex-direction:column}
+  .km .shared-stage .leaflet-top.leaflet-right {right:0;top:calc(var(--edge) + 38px)}
+  .km .shared-fit {top:calc(var(--edge) + 139px);right:10px}
+  .shared-stage .shared-bar {left:10px;top:max(9px,env(safe-area-inset-top));padding-left:10px}
+  .shared-stage .shared-bar>a {font-size:16px}
+  .shared-stage .shared-bar div {margin-left:7px}
+  .shared-stage .shared-bar svg {width:23px}
+  .shared-stage .shared-legend {font-size:11px;bottom:23px;padding:6px 10px}
+  .km .shared-itinerary {--pad:17px;width:100%;max-height:56%;box-shadow:0 -4px 16px #18392d12}
+  .km .shared-itinerary:has(.mt-login) {max-height:78%}
+  .shared-itinerary .shared-kicker {display:none}
+  .shared-itinerary h1 {font-size:21px}
+  .shared-itinerary dl {margin:12px 0 6px;padding:8px 0;border-radius:12px}
+  .shared-itinerary dd {font-size:18px}
+  .shared-itinerary li {font-size:13px;padding:6px 0}
+  .shared-itinerary .shared-actions {padding-block:10px max(12px,env(safe-area-inset-bottom));background:var(--k360-paper);position:sticky;bottom:0}
+  .shared-itinerary .shared-actions p {font-size:12px;margin-top:7px}
+  .km .shared-itinerary button.mt-primary {min-height:44px;font-size:14px}
 }
-.shared-cover dt {font-size:14px}
-.shared-cover dd {margin:0;font-weight:750;font-size:22px}
-.shared-itinerary .mt-login {align-self:center;overflow-wrap:anywhere}
-.shared-itinerary form {margin-top:var(--k360-space-3);max-width:none}
-.shared-itinerary label {font-weight:650}
-.shared-itinerary form p {font-size:14px}
-.shared-itinerary form p:last-child {margin-bottom:0}
-.shared-itinerary .mt-email button.mt-primary {margin-top:var(--k360-space-2);background:var(--k360-orange)}
-.shared-itinerary .mt-email button.mt-primary:hover {background:var(--k360-orange-hover)}
-@media (max-width:800px) {
-  .shared-trip header {padding:var(--k360-space-1) 0}
-  .shared-itinerary {grid-template-columns:minmax(0,1fr);margin-block:var(--k360-space-3)}
-  .shared-cover {min-height:240px}
-  .shared-cover::before {background:linear-gradient(180deg,#102e2859,#102e28d9)}
-  .shared-cover h1 {font-size:clamp(24px,6.5vw,32px);margin-top:var(--k360-space-1)}
-  .shared-cover dl {gap:var(--k360-space-3);margin-top:var(--k360-space-2);padding-top:var(--k360-space-2)}
-  .shared-cover dt {font-size:13px}
-  .shared-cover dd {font-size:18px}
-  .shared-cover>div,.shared-itinerary .mt-login {padding:var(--k360-space-3)}
+@media(max-height:550px) and (orientation:landscape) {
+  .km.shared-trip {flex-direction:row}
+  .km .shared-itinerary,.km .shared-itinerary:has(.mt-login) {width:48%;max-height:none;--pad:14px}
+  .shared-stage .shared-bar {left:6px;max-width:calc(100% - 12px)}
+  .shared-stage .shared-bar>a {font-size:14px}
+  .shared-stage .shared-bar>div a {min-width:30px;font-size:12px}
+  .shared-stage .shared-bar svg {display:none}
+  .shared-itinerary .shared-kicker {display:none}
+  .shared-itinerary h1 {font-size:20px}
+  .shared-itinerary dl {padding:6px 0;margin:8px 0}
+  .shared-itinerary dd {font-size:16px}
+  .shared-itinerary .shared-actions {position:static}
+}
+@media(max-height:540px) and (orientation:portrait){
+  .shared-itinerary .shared-actions {position:static}
+  .km .shared-itinerary:has(.mt-login) {max-height:95%}
+}
+@media(max-width:760px) and (max-height:885px), (max-height:550px) {
+  .km .shared-itinerary .shared-toggle {display:flex;align-items:center;justify-content:space-between;text-align:left;gap:7px;width:100%;padding:5px 0;min-height:36px;font-size:13px;color:var(--k360-pine);border:0;background:none}
+  .shared-itinerary .shared-toggle[aria-expanded=false]+ul {display:none}
+  .shared-itinerary .shared-toggle[aria-expanded=true] svg {transform:rotate(180deg)}
+  .shared-itinerary .shared-actions {padding-top:4px}
+}
+@container (max-height: 240px) {
+  .shared-stage .shared-legend, .km .shared-fit {display:none}
 }

@@ -16,10 +16,10 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/r">) {
     fr: "Un itinéraire au Kirghizistan · KyrgyzMap",
   }[lang];
   const description = {
-    ru: "Войдите по почте, чтобы увидеть остановки и ночёвки на карте и сохранить свою копию маршрута.",
-    en: "Sign in by email to see stops and overnight stays on the map and save a copy of the trip.",
-    it: "Accedi con la tua email per vedere le tappe e i pernottamenti sulla mappa e salvare una copia del viaggio.",
-    fr: "Connectez-vous par e-mail pour voir les étapes et les nuitées sur la carte et enregistrer une copie du voyage.",
+    ru: "Посмотрите маршрут на карте без регистрации. Войдите по почте, чтобы увидеть все остановки и ночёвки и сохранить свою копию.",
+    en: "Preview the route on the map without signing in. Sign in by email to see all stops and overnight stays and save a copy.",
+    it: "Guarda l’anteprima sulla mappa senza registrarti. Accedi con la tua email per vedere tutte le tappe e i pernottamenti e salvare una copia.",
+    fr: "Découvrez le parcours sur la carte sans inscription. Connectez-vous par e-mail pour voir toutes les étapes et les nuitées et enregistrer une copie.",
   }[lang];
   return {
     title, description, referrer: "no-referrer" as const,
