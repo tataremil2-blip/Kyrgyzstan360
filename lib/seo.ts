@@ -188,8 +188,16 @@ export function metadataFor(locale: Locale, path: string): Metadata {
 }
 export function siteSchema() {
   return { "@context": "https://schema.org", "@graph": [
-    { "@type": "TravelAgency", "@id": siteOrigin + "/#organization", name: "Kyrgyzstan360", url: siteOrigin, areaServed: { "@type": "Country", name: "Kyrgyzstan" }, founder: { "@id": siteOrigin + "/#emil" } },
-    { "@type": "Person", "@id": siteOrigin + "/#emil", name: "Emil Zakirov", url: canonical("en", "/about-emil"), image: siteOrigin + "/founder-kyrgyzstan.jpg" },
+    {
+      "@type": "TravelAgency", "@id": siteOrigin + "/#organization", name: "Kyrgyzstan360",
+      alternateName: "Kyrgyzstan 360 adventures", url: siteOrigin, telephone: "+996557444225",
+      sameAs: ["https://www.instagram.com/kyrgyzstan_360_adventures/", "https://tourist.com/p/135330/kyrgyzstan360_adventures"],
+      areaServed: { "@type": "Country", name: "Kyrgyzstan" }, founder: { "@id": siteOrigin + "/#emil" },
+    },
+    {
+      "@type": "Person", "@id": siteOrigin + "/#emil", name: "Emil Zakirov", url: canonical("en", "/about-emil"),
+      image: siteOrigin + "/founder-kyrgyzstan.jpg", sameAs: ["https://www.instagram.com/zakirov_emil_trvl"],
+    },
     { "@type": "WebSite", "@id": siteOrigin + "/#website", name: "Kyrgyzstan360", url: siteOrigin, inLanguage: locales, publisher: { "@id": siteOrigin + "/#organization" } },
   ] };
 }

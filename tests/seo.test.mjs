@@ -329,6 +329,8 @@ test("new planning guides have localized search and inquiry paths", () => {
   for (const slug of [
     "kyrgyzstan-motorcycle-rental", "kyrgyzstan-4x4-gpx", "ala-kul-trek-karakol",
     "kyrgyzstan-summer-2027", "issyk-kul-family-holiday", "song-kul-yurt-packing-list",
+    "kyrgyzstan-14-day-itinerary", "kyrgyzstan-may-or-september", "kyrgyzstan-nomadic-life", "kyrgyzstan-travel-safety",
+    "kyrgyzstan-travel-tips", "kyrgyzstan-self-drive-or-guided",
   ]) {
     const guide = findGuide(slug);
     assert.ok(guide?.sources?.length && guide.sources.every(s => new URL(s.href).protocol === "https:"));
@@ -630,7 +632,13 @@ test('robots exposes public crawling in production and blocks preview; private r
 
 test('structured data describes real pages without fabricated ratings, pricing or offers', () => {
   const site = seo.siteSchema();
-  assert.ok(site['@graph'].some(x => x['@type'] === 'TravelAgency'));
+  const agency = site["@graph"].find(x => x["@type"] === "TravelAgency");
+  assert.ok(agency);
+  assert.ok(agency.sameAs.includes("https://tourist.com/p/135330/kyrgyzstan360_adventures"));
+  const founder = site["@graph"].find(x => x["@id"] === agency.founder["@id"]);
+  assert.equal(founder["@type"], "Person");
+  assert.ok(founder.sameAs.includes("https://www.instagram.com/zakirov_emil_trvl"));
+  assert.ok(!agency.sameAs.some(profile => founder.sameAs.includes(profile)));
   assert.ok(site['@graph'].some(x => x['@type'] === 'Person'));
   for (const path of Object.keys(entries).filter(Boolean)) {
     for (const locale of ['en', 'ru']) {
