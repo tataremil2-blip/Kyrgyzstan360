@@ -2,6 +2,8 @@ import { type NextRequest, NextResponse } from "next/server";
 import { accountsEnabled, previewChallenge, trustedOrigin } from "@/lib/travel/production";
 import { canExplore } from "@/lib/travel/access.mjs";
 import { sessionName, lifetime, identify, logout, confirmLink, openInvitation, requestLink, cancelReminder, Reject, limit } from "@/lib/travel/cloud";
+import { contactAttribution, contactsEnabled, type ContactEvent } from "@/lib/contacts/registry";
+import { deferContact } from "@/lib/travel/contact-outbox";
 import { stopLimit } from "@/lib/travel/map-intent";
 import { travelRoads } from "@/lib/travel/roads";
 import itineraries from "@/lib/travel/emil.json";
@@ -61,11 +63,21 @@ export async function POST(req: NextRequest) {
     if (action === "request") {
       const ip = req.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim() || "";
       if (!language || !await verifyLogin(body.token, hostname, ip)) return deny(400);
-      await requestLink(body.email, ip, origin, language, body.next, body.flow, body.invitation);
+      const requested = await requestLink(body.email, ip, origin, language, body.next, body.flow, body.invitation);
+      if (requested && contactsEnabled()) {
+        const page = typeof body.page === "string" ? body.page : undefined;
+        const analytics = body.analytics === true;
+        await deferContact({...requested, ...contactAttribution(req, page, analytics ? body.campaign : undefined,
+          analytics ? body.referrer : undefined), analytics});
+      }
+      // Do not distinguish a throttled address from a newly mailed one.
       return json({ok:true});
     }
     if (action === "confirm") {
-      const session = await confirmLink(body.key, body.reminder === true ? language : undefined);
+      let confirmed: ContactEvent | undefined;
+      const session = await confirmLink(body.key, body.reminder === true ? language : undefined,
+        contactsEnabled() ? event => { confirmed = event; } : undefined);
+      if (confirmed) await deferContact({...confirmed, ...contactAttribution(req, typeof body.page==="string"?body.page:undefined), analytics: body.analytics === true});
       const invitation = body.invite ? openInvitation(body.key, body.invite) : undefined;
       const result = json({ok:true, invitation});
       result.cookies.set(sessionName, session, {...cookie, maxAge:lifetime});

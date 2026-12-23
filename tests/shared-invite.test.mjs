@@ -40,6 +40,8 @@ function browser(invitation){
       "@/public/km/store.mjs":{clearPremium:()=>{}},
       "../plan-your-trip/Turnstile":()=>null,
       "../EmailSuggestions":{EmailSuggestions:()=>null},
+      "../ContactNotice":()=>null,
+      "../analytics":{contactMeasurement:()=>({}),inquiryCampaign:()=>({})},
     };
     const exports={};
     new Function("exports","require","window","location","localStorage","fetch","FormData",outputText)(

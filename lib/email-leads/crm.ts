@@ -37,8 +37,11 @@ export async function recoverTripQueue() {
   return missing.data.length;
 }
 
-export async function recordTrip(data: Lead, fingerprint: string, reference: string, signal: AbortSignal) {
+export async function recordTrip(data: Lead, fingerprint: string, reference: string, signal: AbortSignal,
+  attribution?: Record<string,string|boolean>, mode: "notify" | "test-only" = "notify") {
   if (data.kind !== "trip") throw new Error("Expected a trip request");
+  if (mode === "test-only" && (process.env.VERCEL_ENV !== "preview" ||
+    !data.email.toLowerCase().endsWith("@example.invalid"))) throw new Error("Invalid test submission");
   const db = database();
   const now = Date.now();
   // The rolling lookup includes yesterday's submissions and pre-release email receipts.
@@ -58,7 +61,9 @@ export async function recordTrip(data: Lead, fingerprint: string, reference: str
       start_date: data.startDate || null, end_date: data.endDate || null,
       adults: data.adults, budget: data.budget,
       details: {
-        delivery, reference, travelDates: data.travelDates, trip: data.trip, tourId: data.source,
+        ...(attribution && {contact_attribution:attribution}),
+        delivery: mode === "test-only" ? "preview-no-mail" : delivery,
+        reference, travelDates: data.travelDates, trip: data.trip, tourId: data.source,
         page: data.page, durationDays: data.durationDays,
         contact: telegram ? "Telegram" : data.phone ? "Phone / WhatsApp" : "Email",
         phone: telegram ? "" : data.phone, telegram: telegram ? data.phone : "",
@@ -76,6 +81,6 @@ export async function recordTrip(data: Lead, fingerprint: string, reference: str
     saved = result.data;
   }
   if (!saved?.id || !saved.reference_number) throw new Error("Missing saved trip request");
-  if (saved.details?.delivery === delivery) await queue(db, [saved.id], signal);
+  if (mode === "notify" && saved.details?.delivery === delivery) await queue(db, [saved.id], signal);
   return { number: saved.reference_number as string, replayed };
 }

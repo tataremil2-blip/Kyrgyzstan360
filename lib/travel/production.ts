@@ -34,9 +34,14 @@ export function operatorEmail() {
   return normaliseEmail(process.env.K360_ACCOUNT_OPERATOR_EMAIL?.trim() || process.env.TRIP_REQUEST_OPERATOR_EMAIL);
 }
 
-// Never enable Production sign-in with a known Turnstile testing credential.
+// Never enable production forms with a known Turnstile testing credential.
 function productionChallengeKey(value?: string) {
   return !!value && !/\s/.test(value) && !/^[123]x0{5}/i.test(value);
+}
+
+export function productionChallengeReady() {
+  return productionChallengeKey(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY) &&
+    productionChallengeKey(process.env.TURNSTILE_SECRET_KEY);
 }
 
 // Cloudflare's dummy keys do not perform a real challenge. In this mode
@@ -45,7 +50,7 @@ export function previewChallenge() {
   if (plannerMode() !== "preview") return false;
   // The protected map Preview on vercel.app isn't a production widget hostname.
   // Scope the documented Cloudflare test pair to account sign-in on this branch.
-  if (process.env.VERCEL_GIT_COMMIT_REF === "codex/travel-space-preview") return true;
+  if (["codex/travel-space-preview", "feature/crm-contact-registry"].includes(process.env.VERCEL_GIT_COMMIT_REF ?? "")) return true;
   return /^1x0{20}(AA|BB)$/.test(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "") &&
     /^1x0{31}AA$/.test(process.env.TURNSTILE_SECRET_KEY ?? "");
 }
@@ -67,10 +72,8 @@ export function accountsEnabled() {
   const mode = plannerMode();
   if (!mode) return false;
   if (mode === "preview" && accountStore() === process.env.K360_ACCOUNT_STORE_ID?.trim()) return false;
-  const validKeys = productionChallengeKey(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY) &&
-    productionChallengeKey(process.env.TURNSTILE_SECRET_KEY);
   return trustedOrigin(mode === "preview" ? "https://" + process.env.VERCEL_URL : "https://www.kyrgyzstan360.com") &&
-    (previewChallenge() ? previewRecipients().length > 0 : validKeys) &&
+    (previewChallenge() ? previewRecipients().length > 0 : productionChallengeReady()) &&
     (process.env.TRIP_REQUEST_RATE_LIMIT_SECRET?.trim().length ?? 0) >= 32 &&
     !!accountStore() && !!loginMailKey()?.trim() &&
     !!process.env.RESEND_FROM_EMAIL?.trim();

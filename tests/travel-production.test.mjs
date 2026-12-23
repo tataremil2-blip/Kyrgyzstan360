@@ -10,7 +10,7 @@ const customer="guest@example.com", operator="reviewer@example.com";
 const denied=status=>error=>error.status===status;
 const travel=new URL("../lib/travel/",import.meta.url);
 const real=createRequire(new URL("cloud.ts",travel));
-const compiled=Object.fromEntries(["access.mjs","production","map-intent","trial","cloud","session","map-reminder","deliver-reminders"].map(name=>{
+const compiled=Object.fromEntries(["access.mjs","production","map-intent","trial","cloud","session","map-reminder","deliver-reminders","contact-outbox"].map(name=>{
   const file=name.endsWith(".mjs")?name:name+".ts";
   const result=ts.transpileModule(readFileSync(new URL(file,travel),"utf8"),{
     fileName:name+".ts",compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,esModuleInterop:true}
@@ -29,6 +29,19 @@ function fixture(preview=false,legacyWriter=false){
   const site=preview?"https://"+env.VERCEL_URL:origin;
   const blobs=new Map(),messages=[];
   const clock={now:Date.UTC(2026,11,19),cookie:undefined,oidc:"mock-oidc",failMail:false};
+  const contacts={events:[],pending:[],committed:new Set()};
+  const registry={
+    contactsEnabled:()=>env.K360_CONTACTS_ENABLED==="1",
+    contactAttribution:(_req,page,campaign)=>page?{page,utm_source:campaign?.utm_source}:{},
+    recordContact:async event=>{
+      if(contacts.offline)throw Error("CRM unavailable");
+      if(contacts.committed.has(event.event_key))return {created:false,verified_now:false};
+      contacts.committed.add(event.event_key);
+      contacts.events.push(event);
+      if(contacts.timeoutAfterCommit)throw Error("Timeout");
+      return {created:true,verified_now:event.kind==="signup_verified"};
+    }
+  };
   class Time extends Date {static now(){return clock.now}}
   class Conflict extends Error{}
   function check(path,opts){
@@ -40,23 +53,37 @@ function fixture(preview=false,legacyWriter=false){
   }
   const mocks={
     "server-only":{},
+    "../contacts/registry":registry,
+    "next/server":{after:worker=>contacts.pending.push(worker)},
     "next/headers":{cookies:async()=>({get:name=>name===(preview?"__Host-k360_preview_account":"__Host-k360_account")?{value:clock.cookie}:undefined})},
     "@vercel/oidc":{getVercelOidcToken:async()=>clock.oidc},
     "@vercel/blob":{
       BlobPreconditionFailedError:Conflict,
       async list(opts){
-        assert.equal(opts.access,"private");
-        assert.ok(opts.prefix.startsWith("accounts/v1/trial-mail/"));
+        check(opts.prefix,opts);
+        assert.match(opts.prefix,/^(?:preview-)?accounts\/v1\/(?:trial-mail|crm-outbox|map-years)\//);
         const blobsForDate=[...blobs.keys()].filter(path=>path.startsWith(opts.prefix));
-        return {blobs:blobsForDate.map(pathname=>({pathname})),hasMore:false};
+        const offset=Number(opts.cursor||0);
+        const end=offset+opts.limit;
+        return {blobs:blobsForDate.slice(offset,end).map(pathname=>({pathname})),hasMore:blobsForDate.length>end,cursor:String(end)};
+      },
+      async del(path,opts){
+        check(path,opts);
+        assert.match(path,/\/crm-outbox\/[a-f0-9]{64}\.json$/);
+        blobs.delete(path);
       },
       async get(path,opts){
         check(path,opts);assert.equal(opts.useCache,false);
+        if(contacts.grantOffline&&path.includes("/map-premium/"))throw Error("Grant unavailable");
         const prev=blobs.get(path);
         return prev?{statusCode:200,stream:prev.data,blob:{etag:prev.etag}}:null;
       },
       async put(path,data,opts){
         check(path,opts);
+        if(path.includes("/crm-outbox/")){
+          assert.ok(opts.abortSignal instanceof AbortSignal);
+          if(contacts.queueOffline)throw Error("Private queue unavailable");
+        }
         const prev=blobs.get(path);
         if(prev?.etag!==opts.ifMatch)throw new Conflict();
         if(path.includes("/sessions/"))assert.ok([1,30].includes(opts.ttlDays));
@@ -93,7 +120,8 @@ function fixture(preview=false,legacyWriter=false){
     const session=await api.confirmLink(await ticket(email));
     return {session,user:await api.identify(session)};
   }
-  return {api,login,ticket,blobs,clock,messages,env,site};
+  const flush=()=>Promise.all(contacts.pending.splice(0).map(run=>run()));
+  return {api,login,ticket,blobs,clock,messages,env,site,registry,contacts,flush};
 }
 
 test("production only, approved origins and one operator email, no fallback credentials",async()=>{
@@ -334,6 +362,8 @@ function routeFixture(preview=false){
   const effects={budget:0,render:0,estimate:0,challenge:0};
   const services={
     "next/server":real("next/server"),
+    "@/lib/contacts/registry":ctx.registry,
+    "@/lib/travel/contact-outbox":api,
     "@/lib/travel/cloud":api,
     "@/lib/travel/production":api,
     "@/lib/travel/access.mjs":api,
@@ -356,7 +386,7 @@ function routeFixture(preview=false){
   async function verify(url,options){
     assert.equal(url,"https://challenges.cloudflare.com/turnstile/v0/siteverify");
     effects.challenge++;
-    assert.equal(options.body.get("secret"),env.VERCEL_ENV==="preview" && env.VERCEL_GIT_COMMIT_REF==="codex/travel-space-preview"
+    assert.equal(options.body.get("secret"),env.VERCEL_ENV==="preview" && ["codex/travel-space-preview","feature/crm-contact-registry"].includes(env.VERCEL_GIT_COMMIT_REF)
       ?"1x0000000000000000000000000000000AA":env.TURNSTILE_SECRET_KEY);
     assert.equal(options.body.get("remoteip"),"192.0.2.1");
     const token=options.body.get("response");
@@ -419,6 +449,164 @@ test("POST /api/travel verifies login challenge and sets a revocable host-only s
   assert.equal(logout.cookies.get(api.sessionName).maxAge,0);
   assert.equal(await api.identify(clock.cookie),null);
   assert.equal((await post({owner,action:"budget"})).status,401);
+});
+
+test("KyrgyzMap contact capture follows accepted mail and verified tickets only, with no marketing consent",async()=>{
+  const {post,env,contacts,flush,messages,blobs,clock,api}=routeFixture();
+  env.K360_CONTACTS_ENABLED="1";
+  const request={action:"request",lang:"it",email:"  First.Last+tag@Example.com ",page:"/it/kyrgyzmap",
+    campaign:{utm_source:"whatsapp"},token:"ok",marketing:true,premium_status:"active",analytics:true};
+  assert.equal((await post({...request,token:"failed"})).status,400);
+  assert.equal((await post({...request,email:"a@"})).status,400);
+  clock.failMail=true;
+  assert.equal((await post({...request,email:customer})).status,502);
+  clock.failMail=false;
+  assert.equal(contacts.pending.length,0);
+  const accepted=await post(request),throttled=await post(request);
+  assert.deepEqual(await accepted.json(),{ok:true});
+  assert.deepEqual(await throttled.json(),{ok:true});
+  assert.equal(messages.length,1);
+  assert.equal(contacts.pending.length,1);
+  await flush();
+  const [pending]=contacts.events;
+  assert.equal(pending.email,"first.last+tag@example.com");
+  assert.equal(pending.kind,"signup_requested");
+  assert.equal(pending.locale,"it");
+  assert.equal(pending.page,"/it/kyrgyzmap");
+  assert.equal(pending.utm_source,"whatsapp");
+  assert.equal(pending.analytics,true);
+  assert.equal(pending.premium_status,undefined);
+  assert.equal(pending.user_id,undefined);
+  assert.equal(pending.verified_at,undefined);
+  assert.equal(pending.marketing,undefined);
+  const key=messages[0].message.text.split("#login=")[1];
+  clock.now+=3000;
+  const confirm={action:"confirm",key,email:operator,lang:"fr",reminder:true,premium_status:"active",analytics:"true"};
+  const results=await Promise.all([post(confirm),post(confirm)]);
+  assert.deepEqual(results.map(r=>r.status).sort(),[200,410]);
+  const success=results.find(r=>r.status===200);
+  assert.deepEqual(await success.json(),{ok:true});
+  assert.equal(contacts.pending.length,1);
+  const session=success.cookies.get(api.sessionName).value;
+  const stored=JSON.stringify([...blobs]);
+  for(const value of [key,pending.email,operator,session])assert.ok(!stored.includes(value));
+  await flush();
+  const confirmed=contacts.events[1];
+  assert.equal(confirmed.kind,"signup_verified");
+  assert.equal(confirmed.analytics,false);
+  assert.equal(confirmed.user_id,(await api.identify(session)).uid);
+  assert.equal(confirmed.email,pending.email);
+  assert.equal(confirmed.locale,pending.locale);
+  assert.equal(confirmed.premium_status,"trial");
+  assert.equal(confirmed.has_paid_map,false);
+  assert.equal(confirmed.verified_at,new Date(clock.now).toISOString());
+  assert.equal(confirmed.consent_version,undefined);
+  assert.equal(await api.historicalMapCount(),1);
+  clock.now+=60000;
+  await post({...request,lang:"fr"});
+  await post({...confirm,key:messages.at(-1).message.text.split("#login=")[1],analytics:true});
+  await flush();
+  assert.deepEqual(contacts.events.map(e=>e.kind),["signup_requested","signup_verified","signup_requested","login"]);
+  assert.equal(contacts.events.at(-1).verified_at,confirmed.verified_at);
+  assert.equal(contacts.events.at(-1).locale,"fr");
+  assert.equal(contacts.events.at(-1).user_id,confirmed.user_id);
+  assert.equal(contacts.events.at(-1).premium_until,confirmed.premium_until);
+});
+
+test("CRM failures never break login, encrypt the retry jobs and preserve idempotency after a lost response",async()=>{
+  const {api,env,signIn,flush,contacts,blobs,messages,clock}=routeFixture();
+  env.K360_CONTACTS_ENABLED="1";
+  contacts.offline=true;
+  const user=await signIn();
+  await flush();
+  const queued=()=>[...blobs].filter(([path])=>path.includes("/crm-outbox/"));
+  assert.equal(queued().length,2);
+  for(const [path,job] of queued()){
+    assert.match(path,/^accounts\/v1\/crm-outbox\/[a-f0-9]{64}\.json$/);
+    assert.deepEqual(Object.keys(JSON.parse(job.data)),["sealed"]);
+    for(const needle of [customer,user,clock.cookie,"login","signup"])assert.ok(!job.data.includes(needle));
+  }
+  await assert.rejects(api.removePendingContact("../map-years/"+user),denied(400));
+  contacts.offline=false;
+  contacts.timeoutAfterCommit=true;
+  assert.deepEqual(await api.drainContactOutbox(),{delivered:0,failed:2});
+  assert.equal(contacts.events.length,2);
+  assert.equal(queued().length,2);
+  contacts.timeoutAfterCommit=false;
+  await Promise.all([api.drainContactOutbox(),api.drainContactOutbox()]);
+  assert.equal(contacts.events.length,2);
+  assert.equal(queued().length,0);
+  assert.equal(messages.length,1);
+  contacts.queueOffline=true;
+  const direct=await api.queueContact({email:customer,kind:"guide_waitlist",source:"guidebook",
+    event_key:"test:waitlist:1",occurred_at:new Date(clock.now).toISOString()});
+  assert.equal(direct.created,true);
+  assert.equal(contacts.events.length,3);
+  await api.deferContact({email:customer,kind:"signup_requested",source:"kyrgyzmap",
+    event_key:"test:request:1",occurred_at:new Date(clock.now).toISOString()});
+  assert.equal(contacts.events.length,3);
+  await flush();
+  assert.equal(contacts.events.length,4);
+});
+
+test("a returning account syncs genuine paid and expired access, retrying a transient grant read failure",async()=>{
+  const {api,env,signIn,flush,contacts,blobs,clock,post,ticket}=routeFixture();
+  env.K360_CONTACTS_ENABLED="1";
+  const owner=await signIn();
+  await flush();
+  const start=clock.now,until=api.grantEnd({firstVerifiedAt:start});
+  const grant={owner,start,until,status:"paid",product:"kyrgyzmap-annual"};
+  const login=async()=>{
+    clock.now+=60000;
+    assert.equal((await post({action:"confirm",key:await ticket(),premium_status:"active"})).status,200);
+    await flush();
+  };
+  const path="accounts/v1/map-premium/"+owner+".json";
+  blobs.set(path,{data:JSON.stringify({...grant,owner:"a".repeat(64)})});
+  await login();
+  assert.equal(contacts.events.at(-1).premium_status,"trial");
+  assert.equal(contacts.events.at(-1).has_paid_map,false);
+  blobs.set(path,{data:JSON.stringify(grant)});
+  contacts.grantOffline=true;
+  await login();
+  assert.equal(contacts.events.length,3);
+  contacts.grantOffline=false;
+  assert.deepEqual(await api.drainContactOutbox(),{delivered:1,failed:0});
+  assert.equal(contacts.events.at(-1).premium_status,"active");
+  assert.equal(contacts.events.at(-1).has_paid_map,true);
+  assert.equal(contacts.events.at(-1).premium_until,new Date(until).toISOString());
+  clock.now=until;
+  await login();
+  assert.equal(contacts.events.at(-1).premium_status,"expired");
+  assert.equal(contacts.events.at(-1).has_paid_map,true);
+  assert.equal(contacts.events.at(-1).kind,"login");
+});
+
+test("CRM preview permits only designated testers, keeps the private queue isolated and skips preview grants",async()=>{
+  const {api,env,post,contacts,messages,flush,blobs}=routeFixture(true);
+  env.K360_CONTACTS_ENABLED="1";
+  env.VERCEL_GIT_COMMIT_REF="feature/crm-contact-registry";
+  const form={action:"request",lang:"fr",token:"dummy",email:operator};
+  assert.equal((await post({...form,email:customer})).status,403);
+  assert.equal((await post(form)).status,200);
+  assert.equal((await post({action:"confirm",key:messages.at(-1).message.text.split("#login=")[1]})).status,200);
+  assert.ok([...blobs.keys()].every(path=>path.startsWith("preview-accounts/v1/")));
+  env.VERCEL_GIT_COMMIT_REF="codex/travel-space-preview";
+  env.K360_PREVIEW_PREMIUM_EMAIL=operator;
+  env.K360_PREVIEW_PREMIUM_UNTIL="2030-01-01T00:00:00.000Z";
+  await flush();
+  assert.equal(contacts.events.at(-1).premium_status,"trial");
+  assert.equal(await api.historicalMapCount(),1);
+  assert.equal(messages.length,1);
+});
+
+test("historical map inventory counts only valid grant names, including additional pages",async()=>{
+  const {api,blobs}=fixture();
+  for(let n=0;n<303;n++)blobs.set("accounts/v1/map-years/"+String(n).padStart(64,"0")+".json",{});
+  for(const extra of ["map-years/readme","links/a.json","trial-mail/a.json","map-years/other/a.json"]){
+    blobs.set("accounts/v1/"+extra,{});
+  }
+  assert.equal(await api.historicalMapCount(),303);
 });
 
 test("expired monthly access denies every private API including PDF, even with a current session",async()=>{

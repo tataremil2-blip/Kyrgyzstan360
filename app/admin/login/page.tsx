@@ -1,8 +1,14 @@
 import { googleLogin, login } from "../actions";
 import Link from "next/link";
+import { staffPreviewUnavailable } from "@/lib/admin/auth";
 
 export default async function Login({ searchParams }: PageProps<"/admin/login">) {
   const { error, authError } = await searchParams;
+  if (staffPreviewUnavailable()) return <section className="crm-login">
+    <h1>Contacts preview</h1>
+    <p>Staff sign-in is disabled until the test database is connected. The demo uses sample contacts only.</p>
+    <a href="/contacts-demo.html">View sample contacts →</a>
+  </section>;
   return <section className="crm-login">
     <h1>Staff sign in</h1>
     {error && <p role="alert">Unable to sign in. Check your credentials and staff access.</p>}

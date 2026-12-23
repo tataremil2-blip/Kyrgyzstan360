@@ -3,6 +3,8 @@ import {useEffect, useState, useSyncExternalStore, type FormEvent} from "react";
 import {routeParamLimit} from "@/lib/travel/route-stops.mjs";
 import {sharedSummary} from "../shared-trip/links.mjs";
 import {EmailSuggestions} from "../EmailSuggestions";
+import {contactMeasurement, inquiryCampaign} from "../analytics";
+import ContactNotice from "../ContactNotice";
 import Turnstile from "../plan-your-trip/Turnstile";
 
 // Email links keep the one-time credential in a fragment. Clear it before the
@@ -109,7 +111,8 @@ export default function EmailLogin({lang,next,previewLogin=false,signedIn=false}
     setVerificationNeeded(false);
     try{
       const res=await fetch("/api/travel",{method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify(payload),referrerPolicy:"origin",signal:AbortSignal.timeout(25000)});
+        body:JSON.stringify({...payload, ...contactMeasurement(),
+          ...(key?{}:{page:location.pathname,campaign:inquiryCampaign()})}),referrerPolicy:"origin",signal:AbortSignal.timeout(25000)});
       const result=res.ok&&!res.redirected?await res.json():null;
       if(result?.ok===true){
         if(key){
@@ -197,7 +200,7 @@ export default function EmailLogin({lang,next,previewLogin=false,signedIn=false}
     {!message&&<p>{key
       ? t("Confirm sign-in on this device. The link works once and expires after 15 minutes.","Подтвердите вход на этом устройстве. Ссылка действует один раз в течение 15 минут.", "Conferma l’accesso su questo dispositivo. Il link è valido una sola volta e scade dopo 15 minuti.", "Confirmez la connexion sur cet appareil. Le lien est valable une seule fois pendant 15 minutes.")
       : t("No password required. We’ll send you a single-use sign-in link.","Пароль не нужен. Отправим на почту одноразовую ссылку для входа.", "Non serve una password. Ti invieremo un link di accesso monouso.", "Aucun mot de passe nécessaire. Vous recevrez un lien de connexion à usage unique.")}</p>}
-    <p><a href={"/"+lang+"/privacy"}>{t("Privacy policy","Конфиденциальность", "Informativa sulla privacy", "Politique de confidentialité")}</a></p>
+    {!sent&&<p><ContactNotice lang={lang}/> <a href={"/"+lang+"/privacy"}>{t("Privacy policy","Конфиденциальность", "Informativa sulla privacy", "Politique de confidentialité")}</a></p>}
   </form>;
   if(!signedIn)return form;
   return <section className="mt-welcome mt-access mt-login">
