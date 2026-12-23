@@ -4,6 +4,7 @@ import {useId,useRef,useState} from "react";
 import {createPortal} from "react-dom";
 import type {ViaNight} from "@/lib/trip-budget/types";
 import {sharedPath} from "./links.mjs";
+import {messengerLinks, messengerPath} from "@/lib/travel/messenger-link.mjs";
 import "./share-link.css";
 
 type Props={
@@ -20,7 +21,8 @@ export default function ShareLink({lang,ids,guide,tour,days,km,nights,via}:Props
 
   function open(){
     // Freeze the itinerary on click. Nothing goes to a messenger until a link is chosen.
-    const path=sharedPath(lang,ids,{guide,tour,days,km,nights,via});
+    const original=sharedPath(lang,ids,{guide,tour,days,km,nights,via});
+    const path=original && (messengerPath(lang,original.slice(original.indexOf("#"))) || original);
     tell("");
     setLink(path?window.location.origin+path:"");
   }
@@ -36,6 +38,16 @@ export default function ShareLink({lang,ids,guide,tour,days,km,nights,via}:Props
     }
   }
   const message=ru?"Посмотрите мой маршрут по Кыргызстану в KyrgyzMap":lang === "fr" ? "Découvrez mon itinéraire au Kirghizistan sur KyrgyzMap" : lang === "it" ? "Guarda il mio itinerario in Kirghizistan su KyrgyzMap" : "See my Kyrgyzstan itinerary in KyrgyzMap";
+  const apps=messengerLinks(link ?? "",message);
+  async function send() {
+    if (!link) return;
+    try {
+      await navigator.share({url:link});
+    } catch (error) {
+      if (error instanceof Error && error.name==="AbortError") return;
+      tell(ru?"Выберите WhatsApp или Telegram ниже либо скопируйте ссылку.":lang==="fr"?"Choisissez WhatsApp ou Telegram ci-dessous ou copiez le lien.":lang==="it"?"Scegli WhatsApp o Telegram qui sotto oppure copia il link.":"Choose WhatsApp or Telegram below or copy the link.");
+    }
+  }
   return <>
     <button type="button" className="km-soft k360-share-trigger" aria-haspopup="dialog" onClick={open}>
       {ru?"Поделиться":lang === "fr" ? "Partager" : lang === "it" ? "Condividi" : "Share"}
@@ -55,8 +67,11 @@ export default function ShareLink({lang,ids,guide,tour,days,km,nights,via}:Props
           <button type="button" className="k360-share-copy" onClick={copy}>{ru?"Скопировать ссылку":lang === "fr" ? "Copier le lien" : lang === "it" ? "Copia link" : "Copy link"}</button>
           <p role="status">{notice}</p>
           <div className="k360-share-apps">
-            <a href={"https://wa.me/?text="+encodeURIComponent(message+"\n"+link)} target="_blank" rel="noopener noreferrer">WhatsApp ↗</a>
-            <a href={"https://t.me/share/url?url="+encodeURIComponent(link)+"&text="+encodeURIComponent(message)} target="_blank" rel="noopener noreferrer">Telegram ↗</a>
+            <a href={apps.whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp ↗</a>
+            <a href={apps.telegram} target="_blank" rel="noopener noreferrer">Telegram ↗</a>
+            {typeof navigator.share==="function" && <button type="button" onClick={send}>
+              {ru?"Другие приложения":lang==="fr"?"Autres applications":lang==="it"?"Altre app":"More apps"}
+            </button>}
           </div>
           <p>{ru?"Смета и личные данные останутся у вас. Изменение или удаление поездки не отменит ссылку."
             :lang === "fr" ? "Votre budget et vos données personnelles restent privés. Le lien restera actif même si vous modifiez ou supprimez le voyage." : lang === "it" ? "La stima e i tuoi dati personali restano privati. Modificare o eliminare il viaggio non disattiva il link." : "Your estimate and personal details stay private. Editing or deleting the trip won’t revoke the link."}</p>

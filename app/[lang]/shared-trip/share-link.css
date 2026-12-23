@@ -17,7 +17,8 @@
 .k360-share-head button {flex:none; width:44px; background:var(--k360-mist); font-size:24px}
 .k360-share-dialog .k360-share-copy {width:100%; margin:10px 0; background:var(--k360-pine); color:white}
 .k360-share-apps {flex-wrap:wrap}
-.k360-share-apps a {flex:1 1 110px; background:var(--k360-mist)}
+.k360-share-apps :is(a,button) {flex:1 1 110px; background:var(--k360-mist)}
+.k360-share-apps button {flex-basis:100%}
 .k360-share-dialog :is(button,a):hover {background:var(--k360-orange-hover); color:white}
 .mt .mt-budgets div .k360-share-trigger {font-size:14px; padding-inline:10px; color:var(--k360-pine)}
 @media(max-width:540px){

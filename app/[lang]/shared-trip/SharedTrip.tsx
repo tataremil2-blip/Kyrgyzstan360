@@ -1,6 +1,6 @@
 "use client";
 import SiteMark from "@/app/[lang]/SiteMark";
-import {useEffect,useSyncExternalStore} from "react";
+import {useEffect,useState,useSyncExternalStore} from "react";
 import Image from "next/image";
 import EmailLogin from "../my-travel/EmailLogin";
 import {sharedSummary} from "./links.mjs";
@@ -12,13 +12,27 @@ function subscribe(notify:()=>void) {
 const readHash=()=>window.location.hash;
 const serverHash=():string|null=>null;
 
-type Props={lang:"ru" | "en" | "it" | "fr";mode:"guest"|"active"|"expired"|"unavailable";previewLogin:boolean};
+type Props={lang:"ru" | "en" | "it" | "fr";mode:"guest"|"active"|"expired"|"unavailable";previewLogin:boolean;plan?:{hash:string;code:string}};
 
-export default function SharedTrip({lang,mode,previewLogin}:Props) {
+export default function SharedTrip({lang,mode,previewLogin,plan}:Props) {
   const ru=lang==="ru";
   const t=(en:string,russian:string, it: string, fr: string)=>lang === "ru" ? russian : lang === "fr" ? fr : lang === "it" ? it : en;
-  const hash=useSyncExternalStore(subscribe,readHash,serverHash);
+  const fragment=useSyncExternalStore(subscribe,readHash,serverHash);
+  const hash=plan?.hash ?? fragment;
   const summary=sharedSummary(hash??"");
+  function invitePath(target:string) {
+    if (plan) return "/"+target+"/r"+(plan.code?"?p="+plan.code:"");
+    return "/"+target+"/shared-trip"+(summary?hash:"");
+  }
+  const [copyNotice,setCopyNotice]=useState("");
+  async function copyInvite() {
+    try {
+      await navigator.clipboard.writeText(window.location.origin+invitePath(lang));
+      setCopyNotice(t("Link copied. Paste it in your browser.","Ссылка скопирована. Вставьте её в браузер.","Link copiato. Incollalo nel browser.","Lien copié. Collez-le dans votre navigateur."));
+    } catch {
+      setCopyNotice(t("Copy the link from the address bar.","Скопируйте ссылку из адресной строки.","Copia il link dalla barra degli indirizzi.","Copiez le lien dans la barre d’adresse."));
+    }
+  }
   const open=mode==="active"&&!!summary;
   useEffect(()=>{
     if(open&&hash)location.replace("/"+lang+"/map"+hash);
@@ -28,12 +42,12 @@ export default function SharedTrip({lang,mode,previewLogin}:Props) {
     <header>
       <a href={"/"+lang}><SiteMark/></a>
       <div>{(["en","ru","it","fr"] as const).filter(other=>other!==lang).map(other=>
-        <a key={other} href={"/"+other+"/shared-trip"+(summary?hash:"")} lang={other} hrefLang={other}> {other.toUpperCase()} </a>)}</div>
+        <a key={other} href={invitePath(other)} lang={other} hrefLang={other}> {other.toUpperCase()} </a>)}</div>
     </header>
     {hash===null||open ? <p role="status">{t("Opening itinerary…","Открываем маршрут…", "Apertura dell’itinerario…", "Ouverture de l’itinéraire…")}</p>
       : !summary ? <section className="mt-title">
         <h1>{t("Incomplete trip link","Ссылка на маршрут неполная", "Link del viaggio incompleto", "Lien de voyage incomplet")}</h1>
-        <p role="alert">{t("Ask the sender to copy and send the link again.","Попросите отправителя скопировать и отправить ссылку ещё раз.", "Chiedi a chi ti ha inviato il link di copiarlo e mandartelo di nuovo.", "Demandez à l’expéditeur de copier le lien et de vous le renvoyer.")}</p>
+        <p role="alert">{t("Open the full link from the original message or ask the sender to share it again.","Откройте ссылку целиком из исходного сообщения или попросите отправителя поделиться маршрутом ещё раз.", "Apri il link completo nel messaggio originale o chiedi di inviarlo di nuovo.", "Ouvrez le lien complet dans le message d’origine ou demandez à l’expéditeur de vous le renvoyer.")}</p>
         <a className="mt-link" href={"/"+lang+"/map"}>{t("Open map","Открыть карту", "Apri mappa", "Ouvrir la carte")} →</a>
       </section>
       : <div className="shared-itinerary">
@@ -65,6 +79,17 @@ export default function SharedTrip({lang,mode,previewLogin}:Props) {
             <p>{t("The first time you verify your email you get one free month of Premium. No automatic renewal.",
               "При первом подтверждении почты вы получите месяц Premium бесплатно. Без автопродления.", "Alla prima conferma dell’email ricevi un mese gratuito di Premium. Nessun rinnovo automatico.", "La première confirmation de votre adresse e-mail vous offre un mois de Premium, sans renouvellement automatique.")}</p>
             <EmailLogin key={hash} lang={lang} next={hash} previewLogin={previewLogin}/>
+            <details className="invite-help">
+              <summary>{t("Opening from WhatsApp or Telegram?", "Открыли из WhatsApp или Telegram?", "Hai aperto il link da WhatsApp o Telegram?", "Lien ouvert dans WhatsApp ou Telegram ?")}</summary>
+              <p>{t(
+                "If you’re already signed in elsewhere, copy the link and paste it into that browser. Otherwise, enter your email above and confirm sign-in from the email within 15 minutes.",
+                "Если уже входили в карту, скопируйте ссылку и откройте её в том же браузере. Если входите впервые, укажите почту выше и подтвердите вход по ссылке из письма в течение 15 минут.",
+                "Se hai già effettuato l’accesso, copia il link e aprilo nello stesso browser. Altrimenti inserisci la tua email qui sopra e conferma l’accesso dal messaggio entro 15 minuti.",
+                "Si vous avez déjà ouvert une session, copiez le lien dans le même navigateur. Sinon, saisissez votre e-mail ci-dessus et confirmez votre connexion dans les 15 minutes depuis le message reçu."
+              )}</p>
+              <button type="button" className="mt-link" onClick={copyInvite}>{t("Copy itinerary link","Скопировать ссылку на маршрут","Copia il link dell’itinerario","Copier le lien de l’itinéraire")}</button>
+              <p role="status">{copyNotice}</p>
+            </details>
           </>}
         </section>
       </div>}

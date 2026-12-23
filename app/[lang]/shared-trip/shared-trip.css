@@ -1,5 +1,10 @@
 .shared-trip header a {display:inline-flex;align-items:center;min-height:44px}
-.shared-trip header a:last-child {min-width:44px;justify-content:center}
+.shared-itinerary .invite-help { margin-top:var(--k360-space-3); border-top:1px solid var(--k360-line); font-size:14px }
+.shared-itinerary .invite-help summary { padding:12px 0; color:var(--k360-pine); font-weight:650; cursor:pointer; line-height:1.4 }
+.shared-itinerary .invite-help .mt-link { padding:8px 0; min-height:44px; color:var(--k360-pine); cursor:pointer; text-align:start; background:none; border:0; font:inherit; font-weight:650 }
+.shared-itinerary .invite-help p:empty { display:none }
+.shared-trip header > div {display:flex}
+.mt.shared-trip header > div a {min-width:clamp(36px,11vw,44px);justify-content:center;font-size:14px;letter-spacing:normal;color:var(--k360-pine)}
 .shared-itinerary {
   display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:stretch;
   margin-block:var(--k360-space-5);border-radius:var(--k360-radius);overflow:hidden;
