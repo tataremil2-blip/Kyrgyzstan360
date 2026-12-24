@@ -2,6 +2,9 @@
 export const placeSlugs = [
   "kel-suu", "song-kul", "ala-kul", "altyn-arashan", "tash-rabat",
   "ala-archa", "jeti-oguz", "enilchek", "skazka-canyon", "chon-kemin",
+  "bishkek", "burana-tower", "konorchek-canyons", "issyk-kul", "barskoon-waterfalls",
+  "karakol", "jyrgalan", "bokonbaevo", "osh", "sulaiman-too", "alay-valley",
+  "arslanbob", "sary-chelek", "naryn", "kalmak-ashuu",
 ] as const;
 
 export type PlaceSlug = (typeof placeSlugs)[number];

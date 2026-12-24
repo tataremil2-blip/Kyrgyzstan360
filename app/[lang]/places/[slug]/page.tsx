@@ -1,13 +1,14 @@
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { LocalizedAnchor } from "@/app/LocalizedLink";
-import { eastClips, tourClips } from "@/lib/field-clips";
+import { eastClips, tourClips, winterClips } from "@/lib/field-clips";
 import { isLocale } from "@/lib/i18n";
 import { isPlaceSlug, placeSlugs } from "@/lib/place-slugs";
 import { placeCopy, placeInfo, regions } from "@/lib/places/catalog";
 import { metadataFor } from "@/lib/seo";
 import { findGuide } from "@/lib/travel-guides";
 import { labels } from "../labels";
+import LakeChoice from "../LakeChoice";
 import { PlaceFrame, PlacePhoto } from "../PlaceFrame";
 
 type Props = PageProps<"/[lang]/places/[slug]">;
@@ -29,13 +30,16 @@ export default async function Place({ params }: Props) {
   const info = placeInfo[slug];
   const l = labels[lang];
   const area = regions.find(region => region.places.some(id => id === slug))!;
-  const clip = info.clip && [...tourClips, ...eastClips].find(c => c.id === info.clip);
+  const clip = info.clip && [...tourClips, ...eastClips, ...winterClips].find(c => c.id === info.clip);
   const guide = findGuide(info.guide)![lang];
   const enquiry = new URLSearchParams({ from: "/" + lang + "/places/" + slug, trip: l.request + " · " + p.name });
+  const gear = ["ala-kul", "ala-archa", "altyn-arashan", "alay-valley", "jyrgalan"].includes(slug);
+  const winter = ["enilchek", "karakol", "jyrgalan"].includes(slug);
   const links = [
     { href: info.tour, label: l.tour, name: info.tourLabel[lang] },
     { href: "/guides/" + info.guide, label: l.guide, name: guide.title },
-    { href: "/places/" + info.nearby, label: l.next, name: placeCopy[info.nearby][lang].name },
+    ...(slug === "kel-suu" ? [] : [{ href: "/places/" + info.nearby, label: l.next, name: placeCopy[info.nearby][lang].name }]),
+    ...(winter ? [{ href: "/experiences/skiing-freeride", label: l.winter, name: l.winterTours }] : []),
   ];
   return <PlaceFrame lang={lang} slug={slug}>
     <article>
@@ -75,6 +79,7 @@ export default async function Place({ params }: Props) {
             <div><h3>{l.advice}</h3><p>{p.tip}</p></div>
           </aside>
           <details><summary>{p.question}</summary><p>{p.answer}</p></details>
+          {(slug === "song-kul" || slug === "kel-suu") && <LakeChoice lang={lang} slug={slug} />}
         </div>
         <aside className="place-extra">
           {clip && <figure className="place-clip">
@@ -90,7 +95,7 @@ export default async function Place({ params }: Props) {
             </LocalizedAnchor>)}
             <div className="place-more">
               <LocalizedAnchor href="/places">{l.all} →</LocalizedAnchor>
-              {slug !== "kel-suu" && slug !== "tash-rabat" && <LocalizedAnchor href="/rent">{l.rent} →</LocalizedAnchor>}
+              {slug !== "kel-suu" && slug !== "tash-rabat" && <LocalizedAnchor href={gear ? "/rent/camping-gear" : "/rent"}>{gear ? l.gear : l.rent} →</LocalizedAnchor>}
             </div>
           </nav>
         </aside>

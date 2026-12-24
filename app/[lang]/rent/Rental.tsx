@@ -1,11 +1,7 @@
 import Image from "next/image";
 import { LocalizedAnchor } from "@/app/LocalizedLink";
 import { defaultRates } from "@/lib/trip-budget/default-rates";
-import LandingHeader from "../LandingHeader";
-import { rentalCopy } from "./rental-copy";
-import "../phase4-home.css";
-import "../landing.css";
-import "./rental.css";
+import { rentalCopy, rentalInquiry } from "./rental-copy";
 
 const models = [
   { id: "toyota", model: "Toyota Land Cruiser 100", photo: "/vehicles/land-cruiser-100.jpg" },
@@ -24,12 +20,9 @@ function EquipmentIcon({ bike }: { bike: boolean }) {
 export default function Rental({ lang }: { lang: keyof typeof rentalCopy }) {
   const c = rentalCopy[lang];
   const daily = defaultRates.cars.suv;
-  const inquiry = (trip: string) =>
-    "/plan-your-trip?" + new URLSearchParams({ from: "/" + lang + "/rent", trip }) + "#trip-form";
+  const inquiry = (trip: string) => rentalInquiry(lang, trip);
 
-  return <main className="k360-home k360-landing rental">
-    <LandingHeader lang={lang} guides />
-    <div className="k360-container">
+  return <>
       <section id="overview" className="rental-lead">
         <div>
           <p className="k360-kicker">{c.kicker}</p>
@@ -38,12 +31,12 @@ export default function Rental({ lang }: { lang: keyof typeof rentalCopy }) {
           <div className="rental-actions">
             <a href="#vehicles" className="k360-primary-button">{c.choose} <span aria-hidden="true">↓</span></a>
             <a href="#budget">{c.budgetLink} ↓</a>
-            {lang === "ru" && <>
-              <a href="#motorcycles">Мотоциклы ↓</a>
-              <a href="#gear">Снаряжение ↓</a>
-            </>}
           </div>
           <small>{c.price}</small>
+          <div className="rental-related">
+            <LocalizedAnchor href="/rent/motorcycles">{c.motoLink} →</LocalizedAnchor>
+            <LocalizedAnchor href="/rent/camping-gear">{c.gearLink} →</LocalizedAnchor>
+          </div>
         </div>
         <div className="rental-photo">
           <Image src="/field/jeep-road.webp" alt={c.heroAlt} fill preload sizes="(max-width: 760px) 100vw, (max-width: 1200px) 50vw, 565px" />
@@ -111,7 +104,7 @@ export default function Rental({ lang }: { lang: keyof typeof rentalCopy }) {
           {(["moto", "gear"] as const).map(key => <article key={key} id={key === "moto" ? "motorcycles" : "gear"}>
             <EquipmentIcon bike={key === "moto"} />
             <div>
-              <h3>{c[key]}</h3>
+              <h3><LocalizedAnchor href={key === "moto" ? "/rent/motorcycles" : "/rent/camping-gear"}>{c[key]} →</LocalizedAnchor></h3>
               <p>{key === "moto" ? c.motoNote : c.gearNote}</p>
               {key === "moto" && <LocalizedAnchor href="/guides/kyrgyzstan-motorcycle-rental">
                 {{ru: "Как арендовать мотоцикл в Бишкеке", fr: "Louer une moto à Bichkek", it: "Noleggiare una moto a Bishkek", en: "Renting a motorcycle in Bishkek"}[lang]} →
@@ -121,6 +114,5 @@ export default function Rental({ lang }: { lang: keyof typeof rentalCopy }) {
           </article>)}
         </div>
       </section>
-    </div>
-  </main>;
+  </>;
 }

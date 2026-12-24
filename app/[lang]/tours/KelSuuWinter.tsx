@@ -61,6 +61,20 @@ export default function KelSuuWinter({ lang }: { lang: Locale }) {
       <section>
         <h2>{lang === "fr" ? "Vos questions sur le lac Kel-Suu en hiver" : lang === "it" ? "Domande sul lago Kel-Suu in inverno" : ru ? "Частые вопросы" : "Questions about Kel-Suu in winter"}</h2>
         <div className="ski-weekend-faq">{t.faq.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div>
+        <ul className="ski-weekend-links">
+          <li><Link href="/places/kel-suu">{{
+            en: "Why the water level at Kel-Suu changes and when to plan a boat trip",
+            ru: "Почему меняется уровень воды в Кёль-Суу и когда можно покататься на лодке",
+            fr: "Pourquoi le niveau du lac Kel-Suu varie et quand prévoir une sortie en bateau",
+            it: "Perché cambia il livello del lago Kel-Suu e quando fare un giro in barca",
+          }[lang]}</Link></li>
+          <li><Link href="/places/naryn">{{
+            en: "A walk in Naryn before the drive to the lake",
+            ru: "Прогулка по Нарыну перед выездом к озеру",
+            fr: "Une promenade à Naryn avant de partir pour le lac",
+            it: "Una passeggiata a Naryn prima di partire per il lago",
+          }[lang]}</Link></li>
+        </ul>
       </section>
       <section>
         <h2>{lang === "fr" ? "Comparer les circuits d’hiver au Kirghizistan" : lang === "it" ? "Confronta i tour invernali in Kirghizistan" : ru ? "Другие зимние путешествия" : "Compare winter tours in Kyrgyzstan"}</h2>

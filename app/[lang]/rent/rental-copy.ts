@@ -1,3 +1,10 @@
+import type { Locale } from "@/lib/i18n";
+
+export function rentalInquiry(lang: Locale, trip: string) {
+  // The form recognises the rental category by its localised label and the rental hub URL.
+  return "/plan-your-trip?" + new URLSearchParams({ from: "/" + lang + "/rent", trip }) + "#trip-form";
+}
+
 export const rentalCopy = {
   ru: {
     kicker: "Кыргызстан · Без водителя",
@@ -35,6 +42,10 @@ export const rentalCopy = {
     privateTrip: "Индивидуальный тур на 6 дней",
     groupTrip: "Групповой тур на 7 дней",
     extras: "Мотоциклы и снаряжение",
+    motoLink: "Мотоциклы",
+    gearLink: "Снаряжение",
+    exampleTitle: "Пример заявки",
+    inquiryNote: "Запрос бесплатный. Бронирование согласуем отдельно.",
     moto: "Аренда мотоцикла в Бишкеке",
     motoNote: "Расскажите о своём опыте езды и укажите даты и маршрут. Проверим, какие мотоциклы и экипировка доступны.",
     gear: "Аренда снаряжения для похода",
@@ -80,6 +91,10 @@ export const rentalCopy = {
     privateTrip: "Private tour · 6 days",
     groupTrip: "Group tour · 7 days",
     extras: "Motorcycles and hiking gear",
+    motoLink: "Motorcycles",
+    gearLink: "Camping gear",
+    exampleTitle: "Sample request",
+    inquiryNote: "It’s free to ask. We’ll confirm any booking separately.",
     moto: "Motorcycle rental in Kyrgyzstan",
     motoNote: "Share your riding experience, dates and the roads you plan to ride so we can check suitable bikes and equipment.",
     gear: "Hiking and camping gear",
@@ -125,6 +140,10 @@ export const rentalCopy = {
     privateTrip: "Circuit privé · 6 jours",
     groupTrip: "En groupe · 7 jours",
     extras: "Moto et matériel de randonnée",
+    motoLink: "Motos",
+    gearLink: "Matériel de randonnée",
+    exampleTitle: "Exemple de demande",
+    inquiryNote: "La demande est gratuite et ne vaut pas réservation.",
     moto: "Location de moto au Kirghizistan",
     motoNote: "Indiquez votre expérience à moto, vos dates et les pistes envisagées pour que nous puissions vérifier les motos et les équipements disponibles.",
     gear: "Matériel de randonnée et de camping",
@@ -170,6 +189,10 @@ export const rentalCopy = {
     privateTrip: "Tour privato · 6 giorni",
     groupTrip: "Tour di gruppo · 7 giorni",
     extras: "Moto e attrezzatura da trekking",
+    motoLink: "Moto",
+    gearLink: "Attrezzatura da trekking",
+    exampleTitle: "Esempio di richiesta",
+    inquiryNote: "La richiesta è gratuita e non vincola alla prenotazione.",
     moto: "Noleggio moto in Kirghizistan",
     motoNote: "Raccontami la tua esperienza in moto, quando vuoi partire e quali piste vuoi percorrere. Controllerò quali moto e accessori sono disponibili.",
     gear: "Attrezzatura da trekking e campeggio",

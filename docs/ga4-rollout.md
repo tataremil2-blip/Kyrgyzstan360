@@ -1,9 +1,18 @@
 # GA4 and Google Ads release preparation
 
-## Places and rentals · Preview
+## Places and rentals · 2026-12-24
 
-- Keep Preview on a QA stream or leave measurement off. This change does not configure a Google account.
-- Before release, verify the existing redaction and automatic measurement settings below. After release, check for missing event-scoped dimensions for `article_id`, `place_id`, `request_type`, `rental_type`, `target_tour_id`, `tour_id`, `language` and `landing_path`. Register only the ones needed for reporting.
+Seven event-scoped dimensions were registered in the live GA4 property for `article_id`, `place_id`, `request_type`, `rental_type`, `target_tour_id`, `tour_id` and `landing_path`. The three detail reports are in Reports → Library.
+
+- **Заявки по источникам** filters on `trip_request_conversion`. Use session source / medium to compare acquisition. The event count represents accepted submissions with analytics consent, not unique CRM contacts.
+- **Достопримечательности и заявки** filters on a public place ID. Choose the event name as a second dimension to compare clicks and accepted submissions. A place ID can persist onto later page views, so use the page path for exact visit counts.
+- **Аренда и заявки** filters on the four allowed rental categories. Compare event names within each category. The categories for the new rental pages will appear on their page views and links once the preview is released.
+
+These are aggregate event reports, not ordered user funnels. Do not add their totals together. A rental enquiry can be attributed to a place and an article as well as its session source.
+
+## Verification
+
+- Keep Preview on a QA stream or leave measurement off. Verify the redaction and automatic measurement settings below before release.
 - Test in RU, EN, FR and IT. Accept analytics, open a guide, follow `rental_click`, choose a rental, then check `build_your_adventure_click`, `trip_request_viewed`, `trip_request_started`, `trip_request_submit_attempted` and one `trip_request_conversion` on fresh acceptance. The form events should retain the article slug, `request_type=rental` and `rental_type` of `car`, `motorcycle`, `equipment` or `other`. Only the accepted request counts as a lead.
 - Test a place page with and without consent. With consent, compare `place_id` on `page_view`, `tour_click`, `rental_click`, the form CTA, `map_open`, `map_info_click`, `whatsapp_click` and `telegram_click`. The hub has no place ID. `target_tour_id` identifies the linked tour when known. Messenger events measure clicks only.
 - A guide and place can both receive credit in one tab for up to 30 minutes through a continuous visit. A new campaign, unrelated page or withdrawal of consent breaks the chain. A full navigation needs a matching same-origin referrer. Check that form text, phone numbers, URL fragments, map stops and request references stay out of Google events.

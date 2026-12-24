@@ -61,6 +61,7 @@ body:has(.winter-page)>.language-switcher,body:has(.winter-page)>.mobile-site-he
 .winter-riding-notes p {
   margin: var(--k360-space-3) 0 0;
 }
+.winter-overview a,
 .winter-riding-notes a,
 .winter-alternatives a {
   color: var(--k360-pine);
@@ -68,6 +69,7 @@ body:has(.winter-page)>.language-switcher,body:has(.winter-page)>.mobile-site-he
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+.winter-overview a:hover,
 .winter-riding-notes a:hover,
 .winter-alternatives a:hover {
   color: var(--k360-orange-hover);

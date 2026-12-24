@@ -9,7 +9,7 @@ export const motorcycleGuide: TravelGuide = {
   image: "/journeys/12-days/winding-mountain-road.jpeg",
   imagePosition: "50% 62%",
   map: "/map?stops=bishkek,burana,bishkek",
-  related: "/rent#motorcycles",
+  related: "/rent/motorcycles",
   sources: [
     { label: "Cultural Heritage Center · Burana Tower", href: "https://artsandculture.google.com/story/PwVRxvxQ5h79rQ" },
     { label: "Motorcycle Safety Foundation · T-CLOCS", href: "https://msf-usa.org/documents/library/t-clocs-pre-ride-inspection-checklist/" },

@@ -756,6 +756,32 @@ test("the places hub and each public slug use safe paths and track only approved
   }
 });
 
+test("only the two public rental categories carry a place through to the accepted request", () => {
+  for (const lang of ["ru", "en", "fr", "it"]) {
+    for (const [category, type] of [["camping-gear", "equipment"], ["motorcycles", "motorcycle"]]) {
+      const a = setup();
+      const rent = "/" + lang + "/rent/";
+      a.consent("accepted");
+      a.navigate("/" + lang + "/places/karakol");
+      a.syncPublicAnalytics();
+      a.trackPublicLink(rent + "private", false);
+      a.trackPublicLink(rent + category + "?email=private", false);
+      assert.equal(a.events("rental_click").length, 1);
+      assert.equal(a.events("rental_click")[0].rental_type, type);
+      a.navigate(rent + category + "?phone=private");
+      a.syncPublicAnalytics();
+      assert.equal(a.events("page_view").at(-1).rental_type, type);
+      assert.equal(a.events("page_view").at(-1).page_location, origin + rent + category);
+      a.navigate("/" + lang + "/plan-your-trip");
+      a.trackAcceptedTripRequest(201, { reference, replayed: false }, lang, "", type);
+      const accepted = a.events("trip_request_conversion")[0];
+      assert.equal(accepted.place_id, "karakol");
+      assert.equal(accepted.rental_type, type);
+      assert.doesNotMatch(JSON.stringify(a.window.dataLayer), /private/);
+    }
+  }
+});
+
 test("a place can lead directly to the form, a tour or rental without losing a linked guide", () => {
   for (const via of ["/en/places/song-kul", "/en/rent", "/en/tours/individual"]) {
     const a = setup();

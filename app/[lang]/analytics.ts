@@ -58,7 +58,11 @@ function deactivate(browser: AnalyticsWindow, clearVisit: boolean) {
 }
 
 const enquiryPath = /^\/(?:en|ru|it|fr)\/plan-your-trip\/?$/;
-const rentalPath = /^\/(?:en|ru|it|fr)\/rent\/?$/;
+const rentalPath = /^\/(?:en|ru|it|fr)\/rent(?:\/(motorcycles|camping-gear))?\/?$/;
+function rentalCategory(path: string): RentalType | undefined {
+  const detail = rentalPath.exec(path)?.[1];
+  return detail === "motorcycles" ? "motorcycle" : detail === "camping-gear" ? "equipment" : undefined;
+}
 function tourPage(path: string) {
   return knownTour(path) || /^\/(?:en|ru|it|fr)\/(?:tours|journeys\/(?:12-days-kyrgyzstan|25-days-central-asia))\/?$/.test(path);
 }
@@ -218,7 +222,7 @@ function updateAnalytics() {
   if (lastPath !== url.pathname) {
     browser.gtag?.("event", "page_view", {
       send_to: id, page_location: location, page_referrer: referrer, landing_path: activeVisit.landingPath,
-      language: path.split("/")[1], ...content,
+      language: path.split("/")[1], ...content, ...rentalFields(rentalCategory(path)),
     });
     const category = path.split("/")[2];
     const view = category==="winter-freeride" ? "tour_view" : category === "guide-book" ? "guidebook_view" : (category === "tours" || category === "experiences") && path.endsWith("/detail") ? "tour_view" : undefined;
@@ -289,7 +293,7 @@ export function trackPublicLink(href: string, adventure: boolean) {
   } else if (adventure && enquiryPath.test(path)) {
     trackPublicEvent("build_your_adventure_click", lang);
   } else if (rentalPath.test(path)) {
-    trackPublicEvent("rental_click", lang);
+    trackPublicEvent("rental_click", lang, { rentalType: rentalCategory(path) });
   } else if (tourPage(path) && publicAnalyticsPath(path)) {
     trackPublicEvent("tour_click", lang, { targetPath: path });
   }
@@ -317,7 +321,7 @@ export function trackPublicEvent(name: PublicEvent, language: "en" | "ru" | "it"
     landing_path: context.visit.landingPath,
     tour_id: knownTour(new URL(context.browser.location.href).pathname),
     ...context.content,
-    ...rentalFields(rentalType),
+    ...rentalFields(rentalType ?? rentalCategory(context.browser.location.pathname)),
     ...(targetPath && { target_tour_id: knownTour(targetPath) }),
     ...(reason ? { reason } : {}),
     ...(stage ? { stage } : {}),

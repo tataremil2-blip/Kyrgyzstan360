@@ -4,7 +4,7 @@ export const lakes = {
   "kel-suu": {
     ru: {
       name: "Кёль-Суу",
-      title: "Озеро Кёль-Суу в Кыргызстане — скалы, лодки и пропуск",
+      title: "Озеро Кёль-Суу — когда ехать и как увидеть каньон с воды",
       description: "Почему меняется уровень воды в Кёль-Суу, что видно с берега и с лодки и как подготовиться к поездке из Нарына через погранзону.",
       intro: "За последним подъёмом в долине Кок-Кия скалы вдруг расступаются, и внизу показывается узкая полоса воды. На снимках Кёль-Суу в разные годы даже очертания берега могут не совпадать.",
       season: "Июль и август",
@@ -20,7 +20,7 @@ export const lakes = {
     },
     en: {
       name: "Kel-Suu",
-      title: "Kel-Suu Lake in Kyrgyzstan — water levels, boats and permits",
+      title: "Kel Suu Lake, Kyrgyzstan — boat trips, seasons and permits",
       description: "Find out why Kel-Suu Lake changes shape, what you can see by boat and how to arrange a guided visit from Naryn through the border zone.",
       intro: "On the last climb from Kok-Kiya, the lake stays hidden until you’re almost at the top. The shoreline below may look quite different from last year’s photographs.",
       season: "July and August",
@@ -36,7 +36,7 @@ export const lakes = {
     },
     fr: {
       name: "Kel-Suu",
-      title: "Lac Kel-Suu au Kirghizistan — niveau de l’eau et permis",
+      title: "Lac Kel-Suu au Kirghizistan — saisons, barque et permis",
       description: "Pourquoi le niveau du lac Kel-Suu varie-t-il ? Préparez la visite guidée depuis Naryn, le passage en zone frontalière et la sortie en bateau.",
       intro: "Depuis Kok-Kiya, il faut presque terminer la dernière montée pour apercevoir Kel-Suu. Entre les falaises, le rivage change parfois de forme d’une année à l’autre.",
       season: "Juillet et août",
@@ -52,7 +52,7 @@ export const lakes = {
     },
     it: {
       name: "Kel-Suu",
-      title: "Lago Kel-Suu in Kirghizistan — acqua, barche e permessi",
+      title: "Lago Kel-Suu in Kirghizistan — quando andare e gite in barca",
       description: "Scopri perché cambia il livello del lago Kel-Suu e come organizzare da Naryn la visita guidata nella zona di confine e il giro in barca.",
       intro: "Solo alla fine della salita da Kok-Kiya si intravede il lago. Fra le pareti di roccia, il profilo della riva può cambiare da un anno all’altro.",
       season: "Luglio e agosto",
@@ -70,7 +70,7 @@ export const lakes = {
   "song-kul": {
     ru: {
       name: "Сон-Куль",
-      title: "Озеро Сон-Куль — прогулки по джайлоо и птицы у берега",
+      title: "Озеро Сон-Куль — ночь в юрте, прогулки верхом и джайлоо",
       description: "Чем заняться на Сон-Куле после приезда в юрту. Вечерняя прогулка по пастбищам, утро с биноклем у озера и короткий выезд верхом.",
       intro: "У Сон-Куля есть два хороших времени для прогулки. Вечером выйдите на склон над юртами, а утром спуститесь к воде и послушайте, кто проснулся раньше пастухов.",
       season: "Июль и август",
@@ -86,7 +86,7 @@ export const lakes = {
     },
     en: {
       name: "Song-Kul",
-      title: "Song-Kul Lake — summer pastures, horse rides and birdlife",
+      title: "Song Kul Lake, Kyrgyzstan — yurts, horse rides and birdlife",
       description: "Spend an evening above the yurt camps at Song-Kul Lake, watch for birds at first light and plan a short horse ride from camp the next morning.",
       intro: "I like to see Song-Kul from two different heights. Walk up the slope above the yurts in the evening, then head down to the water at dawn to hear the first birds calling.",
       season: "July and August",
@@ -102,7 +102,7 @@ export const lakes = {
     },
     fr: {
       name: "Son-Koul",
-      title: "Lac Son-Koul — alpages, balades à cheval et oiseaux",
+      title: "Lac Son-Koul — nuit en yourte et balades à cheval",
       description: "Une nuit en yourte à Son-Koul et une balade à cheval au départ du camp. Où marcher le soir et comment observer les oiseaux au réveil.",
       intro: "Pour découvrir Son-Koul, je vous propose deux points de vue. Le soir, montez sur les pentes au-dessus des yourtes. À l’aube, descendez au bord de l’eau écouter les premiers cris des oiseaux.",
       season: "Juillet et août",
@@ -118,7 +118,7 @@ export const lakes = {
     },
     it: {
       name: "Song-Kul",
-      title: "Lago Song-Kul — pascoli, passeggiate a cavallo e uccelli",
+      title: "Lago Song-Kul — notte in yurta e passeggiate a cavallo",
       description: "Una notte in yurta sul lago Song-Kul, con una passeggiata al tramonto, il binocolo all’alba e un giro a cavallo dopo colazione.",
       intro: "A Song-Kul ti consiglio di cambiare prospettiva tra la sera e il mattino. Al tramonto sali sul pendio sopra le yurte, poi all’alba scendi verso il lago per sentire i primi richiami degli uccelli.",
       season: "Luglio e agosto",

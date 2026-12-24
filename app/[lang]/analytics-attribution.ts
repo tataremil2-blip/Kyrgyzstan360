@@ -54,6 +54,7 @@ export function publicAnalyticsPath(pathname: string) {
   if ((language !== "en" && language !== "ru" && language !== "it" && language !== "fr") || extra.length) return;
   if (!section) return `/${language}`;
   if (section==="payment" && (slug==="pending" || slug==="failed")) return `/${language}/payment/${slug}`;
+  if (section === "rent" && (slug === "motorcycles" || slug === "camping-gear")) return `/${language}/rent/${slug}`;
   if (!slug && publicSections.has(section)) return `/${language}/${section}`;
   if (section === "places" && publicPlaceId(pathname)) return `/${language}/places/${slug}`;
   if (section === "guides" && publicArticleId(pathname)) return `/${language}/guides/${slug}`;

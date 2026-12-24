@@ -35,7 +35,7 @@ export function PlacePhoto({ lang, slug, detail = false, preload = false }: {
   return <figure className="place-photo">
     <div>
       <Image fill src={image} alt={alt[lang]} style={{ objectPosition: position }} preload={preload}
-        sizes={detail ? "(max-width: 820px) 100vw, 570px" : "(max-width: 680px) 100vw, (max-width: 1100px) 48vw, 550px"} />
+        sizes={detail ? "(max-width: 820px) 100vw, 570px" : "(max-width: 680px) 100vw, (max-width: 980px) 48vw, (max-width: 1149px) 33vw, 225px"} />
     </div>
     {credit && <figcaption>
       <a href={credit.url} target="_blank" rel="noopener noreferrer">{credit.name}</a>

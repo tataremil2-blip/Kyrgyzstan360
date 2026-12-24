@@ -271,7 +271,7 @@ const copy = {
       ["Riding", "2 resort days · 2 planned cat-ski days"],
     ],
     introTitle: "Cat skiing in Jyrgalan and near Karakol",
-    intro: "On a cat-ski day, you ride uphill in the passenger cabin of a tracked snowcat, then ski or snowboard down with a guide. We plan one day in Karakol Gorge and one in Jyrgalan Valley. Your guide can change the route or the day’s activity if weather, snow stability or avalanche risk makes the original plan unsuitable.",
+    intro: <>Your first day on the lifts in <Link href="/places/karakol">Karakol</Link> helps your guide assess the group. On days four and five we plan to ride uphill in a snowcat and ski or snowboard down with a guide, first in Karakol Gorge and then in <Link href="/places/jyrgalan">Jyrgalan Valley</Link>. Your guide may change the route or the day’s activity depending on the weather, snow stability and avalanche risk.</>,
     dayByDay: "Your eight days in Kyrgyzstan",
     video: "Watch the expedition",
     included: "What’s included",
@@ -319,7 +319,7 @@ const copy = {
       ["Ski et snowboard", "2 jours en station · 2 jours de cat-ski prévus"],
     ],
     introTitle: "Le cat-ski à Jyrgalan et près de Karakol",
-    intro: "En cat-ski, vous montez dans la cabine d’une chenillette aménagée pour les passagers, puis vous redescendez hors-piste à ski ou en snowboard avec votre guide. Nous prévoyons une journée dans les gorges de Karakol et une autre dans la vallée de Jyrgalan. Si la météo, la stabilité du manteau neigeux ou le risque d’avalanche l’exigent, votre guide peut changer d’itinéraire ou proposer une autre activité.",
+    intro: <>La première journée sur les pistes de <Link href="/places/karakol">Karakol</Link> permet au guide d’évaluer le niveau du groupe. Les quatrième et cinquième jours, nous prévoyons de monter en dameuse et de redescendre hors-piste à ski ou en snowboard avec le guide, d’abord dans les gorges de Karakol puis dans la <Link href="/places/jyrgalan">vallée de Jyrgalan</Link>. Selon la météo, la stabilité du manteau neigeux et le risque d’avalanche, le guide peut changer d’itinéraire ou proposer une autre activité.</>,
     dayByDay: "Vos huit jours au Kirghizistan",
     video: "Le séjour en vidéo",
     included: "Le prix comprend",
@@ -367,7 +367,7 @@ const copy = {
       ["Sci e snowboard", "2 giorni in pista · 2 giorni di catski in programma"],
     ],
     introTitle: "Il catski a Jyrgalan e nei dintorni di Karakol",
-    intro: "Con il catski sali in quota nella cabina passeggeri di un gatto delle nevi e scendi in fuoripista con la guida, sugli sci o sullo snowboard. Abbiamo in programma una giornata nella gola di Karakol e una nella valle di Jyrgalan. Se il meteo, la stabilità del manto nevoso o il pericolo di valanghe lo richiedono, la guida può cambiare itinerario o proporre un’altra attività.",
+    intro: <>La prima giornata sulle piste di <Link href="/places/karakol">Karakol</Link> permette alla guida di valutare il livello del gruppo. Il quarto e il quinto giorno sono previste risalite in gatto delle nevi e discese in fuoripista con la guida, sugli sci o sullo snowboard, prima nella gola di Karakol e poi nella <Link href="/places/jyrgalan">valle di Jyrgalan</Link>. In base al meteo, alla stabilità del manto nevoso e al pericolo di valanghe, la guida può cambiare itinerario o proporre un’altra attività.</>,
     dayByDay: "I tuoi otto giorni in Kirghizistan",
     video: "Il viaggio in video",
     included: "Cosa comprende il prezzo",
@@ -410,7 +410,7 @@ const copy = {
     home: "Главная",
     facts: [["Длительность", "8 дней / 7 ночей"], ["Группа", "1–3 человека"], ["Маршрут", "Бишкек — Каракол — Бишкек"], ["Катание", "2 дня на трассах · 2 дня кэт-ски по плану"]],
     introTitle: "Кэт-ски в Каракольском ущелье и Жыргалане",
-    intro: "На четвёртый день планируем кататься в Каракольском ущелье, на пятый — в долине Жыргалан. Поднимаемся в пассажирской кабине ратрака, а спускаемся с гидом на лыжах или сноубордах. Гид выбирает склон с учётом видимости, состояния снега и лавинной обстановки. Если условия не позволяют выехать, меняем программу.",
+    intro: <>В первый день на трассах <Link href="/places/karakol">Каракола</Link> гид оценит уровень группы. На четвёртый день тура планируем кататься в Каракольском ущелье, на пятый — в <Link href="/places/jyrgalan">долине Жыргалан</Link>. Поднимаемся в пассажирской кабине ратрака, а спускаемся с гидом на лыжах или сноубордах. Гид выбирает склон с учётом видимости, состояния снега и лавинной обстановки. Если условия не позволяют выехать, меняем программу.</>,
     dayByDay: "Подробная программа",
     video: "Видео из экспедиции",
     included: "Что включено",
@@ -459,7 +459,7 @@ export default async function WinterFreeride({ params }: PageProps<"/[lang]/wint
     <div className="winter-shell"><nav className="winter-breadcrumbs" aria-label={lang === "fr" ? "Fil d’Ariane" : lang === "it" ? "Percorso di navigazione" : lang === "ru" ? "Хлебные крошки" : "Breadcrumbs"}><BackButton inline /><span>/</span><Link href="/">{t.home}</Link><span>/</span><span>{t.title}</span></nav><header className="winter-heading"><h1>{t.title}</h1><p>{t.subtitle}</p><dl>{t.facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></header><figure className="winter-hero"><Image src="/winter/expedition/group-ski-tour.jpg" alt={lang === "fr" ? "Un groupe de skieurs traverse une combe enneigée au Kirghizistan" : lang === "it" ? "Un gruppo di sciatori attraversa una conca innevata in Kirghizistan" : lang === "ru" ? "Группа райдеров на заснеженном склоне" : "A group of riders on a snowy mountainside"} fill priority sizes="(max-width: 800px) calc(100vw - 34px), 1160px" /></figure></div>
     <TourRouteMap route={getTourRoute("winter-freeride")!} lang={lang} />
     <article className="winter-content">
-      <section><h2>{t.introTitle}</h2><p>{t.intro}</p><p className="winter-suitability">{t.unsuitable}</p></section>
+      <section className="winter-overview"><h2>{t.introTitle}</h2><p>{t.intro}</p><p className="winter-suitability">{t.unsuitable}</p></section>
       <section>
         <h2>{t.dayByDay}</h2>
         <ol className="winter-itinerary">{itinerary[lang].map(([heading, paragraphs, overnight], index) => { const overview = itineraryOverview[lang][index]; return <li key={heading}><details open={index === 0}><summary><span className="winter-detail-day">{overview[0]}</span><span className="winter-detail-summary"><strong>{heading.replace(/^(?:Day|Jour|Giorno) \d+ — |^День \d+\. /, "")}</strong><small>{overview[1]} · {overnight || (lang === "fr" ? "jour de départ" : lang === "it" ? "giorno di partenza" : lang === "ru" ? "день вылета" : "departure day")}</small></span><i aria-hidden="true" /></summary><div className="winter-itinerary-detail">{paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</div></details></li>; })}</ol>
@@ -529,16 +529,20 @@ export default async function WinterFreeride({ params }: PageProps<"/[lang]/wint
         <h2>{t.alternatives}</h2>
         {lang === "fr" ? <>
           <p>Pour deux journées sur les pistes de Karakol, choisissez un week-end au ski <Link href="/tours/ski-weekend-bishkek">au départ de Bichkek</Link> ou <Link href="/tours/ski-weekend-almaty">au départ d’Almaty</Link>.</p>
-          <p>Vous préférez découvrir les montagnes sans skier ? L’<Link href="/tours/enilchek-winter-expedition">expédition de trois jours en 4×4 à Enilchek</Link> passe par Karakol et la vallée de Sary-Jaz.</p>
+          <p>Vous voyagez sans skis ? L’<Link href="/tours/enilchek-winter-expedition">expédition de trois jours dans la vallée de Sary-Jaz</Link> prévoit deux nuits à Karakol pour consacrer la deuxième journée à l’ancien village minier d’<Link href="/places/enilchek">Enilchek</Link>.</p>
+          <p>Plus exigeante, l’<Link href="/tours/kel-suu-winter-expedition">expédition de trois jours depuis Bichkek via Naryn</Link> se poursuit avec deux véhicules tout-terrain vers le <Link href="/places/kel-suu">lac Kel-Suu</Link>. La neige peut imposer un demi-tour. Pour les deux circuits, contactez-nous au moins 14 jours à l’avance pour les permis d’accès à la zone frontalière.</p>
         </> : lang === "it" ? <>
           <p>Per due giornate sulle piste di Karakol, scegli un weekend sulla neve <Link href="/tours/ski-weekend-bishkek">da Bishkek</Link> o <Link href="/tours/ski-weekend-almaty">da Almaty</Link>.</p>
-          <p>Preferisci esplorare le montagne senza sci? Il <Link href="/tours/enilchek-winter-expedition">tour di tre giorni in 4×4 a Enilchek</Link> passa per Karakol e la valle di Sary-Jaz.</p>
+          <p>Viaggi senza sci? Il <Link href="/tours/enilchek-winter-expedition">tour di tre giorni nella valle di Sary-Jaz</Link> prevede due notti a Karakol per dedicare il secondo giorno all’ex villaggio minerario di <Link href="/places/enilchek">Enilchek</Link>.</p>
+          <p>Per un viaggio più impegnativo scegli la <Link href="/tours/kel-suu-winter-expedition">spedizione di tre giorni da Bishkek via Naryn</Link>. Da Naryn si prosegue con due fuoristrada verso il <Link href="/places/kel-suu">lago Kel-Suu</Link>. La neve può costringerci a tornare indietro. Per entrambi i viaggi contattaci almeno 14 giorni prima per i permessi di accesso alla zona di confine.</p>
         </> : lang === "ru" ? <>
           <p>Чтобы провести два дня на трассах Каракола, выбирайте горнолыжные выходные <Link href="/tours/ski-weekend-bishkek">из Бишкека</Link> или <Link href="/tours/ski-weekend-almaty">из Алматы</Link>.</p>
-          <p>Хотите увидеть зимние горы без лыж? В <Link href="/tours/enilchek-winter-expedition">трёхдневной экспедиции в Энильчек на внедорожнике</Link> мы проедем через Каракол и долину Сары-Джаз.</p>
+          <p>Едете без лыж? В <Link href="/tours/enilchek-winter-expedition">трёхдневной экспедиции по долине Сары-Джаз</Link> обе ночи проведём в Караколе, а второй день посвятим поездке в бывший шахтёрский посёлок <Link href="/places/enilchek">Энильчек</Link>.</p>
+          <p>Более сложный вариант — <Link href="/tours/kel-suu-winter-expedition">три дня из Бишкека через Нарын</Link>. От Нарына едем на двух внедорожниках к <Link href="/places/kel-suu">озеру Кёль-Суу</Link>. Из-за снега иногда приходится разворачиваться раньше. Для обеих экспедиций нужны погранпропуска. Напишите нам минимум за 14 дней до поездки.</p>
         </> : <>
           <p>For two days on the pistes at Karakol, choose a ski weekend <Link href="/tours/ski-weekend-bishkek">from Bishkek</Link> or <Link href="/tours/ski-weekend-almaty">from Almaty</Link>.</p>
-          <p>Want to see the mountains without skiing? The <Link href="/tours/enilchek-winter-expedition">three-day winter 4×4 trip to Enilchek</Link> takes you through Karakol and the Sary-Jaz Valley.</p>
+          <p>Travelling without skis? Stay two nights in Karakol to explore the former mining village of <Link href="/places/enilchek">Enilchek</Link> on a <Link href="/tours/enilchek-winter-expedition">three-day trip through the Sary-Jaz Valley</Link>.</p>
+          <p>For a more demanding trip, the <Link href="/tours/kel-suu-winter-expedition">three-day expedition from Bishkek via Naryn</Link> uses two 4×4s to approach <Link href="/places/kel-suu">Lake Kel-Suu</Link>. Snow can cut the journey short. For either expedition, contact us at least 14 days ahead for border permits.</p>
         </>}
       </div>
     </section>

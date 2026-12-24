@@ -12,6 +12,7 @@ import { weekendImages } from "./winter-weekends";
 import {winterOffers,winterExperiencePath} from "./winter-offers";
 import { isPlaceSlug, placeSlugs } from "./place-slugs";
 import { placeCopy, placeIndex, placeInfo, regions } from "./places/catalog";
+import { rentalDetails } from "./rental-details";
 
 export const siteOrigin = "https://www.kyrgyzstan360.com";
 type Copy = { title: string; description: string };
@@ -145,6 +146,7 @@ function winterPlace(name: string, locale: Locale) {
 export function publicSeoEntries(): Record<string, Entry> {
   return {
     ...staticSeo,
+    ...rentalDetails,
     "/places": { ...placeIndex, image: placeInfo["kel-suu"].image },
     ...Object.fromEntries(placeSlugs.map(slug => [
       "/places/" + slug, { ...placeCopy[slug], image: placeInfo[slug].image } satisfies Entry,
@@ -230,6 +232,7 @@ export function pageSchema(locale: Locale, path: string) {
   );
   const parent = expedition ? (expedition.journal ? "/journeys" : "/tours")
     : winterStops ? winterExperiencePath : winterStory ? "/journeys"
+    : Object.hasOwn(rentalDetails, path) ? "/rent"
     : place ? "/places" : guide ? "/guides" : path === "/tours/group" || path === "/tours/individual" ? "/tours" : undefined;
   const collection = ["/tours", "/guides", "/journeys", "/places"].includes(path) || path === winterExperiencePath;
   const graph: Record<string, unknown>[] = [
@@ -240,6 +243,14 @@ export function pageSchema(locale: Locale, path: string) {
       { "@type": "ListItem", position: parent ? 3 : 2, name: copy.title, item: url },
     ] },
   ];
+  if (Object.hasOwn(rentalDetails, path)) {
+    graph[0].mainEntity = { "@id": url + "#rental" };
+    graph.push({
+      "@type": "Service", "@id": url + "#rental", name: copy.title, description: copy.description, url,
+      provider: { "@id": siteOrigin + "/#organization" }, areaServed: { "@type": "Country", name: "Kyrgyzstan" },
+      mainEntityOfPage: { "@id": url + "#webpage" },
+    });
+  }
   if (path === "/places") graph.push({
     "@type": "ItemList", name: copy.title,
     itemListElement: regions.flatMap(region => region.places).map((slug, index) => ({

@@ -53,6 +53,12 @@ export default function EnilchekWinter({ lang }: { lang: Locale }) {
         <h2>{lang === "fr" ? "Difficulté et sécurité" : lang === "it" ? "Difficoltà e sicurezza" : ru ? "Уровень сложности и безопасность" : "Difficulty and safety"}</h2>
         <p className="winter-suitability">{t.safety}</p>
         <ul className="ski-weekend-links">
+          <li><Link href="/places/enilchek">{{
+            en: "Visiting Enilchek’s mining village and planning a hot spring stop",
+            ru: "Что посмотреть в посёлке Энильчек и как спланировать поездку к горячим источникам",
+            fr: "Visiter le village minier d’Enilchek et prévoir une halte aux sources chaudes",
+            it: "Visitare il villaggio minerario di Enilchek e organizzare una sosta alle sorgenti termali",
+          }[lang]}</Link></li>
           <li><Link href="/guides/kyrgyzstan-travel-safety">{{
             en: "How to plan a mountain drive and share your route before losing signal",
             ru: "Как подготовиться к горной дороге и кому оставить маршрут до потери связи",

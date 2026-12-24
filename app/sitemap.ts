@@ -11,11 +11,12 @@ const lastEdit = new Map<string, string>([
   ...locales.flatMap(lang => [
     "", "/tours", "/tours/group", "/winter-freeride", "/tours/enilchek-winter-expedition",
   ].map(path => [canonical(lang, path), "2026-12-24"] as const)),
-  [canonical("ru", "/rent"), "2026-12-24"],
-  [canonical("ru", "/experiences/skiing-freeride"), "2026-12-24"],
+  ...locales.flatMap(lang => [
+    "/rent", "/rent/motorcycles", "/rent/camping-gear", "/experiences/mountains-hiking",
+    "/experiences/skiing-freeride", "/tours/kel-suu-winter-expedition",
+  ].map(path => [canonical(lang, path), "2026-12-24"] as const)),
   ...locales.map(lang => [canonical(lang, "/guides"), "2026-12-23"] as const),
   ...(["en", "fr", "it"] as const).flatMap(lang => [
-    "/experiences/skiing-freeride", "/tours/kel-suu-winter-expedition",
     "/journeys/freeride-in-jyrgalan", "/journeys/winter-adventures-kyrgyzstan",
     "/guides/karakol-jyrgalan-skiing", "/tours/ski-weekend-bishkek", "/tours/ski-weekend-almaty",
   ].map(path => [canonical(lang, path), "2026-12-23"] as const)),
@@ -25,9 +26,6 @@ const lastEdit = new Map<string, string>([
   [canonical("fr", "/experiences/4x4-expeditions"), "2026-12-22"],
   [canonical("it", "/tours/individual"), "2026-12-22"],
   [canonical("it", "/experiences/4x4-expeditions"), "2026-12-22"],
-  [canonical("en", "/rent"), "2026-12-22"],
-  [canonical("fr", "/rent"), "2026-12-22"],
-  [canonical("it", "/rent"), "2026-12-22"],
   [canonical("en", "/kyrgyzmap"), "2026-12-22"],
   [canonical("fr", "/kyrgyzmap"), "2026-12-22"],
   [canonical("it", "/kyrgyzmap"), "2026-12-22"],

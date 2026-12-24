@@ -41,6 +41,14 @@ test("guide sections lead to real local routes without repeating the sidebar or 
     };
     const page = compile(folder + "/page.tsx", id => modules[id] ?? { default: () => null }).default;
     const destinations = new Set();
+    for (const [slug, path] of [
+      ["kyrgyzstan-motorcycle-rental", "/rent/motorcycles"],
+      ["hiking-in-kyrgyzstan", "/rent/camping-gear"],
+      ["ala-kul-trek-karakol", "/rent/camping-gear"],
+    ]) {
+      const html = renderToStaticMarkup(await page({ params: Promise.resolve({ lang, slug }) }));
+      assert.equal(html.split('href="/' + lang + path + '"').length, 2, slug + " " + lang);
+    }
     for (const key of slugs.placeSlugs) {
       const slug = places.placeInfo[key].guide;
       const html = renderToStaticMarkup(await page({ params: Promise.resolve({ lang, slug }) }));

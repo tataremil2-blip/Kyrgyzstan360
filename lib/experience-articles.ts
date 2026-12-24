@@ -33,8 +33,10 @@ export function experienceArticle(slug: string, lang: Locale, previewGuidebook =
     alt: t("Река между еловыми склонами Алтын-Арашана", "A river winding through the forests of Altyn Arashan", "Un fiume che si snoda attraverso le foreste di Altyn Arashan", "Une rivière serpente dans les forêts d’Altyn Arashan"),
     action: t("Подобрать пеший маршрут", "Plan a hike", "Organizza un’escursione", "Préparer une randonnée"),
     contact: t(
-      "Сколько дней вы хотите идти и какой подъём для вас привычен? Я составлю маршрут или подскажу, с кем пойти в горы. У меня можно взять напрокат треккинговые палки, рюкзак и палатку. Напишите даты и количество человек.",
-      "Tell me how many days you have and how much climbing you’re used to. I can plan a route or suggest a local trekking operator. I also rent out hiking poles, backpacks and tents. Send me your dates and group size.", "Dimmi quanti giorni hai e quanto ti sei abituato a salire. Posso pianificare un percorso o suggerire un operatore di trekking locale. Escludo anche pali da trekking, zaini e tende. Mandami le tue date e le dimensioni del gruppo.", "Combien de jours avez-vous et quel dénivelé vous convient ? Je peux tracer un itinéraire ou vous recommander une agence de randonnée locale. Je loue aussi des bâtons de marche, des sacs à dos et des tentes. Indiquez-moi vos dates et le nombre de participants.",
+      "Сколько дней вы хотите идти и какой подъём для вас привычен? Я составлю маршрут или подскажу, с кем пойти в горы. Если нужны треккинговые палки, рюкзак или палатка, напишите даты и количество человек. Уточню, что можно взять напрокат.",
+      "Tell me how many days you have and how much climbing you’re used to. I can plan a route or suggest a local trekking operator. If you need trekking poles, backpacks or tents, send your dates and group size so I can check rental availability.",
+      "Quanti giorni hai a disposizione e che dislivello affronti di solito? Posso preparare un itinerario o consigliarti una guida locale. Se ti servono bastoncini, zaini o tende a noleggio, indicami le date e il numero di persone per verificare la disponibilità.",
+      "Combien de jours avez-vous et quel dénivelé vous convient ? Je peux tracer un itinéraire ou vous recommander une agence de randonnée locale. Pour louer des bâtons, des sacs à dos ou des tentes, indiquez-moi vos dates et le nombre de participants. Je vérifierai les disponibilités.",
     ),
     message: t("поход в Кыргызстане и аренда снаряжения", "a hike in Kyrgyzstan and gear rental", "un'escursione in Kirghizistan e noleggio attrezzatura", "une randonnée au Kirghizistan et la location de matériel"),
     guidebook: previewGuidebook ? t(
@@ -78,15 +80,15 @@ export function experienceArticle(slug: string, lang: Locale, previewGuidebook =
       {
         heading: t("Где купить или взять снаряжение", "Buying or renting gear", "Comprare o noleggiare attrezzatura", "Achat ou location de matériel"),
         paragraphs: [
-          t("В Бишкеке я бы начал с трёх спортивных магазинов ниже. Отдельные товары Decathlon можно заказать через местного продавца. Уточните срок доставки до поездки. Если палатка, палки или рюкзак нужны на несколько дней, напишите мне в WhatsApp или Telegram об аренде.", "In Bishkek I’d start with the three outdoor shops below. A local retailer also takes orders for some Decathlon products. Check delivery times before travelling. If you only need a tent, poles or a pack for a few days, message me on WhatsApp or Telegram about renting them.", "A Bishkek inizierei con i tre negozi all'aperto qui sotto. Un rivenditore locale prende anche ordini per alcuni prodotti Decathlon. Controllare i tempi di consegna prima di viaggiare. Se hai bisogno di una tenda, pali o un pacco per qualche giorno, mandami su WhatsApp o Telegram per noleggiarli.", "À Bichkek, je commencerais par les trois magasins de sport ci-dessous. Un revendeur local propose aussi certains articles Decathlon sur commande. Vérifiez les délais de livraison avant de partir. Pour louer une tente, des bâtons ou un sac à dos quelques jours, écrivez-moi sur WhatsApp ou Telegram."),
+          t("В Бишкеке я бы начал с трёх спортивных магазинов ниже. Отдельные товары Decathlon можно заказать через местного продавца. Уточните срок доставки до поездки. Если палатка, палки или рюкзак нужны на несколько дней, напишите мне в WhatsApp или Telegram об аренде.", "In Bishkek I’d start with the three outdoor shops below. A local retailer also takes orders for some Decathlon products. Check delivery times before travelling. If you only need a tent, poles or a pack for a few days, message me on WhatsApp or Telegram about renting them.", "A Bishkek inizierei dai tre negozi di articoli sportivi qui sotto. Un rivenditore locale accetta anche ordini per alcuni prodotti Decathlon. Verifica i tempi di consegna prima di partire. Se ti servono una tenda, dei bastoncini o uno zaino per qualche giorno, scrivimi su WhatsApp o Telegram per il noleggio.", "À Bichkek, je commencerais par les trois magasins de sport ci-dessous. Un revendeur local propose aussi certains articles Decathlon sur commande. Vérifiez les délais de livraison avant de partir. Pour louer une tente, des bâtons ou un sac à dos quelques jours, écrivez-moi sur WhatsApp ou Telegram."),
         ],
         links: [
           ["Gergert Sport", "https://gergert.kg/tourism"],
           ["Sport Expert", "https://sportexpert.kg/catalog/turizm/"],
-          [t("Аренда походного снаряжения", "Hiking gear rental", "Noleggio di attrezzatura da trekking", "Location de matériel de randonnée"), "/rent#gear"],
           [t("Тритон", "Triton", "Triton", "Triton"), "https://triton.kg/vse-dlya-turizma"],
           [t("Decathlon под заказ", "Decathlon by special order", "Decathlon per ordine speciale", "Decathlon sur commande"), "https://login.kg/decathlon-forclaz-mt100-8573829"],
-          [t("Спросить об аренде", "Ask about rentals", "Chiedere di affitti", "Louer du matériel"), "#contact-emil"],
+          [t("Аренда походного снаряжения в Бишкеке", "Camping gear rental in Bishkek", "Noleggio attrezzatura da trekking a Bishkek", "Location de matériel de randonnée à Bichkek"), "/rent/camping-gear"],
+          [t("Спросить об аренде", "Ask about rentals", "Chiedi informazioni sul noleggio", "Se renseigner sur la location"), "#contact-emil"],
         ],
       },
       {
@@ -216,7 +218,10 @@ export function experienceArticle(slug: string, lang: Locale, previewGuidebook =
         links: [[lang === "it" ? "Scopri KyrgyzMap e l’esportazione GPX" : "Découvrir KyrgyzMap et les exports GPX", "/kyrgyzmap"]] as ArticleLink[],
       }] : []),
     ],
-    more: [[t("Маршруты для 4×4", "More 4×4 routes", "Altri itinerari in 4×4", "Autres itinéraires en 4×4"), "/guides/kyrgyzstan-4x4-routes"]],
+    more: [
+      [t("Маршруты для 4×4", "More 4×4 routes", "Altri itinerari in 4×4", "Autres itinéraires en 4×4"), "/guides/kyrgyzstan-4x4-routes"],
+      [t("Аренда мотоцикла в Бишкеке", "Motorcycle rental in Bishkek", "Noleggio moto a Bishkek", "Location de moto à Bichkek"), "/rent/motorcycles"],
+    ],
   };
 
   if (slug === "silk-road-culture") return {

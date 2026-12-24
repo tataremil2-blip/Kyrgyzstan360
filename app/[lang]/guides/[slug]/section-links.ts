@@ -16,6 +16,12 @@ export const sectionLinks: Record<string, Partial<Record<number, SectionLink>>> 
       fr: "Deux semaines en voiture en passant par Bourana et Tchon-Kemin",
       it: "Due settimane in auto passando per Burana e Chong-Kemin",
     } },
+    10: { href: "/rent/motorcycles", label: {
+      en: "Motorcycle rental in Bishkek for a weekend in Chon-Kemin",
+      ru: "Аренда мотоцикла в Бишкеке для поездки в Чон-Кемин",
+      fr: "Louer une moto à Bichkek pour un week-end à Chon-Kemin",
+      it: "Noleggiare una moto a Bishkek per un weekend a Chon-Kemin",
+    } },
   },
   "kyrgyzstan-car-rental": {
     1: { href: "/guides/kyrgyzstan-14-day-itinerary", label: {
@@ -61,7 +67,21 @@ export const sectionLinks: Record<string, Partial<Record<number, SectionLink>>> 
       it: "Il giro del lago in cinque giorni a settembre con due notti a Karakol",
     } },
   },
+  "ala-kul-trek-karakol": {
+    3: { href: "/rent/camping-gear", label: {
+      en: "Rent a tent and sleeping bags in Bishkek before heading to Karakol",
+      ru: "Взять палатку и спальники напрокат в Бишкеке до выезда в Каракол",
+      fr: "Louer une tente et des sacs de couchage à Bichkek avant de partir pour Karakol",
+      it: "Noleggiare tenda e sacchi a pelo a Bishkek prima di partire per Karakol",
+    } },
+  },
   "hiking-in-kyrgyzstan": {
+    2: { href: "/rent/camping-gear", label: {
+      en: "Rent trekking poles and backpacks in Bishkek",
+      ru: "Прокат треккинговых палок и рюкзаков в Бишкеке",
+      fr: "Louer des bâtons et des sacs à dos à Bichkek",
+      it: "Noleggiare bastoncini da trekking e zaini a Bishkek",
+    } },
     4: { href: "/guides/kyrgyzstan-travel-safety#part-4", label: {
       en: "What to tell your host before heading out of phone range",
       ru: "Какое сообщение оставить хозяевам перед выходом из зоны связи",

@@ -29,8 +29,16 @@ main.place-page {
 .places-intro nav a:hover { background:var(--k360-mist) }
 .place-region { scroll-margin-top:95px; margin-bottom:40px }
 .place-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr)); gap:24px; margin-top:18px }
+@media (min-width:1150px) {
+  .place-grid { grid-template-columns:repeat(5,minmax(0,1fr)); gap:18px }
+  .place-tile h3 { font-size:20px; overflow-wrap:anywhere }
+}
 .place-tile { position:relative; display:flex; flex-direction:column }
-.place-tile-text { padding-top:15px; margin-top:auto }
+@media (min-width:681px) {
+  .place-tile .place-photo:not(:has(figcaption)) { padding-bottom:24px }
+  .place-tile .place-photo figcaption { min-height:24px; line-height:18px }
+}
+.place-tile-text { padding-top:15px }
 .place-tile h3 a { display:flex; align-items:center; justify-content:space-between; gap:8px }
 .place-tile h3 a::after { content:""; position:absolute; inset:0 }
 .place-tile :is(h3 a span,strong), .place-tile h3 a:hover, .places-intro nav span { color:var(--k360-orange-hover) }
@@ -56,6 +64,8 @@ main.place-page {
 .place-story details { padding:18px 0; border-block:1px solid var(--k360-line) }
 .place-story summary { font-size:18px; font-weight:700; cursor:pointer }
 .place-story summary::marker { color:var(--k360-orange) }
+.place-choice { margin-top:30px }
+.place-page .place-choice a { display:block; width:fit-content; margin-top:14px; white-space:normal; overflow-wrap:anywhere; line-height:1.4 }
 .place-extra { display:flex; flex-direction:column; gap:24px }
 .place-clip { align-self:center; width:min(100%,260px) }
 .place-clip video { display:block; width:100%; aspect-ratio:9/16; background:var(--k360-forest); border-radius:var(--k360-radius); object-fit:contain }

@@ -3,25 +3,30 @@ import type { PlaceSlug } from "../place-slugs";
 import { enilchekPhotoCredit, enilchekWinterPhotos } from "../enilchek-winter";
 import { lakes } from "./lakes";
 import { valleys } from "./valleys";
+import { north } from "./north";
+import { northInfo } from "./north-info";
+import { south } from "./south";
+import { southInfo } from "./south-info";
 import type { PlaceCopy } from "./types";
 
-export const placeCopy: Record<PlaceSlug, Record<Locale, PlaceCopy>> = { ...lakes, ...valleys };
+export const placeCopy: Record<PlaceSlug, Record<Locale, PlaceCopy>> = { ...lakes, ...valleys, ...north, ...south };
 
 type Localized = Record<Locale, string>;
 const tr = (ru: string, en: string, fr: string, it: string): Localized => ({ ru, en, fr, it });
 
 export const placeIndex = {
-  ru: { title: "Что посмотреть в Кыргызстане", description: "Десять мест от Ала-Арчи до Энильчека. Сравните сезоны, время на прогулку и дорогу, найдите подходящий тур или откройте маршрут на карте." },
-  en: { title: "Places to visit in Kyrgyzstan by region", description: "Explore ten places from Ala Archa to Enilchek. See how to get there, how much time to allow and when to go, with photos, maps and local advice." },
-  fr: { title: "Que voir au Kirghizistan par région ?", description: "D’Ala-Archa à Enilchek, dix lieux à découvrir au Kirghizistan. Comparez les saisons, les accès et le temps à prévoir avec les photos et conseils d’Emil." },
-  it: { title: "Cosa vedere in Kirghizistan, regione per regione", description: "Dieci luoghi da Ala Archa a Enilchek. Scopri come arrivare, quando partire e quanto tempo dedicare a ogni tappa, con foto, mappe e consigli di Emil." },
+  ru: { title: "Что посмотреть в Кыргызстане", description: "25 мест от Бишкека до Алайской долины. Сравните сезоны, время на прогулку и дорогу, найдите подходящий тур или откройте маршрут на карте." },
+  en: { title: "Places to visit in Kyrgyzstan by region", description: "Explore 25 places from Bishkek to the Alay Valley. See how to get there, how much time to allow and when to go, with photos, maps and local advice." },
+  fr: { title: "Que voir au Kirghizistan par région ?", description: "De Bichkek à la vallée de l’Alaï, découvrez 25 lieux au Kirghizistan. Comparez les saisons, les accès et le temps à prévoir avec les photos et conseils d’Emil." },
+  it: { title: "Cosa vedere in Kirghizistan, regione per regione", description: "25 luoghi da Bishkek alla valle dell’Alay. Scopri come arrivare, quando partire e quanto tempo dedicare a ogni tappa, con foto, mappe e consigli di Emil." },
 };
 
 export const regions = [
-  { id: "naryn", name: tr("Нарынская область", "Naryn region", "Région de Naryn", "Regione di Naryn"), places: ["kel-suu", "song-kul", "tash-rabat"] },
-  { id: "bishkek", name: tr("Из Бишкека", "From Bishkek", "Depuis Bichkek", "Da Bishkek"), places: ["ala-archa", "chon-kemin"] },
-  { id: "issyk-kul", name: tr("Южный берег Иссык-Куля", "South of Issyk-Kul", "Rive sud de l’Issyk-Koul", "Sponda sud dell’Issyk-Kul"), places: ["skazka-canyon", "jeti-oguz"] },
-  { id: "karakol", name: tr("Из Каракола", "From Karakol", "Depuis Karakol", "Da Karakol"), places: ["ala-kul", "altyn-arashan", "enilchek"] },
+  { id: "naryn", name: tr("Нарынская область", "Naryn region", "Région de Naryn", "Regione di Naryn"), places: ["kel-suu", "song-kul", "kalmak-ashuu", "naryn", "tash-rabat"] },
+  { id: "bishkek", name: tr("Бишкек и окрестности", "Bishkek and beyond", "Bichkek et ses environs", "Bishkek e dintorni"), places: ["bishkek", "ala-archa", "burana-tower", "chon-kemin", "konorchek-canyons"] },
+  { id: "issyk-kul", name: tr("Иссык-Куль и южный берег", "Issyk-Kul and its south shore", "Issyk-Koul et sa rive sud", "Issyk-Kul e la sponda sud"), places: ["issyk-kul", "bokonbaevo", "skazka-canyon", "barskoon-waterfalls", "jeti-oguz"] },
+  { id: "karakol", name: tr("Каракол и восток", "Karakol and the east", "Karakol et l’est du pays", "Karakol e l’est del Paese"), places: ["karakol", "jyrgalan", "ala-kul", "altyn-arashan", "enilchek"] },
+  { id: "south", name: tr("Юг и запад", "South and west", "Sud et ouest", "Sud e ovest"), places: ["osh", "sulaiman-too", "alay-valley", "arslanbob", "sary-chelek"] },
 ] satisfies Array<{ id: string; name: Localized; places: PlaceSlug[] }>;
 
 export type PlaceInfo = {
@@ -57,6 +62,8 @@ const commons = (file: string, name: string, version: "3.0" | "4.0") => ({
 
 // Guest links use public places or an existing shareable itinerary. Ala-Kul is a trek, not a driving destination.
 export const placeInfo: Record<PlaceSlug, PlaceInfo> = {
+  ...northInfo,
+  ...southInfo,
   "kel-suu": {
     image: "/field/kel-suu-cliffs.webp", clip: "kel-suu-boat", position: "50% 100%",
     alt: tr("Отражение отвесных скал в Кёль-Суу", "Steep cliffs reflected in Kel-Suu", "Reflets des falaises dans le lac Kel-Suu", "Pareti rocciose riflesse nel lago Kel-Suu"),

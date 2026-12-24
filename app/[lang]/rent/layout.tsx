@@ -1,14 +1,15 @@
 import { notFound } from "next/navigation";
 import { isLocale } from "@/lib/i18n";
-import { metadataFor, pageSchema } from "@/lib/seo";
-import SeoJsonLd from "@/app/[lang]/SeoJsonLd";
-export async function generateMetadata({ params }: LayoutProps<"/[lang]/rent">) {
-  const { lang } = await params;
-  if (!isLocale(lang)) notFound();
-  return metadataFor(lang, "/rent");
-}
+import LandingHeader from "../LandingHeader";
+import "../phase4-home.css";
+import "../landing.css";
+import "./rental.css";
+
 export default async function Layout({ children, params }: LayoutProps<"/[lang]/rent">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
-  return <><SeoJsonLd data={pageSchema(lang, "/rent")} />{children}</>;
+  return <main className="k360-home k360-landing rental">
+    <LandingHeader lang={lang} guides />
+    <div className="k360-container">{children}</div>
+  </main>;
 }

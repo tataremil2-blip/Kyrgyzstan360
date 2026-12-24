@@ -39,7 +39,16 @@ export default function SkiWeekend({ lang, slug }: { lang: Locale; slug: Weekend
     <section className="winter-inclusions"><div className="winter-shell winter-inclusion-grid"><div><h2>{lang === "fr" ? "Ce qui est inclus" : lang === "it" ? "Cosa comprende il prezzo" : ru ? "Что входит" : "What's included"}</h2><ul>{t.includes.map(item => <li key={item}>{item}</li>)}</ul></div><div><h2>{lang === "fr" ? "Non inclus" : lang === "it" ? "Cosa si paga a parte" : ru ? "Не входит" : "Not included"}</h2><ul>{t.excludes.map(item => <li key={item}>{item}</li>)}</ul><p>{t.extra}</p></div></div></section>
     <article className="winter-content">
       <section><h2>{t.customTitle}</h2><p>{t.custom}</p><Link className="k360-primary-button" href={plan(true)}>{lang === "fr" ? "Demander un séjour privé" : lang === "it" ? "Richiedi un viaggio privato" : ru ? "Запросить индивидуальный тур" : "Request a private trip"}</Link></section>
-      <section><h2>{lang === "fr" ? "Foire aux questions" : lang === "it" ? "Domande frequenti" : ru ? "Частые вопросы" : "Frequently asked questions"}</h2><div className="ski-weekend-faq">{t.faq.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div></section>
+      <section><h2>{lang === "fr" ? "Foire aux questions" : lang === "it" ? "Domande frequenti" : ru ? "Частые вопросы" : "Frequently asked questions"}</h2><div className="ski-weekend-faq">{t.faq.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div>
+        <ul className="ski-weekend-links">
+          <li><Link href="/places/karakol">{{
+            en: "An extra morning in Karakol for the Dungan Mosque and Small Bazaar",
+            ru: "Свободное утро в Караколе у Дунганской мечети и на Малом базаре",
+            fr: "Une matinée de plus à Karakol entre la mosquée doungane et le petit bazar",
+            it: "Una mattina in più a Karakol tra la moschea dungana e il Piccolo Bazar",
+          }[lang]}</Link></li>
+        </ul>
+      </section>
       <section><h2>{lang === "fr" ? "Autres circuits d’hiver" : lang === "it" ? "Altri tour invernali" : ru ? "Другие зимние туры" : "Other winter tours"}</h2><ul className="ski-weekend-links"><li><Link href={"/tours/" + other}>{weekendCopy(other, lang).title}</Link></li><li><Link href="/winter-freeride">{lang === "fr" ? "Freeride à Jyrgalan et Karakol · 8 jours" : lang === "it" ? "Freeride a Jyrgalan e Karakol — 8 giorni" : ru ? "Фрирайд в Джыргалане и Караколе — 8 дней" : "Jyrgalan & Karakol freeride — 8 days"}</Link></li>
         {!ru && <>
           <li><Link href="/guides/karakol-jyrgalan-skiing">{lang === "fr" ? "Comparer Karakol et Jyrgalan pour le ski" : lang === "it" ? "Sciare a Karakol o a Jyrgalan? Le due zone a confronto" : "Karakol and Jyrgalan ski areas compared"}</Link></li>

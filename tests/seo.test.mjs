@@ -24,11 +24,11 @@ const robots = load('app/robots.ts').default;
 const sitemap = load('app/sitemap.ts').default;
 const entries = seo.publicSeoEntries();
 
-test("regional place lists link ten distinct attractions with matching localized metadata and schema", () => {
+test("regional place lists link 25 distinct attractions with matching localized metadata and schema", () => {
   const { placeSlugs, isPlaceSlug } = load("lib/place-slugs.ts");
   const { regions, placeIndex, placeCopy, placeInfo } = load("lib/places/catalog.ts");
   const ordered = regions.flatMap(region => region.places);
-  assert.equal(ordered.length, 10);
+  assert.equal(ordered.length, 25);
   assert.equal(new Set(ordered).size, ordered.length);
   assert.equal(new Set(regions.map(r => r.id)).size, regions.length);
   for (const ids of [placeSlugs, Object.keys(placeInfo), Object.keys(placeCopy)]) {
@@ -91,7 +91,7 @@ test("regional place lists link ten distinct attractions with matching localized
 test("place photos, credits, video captions and onward links resolve to public resources", () => {
   const { placeInfo, placeCopy } = load("lib/places/catalog.ts");
   const { findGuide } = load("lib/travel-guides.ts");
-  const { tourClips, eastClips } = load("lib/field-clips.ts");
+  const { tourClips, eastClips, winterClips } = load("lib/field-clips.ts");
   const tours = load("lib/trip-pdf/tour-routes.json").default;
   const points = load("lib/trip-pdf/catalog.json").default.points;
   for (const [slug, info] of Object.entries(placeInfo)) {
@@ -103,7 +103,7 @@ test("place photos, credits, video captions and onward links resolve to public r
       assert.match(credit.license, /^CC BY-SA [34]\.0$/);
       assert.equal(credit.terms, "https://creativecommons.org/licenses/by-sa/" + credit.license.split(" ").at(-1) + "/");
     }
-    const clip = [...tourClips, ...eastClips].find(c => c.id === info.clip);
+    const clip = [...tourClips, ...eastClips, ...winterClips].find(c => c.id === info.clip);
     if (info.clip) {
       assert.ok(clip, info.clip);
       for (const ending of [".mp4", "-poster.webp"]) assert.ok(existsSync("public/field/" + clip.id + ending), clip.id + ending);
@@ -599,7 +599,36 @@ test('rental landing pages have distinct local search titles, alternates and edi
     assert.ok(meta.title.includes(city) && meta.title.includes('4×4'));
     assert.match(meta.description, /Land Cruiser 100.+Lexus LX 470/);
     assert.notEqual(meta.title, seo.metadataFor(lang, '/guides/kyrgyzstan-car-rental').title);
-    assert.equal(rentalUrls.find(item => item.url === url).lastModified, lang === 'ru' ? '2026-12-24' : '2026-12-22');
+    assert.equal(rentalUrls.find(item => item.url === url).lastModified, '2026-12-24');
+  }
+});
+
+test("rental services have a dedicated localized page, category, provider and breadcrumb", () => {
+  const { rentalDetails } = load("lib/rental-details.ts");
+  const { publicAnalyticsPath } = load("app/[lang]/analytics-attribution.ts");
+  const pages = new Map(sitemap().map(page => [page.url, page]));
+  for (const path of ["/rent/motorcycles", "/rent/camping-gear"]) {
+    const detail = rentalDetails[path];
+    assert.ok(entries[detail.guide]);
+    assert.ok(existsSync("public" + detail.image));
+    for (const lang of ["en", "ru", "it", "fr"]) {
+      const url = seo.canonical(lang, path);
+      const meta = seo.metadataFor(lang, path);
+      assert.equal(meta.alternates.canonical, url);
+      assert.equal(meta.description, detail[lang].description);
+      assert.notEqual(meta.title, seo.metadataFor(lang, detail.guide).title);
+      assert.equal(meta.alternates.languages["x-default"], seo.canonical("en", path));
+      assert.equal(pages.get(url)?.lastModified, "2026-12-24");
+      const graph = seo.pageSchema(lang, path)["@graph"];
+      const service = graph.find(node => node["@type"] === "Service");
+      assert.equal(service.provider["@id"], seo.siteOrigin + "/#organization");
+      assert.equal(service["@id"], graph[0].mainEntity["@id"]);
+      assert.equal(service.url, url);
+      assert.equal(graph[1].itemListElement[1].item, seo.canonical(lang, "/rent"));
+      assert.equal(publicAnalyticsPath("/" + lang + path), "/" + lang + path);
+      assert.equal(publicAnalyticsPath("/" + lang + path + "/private"), undefined);
+      assert.equal(publicAnalyticsPath("/" + lang + "/rent/private"), undefined);
+    }
   }
 });
 
@@ -612,7 +641,7 @@ test("experience links lead to rental and photography pages in every language", 
     assert.equal(crumbs.itemListElement[0].name, homes[lang]);
     for (const [slug, target] of [
       ["4x4-expeditions", "/rent#vehicles"],
-      ["mountains-hiking", "/rent#gear"],
+      ["mountains-hiking", "/rent/camping-gear"],
       ["mountains-hiking", "/experiences/nature-photography"],
     ]) {
       const story = experienceArticle(slug, lang);
@@ -793,7 +822,7 @@ test('English winter trips, comparison guide and journals have distinct search i
     const url = seo.canonical('en', path);
     const meta = seo.metadataFor('en', path);
     assert.equal(meta.alternates.canonical, url);
-    assert.equal(dates.get(url), ['/winter-freeride', '/tours/enilchek-winter-expedition'].includes(path) ? '2026-12-24' : '2026-12-23');
+    assert.equal(dates.get(url), [hub, '/winter-freeride', '/tours/enilchek-winter-expedition', '/tours/kel-suu-winter-expedition'].includes(path) ? '2026-12-24' : '2026-12-23');
     for (const lang of ['en', 'ru', 'it', 'fr']) {
       assert.equal(meta.alternates.languages[lang], seo.canonical(lang, path));
     }
@@ -842,7 +871,7 @@ test('French and Italian winter search pages link to local tips, dates and route
       const meta = seo.metadataFor(lang, path);
       assert.equal(meta.alternates.canonical, url);
       assert.equal(meta.alternates.languages['x-default'], seo.canonical('en', path));
-      assert.equal(dates.get(url), ['/winter-freeride', '/tours/enilchek-winter-expedition'].includes(path) ? '2026-12-24' : '2026-12-23');
+      assert.equal(dates.get(url), [hub, '/winter-freeride', '/tours/enilchek-winter-expedition', '/tours/kel-suu-winter-expedition'].includes(path) ? '2026-12-24' : '2026-12-23');
       assert.notEqual(meta.description, entries[path].en.description);
       const graph = seo.pageSchema(lang, path)['@graph'];
       if (tours.includes(path)) {
