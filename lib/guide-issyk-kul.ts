@@ -1,7 +1,7 @@
 import type { TravelGuide } from "./travel-guides";
 
 export const issykKulGuide: TravelGuide = {
-  published: "2026-12-20", updated: "2026-12-20",
+  published: "2026-12-20", updated: "2026-12-24",
   inquiry: {
     ru: { label: "Подобрать маршрут по Иссык-Кулю", context: "Хочу съездить из Бишкека на Иссык-Куль и в Каракол. Помогите выбрать берег, остановки и ночёвки под наши даты и бюджет." },
     en: { label: "Plan my Issyk-Kul trip", context: "I’d like to travel from Bishkek to Issyk-Kul and Karakol. Please help me choose a shore, stops and overnight stays for our dates and budget." }, fr: { label: "Planifiez mon voyage d’Issyk-Koul", context: "J’aimerais voyager de Bichkek à Issyk-Koul et Karakol. Aidez-moi à choisir un rivage, des arrêts et des nuitées pour nos dates et notre budget." }, it: { label: "Organizza il mio viaggio Issyk-Kul", context: "Vorrei viaggiare da Bishkek a Issyk-Kul e Karakol. Per favore, aiutami a scegliere una spiaggia, fermate e pernottamenti per le nostre date e budget." },

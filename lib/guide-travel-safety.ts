@@ -6,7 +6,7 @@ const trail = { src: "/field/trail-in-the-mist.webp", position: "50% 65%" };
 export const safetyGuide: TravelGuide = {
   slug: "kyrgyzstan-travel-safety",
   published: "2026-12-23",
-  updated: "2026-12-23",
+  updated: "2026-12-24",
   image: "/journeys/12-days/mountain-rain.jpeg",
   imagePosition: "50% 52%",
   map: "/map?stops=bishkek,alaarcha,bishkek",

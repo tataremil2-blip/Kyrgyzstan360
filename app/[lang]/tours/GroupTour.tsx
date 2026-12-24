@@ -61,7 +61,7 @@ export default async function GroupTour({ lang }: { lang: Locale }) {
       <section className="hl-intro">
         <div>
           <p className="k360-kicker">{t("Групповой тур · от 3 человек", "Bishkek round trip · 3 or more guests", "Da Bishkek · Minimo 3 partecipanti", "En groupe · Dès 3 voyageurs · Bichkek")}</p>
-          <h1>{t("По Кыргызстану на внедорожниках", "Group jeep tour in Kyrgyzstan", "Tour di gruppo in 4×4 in Kirghizistan", "Circuit en 4×4 au Kirghizistan")}</h1>
+          <h1>{t("Групповой джип-тур по Кыргызстану за 7 дней", "Group jeep tour in Kyrgyzstan", "Tour di gruppo in 4×4 in Kirghizistan", "Circuit en groupe en 4×4 au Kirghizistan")}</h1>
           <p>{t("Из Бишкека отправимся к юртам на Сон-Куле. Через два перевала доберёмся до караван-сарая Таш-Рабат, а оттуда поедем к скалам Кель-Суу. На Иссык-Куле познакомимся с беркутчи и встретим закат у красных скал Джеты-Огуза.",
             "Join us in Bishkek for a week by 4×4. Sleep in a yurt at Song-Kul, cross two mountain passes to Tash Rabat and walk to Lake Kel-Suu. On the way back, meet an eagle hunter on the south shore of Issyk-Kul.", "Partiamo da Bishkek per dormire in yurta sul lago Song-Kul. Dopo i passi di Moldo-Ashuu e Mels ci fermiamo al caravanserraglio di Tash Rabat. Da lì proseguiamo verso il lago Kel-Suu. Sulla riva sud dell’Issyk-Kul un berkutchi ci presenterà la sua aquila reale.", "Au départ de Bichkek, dormez sous la yourte au bord du Son-Koul. Nous franchirons les cols de Moldo-Ashuu et de Mels pour rejoindre le caravansérail de Tach Rabat, puis le lac Kel-Suu. Sur la rive sud de l’Issyk-Koul, un berkoutchi nous présentera son aigle royal.")}</p>
           <ul className="hl-facts">
@@ -136,7 +136,7 @@ export default async function GroupTour({ lang }: { lang: Locale }) {
       </div>
     </section>
 
-    {lang !== "ru" && <JeepTourQuestions lang={lang} tour="group" />}
+    <JeepTourQuestions lang={lang} tour="group" />
     <GroupDepartureCalendar departures={groupDepartures} duration={duration} amount={offer.amount} />
     <TripCallout id="booking" eyebrow={t("Групповой тур · май — сентябрь 2027", "Group tour · May – September 2027", "Tour di gruppo · maggio – settembre 2027", "Circuit en groupe · de mai à septembre 2027")}
       heading={t("Оставить заявку", "Request a place", "Richiedi un posto", "Demander une place")}

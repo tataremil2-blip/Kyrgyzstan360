@@ -25,6 +25,27 @@ body:has(.tour-index) > :is(.mobile-site-header, .language-switcher, .back-butto
   opacity: 1;
 }
 .tour-index .catalog-intro nav a:hover { background: var(--k360-pine); color: white; }
+.tour-index .catalog-winter-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--k360-space-4);
+  margin-top: var(--k360-space-2);
+}
+.tour-index .catalog-winter-choices a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--k360-pine);
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.4;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--k360-line);
+}
+.tour-index .catalog-winter-choices a:is(:hover, :focus-visible) {
+  text-decoration-color: var(--k360-orange);
+}
 .tour-index .catalog-grid {
   display: grid;
   grid-template-columns: repeat(6,minmax(0,1fr));

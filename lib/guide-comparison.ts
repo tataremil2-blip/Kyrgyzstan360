@@ -10,7 +10,7 @@ const cliffs = {
 
 export const comparisonGuide: TravelGuide = {
   slug: "kyrgyzstan-self-drive-or-guided",
-  published: "2026-12-20", updated: "2026-12-23",
+  published: "2026-12-20", updated: "2026-12-24",
   inquiry: {
     ru: { label: "Сравнить варианты на мои даты", context: "Хотим за пять дней съездить из Бишкека через Чолпон-Ату и Каракол к скалам «Семь Быков» и обратно. Помогите сравнить аренду внедорожника и джип-тур с водителем-гидом на наши даты с одинаковыми ночёвками и питанием." },
     en: { label: "Compare both options for my dates", context: "We have five days to travel from Bishkek to the Seven Bulls via Cholpon-Ata and Karakol and back. Please quote a rental 4×4 and a private jeep tour with a driver-guide for our dates, allowing for the same meals and overnight stays." },

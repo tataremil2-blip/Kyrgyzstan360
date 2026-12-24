@@ -16,7 +16,7 @@ const cliffs = { src: "/field/seven-bulls.webp", position: "50% 51%" };
 export const shoulderGuide: TravelGuide = {
   slug: "kyrgyzstan-may-or-september",
   published: "2026-12-23",
-  updated: "2026-12-23",
+  updated: "2026-12-24",
   image: "/field/jeti-oguz-forest.webp",
   imagePosition: "50% 71%",
   map: "/map?stops=bishkek,cholpon-ata,karakol,seven-bulls,bokonbaevo,bishkek",

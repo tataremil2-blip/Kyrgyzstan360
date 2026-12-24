@@ -38,6 +38,10 @@ export default function Rental({ lang }: { lang: keyof typeof rentalCopy }) {
           <div className="rental-actions">
             <a href="#vehicles" className="k360-primary-button">{c.choose} <span aria-hidden="true">↓</span></a>
             <a href="#budget">{c.budgetLink} ↓</a>
+            {lang === "ru" && <>
+              <a href="#motorcycles">Мотоциклы ↓</a>
+              <a href="#gear">Снаряжение ↓</a>
+            </>}
           </div>
           <small>{c.price}</small>
         </div>
@@ -110,7 +114,7 @@ export default function Rental({ lang }: { lang: keyof typeof rentalCopy }) {
               <h3>{c[key]}</h3>
               <p>{key === "moto" ? c.motoNote : c.gearNote}</p>
               {key === "moto" && <LocalizedAnchor href="/guides/kyrgyzstan-motorcycle-rental">
-                {{fr: "Louer une moto à Bichkek", it: "Noleggiare una moto a Bishkek", en: "Renting a motorcycle in Bishkek"}[lang]} →
+                {{ru: "Как арендовать мотоцикл в Бишкеке", fr: "Louer une moto à Bichkek", it: "Noleggiare una moto a Bishkek", en: "Renting a motorcycle in Bishkek"}[lang]} →
               </LocalizedAnchor>}
               <LocalizedAnchor data-build-adventure href={inquiry(c[key])} aria-label={c.extraLink + " · " + c[key]}>{c.extraLink} →</LocalizedAnchor>
             </div>

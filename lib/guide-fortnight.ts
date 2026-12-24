@@ -10,7 +10,7 @@ const cliffs = { src: "/field/seven-bulls.webp", position: "50% 52%" };
 export const fortnightGuide: TravelGuide = {
   slug: "kyrgyzstan-14-day-itinerary",
   published: "2026-12-23",
-  updated: "2026-12-23",
+  updated: "2026-12-24",
   image: "/journeys/12-days/son-kul-lake.jpeg",
   imagePosition: "50% 58%",
   map: `/map?stops=${loop},${pass},sonkol,${pass},kochkor,bishkek`,

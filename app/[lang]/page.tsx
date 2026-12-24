@@ -34,7 +34,10 @@ const homeActivities: HomeActivity[] = [
 const copy = {
   ru: {
     introTitle: "Центральная Азия в вашем ритме",
-    introText: "Присоединяйтесь к группе или отправляйтесь в горы своей компанией. Выберите программу и посмотрите маршрут по дням.",
+    introText: "Как хотите поехать по Кыргызстану?",
+    group: "С группой на джипах на 7 дней",
+    rental: "За рулём арендованного 4×4",
+    winter: "Зимой на фрирайд в Жыргалан",
     seeTours: "Посмотреть готовые туры",
     plan: "Спланировать поездку",
     countries: "Кыргызстан · Казахстан · Узбекистан · Таджикистан",
@@ -52,7 +55,10 @@ const copy = {
   },
   en: {
     introTitle: "Central Asia, your way",
-    introText: "Join a group or head into the mountains on a private trip. Pick a tour to see where each day takes you.",
+    introText: "How would you like to explore Kyrgyzstan?",
+    group: "Join a 7-day group jeep tour",
+    rental: "Rent a 4×4 in Bishkek",
+    winter: "Go cat skiing in Jyrgalan",
     seeTours: "Browse all tours",
     plan: "Plan your trip",
     countries: "Kyrgyzstan · Kazakhstan · Uzbekistan · Tajikistan",
@@ -70,7 +76,10 @@ const copy = {
   },
   fr: {
     introTitle: "L’Asie centrale à votre rythme",
-    introText: "Partez en petit groupe ou entre proches. Choisissez un circuit pour découvrir le programme jour par jour.",
+    introText: "Comment découvrir le Kirghizistan ?",
+    group: "Partir 7 jours en groupe en 4×4",
+    rental: "Louer un 4×4 à Bichkek",
+    winter: "Faire du cat ski à Jyrgalan",
     seeTours: "Tous les circuits",
     plan: "Préparer mon voyage",
     countries: "Kirghizistan · Kazakhstan · Ouzbékistan · Tadjikistan",
@@ -88,7 +97,10 @@ const copy = {
   },
   it: {
     introTitle: "L’Asia centrale al tuo ritmo",
-    introText: "Unisciti a un gruppo o parti per le montagne con chi vuoi tu. Scegli il tour e scopri il programma giorno per giorno.",
+    introText: "Come vuoi esplorare il Kirghizistan?",
+    group: "Unisciti al tour di gruppo di 7 giorni in 4×4",
+    rental: "Noleggia un 4×4 a Bishkek",
+    winter: "Prova il catski a Jyrgalan",
     seeTours: "Vedi tutti i tour",
     plan: "Organizza il tuo viaggio",
     countries: "Kirghizistan · Kazakistan · Uzbekistan · Tagikistan",
@@ -213,7 +225,12 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
     <section className="k360-intro k360-container home-tours" aria-labelledby="home-tours-title">
       <div>
         <h2 id="home-tours-title">{text.introTitle}</h2>
-        <p>{text.introText}</p>
+        <p id="home-tour-choice">{text.introText}</p>
+        <ul className="home-tour-options" aria-labelledby="home-tour-choice">
+          <li><LocalizedAnchor href="/tours/group">{text.group} <span aria-hidden="true">→</span></LocalizedAnchor></li>
+          <li><LocalizedAnchor href="/rent">{text.rental} <span aria-hidden="true">→</span></LocalizedAnchor></li>
+          <li><LocalizedAnchor href="/winter-freeride">{text.winter} <span aria-hidden="true">→</span></LocalizedAnchor></li>
+        </ul>
         <LocalizedAnchor className="k360-primary-button" href="/tours">{text.seeTours} <span aria-hidden="true">→</span></LocalizedAnchor>
         <small>{text.countries}</small>
       </div>

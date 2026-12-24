@@ -163,21 +163,34 @@ const italian = {
   ],
 } satisfies typeof english;
 
-export default function JeepTourQuestions({ tour, lang }: { tour: keyof typeof english; lang: "en" | "fr" | "it" }) {
+const russianGroup = [
+  ["Можно присоединиться одному?", "Да. Выберите дату и укажите одного участника. Для выезда нужно минимум три человека. Я проверю, сколько мест осталось и набралась ли группа, до внесения предоплаты."],
+  ["Что входит в " + offers.group.ru.amount + " с человека?", "Шесть ночей по маршруту, внедорожник с водителем-гидом, топливо, культурная программа и помощь с пропуском. Встречу в аэропорту и ночь в Бишкеке перед стартом можно заказать отдельно. На еду в городских кафе заложите отдельный бюджет."],
+  ["Обязательно ли вести машину?", "Можно всю поездку ехать пассажиром. Если хотите сами сесть за руль арендованного внедорожника, укажите это в заявке. Обсудим условия до бронирования. Цена места не меняется."],
+  ["Когда оформлять пропуск на Кель-Суу?", "Свяжитесь со мной хотя бы за две недели до выезда, чтобы мы успели оформить пропуск для каждого участника. Для пограничного контроля возьмите с собой оригинал паспорта."],
+  ["Сколько идти пешком до озера?", "На четвёртый день от лагеря в Кок-Кые до Кель-Суу около 5 км в одну сторону. Можно заранее попросить лошадь или место в грузовике. Эти варианты и прогулка на лодке оплачиваются отдельно. Выход на воду зависит от погоды и уровня озера."],
+  ["Поедем ли мы через перевал Тосор в сентябре?", "Перед выездом из Нарына проверим погоду и состояние дороги. Если перевал закрыт, согласуем с группой другой путь к южному берегу Иссык-Куля."],
+];
+
+type JeepQuestionsProps =
+  | { tour: "group"; lang: "ru" | "en" | "fr" | "it" }
+  | { tour: "individual"; lang: "en" | "fr" | "it" };
+
+export default function JeepTourQuestions({ tour, lang }: JeepQuestionsProps) {
   const group = tour === "group";
-  const t = (en: string, fr: string, it: string) => ({ en, fr, it })[lang];
-  const questions = { en: english, fr: french, it: italian }[lang];
+  const t = (en: string, fr: string, it: string, ru: string) => ({ en, fr, it, ru })[lang];
+  const questions = lang === "ru" ? russianGroup : { en: english, fr: french, it: italian }[lang][tour];
   const heading = group
-    ? t("Joining a group", "Rejoindre le groupe", "Unirsi al gruppo")
-    : t("Planning a private tour", "Préparer votre circuit privé", "Organizzare il tour privato");
+    ? t("Joining a group", "Rejoindre le groupe", "Unirsi al gruppo", "Как присоединиться к группе")
+    : t("Planning a private tour", "Préparer votre circuit privé", "Organizzare il tour privato", "Индивидуальный тур");
   return (
     <section className="k360-container gt-section jeep-faq" id="faq" aria-labelledby="jeep-faq-title">
       <div>
-        <p className="k360-kicker">{t("Before you book", "Avant de réserver", "Prima di prenotare")}</p>
+        <p className="k360-kicker">{t("Before you book", "Avant de réserver", "Prima di prenotare", "До бронирования")}</p>
         <h2 id="jeep-faq-title">{heading}</h2>
       </div>
       <div className="jeep-faq-list">
-        {questions[tour].map(([question, answer]) => (
+        {questions.map(([question, answer]) => (
           <details key={question}>
             <summary>{question}</summary>
             <p>{answer}</p>
@@ -185,15 +198,16 @@ export default function JeepTourQuestions({ tour, lang }: { tour: keyof typeof e
         ))}
       </div>
       <div className="jeep-faq-links">
-        <Link href="/guides/kel-suu-kok-kiya">{t("Kel-Suu permits and the walk from camp", "Permis et randonnée jusqu’au lac Kel-Suu", "Permesso ed escursione al lago Kel-Suu")} →</Link>
+        <Link href="/guides/kel-suu-kok-kiya">{t("Kel-Suu permits and the walk from camp", "Permis et randonnée jusqu’au lac Kel-Suu", "Permesso ed escursione al lago Kel-Suu", "Пропуск и пеший маршрут до Кель-Суу")} →</Link>
         {group ? <>
-          <Link href="/guides/song-kul-lake">{t("A night in a yurt at Song-Kul", "Dormir sous la yourte au Son-Koul", "Una notte in yurta sul lago Song-Kul")} →</Link>
-          <Link href="/tours/individual">{t("Prefer your own dates? See the 6-day private tour", "Choisir ses dates pour un circuit privé de 6 jours", "Scegli le date del tour privato di 6 giorni")} →</Link>
+          <Link href="/guides/song-kul-lake">{t("A night in a yurt at Song-Kul", "Dormir sous la yourte au Son-Koul", "Una notte in yurta sul lago Song-Kul", "Ночёвка в юрте на Сон-Куле")} →</Link>
+          <Link href="/tours/individual">{t("Prefer your own dates? See the 6-day private tour", "Choisir ses dates pour un circuit privé de 6 jours", "Scegli le date del tour privato di 6 giorni", "Индивидуальный тур на 6 дней в свои даты")} →</Link>
+          <Link href="/guides/kyrgyzstan-self-drive-or-guided">{t("Compare a guided trip with driving yourself", "Comparer un circuit guidé et un voyage en autonomie", "Confronta viaggio con guida e in autonomia", "Сравнить поездку с гидом и за рулём")} →</Link>
         </> : <>
-          <Link href="/guides/kyrgyzstan-self-drive-or-guided">{t("Self-drive or hire a guide?", "Conduire soi-même ou partir avec un guide ?", "Meglio guidare da soli o partire con una guida?")} →</Link>
-          <Link href="/tours/group">{t("Travelling solo? See the 7-day group tour", "Rejoindre le circuit de 7 jours en groupe", "Unisciti al tour di gruppo di 7 giorni")} →</Link>
+          <Link href="/guides/kyrgyzstan-self-drive-or-guided">{t("Self-drive or hire a guide?", "Conduire soi-même ou partir avec un guide ?", "Meglio guidare da soli o partire con una guida?", "За рулём или с гидом?")} →</Link>
+          <Link href="/tours/group">{t("Travelling solo? See the 7-day group tour", "Rejoindre le circuit de 7 jours en groupe", "Unisciti al tour di gruppo di 7 giorni", "Групповой тур на семь дней")} →</Link>
         </>}
-        {lang !== "en" && <Link href={"/map?tour=" + tour} prefetch={false}>
+        {(lang === "fr" || lang === "it") && <Link href={"/map?tour=" + tour} prefetch={false}>
           {lang === "it" ? "Apri l’itinerario in KyrgyzMap · GPX con Premium" : "Ouvrir le circuit dans KyrgyzMap · GPX avec Premium"} →
         </Link>}
       </div>

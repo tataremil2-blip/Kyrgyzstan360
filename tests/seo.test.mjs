@@ -477,7 +477,7 @@ test('Public KyrgyzMap pages are distinct from itinerary guides and the private 
 });
 
 test('rental landing pages have distinct local search titles, alternates and edit dates', () => {
-  const locations = { en: 'Bishkek', fr: 'Bichkek', it: 'Bishkek' };
+  const locations = { en: 'Bishkek', fr: 'Bichkek', it: 'Bishkek', ru: 'Бишкек' };
   const rentalUrls = sitemap().filter(item => item.url.endsWith('/rent'));
   assert.equal(rentalUrls.length, 4);
   for (const [lang, city] of Object.entries(locations)) {
@@ -489,9 +489,8 @@ test('rental landing pages have distinct local search titles, alternates and edi
     assert.ok(meta.title.includes(city) && meta.title.includes('4×4'));
     assert.match(meta.description, /Land Cruiser 100.+Lexus LX 470/);
     assert.notEqual(meta.title, seo.metadataFor(lang, '/guides/kyrgyzstan-car-rental').title);
-    assert.equal(rentalUrls.find(item => item.url === url).lastModified, '2026-12-22');
+    assert.equal(rentalUrls.find(item => item.url === url).lastModified, lang === 'ru' ? '2026-12-24' : '2026-12-22');
   }
-  assert.equal(rentalUrls.find(item => item.url === seo.canonical('ru', '/rent')).lastModified, undefined);
 });
 
 test("experience links lead to rental and photography pages in every language", () => {
@@ -533,15 +532,38 @@ test('sitemap covers each published EN/RU/IT/FR page exactly once; excludes nonc
   }
 });
 
-test('sitemap dates reflect the English, French and Italian jeep tour edits without stamping unrelated pages', () => {
+test('sitemap dates reflect tour and guide updates without stamping unrelated pages', () => {
   const byUrl = new Map(sitemap().map(page => [page.url, page.lastModified]));
-  for (const path of ['/tours/group', '/tours/individual', '/experiences/4x4-expeditions', '/tours']) {
+  for (const path of ['/tours/individual', '/experiences/4x4-expeditions']) {
     for (const locale of ['en', 'fr', 'it']) {
       assert.equal(byUrl.get(seo.canonical(locale, path)), '2026-12-22');
     }
     assert.equal(byUrl.get(seo.canonical('ru', path)), undefined);
   }
   assert.equal(byUrl.get(seo.canonical('en', '/tours/highland-loop')), undefined);
+  for (const lang of ['ru', 'en', 'fr', 'it']) {
+    for (const path of ['', '/tours', '/tours/group', '/winter-freeride', '/tours/enilchek-winter-expedition']) {
+      assert.equal(byUrl.get(seo.canonical(lang, path)), '2026-12-24');
+    }
+    for (const guide of load('lib/travel-guides.ts').travelGuides) {
+      assert.ok(byUrl.get(seo.canonical(lang, '/guides/' + guide.slug)) >= guide.updated, guide.slug);
+    }
+  }
+});
+
+test('Russian winter itineraries and group tour use the same locations and links as the public pages', () => {
+  const { winterExperiencePath: hub, winterOffers } = load('lib/winter-offers.ts');
+  assert.match(seo.metadataFor('ru', hub).description, /снегоходы в Каркыре/);
+  for (const { href } of winterOffers('ru')) {
+    const graph = seo.pageSchema('ru', href)['@graph'];
+    const destinations = graph.find(n => n['@type'] === 'TouristTrip').itinerary.itemListElement;
+    assert.equal(graph[1].itemListElement[1].item, seo.canonical('ru', hub));
+    assert.equal(destinations[0].item.name, href.endsWith('almaty') ? 'Алматы' : 'Бишкек');
+    assert.ok(destinations.every(({item}) => /[а-яё]/i.test(item.name)));
+  }
+  const group = seo.pageSchema('ru', '/tours/group')['@graph'];
+  assert.ok(group[0].description.includes(load('lib/travel/tour-offers.json').default.group.ru.amount));
+  assert.equal(group[1].itemListElement[1].item, seo.canonical('ru', '/tours'));
 });
 
 for (const locale of ['fr', 'it']) {
@@ -661,7 +683,7 @@ test('English winter trips, comparison guide and journals have distinct search i
     const url = seo.canonical('en', path);
     const meta = seo.metadataFor('en', path);
     assert.equal(meta.alternates.canonical, url);
-    assert.equal(dates.get(url), '2026-12-23');
+    assert.equal(dates.get(url), ['/winter-freeride', '/tours/enilchek-winter-expedition'].includes(path) ? '2026-12-24' : '2026-12-23');
     for (const lang of ['en', 'ru', 'it', 'fr']) {
       assert.equal(meta.alternates.languages[lang], seo.canonical(lang, path));
     }
@@ -710,7 +732,7 @@ test('French and Italian winter search pages link to local tips, dates and route
       const meta = seo.metadataFor(lang, path);
       assert.equal(meta.alternates.canonical, url);
       assert.equal(meta.alternates.languages['x-default'], seo.canonical('en', path));
-      assert.equal(dates.get(url), '2026-12-23');
+      assert.equal(dates.get(url), ['/winter-freeride', '/tours/enilchek-winter-expedition'].includes(path) ? '2026-12-24' : '2026-12-23');
       assert.notEqual(meta.description, entries[path].en.description);
       const graph = seo.pageSchema(lang, path)['@graph'];
       if (tours.includes(path)) {

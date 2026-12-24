@@ -6,7 +6,7 @@ const arashan = {
 
 export const rentalGuide: TravelGuide = {
   slug: "kyrgyzstan-car-rental",
-  published: "2026-12-20", updated: "2026-12-20",
+  published: "2026-12-20", updated: "2026-12-24",
   inquiry: {
     ru: { label: "Подобрать машину для маршрута", context: "Планирую взять машину в Бишкеке и поехать через Чолпон-Ату в Каракол и обратно. Подскажите условия аренды, страховку, залог и лимит пробега. Отдельно интересует трансфер в Алтын-Арашан." },
     en: { label: "Find a car for my route", context: "I’d like to rent a car in Bishkek for a return trip to Karakol via Cholpon-Ata. Please confirm rental terms, insurance, deposit and mileage allowance, and quote a separate transfer to Altyn Arashan." }, fr: { label: "Trouver une voiture pour mon itinéraire", context: "J’aimerais louer une voiture à Bichkek pour un voyage de retour à Karakol via Cholpon-Ata. Veuillez confirmer les conditions de location, l’assurance, le dépôt et l’indemnité de kilométrage, et devisez un transfert séparé à Altyn Arashan." }, it: { label: "Trova una macchina per il mio percorso", context: "Vorrei noleggiare un'auto in Bishkek per un viaggio di ritorno a Karakol via Cholpon-Ata. Si prega di confermare i termini di noleggio, assicurazione, deposito e assegni di chilometraggio, e citare un trasferimento separato a Altyn Arashan." },

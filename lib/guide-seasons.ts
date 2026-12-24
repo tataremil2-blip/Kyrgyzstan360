@@ -2,7 +2,7 @@ import type { TravelGuide } from "./travel-guides";
 
 export const seasonGuide: TravelGuide = {
   slug: "best-time-to-visit-kyrgyzstan",
-  published: "2026-12-20", updated: "2026-12-20",
+  published: "2026-12-20", updated: "2026-12-24",
   inquiry: {
     ru: { label: "Подобрать маршрут на мои даты", context: "Даты отпуска уже примерно известны. Подскажите, куда поехать в это время года и чем заменить горный участок, если дорогу закроют." },
     en: { label: "Find a route for my dates", context: "I have a travel window in mind. Which places would you recommend for that time of year, and what could we do if a mountain road closes?" }, fr: { label: "Trouver un itinéraire pour mes dates", context: "J’ai une fenêtre de voyage en tête. Quels endroits recommanderiez-vous pour cette période de l’année, et que pourrions-nous faire si une route de montagne se ferme ?" }, it: { label: "Trova un percorso per le mie date", context: "Ho in mente una finestra di viaggio. Quali posti consigliare per quel periodo dell'anno, e cosa potremmo fare se una strada di montagna si chiude?" },

@@ -40,6 +40,34 @@ html body main.k360-landing a:focus-visible { outline-color: var(--k360-forest);
   max-width: 48ch;
 }
 .k360-landing .home-tours small { font-size: 14px; color: var(--k360-muted); line-height: 1.55; }
+.k360-landing .home-tours #home-tour-choice { margin-bottom: var(--k360-space-1); }
+.k360-landing .home-tour-options {
+  list-style: none;
+  padding: 0;
+  max-width: 27rem;
+  margin: 0 0 var(--k360-space-3);
+}
+.k360-landing .home-tour-options li + li { border-top: 1px solid var(--k360-line); }
+.k360-landing .home-tour-options a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  gap: var(--k360-space-3);
+  padding-block: var(--k360-space-1);
+  color: var(--k360-pine);
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.35;
+  text-decoration: none;
+}
+.k360-landing .home-tour-options a:is(:hover, :focus-visible) { color: var(--k360-orange-hover); }
+.k360-landing .home-tour-options a span { color: var(--k360-orange); }
+.k360-landing .home-tours img { height: 100%; min-height: 0; }
+@media (max-width: 760px) {
+  .k360-landing .home-tours img { height: auto; }
+  .k360-landing .home-tour-options { max-width: none; }
+}
 .k360-landing .home-tours h2 {
   font-size: var(--heading-section-size);
   font-weight: 750;

@@ -39,7 +39,8 @@ body:has(.winter-page)>.language-switcher,body:has(.winter-page)>.mobile-site-he
 .winter-availability-details summary i:before,.winter-availability-details summary i:after{content:"";position:absolute;top:9px;left:5px;width:8px;height:1px;background:var(--k360-forest);transition:transform .2s ease}
 .winter-availability-details summary i:after{transform:rotate(90deg)}
 .winter-availability-details[open] summary i:after{transform:rotate(0)}
-.winter-calendar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px;padding-bottom:2px}
+.winter-calendar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 0;padding:0 0 2px;list-style:none}
+.winter-calendar li{display:grid}
 .winter-calendar-card{display:grid;grid-template-columns:minmax(0,1fr);row-gap:2px;align-items:center;padding:11px 12px;border:1px solid var(--k360-line);border-radius:12px;background:#fff;color:var(--k360-forest);text-decoration:none;transition:border-color .2s ease,transform .2s ease,box-shadow .2s ease}
 .winter-calendar-card:hover,.winter-calendar-card:focus-visible{border-color:var(--k360-orange);transform:translateY(-1px);box-shadow:0 7px 16px rgba(15,46,38,.08)}
 .winter-calendar-card strong{font-size:14px;line-height:1.35}
@@ -60,13 +61,15 @@ body:has(.winter-page)>.language-switcher,body:has(.winter-page)>.mobile-site-he
 .winter-riding-notes p {
   margin: var(--k360-space-3) 0 0;
 }
-.winter-riding-notes a {
+.winter-riding-notes a,
+.winter-alternatives a {
   color: var(--k360-pine);
   font-weight: 650;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.winter-riding-notes a:hover {
+.winter-riding-notes a:hover,
+.winter-alternatives a:hover {
   color: var(--k360-orange-hover);
 }
 .winter-riding-notes p:last-child {

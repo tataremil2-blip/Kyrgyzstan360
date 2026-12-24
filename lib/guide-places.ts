@@ -15,7 +15,7 @@ const alaArcha = {
 
 export const placesGuide: TravelGuide = {
   slug: "best-places-in-kyrgyzstan",
-  published: "2026-12-20", updated: "2026-12-20",
+  published: "2026-12-20", updated: "2026-12-24",
   image: "/map-photos/149523012.jpg",
   credit: {
     name: "Panpanchik", url: "https://commons.wikimedia.org/wiki/File:%D0%9E%D0%B7%D0%B5%D1%80%D0%BE_%D0%A1%D0%B0%D1%80%D1%8B-%D0%A7%D0%B5%D0%BB%D0%B5%D0%BA_01.jpg",

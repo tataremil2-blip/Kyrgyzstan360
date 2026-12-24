@@ -3,12 +3,13 @@ import FieldClips from "../../FieldClips";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { LocalizedAnchor } from "@/app/LocalizedLink";
-import { isLocale } from "@/lib/i18n";
+import { isLocale, type Locale } from "@/lib/i18n";
 import { findGuide, relatedGuides, travelGuides } from "@/lib/travel-guides";
 import { metadataFor, pageSchema } from "@/lib/seo";
 import LandingHeader from "../../LandingHeader";
 import SeoJsonLd from "../../SeoJsonLd";
 import GuideCards, { PhotoCredit } from "../GuideCards";
+import { sectionLinks } from "./section-links";
 import "../../phase4-home.css";
 import "../../landing.css";
 import "../guides.css";
@@ -45,6 +46,16 @@ const tourLinks: Record<string, Partial<Record<number, TourLink>>> = {
     } },
   },
 };
+
+function SectionLink({ slug, part, lang }: { slug: string; part: number; lang: Locale }) {
+  const link = sectionLinks[slug]?.[part];
+  if (!link) return null;
+  return <p>
+    <LocalizedAnchor className="k360-text-link" href={link.href}>
+      {link.label[lang]} <span aria-hidden="true">→</span>
+    </LocalizedAnchor>
+  </p>;
+}
 
 export function generateStaticParams() {
   return travelGuides.map(({ slug }) => ({ slug }));
@@ -139,6 +150,7 @@ export default async function GuidePage({ params }: Props) {
             {text.sections.map(({ heading, paragraphs, map, mapLabel, photo }, i) => <section key={heading} id={"part-" + (i + 1)}>
               <h2>{heading}</h2>
               {paragraphs.map(p => <p key={p}>{p}</p>)}
+              <SectionLink slug={slug} part={i + 1} lang={lang} />
               {photo && <figure className="advice-scene">
                 <Image src={photo.src} alt={photo.alt} width={720} height={440} sizes="(max-width: 760px) 100vw, 660px"
                   style={{ objectPosition: photo.position }} />
