@@ -135,7 +135,7 @@ async function inspect(lang, query) {
   return selection;
 }
 
-for (const lang of ['en', 'fr', 'it']) {
+for (const lang of ['ru', 'en', 'fr', 'it']) {
   test(lang + ' rentals preserve the selected vehicle or equipment without creating a tour booking', async () => {
     const rental = load("app/[lang]/rent/Rental.tsx", {
       "next/image": empty, "@/app/LocalizedLink": { LocalizedAnchor: "a" },
@@ -149,6 +149,11 @@ for (const lang of ['en', 'fr', 'it']) {
     }
     assert.match(html, /560 USD/);
     assert.match(html, /700 USD/);
+    if (lang === 'ru') assert.match(html, /<h1>Аренда внедорожников 4×4 в Бишкеке<\/h1>/);
+    for (const href of ['/guides/kyrgyzstan-motorcycle-rental', '/guides/kyrgyzstan-car-rental',
+      '/guides/kyrgyzstan-4x4-routes', '/trip-calculator', '/road-trip-planner', '/tours/individual', '/tours/group']) {
+      assert.ok(html.includes('href="' + href + '"'));
+    }
     const links = Array.from(html.matchAll(/href="(\/plan-your-trip\?[^"]+)"/g), m =>
       new URL(m[1].replaceAll('&amp;', '&'), 'https://example.invalid'));
     assert.equal(links.length, 5);
@@ -401,7 +406,14 @@ for (const lang of ["ru", "en", "fr", "it"]) {
     }).default;
     const html = renderToStaticMarkup(await GroupTour({ lang }));
     assert.ok(html.includes(group[lang].amount));
-    assert.equal(html.includes('id="faq"'), lang !== "ru");
+    assert.ok(html.includes('id="faq"'));
+    assert.ok(html.includes('/guides/kyrgyzstan-self-drive-or-guided'));
+    if (lang === "ru") {
+      assert.match(html, /Групповой джип-тур по Кыргызстану за 7 дней/);
+      assert.match(html, /Можно присоединиться одному/);
+      assert.ok(html.includes(group.ru.amount + " с человека"));
+      assert.doesNotMatch(html, /Joining a group|Apri l’itinerario|Ouvrir le circuit/);
+    }
     if (lang === "it") {
       assert.match(html, /Date di partenza 2027/);
       assert.match(html, /Serve un permesso per il lago Kel-Suu/);

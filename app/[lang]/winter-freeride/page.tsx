@@ -10,6 +10,7 @@ import { metadataFor } from "@/lib/seo";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import Link from "@/app/LocalizedLink";
 import LanguageSwitcher from "@/app/LanguageSwitcher";
 import HomeNavLinks from "@/app/[lang]/HomeNavLinks";
@@ -276,10 +277,12 @@ const copy = {
     included: "What’s included",
     excluded: "Not included",
     prices: "Private tour price",
-    priceNote: "This estimate covers the 8-day private trip. Your final quote depends on dates, group size and the arrangements you choose.",
+    priceNote: "The estimate covers your private group of one to three. The final quote depends on your dates, group size and itinerary. Before booking, check which lift passes, snowcat rides and equipment rentals the quote includes.",
     availabilityTitle: "Choose your start date",
     availabilityIntro: "Select an eight-day trip to enquire about availability.",
-    availabilityNote: "Scheduled starts run from 15 December 2026 through 15 March 2027.",
+    availabilityNote: "Next scheduled trip",
+    askDates: "Ask about dates for the next winter season",
+    alternatives: "Shorter winter trips in Kyrgyzstan",
     viewDates: "View scheduled starts",
     chooseDate: "Choose these dates",
     customize: "Prefer more time on the pistes?",
@@ -290,7 +293,7 @@ const copy = {
     book: "Book this tour",
     gallery: "Photos from the winter expedition",
     price: "per private group",
-    unsuitable: "You’ll need previous off-piste experience for this trip. We’ll discuss your skiing or snowboarding level before you travel.",
+    unsuitable: "Everyone joining the snowcat days needs off-piste experience. If someone in your group has only skied or snowboarded on groomed runs, tell me before booking so we can plan more time at the resorts.",
     includes: [
       "Airport pickup and departure transfer.",
       "Private transportation throughout the trip.",
@@ -322,10 +325,12 @@ const copy = {
     included: "Le prix comprend",
     excluded: "À votre charge",
     prices: "Tarif du séjour privé",
-    priceNote: "Ce tarif indicatif couvre les huit jours pour l’ensemble de votre groupe. Le devis final dépend de vos dates, du nombre de participants et des prestations choisies.",
+    priceNote: "Ce tarif indicatif vaut pour le groupe entier (1 à 3 personnes). Le devis dépend de vos dates, du nombre de participants et du programme. Avant de réserver, vérifiez quels forfaits, montées en chenillette et frais de location sont inclus.",
     availabilityTitle: "Choisissez votre date de départ",
     availabilityIntro: "Sélectionnez les dates de votre séjour de huit jours pour nous demander s’il reste de la place.",
-    availabilityNote: "Départs prévus du 15 décembre 2026 au 15 mars 2027.",
+    availabilityNote: "Prochain séjour prévu",
+    askDates: "Demander les dates pour l’hiver prochain",
+    alternatives: "Courts séjours d’hiver au Kirghizistan",
     viewDates: "Voir les dates de départ",
     chooseDate: "Choisir ces dates",
     customize: "Envie de passer plus de temps sur les pistes ?",
@@ -336,7 +341,7 @@ const copy = {
     book: "Réserver ce séjour",
     gallery: "Photos du séjour en hiver",
     price: "pour le groupe privé",
-    unsuitable: "Une expérience du hors-piste est indispensable. Avant le départ, nous discuterons de votre niveau à ski ou en snowboard.",
+    unsuitable: "Chaque participant doit déjà avoir pratiqué le hors-piste pour les journées de cat-ski. Si l’un de vous a toujours pratiqué le ski ou le snowboard sur piste, dites-le-moi avant de réserver. Nous pourrons prévoir davantage de temps en station.",
     includes: [
       "Accueil à l’aéroport et transferts aller-retour.",
       "Transport privé pendant tout le séjour.",
@@ -368,10 +373,12 @@ const copy = {
     included: "Cosa comprende il prezzo",
     excluded: "Cosa resta a tuo carico",
     prices: "Prezzo del viaggio privato",
-    priceNote: "Il prezzo indicativo copre gli otto giorni di viaggio per tutto il gruppo. Il preventivo finale dipende dalle date, dal numero di partecipanti e dai servizi scelti.",
+    priceNote: "Il prezzo indicativo vale per tutto il gruppo, da una a tre persone. Il preventivo dipende dalle date, dal numero di partecipanti e dal programma. Prima di prenotare, verifica cosa comprende per skipass, risalite in gatto delle nevi e noleggio.",
     availabilityTitle: "Scegli la data di partenza",
     availabilityIntro: "Seleziona le date del viaggio di otto giorni per chiedere la disponibilità.",
-    availabilityNote: "Partenze previste dal 15 dicembre 2026 al 15 marzo 2027.",
+    availabilityNote: "Prossimo viaggio in programma",
+    askDates: "Chiedi le date per il prossimo inverno",
+    alternatives: "Viaggi invernali brevi in Kirghizistan",
     viewDates: "Vedi le date di partenza",
     chooseDate: "Scegli queste date",
     customize: "Preferisci passare più tempo in pista?",
@@ -382,7 +389,7 @@ const copy = {
     book: "Prenota il viaggio",
     gallery: "Foto del viaggio invernale",
     price: "per l’intero gruppo privato",
-    unsuitable: "Per partecipare serve esperienza in fuoripista. Prima della partenza parleremo del tuo livello sugli sci o sullo snowboard.",
+    unsuitable: "Per le giornate di catski tutti devono avere esperienza in fuoripista. Se qualcuno del gruppo ha usato gli sci o lo snowboard solo sulle piste battute, dimmelo prima di prenotare. Possiamo dedicare più tempo alle piste.",
     includes: [
       "Accoglienza e trasferimenti da e per l’aeroporto.",
       "Trasporto privato per tutto il viaggio.",
@@ -396,7 +403,39 @@ const copy = {
     ],
     excludes: ["Pranzi e cene.", "Spese personali.", "Acquisti personali."],
   },
-  ru: { title: "Фрирайд в Джыргалане и Караколе — зимняя экспедиция", subtitle: "8 дней / 7 ночей из Бишкека: горнолыжная база Каракол, Ала-Тоо Резорт в районе Жыргалана и два плановых дня кэтски-фрирайда. Индивидуальные группы до 3 человек.", plan: "Спланировать поездку", home: "Главная", facts: [["Продолжительность", "8 дней / 7 ночей"], ["Группа", "1–3 человека"], ["Маршрут", "Бишкек — Каракол — Бишкек"], ["Катание", "2 дня на курортах · 2 плановых дня кэтски-фрирайда"]], introTitle: "Индивидуальная зимняя экспедиция", intro: "Путешествие с гидом по Кыргызстану, где катание на лыжах и сноубордах на курортах и фрирайд сочетаются с культурными открытиями. План фрирайда и маршруты всегда выбираются с учётом уровня группы, погоды, устойчивости снега и условий безопасности.", itinerary: "Восемь дней в горах", routeAtAGlance: "Маршрут по дням", routeIntro: "Короткий и понятный план: куда мы едем, что происходит в этот день и где ночуем.", dayByDay: "Подробная программа", overnight: "Ночёвка", itineraryNote: "Порядок программы и горные активности могут меняться в зависимости от погоды, состояния снега и оценки безопасности.", programStart: "Старт", programStartValue: "Международный аэропорт Манас", programFinish: "Финиш", programFinishValue: "Международный аэропорт Манас", video: "Видео из экспедиции", included: "Что включено", excluded: "Не включено", prices: "Стоимость экспедиции", priceNote: "Ориентировочная стоимость этой 8-дневной частной экспедиции. Итоговая цена зависит от дат, состава группы и выбранных деталей.", availabilityTitle: "Выберите дату начала", availabilityIntro: "Выберите одну из запланированных дат начала 8-дневной экспедиции.", availabilityNote: "Запланированные старты: с 15 декабря 2026 года по 15 марта 2027 года.", viewDates: "Показать даты стартов", chooseDate: "Выбрать эти даты", customize: "Ваше путешествие — ваши правила", customizeText: "Эта 8-дневная программа — один из вариантов зимнего путешествия по Кыргызстану. Мы можем полностью адаптировать маршрут под ваш бюджет, уровень катания, пожелания, даты и соотношение фрирайда с подготовленными трассами.", customizeStrong: "Расскажите нам свой бюджет, количество участников и желаемые даты — мы составим индивидуальную программу и рассчитаем её стоимость.", customButton: "Создать свой зимний тур", final: "Готовы к зимнему приключению?", book: "Забронировать этот тур", gallery: "Фотографии зимней экспедиции", price: "за частную экспедицию", unsuitable: "Перед поездкой оцениваются необходимый уровень и навыки катания; эта экспедиция не предназначена для начинающих фрирайдеров.", includes: ["Встреча и трансфер в аэропорт.", "Транспортное сопровождение по маршруту.", "7 ночей проживания с завтраками.", "Услуги горнолыжного гида для лыжников и сноубордистов.", "Два дня катания на горнолыжных курортах.", "Два дня организованного фрирайда.", "Конная прогулка.", "Eagle Hunting Show.", "Посещение достопримечательностей по программе."], excludes: ["Обеды и ужины.", "Личные расходы.", "Личные покупки."] },
+  ru: {
+    title: "Фрирайд в Кыргызстане — Каракол и Жыргалан за 8 дней",
+    subtitle: "Из Бишкека едем в Каракол вдоль южного берега Иссык-Куля. Начинаем на трассах Каракола, два дня отводим на фрирайд с заброской на ратраке, а завершаем катание на курорте Ала-Тоо.",
+    plan: "Спланировать поездку",
+    home: "Главная",
+    facts: [["Длительность", "8 дней / 7 ночей"], ["Группа", "1–3 человека"], ["Маршрут", "Бишкек — Каракол — Бишкек"], ["Катание", "2 дня на трассах · 2 дня кэт-ски по плану"]],
+    introTitle: "Кэт-ски в Каракольском ущелье и Жыргалане",
+    intro: "На четвёртый день планируем кататься в Каракольском ущелье, на пятый — в долине Жыргалан. Поднимаемся в пассажирской кабине ратрака, а спускаемся с гидом на лыжах или сноубордах. Гид выбирает склон с учётом видимости, состояния снега и лавинной обстановки. Если условия не позволяют выехать, меняем программу.",
+    dayByDay: "Подробная программа",
+    video: "Видео из экспедиции",
+    included: "Что включено",
+    excluded: "Не включено",
+    prices: "Стоимость экспедиции",
+    priceNote: "Ориентировочная цена указана за всю группу до трёх человек. Итоговая стоимость зависит от дат, числа участников и программы. Перед бронированием уточните, какие ски-пассы, заброски на ратраке и услуги проката входят в расчёт.",
+    availabilityTitle: "Выберите дату выезда",
+    availabilityIntro: "Выберите подходящие восемь дней и отправьте запрос. Я проверю, свободны ли эти даты.",
+    availabilityNote: "Ближайший заезд по плану",
+    askDates: "Узнать даты на следующую зиму",
+    alternatives: "Короткие зимние туры по Кыргызстану",
+    viewDates: "Показать даты заездов",
+    chooseDate: "Выбрать эти даты",
+    customize: "Хочется больше времени на трассах?",
+    customizeText: "Расскажите, кто из вашей компании уже катался вне трасс и сколько дней вы хотите провести на курорте. Подберём программу под ваш уровень.",
+    customizeStrong: "Укажите даты, число участников и бюджет, чтобы я мог рассчитать стоимость.",
+    customButton: "Создать свой зимний тур",
+    final: "Готовы к зимнему приключению?",
+    book: "Забронировать этот тур",
+    gallery: "Фотографии зимней экспедиции",
+    price: "за частную экспедицию",
+    unsuitable: "Для кэт-ски каждому участнику нужен опыт катания вне трасс. Если кто-то из вашей компании пока катается только на подготовленных склонах, скажите об этом до бронирования. Заложим больше времени на курортах.",
+    includes: ["Встреча и трансфер в аэропорт.", "Транспортное сопровождение по маршруту.", "7 ночей проживания с завтраками.", "Услуги горнолыжного гида для лыжников и сноубордистов.", "Два дня катания на горнолыжных курортах.", "Два дня организованного фрирайда.", "Конная прогулка.", "Показательное выступление беркутчи.", "Посещение достопримечательностей по программе."],
+    excludes: ["Обеды и ужины.", "Личные расходы.", "Личные покупки."]
+  },
 } as const;
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/winter-freeride">): Promise<Metadata> {
@@ -406,11 +445,18 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/winter-fre
 }
 
 export default async function WinterFreeride({ params }: PageProps<"/[lang]/winter-freeride">) {
-  const { lang } = await params; if (!isLocale(lang)) notFound(); const t = copy[lang];
+  const { lang } = await params;
+  if (!isLocale(lang)) notFound();
+  const t = copy[lang];
+
+  // Use the departure city’s date at request time, not the deployment date or the traveller’s zone.
+  await connection();
+  const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Bishkek" }).format(new Date());
+  const upcoming = expeditionDates.filter(date => date.start >= today);
   const plan = (travelers?: number, custom = false, dates = "") => ({ pathname: "/plan-your-trip", query: { source: "winter-freeride-8-days", duration: "8", ...(travelers ? { travelers: String(travelers) } : {}), ...(dates ? { dates } : {}), trip: custom ? (lang === "fr" ? "Je souhaite organiser un séjour sur mesure à Karakol et à Jyrgalan selon nos dates, notre budget, la taille de notre groupe et le temps souhaité sur piste et hors-piste." : lang === "it" ? "Vorrei organizzare un viaggio su misura a Karakol e Jyrgalan in base alle date, al budget, al numero di partecipanti e al tempo da dedicare alla pista e al fuoripista." : lang === "ru" ? "Хочу индивидуальный зимний тур: бюджет, даты, количество участников и соотношение фрирайда и курортного катания." : "I would like a custom winter trip: budget, dates, group size, and preferred mix of freeride and resort riding.") : (lang === "fr" ? "Je souhaite réserver le séjour freeride de 8 jours à Karakol et à Jyrgalan, au Kirghizistan." : lang === "it" ? "Vorrei prenotare il viaggio freeride di 8 giorni a Karakol e Jyrgalan, in Kirghizistan." : lang === "ru" ? "Хочу забронировать 8-дневную зимнюю горнолыжную экспедицию по Кыргызстану." : "I would like to book the 8-day Winter Ski & Snowboard Expedition.") } });
   return <main className="winter-page journey-detail--article">
-    <header className="k360-header winter-site-header"><Link className="k360-brand" href="/"><SiteMark/></Link><nav className="k360-desktop-nav" aria-label={lang === "fr" ? "Navigation principale" : lang === "it" ? "Navigazione principale" : "Primary navigation"}><HomeNavLinks /><Messengers compact /><LanguageSwitcher inline /><Link className="k360-header-cta" href="/plan-your-trip">{t.plan}</Link></nav><div className="k360-mobile-actions"><LanguageSwitcher inline /><MobileNav className="k360-mobile-menu"><nav aria-label={lang === "fr" ? "Menu mobile" : lang === "it" ? "Menu per dispositivi mobili" : "Mobile navigation"}><HomeNavLinks /><Link className="k360-mobile-menu-cta" href="/plan-your-trip">{t.plan}</Link><Messengers /></nav></MobileNav></div></header>
-    <div className="winter-shell"><nav className="winter-breadcrumbs" aria-label={lang === "fr" ? "Fil d’Ariane" : lang === "it" ? "Percorso di navigazione" : "Breadcrumbs"}><BackButton inline /><span>/</span><Link href="/">{t.home}</Link><span>/</span><span>{t.title}</span></nav><header className="winter-heading"><h1>{t.title}</h1><p>{t.subtitle}</p><dl>{t.facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></header><figure className="winter-hero"><Image src="/winter/expedition/group-ski-tour.jpg" alt={lang === "fr" ? "Un groupe de skieurs traverse une combe enneigée au Kirghizistan" : lang === "it" ? "Un gruppo di sciatori attraversa una conca innevata in Kirghizistan" : lang === "ru" ? "Группа райдеров на заснеженном склоне" : "A group of riders on a snowy mountainside"} fill priority sizes="(max-width: 800px) calc(100vw - 34px), 1160px" /></figure></div>
+    <header className="k360-header winter-site-header"><Link className="k360-brand" href="/"><SiteMark/></Link><nav className="k360-desktop-nav" aria-label={lang === "fr" ? "Navigation principale" : lang === "it" ? "Navigazione principale" : lang === "ru" ? "Главное меню" : "Primary navigation"}><HomeNavLinks /><Messengers compact /><LanguageSwitcher inline /><Link className="k360-header-cta" href="/plan-your-trip">{t.plan}</Link></nav><div className="k360-mobile-actions"><LanguageSwitcher inline /><MobileNav className="k360-mobile-menu"><nav aria-label={lang === "fr" ? "Menu mobile" : lang === "it" ? "Menu per dispositivi mobili" : lang === "ru" ? "Мобильное меню" : "Mobile navigation"}><HomeNavLinks /><Link className="k360-mobile-menu-cta" href="/plan-your-trip">{t.plan}</Link><Messengers /></nav></MobileNav></div></header>
+    <div className="winter-shell"><nav className="winter-breadcrumbs" aria-label={lang === "fr" ? "Fil d’Ariane" : lang === "it" ? "Percorso di navigazione" : lang === "ru" ? "Хлебные крошки" : "Breadcrumbs"}><BackButton inline /><span>/</span><Link href="/">{t.home}</Link><span>/</span><span>{t.title}</span></nav><header className="winter-heading"><h1>{t.title}</h1><p>{t.subtitle}</p><dl>{t.facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></header><figure className="winter-hero"><Image src="/winter/expedition/group-ski-tour.jpg" alt={lang === "fr" ? "Un groupe de skieurs traverse une combe enneigée au Kirghizistan" : lang === "it" ? "Un gruppo di sciatori attraversa una conca innevata in Kirghizistan" : lang === "ru" ? "Группа райдеров на заснеженном склоне" : "A group of riders on a snowy mountainside"} fill priority sizes="(max-width: 800px) calc(100vw - 34px), 1160px" /></figure></div>
     <TourRouteMap route={getTourRoute("winter-freeride")!} lang={lang} />
     <article className="winter-content">
       <section><h2>{t.introTitle}</h2><p>{t.intro}</p><p className="winter-suitability">{t.unsuitable}</p></section>
@@ -418,11 +464,43 @@ export default async function WinterFreeride({ params }: PageProps<"/[lang]/wint
         <h2>{t.dayByDay}</h2>
         <ol className="winter-itinerary">{itinerary[lang].map(([heading, paragraphs, overnight], index) => { const overview = itineraryOverview[lang][index]; return <li key={heading}><details open={index === 0}><summary><span className="winter-detail-day">{overview[0]}</span><span className="winter-detail-summary"><strong>{heading.replace(/^(?:Day|Jour|Giorno) \d+ — |^День \d+\. /, "")}</strong><small>{overview[1]} · {overnight || (lang === "fr" ? "jour de départ" : lang === "it" ? "giorno di partenza" : lang === "ru" ? "день вылета" : "departure day")}</small></span><i aria-hidden="true" /></summary><div className="winter-itinerary-detail">{paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</div></details></li>; })}</ol>
       </section>
-      <section className="winter-availability" aria-labelledby="winter-availability-title"><div className="winter-availability-heading"><div><span className="winter-section-kicker">{lang === "fr" ? "DÉPARTS · HIVER 2026/27" : lang === "it" ? "PARTENZE · INVERNO 2026/27" : lang === "ru" ? "СТАРТЫ · ЗИМА 2026/27" : "START DATES · WINTER 2026/27"}</span><h2 id="winter-availability-title">{t.availabilityTitle}</h2><p>{t.availabilityIntro}</p></div><span className="winter-availability-note">{t.availabilityNote}</span></div><details className="winter-availability-details"><summary><span>{t.viewDates}</span><i aria-hidden="true" /></summary><div className="winter-calendar" role="list">{expeditionDates.map((date) => <Link key={date.start} className="winter-calendar-card" role="listitem" href={plan(undefined, false, `${date.start} — ${date.end}`)}><strong>{date[lang]}</strong><small>{lang === "fr" ? "8 jours" : lang === "it" ? "8 giorni" : lang === "ru" ? "8 дней" : "8 days"}</small><span className="winter-calendar-cta">{t.chooseDate}</span></Link>)}</div></details></section>
-      {lang !== "ru" && (
-        <section className="winter-riding-notes" aria-labelledby="riding-notes">
-          <h2 id="riding-notes">{lang === "fr" ? "Avant de faire vos bagages" : lang === "it" ? "Prima di preparare i bagagli" : "Before you pack"}</h2>
-          {lang === "fr" ? <>
+      <section className="winter-availability" aria-labelledby="winter-availability-title">
+        {upcoming.length ? <>
+          <div className="winter-availability-heading">
+            <div>
+              <span className="winter-section-kicker">{lang === "fr" ? "DÉPARTS · HIVER 2026/27" : lang === "it" ? "PARTENZE · INVERNO 2026/27" : lang === "ru" ? "ЗАЕЗДЫ · ЗИМА 2026/27" : "START DATES · WINTER 2026/27"}</span>
+              <h2 id="winter-availability-title">{t.availabilityTitle}</h2>
+              <p>{t.availabilityIntro}</p>
+            </div>
+            <span className="winter-availability-note">{t.availabilityNote}<br /><strong>{upcoming[0][lang]}</strong></span>
+          </div>
+          <details className="winter-availability-details">
+            <summary><span>{t.viewDates}</span><i aria-hidden="true" /></summary>
+            <ul className="winter-calendar">
+              {upcoming.map(date => (
+                <li key={date.start}>
+                  <Link className="winter-calendar-card" href={plan(undefined, false, `${date.start} — ${date.end}`)}>
+                    <strong>{date[lang]}</strong>
+                    <small>{lang === "fr" ? "8 jours" : lang === "it" ? "8 giorni" : lang === "ru" ? "8 дней" : "8 days"}</small>
+                    <span className="winter-calendar-cta">{t.chooseDate}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </details>
+        </> : <div className="winter-availability-heading">
+          <h2 id="winter-availability-title">{t.askDates}</h2>
+          <Link className="k360-secondary-button" href={plan(undefined, true)}>{t.customButton}</Link>
+        </div>}
+      </section>
+      <section className="winter-riding-notes" aria-labelledby="riding-notes">
+          <h2 id="riding-notes">{lang === "fr" ? "Avant de faire vos bagages" : lang === "it" ? "Prima di preparare i bagagli" : lang === "ru" ? "Что обсудить с гидом до выезда" : "Before you pack"}</h2>
+          {lang === "ru" ? <>
+            <p><strong>Вспомните последний выезд за пределы трасс.</strong> Где катались, какой был снег, что далось трудно? Это поможет мне подобрать спуски для всей группы. Посмотрите, как прошёл <Link href="/journeys/freeride-in-jyrgalan">мой день фрирайда в Жыргалане</Link>.</p>
+            <p><strong>Сверим снаряжение.</strong> Напишите, что привезёте с собой и что хотите взять напрокат. Для фрирайда каждому нужны лавинный датчик, щуп, лопата и навыки работы с ними. Уточните у страховщика, покрывает ли полис внетрассовое катание и спасательные работы в горах.</p>
+            <p><strong>Проверим, что открыто.</strong> Перед поездкой на Ала-Тоо я смотрю, <a href="https://alatooresort.kg/en/lifts/" target="_blank" rel="noopener noreferrer">какие трассы и подъёмники работают</a>. В Instagram можно посмотреть <a href="https://www.instagram.com/zakirov_emil_trvl/reel/DgxAvfMIQZ5/" target="_blank" rel="noopener noreferrer">мои спуски на Ала-Тоо</a>.</p>
+            <p><Link href="/experiences/skiing-freeride#karkyra">Снегоходы в Каркыре</Link> можно заказать отдельно, если хочется провести день в горах без лыж.</p>
+          </> : lang === "fr" ? <>
             <p><strong>Racontez-moi votre dernière sortie hors-piste.</strong> Où avez-vous skié, comment était la neige et quelles difficultés avez-vous rencontrées ? Vos réponses m’aident à choisir des itinéraires pour tout le groupe. Pour vous faire une idée de la journée, lisez <Link href="/journeys/freeride-in-jyrgalan">le récit de ma sortie à Jyrgalan</Link>.</p>
             <p><strong>Faites le point sur le matériel.</strong> Dites-moi ce que vous apportez et ce que vous souhaitez louer. Pour le freeride, chacun doit avoir un détecteur de victimes d’avalanche (DVA), une pelle et une sonde, et savoir s’en servir. Vérifiez auprès de votre assureur que votre contrat couvre le hors-piste et les secours en montagne.</p>
             <p><strong>Vérifiez l’ouverture des pistes.</strong> Avant de partir pour Ala-Too, je vérifie <a href="https://alatooresort.kg/en/lifts/" target="_blank" rel="noopener noreferrer">quelles pistes et remontées sont ouvertes</a>. Sur Instagram, je vous montre <a href="https://www.instagram.com/zakirov_emil_trvl/reel/Dg1iHeyoGCi/" target="_blank" rel="noopener noreferrer">mes préparatifs du matin</a> et <a href="https://www.instagram.com/zakirov_emil_trvl/reel/DgxAvfMIQZ5/" target="_blank" rel="noopener noreferrer">mes descentes à Ala-Too</a>.</p>
@@ -438,8 +516,7 @@ export default async function WinterFreeride({ params }: PageProps<"/[lang]/wint
             <p><strong>Check the lifts.</strong> Before heading to Ala-Too, I check <a href="https://alatooresort.kg/en/lifts/" target="_blank" rel="noopener noreferrer">which lifts and runs are open</a>. Watch <a href="https://www.instagram.com/zakirov_emil_trvl/reel/Dg1iHeyoGCi/" target="_blank" rel="noopener noreferrer">my morning preparations</a> and <a href="https://www.instagram.com/zakirov_emil_trvl/reel/DgxAvfMIQZ5/" target="_blank" rel="noopener noreferrer">my runs at Ala-Too</a> on Instagram.</p>
             <p>For a day exploring the mountains without skis, ask about a separate <Link href="/experiences/skiing-freeride#karkyra">snowmobile tour in Karkyra</Link>.</p>
           </>}
-        </section>
-      )}
+      </section>
     </article>
     <FieldClips lang={lang} clips={winterClips} title={lang === "fr" ? "L’hiver en montagne" : lang === "it" ? "Inverno in montagna" : lang === "ru" ? "Зима в горах" : "Winter in the mountains"} />
     <WinterMedia heading={t.video} videos={lang === "fr" ? videos.map((video, i) => ({ ...video, title: i === 0 ? "Freeride au Kirghizistan" : "Ski et snowboard au Kirghizistan" })) : lang === "it" ? videos.map((video, i) => ({ ...video, title: i === 0 ? "Freeride in Kirghizistan" : "Sci e snowboard in Kirghizistan" })) : videos} reelUrl="https://www.instagram.com/reel/DVX-Z75CIWX/?utm_source=ig_embed&utm_campaign=loading" reelLabel={lang === "fr" ? "Voir la vidéo sur Instagram" : lang === "it" ? "Guarda il video su Instagram" : lang === "ru" ? "Смотреть Reel в Instagram" : "Watch the Reel on Instagram"} />
@@ -447,7 +524,24 @@ export default async function WinterFreeride({ params }: PageProps<"/[lang]/wint
     <section className="winter-inclusions"><div className="winter-shell winter-inclusion-grid"><div><h2>{t.included}</h2><ul>{t.includes.map((item) => <li key={item}>{item}</li>)}</ul></div><div><h2>{t.excluded}</h2><ul>{t.excludes.map((item) => <li key={item}>{item}</li>)}</ul></div></div></section>
     <section className="winter-pricing"><div className="winter-shell"><h2>{t.prices}</h2><div className="winter-price-grid"><article><p>{lang === "fr" ? "8 jours · séjour privé" : lang === "it" ? "8 giorni · viaggio privato" : lang === "ru" ? "8 дней · частная экспедиция" : "8 days · private expedition"}</p><strong>196 300 KGS (≈ $2,245 / €2,090)</strong><span>{t.price}</span><Link className="k360-primary-button" href={plan()}>{t.book}</Link></article></div><p className="winter-price-note">{t.priceNote}<TourPaymentNote lang={lang}/></p></div></section>
     <section className="winter-custom"><div className="winter-shell"><h2>{t.customize}</h2><p>{t.customizeText}</p><p><strong>{t.customizeStrong}</strong></p><Link className="k360-secondary-button" href={plan(undefined, true)}>{t.customButton}</Link></div></section>
-    <section className="winter-custom"><div className="winter-shell"><h2>{lang === "fr" ? "Week-ends au ski" : lang === "it" ? "Weekend sulla neve" : lang === "ru" ? "Горнолыжные выходные" : "Ski weekends"}</h2><p><Link className="k360-secondary-button" href="/tours/ski-weekend-bishkek">{lang === "fr" ? "Au départ de Bichkek" : lang === "it" ? "Partenza da Bishkek" : lang === "ru" ? "Тур из Бишкека" : "Tour from Bishkek"}</Link></p><p><Link className="k360-secondary-button" href="/tours/ski-weekend-almaty">{lang === "fr" ? "Au départ d’Almaty" : lang === "it" ? "Partenza da Almaty" : lang === "ru" ? "Тур из Алматы" : "Tour from Almaty"}</Link></p></div></section>
+    <section className="winter-custom">
+      <div className="winter-shell winter-alternatives">
+        <h2>{t.alternatives}</h2>
+        {lang === "fr" ? <>
+          <p>Pour deux journées sur les pistes de Karakol, choisissez un week-end au ski <Link href="/tours/ski-weekend-bishkek">au départ de Bichkek</Link> ou <Link href="/tours/ski-weekend-almaty">au départ d’Almaty</Link>.</p>
+          <p>Vous préférez découvrir les montagnes sans skier ? L’<Link href="/tours/enilchek-winter-expedition">expédition de trois jours en 4×4 à Enilchek</Link> passe par Karakol et la vallée de Sary-Jaz.</p>
+        </> : lang === "it" ? <>
+          <p>Per due giornate sulle piste di Karakol, scegli un weekend sulla neve <Link href="/tours/ski-weekend-bishkek">da Bishkek</Link> o <Link href="/tours/ski-weekend-almaty">da Almaty</Link>.</p>
+          <p>Preferisci esplorare le montagne senza sci? Il <Link href="/tours/enilchek-winter-expedition">tour di tre giorni in 4×4 a Enilchek</Link> passa per Karakol e la valle di Sary-Jaz.</p>
+        </> : lang === "ru" ? <>
+          <p>Чтобы провести два дня на трассах Каракола, выбирайте горнолыжные выходные <Link href="/tours/ski-weekend-bishkek">из Бишкека</Link> или <Link href="/tours/ski-weekend-almaty">из Алматы</Link>.</p>
+          <p>Хотите увидеть зимние горы без лыж? В <Link href="/tours/enilchek-winter-expedition">трёхдневной экспедиции в Энильчек на внедорожнике</Link> мы проедем через Каракол и долину Сары-Джаз.</p>
+        </> : <>
+          <p>For two days on the pistes at Karakol, choose a ski weekend <Link href="/tours/ski-weekend-bishkek">from Bishkek</Link> or <Link href="/tours/ski-weekend-almaty">from Almaty</Link>.</p>
+          <p>Want to see the mountains without skiing? The <Link href="/tours/enilchek-winter-expedition">three-day winter 4×4 trip to Enilchek</Link> takes you through Karakol and the Sary-Jaz Valley.</p>
+        </>}
+      </div>
+    </section>
     <ReadingLinks lang={lang} items={["snow"]} />
     <TripCallout heading={t.final} links={[
       { label: t.book, href: plan() },

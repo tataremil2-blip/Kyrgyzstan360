@@ -8,7 +8,7 @@ const weekend = "/map?stops=bishkek,burana,chong-kemin,bishkek";
 
 export const bishkekGuide: TravelGuide = {
   slug: "day-trips-from-bishkek",
-  published: "2026-12-20", updated: "2026-12-20",
+  published: "2026-12-20", updated: "2026-12-24",
   image: "/map-photos/165383683.jpg",
   credit: { name: "SimPilotAdamT", url: "https://commons.wikimedia.org/wiki/File:Ala_Archa_Nature_Park_facing_South_2025-05-10.jpg", license: "CC BY-SA 4.0", terms: "https://creativecommons.org/licenses/by-sa/4.0/" },
   map: "/map?stops=bishkek,alaarcha,bishkek",

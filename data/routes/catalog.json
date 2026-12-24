@@ -17,8 +17,8 @@
       "id": "group-page",
       "file": "app/[lang]/tours/GroupTour.tsx",
       "locator": "GroupTour, groupDepartures, included services and optional extras",
-      "capturedAt": "2026-12-22",
-      "sha256": "d03ac296857e553c07ecfecf352f35786204c0db6f46344415035aec67ac313c",
+      "capturedAt": "2026-12-24",
+      "sha256": "8f8893a609f3fc25d5fae23ade4f87857972c2c0b8044f75731bd0b67bd511fa",
       "kind": "repository-content"
     },
     {
@@ -33,8 +33,8 @@
       "id": "winter-page",
       "file": "app/[lang]/winter-freeride/page.tsx",
       "locator": "itinerary, expeditionDates, copy.includes, copy.excludes, winter-pricing",
-      "capturedAt": "2026-12-23",
-      "sha256": "624de8b46e77727c75e7169a312876c6836a72eff733ef5b1d785f7b8b660a3b",
+      "capturedAt": "2026-12-24",
+      "sha256": "ce2fac739c630779df409bfa0fb7b18365e187b09d911a6b7598344d30d21743",
       "kind": "repository-content"
     },
     {

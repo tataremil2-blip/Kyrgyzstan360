@@ -8,7 +8,7 @@ import { isLocale, type Locale } from "@/lib/i18n";
 import { metadataFor, pageSchema } from "@/lib/seo";
 import { travelIdeas, type TravelIdea } from "@/lib/travel-ideas";
 import pricing from "@/lib/travel/tour-offers.json";
-import { winterOffers } from "@/lib/winter-offers";
+import { winterExperiencePath, winterOffers } from "@/lib/winter-offers";
 import LandingHeader from "../LandingHeader";
 import SeoJsonLd from "../SeoJsonLd";
 import { tourPhotos } from "./TourPhotos";
@@ -69,11 +69,19 @@ function summerPrograms(lang: Locale): Program[] {
 
 function winterPrograms(lang: Locale): Program[] {
   const ru = lang === "ru";
+  const freerideTitle = {
+    en: "Cat skiing and freeride in Karakol and Jyrgalan",
+    ru: "Кэт-ски и фрирайд в Караколе и Жыргалане",
+    fr: "Cat ski et freeride à Karakol et Jyrgalan",
+    it: "Catski e freeride a Karakol e Jyrgalan",
+  };
   return winterOffers(lang).map(offer => {
     const weekend = offer.href.includes("/ski-weekend-");
     const format = weekend ? (lang === "fr" ? "Jusqu’à 4 personnes" : lang === "it" ? "Fino a 4 ospiti" : ru ? "До 4 гостей" : "Up to 4 guests") :
       offer.category === "ski" ? (lang === "fr" ? "Circuit privé" : lang === "it" ? "Tour privato" : ru ? "Индивидуальный тур" : "Private tour") : (lang === "fr" ? "Expédition 4×4" : lang === "it" ? "Spedizione in 4×4" : ru ? "Экспедиция 4×4" : "4×4 expedition");
-    const title = travelIdeas[lang].find(idea => idea.href === offer.href)?.title ?? offer.title;
+    const title = offer.href === "/winter-freeride" ? freerideTitle[lang]
+      : offer.category === "expedition" ? offer.title
+      : travelIdeas[lang].find(idea => idea.href === offer.href)?.title ?? offer.title;
     return { ...offer, title, format };
   });
 }
@@ -133,6 +141,17 @@ export default async function ToursPage({ params }: PageProps<"/[lang]/tours">) 
       </section>
       <section id="winter" className="k360-section catalog-season">
         <h2>{winter}</h2>
+        <nav className="catalog-winter-choices" aria-label={t("Как выбрать зимний тур", "Choosing a winter trip", "Come scegliere il viaggio invernale", "Choisir son voyage d’hiver")}>
+          <LocalizedAnchor href="/guides/karakol-jyrgalan-skiing">
+            {t("Где кататься — Каракол или Жыргалан?", "Where to ski, Karakol or Jyrgalan?", "Dove sciare, Karakol o Jyrgalan?", "Où skier, à Karakol ou à Jyrgalan ?")}
+          </LocalizedAnchor>
+          <LocalizedAnchor href={winterExperiencePath + "#karkyra"}>
+            {t("На снегоходах по Каркыре", "Snowmobiling in Karkyra Valley", "In motoslitta nella valle di Karkyra", "Motoneige dans la vallée de Karkyra")}
+          </LocalizedAnchor>
+          <LocalizedAnchor href={winterExperiencePath + "#expeditions"}>
+            {t("На джипе в Энильчек или на Кель-Суу?", "Enilchek or Kel-Suu by 4×4?", "In 4×4 a Enilchek o a Kel-Suu?", "En 4×4 à Enilchek ou au lac Kel-Suu ?")}
+          </LocalizedAnchor>
+        </nav>
         <div className="catalog-grid catalog-winter">
           {winterPrograms(lang).map(program => <ProgramCard key={program.href} program={program} lang={lang} />)}
         </div>
@@ -150,6 +169,6 @@ export default async function ToursPage({ params }: PageProps<"/[lang]/tours">) 
       </section>
     </div>
     <FieldClips lang={lang} clips={tourClips} title={t("Летние остановки на маршрутах", "Summer stops along the way", "Le tappe dei nostri viaggi estivi", "Quelques étapes de nos voyages d’été")} />
-    <ReadingLinks lang={lang} items={["seasons", "week", "length", "budget", "snow"]} />
+    <ReadingLinks lang={lang} items={["seasons", "week", "length", "budget"]} />
   </main>;
 }

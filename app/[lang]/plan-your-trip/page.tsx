@@ -19,6 +19,7 @@ import "./trip-request.css";
 import "./mobile-overrides.css";
 
 const rentalIntro = {
+  ru: { title: "Запросить стоимость аренды", description: "Укажите даты и маршрут. Эмиль узнает у местных прокатов, какие варианты доступны и сколько стоит аренда." },
   en: { title: "Request a rental quote", description: "Share your dates and route. Emil will check availability and prices with local rental companies." },
   fr: { title: "Demander un devis de location", description: "Indiquez vos dates et votre itinéraire. Emil vérifiera les disponibilités et les tarifs auprès des loueurs locaux." },
   it: { title: "Richiedi un preventivo di noleggio", description: "Indica le date e l’itinerario. Emil verificherà disponibilità e tariffe con i noleggiatori locali." },
@@ -102,7 +103,7 @@ export default async function PlanYourTrip({ params, searchParams }: PageProps<"
   const initialTravelers = typeof query.travelers === "string" && /^([1-9]\d?|100)$/.test(query.travelers) ? query.travelers : "";
   const initialTravelDates = typeof query.dates === "string" ? query.dates.slice(0, 180) : "";
   const from = typeof query.from === "string" && /^\/(ru|en|it|fr)(?:\/(?:rent|winter-freeride|about-emil|journeys|(?:tours|experiences|journeys)\/[a-z0-9-]+))?$/.test(query.from) ? query.from : "";
-  const rental = lang !== "ru" && from === `/${lang}/rent` && !!context && !source && !routeHref;
+  const rental = from === `/${lang}/rent` && !!context && !source && !routeHref;
   const intro = rental ? rentalIntro[lang] : text;
   return <>
     <header className="k360-header trip-header">

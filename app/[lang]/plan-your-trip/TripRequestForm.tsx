@@ -138,6 +138,11 @@ const copy = {
 };
 
 const rentalLabels = {
+  ru: {
+    contactExample: "you@example.com",
+    heading: "Ваш выбор", chooseTrip: "Изменить вариант аренды", wishes: "Детали аренды (необязательно)",
+    placeholder: "Даты и место выдачи и возврата, маршрут, число путешественников и нужное снаряжение",
+  },
   en: {
     contactExample: "you@example.com",
     heading: "Your rental", chooseTrip: "Change rental option", wishes: "Rental details (optional)",
@@ -166,7 +171,7 @@ export default function TripRequestForm({
   const rehearsal = (mini || !waitlist) && typeof process !== "undefined" && process.env.NEXT_PUBLIC_K360_CRM_REHEARSAL === "1";
   const trackTrip = !waitlist && !rehearsal;
   const emailOnly = waitlist || rehearsal;
-  const rentalText = rental && locale !== "ru" ? rentalLabels[locale] : undefined;
+  const rentalText = rental ? rentalLabels[locale] : undefined;
   const text = rentalText ? { ...copy[locale], ...rentalText } : copy[locale];
   const ru = locale === "ru";
   const [form, setForm] = useState({ ...initial,  durationDays: initialDuration, travelers: initialTravelers, travelDates: initialTravelDates });

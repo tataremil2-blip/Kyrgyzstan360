@@ -12,7 +12,7 @@ const forest = {
 
 export const hikingGuide: TravelGuide = {
   slug: "hiking-in-kyrgyzstan",
-  published: "2026-12-20", updated: "2026-12-20",
+  published: "2026-12-20", updated: "2026-12-24",
   inquiry: {
     ru: { label: "Подобрать летний поход", context: "Помогите выбрать однодневный поход в Кыргызстане на наши даты и по силам всей группе. Интересуют «Семь Быков», водопад Ак-Сай или пик Эмиля. Нужен расчёт с гидом и дорогой до старта и обратно." },
     en: { label: "Find a summer day hike", context: "Please help us choose between the Seven Bulls, Ak-Sai waterfall and Emil’s Peak for our dates and the experience of our group. Could you quote for a local guide and transport to and from the trailhead?" }, fr: { label: "Trouvez une randonnée estivale", context: "Aidez-nous à choisir entre les Sept Bulls, la cascade Ak-Sai et Emil, pour nos dates et l’expérience de notre groupe. Pourriez-vous citer un guide local et le transport vers et depuis le sentier ?" }, it: { label: "Scopri un'escursione estiva", context: "Aiutaci a scegliere tra le Seven Bulls, la cascata Ak-Sai e il picco di Emil per le nostre date e l'esperienza del nostro gruppo. Potrebbe citare per una guida locale e il trasporto da e per la pista?" },

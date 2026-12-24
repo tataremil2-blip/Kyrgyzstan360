@@ -21,7 +21,7 @@ const valleyRoute = "/map?stops=bishkek,bokonbaevo,kochkor,bishkek";
 export const nomadicGuide: TravelGuide = {
   slug: "kyrgyzstan-nomadic-life",
   published: "2026-12-23",
-  updated: "2026-12-23",
+  updated: "2026-12-24",
   image: "/journeys/12-days/yurt-sunset.jpeg",
   imagePosition: "50% 95%",
   map: "/map?stops=bishkek,bokonbaevo,kochkor,kalmak-ashuu-pass,sonkol,kalmak-ashuu-pass,kochkor,bishkek",

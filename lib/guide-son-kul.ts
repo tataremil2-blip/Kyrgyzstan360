@@ -1,7 +1,7 @@
 import type { TravelGuide } from "./travel-guides";
 
 export const sonKulGuide: TravelGuide = {
-  published: "2026-12-20", updated: "2026-12-20",
+  published: "2026-12-20", updated: "2026-12-24",
   inquiry: {
     ru: { label: "Подобрать поездку на Сон-Куль", context: "Хочу провести ночь в юрте на Сон-Куле. Помогите выбрать подъезд на наши даты и посчитать дорогу, проживание и прогулку верхом." },
     en: { label: "Plan my stay at Song-Kul", context: "I’d like to spend a night in a yurt at Song-Kul. Please suggest an approach for our dates and quote transport, accommodation and a horse ride." }, fr: { label: "Prévoyez mon séjour à Son-Koul", context: "J’aimerais passer une nuit dans une yourte à Son-Koul. Veuillez suggérer une approche pour nos dates et devis transport, hébergement et un cheval." }, it: { label: "Organizza il mio soggiorno a Song-Kul", context: "Vorrei trascorrere una notte in una yurt a Song-Kul. Si prega di suggerire un approccio per le nostre date e il trasporto preventivo, alloggio e un giro a cavallo." },
