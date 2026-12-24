@@ -408,7 +408,7 @@ const copy = {
     subtitle: "Из Бишкека едем в Каракол вдоль южного берега Иссык-Куля. Начинаем на трассах Каракола, два дня отводим на фрирайд с заброской на ратраке, а завершаем катание на курорте Ала-Тоо.",
     plan: "Спланировать поездку",
     home: "Главная",
-    facts: [["Продолжительность", "8 дней / 7 ночей"], ["Группа", "1–3 человека"], ["Маршрут", "Бишкек — Каракол — Бишкек"], ["Катание", "2 дня на трассах · 2 дня кэт-ски по плану"]],
+    facts: [["Длительность", "8 дней / 7 ночей"], ["Группа", "1–3 человека"], ["Маршрут", "Бишкек — Каракол — Бишкек"], ["Катание", "2 дня на трассах · 2 дня кэт-ски по плану"]],
     introTitle: "Кэт-ски в Каракольском ущелье и Жыргалане",
     intro: "На четвёртый день планируем кататься в Каракольском ущелье, на пятый — в долине Жыргалан. Поднимаемся в пассажирской кабине ратрака, а спускаемся с гидом на лыжах или сноубордах. Гид выбирает склон с учётом видимости, состояния снега и лавинной обстановки. Если условия не позволяют выехать, меняем программу.",
     dayByDay: "Подробная программа",
@@ -499,7 +499,7 @@ export default async function WinterFreeride({ params }: PageProps<"/[lang]/wint
             <p><strong>Вспомните последний выезд за пределы трасс.</strong> Где катались, какой был снег, что далось трудно? Это поможет мне подобрать спуски для всей группы. Посмотрите, как прошёл <Link href="/journeys/freeride-in-jyrgalan">мой день фрирайда в Жыргалане</Link>.</p>
             <p><strong>Сверим снаряжение.</strong> Напишите, что привезёте с собой и что хотите взять напрокат. Для фрирайда каждому нужны лавинный датчик, щуп, лопата и навыки работы с ними. Уточните у страховщика, покрывает ли полис внетрассовое катание и спасательные работы в горах.</p>
             <p><strong>Проверим, что открыто.</strong> Перед поездкой на Ала-Тоо я смотрю, <a href="https://alatooresort.kg/en/lifts/" target="_blank" rel="noopener noreferrer">какие трассы и подъёмники работают</a>. В Instagram можно посмотреть <a href="https://www.instagram.com/zakirov_emil_trvl/reel/DgxAvfMIQZ5/" target="_blank" rel="noopener noreferrer">мои спуски на Ала-Тоо</a>.</p>
-            <p>Для дня в горах без лыж можно отдельно заказать <Link href="/experiences/skiing-freeride#karkyra">прогулку на снегоходах в Каркыре</Link>.</p>
+            <p><Link href="/experiences/skiing-freeride#karkyra">Снегоходы в Каркыре</Link> можно заказать отдельно, если хочется провести день в горах без лыж.</p>
           </> : lang === "fr" ? <>
             <p><strong>Racontez-moi votre dernière sortie hors-piste.</strong> Où avez-vous skié, comment était la neige et quelles difficultés avez-vous rencontrées ? Vos réponses m’aident à choisir des itinéraires pour tout le groupe. Pour vous faire une idée de la journée, lisez <Link href="/journeys/freeride-in-jyrgalan">le récit de ma sortie à Jyrgalan</Link>.</p>
             <p><strong>Faites le point sur le matériel.</strong> Dites-moi ce que vous apportez et ce que vous souhaitez louer. Pour le freeride, chacun doit avoir un détecteur de victimes d’avalanche (DVA), une pelle et une sonde, et savoir s’en servir. Vérifiez auprès de votre assureur que votre contrat couvre le hors-piste et les secours en montagne.</p>

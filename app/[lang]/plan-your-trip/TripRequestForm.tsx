@@ -139,7 +139,7 @@ const copy = {
 
 const rentalLabels = {
   ru: {
-    contactExample: "you@example.com  /  +996…  /  @username",
+    contactExample: "you@example.com",
     heading: "Ваш выбор", chooseTrip: "Изменить вариант аренды", wishes: "Детали аренды (необязательно)",
     placeholder: "Даты и место выдачи и возврата, маршрут, число путешественников и нужное снаряжение",
   },

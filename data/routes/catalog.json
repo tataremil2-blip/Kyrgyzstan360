@@ -34,7 +34,7 @@
       "file": "app/[lang]/winter-freeride/page.tsx",
       "locator": "itinerary, expeditionDates, copy.includes, copy.excludes, winter-pricing",
       "capturedAt": "2026-12-24",
-      "sha256": "a7f24a31dd194bdc0f12cda04052367ae061b4f7246e1ab43c4c36e5d683a9bb",
+      "sha256": "ce2fac739c630779df409bfa0fb7b18365e187b09d911a6b7598344d30d21743",
       "kind": "repository-content"
     },
     {
