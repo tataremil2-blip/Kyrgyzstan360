@@ -2,7 +2,7 @@
 
 import type { Locale } from "@/lib/i18n";
 import { useEffect, useRef, useState } from "react";
-import { trackPublicEvent } from "../analytics";
+import { trackPublicEvent, type RentalType } from "../analytics";
 
 type Widget = {
   render: (node: HTMLElement, options: Record<string, unknown>) => string;
@@ -70,7 +70,8 @@ const copy = {
 };
 type Failure = "unavailable" | "expired";
 
-export default function Turnstile({ locale, reset, onToken, action = "trip_request", previewLogin = false }: {
+export default function Turnstile({ locale, reset, onToken, action = "trip_request", previewLogin = false, rentalType }: {
+  rentalType?: RentalType;
   previewLogin?: boolean;
   action?: "trip_request" | "trip_pdf" | "book_checkout" | "travel_login" | "map_interest"; locale: Locale; reset: number; onToken: (token: string) => void;
 }) {
@@ -85,7 +86,7 @@ export default function Turnstile({ locale, reset, onToken, action = "trip_reque
     const node = host.current;
     function trackFailure(reason: Failure) {
       if (action !== "trip_request" || reportedFailure.current === reason) return;
-      if (trackPublicEvent("trip_request_verification_failed", locale, reason, "client")) {
+      if (trackPublicEvent("trip_request_verification_failed", locale, { rentalType, reason, stage: "client" })) {
         reportedFailure.current = reason;
       }
     }
@@ -163,7 +164,7 @@ export default function Turnstile({ locale, reset, onToken, action = "trip_reque
       else window.removeEventListener("resize", renderWidget);
       if (widgetId !== undefined) widget?.remove(widgetId);
     };
-  }, [action, attempt, locale, onToken, reset, siteKey]);
+  }, [action, attempt, locale, onToken, rentalType, reset, siteKey]);
 
   const text = copy[locale];
   const problem = failure?.reset === reset ? failure.reason : null;

@@ -14,9 +14,21 @@ import { metadataFor } from "@/lib/seo";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { isLocale } from "@/lib/i18n";
+import { isPlaceSlug } from "@/lib/place-slugs";
+import { rentalCopy } from "../rent/rental-copy";
+import type { RentalType } from "../analytics";
 import TripRequestForm from "./TripRequestForm";
 import "./trip-request.css";
 import "./mobile-overrides.css";
+
+// Keep rental text on the server side of analytics. Only a category goes to the tag.
+function rentalCategory(context: string, lang: keyof typeof rentalCopy): RentalType {
+  const copy = rentalCopy[lang];
+  if (context === copy.moto) return "motorcycle";
+  if (context === copy.gear) return "equipment";
+  if (context === copy.rental || context.startsWith(copy.rental + " · ")) return "car";
+  return "other";
+}
 
 const rentalIntro = {
   ru: { title: "Запросить стоимость аренды", description: "Укажите даты и маршрут. Эмиль узнает у местных прокатов, какие варианты доступны и сколько стоит аренда." },
@@ -102,7 +114,12 @@ export default async function PlanYourTrip({ params, searchParams }: PageProps<"
   const initialDuration = bookRoute ? String(bookRoute.days.length) : source && journeySources[source] && duration === journeySources[source] ? journeySources[source] : "";
   const initialTravelers = typeof query.travelers === "string" && /^([1-9]\d?|100)$/.test(query.travelers) ? query.travelers : "";
   const initialTravelDates = typeof query.dates === "string" ? query.dates.slice(0, 180) : "";
-  const from = typeof query.from === "string" && /^\/(ru|en|it|fr)(?:\/(?:rent|winter-freeride|about-emil|journeys|(?:tours|experiences|journeys)\/[a-z0-9-]+))?$/.test(query.from) ? query.from : "";
+  const originPage = typeof query.from === "string" ? query.from : "";
+  const placePath = `/${lang}/places`;
+  const from = originPage === placePath ||
+    (originPage.startsWith(placePath + "/") && isPlaceSlug(originPage.slice(placePath.length + 1))) ||
+    /^\/(ru|en|it|fr)(?:\/(?:rent|winter-freeride|about-emil|journeys|(?:tours|experiences|journeys)\/[a-z0-9-]+))?$/.test(originPage)
+    ? originPage : "";
   const rental = from === `/${lang}/rent` && !!context && !source && !routeHref;
   const intro = rental ? rentalIntro[lang] : text;
   return <>
@@ -120,7 +137,9 @@ export default async function PlanYourTrip({ params, searchParams }: PageProps<"
         <a className="k360-primary-button" href={`/${lang}/map`}>{text.mapLink} <span aria-hidden="true">→</span></a>
       </div>}
     </header>
-    <TripRequestForm key={JSON.stringify(query)} rental={rental} page={guide ? `/${lang}/guides/${guide.slug}` : routeHref ? `/${lang}/map` : from || (source === "winter-freeride-8-days" ? "/" + lang + "/winter-freeride" : source.startsWith("journey-") ? "/" + lang + "/journeys/" + source.slice(8) : source ? "/" + lang + "/tours/" + source : "")} locale={lang} routeHref={routeHref} context={context} initialDuration={initialDuration} initialTravelers={initialTravelers} initialTravelDates={initialTravelDates} source={source} />
+    <TripRequestForm key={JSON.stringify(query)} rental={rental} rentalType={rental ? rentalCategory(context, lang) : undefined}
+      page={guide ? `/${lang}/guides/${guide.slug}` : routeHref ? `/${lang}/map` : from || (source === "winter-freeride-8-days" ? "/" + lang + "/winter-freeride" : source.startsWith("journey-") ? "/" + lang + "/journeys/" + source.slice(8) : source ? "/" + lang + "/tours/" + source : "")}
+      locale={lang} routeHref={routeHref} context={context} initialDuration={initialDuration} initialTravelers={initialTravelers} initialTravelDates={initialTravelDates} source={source} />
     <div className="after-request"><MiniGuide /></div>
     <section className="trip-supporting-links" aria-label={lang === "fr" ? "Liens utiles" : lang === "it" ? "Link utili" : lang === "ru" ? "Полезные ссылки" : "Helpful links"}>
       <article><h2>{text.storiesTitle}</h2><p>{text.storiesText}</p><a href={`/${lang}/journeys`}>{text.storiesLink} <span>→</span></a></article>

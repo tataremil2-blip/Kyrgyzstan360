@@ -1,6 +1,14 @@
 # GA4 and Google Ads release preparation
 
-## Current status
+## Places and rentals · Preview
+
+- Keep Preview on a QA stream or leave measurement off. This change does not configure a Google account.
+- Before release, verify the existing redaction and automatic measurement settings below. After release, check for missing event-scoped dimensions for `article_id`, `place_id`, `request_type`, `rental_type`, `target_tour_id`, `tour_id`, `language` and `landing_path`. Register only the ones needed for reporting.
+- Test in RU, EN, FR and IT. Accept analytics, open a guide, follow `rental_click`, choose a rental, then check `build_your_adventure_click`, `trip_request_viewed`, `trip_request_started`, `trip_request_submit_attempted` and one `trip_request_conversion` on fresh acceptance. The form events should retain the article slug, `request_type=rental` and `rental_type` of `car`, `motorcycle`, `equipment` or `other`. Only the accepted request counts as a lead.
+- Test a place page with and without consent. With consent, compare `place_id` on `page_view`, `tour_click`, `rental_click`, the form CTA, `map_open`, `map_info_click`, `whatsapp_click` and `telegram_click`. The hub has no place ID. `target_tour_id` identifies the linked tour when known. Messenger events measure clicks only.
+- A guide and place can both receive credit in one tab for up to 30 minutes through a continuous visit. A new campaign, unrelated page or withdrawal of consent breaks the chain. A full navigation needs a matching same-origin referrer. Check that form text, phone numbers, URL fragments, map stops and request references stay out of Google events.
+
+## Initial rollout at 5a21d21
 
 The live Web v1 artifact at 5a21d21 and the Vercel Project/Shared variable lists contain no Google Analytics Measurement ID. The existing Kyrgyzstan360 GA4 property shows web stream G-7E21DKNY7N and reports no site data yet. The stream and account link must be reviewed before wiring this ID to a deployment. The optimization branch adds the integration. Google Analytics and Google Ads account settings were not edited. An account link, stream settings, and working Ads attribution still need verification before activating conversion measurement.
 

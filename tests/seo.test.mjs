@@ -24,6 +24,116 @@ const robots = load('app/robots.ts').default;
 const sitemap = load('app/sitemap.ts').default;
 const entries = seo.publicSeoEntries();
 
+test("regional place lists link ten distinct attractions with matching localized metadata and schema", () => {
+  const { placeSlugs, isPlaceSlug } = load("lib/place-slugs.ts");
+  const { regions, placeIndex, placeCopy, placeInfo } = load("lib/places/catalog.ts");
+  const ordered = regions.flatMap(region => region.places);
+  assert.equal(ordered.length, 10);
+  assert.equal(new Set(ordered).size, ordered.length);
+  assert.equal(new Set(regions.map(r => r.id)).size, regions.length);
+  for (const ids of [placeSlugs, Object.keys(placeInfo), Object.keys(placeCopy)]) {
+    assert.equal(ids.length, ordered.length);
+    assert.deepEqual(new Set(ids), new Set(ordered));
+  }
+  assert.equal(isPlaceSlug("__proto__"), false);
+  const pages = new Map(sitemap().map(page => [page.url, page]));
+  const languages = ["en", "ru", "fr", "it"];
+  for (const lang of languages) {
+    for (const region of regions) assert.ok(region.name[lang]?.trim() && region.places.length, region.id);
+    const index = seo.pageSchema(lang, "/places")["@graph"];
+    assert.ok(index.some(node => node["@type"] === "CollectionPage"));
+    const list = index.find(node => node["@type"] === "ItemList").itemListElement;
+    assert.equal(list.length, ordered.length);
+    for (const [i, slug] of [...ordered, null].entries()) {
+      const path = slug ? "/places/" + slug : "/places";
+      const copy = slug ? placeCopy[slug][lang] : placeIndex[lang];
+      const url = seo.canonical(lang, path);
+      const metadata = seo.metadataFor(lang, path);
+      assert.ok(copy.title.trim() && copy.description.trim(), url);
+      assert.equal(metadata.openGraph.title, copy.title);
+      assert.equal(metadata.description, copy.description);
+      assert.equal(metadata.alternates.canonical, url);
+      const page = pages.get(url);
+      assert.ok(page?.lastModified, url);
+      for (const alternate of [metadata.alternates.languages, page.alternates.languages]) {
+        for (const locale of languages) assert.equal(alternate[locale], seo.canonical(locale, path));
+        assert.equal(alternate["x-default"], seo.canonical("en", path));
+      }
+      if (!slug) continue;
+      assert.equal(list[i].position, i + 1);
+      assert.equal(list[i].url, url);
+      assert.equal(list[i].name, copy.name);
+      for (const field of ["name", "intro", "season", "duration", "base", "highlight", "story", "access", "plan", "tip", "question", "answer"]) {
+        assert.ok(copy[field]?.trim(), url + " " + field);
+      }
+      assert.equal(/[А-Яа-яЁё]/.test(copy.story), lang === "ru", url);
+      const graph = seo.pageSchema(lang, path)["@graph"];
+      const attraction = graph.find(node => node["@type"] === "TouristAttraction");
+      const webPage = graph.find(node => node["@type"] === "WebPage");
+      const crumbs = graph.find(node => node["@type"] === "BreadcrumbList").itemListElement;
+      assert.equal(webPage.inLanguage, lang);
+      assert.equal(webPage.mainEntity["@id"], attraction["@id"]);
+      assert.equal(attraction.mainEntityOfPage["@id"], url + "#webpage");
+      assert.equal(attraction.url, url);
+      assert.equal(attraction.name, copy.name);
+      assert.equal(attraction.description, copy.description);
+      assert.equal(attraction.image, new URL(placeInfo[slug].image, seo.siteOrigin).href);
+      assert.equal(attraction.image, metadata.openGraph.images[0].url);
+      assert.equal(crumbs[1].item, seo.canonical(lang, "/places"));
+      assert.equal(crumbs[2].item, url);
+      assert.deepEqual(new Set(webPage.relatedLink), new Set([
+        seo.canonical(lang, "/guides/" + placeInfo[slug].guide), seo.canonical(lang, placeInfo[slug].tour),
+      ]));
+    }
+  }
+});
+
+test("place photos, credits, video captions and onward links resolve to public resources", () => {
+  const { placeInfo, placeCopy } = load("lib/places/catalog.ts");
+  const { findGuide } = load("lib/travel-guides.ts");
+  const { tourClips, eastClips } = load("lib/field-clips.ts");
+  const tours = load("lib/trip-pdf/tour-routes.json").default;
+  const points = load("lib/trip-pdf/catalog.json").default.points;
+  for (const [slug, info] of Object.entries(placeInfo)) {
+    assert.ok(existsSync("public" + info.image), info.image);
+    if (info.credit || ["/map-photos/", "/winter/", "/ala-kul-lake.jpg"].some(prefix => info.image.startsWith(prefix))) {
+      const credit = info.credit;
+      assert.ok(credit?.name.trim(), slug);
+      assert.match(credit.url, /^https:\/\/commons\.wikimedia\.org\/wiki\/File:.+/);
+      assert.match(credit.license, /^CC BY-SA [34]\.0$/);
+      assert.equal(credit.terms, "https://creativecommons.org/licenses/by-sa/" + credit.license.split(" ").at(-1) + "/");
+    }
+    const clip = [...tourClips, ...eastClips].find(c => c.id === info.clip);
+    if (info.clip) {
+      assert.ok(clip, info.clip);
+      for (const ending of [".mp4", "-poster.webp"]) assert.ok(existsSync("public/field/" + clip.id + ending), clip.id + ending);
+    }
+    assert.notEqual(info.nearby, slug);
+    assert.ok(Object.hasOwn(placeInfo, info.nearby), info.nearby);
+    const guide = findGuide(info.guide);
+    const labels = [info.alt, info.tourLabel, info.mapLabel, clip].filter(Boolean);
+    const langs = ["en", "ru", "fr", "it"];
+    for (const field of ["intro", "story", "tip"]) {
+      assert.equal(new Set(langs.map(lang => placeCopy[slug][lang][field])).size, langs.length, slug + " " + field);
+    }
+    for (const lang of langs) {
+      assert.ok(info.alt?.[lang] && info.tourLabel?.[lang] && labels.every(label => label[lang]?.trim()), slug + " " + lang);
+      assert.ok(guide?.[lang]?.title && entries["/guides/" + info.guide]?.[lang], info.guide);
+      assert.ok(entries[info.tour]?.[lang]?.title, info.tour);
+    }
+    const map = new URL(info.map, seo.siteOrigin);
+    assert.equal(map.origin, seo.siteOrigin);
+    assert.equal(map.pathname, "/map");
+    assert.equal(map.searchParams.size, 1);
+    if (map.searchParams.has("tour")) {
+      assert.ok(tours.some(tour => tour.id === map.searchParams.get("tour")), info.map);
+    } else {
+      const id = map.searchParams.get("place");
+      assert.ok(Object.hasOwn(points, id) && guestOverview.some(([key]) => key === id), info.map);
+    }
+  }
+});
+
 test("article dates, public IDs and bilingual enquiry contexts match published guides only", () => {
   const { travelGuides, findGuide } = load("lib/travel-guides.ts");
   const { publicArticleId } = load("app/[lang]/analytics-attribution.ts");

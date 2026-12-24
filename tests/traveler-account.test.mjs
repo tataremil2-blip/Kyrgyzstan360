@@ -46,7 +46,7 @@ test("email-first form uses one protected sequential submission path", () => {
   assert.equal((requestForm.match(/type="submit"/g) ?? []).length, 1);
   assert.equal((requestForm.match(/fetch\("\/api\/email-leads"/g) ?? []).length, 1);
   assert.match(requestForm, /if \(pending\.current\) return/);
-  assert.match(requestForm, /<Turnstile locale=\{locale\} reset=\{reset\} onToken=\{setToken\}/);
+  assert.match(requestForm, /<Turnstile locale=\{locale\} rentalType=\{rentalType\} reset=\{reset\} onToken=\{setToken\}/);
 });
 
 test("traveler request updates use an owner-checked service-role allowlist", () => {

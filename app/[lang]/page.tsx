@@ -4,6 +4,7 @@ import { homeClips } from "@/lib/field-clips";
 import LandingHeader from "./LandingHeader";
 import GuideCards from "./guides/GuideCards";
 import { travelGuides } from "@/lib/travel-guides";
+import { placeIndex } from "@/lib/places/catalog";
 import { accountsEnabled } from "@/lib/travel/production";
 import { metadataFor } from "@/lib/seo";
 import { notFound } from "next/navigation";
@@ -269,6 +270,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         <LocalizedAnchor href="/guides" className="k360-text-link">{lang === "fr" ? "Tous les conseils" : lang === "it" ? "Tutti gli articoli" : lang === "ru" ? "Все статьи" : "All guides"} →</LocalizedAnchor>
       </div>
       <GuideCards lang={lang} items={travelGuides.slice(0, 2)} compact />
+      <LocalizedAnchor className="k360-text-link" href="/places" style={{ marginTop: 18 }}>{placeIndex[lang].title} →</LocalizedAnchor>
     </section>
   </main>;
 }

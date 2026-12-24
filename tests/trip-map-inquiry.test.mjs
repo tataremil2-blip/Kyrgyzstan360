@@ -118,6 +118,8 @@ test("calculator examples agree with article totals, count people and keep the d
 let selection;
 const empty = () => null;
 const page = load("app/[lang]/plan-your-trip/page.tsx", {
+  "@/lib/place-slugs": load("lib/place-slugs.ts"),
+  "../rent/rental-copy": load("app/[lang]/rent/rental-copy.ts"),
   "@/lib/travel-guides": guides, "@/lib/trip-pdf/catalog.json": catalog,
   "@/lib/travel/map-intent": map, "@/lib/trip-pdf/tour-routes.json": tours,
   "@/lib/i18n": { isLocale: lang => ["ru", "en", "it", "fr"].includes(lang) }, "@/lib/seo": {},
@@ -158,20 +160,39 @@ for (const lang of ['ru', 'en', 'fr', 'it']) {
       new URL(m[1].replaceAll('&amp;', '&'), 'https://example.invalid'));
     assert.equal(links.length, 5);
     const choices = new Set();
+    const categories = [];
     for (const link of links) {
       assert.equal(link.hash, '#trip-form');
       const selection = await inspect(lang, Object.fromEntries(link.searchParams));
       assert.equal(selection.page, '/' + lang + '/rent');
       assert.equal(selection.rental, true);
+      categories.push(selection.rentalType);
       assert.equal(selection.source, '');
       assert.equal(selection.context, link.searchParams.get('trip'));
       choices.add(selection.context);
     }
     assert.equal(choices.size, 5);
+    assert.deepEqual(categories, ['car', 'car', 'car', 'motorcycle', 'equipment']);
     for (const model of ['Toyota Land Cruiser 100', 'Lexus LX 470']) {
       assert.equal([...choices].filter(c => c.includes(model)).length, 1);
     }
     assert.equal((await inspect(lang, { from: '/' + lang + '/tours/group', trip: 'Group tour' })).rental, false);
+    assert.equal((await inspect(lang, { from: '/' + lang + '/rent', trip: 'private text' })).rentalType, 'other');
+    assert.equal((await inspect(lang, { from: '/' + lang + '/rent', trip: 'Bike', source: 'group' })).rentalType, undefined);
+  });
+
+  test(lang + ' place referrals keep only a known destination in the selected language', async () => {
+    const hub = '/' + lang + '/places';
+    for (const from of [hub, hub + '/ala-kul']) {
+      const choice = await inspect(lang, { from, trip: 'Ala-Kul' });
+      assert.equal(choice.page, from);
+      assert.equal(choice.context, 'Ala-Kul');
+      assert.equal(choice.rentalType, undefined);
+    }
+    for (const from of [hub + '/some-profile', hub + '/ala-kul?name=private', hub + '/ala-kul/extra',
+      (lang === 'ru' ? '/en' : '/ru') + '/places/ala-kul']) {
+      assert.equal((await inspect(lang, { from })).page, '');
+    }
   });
 }
 

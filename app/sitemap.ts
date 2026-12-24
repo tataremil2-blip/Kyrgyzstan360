@@ -2,9 +2,12 @@ import type { MetadataRoute } from "next";
 import { canonical, publicUrls } from "@/lib/seo";
 import { locales } from "@/lib/i18n";
 import { travelGuides } from "@/lib/travel-guides";
+import { placeSlugs } from "@/lib/place-slugs";
 
 // Use the date of a substantive page edit. A rebuild alone must never refresh these dates.
 const lastEdit = new Map<string, string>([
+  ...locales.flatMap(lang => ["/places", ...placeSlugs.map(slug => "/places/" + slug)]
+    .map(path => [canonical(lang, path), "2026-12-24"] as const)),
   ...locales.flatMap(lang => [
     "", "/tours", "/tours/group", "/winter-freeride", "/tours/enilchek-winter-expedition",
   ].map(path => [canonical(lang, path), "2026-12-24"] as const)),

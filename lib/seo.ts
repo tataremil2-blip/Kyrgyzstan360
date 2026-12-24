@@ -10,6 +10,8 @@ import { enilchekWinterImage, enilchekWinterSlug } from "./enilchek-winter";
 import { kelSuuWinterImages, kelSuuWinterSlug } from "./kel-suu-winter";
 import { weekendImages } from "./winter-weekends";
 import {winterOffers,winterExperiencePath} from "./winter-offers";
+import { isPlaceSlug, placeSlugs } from "./place-slugs";
+import { placeCopy, placeIndex, placeInfo, regions } from "./places/catalog";
 
 export const siteOrigin = "https://www.kyrgyzstan360.com";
 type Copy = { title: string; description: string };
@@ -143,6 +145,10 @@ function winterPlace(name: string, locale: Locale) {
 export function publicSeoEntries(): Record<string, Entry> {
   return {
     ...staticSeo,
+    "/places": { ...placeIndex, image: placeInfo["kel-suu"].image },
+    ...Object.fromEntries(placeSlugs.map(slug => [
+      "/places/" + slug, { ...placeCopy[slug], image: placeInfo[slug].image } satisfies Entry,
+    ])),
     ...Object.fromEntries(travelGuides.map(g => ["/guides/" + g.slug,
       entry(g.en.title, g.en.description, g.ru.title, g.ru.description, g.it, g.fr, g.image, "story")])),
     ...Object.fromEntries(Object.entries(tourSeo).map(([slug, data]) => ["/tours/" + slug, data])),
@@ -214,6 +220,7 @@ export function siteSchema() {
 }
 export function pageSchema(locale: Locale, path: string) {
   const entries = publicSeoEntries(), data = entries[path], copy = data[locale], url = canonical(locale, path);
+  const place = path.startsWith("/places/") ? path.slice("/places/".length) : "";
   const guide = path.startsWith("/guides/") ? findGuide(path.slice("/guides/".length)) : undefined;
   const expedition = locale === "ru" ? undefined : expeditionForPath(path, locale);
   const winterStops = winterItineraries[path];
@@ -223,8 +230,8 @@ export function pageSchema(locale: Locale, path: string) {
   );
   const parent = expedition ? (expedition.journal ? "/journeys" : "/tours")
     : winterStops ? winterExperiencePath : winterStory ? "/journeys"
-    : guide ? "/guides" : path === "/tours/group" || path === "/tours/individual" ? "/tours" : undefined;
-  const collection = ["/tours", "/guides", "/journeys"].includes(path) || path === winterExperiencePath;
+    : place ? "/places" : guide ? "/guides" : path === "/tours/group" || path === "/tours/individual" ? "/tours" : undefined;
+  const collection = ["/tours", "/guides", "/journeys", "/places"].includes(path) || path === winterExperiencePath;
   const graph: Record<string, unknown>[] = [
     { "@type": collection ? "CollectionPage" : "WebPage", "@id": url + "#webpage", url, name: copy.title, description: copy.description, inLanguage: locale, isPartOf: { "@id": siteOrigin + "/#website" } },
     { "@type": "BreadcrumbList", itemListElement: [
@@ -233,6 +240,22 @@ export function pageSchema(locale: Locale, path: string) {
       { "@type": "ListItem", position: parent ? 3 : 2, name: copy.title, item: url },
     ] },
   ];
+  if (path === "/places") graph.push({
+    "@type": "ItemList", name: copy.title,
+    itemListElement: regions.flatMap(region => region.places).map((slug, index) => ({
+      "@type": "ListItem", position: index + 1, name: placeCopy[slug][locale].name, url: canonical(locale, "/places/" + slug),
+    })),
+  });
+  if (isPlaceSlug(place)) {
+    const info = placeInfo[place];
+    graph[0].mainEntity = { "@id": url + "#place" };
+    graph[0].relatedLink = [canonical(locale, "/guides/" + info.guide), canonical(locale, info.tour)];
+    graph.push({
+      "@type": "TouristAttraction", "@id": url + "#place", name: placeCopy[place][locale].name,
+      url, description: copy.description, image: new URL(info.image, siteOrigin).href,
+      mainEntityOfPage: { "@id": url + "#webpage" },
+    });
+  }
   if (path === "/guide-book" && locale !== "ru") {
     const edition = guideEdition(locale);
     graph.push({
