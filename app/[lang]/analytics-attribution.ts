@@ -1,5 +1,7 @@
+import { isPlaceSlug } from "@/lib/place-slugs";
+
 const publicSections = new Set([
-  "road-trip-planner", "trip-calculator",
+  "road-trip-planner", "trip-calculator", "places",
   "about-emil", "cookies", "guide-book", "guides", "journeys", "kyrgyzmap", "legal", "plan-your-trip",
   "privacy", "rent", "route-pdf", "tours", "experiences", "trips", "terms", "winter-freeride",
 ]);
@@ -36,6 +38,11 @@ export function publicArticleId(path: string) {
   return slug && guideIds.has(slug) ? slug : undefined;
 }
 
+export function publicPlaceId(path: string) {
+  const slug = /^\/(?:en|ru|it|fr)\/places\/([a-z0-9-]+)\/?$/.exec(path)?.[1];
+  return slug && isPlaceSlug(slug) ? slug : undefined;
+}
+
 export type Attribution = {
   landingPath: string;
   referrer: string;
@@ -48,6 +55,7 @@ export function publicAnalyticsPath(pathname: string) {
   if (!section) return `/${language}`;
   if (section==="payment" && (slug==="pending" || slug==="failed")) return `/${language}/payment/${slug}`;
   if (!slug && publicSections.has(section)) return `/${language}/${section}`;
+  if (section === "places" && publicPlaceId(pathname)) return `/${language}/places/${slug}`;
   if (section === "guides" && publicArticleId(pathname)) return `/${language}/guides/${slug}`;
   // Group dynamic pages by route. Arbitrary or mistyped slugs can contain private information.
   if (["journeys", "tours", "experiences", "guides"].includes(section) && slug) return `/${language}/${section}/detail`;

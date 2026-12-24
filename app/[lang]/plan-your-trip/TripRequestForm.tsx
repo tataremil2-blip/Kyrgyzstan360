@@ -8,7 +8,7 @@ import { contactMeasurement, inquiryCampaign } from "../analytics";
 import ContactNotice from "../ContactNotice";
 import Turnstile from "./Turnstile";
 import TripRequestSuccess from "./TripRequestSuccess";
-import { trackAcceptedTripRequest, trackPublicEvent } from "../analytics";
+import { trackAcceptedTripRequest, trackPublicEvent, type RentalType } from "../analytics";
 import { cookieConsentEvent, cookieConsentKey } from "../browser-preferences";
 
 const initial = { name: "", email: "", phone: "", travelDates: "", durationDays: "", travelers: "", preferences: "" };
@@ -161,10 +161,10 @@ const rentalLabels = {
 };
 
 export default function TripRequestForm({
-  locale, waitlist: launch = false, mini = false, rental = false, page = "", context = "", routeHref = "",
+  locale, waitlist: launch = false, mini = false, rental = false, rentalType, page = "", context = "", routeHref = "",
   initialDuration = "", initialTravelers = "", initialTravelDates = "", source = "",
 }: {
-  locale: Locale; waitlist?: boolean; mini?: boolean; rental?: boolean; page?: string; context?: string; routeHref?: string;
+  locale: Locale; waitlist?: boolean; mini?: boolean; rental?: boolean; rentalType?: RentalType; page?: string; context?: string; routeHref?: string;
   initialDuration?: string; initialTravelers?: string; initialTravelDates?: string; source?: string;
 }) {
   const waitlist = launch || mini;
@@ -190,8 +190,8 @@ export default function TripRequestForm({
   const started = useRef(false);
 
   const viewedOnce = useCallback(() => {
-    if (trackTrip && !viewed.current) viewed.current = trackPublicEvent("trip_request_viewed", locale);
-  }, [locale, trackTrip]);
+    if (trackTrip && !viewed.current) viewed.current = trackPublicEvent("trip_request_viewed", locale, { rentalType });
+  }, [locale, trackTrip, rentalType]);
 
   useEffect(() => {
     const section = formShell.current;
@@ -222,7 +222,7 @@ export default function TripRequestForm({
   }
   function startedOnce() {
     viewedOnce();
-    if (trackTrip && !started.current) started.current = trackPublicEvent("trip_request_started", locale);
+    if (trackTrip && !started.current) started.current = trackPublicEvent("trip_request_started", locale, { rentalType });
   }
   function errorFor(code: FieldError) { return errors.includes(code) ? text.errors[code] : undefined; }
   const idPrefix = mini ? "mini" : "trip";
@@ -232,7 +232,7 @@ export default function TripRequestForm({
     event.preventDefault();
     if (pending.current) return;
     startedOnce();
-    if (trackTrip) trackPublicEvent("trip_request_submit_attempted", locale);
+    if (trackTrip) trackPublicEvent("trip_request_submit_attempted", locale, { rentalType });
     const invalid: string[] = [];
     const name = form.name.trim();
     // A browser may fill an email without firing a React change event.
@@ -245,12 +245,12 @@ export default function TripRequestForm({
     if (invalid.length) {
       setErrors(invalid);
       event.currentTarget.querySelector<HTMLElement>(invalid[0] === "name" ? "input[autocomplete=name]" : invalid[0] === "preferences" ? "textarea" : "input[placeholder]")?.focus();
-      if (trackTrip) trackPublicEvent("trip_request_validation_failed", locale, "validation", "client");
+      if (trackTrip) trackPublicEvent("trip_request_validation_failed", locale, { rentalType, reason: "validation", stage: "client" });
       return;
     }
     if (!token) {
       setErrors(["challenge"]);
-      if (trackTrip) trackPublicEvent("trip_request_failed", locale, "challenge", "client");
+      if (trackTrip) trackPublicEvent("trip_request_failed", locale, { rentalType, reason: "challenge", stage: "client" });
       return;
     }
     pending.current = true; setSending(true); setErrors([]);
@@ -284,20 +284,20 @@ export default function TripRequestForm({
         const reason = ["challenge", "rate", "conflict", "validation"].includes(result?.code) ? result.code : "unavailable";
         if (reason === "conflict") submission.current = null;
         setErrors(reason === "validation" && Array.isArray(result.errors) ? result.errors : [reason]);
-        if (trackTrip) trackPublicEvent("trip_request_failed", locale, reason, "api");
+        if (trackTrip) trackPublicEvent("trip_request_failed", locale, { rentalType, reason, stage: "api" });
         return;
       }
       if (mini && typeof result.previewPdf === "string") setPreviewPdf(result.previewPdf);
       setReference(result.reference);
       if (rehearsal) return;
-      if (!waitlist) trackAcceptedTripRequest(response.status, result, locale, source);
+      if (!waitlist) trackAcceptedTripRequest(response.status, result, locale, source, rentalType);
       else if (!result.replayed) {
         trackPublicEvent(mini ? "mini_guide_request" : "join_waitlist", locale);
         if (mini && marketing) trackPublicEvent("newsletter_requested",locale);
       }
     } catch {
       setErrors(["unavailable"]);
-      if (trackTrip) trackPublicEvent("trip_request_failed", locale, stage === "transport" ? "network" : "unavailable", stage);
+      if (trackTrip) trackPublicEvent("trip_request_failed", locale, { rentalType, reason: stage === "transport" ? "network" : "unavailable", stage });
     }
     finally { pending.current = false; setSending(false); setToken(""); setReset((value) => value + 1); }
   }
@@ -367,7 +367,7 @@ export default function TripRequestForm({
           <input type="checkbox" checked={marketing} onChange={event => setMarketing(event.target.checked)} />
           <span>{text.consent}</span>
         </label>}
-        <div className="trip-verification"><p className="trip-privacy"><ContactNotice lang={locale}/> {text.privacy} <a href={`/${locale}/privacy`} target="_blank" rel="noopener">{text.policy}</a>.</p><Turnstile locale={locale} reset={reset} onToken={setToken} /></div>
+        <div className="trip-verification"><p className="trip-privacy"><ContactNotice lang={locale}/> {text.privacy} <a href={`/${locale}/privacy`} target="_blank" rel="noopener">{text.policy}</a>.</p><Turnstile locale={locale} rentalType={rentalType} reset={reset} onToken={setToken} /></div>
         {generalErrors.length > 0 && <ul id={idPrefix + "-errors"} className="trip-errors" role="alert">{generalErrors.map((code) => <li key={code}>{text.errors[code as keyof typeof text.errors] ?? text.errors.unavailable}</li>)}</ul>}
         <button className="trip-submit" type="submit" disabled={sending}>{sending ? text.sending : rehearsal ? text.rehearsalSubmit : mini ? text.miniSubmit : waitlist ? text.waitlistSubmit : text.send}</button>
       </fieldset>

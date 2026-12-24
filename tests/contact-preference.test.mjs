@@ -71,7 +71,7 @@ test("registry isolates preview and uses consented, allowlisted labels without f
   const env={VERCEL_ENV:"preview",K360_CONTACTS_ENABLED:"1",K360_CONTACTS_PROJECT_REF:"hrbibxosracivpvgzkyo",
     NEXT_PUBLIC_SUPABASE_URL:"https://hrbibxosracivpvgzkyo.supabase.co",SUPABASE_SECRET_KEY:"fixture"};
   let event;
-  const attr=load("app/[lang]/analytics-attribution.ts",env);
+  const attr=load("app/[lang]/analytics-attribution.ts",env,{"@/lib/place-slugs":load("lib/place-slugs.ts",env)});
   const prod=load("lib/travel/production.ts",env,{"server-only":{},"./access.mjs":{}});
   const api=load("lib/contacts/registry.ts",env,{"server-only":{},"../travel/production":prod,
     "../../app/[lang]/analytics-attribution":attr,
@@ -90,6 +90,8 @@ test("registry isolates preview and uses consented, allowlisted labels without f
     utm_source:"telegram",utm_campaign:"private",first_source:"google",utm_medium:"social",gclid:"ad-id",
   },"https://www.google.com/search?query=private");
   assert.deepEqual(facts,{page:"/it/my-travel",utm_source:"telegram",first_source:"google",utm_medium:"social",referrer:"https://www.google.com/"});
+  assert.deepEqual(api.contactAttribution(new Request(domain),"/fr/places/ala-kul?trip=private#details"),{page:"/fr/places/ala-kul"});
+  assert.deepEqual(api.contactAttribution(new Request(domain),"/it/places/private-name"),{});
   await api.recordContact({...facts,email:" Demo.Name+Ski@Example.invalid ",event_key:"once",occurred_at:new Date().toISOString(),kind:"signup_requested"});
   assert.equal(event.email,"demo.name+ski@example.invalid");
   assert.equal(event.is_test,true);

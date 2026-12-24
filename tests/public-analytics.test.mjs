@@ -13,6 +13,10 @@ vm.runInNewContext(ts.transpileModule(readFileSync(new URL("../../lib/email-lead
   compilerOptions: {module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022}
 }).outputText, {exports: validation});
 const files = ["browser-preferences", "analytics-attribution", "analytics"];
+const places = {};
+vm.runInNewContext(ts.transpileModule(readFileSync(new URL("../../lib/place-slugs.ts", directory), "utf8"), {
+  compilerOptions: {module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022}
+}).outputText, { exports: places });
 const modules = Object.fromEntries(files.map((name) => [
   name,
   ts.transpileModule(readFileSync(new URL(`${name}.ts`, directory), "utf8"), {
@@ -84,7 +88,7 @@ function setup({ search = "", measurementId = "G-TESTANALYTICS", session = stora
         NEXT_PUBLIC_GA_MEASUREMENT_ID: measurementId,
         NEXT_PUBLIC_GA_UTM_ALLOWLIST: JSON.stringify({ utm_campaign: ["summer-2027"] }),
       } },
-      require: (id) => exports[id.replace(/^\.\//, "")],
+      require: (id) => id === "@/lib/place-slugs" ? places : exports[id.replace(/^\.\//, "")],
     });
   }
   const consent = (choice) => choice
@@ -99,7 +103,7 @@ function setup({ search = "", measurementId = "G-TESTANALYTICS", session = stora
   };
 }
 
-function setupForm({ locale = "en", waitlist = false, mini = false, consent, visible = true, abortSignal = AbortSignal,
+function setupForm({ locale = "en", waitlist = false, mini = false, rentalType, consent, visible = true, abortSignal = AbortSignal,
   session, referrer, search = "?trip=Private%20query%20note&utm_source=google",
   respond = () => Response.json({ reference, replayed: false }, { status: 201 }),
 } = {}) {
@@ -184,7 +188,7 @@ function setupForm({ locale = "en", waitlist = false, mini = false, consent, vis
   function render() {
     cursor = 0;
     effects = [];
-    tree = exports.default({ locale, waitlist, mini });
+    tree = exports.default({ locale, waitlist, mini, rental: !!rentalType, rentalType });
     effects.forEach((effect) => effect());
   }
   function elements(type) {
@@ -582,7 +586,7 @@ test("page views and form lifecycle events never become lead conversions", () =>
   a.consent("accepted");
   a.syncPublicAnalytics();
   a.trackPublicEvent("trip_request_started", "en");
-  a.trackPublicEvent("trip_request_failed", "en", "validation");
+  a.trackPublicEvent("trip_request_failed", "en", { reason: "validation" });
   a.navigate("/en/plan-your-trip");
   a.syncPublicAnalytics();
   a.navigate("/ru/winter-freeride");
@@ -669,6 +673,143 @@ test("a guide and its linked tour carry a safe ID into one successful form submi
   }
   assert.doesNotMatch(JSON.stringify(form.window.dataLayer), /private|secret-note|Synthetic|synthetic@|WEB-/);
   assert.equal(form.session.getItem("k360-article-trail-v1"), null);
+});
+
+test("guide → rental → accepted request retains article and rental category across full navigations", async () => {
+  for (const locale of ["ru", "en", "fr", "it"]) {
+    for (const rentalType of ["car", "motorcycle", "equipment"]) {
+      const guide = rentalType === "motorcycle" ? "kyrgyzstan-motorcycle-rental" : "kyrgyzstan-car-rental";
+      const articlePath = "/" + locale + "/guides/" + guide;
+      const rentalPath = "/" + locale + "/rent";
+      const article = setup();
+      article.navigate(articlePath);
+      article.consent("accepted");
+      article.trackPublicLink(rentalPath + "#private", false);
+      assert.equal(article.events("rental_click")[0].article_id, guide);
+      const rental = setup({ session: article.session, referrer: origin + articlePath });
+      rental.navigate(rentalPath);
+      rental.consent("accepted");
+      rental.trackPublicLink("/" + locale + "/plan-your-trip?trip=private", true);
+      assert.equal(rental.events("build_your_adventure_click")[0].article_id, guide);
+      const form = setupForm({ locale, consent: "accepted", rentalType, session: article.session,
+        referrer: origin + rentalPath, search: "?trip=private&from=" + rentalPath });
+      fillRequired(form);
+      form.token();
+      await form.submit();
+      form.trackAcceptedTripRequest(201, { reference, replayed: false }, locale, "", rentalType);
+      for (const event of ["trip_request_viewed", "trip_request_started", "trip_request_submit_attempted", "trip_request_conversion"]) {
+        const hits = form.events(event);
+        assert.equal(hits.length, 1);
+        assert.equal(hits[0].article_id, guide);
+        assert.equal(hits[0].request_type, "rental");
+        assert.equal(hits[0].rental_type, rentalType);
+        assert.equal(hits[0].tour_id, undefined);
+        assert.equal(hits[0].landing_path, articlePath);
+      }
+      assert.equal(form.session.getItem("k360-article-trail-v1"), null);
+      assert.doesNotMatch(JSON.stringify(form.window.dataLayer), /private|Synthetic|synthetic@|WEB-/);
+    }
+  }
+});
+
+test("the places hub and each public slug use safe paths and track only approved destinations", () => {
+  for (const locale of ["en", "fr", "it", "ru"]) {
+    const a = setup();
+    const hub = "/" + locale + "/places";
+    a.navigate(hub);
+    a.trackPublicLink("https://wa.me/1234", false);
+    assert.equal(a.events().length, 0);
+    a.consent("accepted");
+    a.syncPublicAnalytics();
+    assert.equal(a.events("page_view")[0].page_location, origin + hub);
+    for (const slug of places.placeSlugs) {
+      a.navigate(hub + "/" + slug + "?email=private@example.invalid#sensitive");
+      a.syncPublicAnalytics();
+      const hit = a.events("page_view").at(-1);
+      assert.equal(hit.place_id, slug);
+      assert.equal(hit.language, locale);
+      assert.equal(hit.page_location, origin + hub + "/" + slug);
+    }
+    const id = places.placeSlugs.at(-1);
+    a.trackPublicLink("/" + locale + "/map?stops=private", false);
+    a.trackPublicLink("/" + locale + "/kyrgyzmap?email=private", false);
+    a.trackPublicLink("https://map.kyrgyzstan360.com/?feature=pdf&stops=private", false);
+    a.trackPublicLink("https://wa.me/12345678?text=private", false);
+    a.trackPublicLink("https://t.me/private", false);
+    a.trackPublicLink("/" + locale + "/tours/group#private", false);
+    a.trackPublicLink("/" + locale + "/rent", false);
+    a.trackPublicLink("/" + locale + "/plan-your-trip?trip=private", true);
+    a.trackPublicLink("https://wa.me.example.invalid/private", false);
+    a.trackPublicLink("https://external.invalid/" + locale + "/rent", false);
+    a.trackPublicLink("/" + locale + "/tours/private", false);
+    for (const name of ["map_open", "map_info_click", "map_pdf_click", "whatsapp_click", "telegram_click", "tour_click",
+      "rental_click", "build_your_adventure_click"]) {
+      assert.equal(a.events(name).length, 1);
+      assert.equal(a.events(name)[0].place_id, id);
+    }
+    assert.equal(a.events("tour_click")[0].target_tour_id, "group");
+    assert.equal(a.events("trip_request_conversion").length, 0);
+    a.navigate(hub + "/private-personal-name");
+    a.syncPublicAnalytics();
+    assert.equal(a.events("page_view").length, places.placeSlugs.length + 1);
+    assert.doesNotMatch(JSON.stringify(a.window.dataLayer), /private|12345678|sensitive|stops=/);
+  }
+});
+
+test("a place can lead directly to the form, a tour or rental without losing a linked guide", () => {
+  for (const via of ["/en/places/song-kul", "/en/rent", "/en/tours/individual"]) {
+    const a = setup();
+    a.consent("accepted");
+    for (const path of ["/en/guides/song-kul-lake", "/en/places/song-kul", via]) {
+      a.navigate(path);
+      a.syncPublicAnalytics();
+    }
+    const b = setup({ session: a.session, referrer: origin + via });
+    b.consent("accepted");
+    b.navigate("/en/plan-your-trip?from=/en/places/jeti-oguz");
+    b.trackAcceptedTripRequest(201, { reference, replayed: false }, "en",
+      via.endsWith("individual") ? "individual" : "", via.endsWith("rent") ? "car" : undefined);
+    const conversion = b.events("trip_request_conversion")[0];
+    assert.equal(conversion.place_id, "song-kul");
+    assert.equal(conversion.article_id, "song-kul-lake");
+    assert.equal(conversion.tour_id, via.endsWith("individual") ? "individual" : undefined);
+    assert.equal(conversion.rental_type, via.endsWith("rent") ? "car" : undefined);
+  }
+});
+
+test("place attribution drops on expiry, revocation, a new campaign, unrelated or forged referrals", () => {
+  const path = "/fr/places/ala-kul";
+  const key = "k360-article-trail-v1";
+  for (const [referrer, place, at] of [
+    [origin + path, path, Date.now() - 31 * 60_000],
+    [origin + path, "/fr/places/unknown", Date.now()],
+    [origin + "/fr/about-emil", path, Date.now()],
+    ["https://external.invalid" + path, path, Date.now()],
+  ]) {
+    const a = setup({ referrer });
+    a.consent("accepted");
+    a.session.setItem(key, JSON.stringify({ place, via: path, at }));
+    a.navigate("/fr/plan-your-trip?from=" + path);
+    a.trackAcceptedTripRequest(201, { reference, replayed: false }, "fr", "", "secret");
+    assert.equal(a.events("trip_request_conversion")[0].place_id, undefined);
+    assert.doesNotMatch(JSON.stringify(a.window.dataLayer), /secret|ala-kul|unknown/);
+  }
+  const a = setup();
+  const visit = url => { a.navigate(url); a.syncPublicAnalytics(); };
+  a.consent("accepted");
+  visit(path);
+  visit("/fr/rent?utm_source=ig");
+  assert.equal(a.events("page_view").at(-1).place_id, undefined);
+  visit(path);
+  visit("/fr/about-emil");
+  visit("/fr/plan-your-trip?from=" + path);
+  assert.equal(a.events("page_view").at(-1).place_id, undefined);
+  visit(path);
+  a.consent("rejected");
+  a.syncPublicAnalytics();
+  assert.equal(a.session.getItem(key), null);
+  a.trackPublicLink("https://t.me/private", false);
+  assert.equal(a.events("telegram_click").length, 0);
 });
 
 test("article attribution ends on consent withdrawal, unrelated pages, or a new campaign", () => {

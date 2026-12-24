@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  analyticsLocation, captureAttribution, parseUtmAllowlist, publicAnalyticsPath, publicArticleId, restoreAttribution,
+  analyticsLocation, captureAttribution, parseUtmAllowlist, publicAnalyticsPath, publicArticleId, publicPlaceId, restoreAttribution,
   withoutAdClick, type Attribution,
 } from "./analytics-attribution";
 import { cookieConsentKey, type CookieChoice } from "./browser-preferences";
@@ -24,7 +24,7 @@ let lastReferrer = "";
 let tagInitialized = false;
 let configuredConsent: CookieChoice | undefined;
 const articleKey = "k360-article-trail-v1";
-type ArticleTrail = { article: string; via: string; at: number };
+type ArticleTrail = { article?: string; place?: string; via: string; at: number };
 let articleTrail: ArticleTrail | undefined;
 
 function consentChoice(): CookieChoice | undefined {
@@ -57,17 +57,37 @@ function deactivate(browser: AnalyticsWindow, clearVisit: boolean) {
   }
 }
 
-// Only carry a consented guide view through a contiguous trip to the enquiry form.
-// Plain anchors reload the document, so require a matching same-origin referrer there.
-function articleContext(url: URL, newCampaign: boolean) {
+const enquiryPath = /^\/(?:en|ru|it|fr)\/plan-your-trip\/?$/;
+const rentalPath = /^\/(?:en|ru|it|fr)\/rent\/?$/;
+function tourPage(path: string) {
+  return knownTour(path) || /^\/(?:en|ru|it|fr)\/(?:tours|journeys\/(?:12-days-kyrgyzstan|25-days-central-asia))\/?$/.test(path);
+}
+
+// Never spread a session storage object into events. Revalidate every identifier after reload.
+function validTrail(value: ArticleTrail | undefined, now: number): ArticleTrail | undefined {
+  if (!value || typeof value.via !== "string" || !publicAnalyticsPath(value.via) || !Number.isFinite(value.at) ||
+      now < value.at || now - value.at >= 30 * 60_000) return;
+  const article = typeof value.article === "string" && publicArticleId(value.article) ? value.article : undefined;
+  const place = typeof value.place === "string" && publicPlaceId(value.place) ? value.place : undefined;
+  if (!article && !place) return;
+  if (value.via !== article && value.via !== place && !rentalPath.test(value.via) &&
+      !tourPage(value.via) && !enquiryPath.test(value.via)) return;
+  return { article, place, via: value.via, at: value.at };
+}
+
+// Follow only a continuous path through a guide, place, tour or rental to the form.
+// On a full navigation the referrer must match the last consented page in this tab.
+function contentContext(url: URL, newCampaign: boolean) {
   const path = url.pathname;
   const now = Date.now();
   const guide = publicArticleId(path);
-  const form = /^\/(en|ru|it|fr)\/plan-your-trip\/?$/.test(path);
-  const tour = knownTour(path) || /^\/(en|ru|it|fr)\/(tours|journeys\/(12-days-kyrgyzstan|25-days-central-asia))\/?$/.test(path);
-  if (lastPath !== path || newCampaign) {
+  const place = publicPlaceId(path);
+  const form = enquiryPath.test(path);
+  const allowed = guide || place || form || rentalPath.test(path) || tourPage(path);
+  if (newCampaign || !allowed) articleTrail = undefined;
+  if (allowed && (lastPath !== path || newCampaign)) {
     let previous = lastPath;
-    if (!previous && !guide && !newCampaign && (tour || form)) {
+    if (!previous && !newCampaign) {
       try {
         const referrer = new URL(document.referrer);
         if (referrer.origin === url.origin) {
@@ -76,20 +96,26 @@ function articleContext(url: URL, newCampaign: boolean) {
         }
       } catch { /* Missing referrer or unavailable session storage. */ }
     }
-    if (guide) articleTrail = { article: path, via: path, at: now };
-    else if (!newCampaign && (tour || form) && previous && articleTrail?.via === previous &&
-             !/^\/(en|ru|it|fr)\/plan-your-trip\/?$/.test(previous)) {
-      articleTrail = { ...articleTrail, via: path };
+    const prior = previous && !enquiryPath.test(previous) && articleTrail?.via === previous
+      ? validTrail(articleTrail, now) : undefined;
+    if (guide || place || prior) {
+      articleTrail = {
+        article: guide ? path : prior?.article,
+        place: place ? path : prior?.place,
+        via: path,
+        at: prior?.at ?? now,
+      };
     } else articleTrail = undefined;
   }
-  if (articleTrail && (!Number.isFinite(articleTrail.at) || now < articleTrail.at ||
-      now - articleTrail.at >= 30 * 60_000 || typeof articleTrail.article !== "string" ||
-      !publicArticleId(articleTrail.article))) articleTrail = undefined;
+  articleTrail = validTrail(articleTrail, now);
   try {
     if (articleTrail && !form) sessionStorage.setItem(articleKey, JSON.stringify(articleTrail));
     else sessionStorage.removeItem(articleKey);
   } catch { /* Fall back to in-document navigation. */ }
-  return articleTrail ? { article_id: publicArticleId(articleTrail.article) } : {};
+  return {
+    ...(articleTrail?.article && { article_id: publicArticleId(articleTrail.article) }),
+    ...(articleTrail?.place && { place_id: publicPlaceId(articleTrail.place) }),
+  };
 }
 
 function loadGoogle(browser: AnalyticsWindow, location: string, referrer: string, choice: CookieChoice) {
@@ -183,7 +209,7 @@ function updateAnalytics() {
   try { sessionStorage.setItem(attributionKey, JSON.stringify(activeVisit)); } catch { /* Storage may be disabled. */ }
 
   const tour = knownTour(url.pathname);
-  const article = articleContext(url, differentCampaign || Boolean(externalArrival));
+  const content = contentContext(url, differentCampaign || Boolean(externalArrival));
   const location = analyticsLocation(url.origin, tour && path.endsWith("/detail") ? path.replace(/detail$/,tour) : path, activeVisit);
   const referrer = lastPath === url.pathname ? lastReferrer
     : lastPublicPath ? new URL(lastPublicPath, url.origin).href : activeVisit.referrer;
@@ -192,17 +218,17 @@ function updateAnalytics() {
   if (lastPath !== url.pathname) {
     browser.gtag?.("event", "page_view", {
       send_to: id, page_location: location, page_referrer: referrer, landing_path: activeVisit.landingPath,
-      ...article,
+      language: path.split("/")[1], ...content,
     });
     const category = path.split("/")[2];
     const view = category==="winter-freeride" ? "tour_view" : category === "guide-book" ? "guidebook_view" : (category === "tours" || category === "experiences") && path.endsWith("/detail") ? "tour_view" : undefined;
     if (view) emit(browser, view, { send_to:id, page_location:location, page_referrer:referrer,
-      landing_path:activeVisit.landingPath, language:path.split("/")[1], tour_id:knownTour(url.pathname), ...article });
+      landing_path:activeVisit.landingPath, language:path.split("/")[1], tour_id:knownTour(url.pathname), ...content });
     lastPath = url.pathname;
     lastPublicPath = path;
     lastReferrer = referrer;
   }
-  return { browser, visit: activeVisit, location, referrer, article };
+  return { browser, visit: activeVisit, location, referrer, content };
 }
 
 export function syncPublicAnalytics() {
@@ -232,27 +258,74 @@ function knownTour(path:string) {
   ].includes(slug) ? slug : undefined;
 }
 
-type PublicEvent = "begin_checkout" | "map_open" | "map_pdf_click" | "route_pdf_download" | "route_pdf_email" | "mini_guide_open" | "newsletter_requested" | "mini_guide_request" | "join_waitlist" | "whatsapp_click" | "telegram_click" | "build_your_adventure_click" | "trip_request_viewed" | "trip_request_started" |
+type PublicEvent = "begin_checkout" | "map_open" | "map_info_click" | "map_pdf_click" | "route_pdf_download" | "route_pdf_email" |
+  "mini_guide_open" | "newsletter_requested" | "mini_guide_request" | "join_waitlist" | "whatsapp_click" | "telegram_click" |
+  "build_your_adventure_click" | "rental_click" | "tour_click" | "trip_request_viewed" | "trip_request_started" |
   "trip_request_submit_attempted" | "trip_request_validation_failed" | "trip_request_failed" |
   "trip_request_verification_failed";
 
+// Use the destination only for classification. Query strings, chat links and map stops are private.
+export function trackPublicLink(href: string, adventure: boolean) {
+  const current = window.location;
+  const lang = current.pathname.split("/")[1];
+  if (lang !== "fr" && lang !== "it" && lang !== "ru" && lang !== "en") return;
+  let target: URL;
+  try { target = new URL(href, current.href); } catch { return; }
+  if (target.origin !== current.origin) {
+    if (target.protocol !== "https:") return;
+    if (target.hostname === "map.kyrgyzstan360.com") {
+      trackPublicEvent(target.searchParams.get("feature") === "pdf" ? "map_pdf_click" : "map_open", lang);
+    } else if (target.hostname === "wa.me" || target.hostname === "t.me") {
+      trackPublicEvent(target.hostname === "wa.me" ? "whatsapp_click" : "telegram_click", lang);
+    }
+    return;
+  }
+  const path = target.pathname;
+  if (path === current.pathname) return;
+  if (/^\/(?:en|ru|it|fr)\/map\/?$/.test(path)) {
+    trackPublicEvent(target.searchParams.get("feature") === "pdf" ? "map_pdf_click" : "map_open", lang);
+  } else if (/^\/(?:en|ru|it|fr)\/kyrgyzmap\/?$/.test(path)) {
+    trackPublicEvent("map_info_click", lang);
+  } else if (adventure && enquiryPath.test(path)) {
+    trackPublicEvent("build_your_adventure_click", lang);
+  } else if (rentalPath.test(path)) {
+    trackPublicEvent("rental_click", lang);
+  } else if (tourPage(path) && publicAnalyticsPath(path)) {
+    trackPublicEvent("tour_click", lang, { targetPath: path });
+  }
+}
+
+export type RentalType = "car" | "motorcycle" | "equipment" | "other";
+function rentalFields(type?: RentalType) {
+  return type && ["car", "motorcycle", "equipment", "other"].includes(type)
+    ? { request_type: "rental", rental_type: type } : {};
+}
+
+type EventDetails = {
+  reason?: "challenge" | "rate" | "conflict" | "validation" | "unavailable" | "network" | "expired";
+  stage?: "client" | "transport" | "api";
+  rentalType?: RentalType;
+  targetPath?: string;
+};
+
 export function trackPublicEvent(name: PublicEvent, language: "en" | "ru" | "it" | "fr",
-  reason?: "challenge" | "rate" | "conflict" | "validation" | "unavailable" | "network" | "expired",
-  stage?: "client" | "transport" | "api") {
+  { reason, stage, rentalType, targetPath }: EventDetails = {}) {
   const context = syncPublicAnalytics();
   if (!context) return false;
   return emit(context.browser, name, {
     send_to: id, language, page_location: context.location, page_referrer: context.referrer,
     landing_path: context.visit.landingPath,
     tour_id: knownTour(new URL(context.browser.location.href).pathname),
-    ...context.article,
+    ...context.content,
+    ...rentalFields(rentalType),
+    ...(targetPath && { target_tour_id: knownTour(targetPath) }),
     ...(reason ? { reason } : {}),
     ...(stage ? { stage } : {}),
   });
 }
 
 export function trackAcceptedTripRequest(status: number, result: { reference: string; replayed?: unknown },
-  language: "en" | "ru" | "it" | "fr", source = "") {
+  language: "en" | "ru" | "it" | "fr", source = "", rentalType?: RentalType) {
   if (status !== 201 || result.replayed !== false || !/^WEB-[A-F0-9]{16}$/.test(result.reference)) return;
   if (countedReferences.has(result.reference)) return;
   const context = syncPublicAnalytics();
@@ -266,7 +339,8 @@ export function trackAcceptedTripRequest(status: number, result: { reference: st
   countedReferences.add(result.reference);
   emit(context.browser, "trip_request_conversion", {
     tour_id: knownTour("/"+language+"/tours/"+source),
-    ...context.article,
+    ...context.content,
+    ...rentalFields(rentalType),
     send_to: id, language, page_location: context.location, page_referrer: context.referrer,
     landing_path: context.visit.landingPath,
   });

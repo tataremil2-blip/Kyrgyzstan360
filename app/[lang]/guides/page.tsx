@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { isLocale } from "@/lib/i18n";
 import { metadataFor, pageSchema } from "@/lib/seo";
 import { guideTopics, travelGuides } from "@/lib/travel-guides";
+import { labels as placeLabels } from "../places/labels";
 import { LocalizedAnchor } from "@/app/LocalizedLink";
 import SeoJsonLd from "../SeoJsonLd";
 import LandingHeader from "../LandingHeader";
@@ -36,6 +37,7 @@ export default async function Guides({ params }: PageProps<"/[lang]/guides">) {
         : "Where to go for a day from Bishkek, which shore of Issyk-Kul to take and where to spend the night. Open a route on the map and adjust the stops to fit your trip."}</p>
       <nav className="advice-topics" aria-label={lang === "fr" ? "Parcourir par sujet" : lang === "it" ? "Sfoglia per argomento" : ru ? "Темы статей" : "Browse by topic"}>
         {guideTopics.map(topic => <a key={topic.id} href={"#" + topic.id}>{topic[lang]} <span aria-hidden="true">↓</span></a>)}
+        <LocalizedAnchor href="/places">{placeLabels[lang].places} <span aria-hidden="true">→</span></LocalizedAnchor>
       </nav>
       <article className="advice-feature">
         <LocalizedAnchor className="advice-split" href={"/guides/" + feature.slug}>

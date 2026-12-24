@@ -5,6 +5,9 @@ import { notFound } from "next/navigation";
 import { LocalizedAnchor } from "@/app/LocalizedLink";
 import { isLocale, type Locale } from "@/lib/i18n";
 import { findGuide, relatedGuides, travelGuides } from "@/lib/travel-guides";
+import { placeSlugs } from "@/lib/place-slugs";
+import { placeCopy, placeInfo } from "@/lib/places/catalog";
+import { labels as placeLabels } from "../../places/labels";
 import { metadataFor, pageSchema } from "@/lib/seo";
 import LandingHeader from "../../LandingHeader";
 import SeoJsonLd from "../../SeoJsonLd";
@@ -82,6 +85,7 @@ export default async function GuidePage({ params }: Props) {
   }
   const formatDate = new Intl.DateTimeFormat(lang === "fr" ? "fr-FR" : lang === "it" ? "it-IT" : ru ? "ru-RU" : "en-GB", { dateStyle: "long", timeZone: "UTC" });
   const more = relatedGuides(guide);
+  const places = placeSlugs.filter(key => placeInfo[key].guide === slug);
   return <main className="k360-home k360-landing advice">
     <SeoJsonLd data={pageSchema(lang, "/guides/" + slug)} />
     <LandingHeader lang={lang} guides />
@@ -205,6 +209,10 @@ export default async function GuidePage({ params }: Props) {
         title={lang === "fr" ? "Du télésiège à la neige fraîche" : lang === "it" ? "Dalla seggiovia alla neve fresca" : ru ? "От подъёмника до целины" : "From the chairlift to fresh snow"} />}
       {slug === "kyrgyzstan-itinerary-7-or-10-days" && <FieldClips lang={lang} clips={eastClips}
         title={lang === "fr" ? "Étapes autour d’Issyk-Koul" : lang === "it" ? "Tappe intorno al lago Issyk-Kul" : ru ? "Остановки у Иссык-Куля" : "Stops around Issyk-Kul"} />}
+      {(places.length > 0 || slug === "best-places-in-kyrgyzstan") && <nav className="advice-topics" aria-label={placeLabels[lang].read}>
+        {places.map(key => <LocalizedAnchor key={key} href={"/places/" + key}>{placeCopy[key][lang].name} →</LocalizedAnchor>)}
+        <LocalizedAnchor href="/places">{placeLabels[lang].places} →</LocalizedAnchor>
+      </nav>}
       <section className="k360-section advice-next">
         <div className="home-heading">
           <h2>{lang === "fr" ? "Continuez à lire" : lang === "it" ? "Continua a leggere" : ru ? "Читайте дальше" : "Keep reading"}</h2>

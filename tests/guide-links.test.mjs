@@ -19,6 +19,9 @@ function compile(fileName, resolve) {
 }
 const i18n = compile("lib/i18n.ts");
 const guides = compile("lib/travel-guides.ts", id => compile("lib/" + id + ".ts"));
+const slugs = compile("lib/place-slugs.ts");
+const places = compile("lib/places/catalog.ts", id => compile("lib/places/" + id + ".ts"));
+const placeLabels = compile("app/[lang]/places/labels.ts");
 const { sectionLinks } = compile(folder + "/section-links.ts");
 
 test("guide sections lead to real local routes without repeating the sidebar or reading suggestions", async () => {
@@ -26,6 +29,9 @@ test("guide sections lead to real local routes without repeating the sidebar or 
     const modules = {
       "react/jsx-runtime": require("react/jsx-runtime"),
       "@/lib/travel-guides": guides,
+      "@/lib/place-slugs": slugs,
+      "@/lib/places/catalog": places,
+      "../../places/labels": placeLabels,
       "@/lib/i18n": i18n,
       "@/lib/seo": { pageSchema: () => ({}) },
       "./section-links": { sectionLinks },
@@ -35,6 +41,12 @@ test("guide sections lead to real local routes without repeating the sidebar or 
     };
     const page = compile(folder + "/page.tsx", id => modules[id] ?? { default: () => null }).default;
     const destinations = new Set();
+    for (const key of slugs.placeSlugs) {
+      const slug = places.placeInfo[key].guide;
+      const html = renderToStaticMarkup(await page({ params: Promise.resolve({ lang, slug }) }));
+      assert.ok(html.includes('href="/' + lang + '/places/' + key + '"'), slug);
+      assert.ok(html.includes('href="/' + lang + '/places"'), slug);
+    }
     for (const [slug, parts] of Object.entries(sectionLinks)) {
       const guide = guides.findGuide(slug);
       const seen = new Set([guide.related.split("#")[0], ...guides.relatedGuides(guide).map(g => "/guides/" + g.slug)]);
