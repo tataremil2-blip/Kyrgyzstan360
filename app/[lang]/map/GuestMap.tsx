@@ -163,6 +163,7 @@ export default function GuestMap({lang, enabled, signedIn, showAccess, options:t
     resetApproach();
     select("");
     setPlaceMode("details");
+    if(target==="trip"&&panel!==target)mapAction("map_planner_open");
     setPanel(target);
     setAccessOpen(false);
     setWide(overviewMap);
@@ -175,6 +176,7 @@ export default function GuestMap({lang, enabled, signedIn, showAccess, options:t
     if(updated.length>stopLimit)return;
     setTrip({ids:updated,preset:source});
     if(!source&&updated.length===stops.length+1)mapAction("map_stop_add",{kind:"custom",count:updated.length},updated.join(","));
+    else if(updated.join()!==stops.join())mapAction("map_route_edit",{kind:"custom",count:updated.length},updated.join());
     const query = updated.length ? routeQuery(updated,source) : "";
     expand(!source);
     openPanel(updated.length && !stayOnMap ? "trip" : "places",false,query);

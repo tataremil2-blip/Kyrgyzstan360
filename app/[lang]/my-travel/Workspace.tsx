@@ -163,6 +163,7 @@ export default function Workspace({incoming,fromFile,loadFile,premiumUntil,catal
     if(previous.scroll)requestAnimationFrame(()=>body.current?.scrollTo(0,previous.scroll));
   }
   function open(next:Panel){
+    if(next==="trip"&&panel!==next)mapAction("map_planner_open");
     setPlaceMode("details");
     resetApproach();
     setBackStack([]);chooseOnMap(false);
@@ -187,6 +188,7 @@ export default function Workspace({incoming,fromFile,loadFile,premiumUntil,catal
   function edit(next:string[],stayOnMap=false){
     if(next.length>stopLimit)return;
     if(next.length===route.ids.length+1)mapAction("map_stop_add",{kind:"custom",count:next.length},next.join(","));
+    else if(next.join()!==route.ids.join())mapAction("map_route_edit",{kind:"custom",count:next.length},next.join());
     // A quick add can close the sheet without mounting the calculator.
     // Remap selected nights now, before persisting or sharing the new order.
     const original=route.guide?guides.find(g=>g.id===route.guide):undefined;

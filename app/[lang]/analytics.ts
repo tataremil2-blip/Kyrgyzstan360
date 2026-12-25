@@ -163,6 +163,7 @@ function updateAnalytics() {
   const browser = window as AnalyticsWindow;
   const url = new URL(browser.location.href);
   const path = publicAnalyticsPath(url.pathname);
+  if(path?.endsWith("/map")&&browser.navigator?.onLine===false)return;
   if (!path) {
     deactivate(browser, false);
     return;
@@ -271,7 +272,7 @@ function knownTour(path:string) {
   ].includes(slug) ? slug : undefined;
 }
 
-type PublicEvent = "begin_checkout" | "map_link_click" | "map_info_click" | "map_pdf_click" | "route_pdf_download" | "route_pdf_email" |
+type PublicEvent = "map_benefits_view" | "map_access_click" | "begin_checkout" | "map_link_click" | "map_info_click" | "map_pdf_click" | "route_pdf_download" | "route_pdf_email" |
   "mini_guide_open" | "newsletter_requested" | "mini_guide_request" | "join_waitlist" | "whatsapp_click" | "telegram_click" |
   "build_your_adventure_click" | "rental_click" | "tour_click" | "trip_request_viewed" | "trip_request_started" |
   "trip_request_submit_attempted" | "trip_request_validation_failed" | "trip_request_failed" |
@@ -298,10 +299,13 @@ export function trackPublicLink(href: string, adventure: boolean) {
     return;
   }
   const path = target.pathname;
-  if (path === current.pathname) return;
+  if (path === current.pathname) {
+    if(path.endsWith("/kyrgyzmap")&&["#access","#premium"].includes(target.hash))trackPublicEvent("map_access_click",lang);
+    return;
+  }
   if (/^\/(?:en|ru|it|fr)\/map\/?$/.test(path)) {
     trackPublicEvent(target.searchParams.get("feature") === "pdf" ? "map_pdf_click" : "map_link_click", lang);
-  } else if (/^\/(?:en|ru|it|fr)\/kyrgyzmap\/?$/.test(path)) {
+  } else if (!current.pathname.endsWith("/map")&&/^\/(?:en|ru|it|fr)\/kyrgyzmap\/?$/.test(path)) {
     trackPublicEvent("map_info_click", lang);
   } else if (adventure && enquiryPath.test(path)) {
     trackPublicEvent("build_your_adventure_click", lang);

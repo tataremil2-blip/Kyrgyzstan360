@@ -3,7 +3,7 @@ import {cookieConsentEvent,cookieConsentKey} from "../browser-preferences";
 
 export type MapAccess="guest"|"signed_in"|"premium";
 export type RouteKind="custom"|"tour"|"guide"|"preset";
-type Action="map_open"|"map_active"|"map_place_select"|"map_favorite_add"|"map_favorite_remove"|
+type Action="map_planner_open"|"map_route_edit"|"map_budget_start"|"map_budget_success"|"map_budget_error"|"map_budget_view"|"map_open"|"map_active"|"map_place_select"|"map_favorite_add"|"map_favorite_remove"|
   "map_stop_add"|"map_route_built"|"map_route_saved"|"map_export"|"map_install"|
   "map_offline_download"|"map_request_click"|"map_premium_click";
 type Detail={category?:string;kind?:RouteKind;count?:number;meters?:number;format?:string;scope?:string};
@@ -69,7 +69,7 @@ function createView(path:string,access:MapAccess){
     const now=performance.now();
     // Keys are compared locally only. They never enter storage or the event.
     const signature=name+":"+key;
-    if(lastAction===signature&&now-lastAt<900)return;
+    if(!name.startsWith("map_budget_")&&lastAction===signature&&now-lastAt<900)return;
     if(name==="map_install"&&installed)return;
     if(name==="map_install")installed=true;
     if(name==="map_route_built"){
@@ -120,7 +120,7 @@ export function mapReady(root:HTMLElement,access:MapAccess){
   window.addEventListener("pagehide",()=>current.flush(),options);
   window.addEventListener("pageshow",e=>{if(e.persisted)current.restore()},options);
   window.addEventListener("offline",current.reset,options);
-  window.addEventListener("online",current.reset,options);
+  window.addEventListener("online",()=>{current.reset();current.open()},options);
   window.addEventListener(cookieConsentEvent,current.consent,options);
   window.addEventListener("storage",e=>{if(!e.key||e.key===cookieConsentKey)current.consent()},options);
   const timer=window.setInterval(()=>current.flush(document.hidden),15000);
