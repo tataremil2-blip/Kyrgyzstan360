@@ -742,7 +742,7 @@ test("the places hub and each public slug use safe paths and track only approved
     a.trackPublicLink("https://wa.me.example.invalid/private", false);
     a.trackPublicLink("https://external.invalid/" + locale + "/rent", false);
     a.trackPublicLink("/" + locale + "/tours/private", false);
-    for (const name of ["map_open", "map_info_click", "map_pdf_click", "whatsapp_click", "telegram_click", "tour_click",
+    for (const name of ["map_link_click", "map_info_click", "map_pdf_click", "whatsapp_click", "telegram_click", "tour_click",
       "rental_click", "build_your_adventure_click"]) {
       assert.equal(a.events(name).length, 1);
       assert.equal(a.events(name)[0].place_id, id);

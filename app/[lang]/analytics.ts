@@ -237,12 +237,25 @@ export function syncPublicAnalytics() {
   } catch { /* Tracking errors must never interrupt navigation or form delivery. */ }
 }
 
-function emit(browser: AnalyticsWindow, name: string, params: Record<string, string | undefined>) {
+function emit(browser: AnalyticsWindow, name: string, params: Record<string, string | number | undefined>) {
   try {
     if (!browser.gtag) return false;
     browser.gtag("event", name, params);
     return true;
   } catch { return false; }
+}
+
+// One transport and one sanitized page context, also during a navigation flush.
+export function mapTransport(){
+  const context=syncPublicAnalytics();
+  if(!context||!/^\/(en|ru|it|fr)\/map\/?$/.test(window.location.pathname))return;
+  const language=window.location.pathname.split("/")[1];
+  return (name:string,fields:Record<string,string|number>)=>{
+    const choice=consentChoice();
+    if(!navigator.onLine||!choice||choice==="rejected"||choice!==configuredConsent)return false;
+    return emit(context.browser,name,{...fields,language,send_to:id,
+      page_location:context.location,page_referrer:context.referrer,transport_type:"beacon"});
+  };
 }
 
 function knownTour(path:string) {
@@ -258,7 +271,7 @@ function knownTour(path:string) {
   ].includes(slug) ? slug : undefined;
 }
 
-type PublicEvent = "begin_checkout" | "map_open" | "map_info_click" | "map_pdf_click" | "route_pdf_download" | "route_pdf_email" |
+type PublicEvent = "begin_checkout" | "map_link_click" | "map_info_click" | "map_pdf_click" | "route_pdf_download" | "route_pdf_email" |
   "mini_guide_open" | "newsletter_requested" | "mini_guide_request" | "join_waitlist" | "whatsapp_click" | "telegram_click" |
   "build_your_adventure_click" | "rental_click" | "tour_click" | "trip_request_viewed" | "trip_request_started" |
   "trip_request_submit_attempted" | "trip_request_validation_failed" | "trip_request_failed" |
@@ -274,7 +287,11 @@ export function trackPublicLink(href: string, adventure: boolean) {
   if (target.origin !== current.origin) {
     if (target.protocol !== "https:") return;
     if (target.hostname === "map.kyrgyzstan360.com") {
-      trackPublicEvent(target.searchParams.get("feature") === "pdf" ? "map_pdf_click" : "map_open", lang);
+      if(target.pathname==="/premium"&&target.searchParams.get("feature")!=="pdf"){
+        trackPublicEvent("map_info_click",lang);
+        return;
+      }
+      trackPublicEvent(target.searchParams.get("feature") === "pdf" ? "map_pdf_click" : "map_link_click", lang);
     } else if (target.hostname === "wa.me" || target.hostname === "t.me") {
       trackPublicEvent(target.hostname === "wa.me" ? "whatsapp_click" : "telegram_click", lang);
     }
@@ -283,7 +300,7 @@ export function trackPublicLink(href: string, adventure: boolean) {
   const path = target.pathname;
   if (path === current.pathname) return;
   if (/^\/(?:en|ru|it|fr)\/map\/?$/.test(path)) {
-    trackPublicEvent(target.searchParams.get("feature") === "pdf" ? "map_pdf_click" : "map_open", lang);
+    trackPublicEvent(target.searchParams.get("feature") === "pdf" ? "map_pdf_click" : "map_link_click", lang);
   } else if (/^\/(?:en|ru|it|fr)\/kyrgyzmap\/?$/.test(path)) {
     trackPublicEvent("map_info_click", lang);
   } else if (adventure && enquiryPath.test(path)) {

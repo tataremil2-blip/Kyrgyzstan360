@@ -1,4 +1,5 @@
 "use client";
+import {mapAction} from "../map/measurement";
 
 import {useEffect, useRef, useState} from "react";
 import {useRouter} from "next/navigation";
@@ -59,6 +60,7 @@ export default function RouteBudget({lang,owner,route,name,roadKm,days,source,re
         const query=bookTitle && route.guide && guided
           ? new URLSearchParams({bookRoute:route.guide,travelers:String(estimate.travelers)})
           : new URLSearchParams({trip:bookTitle?request+" · "+bookTitle:request});
+        mapAction("map_request_click");
         router.push("/"+lang+"/plan-your-trip?"+query);
         return;
       }

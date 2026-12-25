@@ -1,4 +1,5 @@
 "use client";
+import {mapAction} from "../map/measurement";
 
 import {useCallback, useEffect, useMemo, useState} from "react";
 import {nextStops,planAddition,roadOptions,type RoadTable} from "@/lib/travel/next-stops";
@@ -119,7 +120,7 @@ export default function GuestMap({lang, enabled, signedIn, showAccess, options:t
   const full = stops.length >= stopLimit;
   const options = useMemo(()=>roadOptions(table),[table]);
   const suggestions = useMemo(()=>reviewing && expanded ? nextStops(stops,options) : empty,[reviewing, expanded, stops, options]);
-  const {segments,summary,status,directions,approach,resetApproach} = useTravelRoads(
+  const {segments,summary,status,directions,approach,resetApproach,roadMeters} = useTravelRoads(
     visible,lang,mapPoints,"guest",transit,tour?{id:tour.id,day,clearHighlight:()=>highlightPin("")}:undefined
   );
   const labels = {
@@ -130,8 +131,9 @@ export default function GuestMap({lang, enabled, signedIn, showAccess, options:t
   const choosePlace = useCallback((id:string, compact=false) => {
     setPlaceMode(compact?"quick":"details");
     setAccessOpen(false);
+    if(id!==selected&&previews[id])mapAction("map_place_select",{category:previews[id].group},id);
     select(id);
-  }, []);
+  }, [previews,selected]);
 
   const focusTourPin = useCallback((id:string)=>{
     setAccessOpen(false);
@@ -172,6 +174,7 @@ export default function GuestMap({lang, enabled, signedIn, showAccess, options:t
     const updated = withoutNeighbours(ids);
     if(updated.length>stopLimit)return;
     setTrip({ids:updated,preset:source});
+    if(!source&&updated.length===stops.length+1)mapAction("map_stop_add",{kind:"custom",count:updated.length},updated.join(","));
     const query = updated.length ? routeQuery(updated,source) : "";
     expand(!source);
     openPanel(updated.length && !stayOnMap ? "trip" : "places",false,query);
@@ -213,7 +216,8 @@ export default function GuestMap({lang, enabled, signedIn, showAccess, options:t
   return <main className={"km km-guest km-with-access"+(view?" km-open km-"+view+"-open":" km-overview")} aria-label={labels.places}>
     <h1 className="sr-only">{t("Map of Kyrgyzstan","Карта Кыргызстана", "Mappa del Kirghizistan", "Carte du Kirghizistan")}</h1>
     <div className="km-stage">
-      <MapCanvas guest preserveView={placeMode!=="details"} routeOnly={!!tour || (!!preset && panel!=="places")} lang={lang} points={mapPoints} selected={tour?highlight:selected} overview={overview} approach={approach}
+      <MapCanvas guest access={signedIn?"signed_in":"guest"}
+        built={{ids:visible,meters:roadMeters,kind:tour?"tour":preset?"preset":"custom"}} preserveView={placeMode!=="details"} routeOnly={!!tour || (!!preset && panel!=="places")} lang={lang} points={mapPoints} selected={tour?highlight:selected} overview={overview} approach={approach}
         lockedPins={offer?lockedPins:undefined}
         ids={visible} suggestions={suggestions} segments={segments} choosing={browsing} collection={null}
         showOverview={wide && browsing} onPlace={tour?focusTourPin:choosePlace}/>
@@ -310,6 +314,6 @@ export default function GuestMap({lang, enabled, signedIn, showAccess, options:t
         </>}
       </div>
     </MapSheet> : null}
-    {placeMode!=="quick"&&<MapDock onAccess={()=>window.location.assign(unlockHref)} lang={lang} active={view||null} count={stops.length} open={openPanel}/>}
+    {placeMode!=="quick"&&<MapDock onAccess={()=>{if(offer)mapAction("map_premium_click");window.location.assign(unlockHref)}} lang={lang} active={view||null} count={stops.length} open={openPanel}/>}
   </main>;
 }

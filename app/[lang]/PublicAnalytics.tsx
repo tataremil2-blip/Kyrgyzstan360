@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import {leaveMap} from "./map/measurement";
 import { Analytics } from "@vercel/analytics/next";
 import { usePathname, useSearchParams } from "next/navigation";
 import { syncPublicAnalytics, trackPublicLink } from "./analytics";
@@ -9,7 +10,7 @@ import { cookieConsentEvent, cookieConsentKey } from "./browser-preferences";
 export default function PublicAnalytics() {
   const pathname = usePathname();
   const search = useSearchParams();
-  useEffect(() => { syncPublicAnalytics(); }, [pathname, search]);
+  useEffect(() => { leaveMap(); syncPublicAnalytics(); }, [pathname, search]);
   useEffect(() => {
     function onConsent() { syncPublicAnalytics(); }
     function onStorage(event: StorageEvent) {
@@ -31,5 +32,5 @@ export default function PublicAnalytics() {
     };
   }, []);
   // Do not load analytics on invitation URLs, including their query string.
-  return /^\/(?:en|fr|it|ru)\/(?:r|shared-trip)\/?$/.test(pathname) ? null : <Analytics />;
+  return /^\/(?:en|fr|it|ru)\/(?:r|shared-trip|map)\/?$/.test(pathname) ? null : <Analytics />;
 }

@@ -1,4 +1,5 @@
 "use client";
+import {mapAction} from "../map/measurement";
 import {useCallback,useEffect,useMemo,useRef,useState,type ReactNode} from "react";
 import {useRouter} from "next/navigation";
 import tourRoutes from "@/lib/trip-pdf/tour-routes.json";
@@ -151,8 +152,9 @@ export default function Workspace({incoming,fromFile,loadFile,premiumUntil,catal
     if(selected===id&&panel==="place")return;
     const previous={panel,place:current,selected,scroll:body.current?.scrollTop??0};
     if(!quick)setBackStack(stack=>[...stack,previous]);
+    mapAction("map_place_select",{category:previews[id]?.group},id);
     setCurrent(id);pick(id);show("place");notify("");confirmClear(false);
-  },[panel,current,selected,tour,tourOnly,resetApproach,quick]);
+  },[panel,current,selected,tour,tourOnly,resetApproach,quick,previews]);
   function back(){
     const previous=backStack.at(-1);
     if(!previous){open("trip");return}
@@ -184,6 +186,7 @@ export default function Workspace({incoming,fromFile,loadFile,premiumUntil,catal
   },[]);
   function edit(next:string[],stayOnMap=false){
     if(next.length>stopLimit)return;
+    if(next.length===route.ids.length+1)mapAction("map_stop_add",{kind:"custom",count:next.length},next.join(","));
     // A quick add can close the sheet without mounting the calculator.
     // Remap selected nights now, before persisting or sharing the new order.
     const original=route.guide?guides.find(g=>g.id===route.guide):undefined;
@@ -273,7 +276,9 @@ export default function Workspace({incoming,fromFile,loadFile,premiumUntil,catal
   const labels={sights:collectionTitle.sights[lang],bars:collectionTitle.bars[lang],menu:t("Menu","Меню", "Menu", "Menu"),trip:t("My route","Мой маршрут", "Il mio itinerario", "Mon itinéraire"),places:t("Search places","Поиск мест", "Cerca luoghi", "Rechercher un lieu"),place:t("Selected place","Выбранное место", "Luogo selezionato", "Lieu sélectionné"),contacts:t("Contacts","Контакты", "Contatti", "Contacts")};
   const toggleFavourite=(id:string)=>{
     const selected=!stars.includes(id);
-    change({action:"star",id,selected});
+    if(change({action:"star",id,selected})){
+      mapAction(selected?"map_favorite_add":"map_favorite_remove",{category:previews[id]?.group},id);
+    }
     if(premiumUntil>Date.now()){
       enqueue(initialData.owner,id,selected);
       window.dispatchEvent(new Event("km:sync"));
@@ -346,7 +351,10 @@ export default function Workspace({incoming,fromFile,loadFile,premiumUntil,catal
   const files=<RouteFiles key={budgetKey} lang={lang} account={account} route={ids.length?portable:undefined}
     saved={isSaved} fromFile={fromFile && receiving} load={loadFile} save={()=>{
       const data=personal && !receiving && original.key ? {...portable,key:original.key} : portable;
-      if(change({action:receiving && !fromFile?"copy":"save",route:data}))setCopied(planKey);
+      if(change({action:receiving && !fromFile?"copy":"save",route:data})){
+        setCopied(planKey);
+        mapAction("map_route_saved",{kind:tour?"tour":guide?"guide":"custom",count:data.ids.length,meters:roadMeters},planKey);
+      }
     }}/>;
   const invite=receiving && !!ids.length && (!fromFile || tour) && <section className="km-received">
     {!fromFile&&<h2>{t("Shared itinerary","Маршрут по ссылке", "Itinerario condiviso", "Itinéraire partagé")}</h2>}
@@ -433,7 +441,8 @@ export default function Workspace({incoming,fromFile,loadFile,premiumUntil,catal
     </div>}
     <div className="km-sync-content" inert={blocked}>
     <div className="km-stage">
-      <MapCanvas preserveView={placeMode!=="details"} city={city} routeOnly={routeOnly||!!span} stopOffset={start} points={tourPoints} matches={filtered} suggestions={suggestions} choosing={choosing} collection={collection} lang={lang} ids={frame.ids} segments={frame.segments} selected={selected} onPlace={onPlace} overview={focus} approach={panel==="trip"||panel==="tours"?approach:undefined}/>
+      <MapCanvas access={premiumUntil?"premium":"signed_in"}
+        built={{ids:visible,meters:roadMeters,kind:tour?"tour":guide?"guide":route.preset?"preset":"custom"}} preserveView={placeMode!=="details"} city={city} routeOnly={routeOnly||!!span} stopOffset={start} points={tourPoints} matches={filtered} suggestions={suggestions} choosing={choosing} collection={collection} lang={lang} ids={frame.ids} segments={frame.segments} selected={selected} onPlace={onPlace} overview={focus} approach={panel==="trip"||panel==="tours"?approach:undefined}/>
       <MapBrand lang={lang} switchLanguage={switchLanguage}/>
       {!panel&&!choosing&&<button className="km-menu" onClick={()=>{if(collectionOf(current,city))setCurrent("bishkek");open("menu")}}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h12"/></svg>{labels.menu}</button>}
       {choosing&&!panel?<div className="km-locate km-picking">
