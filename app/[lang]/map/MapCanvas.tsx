@@ -1,4 +1,5 @@
 "use client";
+import {mapAction,mapPlanner,mapReady,type MapAccess,type RouteKind} from "./measurement";
 import {useCallback,useEffect,useRef,useState} from "react";
 import type {Map as LeafletMap,LatLngTuple} from "leaflet";
 import type {TourRoadSegment} from "@/lib/trip-pdf/tour-routes";
@@ -19,10 +20,10 @@ const lockIcon='<svg aria-hidden="true" viewBox="0 0 16 16"><rect x="3" y="7" wi
 const noCity:ActiveCatalog["city"]={sights:[],bars:[]};
 type Leaflet=typeof import("leaflet");
 type MapState={map:LeafletMap;L:Leaflet};
-type Props={stopOffset?:number;city?:ActiveCatalog["city"];approach?:[number,number][];guest?:boolean;routeOnly:boolean;showOverview?:boolean;suggestions:string[];choosing:boolean;collection:Collection|null;lang:"ru" | "en" | "it" | "fr";ids:string[];segments:Pick<TourRoadSegment,"road"|"gaps">[];lineOnly?:boolean;selected:string;preserveView?:boolean;onPlace:(id:string,compact?:boolean)=>void;overview:number};
+type Props={planner?:boolean;access?:MapAccess;built?:{ids:string[];meters?:number;kind:RouteKind};stopOffset?:number;city?:ActiveCatalog["city"];approach?:[number,number][];guest?:boolean;routeOnly:boolean;showOverview?:boolean;suggestions:string[];choosing:boolean;collection:Collection|null;lang:"ru" | "en" | "it" | "fr";ids:string[];segments:Pick<TourRoadSegment,"road"|"gaps">[];lineOnly?:boolean;selected:string;preserveView?:boolean;onPlace:(id:string,compact?:boolean)=>void;overview:number};
 const leader=(dx:number,dy:number)=>dx||dy?'<i style="width:'+Math.hypot(dx,dy)+'px;transform:rotate('+Math.atan2(-dy,-dx)+'rad)"></i>':"";
 const latLng=([lng,lat]:[number,number]):LatLngTuple=>[lat,lng];
-export default function MapCanvas({stopOffset=0,city=noCity,approach,guest=false,routeOnly,lineOnly=false,showOverview=false,points,matches,suggestions:nearby,choosing,collection,lang,ids,segments,selected,preserveView=false,onPlace,overview,lockedPins}:Props & {
+export default function MapCanvas({planner,access,built,stopOffset=0,city=noCity,approach,guest=false,routeOnly,lineOnly=false,showOverview=false,points,matches,suggestions:nearby,choosing,collection,lang,ids,segments,selected,preserveView=false,onPlace,overview,lockedPins}:Props & {
   matches?:string[];points:Record<string,{lat:number;lng:number;ru:string;en:string;it:string; fr:string}>;
   lockedPins?:[number,number][];
 }){
@@ -35,6 +36,18 @@ export default function MapCanvas({stopOffset=0,city=noCity,approach,guest=false
   const manualView=useRef<{ids:string[];overview:number;center:LatLngTuple;zoom:number}|null>(null);
   const node=useRef<HTMLDivElement>(null);
   const [instance,ready]=useState<MapState>();
+  useEffect(()=>{
+    const root=instance?.map.getContainer().closest<HTMLElement>("main.km");
+    if(access&&root)return mapReady(root,access);
+  },[instance,access]);
+  useEffect(()=>{if(instance&&access)mapPlanner(!!planner)},[instance,access,planner]);
+  const routeKind=built?.kind,routeStops=built?.ids.join(","),routeMeters=built?.meters;
+  useEffect(()=>{
+    if(instance&&access&&routeKind&&routeStops?.includes(",")&&routeMeters!==undefined){
+      mapAction("map_route_built",{kind:routeKind,count:routeStops.split(",").length,meters:routeMeters},
+        routeKind+":"+routeStops);
+    }
+  },[instance,access,routeKind,routeStops,routeMeters]);
   const [layout,setLayout]=useState(0);
   const autoZoom=useRef<number|undefined>(undefined);
   const [error,failed]=useState(false);

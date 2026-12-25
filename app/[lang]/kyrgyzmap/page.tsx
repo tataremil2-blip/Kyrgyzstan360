@@ -42,7 +42,7 @@ export default async function KyrgyzMapPage({params,searchParams}:Props) {
   const example="bishkek,burana,chong-kemin,kochkor,kalmak-ashuu-pass,sonkol,mels-pass,tashrabat,kel-suu,tosor-pass,altyn-arashan,bishkek";
   const action=active?t("Открыть карту","Open map", "Apri mappa", "Ouvrir la carte"):account?t("Мой кабинет","My account", "Il mio account", "Mon compte"):!enabled?t("Узнать об условиях доступа","See access details","Scopri come accedere", "Voir les conditions d’accès"):t("Войти по почте","Sign in by email", "Accedi via email", "Se connecter par e-mail");
   const go=active?route:account?"/"+lang+"/my-travel":showRequest&&!enabled?"#premium":"#access";
-  const firstVisit=!ru && !account && !intent;
+  const firstVisit=!account && !intent;
   const credit=<a className="ky-credit" href="https://www.openstreetmap.org/copyright" rel="noopener noreferrer" target="_blank">© OpenStreetMap contributors · geoBoundaries</a>;
   return <main className="k360-home k360-landing ky-page">
     <SeoJsonLd data={pageSchema(lang,"/kyrgyzmap")}/>
@@ -50,27 +50,27 @@ export default async function KyrgyzMapPage({params,searchParams}:Props) {
     <div className="k360-container">
       <div className="ky-topline">
         {firstVisit
-          ? <a className="ky-return" href="#example">{t("", "See an 8-day trip", "Itinerario di 8 giorni", "Itinéraire de 8 jours")} ↓</a>
+          ? <a className="ky-return" href="#example">{t("Пример на 8 дней", "See an 8-day trip", "Itinerario di 8 giorni", "Itinéraire de 8 jours")} ↓</a>
           : <a className="ky-return" href={route}>← {hasTrip?t("К маршруту","Back to my route", "Torna al mio itinerario", "Retour à mon itinéraire"):t("К карте","Back to the map", "Torna alla mappa", "Retour à la carte")}</a>}
         <span className="ky-label">KyrgyzMap · {t("Карта Эмиля","Emil’s map", "La mappa di Emil", "La carte d’Emil")}</span>
       </div>
       <section className="ky-hero">
         <div>
           <h1>{t("Интерактивная карта Кыргызстана","Interactive travel map of Kyrgyzstan", "Mappa interattiva del Kirghizistan", "Carte interactive du Kirghizistan")}</h1>
-          <p>{t("Выбирайте из "+total+" мест с советами Эмиля. Карта подскажет, где переночевать и сколько будет стоить поездка для вашей группы.",
+          <p>{t("Начните без регистрации. На гостевой карте "+open+" мест, расстояния и время в пути. В Premium доступны все "+total+" мест, ночёвки и примерный бюджет поездки.",
             "Plan a road trip from Bishkek to Issyk-Kul or Song-Kul. Start with "+open+" places on the guest map. Premium opens all "+total+" places, overnight suggestions and a budget for your group.",
             "Organizza un viaggio fai da te da Bishkek ai laghi Issyk-Kul o Song-Kul. Inizia con "+open+" luoghi senza registrarti. Con Premium hai accesso a tutti i "+total+" luoghi, alle soste per la notte e al calcolo dei costi.",
             "Préparez votre road trip de Bichkek à l’Issyk-Koul ou au Son-Koul. Explorez "+open+" lieux sans compte. Avec Premium, accédez aux "+total+" lieux, aux suggestions de nuitées et au budget de votre groupe.")}</p>
           <div className="ky-actions">
             {firstVisit ? <>
-              <a className="k360-primary-button" href={route}>{t("", "Explore the map", "Esplora la mappa", "Explorer la carte")} <span aria-hidden="true">→</span></a>
-              <a className="ky-jump" href={go}>{action} <span aria-hidden="true">↓</span></a>
+              <a className="k360-primary-button" href={route}>{t("Открыть гостевую карту", "Open guest map", "Apri mappa ospite", "Ouvrir la carte en mode invité")} <span aria-hidden="true">→</span></a>
+              <a className="ky-jump" href={go}>{enabled?t("Попробовать Premium по почте","Try Premium by email","Prova Premium via email","Essayer Premium par e-mail"):action} <span aria-hidden="true">↓</span></a>
             </> : <>
               <a className="k360-primary-button" href={go}>{action} <span aria-hidden="true">→</span></a>
               <a className="ky-jump" href="#example">{t("Пример поездки","Sample trip", "Esempio di viaggio", "Exemple de voyage")} <span aria-hidden="true">↓</span></a>
             </>}
           </div>
-          {!account&&<small>{t("Месяц Premium бесплатно · Без автопродления","One free month of Premium · No auto-renewal", "Un mese gratuito di Premium · Nessun rinnovo automatico", "Un mois de Premium offert · Sans renouvellement automatique")}</small>}
+          {enabled&&!account&&<small>{t("Месяц Premium бесплатно · Без автопродления","One free month of Premium · No auto-renewal", "Un mese gratuito di Premium · Nessun rinnovo automatico", "Un mois de Premium offert · Sans renouvellement automatique")}</small>}
           <a className="ky-included" href={showRequest?"#premium":"#updates"}>
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
               <path d="M3 8h18v4H3zM5 12v9h14v-9M12 8v13M12 8C4 8 4 3 7.5 3 10 3 12 8 12 8ZM12 8C20 8 20 3 16.5 3 14 3 12 8 12 8Z"/>
@@ -146,8 +146,8 @@ export default async function KyrgyzMapPage({params,searchParams}:Props) {
       <section id="access" className="ky-access">
         <div>
           <span className="ky-label">KyrgyzMap</span>
-          <h2>{active?t("Premium уже открыт","Premium is active", "Premium attivo", "Premium est actif"):account?t("Доступ к Premium закончился","Your Premium access has ended", "L’accesso Premium è terminato", "Votre accès Premium a expiré"):t("Месяц Premium бесплатно","Try Premium free for a month", "Prova Premium gratis per un mese", "Essayer Premium gratuitement pendant un mois")}</h2>
-          {!account&&<p>{t("После первого подтверждения почты вам доступны все функции Premium на один календарный месяц. Повторный вход не продлевает срок. Автоматических списаний нет.",
+          <h2>{active?t("Premium уже открыт","Premium is active", "Premium attivo", "Premium est actif"):account?t("Доступ к Premium закончился","Your Premium access has ended", "L’accesso Premium è terminato", "Votre accès Premium a expiré"):!enabled?"KyrgyzMap Premium":t("Месяц Premium бесплатно","Try Premium free for a month", "Prova Premium gratis per un mese", "Essayer Premium gratuitement pendant un mois")}</h2>
+          {enabled&&!account&&<p>{t("После первого подтверждения почты вам доступны все функции Premium на один календарный месяц. Повторный вход не продлевает срок. Автоматических списаний нет.",
             "Your first email verification unlocks every Premium feature for one calendar month. Signing in again won’t restart the trial. There’s no automatic charge.", "La prima volta che confermi l’email hai un mese di calendario per provare gratuitamente tutte le funzioni Premium. Gli accessi successivi non prolungano la prova. Nessun addebito automatico.", "La première confirmation de votre adresse e-mail débloque toutes les fonctions Premium pendant un mois. Une nouvelle connexion ne relance pas l’essai. Aucun prélèvement automatique.")}</p>}
           {account&&active&&<p>{account.previewPremium?t("Тестовый Premium по ","Premium preview through ", "Anteprima Premium fino al ", "Aperçu Premium jusqu’au "):t("Premium действует до ","Premium is active until ", "Premium attivo fino al ", "Accès Premium actif jusqu’au ")}{new Date(account.previewPremium?account.premiumUntil-1:account.premiumUntil).toLocaleDateString(ru ? "ru-RU" : lang === "fr" ? "fr-FR" : lang === "it" ? "it-IT" : "en-GB",{dateStyle:"long",timeZone:"Asia/Bishkek"})}</p>}
           {hasTrip&&!account&&<p><strong>{t("Откройте письмо в этом браузере, чтобы вернуться к выбранному маршруту.","Open the email in this browser to resume your route.", "Apri l’email in questo browser per riprendere il tuo itinerario.", "Ouvrez l’e-mail dans ce navigateur pour retrouver votre itinéraire.")}</strong></p>}
@@ -180,7 +180,7 @@ export default async function KyrgyzMapPage({params,searchParams}:Props) {
           </ul>
           <p>{active
             ? t("Откройте меню карты и нажмите «Установить KyrgyzMap на рабочий стол».","Open the map menu and select “Add KyrgyzMap to your home screen”.", "Apri il menu della mappa e seleziona «Aggiungi KyrgyzMap alla schermata Home».", "Ouvrez le menu de la carte et choisissez « Ajouter KyrgyzMap à l’écran d’accueil ».")
-            : t("Все функции карты доступны и в пробный месяц. Чтобы оформить Premium на год, оставьте заявку. Условия подтвердим отдельно.","The free month includes all map features. Request a year of Premium and we’ll confirm the details separately.", "Il mese gratuito include tutte le funzioni della mappa. Per un anno di Premium invia una richiesta. Ti contatteremo per confermare i dettagli.", "Toutes les fonctions sont incluses pendant le mois gratuit. Demandez une année de Premium et nous vous confirmerons les modalités.")}</p>
+            : !enabled?t("Условия доступа к Premium","Premium access details","Accesso a Premium","Accès Premium"): t("Все функции карты доступны и в пробный месяц. Чтобы оформить Premium на год, оставьте заявку. Условия подтвердим отдельно.","The free month includes all map features. Request a year of Premium and we’ll confirm the details separately.", "Il mese gratuito include tutte le funzioni della mappa. Per un anno di Premium invia una richiesta. Ti contatteremo per confermare i dettagli.", "Toutes les fonctions sont incluses pendant le mois gratuit. Demandez une année de Premium et nous vous confirmerons les modalités.")}</p>
         </div>
         {active?<a className="k360-primary-button" href={route}>{action} →</a>:
           showRequest?<PremiumRequest lang={lang} contactUrl={premiumUrl} preview={preview}/>:
@@ -188,7 +188,7 @@ export default async function KyrgyzMapPage({params,searchParams}:Props) {
             {t("Заявка на год Premium — $14.99","Request a year of Premium — $14.99", "Richiedi un anno di Premium · 14,99 $", "Demander un an de Premium — 14,99 $")} →
           </a>}
       </section>
-      {!ru && <MapQuestions lang={lang}/>}
+      {!ru && enabled && <MapQuestions lang={lang}/>}
       <a className="ky-book" href={"/"+lang+"/guide-book"}>
         <div><h3>{t("Гайдбук по Кыргызстану ","Kyrgyzstan guidebook ", "Guida del Kirghizistan ", "Guide du Kirghizistan ")}{guideBookProduct.updateYear}</h3>
           <p>{t("Отдельный PDF на английском языке. Посмотрите примеры страниц и условия покупки.",

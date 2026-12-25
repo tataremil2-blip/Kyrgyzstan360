@@ -3,7 +3,7 @@
 import {useEffect,useRef,useState,type ReactNode} from "react";
 
 export type PreviewData = {
-  kind:string; intro:string; ids:number[]; files:Record<number,string[]>; direct:number;
+  kind:string; group?:string; intro:string; ids:number[]; files:Record<number,string[]>; direct:number;
   originals?:string[]; area?:string[]; more?:string; local?:boolean;
 };
 type Props = {id:string; name:string; lang:"ru" | "en" | "it" | "fr"; series:PreviewData};

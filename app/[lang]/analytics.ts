@@ -46,6 +46,7 @@ function deactivate(browser: AnalyticsWindow, clearVisit: boolean) {
   lastPath = undefined;
   lastPublicPath = undefined;
   lastReferrer = "";
+  if(clearVisit)try{sessionStorage.removeItem("km-verified-at")}catch{/* Storage unavailable. */}
   if (clearVisit || activeVisit) {
     initialVisit = undefined;
     activeVisit = undefined;
@@ -126,7 +127,9 @@ function loadGoogle(browser: AnalyticsWindow, location: string, referrer: string
     // gtag consumes the arguments object as a command in the data layer.
     // eslint-disable-next-line prefer-rest-params
     browser.gtag ??= function () { queue.push(arguments); };
-    browser.gtag("js", new Date());
+    // A linked destination can auto-configure on js, before the explicit config.
+    // Suppress its raw-URL view before bootstrap, including on a map deep link.
+    browser.gtag("set", "send_page_view", false);
     browser.gtag("consent", "default", {
       analytics_storage: "denied", ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied",
     });
@@ -143,6 +146,7 @@ function loadGoogle(browser: AnalyticsWindow, location: string, referrer: string
   // Keep the tag defaults sanitized as well as each event payload.
   browser.gtag?.("set", { page_location: location, page_referrer: referrer, page_title: "Kyrgyzstan360" });
   if (tagInitialized) return;
+  browser.gtag?.("js", new Date());
   browser.gtag?.("config", id, {
     send_page_view: false,
     allow_google_signals: false,
@@ -163,6 +167,7 @@ function updateAnalytics() {
   const browser = window as AnalyticsWindow;
   const url = new URL(browser.location.href);
   const path = publicAnalyticsPath(url.pathname);
+  if(path?.endsWith("/map")&&browser.navigator?.onLine===false)return;
   if (!path) {
     deactivate(browser, false);
     return;
@@ -237,12 +242,25 @@ export function syncPublicAnalytics() {
   } catch { /* Tracking errors must never interrupt navigation or form delivery. */ }
 }
 
-function emit(browser: AnalyticsWindow, name: string, params: Record<string, string | undefined>) {
+function emit(browser: AnalyticsWindow, name: string, params: Record<string, string | number | undefined>) {
   try {
     if (!browser.gtag) return false;
     browser.gtag("event", name, params);
     return true;
   } catch { return false; }
+}
+
+// One transport and one sanitized page context, also during a navigation flush.
+export function mapTransport(){
+  const context=syncPublicAnalytics();
+  if(!context||!/^\/(en|ru|it|fr)\/map\/?$/.test(window.location.pathname))return;
+  const language=window.location.pathname.split("/")[1];
+  return (name:string,fields:Record<string,string|number>)=>{
+    const choice=consentChoice();
+    if(!navigator.onLine||!choice||choice==="rejected"||choice!==configuredConsent)return false;
+    return emit(context.browser,name,{...fields,language,send_to:id,
+      page_location:context.location,page_referrer:context.referrer,transport_type:"beacon"});
+  };
 }
 
 function knownTour(path:string) {
@@ -258,7 +276,7 @@ function knownTour(path:string) {
   ].includes(slug) ? slug : undefined;
 }
 
-type PublicEvent = "begin_checkout" | "map_open" | "map_info_click" | "map_pdf_click" | "route_pdf_download" | "route_pdf_email" |
+type PublicEvent = "map_benefits_view" | "map_access_click" | "begin_checkout" | "map_link_click" | "map_info_click" | "map_pdf_click" | "route_pdf_download" | "route_pdf_email" |
   "mini_guide_open" | "newsletter_requested" | "mini_guide_request" | "join_waitlist" | "whatsapp_click" | "telegram_click" |
   "build_your_adventure_click" | "rental_click" | "tour_click" | "trip_request_viewed" | "trip_request_started" |
   "trip_request_submit_attempted" | "trip_request_validation_failed" | "trip_request_failed" |
@@ -274,17 +292,24 @@ export function trackPublicLink(href: string, adventure: boolean) {
   if (target.origin !== current.origin) {
     if (target.protocol !== "https:") return;
     if (target.hostname === "map.kyrgyzstan360.com") {
-      trackPublicEvent(target.searchParams.get("feature") === "pdf" ? "map_pdf_click" : "map_open", lang);
+      if(target.pathname==="/premium"&&target.searchParams.get("feature")!=="pdf"){
+        trackPublicEvent("map_info_click",lang);
+        return;
+      }
+      trackPublicEvent(target.searchParams.get("feature") === "pdf" ? "map_pdf_click" : "map_link_click", lang);
     } else if (target.hostname === "wa.me" || target.hostname === "t.me") {
       trackPublicEvent(target.hostname === "wa.me" ? "whatsapp_click" : "telegram_click", lang);
     }
     return;
   }
   const path = target.pathname;
-  if (path === current.pathname) return;
+  if (path === current.pathname) {
+    if(path.endsWith("/kyrgyzmap")&&["#access","#premium"].includes(target.hash))trackPublicEvent("map_access_click",lang);
+    return;
+  }
   if (/^\/(?:en|ru|it|fr)\/map\/?$/.test(path)) {
-    trackPublicEvent(target.searchParams.get("feature") === "pdf" ? "map_pdf_click" : "map_open", lang);
-  } else if (/^\/(?:en|ru|it|fr)\/kyrgyzmap\/?$/.test(path)) {
+    trackPublicEvent(target.searchParams.get("feature") === "pdf" ? "map_pdf_click" : "map_link_click", lang);
+  } else if (!current.pathname.endsWith("/map")&&/^\/(?:en|ru|it|fr)\/kyrgyzmap\/?$/.test(path)) {
     trackPublicEvent("map_info_click", lang);
   } else if (adventure && enquiryPath.test(path)) {
     trackPublicEvent("build_your_adventure_click", lang);

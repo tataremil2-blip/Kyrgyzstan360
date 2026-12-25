@@ -510,6 +510,8 @@ test("analytics opt-in sends manual views with only approved campaign and public
   assert.equal(views[0].page_referrer, "https://www.google.com/");
   const commands = a.window.dataLayer.map((args) => Array.from(args));
   assert.equal(commands.find((args) => args[0] === "config")[2].send_page_view, false);
+  const guard=commands.findIndex(([cmd,key,value])=>cmd==="set"&&key==="send_page_view"&&value===false);
+  assert(guard>=0 && guard<commands.findIndex(([cmd])=>cmd==="js"));
   assert.equal(commands.find((args) => args[0] === "consent" && args[1] === "update")[2].ad_user_data, "denied");
   assert(!JSON.stringify(commands).match(/Jane|private|example\.net|012345|Private browser title|CjwK/));
 
@@ -742,7 +744,7 @@ test("the places hub and each public slug use safe paths and track only approved
     a.trackPublicLink("https://wa.me.example.invalid/private", false);
     a.trackPublicLink("https://external.invalid/" + locale + "/rent", false);
     a.trackPublicLink("/" + locale + "/tours/private", false);
-    for (const name of ["map_open", "map_info_click", "map_pdf_click", "whatsapp_click", "telegram_click", "tour_click",
+    for (const name of ["map_link_click", "map_info_click", "map_pdf_click", "whatsapp_click", "telegram_click", "tour_click",
       "rental_click", "build_your_adventure_click"]) {
       assert.equal(a.events(name).length, 1);
       assert.equal(a.events(name)[0].place_id, id);

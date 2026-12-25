@@ -337,6 +337,10 @@ test("guidebook links keep only a validated ID through sign-in and resume in pre
     assert.ok(trialAccount.includes(lang === "ru" ? "Избранное синхронизируется" : "Your favourite places sync"));
     account = undefined;
     const guestOffer = renderToStaticMarkup(await offer(props({})));
+    const actions=guestOffer.split('class="ky-actions"')[1].split("</div>")[0];
+    assert.ok(actions.indexOf('href="/'+lang+'/map?view=places"')>=0);
+    assert.ok(actions.includes(lang==="ru"?"Открыть гостевую карту":"Open guest map"));
+    assert.ok(actions.indexOf("#access")>actions.indexOf("view=places"));
     assert.ok(guestOffer.includes(lang === "ru" ? "все функции Premium" : "every Premium feature"));
     assert.ok(guestOffer.includes("map.kyrgyzstan360.com/premium?lang="+lang+"&amp;feature=places"));
     assert.ok(guestOffer.includes("$14.99"));

@@ -1,4 +1,5 @@
 "use client";
+import {mapAction} from "../map/measurement";
 
 import {useCallback, useEffect, useMemo, useState} from "react";
 import {nextStops,planAddition,roadOptions,type RoadTable} from "@/lib/travel/next-stops";
@@ -45,9 +46,9 @@ function withoutNeighbours(ids: string[]) {
   return ids.filter((id, i) => id !== ids[i - 1]);
 }
 
-function GuestRouteTools({lang, route, freeAccess}: Pick<Props,"lang"> & {route:string;freeAccess:boolean}) {
+function GuestRouteTools({lang, route, freeAccess, enabled}: Pick<Props,"lang"|"enabled"> & {route:string;freeAccess:boolean}) {
   const ru = lang === "ru";
-  const access = freeAccess
+  const access = !enabled ? "KyrgyzMap Premium" : freeAccess
     ? (ru ? "Первый месяц бесплатно после входа по почте" : lang === "fr" ? "Premier mois offert avec votre adresse e-mail" : lang === "it" ? "Primo mese gratuito con accesso via email" : "First month free with email sign-in")
     : (ru ? "Срок доступа истёк" : lang === "fr" ? "Votre accès a expiré" : lang === "it" ? "Il tuo accesso è scaduto" : "Your access has expired");
   const tools = [
@@ -119,7 +120,7 @@ export default function GuestMap({lang, enabled, signedIn, showAccess, options:t
   const full = stops.length >= stopLimit;
   const options = useMemo(()=>roadOptions(table),[table]);
   const suggestions = useMemo(()=>reviewing && expanded ? nextStops(stops,options) : empty,[reviewing, expanded, stops, options]);
-  const {segments,summary,status,directions,approach,resetApproach} = useTravelRoads(
+  const {segments,summary,status,directions,approach,resetApproach,roadMeters} = useTravelRoads(
     visible,lang,mapPoints,"guest",transit,tour?{id:tour.id,day,clearHighlight:()=>highlightPin("")}:undefined
   );
   const labels = {
@@ -130,8 +131,9 @@ export default function GuestMap({lang, enabled, signedIn, showAccess, options:t
   const choosePlace = useCallback((id:string, compact=false) => {
     setPlaceMode(compact?"quick":"details");
     setAccessOpen(false);
+    if(id!==selected&&previews[id])mapAction("map_place_select",{category:previews[id].group},id);
     select(id);
-  }, []);
+  }, [previews,selected]);
 
   const focusTourPin = useCallback((id:string)=>{
     setAccessOpen(false);
@@ -172,6 +174,8 @@ export default function GuestMap({lang, enabled, signedIn, showAccess, options:t
     const updated = withoutNeighbours(ids);
     if(updated.length>stopLimit)return;
     setTrip({ids:updated,preset:source});
+    if(!source&&updated.length===stops.length+1)mapAction("map_stop_add",{kind:"custom",count:updated.length},updated.join(","));
+    else if(updated.join()!==stops.join())mapAction("map_route_edit",{kind:"custom",count:updated.length},updated.join());
     const query = updated.length ? routeQuery(updated,source) : "";
     expand(!source);
     openPanel(updated.length && !stayOnMap ? "trip" : "places",false,query);
@@ -206,14 +210,15 @@ export default function GuestMap({lang, enabled, signedIn, showAccess, options:t
     ? nearRoute(lockedPins,segments):0,[reviewing,preset,stops,lockedPins,segments]);
   const accountLabel=signedIn?t("My account","Личный кабинет", "Il mio account", "Mon compte"):t("Sign in","Войти", "Accedi", "Se connecter");
   const accessLabel=t("Full map","Полная карта", "Mappa completa", "Carte complète");
-  const terms=offer
+  const terms=!enabled?"KyrgyzMap Premium":offer
     ? t("Verify your email to try KyrgyzMap free for one month. Your own trip PDF is included. The guidebook comes with paid access.","Подтвердите почту и пользуйтесь KyrgyzMap бесплатно один месяц. PDF вашего маршрута входит в пробный период. Гайдбук получат в подарок покупатели полной карты.", "Conferma la tua email per provare KyrgyzMap gratis per un mese. Puoi anche scaricare il PDF del tuo itinerario. La guida è inclusa con l’accesso a pagamento.", "Confirmez votre adresse e-mail pour essayer KyrgyzMap gratuitement pendant un mois. Le PDF de votre itinéraire est inclus. Le guide est offert avec l’accès payant.")
     : t("Your free access has ended. Your trips are still in this browser.","Бесплатный доступ закончился. Ваши маршруты остались в этом браузере.", "Il periodo gratuito è terminato. I tuoi viaggi sono ancora salvati in questo browser.", "Votre essai gratuit est terminé. Vos itinéraires sont toujours dans ce navigateur.");
   const view = accessOpen ? "access" : selected ? "place" : browsing ? "" : panel;
   return <main className={"km km-guest km-with-access"+(view?" km-open km-"+view+"-open":" km-overview")} aria-label={labels.places}>
     <h1 className="sr-only">{t("Map of Kyrgyzstan","Карта Кыргызстана", "Mappa del Kirghizistan", "Carte du Kirghizistan")}</h1>
     <div className="km-stage">
-      <MapCanvas guest preserveView={placeMode!=="details"} routeOnly={!!tour || (!!preset && panel!=="places")} lang={lang} points={mapPoints} selected={tour?highlight:selected} overview={overview} approach={approach}
+      <MapCanvas guest planner={view==="trip"} access={signedIn?"signed_in":"guest"}
+        built={{ids:visible,meters:roadMeters,kind:tour?"tour":preset?"preset":"custom"}} preserveView={placeMode!=="details"} routeOnly={!!tour || (!!preset && panel!=="places")} lang={lang} points={mapPoints} selected={tour?highlight:selected} overview={overview} approach={approach}
         lockedPins={offer?lockedPins:undefined}
         ids={visible} suggestions={suggestions} segments={segments} choosing={browsing} collection={null}
         showOverview={wide && browsing} onPlace={tour?focusTourPin:choosePlace}/>
@@ -268,7 +273,7 @@ export default function GuestMap({lang, enabled, signedIn, showAccess, options:t
       </div>
     </MapSheet> : panel==="tours" ? <ReadyTours lang={lang} tour={tour} day={day} selectDay={chooseDay}
       choose={chooseTour} close={overviewMap} custom={showTrip} name={name} applyPreset={applyRoute}
-      status={<>{summary}{tour && day===-1 && <GuestRouteTools lang={lang} route={next} freeAccess={offer}/>}<GuideAdvice ids={[...transit,...(tour?.days[day]?.guidanceVia??[])]} lang={lang}/></>}
+      status={<>{summary}{tour && day===-1 && <GuestRouteTools enabled={enabled} lang={lang} route={next} freeAccess={offer}/>}<GuideAdvice ids={[...transit,...(tour?.days[day]?.guidanceVia??[])]} lang={lang}/></>}
       navigation={<>{directions}{status}</>}/> : reviewing ? <MapSheet className={"km-sheet"+(!stops.length?" km-empty-trip":"")} lang={lang} label={heading} key={"trip"+overview}>
       <PanelHeader lang={lang} title={heading} close={overviewMap}/>
       <div className="km-body guest-body">
@@ -276,7 +281,7 @@ export default function GuestMap({lang, enabled, signedIn, showAccess, options:t
           <RouteStartHint lang={lang}/>
           <button className="km-primary" onClick={overviewMap}>{t("Choose on the map","Выбрать на карте", "Scegli sulla mappa", "Choisir sur la carte")}</button>
         </div> : <>
-          {stops.length>1&&<GuestRouteTools lang={lang} route={next} freeAccess={offer}/>}
+          {stops.length>1&&<GuestRouteTools enabled={enabled} lang={lang} route={next} freeAccess={offer}/>}
           {summary}
           {offer && nearbyCount>0 && <a className="guest-nearby" href={unlockHref}>
             <strong>{t("More places near your drive","Ещё места вдоль маршрута", "Altri luoghi lungo il percorso", "À découvrir près de votre itinéraire")} · ≈ {nearbyCount}</strong>
@@ -310,6 +315,6 @@ export default function GuestMap({lang, enabled, signedIn, showAccess, options:t
         </>}
       </div>
     </MapSheet> : null}
-    {placeMode!=="quick"&&<MapDock onAccess={()=>window.location.assign(unlockHref)} lang={lang} active={view||null} count={stops.length} open={openPanel}/>}
+    {placeMode!=="quick"&&<MapDock onAccess={()=>{if(offer)mapAction("map_premium_click");window.location.assign(unlockHref)}} lang={lang} active={view||null} count={stops.length} open={openPanel}/>}
   </main>;
 }

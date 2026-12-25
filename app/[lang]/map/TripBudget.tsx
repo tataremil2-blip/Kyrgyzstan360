@@ -1,5 +1,6 @@
 "use client";
 
+import {mapAction} from "./measurement";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { ActivityChoice, BudgetInput, BudgetItem, BudgetRoute, Estimate, EstimateSnapshot, StayDay, ViaNight } from "@/lib/trip-budget/types";
 import { bookingSearch } from "@/lib/trip-budget/booking";
@@ -62,14 +63,23 @@ export default function TripBudget(props: Props) {
     const timer = setTimeout(async () => {
       const timeout = setTimeout(() => controller.abort(), 15000);
       try {
+        mapAction("map_budget_start");
         const response = await fetch("/api/travel", {
           method: "POST", headers: { "Content-Type": "application/json" }, body, signal: controller.signal,
         });
         const quote: Estimate | undefined = response.ok ? await response.json() : undefined;
         if (!active) return;
-        if (quote?.rates && Array.isArray(quote.items)) setResult({ body, quote, signature });
-        else setResult(last => ({ ...last, body, error: response.status }));
+        if (quote?.rates && Array.isArray(quote.items)) {
+          mapAction(Number.isFinite(quote.budget)&&Number.isFinite(quote.roadKm)&&quote.days>0
+            ?"map_budget_success":"map_budget_partial",{meters:quote.roadKm==null?undefined:quote.roadKm*1000});
+          setResult({ body, quote, signature });
+        }
+        else {
+          mapAction("map_budget_error");
+          setResult(last => ({ ...last, body, error: response.status }));
+        }
       } catch {
+        if (active) mapAction("map_budget_error");
         if (active) setResult(last => ({ ...last, body, error: -1 }));
       } finally {
         clearTimeout(timeout);
@@ -433,7 +443,7 @@ export function BudgetPanel({ lang, route, roadKm, name, programme, compareModes
         t("We couldn’t update your estimate.", "Не удалось обновить расчёт.", "Non è stato possibile aggiornare la stima.", "Mise à jour du budget impossible.")}
       <button type="button" onClick={retry}>{t("Retry", "Повторить", "Riprova", "Réessayer")}</button>
     </div>}
-    <details className="km-budget" ref={editor}>
+    <details className="km-budget" ref={editor} onToggle={e=>{if(e.currentTarget.open)mapAction("map_budget_view")}}>
       <summary>{t("Trip budget", "Бюджет поездки", "Budget di viaggio", "Budget du voyage")}</summary>
       <div className="tb-hero" aria-busy={pending}>
         <svg aria-hidden="true" viewBox="0 0 210 125" fill="none">

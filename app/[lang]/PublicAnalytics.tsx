@@ -1,15 +1,30 @@
 "use client";
 
 import { useEffect } from "react";
+import {leaveMap} from "./map/measurement";
 import { Analytics } from "@vercel/analytics/next";
 import { usePathname, useSearchParams } from "next/navigation";
-import { syncPublicAnalytics, trackPublicLink } from "./analytics";
+import { syncPublicAnalytics, trackPublicLink, trackPublicEvent } from "./analytics";
 import { cookieConsentEvent, cookieConsentKey } from "./browser-preferences";
 
 export default function PublicAnalytics() {
   const pathname = usePathname();
   const search = useSearchParams();
-  useEffect(() => { syncPublicAnalytics(); }, [pathname, search]);
+  useEffect(() => { leaveMap(); syncPublicAnalytics(); }, [pathname, search]);
+  useEffect(() => {
+    const lang=pathname.split("/")[1];
+    const benefits=document.querySelector(".ky-page #premium h2");
+    if(!benefits||!(lang==="en"||lang==="ru"||lang==="it"||lang==="fr")||!window.IntersectionObserver)return;
+    let visible=false,sent=false;
+    function report(){
+      if(!sent&&visible&&!document.hidden&&navigator.onLine)sent=trackPublicEvent("map_benefits_view",lang as "en"|"ru"|"it"|"fr");
+    }
+    const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;report()});
+    observer.observe(benefits);
+    document.addEventListener("visibilitychange",report);
+    window.addEventListener(cookieConsentEvent,report);
+    return ()=>{observer.disconnect();document.removeEventListener("visibilitychange",report);window.removeEventListener(cookieConsentEvent,report)};
+  },[pathname]);
   useEffect(() => {
     function onConsent() { syncPublicAnalytics(); }
     function onStorage(event: StorageEvent) {
@@ -31,5 +46,5 @@ export default function PublicAnalytics() {
     };
   }, []);
   // Do not load analytics on invitation URLs, including their query string.
-  return /^\/(?:en|fr|it|ru)\/(?:r|shared-trip)\/?$/.test(pathname) ? null : <Analytics />;
+  return /^\/(?:en|fr|it|ru)\/(?:r|shared-trip|map)\/?$/.test(pathname) ? null : <Analytics />;
 }

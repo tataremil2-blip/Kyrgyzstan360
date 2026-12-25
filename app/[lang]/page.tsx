@@ -185,9 +185,10 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
     <section className="k360-container k360-atlas" id="map" aria-labelledby="atlas-title">
       <div className="atlas-copy">
         <h2 id="atlas-title">{lang === "fr" ? "Créez votre itinéraire au Kirghizistan" : lang === "it" ? "Crea il tuo itinerario in Kirghizistan" : lang === "ru" ? "Соберите свой маршрут по Кыргызстану" : "Map your own trip through Kyrgyzstan"}</h2>
-        <a className="k360-primary-button" href={mapUrl}>{lang === "fr" ? "Explorez la carte" : lang === "it" ? "Apri la mappa" : lang === "ru" ? "Открыть карту" : "Explore the map"}<span aria-hidden="true">→</span></a>
+        <p>{lang==="ru"?"Без входа — расстояние и время в пути. С Premium — ещё и бюджет поездки.":lang==="fr"?"Choisissez vos étapes et consultez les distances et les temps de trajet sans compte. Estimez votre budget avec Premium.":lang==="it"?"Scegli le tappe e verifica distanze e tempi senza registrarti. Stima il budget con Premium.":"Check distances and driving times as a guest. Estimate your budget with Premium."}</p>
+        <a className="k360-primary-button" href={mapUrl}>{lang === "fr" ? "Explorez la carte" : lang === "it" ? "Apri la mappa" : lang === "ru" ? "Открыть гостевую карту" : "Open guest map"}<span aria-hidden="true">→</span></a>
         <div><a className="k360-text-link" href={"/"+lang+"/kyrgyzmap"}>
-          {lang === "fr" ? "Essayer KyrgyzMap gratuitement pendant un mois" : lang === "it" ? "Prova KyrgyzMap gratis per un mese" : lang === "ru" ? "Как открыть карту на месяц бесплатно" : "Try KyrgyzMap free for a month"} →
+          {!accountsEnabled()?"KyrgyzMap Premium":lang === "fr" ? "Essayer KyrgyzMap gratuitement pendant un mois" : lang === "it" ? "Prova KyrgyzMap gratis per un mese" : lang === "ru" ? "Как открыть карту на месяц бесплатно" : "Try KyrgyzMap free for a month"} →
         </a></div>
         {accountsEnabled() && <a className="k360-text-link" href={"/"+lang+"/my-travel"}>
           {lang === "fr" ? "Mon compte" : lang === "it" ? "Il mio profilo" : lang === "ru" ? "Личный кабинет" : "My account"} →

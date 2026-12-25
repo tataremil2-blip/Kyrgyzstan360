@@ -23,7 +23,7 @@
 }
 @media(max-width:760px) {
   .k360-home .k360-atlas { grid-template-columns: 100%; margin-block: 6px 22px; }
-  .atlas-picture { grid-row: 1; aspect-ratio: 1.7; }
+  .k360-atlas .atlas-picture { grid-row: 2; aspect-ratio: 1.7; }
   .atlas-copy { padding: 22px 20px; }
   .atlas-label { font-size: 10px; }
   .k360-home .atlas-copy h2 { font-size: 27px; margin: 10px 0; }
