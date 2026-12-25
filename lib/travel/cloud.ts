@@ -3,7 +3,7 @@ import {del,get,put,list,BlobPreconditionFailedError} from "@vercel/blob";
 import {getVercelOidcToken} from "@vercel/oidc";
 import {createHash,createHmac,randomBytes} from "node:crypto";
 import {Resend} from "resend";
-import {accountsEnabled,accountStore,loginMailKey,normaliseEmail,operatorEmail,previewChallenge,previewRecipients,trustedOrigin} from "./production";
+import {isolatedMapQA,accountsEnabled,accountStore,loginMailKey,normaliseEmail,operatorEmail,previewChallenge,previewRecipients,trustedOrigin} from "./production";
 import {plannerMode} from "./access.mjs";
 import {accountPath} from "./map-intent";
 import {day,grantEnd,sealPayload,openPayload,openAddress,reminderPath,sealAddress,type MapGrant,type Reminder} from "./trial";
@@ -23,7 +23,7 @@ const digest=(s:string)=>createHash("sha256").update(s).digest("hex");
 function keyedDigest(namespace:"identity"|"limits"|"trial-mail"|"invitation"|"crm-outbox",value:string){
   const secret=process.env.TRIP_REQUEST_RATE_LIMIT_SECRET;
   if(!secret||!accountsEnabled())throw new Reject(503);
-  const key=createHmac("sha256",secret).update("kyrgyzstan360:"+plannerMode()+":planner:"+namespace+":v1").digest();
+  const key=createHmac("sha256",secret).update("kyrgyzstan360:"+(isolatedMapQA()?"qa20-607ba28":plannerMode())+":planner:"+namespace+":v1").digest();
   return createHmac("sha256",key).update(value).digest("hex");
 }
 const uidFor=(email:string)=>keyedDigest("identity",email);
@@ -45,7 +45,7 @@ async function storage(){
   return {access:"private" as const,storeId,oidcToken};
 }
 // No profiles, trip data, budget snapshots or payment details in server storage.
-const root=()=>plannerMode()==="preview"?"preview-accounts/v1/":"accounts/v1/";
+const root=()=>isolatedMapQA()?"preview-accounts/pr20-607ba28-20261225/":plannerMode()==="preview"?"preview-accounts/v1/":"accounts/v1/";
 function storagePath(path:string){
   if(path!=="trip-rates/active.json" &&
       !/^(?:links|sessions|map-years|map-stars|map-premium|crm-outbox)\/[a-f0-9]{64}\.json$/.test(path) &&
@@ -165,6 +165,7 @@ export async function requestLink(input:unknown,ip:string,origin:string,locale:"
   if(!trustedOrigin(origin))throw new Reject(403);
   const email=normaliseEmail(input);
   if(!email)throw new Reject(400);
+  if(isolatedMapQA()&&!previewRecipients().includes(email))throw new Reject(403);
   const selection=typeof next==="string"&&/^(tour|preset|view)=/.test(next)?next:"";
   if(invitation!==undefined && (selection||typeof invitation!=="string"||!sharedSummary(invitation)))throw new Reject(400);
   const apiKey=loginMailKey(),from=process.env.RESEND_FROM_EMAIL;
@@ -234,6 +235,14 @@ export async function confirmLink(key:unknown,reminder?:"ru" | "en" | "it" | "fr
     locale=old.locale;
     return {uid:old.uid,until:old.until,used:true};
   },1);
+  if(isolatedMapQA()){
+    const expires=previewPremiumEnd(uid);
+    if(!expires || !accountsEnabled())throw new Reject(403);
+    const session=token();
+    // Only this single verified tester. No trial, receipt, reminder or contact write.
+    await write(sessionPath(session),{uid,expires,mapAccessUntil:1},undefined,1);
+    return session;
+  }
   const {until:mapAccessUntil,monthly,firstVerifiedAt,created}=await mapGrant(uid,Date.now());
   const session=token();
   await write(sessionPath(session),{uid,expires:Date.now()+lifetime*1000,mapAccessUntil},undefined,30);
@@ -304,7 +313,7 @@ export async function logout(key?:string){
 // Temporary access for one verified tester on the integrated Preview only.
 // This never creates a paid record or changes the normal trial or login expiry.
 function previewPremiumEnd(uid:string) {
-  if(plannerMode()!=="preview"||process.env.VERCEL_GIT_COMMIT_REF!=="codex/travel-space-preview")return 0;
+  if(plannerMode()!=="preview"||(!isolatedMapQA()&&process.env.VERCEL_GIT_COMMIT_REF!=="codex/travel-space-preview"))return 0;
   const email=normaliseEmail(process.env.K360_PREVIEW_PREMIUM_EMAIL);
   const end=process.env.K360_PREVIEW_PREMIUM_UNTIL;
   if(!email||!end||!previewRecipients().includes(email)||uidFor(email)!==uid)return 0;
@@ -330,7 +339,8 @@ export async function identify(key?:string){
   // gives us the original session start without retaining any email address.
   const mapAccessUntil=s.mapAccessUntil===undefined?(await mapGrant(s.uid,s.expires-lifetime*1000,true)).until:s.mapAccessUntil;
   if(!Number.isSafeInteger(mapAccessUntil)||mapAccessUntil<=0)throw new Reject(503);
-  const paidEnd=await paidMapEnd(s.uid).catch(()=>0);
+  if(isolatedMapQA()&&(!accountsEnabled()||!previewPremiumEnd(s.uid)))return null;
+  const paidEnd=isolatedMapQA()?0:await paidMapEnd(s.uid).catch(()=>0);
   const paidUntil=paidEnd>Date.now()?paidEnd:0;
   // Each grant unlocks the same tools. Overlapping grants never add time to
   // each other and the original trial end stays intact for reminders.
