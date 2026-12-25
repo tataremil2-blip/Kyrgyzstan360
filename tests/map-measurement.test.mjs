@@ -75,3 +75,14 @@ test("immediate verified redirect only, never after late opt-in or stale redirec
     assert.equal(h.names().filter(n=>n==="sign_up").length,expected);
   }
 });
+
+test("early Workspace quote is not a fake map opening, planner remount is not a new visit",()=>{
+  const h=harness();
+  h.mapAction("map_budget_start");assert.deepEqual(h.names(),[]);
+  h.consent("accepted");h.mapAction("map_budget_start");
+  assert.deepEqual(h.names(),["map_budget_start"]);
+  const cleanup=h.start();h.mapPlanner(true);cleanup();
+  h.start();h.time(1500);h.mapPlanner(true);h.mapAction("map_budget_success");
+  h.mapPlanner(false);h.time(1200);h.mapPlanner(true);
+  assert.deepEqual(h.names(),["map_budget_start","map_open","map_planner_open","map_budget_success","map_planner_open"]);
+});

@@ -3,7 +3,7 @@ import {cookieConsentEvent,cookieConsentKey} from "../browser-preferences";
 
 export type MapAccess="guest"|"signed_in"|"premium";
 export type RouteKind="custom"|"tour"|"guide"|"preset";
-type Action="map_planner_open"|"map_route_edit"|"map_budget_start"|"map_budget_success"|"map_budget_partial"|"map_budget_error"|"map_budget_view"|"map_open"|"map_active"|"map_place_select"|"map_favorite_add"|"map_favorite_remove"|
+type Action="map_planner_open"|"map_route_edit"|"map_budget_start"|"map_budget_success"|"map_budget_saved"|"map_budget_partial"|"map_budget_error"|"map_budget_view"|"map_open"|"map_active"|"map_place_select"|"map_favorite_add"|"map_favorite_remove"|
   "map_stop_add"|"map_route_built"|"map_route_saved"|"map_export"|"map_install"|
   "map_offline_download"|"map_request_click"|"map_premium_click";
 type Detail={category?:string;kind?:RouteKind;count?:number;meters?:number;format?:string;scope?:string};
@@ -39,6 +39,7 @@ function createView(path:string,access:MapAccess){
     registration=access==="premium"&&allowed()&&at>0&&Date.now()>=at&&Date.now()-at<60000;
   }catch{/* Disabled storage. */}
   let send:ReturnType<typeof mapTransport>,opened=false,installed=false;
+  let plannerVisible=false;
   let lastAction="",lastAt=-Infinity,lastRoute="",lastSave="";
   let since:number|undefined,deadline=0,elapsed=0;
   function open(){
@@ -101,12 +102,24 @@ function createView(path:string,access:MapAccess){
     else{registration=false;lastAction=lastRoute=lastSave=""}
   }
   function restore(){opened=false;lastAction=lastRoute=lastSave="";reset();open()}
-  return {path,access,action,open,interact,flush,reset,consent,restore};
+  function planner(visible:boolean){
+    if(visible&&!plannerVisible)action("map_planner_open");
+    plannerVisible=visible;
+  }
+  return {path,access,action,open,interact,flush,reset,consent,restore,planner};
 }
 
 export function mapAction(name:Action,detail:Detail={},key=""){
-  try{view?.action(name,detail,key)}catch{/* Never block the map or an export. */}
+  try{
+    if(view)view.action(name,detail,key);
+    // A deep link can render Workspace's quote editor before Leaflet loads.
+    // Record the actual request at that time, without manufacturing a map_open.
+    else if(name.startsWith("map_budget_")&&allowed()&&!document.hidden&&/^\/(en|ru|fr|it)\/map\/?$/.test(location.pathname)){
+      mapTransport()?.(name,{map_access:"premium",map_surface:"interactive",...parameters(detail)});
+    }
+  }catch{/* Never block the map or an export. */}
 }
+export function mapPlanner(visible:boolean){view?.planner(visible)}
 export function mapReady(root:HTMLElement,access:MapAccess){
   const path=location.pathname;
   if(!/^\/(en|ru|fr|it)\/map\/?$/.test(path))return;

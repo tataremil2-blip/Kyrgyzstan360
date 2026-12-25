@@ -86,6 +86,7 @@ export default function RouteBudget({lang,owner,route,name,roadKm,days,source,re
       };
       local.estimates=[data,...local.estimates.filter(e=>e.id!==data.id)];
       if(!writeLocalTrips(owner,local))return tell(storageError);
+      mapAction("map_budget_saved",{count:route.ids.length});
       remember(key,{ids:route.ids,input,saved:data});
       tell(t("Estimate saved in this browser.","Расчёт сохранён в этом браузере.", "Stima salvata in questo browser.", "Budget enregistré dans ce navigateur."));
     }

@@ -163,7 +163,6 @@ export default function Workspace({incoming,fromFile,loadFile,premiumUntil,catal
     if(previous.scroll)requestAnimationFrame(()=>body.current?.scrollTo(0,previous.scroll));
   }
   function open(next:Panel){
-    if(next==="trip"&&panel!==next)mapAction("map_planner_open");
     setPlaceMode("details");
     resetApproach();
     setBackStack([]);chooseOnMap(false);
@@ -443,7 +442,7 @@ export default function Workspace({incoming,fromFile,loadFile,premiumUntil,catal
     </div>}
     <div className="km-sync-content" inert={blocked}>
     <div className="km-stage">
-      <MapCanvas access={premiumUntil?"premium":"signed_in"}
+      <MapCanvas planner={panel==="trip"} access={premiumUntil?"premium":"signed_in"}
         built={{ids:visible,meters:roadMeters,kind:tour?"tour":guide?"guide":route.preset?"preset":"custom"}} preserveView={placeMode!=="details"} city={city} routeOnly={routeOnly||!!span} stopOffset={start} points={tourPoints} matches={filtered} suggestions={suggestions} choosing={choosing} collection={collection} lang={lang} ids={frame.ids} segments={frame.segments} selected={selected} onPlace={onPlace} overview={focus} approach={panel==="trip"||panel==="tours"?approach:undefined}/>
       <MapBrand lang={lang} switchLanguage={switchLanguage}/>
       {!panel&&!choosing&&<button className="km-menu" onClick={()=>{if(collectionOf(current,city))setCurrent("bishkek");open("menu")}}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h12"/></svg>{labels.menu}</button>}

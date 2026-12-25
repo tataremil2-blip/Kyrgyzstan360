@@ -163,7 +163,6 @@ export default function GuestMap({lang, enabled, signedIn, showAccess, options:t
     resetApproach();
     select("");
     setPlaceMode("details");
-    if(target==="trip"&&panel!==target)mapAction("map_planner_open");
     setPanel(target);
     setAccessOpen(false);
     setWide(overviewMap);
@@ -218,7 +217,7 @@ export default function GuestMap({lang, enabled, signedIn, showAccess, options:t
   return <main className={"km km-guest km-with-access"+(view?" km-open km-"+view+"-open":" km-overview")} aria-label={labels.places}>
     <h1 className="sr-only">{t("Map of Kyrgyzstan","Карта Кыргызстана", "Mappa del Kirghizistan", "Carte du Kirghizistan")}</h1>
     <div className="km-stage">
-      <MapCanvas guest access={signedIn?"signed_in":"guest"}
+      <MapCanvas guest planner={view==="trip"} access={signedIn?"signed_in":"guest"}
         built={{ids:visible,meters:roadMeters,kind:tour?"tour":preset?"preset":"custom"}} preserveView={placeMode!=="details"} routeOnly={!!tour || (!!preset && panel!=="places")} lang={lang} points={mapPoints} selected={tour?highlight:selected} overview={overview} approach={approach}
         lockedPins={offer?lockedPins:undefined}
         ids={visible} suggestions={suggestions} segments={segments} choosing={browsing} collection={null}
