@@ -70,7 +70,8 @@ export default function TripBudget(props: Props) {
         const quote: Estimate | undefined = response.ok ? await response.json() : undefined;
         if (!active) return;
         if (quote?.rates && Array.isArray(quote.items)) {
-          mapAction("map_budget_success");
+          mapAction(Number.isFinite(quote.budget)&&Number.isFinite(quote.roadKm)&&quote.days>0
+            ?"map_budget_success":"map_budget_partial",{meters:quote.roadKm==null?undefined:quote.roadKm*1000});
           setResult({ body, quote, signature });
         }
         else {

@@ -79,7 +79,9 @@ export async function POST(req: NextRequest) {
         contactsEnabled() ? event => { confirmed = event; } : undefined);
       if (confirmed) await deferContact({...confirmed, ...contactAttribution(req, typeof body.page==="string"?body.page:undefined), analytics: body.analytics === true});
       const invitation = body.invite ? openInvitation(body.key, body.invite) : undefined;
-      const result = json({ok:true, invitation});
+      // Only the existing verified CRM outcome can produce this one-shot signal.
+      const result = json({ok:true, invitation,
+        ...(body.analytics===true&&confirmed?.kind==="signup_verified"?{registered:true}:{})});
       result.cookies.set(sessionName, session, {...cookie, maxAge:lifetime});
       return result;
     }

@@ -40,12 +40,13 @@ export default function MapCanvas({access,built,stopOffset=0,city=noCity,approac
     const root=instance?.map.getContainer().closest<HTMLElement>("main.km");
     if(access&&root)return mapReady(root,access);
   },[instance,access]);
+  const routeKind=built?.kind,routeStops=built?.ids.join(","),routeMeters=built?.meters;
   useEffect(()=>{
-    if(instance&&access&&built&&built.ids.length>1&&built.meters!==undefined){
-      mapAction("map_route_built",{kind:built.kind,count:built.ids.length,meters:built.meters},
-        built.kind+":"+built.ids.join(","));
+    if(instance&&access&&routeKind&&routeStops?.includes(",")&&routeMeters!==undefined){
+      mapAction("map_route_built",{kind:routeKind,count:routeStops.split(",").length,meters:routeMeters},
+        routeKind+":"+routeStops);
     }
-  },[instance,access,built]);
+  },[instance,access,routeKind,routeStops,routeMeters]);
   const [layout,setLayout]=useState(0);
   const autoZoom=useRef<number|undefined>(undefined);
   const [error,failed]=useState(false);

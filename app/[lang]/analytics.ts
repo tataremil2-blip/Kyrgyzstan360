@@ -46,6 +46,7 @@ function deactivate(browser: AnalyticsWindow, clearVisit: boolean) {
   lastPath = undefined;
   lastPublicPath = undefined;
   lastReferrer = "";
+  if(clearVisit)try{sessionStorage.removeItem("km-verified-at")}catch{/* Storage unavailable. */}
   if (clearVisit || activeVisit) {
     initialVisit = undefined;
     activeVisit = undefined;
@@ -126,7 +127,9 @@ function loadGoogle(browser: AnalyticsWindow, location: string, referrer: string
     // gtag consumes the arguments object as a command in the data layer.
     // eslint-disable-next-line prefer-rest-params
     browser.gtag ??= function () { queue.push(arguments); };
-    browser.gtag("js", new Date());
+    // A linked destination can auto-configure on js, before the explicit config.
+    // Suppress its raw-URL view before bootstrap, including on a map deep link.
+    browser.gtag("set", "send_page_view", false);
     browser.gtag("consent", "default", {
       analytics_storage: "denied", ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied",
     });
@@ -143,6 +146,7 @@ function loadGoogle(browser: AnalyticsWindow, location: string, referrer: string
   // Keep the tag defaults sanitized as well as each event payload.
   browser.gtag?.("set", { page_location: location, page_referrer: referrer, page_title: "Kyrgyzstan360" });
   if (tagInitialized) return;
+  browser.gtag?.("js", new Date());
   browser.gtag?.("config", id, {
     send_page_view: false,
     allow_google_signals: false,

@@ -3,7 +3,7 @@ import {cookieConsentEvent,cookieConsentKey} from "../browser-preferences";
 
 export type MapAccess="guest"|"signed_in"|"premium";
 export type RouteKind="custom"|"tour"|"guide"|"preset";
-type Action="map_planner_open"|"map_route_edit"|"map_budget_start"|"map_budget_success"|"map_budget_error"|"map_budget_view"|"map_open"|"map_active"|"map_place_select"|"map_favorite_add"|"map_favorite_remove"|
+type Action="map_planner_open"|"map_route_edit"|"map_budget_start"|"map_budget_success"|"map_budget_partial"|"map_budget_error"|"map_budget_view"|"map_open"|"map_active"|"map_place_select"|"map_favorite_add"|"map_favorite_remove"|
   "map_stop_add"|"map_route_built"|"map_route_saved"|"map_export"|"map_install"|
   "map_offline_download"|"map_request_click"|"map_premium_click";
 type Detail={category?:string;kind?:RouteKind;count?:number;meters?:number;format?:string;scope?:string};
@@ -30,13 +30,25 @@ function allowed(){
 // A view lives in memory only. Query edits are planner state, not navigation.
 let view:ReturnType<typeof createView>|undefined;
 function createView(path:string,access:MapAccess){
+  // A sign-in page never loads the tag. Consume the confirmation once,
+  // without keeping it for a later opt-in, account or offline session.
+  let registration=false;
+  try{
+    const at=Number(sessionStorage.getItem("km-verified-at"));
+    sessionStorage.removeItem("km-verified-at");
+    registration=access==="premium"&&allowed()&&at>0&&Date.now()>=at&&Date.now()-at<60000;
+  }catch{/* Disabled storage. */}
   let send:ReturnType<typeof mapTransport>,opened=false,installed=false;
   let lastAction="",lastAt=-Infinity,lastRoute="",lastSave="";
   let since:number|undefined,deadline=0,elapsed=0;
   function open(){
     if(!allowed()||document.hidden||location.pathname!==path)return;
     send??=mapTransport();
-    if(send&&!opened)opened=send("map_open",{map_access:access,map_surface:"interactive"});
+    if(send&&!opened){
+      opened=send("map_open",{map_access:access,map_surface:"interactive"});
+      if(opened&&registration)send("sign_up",{map_access:access,map_surface:"interactive"});
+      registration=false;
+    }
   }
   function reset(){since=undefined;deadline=0;elapsed=0}
   function sample(now:number){
@@ -86,7 +98,7 @@ function createView(path:string,access:MapAccess){
   function consent(){
     reset();send=undefined;
     if(allowed())open();
-    else{lastAction=lastRoute=lastSave=""}
+    else{registration=false;lastAction=lastRoute=lastSave=""}
   }
   function restore(){opened=false;lastAction=lastRoute=lastSave="";reset();open()}
   return {path,access,action,open,interact,flush,reset,consent,restore};

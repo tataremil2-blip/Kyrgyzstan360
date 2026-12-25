@@ -510,6 +510,8 @@ test("analytics opt-in sends manual views with only approved campaign and public
   assert.equal(views[0].page_referrer, "https://www.google.com/");
   const commands = a.window.dataLayer.map((args) => Array.from(args));
   assert.equal(commands.find((args) => args[0] === "config")[2].send_page_view, false);
+  const guard=commands.findIndex(([cmd,key,value])=>cmd==="set"&&key==="send_page_view"&&value===false);
+  assert(guard>=0 && guard<commands.findIndex(([cmd])=>cmd==="js"));
   assert.equal(commands.find((args) => args[0] === "consent" && args[1] === "update")[2].ad_user_data, "denied");
   assert(!JSON.stringify(commands).match(/Jane|private|example\.net|012345|Private browser title|CjwK/));
 

@@ -122,7 +122,14 @@ export default function EmailLogin({lang,next,previewLogin=false,signedIn=false}
             ? result.invitation : local||next;
           // An invitation stays in the fragment, even on the return from email.
           if(sharedSummary(resume))location.replace("/"+lang+"/shared-trip"+resume);
-          else location.replace(location.pathname+(resume?"?next="+encodeURIComponent(resume):""));
+          else {
+            // Carry a non-identifying confirmation across the immediate map redirect.
+            try{
+              if(result.registered===true&&resume&&navigator.onLine&&contactMeasurement().analytics)
+                sessionStorage.setItem("km-verified-at",String(Date.now()));
+            }catch{/* Storage is optional. */}
+            location.replace(location.pathname+(resume?"?next="+encodeURIComponent(resume):""));
+          }
           return;
         }
         setLastEmail(email);
