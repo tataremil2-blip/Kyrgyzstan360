@@ -46,12 +46,7 @@ export function productionChallengeReady() {
 
 // Cloudflare's dummy keys do not perform a real challenge. In this mode
 // only nominated testers can receive an email, and it must still be verified.
-export function isolatedMapQA() {
-  return plannerMode()==="preview" && process.env.VERCEL_GIT_COMMIT_REF==="feature/kyrgyzmap-analytics-19";
-}
-
 export function previewChallenge() {
-  if (isolatedMapQA()) return true;
   if (plannerMode() !== "preview") return false;
   // The protected map Preview on vercel.app isn't a production widget hostname.
   // Scope the documented Cloudflare test pair to account sign-in on this branch.
@@ -61,10 +56,6 @@ export function previewChallenge() {
 }
 
 export function previewRecipients() {
-  if (isolatedMapQA()) {
-    const address=normaliseEmail(process.env.K360_PREVIEW_PREMIUM_EMAIL);
-    return address && address===normaliseEmail(process.env.K360_PREVIEW_LOGIN_EMAILS) ? [address] : [];
-  }
   return (process.env.K360_PREVIEW_LOGIN_EMAILS || process.env.TRIP_REQUEST_OPERATOR_EMAIL || "")
     .split(",").map(normaliseEmail).filter(Boolean);
 }
@@ -80,8 +71,6 @@ export function loginMailKey() {
 export function accountsEnabled() {
   const mode = plannerMode();
   if (!mode) return false;
-  if (isolatedMapQA() && (process.env.K360_PREVIEW_PREMIUM_UNTIL!=="2026-12-25T16:15:00.000Z" ||
-      Date.now()>=Date.parse("2026-12-25T16:15:00.000Z") || process.env.K360_CONTACTS_ENABLED==="1")) return false;
   if (mode === "preview" && accountStore() === process.env.K360_ACCOUNT_STORE_ID?.trim()) return false;
   return trustedOrigin(mode === "preview" ? "https://" + process.env.VERCEL_URL : "https://www.kyrgyzstan360.com") &&
     (previewChallenge() ? previewRecipients().length > 0 : productionChallengeReady()) &&
