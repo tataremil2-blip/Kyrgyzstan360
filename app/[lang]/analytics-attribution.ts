@@ -1,7 +1,7 @@
 import { isPlaceSlug } from "@/lib/place-slugs";
 
 const publicSections = new Set([
-  "road-trip-planner", "trip-calculator", "places",
+  "road-trip-planner", "trip-calculator", "places", "map",
   "about-emil", "cookies", "guide-book", "guides", "journeys", "kyrgyzmap", "legal", "plan-your-trip",
   "privacy", "rent", "route-pdf", "tours", "experiences", "trips", "terms", "winter-freeride",
 ]);

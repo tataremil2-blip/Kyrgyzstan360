@@ -24,13 +24,22 @@ export async function generateMetadata({params}:PageProps<"/[lang]/map">){
     manifest:"/km/"+(lang==="ru"?"ru":lang === "fr" ? "fr" : lang==="it"?"it":"en")+".webmanifest",icons:{apple:"/km/icon192.png"}};
 }
 
+// Collapse the existing catalogue taxonomy before crossing the client boundary.
+function group(kind:string){
+  if(/town|settlement|village|city/i.test(kind))return "settlement";
+  if(/histor|cultur|sacred|museum|square|demonstration/i.test(kind))return "culture";
+  if(/resort|bar|market|camp|border/i.test(kind))return "services";
+  if(/mountain|lake|waterfall|park|pass|canyon|valley|viewpoint|rock|gorge|glacier|spring/i.test(kind))return "nature";
+  return "other";
+}
+
 // Only send the active catalogue and the requested language to the browser.
 function placePreviews(points:object,lang:"ru" | "en" | "it" | "fr"):Record<string,PreviewData>{
   const files:Record<number,string[]>=photos.files;
   return Object.fromEntries(Object.keys(points).map(key=>{
     const id=key as keyof typeof intros;
     const series=photos.places[id];
-    return [id,{...series,intro:intros[id][lang],kind:placeDetails[id].kind[lang],
+    return [id,{...series,group:group(placeDetails[id].kind.en),intro:intros[id][lang],kind:placeDetails[id].kind[lang],
       files:Object.fromEntries(series.ids.map(pid=>[pid,files[pid]]))}];
   }));
 }

@@ -1,4 +1,5 @@
 "use client";
+import {mapAction} from "../map/measurement";
 import {useEffectEvent,useEffect,useRef,useState,useSyncExternalStore} from "react";
 import {activate,current,clearPremium,pack,removePack,savePack,request,pending,acknowledge,enqueue,updatePackStars} from "@/public/km/store.mjs";
 import {readLocalTrips,writeLocalTrips} from "../my-travel/local-trips";
@@ -180,6 +181,7 @@ export default function Premium({owner,lang,until,ids,tour,day,saved,stars,showF
       controller.signal.throwIfAborted();
       if(current()!==owner||data.owner!==owner)throw Error();
       await savePack({...data,stars:readLocalTrips(owner)?.stars??stars});
+      mapAction("map_offline_download");
       record(data.until);
       say(t("Map saved","Карта сохранена", "Mappa salvata", "Carte enregistrée"));
     }catch{say(controller.signal.aborted?t("Cancelled","Отменено", "Operazione annullata", "Annulé"):failure)}
@@ -193,7 +195,9 @@ export default function Premium({owner,lang,until,ids,tour,day,saved,stars,showF
       const res=await request(owner,lang,{action,scope,ids,tour,day:selectedDay});
       const a=document.createElement("a");
       a.href=URL.createObjectURL(await res.blob());a.download="KyrgyzMap-"+scope+"."+action;
-      a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+      a.click();
+      mapAction("map_export",{scope,format:action},action+":"+scope+":"+selectedDay);
+      setTimeout(()=>URL.revokeObjectURL(a.href),30000);
     }catch{say(failure)}
   }
   if(expired)return null;
