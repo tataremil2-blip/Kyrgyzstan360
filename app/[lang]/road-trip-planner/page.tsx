@@ -1,3 +1,4 @@
+import EmilContact from "../EmilContact";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { LocalizedAnchor } from "@/app/LocalizedLink";
@@ -142,5 +143,6 @@ export default async function Planner({ params }: Props) {
         </div>
       </section>
     </div>
+    <EmilContact lang={lang} placement="route" subject={itinerary?.title ?? "По Кыргызстану на машине"} />
   </main>;
 }

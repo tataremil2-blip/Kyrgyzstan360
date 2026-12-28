@@ -1,3 +1,4 @@
+import EmilContact from "../EmilContact";
 import Image from "next/image";
 import { LocalizedAnchor } from "@/app/LocalizedLink";
 import { defaultRates } from "@/lib/trip-budget/default-rates";
@@ -104,6 +105,8 @@ export default function Rental({ lang }: { lang: keyof typeof rentalCopy }) {
         <div><h2>{c.request}</h2><p>{c.requestNote}</p></div>
         <LocalizedAnchor className="k360-primary-button" data-build-adventure href={inquiry(c.rental)}>{c.action} <span aria-hidden="true">→</span></LocalizedAnchor>
       </section>
+
+      <EmilContact lang={lang} placement="rental" subject={c.rental} />
 
       <section className="rental-extras">
         <h2>{c.extras}</h2>

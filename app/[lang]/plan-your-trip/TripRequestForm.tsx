@@ -1,7 +1,7 @@
 "use client";
 
 import type { Locale } from "@/lib/i18n";
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { validEmail, validMessenger } from "@/lib/email-leads/validation";
 import { emailCompletions, EmailSuggestions } from "../EmailSuggestions";
 import { contactMeasurement, inquiryCampaign } from "../analytics";
@@ -31,7 +31,7 @@ const copy = {
     editRoute: "Edit route on the map",
     chooseTrip: "Choose another trip",
     name: "Name",
-    contact: "Email, phone or Telegram",
+    contact: "WhatsApp, phone, Telegram or email",
     wishes: "Travel wishes (optional)",
     placeholder: "Dates, group size or questions about the route",
     consent: "I’d like three more emails from Emil with a travel story and offers for the guidebook and a tour. I’ll confirm by email and can unsubscribe anytime.",
@@ -57,7 +57,7 @@ const copy = {
     editRoute: "Modifier l’itinéraire sur la carte",
     chooseTrip: "Choisir un autre voyage",
     name: "Nom",
-    contact: "E-mail, téléphone ou Telegram",
+    contact: "WhatsApp, téléphone, Telegram ou e-mail",
     wishes: "Vos envies de voyage (facultatif)",
     placeholder: "Dates, nombre de voyageurs ou questions sur l’itinéraire",
     consent: "Je souhaite recevoir trois autres e-mails d’Emil avec un récit de voyage et des offres pour le guide et un circuit. Je confirmerai mon inscription par e-mail et pourrai me désabonner à tout moment.",
@@ -92,7 +92,7 @@ const copy = {
     editRoute: "Modifica l’itinerario sulla mappa",
     chooseTrip: "Scegli un altro tour",
     name: "Nome",
-    contact: "Email, telefono o Telegram",
+    contact: "WhatsApp, telefono, Telegram o email",
     wishes: "Preferenze di viaggio (facoltative)",
     placeholder: "Date, numero di persone o domande sull’itinerario",
     consent: "Desidero ricevere altre tre email da Emil con un racconto di viaggio e le sue proposte per la guida e un tour. Confermerò via email e potrò annullare l’iscrizione in qualsiasi momento.",
@@ -125,7 +125,7 @@ const copy = {
     editRoute: "Изменить маршрут на карте",
     chooseTrip: "Выбрать другой тур",
     name: "Имя",
-    contact: "Email, телефон или Telegram",
+    contact: "WhatsApp, телефон, Telegram или email",
     wishes: "Пожелания (необязательно)",
     placeholder: "Даты, число гостей или вопросы о маршруте",
     consent: "Хочу ещё три письма от Эмиля с рассказом о поездке и предложениями гайдбука и тура. Подтвержу по email. Могу отписаться в любой момент.",
@@ -139,22 +139,22 @@ const copy = {
 
 const rentalLabels = {
   ru: {
-    contactExample: "you@example.com",
+    contactExample: "+996…  /  @username  /  you@example.com",
     heading: "Ваш выбор", chooseTrip: "Изменить вариант аренды", wishes: "Детали аренды (необязательно)",
     placeholder: "Даты и место выдачи и возврата, маршрут, число путешественников и нужное снаряжение",
   },
   en: {
-    contactExample: "you@example.com",
+    contactExample: "+996…  /  @username  /  you@example.com",
     heading: "Your rental", chooseTrip: "Change rental option", wishes: "Rental details (optional)",
     placeholder: "Pick-up and return dates, group size, route and equipment",
   },
   fr: {
-    contactExample: "vous@exemple.fr",
+    contactExample: "+33…  /  @identifiant  /  vous@exemple.fr",
     heading: "Votre location", chooseTrip: "Changer de location", wishes: "Détails de la location (facultatif)",
     placeholder: "Dates de départ et de retour, nombre de personnes, itinéraire et matériel",
   },
   it: {
-    contactExample: "nome@esempio.it",
+    contactExample: "+39…  /  @utente  /  nome@esempio.it",
     heading: "Il tuo noleggio", chooseTrip: "Modifica la scelta", wishes: "Dettagli del noleggio (facoltativi)",
     placeholder: "Date di ritiro e riconsegna, numero di persone, itinerario e attrezzatura",
   },
@@ -162,10 +162,10 @@ const rentalLabels = {
 
 export default function TripRequestForm({
   locale, waitlist: launch = false, mini = false, rental = false, rentalType, page = "", context = "", routeHref = "",
-  initialDuration = "", initialTravelers = "", initialTravelDates = "", source = "",
+  initialDuration = "", initialTravelers = "", initialTravelDates = "", source = "", directContact,
 }: {
   locale: Locale; waitlist?: boolean; mini?: boolean; rental?: boolean; rentalType?: RentalType; page?: string; context?: string; routeHref?: string;
-  initialDuration?: string; initialTravelers?: string; initialTravelDates?: string; source?: string;
+  initialDuration?: string; initialTravelers?: string; initialTravelDates?: string; source?: string; directContact?: ReactNode;
 }) {
   const waitlist = launch || mini;
   const rehearsal = (mini || !waitlist) && typeof process !== "undefined" && process.env.NEXT_PUBLIC_K360_CRM_REHEARSAL === "1";
@@ -373,5 +373,6 @@ export default function TripRequestForm({
       </fieldset>
       {visibleErrors.length > 0 && <p className="trip-privacy">{text.support}<a href="mailto:travel@kyrgyzstan360.com">travel@kyrgyzstan360.com</a> · <a href="https://wa.me/996557444225" target="_blank" rel="noopener noreferrer">WhatsApp</a>.</p>}
     </form>
+    {trackTrip && directContact}
   </section>;
 }

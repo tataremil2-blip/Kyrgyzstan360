@@ -1,3 +1,4 @@
+import EmilContact from "../EmilContact";
 import routes from "@/lib/trip-pdf/tour-routes.json";
 import catalog from "@/lib/trip-pdf/catalog.json";
 import { findGuide } from "@/lib/travel-guides";
@@ -39,25 +40,25 @@ const rentalIntro = {
 
 const copy = {
   en: {
-    title: "Plan your trip", description: "Tell us what you’d like to see and how much time you have. Our local team will suggest a route that fits.",
+    title: "Plan your trip", description: "Leave your name and one way to reach you. Emil and the local team will suggest a route and confirm the price for your dates. No payment is due now.",
     mapTitle: "Not sure what to see in Kyrgyzstan?", mapText: "Explore the map, pick your stops and build your own route.", mapLink: "Open the map",
     storiesTitle: "Explore our travel stories", storiesText: "Discover the places we’ve explored together with our travelers.", storiesLink: "Explore stories",
     whyTitle: "Why travel with us", whyText: "Meet the local team that plans the route, selects guides and helps make the trip happen.", whyLink: "How we work",
   },
   fr: {
-    title: "Préparez votre voyage", description: "Dites-nous ce que vous aimeriez découvrir et combien de jours vous avez. Emil et les guides locaux vous proposeront un itinéraire sur mesure.",
+    title: "Préparez votre voyage", description: "Indiquez votre nom et un moyen de vous joindre. Emil et son équipe vous proposeront un itinéraire et un tarif pour vos dates. Aucun paiement à cette étape.",
     mapTitle: "Que voir au Kirghizistan ?", mapText: "Explorez la carte, choisissez vos étapes et créez votre itinéraire.", mapLink: "Ouvrir la carte",
     storiesTitle: "Récits de voyage", storiesText: "Découvrez les lieux que nous avons explorés avec nos voyageurs.", storiesLink: "Lire les récits",
     whyTitle: "Pourquoi voyager avec nous ?", whyText: "Rencontrez l’équipe locale qui prépare votre itinéraire, choisit les guides et organise votre voyage.", whyLink: "Notre façon de travailler",
   },
   it: {
-    title: "Organizza il tuo viaggio", description: "Raccontaci cosa vorresti vedere e quanti giorni hai a disposizione. Emil e le guide locali ti proporranno un itinerario su misura.",
+    title: "Organizza il tuo viaggio", description: "Lascia il tuo nome e un recapito. Emil e le guide locali ti proporranno un itinerario e ti comunicheranno il prezzo per le tue date. Nessun pagamento ora.",
     mapTitle: "Non sai cosa vedere in Kirghizistan?", mapText: "Esplora la mappa, scegli le tappe e crea il tuo itinerario.", mapLink: "Apri la mappa",
     storiesTitle: "Storie di viaggio", storiesText: "Scopri i luoghi che abbiamo esplorato insieme ai nostri ospiti.", storiesLink: "Leggi le storie",
     whyTitle: "Perché viaggiare con noi", whyText: "Conosci le persone che sul posto organizzano il viaggio, scelgono le guide e preparano l’itinerario.", whyLink: "Come lavoriamo",
   },
   ru: {
-    title: "Спланируем вашу поездку", description: "Расскажите, что вам интересно и сколько у вас дней. Эмиль и местные гиды предложат подходящий маршрут.",
+    title: "Спланируем вашу поездку", description: "Оставьте имя и один контакт. Эмиль и местные гиды предложат маршрут и уточнят стоимость на ваши даты. Сейчас платить не нужно.",
     mapTitle: "Не знаете, что посмотреть в Кыргызстане?", mapText: "Изучите карту, выберите интересные места и соберите свой маршрут.", mapLink: "Открыть карту",
     storiesTitle: "Посмотреть истории наших путешествий", storiesText: "Узнайте, какие места мы открывали вместе с путешественниками.", storiesLink: "Смотреть истории",
     whyTitle: "Почему путешествуют с нами", whyText: "Познакомьтесь с местной командой, которая планирует маршрут, подбирает гидов и организует поездку.", whyLink: "Как мы работаем",
@@ -122,6 +123,23 @@ export default async function PlanYourTrip({ params, searchParams }: PageProps<"
     ? originPage : "";
   const rental = from === `/${lang}/rent` && !!context && !source && !routeHref;
   const intro = rental ? rentalIntro[lang] : text;
+  // The chat opens outside this site. Never put query.trip, dates, guest stops
+  // or free text into that URL. Resolve the subject from public content only.
+  const rentalLabels = rentalCopy[lang];
+  const rentalOption = [rentalLabels.moto, rentalLabels.gear, rentalLabels.rental,
+    ...["Toyota Land Cruiser 100", "Lexus LX 470"].map(model => rentalLabels.rental + " · " + model)]
+    .find(label => label === context);
+  const tourTitle = routes.find(route => route.id === (source === "winter-freeride-8-days" ? "winter-freeride" : source))?.title[lang];
+  const extraTitle = {
+    ru: ["Ош — Бишкек, 12 дней", "Центральная Азия, 25 дней", "Экспедиция по бездорожью", "Мой маршрут в KyrgyzMap"],
+    en: ["Osh to Bishkek, 12 days", "Central Asia, 25 days", "Off-road expedition", "My KyrgyzMap itinerary"],
+    it: ["Da Osh a Bishkek, 12 giorni", "Asia centrale, 25 giorni", "Spedizione in fuoristrada", "Il mio itinerario su KyrgyzMap"],
+    fr: ["D’Och à Bichkek, 12 jours", "Asie centrale, 25 jours", "Expédition hors route", "Mon itinéraire sur KyrgyzMap"],
+  }[lang];
+  const subject = rental ? rentalOption ?? rentalLabels.rental : tourTitle ?? bookRoute?.[lang] ??
+    (["osh-to-bishkek", "journey-12-days-kyrgyzstan"].includes(source) ? extraTitle[0]
+      : ["central-asia-25-days", "journey-25-days-central-asia"].includes(source) ? extraTitle[1]
+      : from === `/${lang}/tours/extreme-group` ? extraTitle[2] : routeHref ? extraTitle[3] : undefined);
   return <>
     <header className="k360-header trip-header">
       <LocalizedAnchor className="k360-brand" href="/"><SiteMark /></LocalizedAnchor>
@@ -132,14 +150,15 @@ export default async function PlanYourTrip({ params, searchParams }: PageProps<"
     <div className="trip-request-nav"><TripBackLink locale={lang} /></div>
     <header className="trip-request-hero">
       <h1 id="trip-form-heading">{intro.title}</h1><p>{intro.description}</p>
-      {!context && !source && <div className="trip-map">
-        <div><h2>{text.mapTitle}</h2><p>{text.mapText}</p></div>
-        <a className="k360-primary-button" href={`/${lang}/map`}>{text.mapLink} <span aria-hidden="true">→</span></a>
-      </div>}
     </header>
     <TripRequestForm key={JSON.stringify(query)} rental={rental} rentalType={rental ? rentalCategory(context, lang) : undefined}
+      directContact={<EmilContact lang={lang} placement="form" subject={subject} />}
       page={guide ? `/${lang}/guides/${guide.slug}` : routeHref ? `/${lang}/map` : from || (source === "winter-freeride-8-days" ? "/" + lang + "/winter-freeride" : source.startsWith("journey-") ? "/" + lang + "/journeys/" + source.slice(8) : source ? "/" + lang + "/tours/" + source : "")}
       locale={lang} routeHref={routeHref} context={context} initialDuration={initialDuration} initialTravelers={initialTravelers} initialTravelDates={initialTravelDates} source={source} />
+    {!context && !source && <div className="trip-more"><div className="trip-map">
+        <div><h2>{text.mapTitle}</h2><p>{text.mapText}</p></div>
+        <a className="k360-primary-button" href={`/${lang}/map`}>{text.mapLink} <span aria-hidden="true">→</span></a>
+    </div></div>}
     <div className="after-request"><MiniGuide /></div>
     <section className="trip-supporting-links" aria-label={lang === "fr" ? "Liens utiles" : lang === "it" ? "Link utili" : lang === "ru" ? "Полезные ссылки" : "Helpful links"}>
       <article><h2>{text.storiesTitle}</h2><p>{text.storiesText}</p><a href={`/${lang}/journeys`}>{text.storiesLink} <span>→</span></a></article>

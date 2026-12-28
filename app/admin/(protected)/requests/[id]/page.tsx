@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { requestAttributionFields } from "@/lib/email-leads/message";
 import { requireStaff } from "@/lib/admin/auth";
 import { database } from "@/lib/travel-requests/database";
 import { formatCountries, statuses, uuidPattern } from "@/lib/travel-requests/validation";
@@ -39,14 +40,14 @@ export default async function RequestCard({ params, searchParams }: PageProps<"/
   const details = trip.details ?? {};
   const fields = [
     ["Web reference", details.reference], ["Selected tour", details.trip], ["Tour ID", details.tourId],
-    ["Source page", details.page], ["Duration (days)", details.durationDays],
+    ["Enquiry page", details.page], ...requestAttributionFields(details.utm, details.attribution), ["Duration (days)", details.durationDays],
     ["Client", trip.customer_name], ["Email", trip.customer_email], ["Preferred contact", details.contact],
     ["WhatsApp / phone", details.phone], ["Telegram", details.telegram], ["Country of residence", details.residence],
     ["Countries", formatCountries(trip.countries ?? [])],
     ["Dates", trip.start_date ? trip.start_date + " – " + trip.end_date : details.travelDates || trip.preferred_period || (trip.flexible_dates ? "Flexible dates" : "Not specified")],
     ["Travelers", trip.adults === null ? "Not specified" : trip.adults + " travelers"], ["Budget per person", trip.budget === null ? "Not specified" : "USD " + trip.budget],
     ["Interests", details.interests?.join(", ")], ["Travel preferences", details.preferences],
-    ["Source", trip.source], ["Language", trip.locale], ["Created", new Date(trip.created_at).toISOString()],
+    ["Submission channel", trip.source], ["Language", trip.locale], ["Created", new Date(trip.created_at).toISOString()],
     ["Consent recorded", new Date(trip.consent_at).toISOString()], ...Object.entries(details.utm ?? {}),
   ];
   return <>

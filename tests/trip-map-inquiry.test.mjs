@@ -123,6 +123,7 @@ const page = load("app/[lang]/plan-your-trip/page.tsx", {
   "@/lib/travel-guides": guides, "@/lib/trip-pdf/catalog.json": catalog,
   "@/lib/travel/map-intent": map, "@/lib/trip-pdf/tour-routes.json": tours,
   "@/lib/i18n": { isLocale: lang => ["ru", "en", "it", "fr"].includes(lang) }, "@/lib/seo": {},
+  "../EmilContact": empty,
   "./TripRequestForm": props => { selection = props; return null; },
   "../MiniGuide": empty, "../SiteMark": empty, "./TripBackLink": empty, "../HomeNavLinks": empty,
   "../Messengers": empty, "../MobileNav": empty, "@/app/LanguageSwitcher": empty,
@@ -142,7 +143,7 @@ for (const lang of ['ru', 'en', 'fr', 'it']) {
     const rental = load("app/[lang]/rent/Rental.tsx", {
       "next/image": empty, "@/app/LocalizedLink": { LocalizedAnchor: "a" },
       "@/lib/trip-budget/default-rates": load("lib/trip-budget/default-rates.ts"),
-      "../LandingHeader": empty, "./rental-copy": load("app/[lang]/rent/rental-copy.ts"),
+      "../EmilContact": empty, "../LandingHeader": empty, "./rental-copy": load("app/[lang]/rent/rental-copy.ts"),
       "../phase4-home.css": {}, "../landing.css": {}, "./rental.css": {},
     }).default;
     const html = renderToStaticMarkup(createElement(rental, { lang }));

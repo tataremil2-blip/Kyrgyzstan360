@@ -49,3 +49,9 @@ body:has(.trip-header) > :is(.mobile-site-header,.language-switcher,.back-button
 @media (min-width:601px) {
   .trip-request .trip-map a.k360-primary-button { width:auto; }
 }
+
+.trip-request .trip-more {
+  width:min(680px, 100% - 2 * var(--k360-gutter));
+  margin-inline:auto;
+}
+.trip-request:has(.trip-success) .trip-more { display:none; }

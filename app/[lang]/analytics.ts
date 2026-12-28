@@ -19,6 +19,7 @@ const firstKey = "k360-first-campaign-v1";
 let initialVisit: Attribution | undefined;
 let activeVisit: Attribution | undefined;
 let lastPath: string | undefined;
+let viewedPath: string | undefined;
 let lastPublicPath: string | undefined;
 let lastReferrer = "";
 let tagInitialized = false;
@@ -43,6 +44,9 @@ function deactivate(browser: AnalyticsWindow, clearVisit: boolean) {
     });
   }
   configuredConsent = undefined;
+  // A consent change is not a navigation. Only retain an already counted,
+  // allowlisted page in memory, never an arbitrary slug or a query string.
+  if (viewedPath && viewedPath !== publicAnalyticsPath(viewedPath) && !knownTour(viewedPath)) viewedPath = undefined;
   lastPath = undefined;
   lastPublicPath = undefined;
   lastReferrer = "";
@@ -166,6 +170,7 @@ function updateAnalytics() {
   if (typeof window === "undefined" || !id || !/^G-[A-Z0-9]+$/.test(id)) return;
   const browser = window as AnalyticsWindow;
   const url = new URL(browser.location.href);
+  if (viewedPath !== url.pathname) viewedPath = undefined;
   const path = publicAnalyticsPath(url.pathname);
   if(path?.endsWith("/map")&&browser.navigator?.onLine===false)return;
   if (!path) {
@@ -220,7 +225,7 @@ function updateAnalytics() {
     : lastPublicPath ? new URL(lastPublicPath, url.origin).href : activeVisit.referrer;
   loadGoogle(browser, location, referrer, choice);
   // Compare actual paths locally so two different journey/tour details each count.
-  if (lastPath !== url.pathname) {
+  if (viewedPath !== url.pathname) {
     browser.gtag?.("event", "page_view", {
       send_to: id, page_location: location, page_referrer: referrer, landing_path: activeVisit.landingPath,
       language: path.split("/")[1], ...content,
@@ -229,10 +234,11 @@ function updateAnalytics() {
     const view = category==="winter-freeride" ? "tour_view" : category === "guide-book" ? "guidebook_view" : (category === "tours" || category === "experiences") && path.endsWith("/detail") ? "tour_view" : undefined;
     if (view) emit(browser, view, { send_to:id, page_location:location, page_referrer:referrer,
       landing_path:activeVisit.landingPath, language:path.split("/")[1], tour_id:knownTour(url.pathname), ...content });
-    lastPath = url.pathname;
-    lastPublicPath = path;
-    lastReferrer = referrer;
+    viewedPath = url.pathname;
   }
+  lastPath = url.pathname;
+  lastPublicPath = path;
+  lastReferrer = referrer;
   return { browser, visit: activeVisit, location, referrer, content };
 }
 
@@ -283,7 +289,7 @@ type PublicEvent = "map_benefits_view" | "map_access_click" | "begin_checkout" |
   "trip_request_verification_failed";
 
 // Use the destination only for classification. Query strings, chat links and map stops are private.
-export function trackPublicLink(href: string, adventure: boolean) {
+export function trackPublicLink(href: string, adventure: boolean, placement?: string) {
   const current = window.location;
   const lang = current.pathname.split("/")[1];
   if (lang !== "fr" && lang !== "it" && lang !== "ru" && lang !== "en") return;
@@ -298,7 +304,7 @@ export function trackPublicLink(href: string, adventure: boolean) {
       }
       trackPublicEvent(target.searchParams.get("feature") === "pdf" ? "map_pdf_click" : "map_link_click", lang);
     } else if (target.hostname === "wa.me" || target.hostname === "t.me") {
-      trackPublicEvent(target.hostname === "wa.me" ? "whatsapp_click" : "telegram_click", lang);
+      trackPublicEvent(target.hostname === "wa.me" ? "whatsapp_click" : "telegram_click", lang, { placement });
     }
     return;
   }
@@ -327,6 +333,7 @@ function rentalFields(type?: RentalType) {
 }
 
 type EventDetails = {
+  placement?: string;
   reason?: "challenge" | "rate" | "conflict" | "validation" | "unavailable" | "network" | "expired";
   stage?: "client" | "transport" | "api";
   rentalType?: RentalType;
@@ -334,7 +341,7 @@ type EventDetails = {
 };
 
 export function trackPublicEvent(name: PublicEvent, language: "en" | "ru" | "it" | "fr",
-  { reason, stage, rentalType, targetPath }: EventDetails = {}) {
+  { reason, stage, rentalType, targetPath, placement }: EventDetails = {}) {
   const context = syncPublicAnalytics();
   if (!context) return false;
   return emit(context.browser, name, {
@@ -343,6 +350,8 @@ export function trackPublicEvent(name: PublicEvent, language: "en" | "ru" | "it"
     tour_id: knownTour(new URL(context.browser.location.href).pathname),
     ...context.content,
     ...rentalFields(rentalType),
+    ...((name === "whatsapp_click" || name === "telegram_click") &&
+      placement && ["form", "tour", "rental", "route"].includes(placement) && { contact_placement: placement }),
     ...(targetPath && { target_tour_id: knownTour(targetPath) }),
     ...(reason ? { reason } : {}),
     ...(stage ? { stage } : {}),
@@ -357,18 +366,17 @@ export function trackAcceptedTripRequest(status: number, result: { reference: st
   if (!context) return;
   // The reference is used only for local deduplication and is never sent to Google.
   const key = `k360-analytics:conversion:${result.reference}`;
-  try {
-    if (sessionStorage.getItem(key)) return;
-    sessionStorage.setItem(key, "1");
-  } catch { /* Keep deduplication in memory when storage is disabled. */ }
-  countedReferences.add(result.reference);
-  emit(context.browser, "trip_request_conversion", {
+  try { if (sessionStorage.getItem(key)) return; } catch { /* Memory fallback */ }
+  const queued = emit(context.browser, "trip_request_conversion", {
     tour_id: knownTour("/"+language+"/tours/"+source),
     ...context.content,
     ...rentalFields(rentalType),
     send_to: id, language, page_location: context.location, page_referrer: context.referrer,
     landing_path: context.visit.landingPath,
   });
+  if (!queued) return;
+  countedReferences.add(result.reference);
+  try { sessionStorage.setItem(key, "1"); } catch { /* Memory fallback */ }
 }
 
 function channel(visit:Attribution) {
@@ -379,7 +387,8 @@ function channel(visit:Attribution) {
   }
   if (!tags.utm_source && visit.referrer) {
     const host = new URL(visit.referrer).hostname;
-    const source = host==="map.kyrgyzstan360.com" ? "kyrgyzmap" : host==="t.me" ? "telegram" : host.replace(/^www[.]/,"").split(".")[0];
+    const source = host === "map.kyrgyzstan360.com" || host === "kyrgyzcraft-journey.iphone11proemil.chatgpt.site"
+      ? "kyrgyzmap" : host === "t.me" ? "telegram" : host.replace(/^www[.]/,"").split(".")[0];
     tags.utm_source = source;
     tags.utm_medium ??= ["google","yandex","bing","duckduckgo"].includes(source) ? "organic" : "referral";
   }
@@ -391,7 +400,11 @@ function channel(visit:Attribution) {
 export function contactMeasurement() {
   const choice = consentChoice();
   if (choice !== "accepted" && choice !== "accepted-attribution") return {};
-  return {analytics:true, referrer:activeVisit?.referrer || undefined};
+  return {
+    analytics: true,
+    landingPath: firstVisit?.landingPath ?? activeVisit?.landingPath,
+    referrer: activeVisit?.referrer || undefined,
+  };
 }
 
 export function inquiryCampaign() {

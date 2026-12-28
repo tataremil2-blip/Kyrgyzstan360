@@ -947,3 +947,122 @@ test("public planning pages record only consented paths without private route or
     assert.doesNotMatch(JSON.stringify(a.window.dataLayer), /private@example|secret-location|secret-fragment/);
   }
 });
+
+test("a WhatsApp shortcut records only its placement and public tour, never chat data or a conversion", () => {
+  const href = "https://wa.me/123456789?text=private%40example.invalid%20secret-trip";
+  for (const placement of ["form", "tour", "rental", "route"]) {
+    const a = setup();
+    a.navigate("/fr/tours/ski-weekend-almaty?trip=secret-trip");
+    a.trackPublicLink(href, false, placement);
+    assert.equal(a.scripts.length, 0);
+    a.consent("accepted");
+    a.syncPublicAnalytics();
+    a.trackPublicLink(href, false, placement);
+    assert.equal(a.events("whatsapp_click").length, 1);
+    assert.equal(a.events("whatsapp_click")[0].contact_placement, placement);
+    assert.equal(a.events("whatsapp_click")[0].tour_id, "ski-weekend-almaty");
+    assert.equal(a.events("page_view").length, 1);
+    a.trackPublicLink(href, false, "arbitrary-value");
+    assert.equal(a.events("whatsapp_click")[1].contact_placement, undefined);
+    a.trackPublicLink("/fr/rent", false, placement);
+    assert.equal(a.events("rental_click")[0].contact_placement, undefined);
+    a.consent("rejected");
+    a.trackPublicLink(href, false, placement);
+    assert.equal(a.events("whatsapp_click").length, 2);
+    assert.equal(a.events("trip_request_conversion").length, 0);
+    assert.doesNotMatch(JSON.stringify(a.window.dataLayer), /arbitrary-value|123456789|secret-trip|example.invalid|wa\.me/);
+  }
+});
+
+test("sync, UTM changes and consent toggles never recount a displayed tour, but returning to it does", () => {
+  const a = setup();
+  const path = "/en/tours/ski-weekend-almaty";
+  a.navigate(path);
+  for (const choice of ["accepted", "accepted-attribution", "rejected", "rejected", "accepted"]) {
+    a.consent(choice);
+    a.syncPublicAnalytics();
+  }
+  a.navigate(path + "?utm_source=instagram#tour-map");
+  a.syncPublicAnalytics();
+  assert.equal(a.events("page_view").length, 1);
+  assert.equal(a.events("tour_view").length, 1);
+  assert.equal(a.scripts.length, 1);
+  a.navigate("/en/rent");
+  a.syncPublicAnalytics();
+  a.navigate(path);
+  a.syncPublicAnalytics();
+  assert.equal(a.events("page_view").length, 3);
+  assert.equal(a.events("tour_view").length, 2);
+  a.consent("rejected");
+  a.navigate("/en");
+  a.syncPublicAnalytics();
+  a.consent("accepted");
+  a.navigate(path);
+  a.syncPublicAnalytics();
+  assert.equal(a.events("page_view").length, 4);
+  const reload = setup({ session: a.session });
+  reload.consent("accepted");
+  reload.navigate(path);
+  reload.syncPublicAnalytics();
+  assert.equal(reload.events("page_view").length, 1);
+});
+
+test("a phone-only inquiry carries the consented entry route and the hosted map origin, never raw parameters", async () => {
+  const map = "https://kyrgyzcraft-journey.iphone11proemil.chatgpt.site";
+  const a = setup({ referrer: map + "/?private=secret" });
+  a.navigate("/en/rent?phone=private");
+  a.consent("accepted");
+  a.syncPublicAnalytics();
+  assert.deepEqual({ ...a.inquiryCampaign() }, { utm_source: "kyrgyzmap", utm_medium: "referral" });
+  const form = setupForm({ consent: "accepted", session: a.session, referrer: origin + "/en/rent", search: "?from=/en/rent" });
+  form.change("input", node => node.props.autoComplete === "name", "Synthetic Traveler");
+  form.change("input", node => node.props.type === "text", "+1 202 555 0123");
+  form.token();
+  await form.submit();
+  assert.equal(form.calls.length, 1);
+  const payload = form.calls[0];
+  assert.equal(payload.email, "");
+  assert.equal(payload.analytics, true);
+  assert.equal(payload.landingPath, "/en/rent");
+  assert.equal(payload.referrer, map + "/");
+  assert.equal(payload.utm.utm_source, "kyrgyzmap");
+  assert.equal(form.events("trip_request_conversion").length, 1);
+  assert.doesNotMatch(JSON.stringify(form.window.dataLayer), /555|private|secret|Synthetic/);
+  form.chooseConsent("rejected");
+  assert.deepEqual({ ...form.contactMeasurement() }, {});
+  const fake = setup({ referrer: map + ".example.invalid/path" });
+  fake.consent("accepted");
+  fake.syncPublicAnalytics();
+  assert.equal(fake.contactMeasurement().referrer, undefined);
+});
+
+test("a later campaign cannot replace the original safe entry page in an inquiry", () => {
+  const a = setup({ referrer: "" });
+  a.navigate("/it/tours/private-name?utm_source=instagram");
+  a.consent("accepted");
+  a.syncPublicAnalytics();
+  a.navigate("/it/plan-your-trip?utm_source=google&email=secret");
+  a.syncPublicAnalytics();
+  assert.equal(a.contactMeasurement().landingPath, "/it/tours/detail");
+  assert.equal(a.inquiryCampaign().first_source, "instagram");
+  assert.equal(a.inquiryCampaign().utm_source, "google");
+  assert.doesNotMatch(JSON.stringify(a.contactMeasurement()), /private-name|secret/);
+});
+
+test("a failed analytics dispatch never marks an accepted request as counted", () => {
+  const a = setup();
+  a.consent("accepted");
+  a.syncPublicAnalytics();
+  const gtag = a.window.gtag;
+  a.window.gtag = (...args) => {
+    if (args[1] === "trip_request_conversion") throw new Error("blocked");
+    gtag(...args);
+  };
+  const accepted = { reference, replayed: false };
+  a.trackAcceptedTripRequest(201, accepted, "en");
+  assert.equal(a.events("trip_request_conversion").length, 0);
+  a.window.gtag = gtag;
+  a.trackAcceptedTripRequest(201, accepted, "en");
+  a.trackAcceptedTripRequest(201, accepted, "en");
+  assert.equal(a.events("trip_request_conversion").length, 1);
+});
