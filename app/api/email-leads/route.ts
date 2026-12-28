@@ -2,6 +2,7 @@ import { enqueueGuide, dispatchGuide, guideAttachment } from "@/lib/email-leads/
 import { after } from "next/server";
 import { deliverTripNotifications } from "@/lib/travel-requests/notifications";
 import { operatorMessage } from "@/lib/email-leads/message";
+import type { RequestMeasurement } from "@/lib/travel-requests/attribution";
 import { recordTrip } from "@/lib/email-leads/crm";
 import { createHmac } from "node:crypto";
 import { isIP } from "node:net";
@@ -107,13 +108,27 @@ export async function POST(request: Request) {
     if (challenge.success !== true || !validWidget) return failure("challenge", 400);
 
     // Stable content-based key also deduplicates a refresh/retry with a new client UUID.
-    // Resend guarantees idempotency for 24 hours; changing payload creates a new request.
-    const fingerprint = digest("email-lead-v1:" + env.VERCEL_ENV + ":" + JSON.stringify(data));
+    // A retry after a lost response can have new UTM labels or a different consent choice.
+    // Preserve the original hash for untagged trips and for all non-CRM submissions.
+    const crmTrip = productionTrip || (rehearsal && data.kind === "trip");
+    // Attribution is independent of the optional email registry. Do not allow a
+    // failed analytics import to block a travel enquiry.
+    let measurement: RequestMeasurement | undefined;
+    if (crmTrip && input.analytics === true) {
+      try {
+        const { requestMeasurement } = await import("@/lib/travel-requests/attribution");
+        measurement = requestMeasurement(input, origin.origin);
+      } catch { /* Keep the real enquiry without any marketing labels. */ }
+    }
+    const prefix = "email-lead-v1:" + env.VERCEL_ENV + ":";
+    const fingerprint = digest(prefix + JSON.stringify(crmTrip ? { ...data, campaign: [] } : data));
+    const legacy = crmTrip && data.campaign.length ? digest(prefix + JSON.stringify(data)) : undefined;
     const reference = "WEB-" + fingerprint.slice(0, 16).toUpperCase();
     if (rehearsal) {
       if (data.kind === "trip") {
-        const saved = await recordTrip(data, fingerprint, reference, deadline, undefined, "test-only");
-        return result({reference, replayed:saved.replayed, crmPreview:true}, 201);
+        const saved = await recordTrip(data, fingerprint, reference, deadline, undefined, "test-only",
+          measurement, legacy);
+        return result({reference:saved.reference ?? reference, replayed:saved.replayed, crmPreview:true}, 201);
       }
       const pdf = await guideAttachment(data.locale);
       const job = await enqueueGuide(data, false);
@@ -149,13 +164,15 @@ export async function POST(request: Request) {
     }
     if (productionTrip) {
       try {
-        const saved = await recordTrip(data, fingerprint, reference, deadline, attribution);
-        console.info("K360 CRM stored", reference, saved.number, data.locale, saved.replayed ? "replay" : "new");
+        const saved = await recordTrip(data, fingerprint, reference, deadline, attribution, "notify",
+          measurement, legacy);
+        const acceptedReference = saved.reference ?? reference;
+        console.info("K360 CRM stored", acceptedReference, saved.number, data.locale, saved.replayed ? "replay" : "new");
         after(async () => {
           try { await deliverTripNotifications(saved.number); }
-          catch { console.error("K360 notifications pending", reference); }
+          catch { console.error("K360 notifications pending", acceptedReference); }
         });
-        return result({ reference, replayed: saved.replayed }, 201);
+        return result({ reference: acceptedReference, replayed: saved.replayed }, 201);
       } catch {
         console.error("K360 CRM save or queue failed", reference);
         return failure("unavailable");

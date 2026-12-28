@@ -1,3 +1,4 @@
+import EmilContact from "../../EmilContact";
 import Image from "next/image";
 import { tourPhotos } from "../TourPhotos";
 import GroupTour from "../GroupTour";
@@ -57,5 +58,6 @@ export default async function TourDetailPage({ params }: PageProps<"/[lang]/tour
     <SectionPageNav label={translate("Tour sections")} items={[{ href: "#overview", label: "Overview" }, { href: "#details", label: "Details" }]} />
     <section className="tour-detail-info" id="details"><p>{translate("KYRGYZSTAN, YOUR WAY")}</p><h2>{translate("The details")}<br />{translate("matter")}</h2><ul>{translate(tour.details.map((detail, index) => <li key={detail}><span>0{translate(index + 1)}</span>{translate(detail)}</li>))}</ul></section>
 
+    <EmilContact lang={lang} placement="tour" subject={lang === "ru" ? "Экспедиция по бездорожью" : lang === "fr" ? "Expédition hors route" : lang === "it" ? "Spedizione in fuoristrada" : "Off-road expedition"} />
   </main>;
 }

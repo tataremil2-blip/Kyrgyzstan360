@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { database } from "../travel-requests/database";
+import type { RequestMeasurement } from "../travel-requests/attribution";
 import type { Lead } from "./validation";
 
 type DB = ReturnType<typeof database>;
@@ -38,15 +39,18 @@ export async function recoverTripQueue() {
 }
 
 export async function recordTrip(data: Lead, fingerprint: string, reference: string, signal: AbortSignal,
-  attribution?: Record<string,string|boolean>, mode: "notify" | "test-only" = "notify") {
+  attribution?: Record<string,string|boolean>, mode: "notify" | "test-only" = "notify",
+  measurement: RequestMeasurement = { utm: {} }, legacyFingerprint?: string) {
   if (data.kind !== "trip") throw new Error("Expected a trip request");
   if (mode === "test-only" && (process.env.VERCEL_ENV !== "preview" ||
     !data.email.toLowerCase().endsWith("@example.invalid"))) throw new Error("Invalid test submission");
   const db = database();
   const now = Date.now();
   // The rolling lookup includes yesterday's submissions and pre-release email receipts.
-  const existing = await db.from("travel_requests").select("id,reference_number,details")
-    .eq("fingerprint", fingerprint).gte("created_at", new Date(now - day).toISOString())
+  const query = db.from("travel_requests").select("id,reference_number,details");
+  const existing = await (legacyFingerprint
+    ? query.in("fingerprint", [fingerprint, legacyFingerprint]) : query.eq("fingerprint", fingerprint))
+    .gte("created_at", new Date(now - day).toISOString())
     .order("created_at", { ascending: false }).limit(1).abortSignal(signal).maybeSingle();
   if (existing.error) throw new Error("Could not check trip request");
   let saved = existing.data;
@@ -67,7 +71,8 @@ export async function recordTrip(data: Lead, fingerprint: string, reference: str
         page: data.page, durationDays: data.durationDays,
         contact: telegram ? "Telegram" : data.phone ? "Phone / WhatsApp" : "Email",
         phone: telegram ? "" : data.phone, telegram: telegram ? data.phone : "",
-        preferences: data.preferences, utm: Object.fromEntries(data.campaign.map(pair => pair.split("="))),
+        preferences: data.preferences, utm: measurement.utm,
+        ...(measurement.attribution && { attribution: measurement.attribution }),
       },
     };
     const inserted = await db.from("travel_requests").insert(row)
@@ -82,5 +87,7 @@ export async function recordTrip(data: Lead, fingerprint: string, reference: str
   }
   if (!saved?.id || !saved.reference_number) throw new Error("Missing saved trip request");
   if (mode === "notify" && saved.details?.delivery === delivery) await queue(db, [saved.id], signal);
-  return { number: saved.reference_number as string, replayed };
+  const original = saved.details?.reference;
+  return { number: saved.reference_number as string, replayed,
+    reference: typeof original === "string" && /^WEB-[A-F0-9]{16}$/.test(original) ? original : reference };
 }

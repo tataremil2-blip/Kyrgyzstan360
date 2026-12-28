@@ -1,3 +1,4 @@
+import EmilContact from "../EmilContact";
 import Image from "next/image";
 import { expeditionEditions, type ExpeditionSlug } from "@/lib/expedition-highlights";
 import type { Locale } from "@/lib/i18n";
@@ -206,6 +207,7 @@ export default function ExpeditionTour({ lang, slug }: { lang: Locale; slug: Slu
         <ul>{tour.extras}</ul>
       </div>
     </section>
+    <EmilContact lang={lang} placement="tour" subject={title} />
     <p className="k360-container gt-agency">{t("Работаем с турагентствами и туроператорами.", "We partner with travel agencies and tour operators.", "Collaboriamo con agenzie di viaggio e tour operator.", "Nous travaillons avec les agences de voyages et les voyagistes.")}{" "}
       <a href={enquiry(true)}>{t("Обсудить сотрудничество B2B", "Discuss a B2B partnership", "Parliamo di collaborazione B2B", "Discuter d’un partenariat B2B")} →</a>
     </p>

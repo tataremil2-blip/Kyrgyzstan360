@@ -78,6 +78,8 @@ function publicReferrer(raw: string, origin: string) {
   try {
     const url = new URL(raw);
     if (!["https:", "http:"].includes(url.protocol) || url.origin === origin) return "";
+    // Match the original hosted map only, never other tenants or its route parameters.
+    if (url.origin === "https://kyrgyzcraft-journey.iphone11proemil.chatgpt.site") return url.origin + "/";
     if (/^(?:www\.)?google\.(?:com|[a-z]{2}|(?:co|com)\.[a-z]{2})$/.test(url.hostname)) {
       return "https://www.google.com/";
     }

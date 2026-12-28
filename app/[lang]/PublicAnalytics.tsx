@@ -34,7 +34,7 @@ export default function PublicAnalytics() {
       if (!(event.target instanceof Element) || event.button !== 0) return;
       const anchor = event.target.closest<HTMLAnchorElement>("a[href]");
       if (!anchor || anchor.hasAttribute("hreflang") || anchor.hasAttribute("download")) return;
-      trackPublicLink(anchor.href, anchor.hasAttribute("data-build-adventure"));
+      trackPublicLink(anchor.href, anchor.hasAttribute("data-build-adventure"), anchor.dataset.contactPlacement);
     }
     window.addEventListener(cookieConsentEvent, onConsent);
     window.addEventListener("storage", onStorage);

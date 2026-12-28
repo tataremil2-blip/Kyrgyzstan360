@@ -1,0 +1,89 @@
+aside.contact {
+  box-sizing:border-box;
+  container-type:inline-size;
+  max-width:var(--k360-content);
+  width:calc(100% - 2 * var(--k360-gutter));
+  margin:var(--k360-space-5) auto;
+  font-family:var(--k360-font);
+  text-align:left;
+  color:var(--k360-forest);
+  letter-spacing:normal;
+  overflow-wrap:anywhere;
+}
+.contact[data-location="form"], .contact[data-location="rental"] { width:100%; }
+.contact[data-location="form"] { margin:var(--k360-space-4) 0 0; }
+.contact .panel {
+  display:grid;
+  grid-template-columns:96px minmax(0,1fr) minmax(220px,auto);
+  grid-template-areas:"photo person chat" "photo note links";
+  align-items:center;
+  gap:8px 22px;
+  padding:24px;
+  background:var(--k360-mist);
+  border:1px solid var(--k360-line);
+  border-radius:var(--k360-radius);
+}
+.contact .photo {
+  grid-area:photo;
+  width:96px;
+  height:96px;
+  overflow:hidden;
+  border:3px solid var(--k360-surface);
+  border-radius:50%;
+  margin:0;
+  box-sizing:border-box;
+}
+.contact .photo img {
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:50% 56%;
+  border-radius:0;
+  transform:scale(1.9);
+  transform-origin:80% 50%;
+}
+.contact .person { grid-area:person; display:grid; gap:4px; }
+.contact .person a { font-size:20px; font-weight:750; line-height:1.22; color:var(--k360-forest); text-decoration:none; justify-self:start; }
+.contact .person a:hover { text-decoration:underline; }
+.contact .person span { font-size:14px; line-height:1.35; color:var(--k360-muted); }
+.contact p.note { grid-area:note; margin:0; font-size:16px; line-height:1.45; color:var(--k360-forest); }
+.contact a.chat {
+  box-sizing:border-box;
+  grid-area:chat;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  padding:13px 18px;
+  min-height:50px;
+  border-radius:14px;
+  text-decoration:none;
+  font:650 15px/1.35 var(--k360-font);
+  text-align:center;
+  color:var(--k360-surface);
+  background:var(--k360-pine);
+}
+.contact a.chat:hover { background:var(--k360-forest); }
+.contact .chat svg { flex:none; }
+.contact .links { grid-area:links; display:flex; gap:0 16px; flex-wrap:wrap; justify-content:center; }
+.contact .links a { display:inline-flex; align-items:center; gap:3px; min-height:32px; font-size:14px; font-weight:600; line-height:1.4; color:var(--k360-pine); text-decoration:underline; text-underline-offset:3px; }
+.contact a:focus-visible { outline:3px solid var(--k360-orange); outline-offset:3px; }
+@container (max-width: 780px) {
+  .contact .panel {
+    padding:18px 18px 9px;
+    gap:12px 14px;
+    grid-template-columns:66px minmax(0,1fr);
+    grid-template-areas:"photo person" "note note" "chat chat" "links links";
+  }
+  .contact .photo { width:66px; height:66px; }
+  .contact .links { margin-top:-8px; }
+  .contact .links a { min-height:44px; }
+}
+@container (max-width: 340px) {
+  .contact .panel { padding:14px 12px 6px; grid-template-columns:48px minmax(0,1fr); gap:12px 10px; }
+  .contact .photo { width:48px; height:48px; border-width:2px; }
+  .contact .person a { font-size:17px; }
+  .contact a.chat { padding-inline:9px; }
+  .contact .links { column-gap:10px; }
+}

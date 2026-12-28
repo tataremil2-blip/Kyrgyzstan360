@@ -1,3 +1,4 @@
+import EmilContact from "../../EmilContact";
 import TripCallout from "@/app/[lang]/TripCallout";
 import SiteMark from "@/app/[lang]/SiteMark";
 import { expeditionForPath } from "@/lib/expedition-highlights";
@@ -128,6 +129,7 @@ export default async function JourneyDetail({ params }: { params: Promise<{ lang
           <Link className="k360-text-link" href="/experiences/skiing-freeride#ski">{lang === "fr" ? "Comparer les séjours de ski et de freeride" : lang === "it" ? "Confronta i weekend di sci e i viaggi freeride" : "Compare ski weekends and freeride trips"} →</Link>}
       </nav>}
       {!festival && inquiry}
+      <EmilContact lang={lang} placement="route" subject={article.title} />
       <MiniGuide />
     </main>;
   }
@@ -138,5 +140,6 @@ export default async function JourneyDetail({ params }: { params: Promise<{ lang
       heading={t("Tell us what you have in mind. We’ll help you plan it.")}
       links={[{ label: t("Build Your Adventure"), href: planUrl }]}
     />
+    <EmilContact lang={lang} placement="route" subject={t(journey.title)} />
   </main>;
 }

@@ -146,6 +146,7 @@ async function deliverJobs(db: ReturnType<typeof database>, jobs: Job[]) {
           phone: String(details.telegram || details.phone || ""),
           preferences: String(details.preferences ?? ""), page: String(details.page ?? ""),
           source: String(details.tourId ?? ""), trip: String(details.trip ?? ""),
+          attribution: details.attribution,
           campaign: Object.entries(details.utm ?? {}).map(([k, v]) => k + "=" + v),
           durationDays: typeof details.durationDays === "number" ? details.durationDays : null,
           adults: trip.adults, budget: trip.budget, locale: trip.locale,

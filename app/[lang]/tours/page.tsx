@@ -1,3 +1,4 @@
+import EmilContact from "../EmilContact";
 import FieldClips from "../FieldClips";
 import { tourClips } from "@/lib/field-clips";
 import ReadingLinks from "../guides/ReadingLinks";
@@ -168,6 +169,7 @@ export default async function ToursPage({ params }: PageProps<"/[lang]/tours">) 
         </div>
       </section>
     </div>
+    <EmilContact lang={lang} placement="tour" />
     <FieldClips lang={lang} clips={tourClips} title={t("Летние остановки на маршрутах", "Summer stops along the way", "Le tappe dei nostri viaggi estivi", "Quelques étapes de nos voyages d’été")} />
     <ReadingLinks lang={lang} items={["seasons", "week", "length", "budget"]} />
   </main>;

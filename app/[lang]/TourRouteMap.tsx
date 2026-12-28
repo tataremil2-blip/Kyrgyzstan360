@@ -1,3 +1,4 @@
+import EmilContact from "./EmilContact";
 import type {ReactNode} from "react";
 import type {Locale} from "@/lib/i18n";
 import {tourStopIds,tourRoadSegments,routePoints,routeRegions,roadPlanningNote,almatyCorridorNote,type TourRoute} from "@/lib/trip-pdf/tour-routes";
@@ -10,7 +11,7 @@ export default function TourRouteMap({route,lang,dayMedia}:{route:TourRoute;lang
   const ids=tourStopIds(route);
   const points=Object.fromEntries(ids.map(id=>[id,routePoints[id]]));
   const mapUrl = `/${lang}/map?tour=${encodeURIComponent(route.id)}`;
-  return <section className="tour-map-section" id="tour-map">
+  return <><section className="tour-map-section" id="tour-map">
     <header className="tour-map-heading">
       <div>
         <h2>{lang === "fr" ? "Itinéraire sur la carte" : lang === "it" ? "Itinerario sulla mappa" : ru?"Маршрут на карте":"Tour route on the map"}</h2>
@@ -20,5 +21,7 @@ export default function TourRouteMap({route,lang,dayMedia}:{route:TourRoute;lang
     </header>
     <TourRouteContent route={route} lang={lang} dayMedia={dayMedia} tourPoints={points} routeRegions={routeRegions}
       segments={tourRoadSegments(ids)} planningNote={roadPlanningNote[lang]} corridorNote={almatyCorridorNote[lang]}/>
-  </section>;
+  </section>
+    <EmilContact lang={lang} placement="tour" subject={route.title[lang]} />
+  </>;
 }

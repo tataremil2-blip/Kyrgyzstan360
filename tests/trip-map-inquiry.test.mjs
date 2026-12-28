@@ -123,6 +123,7 @@ const page = load("app/[lang]/plan-your-trip/page.tsx", {
   "@/lib/travel-guides": guides, "@/lib/trip-pdf/catalog.json": catalog,
   "@/lib/travel/map-intent": map, "@/lib/trip-pdf/tour-routes.json": tours,
   "@/lib/i18n": { isLocale: lang => ["ru", "en", "it", "fr"].includes(lang) }, "@/lib/seo": {},
+  "../EmilContact": empty,
   "./TripRequestForm": props => { selection = props; return null; },
   "../MiniGuide": empty, "../SiteMark": empty, "./TripBackLink": empty, "../HomeNavLinks": empty,
   "../Messengers": empty, "../MobileNav": empty, "@/app/LanguageSwitcher": empty,
@@ -138,11 +139,31 @@ async function inspect(lang, query) {
 }
 
 for (const lang of ['ru', 'en', 'fr', 'it']) {
+  test(lang + ' WhatsApp draft uses only the localized public tour title', async () => {
+    const Contact = load("app/[lang]/EmilContact.tsx", {
+      "next/image": empty, "./emil-contact.module.css": {},
+    }).default;
+    const tour = tours.find(t => t.id === "ski-weekend-almaty");
+    const trip = "private@example.invalid";
+    const form = await inspect(lang, { source: tour.id, trip, duration: "3", dates: trip });
+    assert.equal(form.directContact.props.subject, tour.title[lang]);
+    const html = renderToStaticMarkup(createElement(Contact, form.directContact.props));
+    assert.match(html, /data-contact-placement="form"/);
+    const url = new URL(html.match(/href="(https:\/\/wa\.me\/[^"]+)"/)[1]);
+    assert.equal(url.pathname, "/996557444225");
+    assert.deepEqual([...url.searchParams.keys()], ["text"]);
+    assert.ok(url.searchParams.get("text").endsWith(tour.title[lang]));
+    assert.ok(!url.searchParams.get("text").includes(trip));
+    assert.equal((await inspect(lang, { trip })).directContact.props.subject, undefined);
+    const rental = await inspect(lang, { from: "/" + lang + "/rent", trip });
+    assert.ok(!rental.directContact.props.subject.includes(trip));
+  });
+
   test(lang + ' rentals preserve the selected vehicle or equipment without creating a tour booking', async () => {
     const rental = load("app/[lang]/rent/Rental.tsx", {
       "next/image": empty, "@/app/LocalizedLink": { LocalizedAnchor: "a" },
       "@/lib/trip-budget/default-rates": load("lib/trip-budget/default-rates.ts"),
-      "../LandingHeader": empty, "./rental-copy": load("app/[lang]/rent/rental-copy.ts"),
+      "../EmilContact": empty, "../LandingHeader": empty, "./rental-copy": load("app/[lang]/rent/rental-copy.ts"),
       "../phase4-home.css": {}, "../landing.css": {}, "./rental.css": {},
     }).default;
     const html = renderToStaticMarkup(createElement(rental, { lang }));
@@ -169,6 +190,7 @@ for (const lang of ['ru', 'en', 'fr', 'it']) {
       categories.push(selection.rentalType);
       assert.equal(selection.source, '');
       assert.equal(selection.context, link.searchParams.get('trip'));
+      assert.equal(selection.directContact.props.subject, selection.context);
       choices.add(selection.context);
     }
     assert.equal(choices.size, 5);
