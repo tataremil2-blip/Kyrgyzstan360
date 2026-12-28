@@ -172,7 +172,8 @@ export async function POST(request: Request) {
           try { await deliverTripNotifications(saved.number); }
           catch { console.error("K360 notifications pending", acceptedReference); }
         });
-        return result({ reference: acceptedReference, replayed: saved.replayed }, 201);
+        // Only a confirmed production travel request carries this marker.
+        return result({ reference: acceptedReference, replayed: saved.replayed, crmStored: true }, 201);
       } catch {
         console.error("K360 CRM save or queue failed", reference);
         return failure("unavailable");

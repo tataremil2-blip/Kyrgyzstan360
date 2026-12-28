@@ -97,6 +97,7 @@ test("WhatsApp-only enquiry keeps filtered context without a contact registry an
   const f = fixture();
   const receipt = await f.post(sample);
   assert.equal(receipt.replayed, false);
+  assert.equal(receipt.crmStored, true);
   const {details, customer_email} = f.rows[0];
   assert.equal(customer_email, "");
   assert.equal(details.contact, "Phone / WhatsApp");
@@ -146,7 +147,7 @@ test("a tagged retry from before rollout keeps its legacy reference and queues n
     .update("email-lead-v1:production:" + JSON.stringify(data)).digest("hex");
   const reference = "WEB-" + fingerprint.slice(0, 16).toUpperCase();
   f.rows.push({id:"prior", reference_number:"prior", fingerprint, details:{reference}});
-  assert.deepEqual(await f.post(sample), {reference, replayed:true});
+  assert.deepEqual(await f.post(sample), {reference, replayed:true, crmStored:true});
   assert.equal(f.rows.length, 1);
   assert.equal(f.jobs.size, 0);
 });
