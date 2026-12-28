@@ -70,7 +70,9 @@ test("CRM Preview captures the PDF request and trip without marketing or deliver
   assert.equal(calls.closed.step,-1);
   const trip=await post(req(rehearsalInput({kind:"trip"})));
   assert.equal(trip.status,201);
-  assert.equal((await trip.json()).crmPreview,true);
+  const receipt=await trip.json();
+  assert.equal(receipt.crmPreview,true);
+  assert.equal(receipt.crmStored,undefined);
   assert.equal(trips[0][0].email,calls.guide.data.email);
   assert.equal(trips[0][5],"test-only");
   assert.equal(tasks.length,0);
@@ -95,8 +97,9 @@ const req = (body, overrides={}) => new Request("https://test.vercel.app/api/ema
 
 test("email-only accepts minimal data and sends only one operator email with Reply-To",async()=>{
   const{post,calls}=load();
-  const res=await post(req(input()));
+  const res=await post(req(input({crmStored:true})));
   assert.equal(res.status,201);
+  assert.equal((await res.json()).crmStored,undefined);
   assert.equal(calls.rate.length,2);
   assert.equal(calls.fetch.length,2);
   const email=JSON.parse(calls.fetch[1].init.body);
@@ -385,7 +388,7 @@ test("production confirms the saved trip and defers only notification delivery",
     assert.equal(rows[0][0].locale,"it");
     assert.match(rows[0][1],/^[0-9a-f]{64}$/);
     assert.match(rows[0][2],/^WEB-[A-F0-9]{16}$/);
-    assert.deepEqual(await res.json(),{reference:rows[0][2],replayed});
+    assert.deepEqual(await res.json(),{reference:rows[0][2],replayed,crmStored:true});
     assert.equal(calls.fetch.length,1);
     assert.equal(calls.notified,undefined);
     assert.equal(tasks.length,1);
@@ -424,7 +427,11 @@ test("a missing provider key cannot lose a valid trip, other forms remain separa
   assert.equal(calls.fetch.length,1);
   let tripCalls=0;
   const forms=production(()=>{tripCalls++;});
-  for(const kind of ["mini-guide","waitlist"]) assert.equal((await forms.send({kind})).status,201);
+  for(const kind of ["mini-guide","waitlist"]) {
+    const response=await forms.send({kind,crmStored:true});
+    assert.equal(response.status,201);
+    assert.equal((await response.json()).crmStored,undefined);
+  }
   assert.equal(tripCalls,0);
   assert.equal(forms.calls.guide.optIn,false);
   assert.equal(forms.tasks.length,1);

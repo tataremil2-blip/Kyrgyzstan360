@@ -19,7 +19,7 @@ const firstKey = "k360-first-campaign-v1";
 let initialVisit: Attribution | undefined;
 let activeVisit: Attribution | undefined;
 let lastPath: string | undefined;
-let viewedPath: string | undefined;
+let viewedKey: string | undefined;
 let lastPublicPath: string | undefined;
 let lastReferrer = "";
 let tagInitialized = false;
@@ -44,9 +44,6 @@ function deactivate(browser: AnalyticsWindow, clearVisit: boolean) {
     });
   }
   configuredConsent = undefined;
-  // A consent change is not a navigation. Only retain an already counted,
-  // allowlisted page in memory, never an arbitrary slug or a query string.
-  if (viewedPath && viewedPath !== publicAnalyticsPath(viewedPath) && !knownTour(viewedPath)) viewedPath = undefined;
   lastPath = undefined;
   lastPublicPath = undefined;
   lastReferrer = "";
@@ -166,12 +163,31 @@ function loadGoogle(browser: AnalyticsWindow, location: string, referrer: string
   tagInitialized = true;
 }
 
+// Distinguish published stories locally even though GA4 sees /journeys/detail.
+// Do not import the full journey catalogue into the browser bundle.
+const journeyIds = new Set([
+  "25-days-central-asia", "12-days-kyrgyzstan", "birthday-in-kyrgyzstan", "colors-and-traditions",
+  "private-adventure-with-friends", "4x4-adventure-with-friends", "summer-festival-adventure",
+  "freeride-in-jyrgalan", "winter-adventures-kyrgyzstan", "fwtq-kyrgyzstan",
+]);
+
+// This key survives consent changes only in memory. Never retain a raw unknown slug.
+function viewKey(pathname: string, path: string | undefined) {
+  if (!path?.endsWith("/detail")) return path;
+  const [, , section, slug] = pathname.split("/");
+  if (knownTour(pathname) || (section === "tours" && slug === "extreme-group") ||
+      (section === "journeys" && journeyIds.has(slug))) return pathname;
+  return path;
+}
+
 function updateAnalytics() {
   if (typeof window === "undefined" || !id || !/^G-[A-Z0-9]+$/.test(id)) return;
   const browser = window as AnalyticsWindow;
   const url = new URL(browser.location.href);
-  if (viewedPath !== url.pathname) viewedPath = undefined;
   const path = publicAnalyticsPath(url.pathname);
+  const key = viewKey(url.pathname, path);
+  // During consent, lastPath also distinguishes two unlisted detail pages.
+  if (viewedKey !== key || (lastPath && lastPath !== url.pathname)) viewedKey = undefined;
   if(path?.endsWith("/map")&&browser.navigator?.onLine===false)return;
   if (!path) {
     deactivate(browser, false);
@@ -224,8 +240,7 @@ function updateAnalytics() {
   const referrer = lastPath === url.pathname ? lastReferrer
     : lastPublicPath ? new URL(lastPublicPath, url.origin).href : activeVisit.referrer;
   loadGoogle(browser, location, referrer, choice);
-  // Compare actual paths locally so two different journey/tour details each count.
-  if (viewedPath !== url.pathname) {
+  if (!viewedKey) {
     browser.gtag?.("event", "page_view", {
       send_to: id, page_location: location, page_referrer: referrer, landing_path: activeVisit.landingPath,
       language: path.split("/")[1], ...content,
@@ -234,7 +249,7 @@ function updateAnalytics() {
     const view = category==="winter-freeride" ? "tour_view" : category === "guide-book" ? "guidebook_view" : (category === "tours" || category === "experiences") && path.endsWith("/detail") ? "tour_view" : undefined;
     if (view) emit(browser, view, { send_to:id, page_location:location, page_referrer:referrer,
       landing_path:activeVisit.landingPath, language:path.split("/")[1], tour_id:knownTour(url.pathname), ...content });
-    viewedPath = url.pathname;
+    viewedKey = key;
   }
   lastPath = url.pathname;
   lastPublicPath = path;
@@ -358,9 +373,11 @@ export function trackPublicEvent(name: PublicEvent, language: "en" | "ru" | "it"
   });
 }
 
-export function trackAcceptedTripRequest(status: number, result: { reference: string; replayed?: unknown },
+export function trackAcceptedTripRequest(status: number, result: { reference: string; replayed?: unknown; crmStored?: unknown },
   language: "en" | "ru" | "it" | "fr", source = "", rentalType?: RentalType) {
-  if (status !== 201 || result.replayed !== false || !/^WEB-[A-F0-9]{16}$/.test(result.reference)) return;
+  // Preview email receipts and guide subscriptions also return a 201 and a reference.
+  if (status !== 201 || result.crmStored !== true || result.replayed !== false ||
+    !/^WEB-[A-F0-9]{16}$/.test(result.reference)) return;
   if (countedReferences.has(result.reference)) return;
   const context = syncPublicAnalytics();
   if (!context) return;

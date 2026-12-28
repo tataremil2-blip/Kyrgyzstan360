@@ -105,7 +105,7 @@ function setup({ search = "", measurementId = "G-TESTANALYTICS", session = stora
 
 function setupForm({ locale = "en", waitlist = false, mini = false, rentalType, consent, visible = true, abortSignal = AbortSignal,
   session, referrer, search = "?trip=Private%20query%20note&utm_source=google",
-  respond = () => Response.json({ reference, replayed: false }, { status: 201 }),
+  respond = () => Response.json({ reference, replayed: false, crmStored: true }, { status: 201 }),
 } = {}) {
   const analytics = setup({ session, referrer });
   analytics.navigate(`/${locale}/plan-your-trip${search}`);
@@ -388,12 +388,27 @@ test("a second submit while the POST is pending cannot emit another attempt or c
   assert.equal(form.calls.length, 1);
   assert.equal(form.events("trip_request_submit_attempted").length, 1);
   assert.equal(form.events("trip_request_conversion").length, 0);
-  complete(Response.json({ reference, replayed: false }, { status: 201 }));
+  complete(Response.json({ reference, replayed: false, crmStored: true }, { status: 201 }));
   await first;
   assert.equal(form.events("trip_request_conversion").length, 1);
   assert.equal(form.calls[0].phone, "+1 (800) 555-0100");
   assert.equal(form.calls[0].preferences, "Private travel wishes");
   assert(!JSON.stringify(form.window.dataLayer).match(/Synthetic Traveler|synthetic@example|555-0100|Private|fake-turnstile|WEB-/));
+});
+
+test("email-only receipts keep the success UI without creating any lead or waitlist event", async () => {
+  for (const crmStored of [undefined, false, "true", 1]) {
+    const form = setupForm({ consent: "accepted",
+      respond: () => Response.json({ reference, replayed: false, crmStored }, { status: 201 }) });
+    fillRequired(form);
+    form.token();
+    await form.submit();
+    form.render();
+    assert.equal(form.elements("TripRequestSuccess")[0].props.reference, reference);
+    for (const event of ["trip_request_conversion", "join_waitlist", "mini_guide_request", "trip_request_failed"]) {
+      assert.equal(form.events(event).length, 0);
+    }
+  }
 });
 
 test("API rejections, network errors and replayed requests do not convert", async () => {
@@ -404,7 +419,7 @@ test("API rejections, network errors and replayed requests do not convert", asyn
     { respond: () => Response.json({ reference: "WEB-invalid" }, { status: 201 }), reason: "unavailable", stage: "api" },
     { respond: () => new Response("not json", { status: 502 }), reason: "unavailable", stage: "api" },
     { respond: () => { throw new TypeError("Private transport detail"); }, reason: "network", stage: "transport" },
-    { respond: () => Response.json({ reference, replayed: true }, { status: 201 }) },
+    { respond: () => Response.json({ reference, replayed: true, crmStored: true }, { status: 201 }) },
   ];
   for (const { respond, reason, stage } of cases) {
     const form = setupForm({ consent: "accepted", respond });
@@ -483,7 +498,7 @@ test("no GA tag, hits or attribution storage without opt-in or a configured meas
   const a = setup({ search: `?gclid=${click}&utm_source=google` });
   a.syncPublicAnalytics();
   a.trackPublicEvent("build_your_adventure_click", "en");
-  a.trackAcceptedTripRequest(201, { reference, replayed: false }, "en");
+  a.trackAcceptedTripRequest(201, { reference, replayed: false, crmStored: true }, "en");
   a.consent("rejected");
   a.syncPublicAnalytics();
   assert.equal(a.scripts.length, 0);
@@ -549,12 +564,14 @@ test("only a 201 fresh accepted lead counts once and its reference stays out of 
   const a = setup();
   a.consent("accepted");
   a.navigate("/en/plan-your-trip");
-  a.trackAcceptedTripRequest(503, { reference, replayed: false }, "en");
-  a.trackAcceptedTripRequest(201, { reference, replayed: true }, "en");
-  a.trackAcceptedTripRequest(201, { reference }, "en");
+  a.trackAcceptedTripRequest(201, { reference, replayed: false }, "en");
+  a.trackAcceptedTripRequest(201, { reference, replayed: false, crmStored: "true" }, "en");
+  a.trackAcceptedTripRequest(503, { reference, replayed: false, crmStored: true }, "en");
+  a.trackAcceptedTripRequest(201, { reference, replayed: true, crmStored: true }, "en");
+  a.trackAcceptedTripRequest(201, { reference, crmStored:true }, "en");
   assert.equal(a.events("trip_request_conversion").length, 0);
-  a.trackAcceptedTripRequest(201, { reference, replayed: false }, "en", "highland-loop");
-  a.trackAcceptedTripRequest(201, { reference, replayed: false }, "en", "highland-loop");
+  a.trackAcceptedTripRequest(201, { reference, replayed: false, crmStored: true }, "en", "highland-loop");
+  a.trackAcceptedTripRequest(201, { reference, replayed: false, crmStored: true }, "en", "highland-loop");
   assert.equal(a.events("trip_request_conversion").length, 1);
   assert.equal(a.events("trip_request_conversion")[0].tour_id, "highland-loop");
   assert(!JSON.stringify(a.window.dataLayer).includes(reference));
@@ -569,7 +586,7 @@ for (const [id, duration] of [["osh-to-bishkek", "12"], ["central-asia-25-days",
     assert.equal(a.events("tour_view")[0].tour_id, id);
     a.navigate("/ru/plan-your-trip?source=" + id + "&duration=" + duration);
     a.syncPublicAnalytics();
-    a.trackAcceptedTripRequest(201, { reference, replayed: false }, "ru", id);
+    a.trackAcceptedTripRequest(201, { reference, replayed: false, crmStored: true }, "ru", id);
     assert.equal(a.events("trip_request_conversion")[0].tour_id, id);
   });
 }
@@ -579,7 +596,7 @@ test("accepted KOLFEST enquiries use the public journey source", () => {
   const source = "journey-summer-festival-adventure";
   a.consent("accepted");
   a.navigate("/ru/plan-your-trip?source=" + source);
-  a.trackAcceptedTripRequest(201, { reference, replayed: false }, "ru", source);
+  a.trackAcceptedTripRequest(201, { reference, replayed: false, crmStored: true }, "ru", source);
   assert.equal(a.events("trip_request_conversion")[0].tour_id, source);
 });
 
@@ -665,8 +682,8 @@ test("a guide and its linked tour carry a safe ID into one successful form submi
   fillRequired(form);
   form.token();
   await form.submit();
-  form.trackAcceptedTripRequest(201, { reference, replayed: false }, "ru");
-  form.trackAcceptedTripRequest(201, { reference: "WEB-0123456789ABCDEF", replayed: true }, "ru");
+  form.trackAcceptedTripRequest(201, { reference, replayed: false, crmStored: true }, "ru");
+  form.trackAcceptedTripRequest(201, { reference: "WEB-0123456789ABCDEF", replayed: true, crmStored: true }, "ru");
   for (const name of ["page_view", "trip_request_viewed", "trip_request_started",
     "trip_request_submit_attempted", "trip_request_conversion"]) {
     assert.equal(form.events(name).length, 1);
@@ -698,7 +715,7 @@ test("guide → rental → accepted request retains article and rental category 
       fillRequired(form);
       form.token();
       await form.submit();
-      form.trackAcceptedTripRequest(201, { reference, replayed: false }, locale, "", rentalType);
+      form.trackAcceptedTripRequest(201, { reference, replayed: false, crmStored: true }, locale, "", rentalType);
       for (const event of ["trip_request_viewed", "trip_request_started", "trip_request_submit_attempted", "trip_request_conversion"]) {
         const hits = form.events(event);
         assert.equal(hits.length, 1);
@@ -769,7 +786,7 @@ test("a place can lead directly to the form, a tour or rental without losing a l
     const b = setup({ session: a.session, referrer: origin + via });
     b.consent("accepted");
     b.navigate("/en/plan-your-trip?from=/en/places/jeti-oguz");
-    b.trackAcceptedTripRequest(201, { reference, replayed: false }, "en",
+    b.trackAcceptedTripRequest(201, { reference, replayed: false, crmStored: true }, "en",
       via.endsWith("individual") ? "individual" : "", via.endsWith("rent") ? "car" : undefined);
     const conversion = b.events("trip_request_conversion")[0];
     assert.equal(conversion.place_id, "song-kul");
@@ -792,7 +809,7 @@ test("place attribution drops on expiry, revocation, a new campaign, unrelated o
     a.consent("accepted");
     a.session.setItem(key, JSON.stringify({ place, via: path, at }));
     a.navigate("/fr/plan-your-trip?from=" + path);
-    a.trackAcceptedTripRequest(201, { reference, replayed: false }, "fr", "", "secret");
+    a.trackAcceptedTripRequest(201, { reference, replayed: false, crmStored: true }, "fr", "", "secret");
     assert.equal(a.events("trip_request_conversion")[0].place_id, undefined);
     assert.doesNotMatch(JSON.stringify(a.window.dataLayer), /secret|ala-kul|unknown/);
   }
@@ -918,7 +935,7 @@ test("ad click contributes a channel with opt-in but the raw click never enters 
   const a=setup({search:"?gclid="+click});
   a.consent("accepted-attribution");a.syncPublicAnalytics();
   assert.deepEqual({...a.inquiryCampaign()},{utm_source:"google",utm_medium:"cpc"});
-  a.trackAcceptedTripRequest(201,{reference,replayed:false},"en","ski-weekend-almaty");
+  a.trackAcceptedTripRequest(201,{reference,replayed:false,crmStored:true},"en","ski-weekend-almaty");
   assert.equal(a.events("trip_request_conversion")[0].tour_id,"ski-weekend-almaty");
 });
 
@@ -1058,11 +1075,49 @@ test("a failed analytics dispatch never marks an accepted request as counted", (
     if (args[1] === "trip_request_conversion") throw new Error("blocked");
     gtag(...args);
   };
-  const accepted = { reference, replayed: false };
+  const accepted = { reference, replayed: false, crmStored: true };
   a.trackAcceptedTripRequest(201, accepted, "en");
   assert.equal(a.events("trip_request_conversion").length, 0);
   a.window.gtag = gtag;
   a.trackAcceptedTripRequest(201, accepted, "en");
   a.trackAcceptedTripRequest(201, accepted, "en");
   assert.equal(a.events("trip_request_conversion").length, 1);
+});
+
+test("repeated consent on a displayed detail page never adds a view or exposes the slug", () => {
+  for (const path of ["/it/journeys/12-days-kyrgyzstan", "/ru/tours/extreme-group",
+    "/fr/journeys/private-name", "/en/experiences/private-name", "/ru/guides/private-name"]) {
+    const a = setup();
+    a.navigate(path + "?email=private-address#secret");
+    for (const choice of ["accepted", undefined, "rejected", "rejected", "accepted-attribution"]) {
+      a.consent(choice);
+      a.syncPublicAnalytics();
+      if (choice === "rejected") {
+        assert.equal(a.session.getItem("k360-analytics-attribution-v1"), null);
+        assert.equal(a.session.getItem("k360-first-campaign-v1"), null);
+      }
+    }
+    assert.equal(a.events("page_view").length, 1, path);
+    assert.equal(a.events("tour_view").length, /\/(tours|experiences)\//.test(path) ? 1 : 0, path);
+    assert.doesNotMatch(JSON.stringify(a.window.dataLayer), /private-name|private-address|secret/);
+    assert.equal(a.scripts.length, 1);
+  }
+});
+
+test("different journeys and returns count even when they share the same reported URL", () => {
+  const a = setup();
+  const visit = (slug, choice) => {
+    a.navigate("/en/journeys/" + slug);
+    a.consent(choice);
+    a.syncPublicAnalytics();
+  };
+  visit("12-days-kyrgyzstan", "accepted");
+  visit("12-days-kyrgyzstan", "rejected");
+  visit("25-days-central-asia", "rejected");
+  assert.equal(a.events("page_view").length, 1);
+  visit("25-days-central-asia", "accepted");
+  visit("12-days-kyrgyzstan", "accepted");
+  visit("summer-festival-adventure", "accepted");
+  assert.equal(a.events("page_view").length, 4);
+  assert.ok(a.events("page_view").every(view => view.page_location === origin + "/en/journeys/detail"));
 });
