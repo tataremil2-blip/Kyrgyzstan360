@@ -139,6 +139,26 @@ async function inspect(lang, query) {
 }
 
 for (const lang of ['ru', 'en', 'fr', 'it']) {
+  test(lang + ' WhatsApp draft uses only the localized public tour title', async () => {
+    const Contact = load("app/[lang]/EmilContact.tsx", {
+      "next/image": empty, "./emil-contact.module.css": {},
+    }).default;
+    const tour = tours.find(t => t.id === "ski-weekend-almaty");
+    const trip = "private@example.invalid";
+    const form = await inspect(lang, { source: tour.id, trip, duration: "3", dates: trip });
+    assert.equal(form.directContact.props.subject, tour.title[lang]);
+    const html = renderToStaticMarkup(createElement(Contact, form.directContact.props));
+    assert.match(html, /data-contact-placement="form"/);
+    const url = new URL(html.match(/href="(https:\/\/wa\.me\/[^"]+)"/)[1]);
+    assert.equal(url.pathname, "/996557444225");
+    assert.deepEqual([...url.searchParams.keys()], ["text"]);
+    assert.ok(url.searchParams.get("text").endsWith(tour.title[lang]));
+    assert.ok(!url.searchParams.get("text").includes(trip));
+    assert.equal((await inspect(lang, { trip })).directContact.props.subject, undefined);
+    const rental = await inspect(lang, { from: "/" + lang + "/rent", trip });
+    assert.ok(!rental.directContact.props.subject.includes(trip));
+  });
+
   test(lang + ' rentals preserve the selected vehicle or equipment without creating a tour booking', async () => {
     const rental = load("app/[lang]/rent/Rental.tsx", {
       "next/image": empty, "@/app/LocalizedLink": { LocalizedAnchor: "a" },
@@ -170,6 +190,7 @@ for (const lang of ['ru', 'en', 'fr', 'it']) {
       categories.push(selection.rentalType);
       assert.equal(selection.source, '');
       assert.equal(selection.context, link.searchParams.get('trip'));
+      assert.equal(selection.directContact.props.subject, selection.context);
       choices.add(selection.context);
     }
     assert.equal(choices.size, 5);

@@ -53,8 +53,9 @@ export default function EmilContact({ lang, placement, subject }: Props) {
   const text = subject ? t.greeting + "\n" + subject : t.general;
   return <aside className={styles.contact} data-location={placement} aria-label={t.name}>
     <div className={styles.panel}>
-      <Image className={styles.photo} src="/journeys/12-days/route-planning.jpeg" width={1097} height={1117}
-        sizes="96px" alt="" />
+      <span className={styles.photo}>
+        <Image src="/field/emil-in-the-mountains.webp" width={590} height={956} sizes="180px" alt="" />
+      </span>
       <div className={styles.person}>
         <a href={`/${lang}/about-emil`}>{t.name}</a>
         <span>{t.role}</span>
